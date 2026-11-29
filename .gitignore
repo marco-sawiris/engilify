@@ -1,0 +1,12 @@
+.dart_tool/
+build/
+.flutter-plugins*
+.packages
+*.iml
+.idea/
+# Copyrighted reader media - private test copies stay local, never in git
+assets/img/
+assets/audio/barsoum-mark1.ogg
+assets/audio/nasshi-mark1.ogg
+assets/audio/agpeya-bakr-psalm1.ogg
+assets/audio/agpeya-bakr-part1.ogg
