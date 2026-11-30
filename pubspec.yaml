@@ -10,6 +10,10 @@ dependencies:
   flutter:
     sdk: flutter
   audioplayers: ^6.1.0
+  video_player: ^2.9.2
+  shared_preferences: ^2.5.5
+  share_plus: ^12.0.2
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -20,13 +24,26 @@ flutter:
   uses-material-design: true
   assets:
     - assets/audio/
+    - assets/ambient/
     - assets/bg/
+    - assets/vid/
     - assets/img/
     - assets/fonts/
     - assets/vd_text.json
+    - assets/bible.json
+    - assets/deutero.json
+    - assets/timings.json
+    - assets/mark_commentary.json
   fonts:
-    - family: Amiri
+    - family: Cairo
       fonts:
-        - asset: assets/fonts/Amiri-Regular.ttf
-        - asset: assets/fonts/Amiri-Bold.ttf
+        - asset: assets/fonts/Cairo-400.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-500.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
           weight: 700
+        - asset: assets/fonts/Cairo-800.ttf
+          weight: 800
