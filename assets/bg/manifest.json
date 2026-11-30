@@ -1,0 +1,150 @@
+[
+ {
+  "id": "c-navy",
+  "label": "كحلي سادة",
+  "color": "0xFF0A1628",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "c-black",
+  "label": "أسود سادة",
+  "color": "0xFF050505",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "c-brown",
+  "label": "بني سادة",
+  "color": "0xFF241A12",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "ph-sanctuary",
+  "label": "الهيكل",
+  "asset": "assets/bg/ph-sanctuary.jpg",
+  "light": false,
+  "credit": "Wikimedia Commons — CC BY 2.0 (Cairo Coptic, San Giorgio)",
+  "ambient": "church",
+  "warm": false
+ },
+ {
+  "id": "ph-sanctuary2",
+  "label": "هيكل وصلبان",
+  "asset": "assets/bg/ph-sanctuary2.jpg",
+  "light": false,
+  "credit": "Wikimedia Commons — CC BY 3.0 (Cairo Coptic, San Giorgio)",
+  "ambient": "church",
+  "warm": false
+ },
+ {
+  "id": "ph-candles",
+  "label": "شموع وأيقونة",
+  "asset": "assets/bg/ph-candles.jpg",
+  "light": false,
+  "credit": "Wikimedia Commons — CC BY 2.0",
+  "ambient": "fire",
+  "warm": true
+ },
+ {
+  "id": "ph-night",
+  "label": "سماء ليل",
+  "asset": "assets/bg/ph-night.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "night",
+  "warm": false
+ },
+ {
+  "id": "ph-clouds",
+  "label": "سحاب",
+  "asset": "assets/bg/ph-clouds.jpg",
+  "light": true,
+  "credit": "Pexels License",
+  "ambient": "wind",
+  "warm": false
+ },
+ {
+  "id": "ph-rain",
+  "label": "مطر",
+  "asset": "assets/bg/ph-rain.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "rain",
+  "warm": false
+ },
+ {
+  "id": "ph-bokeh",
+  "label": "ليل ونور دافي",
+  "asset": "assets/bg/ph-bokeh.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "rain_after",
+  "warm": true
+ },
+ {
+  "id": "ph-sea",
+  "label": "بحر",
+  "asset": "assets/bg/ph-sea.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "sea",
+  "warm": false
+ },
+ {
+  "id": "ph-mountain",
+  "label": "جبال",
+  "asset": "assets/bg/ph-mountain.jpg",
+  "light": true,
+  "credit": "Pexels License",
+  "ambient": "wind",
+  "warm": false
+ },
+ {
+  "id": "ph-forest",
+  "label": "غابة",
+  "asset": "assets/bg/ph-forest.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "forest",
+  "warm": false
+ },
+ {
+  "id": "v-fire",
+  "label": "نار هادية (فيديو)",
+  "asset": "assets/bg/ph-firestill.jpg",
+  "video": "assets/vid/fire.mp4",
+  "light": false,
+  "credit": "فيديو: من صاحب التطبيق (خاص)",
+  "ambient": "fire",
+  "warm": true,
+  "scrim": 0.7
+ },
+ {
+  "id": "v-icon",
+  "label": "أيقونة وشموع (فيديو)",
+  "asset": "assets/bg/ph-iconstill.jpg",
+  "video": "assets/vid/icon.mp4",
+  "light": false,
+  "warm": true,
+  "credit": "فيديو: Pexels License",
+  "ambient": "church"
+ },
+ {
+  "id": "v-nightrain",
+  "label": "مطر ليلي (فيديو)",
+  "asset": "assets/bg/ph-nightrainstill.jpg",
+  "video": "assets/vid/nightrain.mp4",
+  "light": false,
+  "warm": false,
+  "credit": "فيديو: Pexels License",
+  "ambient": "rain"
+ }
+]
