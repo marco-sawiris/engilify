@@ -1,0 +1,4 @@
+-keep class androidx.media3.** { *; }
+-keep class io.flutter.plugins.videoplayer.** { *; }
+-dontwarn androidx.media3.**
+-dontwarn com.google.android.play.core.**
