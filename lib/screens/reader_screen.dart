@@ -1,0 +1,1302 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../app_state.dart';
+import '../audio.dart';
+import '../bible.dart';
+import '../commentary.dart';
+import '../glass.dart';
+import '../highlights.dart';
+import 'search_screen.dart';
+import '../reading_plan.dart' show arNum;
+import '../tracks.dart';
+import '../verse_card.dart';
+import '../widgets.dart';
+
+class ReaderScreen extends StatefulWidget {
+  final int bookIndex;
+  final int chapter;
+  final Track? track;
+
+  /// لرندر المعاينة بس: يظهر التظليل على آية ومجموعة كلمات معيّنة.
+  final int previewVerse;
+  final int previewGroup;
+
+  /// آية يفتح عندها (من موضع القراءة المحفوظ)، 0 = من البداية.
+  final int startVerse;
+
+  const ReaderScreen({
+    super.key,
+    required this.bookIndex,
+    required this.chapter,
+    this.track,
+    this.previewVerse = -1,
+    this.previewGroup = 0,
+    this.startVerse = 0,
+  });
+
+  @override
+  State<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends State<ReaderScreen> {
+  final ScrollController _scroll = ScrollController();
+  final Map<int, GlobalKey> _keys = {};
+  ReaderAudio? _audio;
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<void>? _stateSub;
+  Duration _pos = Duration.zero;
+  Duration _dur = Duration.zero;
+  bool _playing = false;
+  double _speed = 1.0;
+  Timer? _sleepTimer;
+  DateTime? _sleepEnd;
+  int _activeVerse = -1;
+  int _activeGroup = 0;
+  final Set<int> _sel = {};
+  bool get _selecting => _sel.isNotEmpty;
+
+  List<String> get _verses => Bible.books[widget.bookIndex].chapters[widget.chapter - 1];
+  List<int>? get _starts =>
+      widget.track?.syncKey == null ? null : AppState.timings[widget.track!.syncKey!];
+
+  @override
+  void initState() {
+    super.initState();
+    AppState.savePosition(Bible.books[widget.bookIndex].name, widget.chapter);
+    AppState.markRead(widget.bookIndex, widget.chapter);
+    Highlights.load();
+    if (widget.previewVerse >= 0) {
+      _activeVerse = widget.previewVerse;
+      _activeGroup = widget.previewGroup;
+    }
+    if (widget.track != null) _initAudio();
+    if (widget.startVerse > 1 && widget.startVerse <= _verses.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // العناصر خارج الشاشة لسه ما اتبنتش: نقرّب بنسبة ثم نضبط.
+        if (!_scroll.hasClients) return;
+        final frac = (widget.startVerse - 1) / _verses.length;
+        _scroll.jumpTo((_scroll.position.maxScrollExtent * frac).clamp(0, _scroll.position.maxScrollExtent));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        if (mounted) _scrollTo(widget.startVerse - 1);
+      });
+    }
+  }
+
+  /// أول آية ظاهرة أعلى الشاشة دلوقتي.
+  int _firstVisibleVerse() {
+    if (!_scroll.hasClients) return 0;
+    final vp = _scroll.position.context.storageContext.findRenderObject();
+    if (vp is! RenderBox) return 0;
+    final top = vp.localToGlobal(Offset.zero).dy;
+    final ids = _keys.keys.toList()..sort();
+    for (final i in ids) {
+      final ro = _keys[i]!.currentContext?.findRenderObject();
+      if (ro is RenderBox && ro.attached) {
+        final y = ro.localToGlobal(Offset.zero).dy;
+        if (y + ro.size.height / 2 >= top) return i;
+      }
+    }
+    return 0;
+  }
+
+  Future<void> _initAudio() async {
+    final a = ReaderAudio();
+    _audio = a;
+    await a.load(widget.track!.audio);
+    a.player.onDurationChanged.listen((d) {
+      if (mounted) setState(() => _dur = d);
+    });
+    _posSub = a.player.onPositionChanged.listen(_onPos);
+    _stateSub = a.player.onPlayerStateChanged.listen((s) {
+      final on = s == PlayerState.playing;
+      // الصوت الخلفي يشتغل مع القراءة ويقف معاها
+      if (on) {
+        final id = AppState.ambientId.value;
+        if (id != 'none') AmbientEngine.instance.play(id);
+      } else {
+        AmbientEngine.instance.pause();
+      }
+      if (mounted) setState(() => _playing = on);
+    });
+    if (mounted) setState(() {});
+  }
+
+  void _onPos(Duration p) {
+    final starts = _starts;
+    var verse = -1;
+    var group = 0;
+    if (starts != null && starts.isNotEmpty) {
+      final ms = p.inMilliseconds;
+      for (var i = 0; i < starts.length; i++) {
+        if (ms >= starts[i]) {
+          verse = i;
+        } else {
+          break;
+        }
+      }
+      if (verse >= 0) {
+        final start = starts[verse];
+        final end = verse + 1 < starts.length ? starts[verse + 1] : (start + 12000);
+        final span = (end - start).clamp(1, 1 << 30);
+        final f = ((ms - start) / span).clamp(0.0, 0.999);
+        final words = _verses[verse].split(' ').length;
+        final groups = ((words + 3) ~/ 4).clamp(1, 999);
+        group = (f * groups).floor();
+      }
+    }
+    if (verse != _activeVerse || group != _activeGroup) {
+      final changedVerse = verse != _activeVerse;
+      setState(() {
+        _activeVerse = verse;
+        _activeGroup = group;
+        _pos = p;
+      });
+      if (changedVerse && verse >= 0) _scrollTo(verse);
+    } else {
+      setState(() => _pos = p);
+    }
+  }
+
+  void _scrollTo(int verse) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[verse]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, alignment: 0.35, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _posSub?.cancel();
+    _sleepTimer?.cancel();
+    _stateSub?.cancel();
+    _audio?.player.pause();
+    AmbientEngine.instance.stop();
+    _audio?.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle() async {
+    final a = _audio;
+    if (a == null) return;
+    if (_playing) {
+      await a.pause();
+    } else {
+      await a.play();
+    }
+  }
+
+  Future<void> _seekToVerse(int verse) async {
+    final starts = _starts;
+    if (starts == null || verse >= starts.length) return;
+    await _audio?.seek(Duration(milliseconds: starts[verse]));
+    if (!_playing) await _audio?.play();
+  }
+
+  String _fmt(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.bgId,
+      builder: (context, id, _) {
+        final bg = AppState.bgById(id);
+        final fg = textOn(bg);
+        final book = Bible.books[widget.bookIndex];
+        final ref = '${book.name}:${widget.chapter}';
+        final marked = AppState.isBookmarked(ref);
+        return Scaffold(
+          body: BgBackdrop(
+            bg: bg,
+            glow: true,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  TopBar(
+                    title: '${book.name} ${widget.chapter}',
+                    color: fg,
+                    actions: [
+                      IconButton(
+                        icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: accentNow(), size: 22),
+                        onPressed: () {
+                          setState(() => AppState.toggleBookmark(ref));
+                        },
+                      ),
+                      IconButton(
+                        key: _toolsBtnKey,
+                        icon: Icon(Icons.apps_rounded, color: fg, size: 22),
+                        onPressed: _showToolsSheet,
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.text_fields, color: fg, size: 22),
+                        onPressed: _showFontSheet,
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.tune, color: fg, size: 22),
+                        onPressed: _showThemeSheet,
+                      ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Stack(children: [
+                    AnimatedBuilder(
+                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map]),
+                      builder: (context, _) {
+                        final scale = AppState.fontScale.value;
+                        final size = 21.0 * scale;
+                        return ListView.builder(
+                          controller: _scroll,
+                          padding: EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 230 : 40),
+                          itemCount: _verses.length,
+                          itemBuilder: (context, i) {
+                            final key = _keys.putIfAbsent(i, () => GlobalKey());
+                            final isActive = i == _activeVerse;
+                            return GestureDetector(
+                              onTap: _selecting
+                                  ? () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i))
+                                  : (widget.track != null ? () => _seekToVerse(i) : null),
+                              onLongPress: () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i)),
+                              child: AnimatedContainer(
+                                key: key,
+                                duration: motion(context, 180),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: _verseDecoration(i),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      width: 34,
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(top: 9),
+                                        child: Text(arNum(i + 1),
+                                            style: TextStyle(
+                                                color: isActive ? cyan : cyan.withValues(alpha: 0.6),
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700)),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text.rich(
+                                        TextSpan(children: _spans(i, size, fg, bg, isActive)),
+                                        textAlign: TextAlign.right,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    Positioned(
+                      left: 0, right: 0, bottom: 0,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        AnimatedSwitcher(
+                          duration: motion(context, 180),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: _selecting
+                              ? Padding(
+                                  key: const ValueKey('sel'),
+                                  padding: EdgeInsets.fromLTRB(14, 0, 14, widget.track != null ? 8 : 14),
+                                  child: _selectionBar())
+                              : const SizedBox.shrink(key: ValueKey('nosel')),
+                        ),
+                        if (widget.track != null)
+                          Padding(padding: const EdgeInsets.only(bottom: 10), child: _playerBar(bg, fg)),
+                      ]),
+                    ),
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  List<InlineSpan> _spans(int i, double size, Color fg, BgTheme bg, bool isActive) {
+    final base = TextStyle(
+      color: fg,
+      fontSize: size,
+      fontWeight: FontWeight.w500,
+      height: 1.95,
+    );
+    final spans = <InlineSpan>[];
+    final shown = AppState.tashkeel.value ? _verses[i] : AppState.stripTashkeel(_verses[i]);
+    if (!isActive) {
+      spans.add(TextSpan(text: shown, style: base));
+      return spans;
+    }
+    // فقاعة مدوّرة أزرق فاتح حوالين الجزء اللي بيتقرأ دلوقتي
+    final words = shown.split(' ');
+    var k = 0;
+    while (k < words.length) {
+      final g = k ~/ 4;
+      if (g == _activeGroup) {
+        final end = (k + 4 > words.length) ? words.length : k + 4;
+        final phrase = words.sublist(k, end).join(' ');
+        spans.add(WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            padding: EdgeInsets.symmetric(horizontal: size * 1.26, vertical: size * 0.55),
+            decoration: BoxDecoration(
+              color: bg.light ? const Color(0xFFB4D6F7) : const Color(0xFFCFE4FB),
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: [
+                BoxShadow(color: const Color(0xFF267AFF).withValues(alpha: 0.35), blurRadius: 12, spreadRadius: 1),
+              ],
+            ),
+            child: Text(
+              phrase,
+              style: base.copyWith(
+                color: const Color(0xFF0B1220),
+                height: 1.28,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ));
+        if (end < words.length) spans.add(TextSpan(text: ' ', style: base));
+        k = end;
+      } else {
+        spans.add(TextSpan(
+          text: '${words[k]}${k == words.length - 1 ? '' : ' '}',
+          style: base,
+        ));
+        k++;
+      }
+    }
+    return spans;
+  }
+
+  Widget _playerBar(BgTheme bg, Color fg) {
+    final dur = _dur.inMilliseconds == 0 ? 1 : _dur.inMilliseconds;
+    final v = (_pos.inMilliseconds / dur).clamp(0.0, 1.0);
+    final last = _verses.length - 1;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GlassCard(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(widget.track!.subtitle,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                ),
+                Text('${_fmt(_pos)} / ${_fmt(_dur)}',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  iconSize: 30,
+                  icon: const Icon(Icons.skip_next_rounded, color: Colors.white),
+                  onPressed: () => _seekToVerse((_activeVerse < 0 ? 0 : _activeVerse - 1).clamp(0, last)),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
+                  onTap: _toggle,
+                  child: SizedBox(
+                    width: 66,
+                    height: 66,
+                    child: CustomPaint(
+                      painter: ProgressRingPainter(v),
+                      child: Center(
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(colors: [primary, royal]),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 180),
+                            child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                key: ValueKey(_playing), color: Colors.white, size: 30),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                IconButton(
+                  iconSize: 30,
+                  icon: const Icon(Icons.skip_previous_rounded, color: Colors.white),
+                  onPressed: () => _seekToVerse((_activeVerse + 1).clamp(0, last)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 0),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _ctlChip(Icons.speed, '${_speed == _speed.roundToDouble() ? _speed.toStringAsFixed(1) : _speed}x', _cycleSpeed),
+                _ctlChip(Icons.spa_outlined, 'أصوات', _showAmbientSheet),
+                _ctlChip(Icons.nightlight_outlined,
+                    _sleepEnd == null ? 'نوم' : '${_sleepEnd!.difference(DateTime.now()).inMinutes + 1} د',
+                    _showSleepSheet),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _ctlChip(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          color: Colors.white.withValues(alpha: 0.07),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 17, color: cyan),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+    );
+  }
+
+  void _cycleSpeed() {
+    const steps = [0.75, 1.0, 1.25, 1.5, 2.0];
+    final i = steps.indexOf(_speed);
+    final n = steps[(i + 1) % steps.length];
+    _audio?.player.setPlaybackRate(n);
+    setState(() => _speed = n);
+  }
+
+  void _setSleep(int? minutes) {
+    _sleepTimer?.cancel();
+    if (minutes == null) {
+      setState(() => _sleepEnd = null);
+      return;
+    }
+    setState(() => _sleepEnd = DateTime.now().add(Duration(minutes: minutes)));
+    _sleepTimer = Timer(Duration(minutes: minutes), () async {
+      await _audio?.player.pause();
+      await AmbientEngine.instance.pause();
+      if (mounted) setState(() => _sleepEnd = null);
+    });
+  }
+
+  void _showSleepSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      isScrollControlled: true,
+      builder: (context) => GlassSheet(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: SingleChildScrollView(child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('مؤقت النوم', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const Text('يوقف الصوت لوحده بعد المدة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+                const SizedBox(height: 10),
+                for (final m in [10, 15, 30, 45, 60])
+                  ListTile(
+                    dense: true,
+                    title: Text('$m دقيقة'),
+                    onTap: () {
+                      _setSleep(m);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ListTile(
+                  dense: true,
+                  title: const Text('إيقاف المؤقت'),
+                  onTap: () {
+                    _setSleep(null);
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+            )),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showAmbientSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      isScrollControlled: true,
+      builder: (context) => GlassSheet(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('الأصوات الخلفية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const Text('صوت هادي يشتغل ورا القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+                const SizedBox(height: 8),
+                ValueListenableBuilder<double>(
+                  valueListenable: AppState.ambientVolume,
+                  builder: (context, vol, _) => Row(children: [
+                    const Icon(Icons.volume_up, size: 20, color: Colors.white),
+                    Expanded(
+                      child: Slider(
+                        value: vol,
+                        onChanged: (nv) {
+                          AppState.ambientVolume.value = nv;
+                          AppState.prefs.setDouble('ambientVolume', nv);
+                          AmbientEngine.instance.setVolume(nv);
+                        },
+                      ),
+                    ),
+                  ]),
+                ),
+                Flexible(
+                  child: ValueListenableBuilder<String>(
+                    valueListenable: AppState.ambientId,
+                    builder: (context, sel, _) => ListView(
+                      shrinkWrap: true,
+                      children: [
+                        ListTile(
+                          title: const Text('بدون'),
+                          trailing: sel == 'none' ? const Icon(Icons.check, color: Colors.white) : null,
+                          onTap: () {
+                            AppState.setAmbient('none');
+                            AmbientEngine.instance.stop();
+                          },
+                        ),
+                        for (final a in AppState.ambients)
+                          ListTile(
+                            title: Text(a.label),
+                            trailing: sel == a.id ? const Icon(Icons.check, color: Colors.white) : null,
+                            onTap: () {
+                              AppState.setAmbient(a.id);
+                              if (_playing) AmbientEngine.instance.play(a.id);
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showFontSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (context) => GlassSheet(child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: ValueListenableBuilder<double>(
+            valueListenable: AppState.fontScale,
+            builder: (context, scale, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('حجم الخط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.remove_circle_outline, color: accentNow()),
+                      onPressed: () => AppState.setFontScale((scale - 0.1).clamp(0.8, 1.8)),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        value: scale,
+                        min: 0.8,
+                        max: 1.8,
+                        divisions: 10,
+                        activeColor: accentNow(),
+                        onChanged: AppState.setFontScale,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.add_circle_outline, color: accentNow()),
+                      onPressed: () => AppState.setFontScale((scale + 0.1).clamp(0.8, 1.8)),
+                    ),
+                  ],
+                ),
+                Text('نص تجريبي بحجم ${(19 * scale).round()}',
+                    style: TextStyle(fontSize: 19 * scale, fontWeight: FontWeight.w600, height: 1.6)),
+                const SizedBox(height: 6),
+                const Divider(height: 20),
+                ValueListenableBuilder<bool>(
+                  valueListenable: AppState.tashkeel,
+                  builder: (context, on, _) => Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('التشكيل',
+                                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                            Text(on ? 'النص بالتشكيل الكامل' : 'النص من غير تشكيل',
+                                style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.65))),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: on,
+                        activeThumbColor: accentNow(),
+                        onChanged: AppState.setTashkeel,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        ),
+      ),
+    );
+  }
+
+
+  BoxDecoration _verseDecoration(int i) {
+    final line = Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)));
+    final hk = Highlights.map.value[Highlights.key(widget.bookIndex, widget.chapter, i + 1)];
+    final hc = hk == null ? null : kHighlightColors[hk];
+    if (_sel.contains(i)) {
+      return BoxDecoration(
+        color: const Color(0xFF123FCE).withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cyan.withValues(alpha: 0.42)),
+      );
+    }
+    if (hc != null) {
+      return BoxDecoration(
+        color: hc.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(right: BorderSide(color: hc, width: 3)),
+      );
+    }
+    return BoxDecoration(border: line);
+  }
+
+  String _verseText(int i) =>
+      AppState.tashkeel.value ? _verses[i] : AppState.stripTashkeel(_verses[i]);
+
+  String _refFor(List<int> idx) {
+    final name = Bible.books[widget.bookIndex].name;
+    if (idx.length == 1) return '$name ${arNum(widget.chapter)}:${arNum(idx.first + 1)}';
+    var consecutive = true;
+    for (var k = 1; k < idx.length; k++) {
+      if (idx[k] != idx[k - 1] + 1) consecutive = false;
+    }
+    if (consecutive) return '$name ${arNum(widget.chapter)}:${arNum(idx.first + 1)}-${arNum(idx.last + 1)}';
+    return '$name ${arNum(widget.chapter)}:${idx.map((e) => arNum(e + 1)).join('، ')}';
+  }
+
+  String _selectionText() {
+    final idx = _sel.toList()..sort();
+    if (idx.length == 1) return '${_refFor(idx)}\n${_verseText(idx.first)}';
+    return '${_refFor(idx)}\n\n${idx.map((i) => '${arNum(i + 1)} ${_verseText(i)}').join('\n')}';
+  }
+
+  void _toast(String m) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(m, style: const TextStyle(fontFamily: 'Cairo')),
+      duration: const Duration(seconds: 2),
+      behavior: SnackBarBehavior.floating,
+    ));
+  }
+
+  Widget _selBtn(IconData icon, String label, VoidCallback onTap) => PressScale(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: Colors.white, size: 21),
+            const SizedBox(height: 3),
+            Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white70)),
+          ]),
+        ),
+      );
+
+  Widget _selectionBar() {
+    final reduce = MediaQuery.of(context).disableAnimations;
+    return Center(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: reduce ? 1 : 0, end: 1),
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        builder: (_, t, c) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 18), child: c)),
+        child: GlassPanel(
+          radius: BorderRadius.circular(34),
+          sigma: 20,
+          opacity: 0.66,
+          glow: cyan,
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            PressScale(
+              onTap: () => setState(_sel.clear),
+              child: Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.08)),
+                child: const Icon(Icons.close_rounded, color: Colors.white70, size: 18),
+              ),
+            ),
+            const SizedBox(width: 8),
+            // عداد متحرك
+            Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: primary.withValues(alpha: 0.28)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedSwitcher(
+                  duration: motion(context, 180),
+                  transitionBuilder: (w, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(a), child: w)),
+                  child: Text(arNum(_sel.length), key: ValueKey(_sel.length), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
+                ),
+                const SizedBox(width: 5),
+                Text(_sel.length == 1 ? 'آية' : 'آيات', style: const TextStyle(fontSize: 12, color: Colors.white70)),
+              ]),
+            ),
+            Container(width: 1, height: 26, margin: const EdgeInsets.symmetric(horizontal: 4), color: Colors.white12),
+            _selBtn(Icons.copy_rounded, 'نسخ', () async {
+              await Clipboard.setData(ClipboardData(text: _selectionText()));
+              if (mounted) _toast('تم نسخ الآيات');
+              setState(_sel.clear);
+            }),
+            _selBtn(Icons.palette_outlined, 'تلوين', _showColorSheet),
+            _selBtn(Icons.ios_share_rounded, 'مشاركة', () {
+              final text = _selectionText();
+              final idx = _sel.toList()..sort();
+              if (idx.length == 1) {
+                showVerseShareSheet(context, bookIndex: widget.bookIndex, chapter: widget.chapter, verse: idx.first + 1);
+              } else {
+                SharePlus.instance.share(ShareParams(text: text));
+              }
+              setState(_sel.clear);
+            }),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _showColorSheet() {
+    final keys = _sel.map((i) => Highlights.key(widget.bookIndex, widget.chapter, i + 1)).toList();
+    final cur = keys.map((k) => Highlights.map.value[k]).toSet();
+    final String? current = cur.length == 1 ? cur.first : null;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.25),
+      builder: (ctx) {
+        String? picked = current;
+        return StatefulBuilder(builder: (ctx, setS) {
+          Future<void> apply(String? c) async {
+            setS(() => picked = c);
+            Highlights.set(keys, c);
+            await Future<void>.delayed(const Duration(milliseconds: 260));
+            if (ctx.mounted) Navigator.pop(ctx);
+            if (mounted) {
+              setState(_sel.clear);
+              _toast(c == null ? 'تمت إزالة التلوين' : 'تم التلوين');
+            }
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(28, 0, 28, 18),
+            child: GlassPanel(
+              radius: BorderRadius.circular(34),
+              sigma: 24,
+              opacity: 0.66,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: SafeArea(
+                top: false,
+                child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (final e in kHighlightColors.entries) ...[
+                    PressScale(
+                      onTap: () => apply(e.key),
+                      child: AnimatedContainer(
+                        duration: motion(ctx, 180),
+                        curve: Curves.easeOutCubic,
+                        width: 42, height: 42,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: picked == e.key ? Colors.white : Colors.transparent, width: 2),
+                        ),
+                        child: Container(
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: e.value),
+                          child: AnimatedOpacity(
+                            duration: motion(ctx, 180),
+                            opacity: picked == e.key ? 1 : 0,
+                            child: const Icon(Icons.check_rounded, size: 18, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Container(width: 1, height: 28, margin: const EdgeInsets.only(left: 2, right: 8), color: Colors.white12),
+                  PressScale(
+                    onTap: () => apply(null),
+                    child: Container(
+                      width: 36, height: 36,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.08)),
+                      child: const Icon(Icons.format_color_reset, size: 19, color: Colors.white70),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
+
+
+  final GlobalKey _toolsBtnKey = GlobalKey();
+
+  Widget _press({required Widget child, required VoidCallback? onTap}) => PressScale(onTap: onTap, child: child);
+
+  void _showToolsSheet() {
+    final book = Bible.books[widget.bookIndex];
+    final hasComm = Commentary.has(widget.bookIndex);
+    // مورفينغ خفيف: اللوحة تتوسع من مكان زر الأدوات (الموضع والحجم والشفافية)، والإغلاق عكسها.
+    Offset? from;
+    final rb = _toolsBtnKey.currentContext?.findRenderObject() as RenderBox?;
+    if (rb != null && rb.hasSize) from = rb.localToGlobal(rb.size.center(Offset.zero));
+    final screen = MediaQuery.of(context).size;
+    final reduce = MediaQuery.of(context).disableAnimations;
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'إغلاق',
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      transitionDuration: Duration(milliseconds: reduce ? 1 : 360),
+      transitionBuilder: (ctx, anim, _, child) {
+        final t = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+        final panelCenter = Offset(screen.width / 2, screen.height - 290);
+        final d = (from ?? Offset(screen.width / 2, screen.height)) - panelCenter;
+        return AnimatedBuilder(
+          animation: t,
+          builder: (_, c) => Opacity(
+            opacity: Curves.easeOut.transform(t.value.clamp(0.0, 1.0)),
+            child: Transform.translate(
+              offset: Offset(d.dx * (1 - t.value), d.dy * (1 - t.value)),
+              child: Transform.scale(scale: 0.3 + 0.7 * t.value, child: c),
+            ),
+          ),
+          child: child,
+        );
+      },
+      pageBuilder: (ctx, _, __) => Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          color: Colors.transparent,
+          child: GlassSheetPanel(
+            child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // رأس: عنوان + مرجع + إغلاق
+            Rise(
+              index: 0,
+              child: Row(children: [
+                const Text('أدوات القراءة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(width: 10),
+                Text('${book.name} ${arNum(widget.chapter)}', style: const TextStyle(fontSize: 12.5, color: Colors.white54)),
+                const Spacer(),
+                _press(
+                  onTap: () => Navigator.pop(ctx),
+                  child: Container(
+                    width: 34, height: 34,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.08)),
+                    child: const Icon(Icons.close_rounded, size: 18, color: Colors.white70),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            // البحث: العنصر الرئيسي
+            Rise(
+              index: 1,
+              child: _press(
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen()));
+                },
+                child: Container(
+                  height: 58,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(29),
+                    gradient: LinearGradient(colors: [primary.withValues(alpha: 0.38), const Color(0xFF123FCE).withValues(alpha: 0.30)]),
+                    border: Border.all(color: cyan.withValues(alpha: 0.45), width: 0.9),
+                    boxShadow: [BoxShadow(color: cyan.withValues(alpha: 0.16), blurRadius: 22, spreadRadius: -8)],
+                  ),
+                  child: Row(children: [
+                    const Icon(Icons.search_rounded, color: Colors.white, size: 24),
+                    const SizedBox(width: 12),
+                    const Text('ابحث في الكتاب المقدس', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            // حفظ القراءة: أداة سريعة بشكل مختلف
+            Rise(
+              index: 2,
+              child: _press(
+                onTap: () {
+                  final v = (_selecting ? (_sel.toList()..sort()).first : (_activeVerse >= 0 && _playing ? _activeVerse : _firstVisibleVerse())) + 1;
+                  AppState.saveReading(book.name, widget.chapter, v);
+                  Navigator.pop(ctx);
+                  _toast('تم حفظ موضع القراءة: ${book.name} ${arNum(widget.chapter)}:${arNum(v)}');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white.withValues(alpha: 0.06),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 0.8),
+                  ),
+                  child: Row(children: [
+                    Container(
+                      width: 30, height: 30,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: cyan.withValues(alpha: 0.16)),
+                      child: const Icon(Icons.bookmark_add_outlined, size: 17, color: cyan),
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(child: Text('حفظ القراءة', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))),
+                    Text('${book.name} ${arNum(widget.chapter)}:${arNum((_selecting ? (_sel.toList()..sort()).first : (_activeVerse >= 0 && _playing ? _activeVerse : _firstVisibleVerse())) + 1)}',
+                        style: const TextStyle(fontSize: 12, color: Colors.white54)),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Rise(index: 3, child: Padding(padding: EdgeInsets.only(right: 4, bottom: 8), child: Text('أدوات الدراسة', style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.w700)))),
+            // التفسير: أداة الدراسة المتاحة
+            Rise(
+              index: 4,
+              child: _press(
+                onTap: hasComm
+                    ? () {
+                        Navigator.pop(ctx);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => CommentaryScreen(bookIndex: widget.bookIndex, chapter: widget.chapter)));
+                      }
+                    : null,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    color: Colors.white.withValues(alpha: hasComm ? 0.08 : 0.03),
+                    border: Border.all(color: (hasComm ? cyan : Colors.white).withValues(alpha: hasComm ? 0.30 : 0.08), width: 0.8),
+                  ),
+                  child: Row(children: [
+                    Icon(Icons.menu_book_outlined, size: 22, color: hasComm ? cyan : Colors.white30),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('التفسير', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: hasComm ? Colors.white : Colors.white54)),
+                        Text(hasComm ? 'القمص تادرس يعقوب ملطي · القمص أنطونيوس فكري' : 'قيد التوثيق',
+                            style: const TextStyle(fontSize: 11.5, color: Colors.white54)),
+                      ]),
+                    ),
+                    if (hasComm) const Icon(Icons.chevron_left, size: 20, color: Colors.white38),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Rise(
+              index: 5,
+              child: Row(children: [
+                for (final e in const [(Icons.translate, 'إنجليزي'), (Icons.info_outline, 'مقدمة السفر'), (Icons.help_outline, 'أسئلة السفر')]) ...[
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: Colors.white.withValues(alpha: 0.025),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+                      ),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(e.$1, size: 19, color: Colors.white30),
+                        const SizedBox(height: 5),
+                        Text(e.$2, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white54)),
+                        const Text('قيد التوثيق', style: TextStyle(fontSize: 10, color: Colors.white30)),
+                      ]),
+                    ),
+                  ),
+                  if (e.$2 != 'أسئلة السفر') const SizedBox(width: 8),
+                ],
+              ]),
+            ),
+            const SizedBox(height: 14),
+            // أدوات مساعدة: نسخ الأصحاح + الآيات الملونة
+            Rise(
+              index: 6,
+              child: Row(children: [
+                _utilLink(Icons.copy_all_rounded, 'نسخ الأصحاح', () async {
+                  final all = List.generate(_verses.length, (i) => '${arNum(i + 1)} ${_verseText(i)}').join('\n');
+                  await Clipboard.setData(ClipboardData(text: '${book.name} ${arNum(widget.chapter)}\n\n$all'));
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (mounted) _toast('تم نسخ الأصحاح');
+                }),
+                Container(width: 1, height: 18, color: Colors.white12),
+                _utilLink(Icons.format_color_fill_rounded, 'الآيات الملونة', () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const HighlightsScreen()));
+                }),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+        ),
+      ),
+    );
+  }
+
+  Widget _utilLink(IconData icon, String label, VoidCallback onTap) => Expanded(
+        child: _press(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 18, color: Colors.white70),
+              const SizedBox(width: 7),
+              Text(label, style: const TextStyle(fontSize: 13, color: Colors.white70, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ),
+      );
+
+  void _showThemeSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      isScrollControlled: true,
+      builder: (context) => GlassSheet(child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('الخلفية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              _BgPicker(onPick: () => Navigator.pop(context)),
+              const SizedBox(height: 14),
+              const Text('الصوت المحيط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              ValueListenableBuilder<String>(
+                valueListenable: AppState.ambientId,
+                builder: (context, sel, _) => Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _ambientChip('none', 'بدون', sel),
+                    ...AppState.ambients.map((a) => _ambientChip(a.id, a.label, sel)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Text('مستوى الصوت', style: TextStyle(fontSize: 13)),
+                  Expanded(
+                    child: ValueListenableBuilder<double>(
+                      valueListenable: AppState.ambientVolume,
+                      builder: (context, v, _) => Slider(
+                        value: v,
+                        activeColor: accentNow(),
+                        onChanged: (nv) {
+                          AppState.setVolume(nv);
+                          AmbientEngine.instance.setVolume(nv);
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ambientChip(String id, String label, String selected) {
+    final on = id == selected;
+    return GestureDetector(
+      onTap: () {
+        AppState.setAmbient(id);
+        if (id == 'none') {
+          AmbientEngine.instance.stop();
+        } else if (_playing) {
+          AmbientEngine.instance.play(id);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: on ? accentNow() : Colors.white24),
+        ),
+        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? accentNow() : Colors.white)),
+      ),
+    );
+  }
+}
+
+
+/// اختيار الخلفية: تبويب صور / فيديو، وشبكة بوسترات ثابتة (الفيديو ما بيشتغلش جوه الشبكة).
+class _BgPicker extends StatefulWidget {
+  final VoidCallback onPick;
+  const _BgPicker({required this.onPick});
+  @override
+  State<_BgPicker> createState() => _BgPickerState();
+}
+
+class _BgPickerState extends State<_BgPicker> {
+  late bool _videos = AppState.bgById(AppState.bgId.value).video != null;
+
+  Widget _seg(String label, IconData icon, bool on, VoidCallback tap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: tap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 44,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
+            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
+            const SizedBox(width: 6),
+            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = AppState.backgrounds.where((b) => _videos ? b.video != null : b.video == null).toList();
+    return Column(children: [
+      Row(children: [
+        _seg('صور', Icons.image_outlined, !_videos, () => setState(() => _videos = false)),
+        const SizedBox(width: 10),
+        _seg('فيديو', Icons.play_circle_outline, _videos, () => setState(() => _videos = true)),
+      ]),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 236,
+        child: ValueListenableBuilder<String>(
+          valueListenable: AppState.bgId,
+          builder: (context, sel, _) => GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 0.72),
+            itemCount: items.length,
+            itemBuilder: (context, i) {
+              final b = items[i];
+              final on = b.id == sel;
+              return GestureDetector(
+                onTap: () {
+                  AppState.setBg(b.id);
+                  widget.onPick();
+                },
+                child: Column(children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 2 : 1),
+                        image: b.asset != null ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover) : null,
+                        color: b.color,
+                      ),
+                      child: Stack(children: [
+                        if (b.video != null)
+                          Center(
+                            child: Container(
+                              width: 34, height: 34,
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: 0.55),
+                                  border: Border.all(color: Colors.white70)),
+                              child: Icon(on ? Icons.check : Icons.play_arrow_rounded, size: 20, color: on ? accentNow() : Colors.white),
+                            ),
+                          )
+                        else if (on)
+                          Positioned(
+                            top: 6, right: 6,
+                            child: Container(
+                              width: 20, height: 20,
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: accentNow()),
+                              child: const Icon(Icons.check, size: 14, color: Colors.black),
+                            ),
+                          ),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(b.label.replaceAll(' (فيديو)', ''),
+                      style: const TextStyle(fontSize: 11), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ]),
+              );
+            },
+          ),
+        ),
+      ),
+    ]);
+  }
+}
