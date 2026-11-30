@@ -1,12 +1,58 @@
-.dart_tool/
-build/
-.flutter-plugins*
-.packages
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
 *.iml
+*.ipr
+*.iws
 .idea/
-# Copyrighted reader media - private test copies stay local, never in git
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Content kept out of the public repo (build locally only)
+assets/audio/agpeya-*.ogg
+assets/audio/barsoum-*.ogg
+assets/audio/nasshi-*.ogg
 assets/img/
-assets/audio/barsoum-mark1.ogg
-assets/audio/nasshi-mark1.ogg
-assets/audio/agpeya-bakr-psalm1.ogg
-assets/audio/agpeya-bakr-part1.ogg
+assets/mark_commentary.json
+assets/deutero.json
+android/local.properties
+*.keystore
+*.jks
+assets/bible.json
+assets/timings.json
