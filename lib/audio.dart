@@ -1,0 +1,96 @@
+import 'package:audioplayers/audioplayers.dart';
+
+import 'app_state.dart';
+
+/// Both the reader and the ambient bed use this context: no audio focus
+/// requests, so the two players mix instead of pausing each other.
+/// audioplayers' AssetSource already prefixes 'assets/', so a manifest path
+/// like 'assets/ambient/rain.ogg' must be trimmed or the lookup silently fails.
+String assetKey(String path) =>
+    path.startsWith('assets/') ? path.substring('assets/'.length) : path;
+
+AudioContext mixingContext() => AudioContext(
+      android: const AudioContextAndroid(
+        isSpeakerphoneOn: true,
+        audioMode: AndroidAudioMode.normal,
+        stayAwake: false,
+        contentType: AndroidContentType.music,
+        usageType: AndroidUsageType.media,
+        audioFocus: AndroidAudioFocus.none,
+      ),
+      iOS: AudioContextIOS(
+        category: AVAudioSessionCategory.playback,
+        options: const {AVAudioSessionOptions.mixWithOthers},
+      ),
+    );
+
+class AmbientEngine {
+  AmbientEngine._();
+  static final AmbientEngine instance = AmbientEngine._();
+
+  AudioPlayer? _player;
+  String? currentId;
+
+  Future<AudioPlayer> _ensure() async {
+    if (_player != null) return _player!;
+    final p = AudioPlayer();
+    await p.setAudioContext(mixingContext());
+    await p.setReleaseMode(ReleaseMode.loop);
+    _player = p;
+    return p;
+  }
+
+  Future<void> play(String id, {double? volume}) async {
+    final a = AppState.ambientById(id);
+    if (a == null) {
+      await stop();
+      return;
+    }
+    final p = await _ensure();
+    await p.setVolume(volume ?? AppState.ambientVolume.value);
+    if (currentId == id && p.state == PlayerState.playing) return;
+    currentId = id;
+    await p.stop();
+    await p.setSource(AssetSource(assetKey(a.asset)));
+    await p.resume();
+  }
+
+  Future<void> setVolume(double v) async {
+    await _player?.setVolume(v);
+  }
+
+  Future<void> stop() async {
+    currentId = null;
+    await _player?.stop();
+  }
+
+  Future<void> pause() async {
+    await _player?.pause();
+  }
+}
+
+class ReaderAudio {
+  final AudioPlayer player = AudioPlayer();
+  String? _loaded;
+  bool ready = false;
+
+  Future<void> load(String asset) async {
+    if (ready && _loaded == asset) return;
+    ready = false;
+    await player.setAudioContext(mixingContext());
+    await player.setReleaseMode(ReleaseMode.stop);
+    await player.setSource(AssetSource(assetKey(asset)));
+    _loaded = asset;
+    ready = true;
+  }
+
+  Future<void> play() async {
+    await player.resume();
+  }
+
+  Future<void> pause() async => player.pause();
+
+  Future<void> seek(Duration d) async => player.seek(d);
+
+  Future<void> dispose() async => player.dispose();
+}
