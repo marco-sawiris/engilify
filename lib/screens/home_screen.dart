@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../bible.dart';
+import '../widgets.dart';
+import 'bible_screen.dart';
+import 'mangalia_screen.dart';
+import 'reader_screen.dart';
+import 'video_diag_screen.dart';
+
+/// الرئيسية: تخطيط تحريري "دفتر الكلمة": عنوان كبير، آية اليوم، وفهرس مرقّم بخطوط رفيعة.
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  static const _verses = [
+    ['يوحنا', 3, 16],
+    ['المزامير', 23, 1],
+    ['متى', 11, 28],
+    ['فيلبي', 4, 13],
+    ['رومية', 8, 28],
+    ['إشعياء', 41, 10],
+    ['الأمثال', 3, 5],
+    ['يوحنا', 14, 27],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.bgId,
+      builder: (context, id, _) {
+        final bg = AppState.bgById(id);
+        return Scaffold(
+          body: BgBackdrop(
+            bg: bg,
+            child: Stack(
+              children: [
+                const CyanGlow(alignment: Alignment.topRight, size: 420, opacity: 0.20),
+                Positioned(
+                  top: -70,
+                  left: -90,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 260,
+                      height: 260,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: cyan.withValues(alpha: 0.16), width: 1.5),
+                      ),
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(26, 30, 26, 32),
+                    children: [
+                      Text('Engilify',
+                          style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.13).clamp(40.0, 58.0), fontWeight: FontWeight.w800, height: 1.1)),
+                      const SizedBox(height: 10),
+                      Row(children: [
+                        Container(width: 44, height: 3, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text('بدل ما تسمع سبوتيفاي اسمع الانجيل',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13.5)),
+                        ),
+                      ]),
+                      const SizedBox(height: 22),
+                      _verseOfDay(),
+                      GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onLongPress: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoDiagScreen())),
+                        child: const SizedBox(height: 30, width: double.infinity),
+                      ),
+                      _LedgerRow(
+                        no: '١',
+                        title: 'الكتاب المقدس',
+                        subtitle: 'العهد القديم · العهد الجديد · الأسفار القانونية كاملة',
+                        onTap: () => _open(context, const BibleScreen()),
+                      ),
+                      _LedgerRow(
+                        no: '٢',
+                        title: 'المنجلية',
+                        subtitle: 'الأجبية والقطمارس والخولاجي',
+                        onTap: () => _open(context, const MangaliaScreen()),
+                      ),
+                      if (AppState.lastBook.isNotEmpty) ...[
+                        const SizedBox(height: 30),
+                        const _LedgerLabel('كمّل من حيث وقفت'),
+                        _ContinueRow(),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _verseOfDay() {
+    final now = DateTime.now();
+    final day = now.difference(DateTime(now.year)).inDays;
+    final ref = _verses[day % _verses.length];
+    return FutureBuilder<void>(
+      future: Bible.load(),
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 150);
+        final i = Bible.indexOfBook(ref[0] as String);
+        if (i < 0) return const SizedBox(height: 0);
+        final ch = Bible.books[i].chapters[(ref[1] as int) - 1];
+        final text = ch[(ref[2] as int) - 1];
+        return Container(
+          padding: const EdgeInsets.fromLTRB(0, 4, 18, 4),
+          decoration: const BoxDecoration(
+            border: Border(right: BorderSide(color: cyan, width: 2.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('آية اليوم',
+                  style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
+              const SizedBox(height: 5),
+              Text(text,
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 14, height: 1.8, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 4),
+              Text('${ref[0]} ${ref[1]}:${ref[2]}',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static void _open(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+}
+
+class _LedgerLabel extends StatelessWidget {
+  final String text;
+  const _LedgerLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(children: [
+        Text(text, style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
+        const SizedBox(width: 12),
+        Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.14))),
+      ]),
+    );
+  }
+}
+
+class _LedgerRow extends StatelessWidget {
+  final String no;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  const _LedgerRow({required this.no, required this.title, required this.subtitle, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12))),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 64,
+              child: Text(no,
+                  style: TextStyle(
+                      color: primary.withValues(alpha: 0.95), fontSize: 38, fontWeight: FontWeight.w800, height: 1)),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_left, color: cyan, size: 28),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContinueRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        final i = Bible.indexOfBook(AppState.lastBook);
+        if (i >= 0) {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: i, chapter: AppState.lastChapter, startVerse: AppState.savedVerseFor(AppState.lastBook, AppState.lastChapter))));
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(children: [
+          const Icon(Icons.play_circle_outline, color: cyan, size: 30),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text('${AppState.lastBook} ${AppState.lastChapter}',
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+          ),
+          const Icon(Icons.chevron_left, color: cyan, size: 24),
+        ]),
+      ),
+    );
+  }
+}
