@@ -1,0 +1,613 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import 'screens/video_diag_screen.dart';
+
+
+import 'app_state.dart';
+
+class GlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+  final double strength;
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 28,
+    this.strength = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strength.clamp(0.0, 2.0);
+    final r = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF000000).withValues(alpha: 0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24 * t, sigmaY: 24 * t),
+          child: Stack(
+            children: [
+              // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: r,
+                    color: const Color(0xFF000000).withValues(alpha: 0.28),
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.14),
+                        Colors.white.withValues(alpha: 0.04),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // لمعة علوية
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: radius * 1.6,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.16),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // الحد اللامع
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: r,
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.42), width: 1.2),
+                    ),
+                  ),
+                ),
+              ),
+              Container(padding: padding, child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// زرار "عدسة زجاج سائلة": تعبئة شفافة + لمعة علوية + حلقة قوية + بادج دائري.
+class GlassButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double height;
+  final double width;
+  const GlassButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.height = 46,
+    this.width = 172,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(height / 2);
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            height: height,
+            width: width,
+            padding: EdgeInsets.fromLTRB(height * 0.42, 0, 14, 0),
+            decoration: BoxDecoration(
+              borderRadius: r,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: 0.30),
+                  Colors.white.withValues(alpha: 0.12),
+                  Colors.white.withValues(alpha: 0.06),
+                ],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
+                ),
+                BoxShadow(
+                  color: primary.withValues(alpha: 0.35),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.centerRight,
+              children: [
+                // لمعة عدسة أعلى الزرار
+                Positioned(
+                  top: 0,
+                  left: height * 0.5,
+                  right: height * 0.5,
+                  child: Container(
+                    height: height * 0.42,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(height / 2)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.white.withValues(alpha: 0.42), Colors.white.withValues(alpha: 0)],
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: height * 0.72,
+                    height: height * 0.72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: midnight.withValues(alpha: 0.55),
+                      border: Border.all(color: cyan.withValues(alpha: 0.45), width: 1),
+                    ),
+                    child: Icon(icon, size: height * 0.36, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class BgBackdrop extends StatelessWidget {
+  final BgTheme bg;
+  final Widget child;
+  final bool glow;
+  const BgBackdrop({super.key, required this.bg, required this.child, this.glow = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (bg.video != null)
+          VideoBackdrop(asset: bg.video!, poster: bg.asset)
+        else if (bg.asset != null)
+          ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+            child: Image.asset(bg.asset!, fit: BoxFit.cover),
+          )
+        else
+          Container(color: bg.color ?? deepNavy),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: bg.light
+                  ? [
+                      Colors.white.withValues(alpha: 0.42 * bg.scrim),
+                      Colors.white.withValues(alpha: 0.80 * bg.scrim)
+                    ]
+                  : [
+                      Colors.black.withValues(alpha: (bg.video != null ? 0.74 : 0.46) * bg.scrim),
+                      Colors.black.withValues(alpha: (bg.video != null ? 0.92 : 0.84) * bg.scrim)
+                    ],
+            ),
+          ),
+        ),
+        if (glow) const CyanGlow(alignment: Alignment.topCenter, size: 460, opacity: 0.20),
+        child,
+      ],
+    );
+  }
+}
+
+/// Accent colour for the current background: gold only where it contrasts.
+/// Warm golden scenes (candles, fire, bokeh) get a neutral near-white instead.
+Color accentOn(BgTheme bg) => bg.warm ? const Color(0xFFEDEFF2) : gold;
+
+Color accentNow() => accentOn(AppState.bgById(AppState.bgId.value));
+
+Color textOn(BgTheme bg, {double alpha = 1}) =>
+    (bg.light ? const Color(0xFF0B1220) : lbni).withValues(alpha: alpha);
+
+Color subtleOn(BgTheme bg) => bg.light ? const Color(0xFF0B1220).withValues(alpha: 0.65) : lbni.withValues(alpha: 0.72);
+
+class TopBar extends StatelessWidget {
+  final String title;
+  final List<Widget> actions;
+  final Color color;
+  const TopBar({super.key, required this.title, this.actions = const [], this.color = Colors.white});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          icon: Icon(Icons.arrow_back_ios_new, color: color, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        Expanded(
+          child: Text(title,
+              style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w700),
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right),
+        ),
+        ...actions,
+      ],
+    );
+  }
+}
+
+/// Frosted sheet used by every bottom picker, so the photo behind stays visible.
+class GlassSheet extends StatelessWidget {
+  final Widget child;
+  const GlassSheet({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: 0.20),
+                Colors.white.withValues(alpha: 0.09),
+              ],
+            ),
+            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.28))),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Looping, silent, cropped video background. Falls back to its poster still
+/// while the first frame decodes and if the platform refuses to play.
+class VideoBackdrop extends StatefulWidget {
+  final String asset;
+  final String? poster;
+  const VideoBackdrop({super.key, required this.asset, this.poster});
+
+  @override
+  State<VideoBackdrop> createState() => _VideoBackdropState();
+}
+
+/// متحكم واحد مشترك لكل شاشات التطبيق: بيتفتح مرة واحدة ويفضل شغال،
+/// فمفيش وميض أو رجوع للصورة الثابتة مع كل تنقل بين الشاشات.
+class _SharedVideo {
+  /// آخر خطأ تشغيل (بيظهر على الشاشة عشان نعرف السبب على الجهاز).
+  static final ValueNotifier<String?> error = ValueNotifier(null);
+
+  static final Map<String, VideoPlayerController> _map = {};
+  static final Map<String, Future<VideoPlayerController?>> _pending = {};
+
+  static Future<VideoPlayerController?> get(String asset) {
+    final ok = _map[asset];
+    if (ok != null && ok.value.isInitialized && !ok.value.hasError) return Future.value(ok);
+    return _pending[asset] ??= _open(asset);
+  }
+
+  static Future<VideoPlayerController?> _open(String asset) async {
+    for (var i = 0; i < 3; i++) {
+      final c = VideoPlayerController.asset(asset,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      try {
+        await c.initialize();
+        await c.setLooping(true);
+        await c.setVolume(0);
+        await c.play();
+        _map[asset] = c;
+        _pending.remove(asset);
+        error.value = null;
+        Future<void>.delayed(const Duration(seconds: 4), () {
+          if (c.value.isInitialized && c.value.position == Duration.zero) {
+            error.value = 'video initialized but not advancing: playing=${c.value.isPlaying} size=${c.value.size}';
+          }
+        });
+        c.addListener(() {
+          if (c.value.hasError) error.value = 'video error: ${c.value.errorDescription}';
+        });
+        return c;
+      } catch (e) {
+        error.value = 'video init [vp 2.10.1/android 2.9.5] $asset: $e';
+        debugPrint('video init failed ($asset): $e');
+        await c.dispose();
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+      }
+    }
+    _pending.remove(asset);
+    return null;
+  }
+
+  static void resumeAll() {
+    for (final c in _map.values) {
+      if (c.value.isInitialized) c.play();
+    }
+  }
+
+  static void pauseAll() {
+    for (final c in _map.values) {
+      if (c.value.isInitialized) c.pause();
+    }
+  }
+}
+
+class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserver {
+  VideoPlayerController? _c;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _start();
+  }
+
+  Future<void> _start() async {
+    final c = await _SharedVideo.get(widget.asset);
+    if (mounted && c != null) {
+      if (!c.value.isPlaying) c.play();
+      setState(() => _c = c);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _SharedVideo.resumeAll();
+    } else if (state == AppLifecycleState.paused) {
+      _SharedVideo.pauseAll();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
+        if (c != null && c.value.isInitialized)
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: c.value.size.width,
+              height: c.value.size.height,
+              child: VideoPlayer(c),
+            ),
+          ),
+        ValueListenableBuilder<String?>(
+          valueListenable: _SharedVideo.error,
+          builder: (context, e, _) => e == null
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SafeArea(
+                    child: GestureDetector(
+                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoDiagScreen())),
+                     child: Container(
+                      margin: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(8),
+                      color: Colors.black87,
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        const Text('تعذر تشغيل الخلفية المتحركة، اتستخدمت الصورة الثابتة بدالها. اضغط للتفاصيل.',
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none, fontFamily: 'Cairo')),
+                        const SizedBox(height: 4),
+                        Text(e,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.ltr,
+                            style: const TextStyle(color: Colors.white54, fontSize: 9, decoration: TextDecoration.none)),
+                      ]),
+                    ),
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+
+/// بتلات القراء: كل قارئ بتلة (صورة دايرية + اسم)، المختار بيتوهج.
+class ReaderPetals extends StatelessWidget {
+  final List<String> names;
+  final List<String?> images;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final Color fg;
+  const ReaderPetals({
+    super.key,
+    required this.names,
+    required this.images,
+    required this.selected,
+    required this.onSelect,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: List.generate(names.length, (i) {
+        final on = i == selected;
+        final img = images[i];
+        return GestureDetector(
+          onTap: () => onSelect(i),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 98,
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+            decoration: BoxDecoration(
+              color: on ? primary.withValues(alpha: 0.28) : glassFill,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(34),
+                bottomRight: Radius.circular(34),
+                topRight: Radius.circular(10),
+                bottomLeft: Radius.circular(10),
+              ),
+              border: Border.all(color: on ? cyan : glassBorder, width: on ? 1.6 : 1),
+              boxShadow: on
+                  ? [BoxShadow(color: primary.withValues(alpha: 0.45), blurRadius: 16)]
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: royal.withValues(alpha: 0.5),
+                    border: Border.all(color: violet.withValues(alpha: 0.9), width: 2),
+                  ),
+                  child: ClipOval(
+                    child: img == null
+                        ? const Icon(Icons.record_voice_over, color: Colors.white70, size: 22)
+                        : Image.asset(img,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const Icon(Icons.person, color: Colors.white70, size: 22)),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(names[i],
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: TextStyle(
+                        color: on ? Colors.white : Colors.white70,
+                        fontSize: 11,
+                        height: 1.3,
+                        fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+              ],
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+
+/// إضاءة سيان ثابتة (بدون حركة) في ركن الشاشة.
+class CyanGlow extends StatelessWidget {
+  final Alignment alignment;
+  final double size;
+  final double opacity;
+  const CyanGlow({super.key, this.alignment = Alignment.topRight, this.size = 380, this.opacity = 0.22});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Align(
+        alignment: alignment,
+        child: Transform.translate(
+          offset: Offset(alignment.x * size * 0.35, alignment.y * size * 0.35),
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                cyan.withValues(alpha: opacity),
+                cyan.withValues(alpha: 0),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// حلقة تقدم دائرية حوالين زر التشغيل.
+class ProgressRingPainter extends CustomPainter {
+  final double value;
+  ProgressRingPainter(this.value);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 3;
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = Colors.white.withValues(alpha: 0.14);
+    canvas.drawCircle(c, r, track);
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..shader = const SweepGradient(
+        startAngle: -1.5708,
+        endAngle: 4.7124,
+        colors: [primary, cyan],
+      ).createShader(Rect.fromCircle(center: c, radius: r));
+    canvas.drawArc(Rect.fromCircle(center: c, radius: r), -1.5708, 6.2832 * value.clamp(0.0, 1.0), false, arc);
+  }
+
+  @override
+  bool shouldRepaint(ProgressRingPainter old) => old.value != value;
+}
