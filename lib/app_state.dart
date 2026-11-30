@@ -1,0 +1,248 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Marco Sawiris Design System — القيم من صفحة الـ HTML الأصلية
+const Color primary = Color(0xFF267AFF);
+const Color cyan = Color(0xFF20C7E8);
+const Color royal = Color(0xFF123FCE);
+/// اللبني: لون النص والأيقونات على الخلفية الداكنة (زي مار جرجس، بدل الأبيض)
+const Color lbni = Color(0xFFFFFFFF);
+const Color violet = Color(0xFF6548F5);
+const Color indigo = Color(0xFF3020A0);
+const Color navy = Color(0xFF071B3B);
+const Color midnight = Color(0xFF030711);
+
+const Color gold = primary;          // الأكسنت الأساسي
+const Color indigoDeep = midnight;   // خلفية
+const Color indigoMid = navy;
+const Color deepNavy = midnight;
+
+// زجاج النظام: تعبئة + حدود + ظل
+Color get glassFill => const Color(0xFF071B3B).withValues(alpha: 0.62);
+Color get glassFill2 => const Color(0xFF071B3B).withValues(alpha: 0.82);
+Color get glassBorder => primary.withValues(alpha: 0.24);
+Color get glassBorderHi => cyan.withValues(alpha: 0.42);
+Color get glassInset => cyan.withValues(alpha: 0.30);
+
+class BgTheme {
+  final String id;
+  final String label;
+  final String? asset;
+  final String? video;
+  final Color? color;
+  final bool light;
+  final bool warm;
+  final double scrim;
+  final String credit;
+  final String ambient;
+
+  const BgTheme({
+    required this.id,
+    required this.label,
+    this.asset,
+    this.video,
+    this.color,
+    this.light = false,
+    this.warm = false,
+    this.scrim = 1,
+    this.credit = '',
+    this.ambient = 'none',
+  });
+
+  static BgTheme fromJson(Map<String, dynamic> m) {
+    final c = m['color'] as String?;
+    return BgTheme(
+      id: m['id'] as String,
+      label: m['label'] as String,
+      asset: m['asset'] as String?,
+      video: m['video'] as String?,
+      color: c == null ? null : Color(int.parse(c.replaceFirst('0x', ''), radix: 16)),
+      light: (m['light'] as bool?) ?? false,
+      warm: (m['warm'] as bool?) ?? false,
+      scrim: ((m['scrim'] as num?) ?? 1).toDouble(),
+      credit: (m['credit'] as String?) ?? '',
+      ambient: (m['ambient'] as String?) ?? 'none',
+    );
+  }
+}
+
+class Ambient {
+  final String id;
+  final String label;
+  final String asset;
+  final String credit;
+  const Ambient({required this.id, required this.label, required this.asset, required this.credit});
+
+  static Ambient fromJson(Map<String, dynamic> m) => Ambient(
+        id: m['id'] as String,
+        label: m['label'] as String,
+        asset: m['asset'] as String,
+        credit: (m['credit'] as String?) ?? '',
+      );
+}
+
+class AppState {
+  static late SharedPreferences prefs;
+
+  /// الخلفية الافتراضية لكل الشاشات: فيديو النار الهادية (من صاحب التطبيق).
+  static const String defaultBg = 'v-fire';
+  static final bgId = ValueNotifier<String>(defaultBg);
+  static final ambientId = ValueNotifier<String>('none');
+  static final ambientVolume = ValueNotifier<double>(0.35);
+  static final fontScale = ValueNotifier<double>(1.0);
+  /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
+  static final tashkeel = ValueNotifier<bool>(true);
+
+  static List<BgTheme> backgrounds = const [];
+  static List<Ambient> ambients = const [];
+  static Map<String, List<int>> timings = {};
+
+  static List<String> bookmarks = [];
+  static String lastBook = '';
+  static int lastChapter = 1;
+
+  /// إصحاحات اتفتحت واتقرأت: "bookIndex:chapter".
+  static Set<String> readChapters = {};
+  /// أيام خلصت في خطط القراءة: "planId:day".
+  static Set<String> planDone = {};
+
+  static Future<void> init() async {
+    prefs = await SharedPreferences.getInstance();
+    bgId.value = prefs.getString('bg_v3') ?? defaultBg; // مفتاح جديد: الخلفية القديمة المحفوظة (سحاب) ما تغلبش الفيديو
+    ambientId.value = prefs.getString('ambient') ?? 'none';
+    ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
+    fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
+    tashkeel.value = prefs.getBool('tashkeel') ?? true;
+    bookmarks = prefs.getStringList('bookmarks') ?? [];
+    lastBook = prefs.getString('lastBook') ?? '';
+    lastChapter = prefs.getInt('lastChapter') ?? 1;
+    readChapters = (prefs.getStringList('readChapters') ?? []).toSet();
+    planDone = (prefs.getStringList('planDone') ?? []).toSet();
+
+    backgrounds = await _loadManifest<BgTheme>('assets/bg/manifest.json', BgTheme.fromJson);
+    ambients = await _loadManifest<Ambient>('assets/ambient/manifest.json', Ambient.fromJson);
+    if (backgrounds.isEmpty) {
+      backgrounds = const [BgTheme(id: 'c-navy', label: 'كحلي سادة', color: deepNavy, credit: 'لون سادة')];
+    }
+    try {
+      final raw = await rootBundle.loadString('assets/timings.json');
+      final map = json.decode(raw) as Map<String, dynamic>;
+      timings = map.map((k, v) => MapEntry(k, (v as List).cast<int>()));
+    } catch (_) {}
+  }
+
+  static Future<List<T>> _loadManifest<T>(String path, T Function(Map<String, dynamic>) build) async {
+    try {
+      final raw = await rootBundle.loadString(path);
+      final list = json.decode(raw) as List;
+      return list.map((e) => build(e as Map<String, dynamic>)).toList();
+    } catch (_) {
+      return <T>[];
+    }
+  }
+
+  static BgTheme bgById(String id) =>
+      backgrounds.firstWhere((b) => b.id == id, orElse: () => backgrounds.first);
+
+  static Ambient? ambientById(String id) {
+    if (id == 'none') return null;
+    for (final a in ambients) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  static void setBg(String id) {
+    bgId.value = id;
+    prefs.setString('bg_v3', id);
+  }
+
+  static void setAmbient(String id) {
+    ambientId.value = id;
+    prefs.setString('ambient', id);
+  }
+
+  static void setVolume(double v) {
+    ambientVolume.value = v;
+    prefs.setDouble('ambientVolume', v);
+  }
+
+  static void setTashkeel(bool v) {
+    tashkeel.value = v;
+    prefs.setBool('tashkeel', v);
+  }
+
+  /// شيل الحركات من النص العربي.
+  static String stripTashkeel(String s) =>
+      s.replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]'), '');
+
+  static void setFontScale(double v) {
+    fontScale.value = v;
+    prefs.setDouble('fontScale', v);
+  }
+
+  static void savePosition(String book, int chapter) {
+    lastBook = book;
+    lastChapter = chapter;
+    prefs.setString('lastBook', book);
+    prefs.setInt('lastChapter', chapter);
+  }
+
+  /// الآية المحفوظة صراحة لهذا الأصحاح (أو 0 لو مفيش).
+  static int savedVerseFor(String book, int chapter) {
+    final k = prefs.getString('lastVerseKey') ?? '';
+    final parts = k.split('|');
+    if (parts.length != 3 || parts[0] != book || parts[1] != '$chapter') return 0;
+    return int.tryParse(parts[2]) ?? 0;
+  }
+
+  static void saveReading(String book, int chapter, int verse) {
+    savePosition(book, chapter);
+    prefs.setString('lastVerseKey', '$book|$chapter|$verse');
+  }
+
+  static void markRead(int bookIndex, int chapter) {
+    final key = '$bookIndex:$chapter';
+    if (readChapters.add(key)) {
+      prefs.setStringList('readChapters', readChapters.toList());
+    }
+  }
+
+  static bool isRead(int bookIndex, int chapter) => readChapters.contains('$bookIndex:$chapter');
+
+  static int readCountInBook(int bookIndex) {
+    var n = 0;
+    for (final k in readChapters) {
+      if (k.startsWith('$bookIndex:')) n++;
+    }
+    return n;
+  }
+
+  static bool isPlanDayDone(String planId, int day) => planDone.contains('$planId:$day');
+
+  static void togglePlanDay(String planId, int day) {
+    final key = '$planId:$day';
+    if (!planDone.add(key)) planDone.remove(key);
+    prefs.setStringList('planDone', planDone.toList());
+  }
+
+  static bool isBookmarked(String ref) => bookmarks.contains(ref);
+
+  static void toggleBookmark(String ref) {
+    if (bookmarks.contains(ref)) {
+      bookmarks.remove(ref);
+    } else {
+      bookmarks.add(ref);
+    }
+    prefs.setStringList('bookmarks', bookmarks);
+  }
+
+  static List<String> searchBookmarks(String query) {
+    final q = query.trim();
+    if (q.isEmpty) return bookmarks;
+    return bookmarks.where((b) => b.contains(q)).toList();
+  }
+}
