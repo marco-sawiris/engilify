@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../audio.dart';
+import '../bible.dart';
+import '../tracks.dart';
+import '../widgets.dart';
+import 'reader_screen.dart';
+
+class SetupScreen extends StatefulWidget {
+  final Track track;
+  const SetupScreen({super.key, required this.track});
+
+  @override
+  State<SetupScreen> createState() => _SetupScreenState();
+}
+
+class _SetupScreenState extends State<SetupScreen> {
+  late String _bg;
+  late String _ambient;
+
+  @override
+  void initState() {
+    super.initState();
+    _bg = AppState.bgId.value;
+    _ambient = AppState.ambientId.value;
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.bgById(_bg);
+    final fg = textOn(bg);
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: widget.track.title, color: fg),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
+                  children: [
+                    Text('١ · اختر الخلفية',
+                        style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 132,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: AppState.backgrounds.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (context, i) {
+                          final b = AppState.backgrounds[i];
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() => _bg = b.id);
+                              AppState.setBg(b.id);
+                              if (b.ambient != 'none' && _ambient == 'none') {
+                                setState(() => _ambient = b.ambient);
+                                AppState.setAmbient(b.ambient);
+                                AmbientEngine.instance.play(b.ambient);
+                              }
+                            },
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 78,
+                                  height: 104,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: b.id == _bg ? accentNow() : Colors.white24, width: 2),
+                                    image: b.asset != null
+                                        ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
+                                        : null,
+                                    color: b.color,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                SizedBox(
+                                  width: 78,
+                                  child: Text(b.label,
+                                      style: TextStyle(color: fg, fontSize: 10),
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text('٢ · اختر الصوت المحيط',
+                        style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _chip('none', 'بدون صوت', fg),
+                        ...AppState.ambients.map((a) => _chip(a.id, a.label, fg)),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    if (widget.track.bookName != null)
+                      GlassCard(
+                        child: Row(
+                          children: [
+                            Icon(Icons.menu_book, color: accentNow(), size: 20),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'هيقرأ: ${widget.track.bookName} ${widget.track.chapter} — النص كامل مع تظليل الكلمات أثناء القراءة.',
+                                style: TextStyle(color: fg, fontSize: 12.5, height: 1.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accentNow(),
+                      foregroundColor: const Color(0xFF0B1220),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                    onPressed: () {
+                      final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
+                      if (i < 0) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('النص لهذا التسجيل لسه مش مضاف')),
+                        );
+                        return;
+                      }
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ReaderScreen(
+                            bookIndex: i,
+                            chapter: widget.track.chapter ?? 1,
+                            track: widget.track,
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('ابدأ القراءة الآن',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(String id, String label, Color fg) {
+    final on = id == _ambient;
+    return GestureDetector(
+      onTap: () {
+        setState(() => _ambient = id);
+        AppState.setAmbient(id);
+        if (id == 'none') {
+          AmbientEngine.instance.stop();
+        } else {
+          AmbientEngine.instance.play(id);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: on ? accentNow() : Colors.white24),
+        ),
+        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? accentNow() : fg)),
+      ),
+    );
+  }
+}
