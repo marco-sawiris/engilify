@@ -1,0 +1,80 @@
+[
+ {
+  "id": "rain",
+  "label": "مطر",
+  "asset": "assets/ambient/rain.ogg",
+  "credit": "ويكيميديا كومنز — CC0 (Light Rain Distant Thunder)"
+ },
+ {
+  "id": "rain_after",
+  "label": "بعد المطر",
+  "asset": "assets/ambient/rain_after.ogg",
+  "credit": "The Designer's Choice UCS Collection — CC0 (archive.org)"
+ },
+ {
+  "id": "storm",
+  "label": "مطر وريح",
+  "asset": "assets/ambient/storm.ogg",
+  "credit": "ويكيميديا كومنز — CC0 (Storm Floris)"
+ },
+ {
+  "id": "thunder",
+  "label": "رعد بعيد",
+  "asset": "assets/ambient/thunder.ogg",
+  "credit": "ويكيميديا كومنز — CC0"
+ },
+ {
+  "id": "wind",
+  "label": "ريح",
+  "asset": "assets/ambient/wind.ogg",
+  "credit": "ويكيميديا كومنز — CC0 (Howling wind)"
+ },
+ {
+  "id": "stream",
+  "label": "نهر",
+  "asset": "assets/ambient/stream.ogg",
+  "credit": "ويكيميديا كومنز — CC0 (stream-river-water)"
+ },
+ {
+  "id": "lake",
+  "label": "ماية بحيرة",
+  "asset": "assets/ambient/lake.ogg",
+  "credit": "ويكيميديا كومنز — CC0 (Issyk-kul)"
+ },
+ {
+  "id": "birds",
+  "label": "عصافير",
+  "asset": "assets/ambient/birds.ogg",
+  "credit": "The Designer's Choice UCS Collection — CC0"
+ },
+ {
+  "id": "forest",
+  "label": "غابة",
+  "asset": "assets/ambient/forest.ogg",
+  "credit": "The Designer's Choice UCS Collection — CC0"
+ },
+ {
+  "id": "crickets",
+  "label": "صراصير الليل",
+  "asset": "assets/ambient/crickets.ogg",
+  "credit": "The Designer's Choice UCS Collection — CC0"
+ },
+ {
+  "id": "night",
+  "label": "ليل هادي",
+  "asset": "assets/ambient/night.ogg",
+  "credit": "The Designer's Choice UCS Collection — CC0"
+ },
+ {
+  "id": "fire",
+  "label": "نار خشب",
+  "asset": "assets/ambient/fire.ogg",
+  "credit": "Wikimedia Commons — Public Domain (wood fire crackle)"
+ },
+ {
+  "id": "sea",
+  "label": "أمواج البحر",
+  "asset": "assets/ambient/sea.ogg",
+  "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)"
+ }
+]
