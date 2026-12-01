@@ -487,8 +487,11 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white60,
                   dividerColor: Colors.white12,
-                  labelStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 13.5),
-                  tabs: [for (final a in authors) Tab(text: a == 'm' ? 'ملطي' : 'فكري')],
+                  labelStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 12.5),
+                  tabs: [
+                    for (final a in authors)
+                      Tab(height: 58, child: Text(a == 'm' ? 'حسب أبونا تادرس يعقوب ملطي' : 'حسب أبونا أنطونيوس فكري', textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(height: 1.35))),
+                  ],
                 ),
                 Expanded(
                   child: TabBarView(children: [
