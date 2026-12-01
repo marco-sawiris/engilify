@@ -66,19 +66,19 @@ class HomeCardsScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _ModuleCard(
-                          icon: Icons.menu_book_outlined,
-                          title: 'المنجلية',
-                          lines: const ['الأجبية والقطمارس', 'والخولاجي'],
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                          icon: Icons.auto_stories_outlined,
+                          title: 'الكتاب المقدس',
+                          lines: const ['العهد القديم', 'العهد الجديد', 'الأسفار القانونية كاملة'],
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen())),
                         ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: _ModuleCard(
-                          icon: Icons.auto_stories_outlined,
-                          title: 'الكتاب المقدس',
-                          lines: const ['العهد القديم', 'العهد الجديد', 'الأسفار القانونية كاملة'],
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen())),
+                          icon: Icons.menu_book_outlined,
+                          title: 'المنجلية',
+                          lines: const ['الأجبية والقطمارس', 'والخولاجي'],
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
                         ),
                       ),
                     ],
