@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "books": [],
+  "source": {
+    "name": "موقع الأنبا تكلا هيمانوت",
+    "url": "https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__0-index_.html",
+    "attribution": "تُنسب النصوص العربية للأسفار القانونية الثانية وتتمة دانيال إلى موقع الأنبا تكلا هيمانوت، مع الإحالة إلى صفحاتها الأصلية.",
+    "integration_status": "source_identified_text_not_embedded_pending_republication_confirmation"
+  },
+  "required_books": [
+    {"name": "طوبيا", "english": "Tobit", "chapters": 14},
+    {"name": "يهوديت", "english": "Judith", "chapters": 16},
+    {"name": "الحكمة", "english": "Wisdom", "chapters": 19},
+    {"name": "يشوع بن سيراخ", "english": "Sirach", "chapters": 51},
+    {"name": "باروخ", "english": "Baruch", "chapters": 6},
+    {"name": "المكابيين الأول", "english": "1 Maccabees", "chapters": 16},
+    {"name": "المكابيين الثاني", "english": "2 Maccabees", "chapters": 15},
+    {"name": "تتمة أستير", "english": "Additions to Esther", "chapters": 7, "note": "المادة الإضافية تُعرض بحسب ترقيم المصدر، وتحتاج مطابقة ترقيم قبل الدمج."},
+    {"name": "تتمة دانيال", "english": "Additions to Daniel", "chapters": 3, "note": "صلاة عزريا وتسبحة الفتية، وسوسنة، وبيل والتنين؛ يلزم ضبط مواضعها وفق ترقيم المصدر."}
+  ]
+}
