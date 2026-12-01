@@ -690,7 +690,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             trailing: sel == a.id ? const Icon(Icons.check, color: Colors.white) : null,
                             onTap: () {
                               AppState.setAmbient(a.id);
-                              if (_playing) AmbientEngine.instance.play(a.id);
+                              // يشتغل فورا حتى لو القراءة الصوتية واقفة أو الإصحاح من غير صوت
+                              AmbientEngine.instance.play(a.id);
                             },
                           ),
                       ],
