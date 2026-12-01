@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'bible.dart';
-import 'screens/home_screen.dart';
+import 'screens/home_cards_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -83,7 +83,7 @@ class _BootState extends State<_Boot> {
             ),
           );
         }
-        return const HomeScreen();
+        return const HomeCardsScreen();
       },
     );
   }

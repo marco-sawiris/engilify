@@ -96,6 +96,8 @@ class AppState {
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
   static final tashkeel = ValueNotifier<bool>(true);
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
+  /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
+  static final partNav = ValueNotifier<String>('fab');
   static final booksLayout = ValueNotifier<String>('list');
 
   static List<BgTheme> backgrounds = const [];
@@ -118,6 +120,7 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
+    partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
     lastBook = prefs.getString('lastBook') ?? '';
@@ -171,6 +174,11 @@ class AppState {
   static void setVolume(double v) {
     ambientVolume.value = v;
     prefs.setDouble('ambientVolume', v);
+  }
+
+  static void setPartNav(String v) {
+    partNav.value = v;
+    prefs.setString('part_nav', v);
   }
 
   static void setBooksLayout(String v) {

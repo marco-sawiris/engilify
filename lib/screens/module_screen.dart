@@ -211,6 +211,9 @@ class EntryScreen extends StatefulWidget {
 
 class _EntryScreenState extends State<EntryScreen> {
   List<ContentSection>? _loaded;
+  final _acc = GlobalKey<SectionAccordionState>();
+  List<GlobalKey> _keys = [];
+  int _cur = 0;
 
   @override
   void initState() {
@@ -242,7 +245,12 @@ class _EntryScreenState extends State<EntryScreen> {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
     final marked = ContentStore.isMarked(e.id);
+    final secs = _loaded ?? e.sections;
+    if (_keys.length != secs.length) _keys = List.generate(secs.length, (_) => GlobalKey());
+    final nav = AppState.partNav.value;
     return Scaffold(
+      floatingActionButton: nav == 'fab' && secs.length > 1 ? _PartsFab(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)) : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       body: BgBackdrop(
         bg: bg,
         child: SafeArea(
@@ -252,6 +260,12 @@ class _EntryScreenState extends State<EntryScreen> {
                 title: e.title,
                 color: fg,
                 actions: [
+                  if (secs.length > 1)
+                    IconButton(
+                      tooltip: 'طريقة التنقل بين الأجزاء',
+                      icon: Icon(nav == 'fab' ? Icons.view_list_outlined : Icons.linear_scale, color: fg),
+                      onPressed: () => setState(() => AppState.setPartNav(nav == 'fab' ? 'chips' : 'fab')),
+                    ),
                   IconButton(
                     icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: marked ? cyan : fg),
                     onPressed: () async {
@@ -261,12 +275,18 @@ class _EntryScreenState extends State<EntryScreen> {
                   ),
                 ],
               ),
+              if (nav == 'chips' && secs.length > 1)
+                _PartChips(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
                   children: [
                     if ((_loaded ?? e.sections).isNotEmpty)
-                      SectionAccordion(sections: _loaded ?? e.sections)
+                      SectionAccordion(
+                          key: _acc,
+                          sections: _loaded ?? e.sections,
+                          keys: _keys,
+                          onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
                     else
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -301,10 +321,12 @@ class _EntryScreenState extends State<EntryScreen> {
 class SectionAccordion extends StatefulWidget {
   final List<ContentSection> sections;
   final int initiallyOpen;
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0});
+  final List<GlobalKey>? keys;
+  final ValueChanged<int>? onOpenChanged;
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged});
 
   @override
-  State<SectionAccordion> createState() => _SectionAccordionState();
+  State<SectionAccordion> createState() => SectionAccordionState();
 }
 
 List<Widget> _body(ContentSection sec, Color fg) {
@@ -322,8 +344,18 @@ List<Widget> _body(ContentSection sec, Color fg) {
   return [for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2)))];
 }
 
-class _SectionAccordionState extends State<SectionAccordion> {
+class SectionAccordionState extends State<SectionAccordion> {
   late int open = widget.initiallyOpen;
+
+  /// افتح الجزء i وانزل له على طول.
+  void jumpTo(int i) {
+    setState(() => open = i);
+    widget.onOpenChanged?.call(i);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
+      if (k != null) Scrollable.ensureVisible(k, alignment: 0.0, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -334,7 +366,11 @@ class _SectionAccordionState extends State<SectionAccordion> {
       children: [
         for (var i = 0; i < widget.sections.length; i++) ...[
           InkWell(
-            onTap: () => setState(() => open = open == i ? -1 : i),
+            key: widget.keys != null && i < widget.keys!.length ? widget.keys![i] : null,
+            onTap: () {
+              setState(() => open = open == i ? -1 : i);
+              widget.onOpenChanged?.call(open);
+            },
             child: Container(
               constraints: const BoxConstraints(minHeight: 56),
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -358,6 +394,105 @@ class _SectionAccordionState extends State<SectionAccordion> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// زر عايم: بيفتح قايمة أجزاء الصلاة، واللمس بينزل للجزء على طول.
+class _PartsFab extends StatelessWidget {
+  final List<ContentSection> sections;
+  final int current;
+  final ValueChanged<int> onPick;
+  const _PartsFab({required this.sections, required this.current, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingActionButton(
+      backgroundColor: cyan,
+      foregroundColor: deepNavy,
+      tooltip: 'أجزاء الصلاة',
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFF0B1B33),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        builder: (ctx) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(height: 10),
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
+                child: Align(alignment: Alignment.centerRight, child: Text('أجزاء الصلاة', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800))),
+              ),
+              Flexible(
+                child: ListView(shrinkWrap: true, children: [
+                  for (var i = 0; i < sections.length; i++)
+                    ListTile(
+                      dense: true,
+                      leading: Text(arNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
+                      title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
+                      trailing: i == current ? const Icon(Icons.circle, size: 8, color: cyan) : null,
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        onPick(i);
+                      },
+                    ),
+                  const Divider(color: Colors.white12),
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.list, color: cyan, size: 20),
+                    title: const Text('قايمة الساعات', style: TextStyle(color: Colors.white, fontSize: 15.5)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+      child: const Icon(Icons.format_list_bulleted),
+    );
+  }
+}
+
+/// شريط أجزاء أفقي ثابت فوق النص: اللمس بينزل للجزء.
+class _PartChips extends StatelessWidget {
+  final List<ContentSection> sections;
+  final int current;
+  final ValueChanged<int> onPick;
+  const _PartChips({required this.sections, required this.current, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 46,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        itemCount: sections.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final on = i == current;
+          return GestureDetector(
+            onTap: () => onPick(i),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? cyan : Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: on ? cyan : Colors.white24),
+              ),
+              child: Text(sections[i].title, style: TextStyle(color: on ? deepNavy : Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+          );
+        },
+      ),
     );
   }
 }

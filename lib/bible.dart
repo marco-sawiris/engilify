@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 
@@ -34,6 +35,18 @@ String normalizeArabic(String s) {
   return out.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
+
+/// يقرأ ملف محتوى محلي، مضغوط gzip أو عادي.
+/// الضغط بيقلل حجم النسخة وما بيغيّرش النص اللي بيتعرض.
+Future<String> _loadContentAsset(String path) async {
+  try {
+    final data = await rootBundle.load('$path.gz');
+    return utf8.decode(gzip.decode(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes)));
+  } catch (_) {
+    return rootBundle.loadString(path);
+  }
+}
+
 class Bible {
   static List<Book> books = const [];
   static bool loaded = false;
@@ -46,7 +59,7 @@ class Bible {
 
   static Future<void> load() async {
     if (loaded) return;
-    final raw = await rootBundle.loadString('assets/bible.json');
+    final raw = await _loadContentAsset('assets/bible.json');
     final map = json.decode(raw) as Map<String, dynamic>;
     Book mk(dynamic b) {
       final m = b as Map<String, dynamic>;
@@ -57,7 +70,7 @@ class Bible {
 
     books = (map['books'] as List).map(mk).toList();
     // الأسفار القانونية الثانية تُضاف في آخر القائمة كي لا تتغير أرقام الأسفار المحفوظة.
-    final dRaw = await rootBundle.loadString('assets/deutero.json');
+    final dRaw = await _loadContentAsset('assets/deutero.json');
     books.addAll(((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk));
     loaded = true;
   }

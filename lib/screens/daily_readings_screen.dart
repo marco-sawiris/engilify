@@ -118,10 +118,10 @@ class _ServiceBlock extends StatelessWidget {
                   for (final v in r.verses)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: RichText(
+                      child: Text.rich(
                         textDirection: TextDirection.rtl,
-                        text: TextSpan(
-                          style: TextStyle(color: fg, fontSize: 16, height: 1.9),
+                        TextSpan(
+                          style: DefaultTextStyle.of(context).style.copyWith(color: fg, fontSize: 16, height: 1.9),
                           children: [
                             TextSpan(
                               text: '${arNum(v.n)}  ',

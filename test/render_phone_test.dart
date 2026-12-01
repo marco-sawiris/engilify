@@ -100,4 +100,41 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/books-$lay.png'));
     });
   }
+
+  for (final mode in ['fab', 'chips', 'fab-open', 'fab-jumped']) {
+    testWidgets('agpeya nav $mode', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      AppState.bgId.value = 'ph-sanctuary';
+      AppState.partNav.value = mode == 'chips' ? 'chips' : 'fab';
+      final entry = ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.title == 'صلاة باكر');
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(EntryScreen(entry: entry)));
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+      });
+      await tester.pump(const Duration(milliseconds: 400));
+      if (mode == 'fab-open' || mode == 'fab-jumped') {
+        await tester.tap(find.byType(FloatingActionButton), warnIfMissed: false);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+      if (mode == 'fab-jumped') {
+        await tester.tap(find.text('(5) المزمور الخامس').last, warnIfMissed: false);
+        for (var k = 0; k < 8; k++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+      }
+      if (mode == 'chips') {
+        await tester.tap(find.text('الصلاة الربانية').first);
+        for (var k = 0; k < 8; k++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      tester.takeException();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/agpeya-nav-$mode.png'));
+    });
+  }
 }
