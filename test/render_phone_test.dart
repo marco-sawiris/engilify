@@ -224,6 +224,26 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/bible-chapter-end.png'));
   });
 
+  testWidgets('bible reader english toggle', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    AppState.bgId.value = 'ph-sanctuary';
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await Bible.load();
+      AppState.prefs.setBool('bible_lang_en', true);
+      await tester.pumpWidget(host(const ReaderScreen(bookIndex: 41, chapter: 3)));
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/bible-english.png'));
+    await tester.runAsync(() async {
+      AppState.prefs.setBool('bible_lang_en', false);
+    });
+  });
+
   testWidgets('agpeya kyrie counter', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;

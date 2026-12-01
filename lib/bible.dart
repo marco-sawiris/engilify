@@ -49,7 +49,16 @@ Future<String> _loadContentAsset(String path) async {
 
 class Bible {
   static List<Book> books = const [];
+  static List<Book> booksEn = const [];
   static bool loaded = false;
+
+  /// الإصحاح بالإنجليزي لسفر/إصحاح معيّن، أو null لو مش متاح (الأسفار القانونية الثانية).
+  static List<String>? englishChapter(int bookIndex, int chapter) {
+    if (bookIndex < 0 || bookIndex >= booksEn.length) return null;
+    final chs = booksEn[bookIndex].chapters;
+    if (chapter < 1 || chapter > chs.length) return null;
+    return chs[chapter - 1];
+  }
 
   /// Validate saved numeric references without reindexing the corpus.
   static bool validReference(int book, int chapter, [int? verse]) {
@@ -73,6 +82,13 @@ class Bible {
     final dRaw = await _loadContentAsset('assets/deutero.json');
     books.addAll(((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk));
     loaded = true;
+    // الكتاب المقدس بالإنجليزية (KJV، ملك عام) - ملف محلي اختياري.
+    try {
+      final enRaw = await _loadContentAsset('assets/local_content/bible_en.json');
+      booksEn = ((json.decode(enRaw) as Map<String, dynamic>)['books'] as List).map(mk).toList();
+    } catch (_) {
+      booksEn = const [];
+    }
   }
 
   static int indexOfBook(String name) => books.indexWhere((b) => b.name == name);

@@ -60,13 +60,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
   final Set<int> _sel = {};
   bool get _selecting => _sel.isNotEmpty;
 
-  List<String> get _verses => Bible.books[widget.bookIndex].chapters[widget.chapter - 1];
+  bool _en = false;
+  List<String>? get _enVerses => Bible.englishChapter(widget.bookIndex, widget.chapter);
+  List<String> get _verses => (_en && _enVerses != null)
+      ? _enVerses!
+      : Bible.books[widget.bookIndex].chapters[widget.chapter - 1];
   List<int>? get _starts =>
       widget.track?.syncKey == null ? null : AppState.timings[widget.track!.syncKey!];
 
   @override
   void initState() {
     super.initState();
+    _en = AppState.prefs.getBool('bible_lang_en') ?? false;
     AppState.savePosition(Bible.books[widget.bookIndex].name, widget.chapter);
     AppState.markRead(widget.bookIndex, widget.chapter);
     Highlights.load();
@@ -291,6 +296,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     title: '${book.name} ${widget.chapter}',
                     color: fg,
                     actions: [
+                      if (_enVerses != null)
+                        IconButton(
+                          icon: Text(_en ? 'ع' : 'EN',
+                              style: TextStyle(color: accentNow(), fontSize: 15, fontWeight: FontWeight.w800)),
+                          tooltip: _en ? 'العربية' : 'English (KJV)',
+                          onPressed: () => setState(() {
+                            _en = !_en;
+                            AppState.prefs.setBool('bible_lang_en', _en);
+                          }),
+                        ),
                       IconButton(
                         icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: accentNow(), size: 22),
                         onPressed: () {
@@ -340,12 +355,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 decoration: _verseDecoration(i),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
+                                  textDirection: _en ? TextDirection.ltr : TextDirection.rtl,
                                   children: [
                                     SizedBox(
                                       width: 34,
                                       child: Padding(
                                         padding: const EdgeInsets.only(top: 9),
-                                        child: Text(arNum(i + 1),
+                                        child: Text(_en ? '${i + 1}' : arNum(i + 1),
                                             style: TextStyle(
                                                 color: isActive ? cyan : cyan.withValues(alpha: 0.6),
                                                 fontSize: 14,
@@ -355,7 +371,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     Expanded(
                                       child: Text.rich(
                                         TextSpan(children: _spans(i, size, fg, bg, isActive)),
-                                        textAlign: TextAlign.right,
+                                        textAlign: _en ? TextAlign.left : TextAlign.right,
+                                        textDirection: _en ? TextDirection.ltr : TextDirection.rtl,
                                       ),
                                     ),
                                   ],
@@ -403,7 +420,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       height: 1.95,
     );
     final spans = <InlineSpan>[];
-    final shown = AppState.tashkeel.value ? _verses[i] : AppState.stripTashkeel(_verses[i]);
+    final shown = _en ? _verses[i] : (AppState.tashkeel.value ? _verses[i] : AppState.stripTashkeel(_verses[i]));
     if (!isActive) {
       spans.add(TextSpan(text: shown, style: base));
       return spans;
