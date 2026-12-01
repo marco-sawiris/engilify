@@ -51,10 +51,10 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SafeArea(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(26, 30, 26, 32),
+                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 34),
                     children: [
                       Text('Engilify',
-                          style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.13).clamp(40.0, 58.0), fontWeight: FontWeight.w800, height: 1.1)),
+                          style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.12).clamp(38.0, 54.0), fontWeight: FontWeight.w800, height: 1.16, letterSpacing: .2)),
                       const SizedBox(height: 10),
                       Row(children: [
                         Container(width: 44, height: 3, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
@@ -64,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                               style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13.5)),
                         ),
                       ]),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
                       _verseOfDay(),
                       GestureDetector(
                         behavior: HitTestBehavior.translucent,
@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                         onTap: () => _open(context, const MangaliaScreen()),
                       ),
                       if (AppState.lastBook.isNotEmpty) ...[
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 24),
                         const _LedgerLabel('كمّل من حيث وقفت'),
                         _ContinueRow(),
                       ],
@@ -169,7 +169,7 @@ class _LedgerRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: 19),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12))),
         ),
@@ -185,7 +185,7 @@ class _LedgerRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
+                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
                   Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13)),
                 ],
