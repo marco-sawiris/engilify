@@ -60,3 +60,8 @@ assets/timings.json
 # Private converted content and raw liturgical corpora
 assets/local_content/
 assets/liturgical/
+
+# Local golden reference renders (generated, kept out of public git)
+test/goldens/
+test/final/
+test/*.png
