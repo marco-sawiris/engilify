@@ -19,6 +19,8 @@ class AgpeyaContent {
     'agpeya-compline': 'compline',
     'agpeya-veil': 'veil',
     'agpeya-night1': 'midnight',
+    'agpeya-night2': 'midnight2',
+    'agpeya-night3': 'midnight3',
   };
 
   static Map<String, dynamic>? _cache;
