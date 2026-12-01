@@ -38,6 +38,7 @@ class _SetupScreenState extends State<SetupScreen> {
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
+        glow: true,
         child: SafeArea(
           child: Column(
             children: [
@@ -46,8 +47,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
                   children: [
-                    Text('١ · اختر الخلفية',
-                        style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    _sectionHeading(fg, '١', 'اختر الخلفية'),
                     const SizedBox(height: 10),
                     SizedBox(
                       height: 132,
@@ -85,7 +85,19 @@ class _SetupScreenState extends State<SetupScreen> {
                                         : null,
                                     color: b.color,
                                   ),
-                                ),
+                                  if (b.id == _bg)
+                                    PositionedDirectional(
+                                      top: 7,
+                                      end: 7,
+                                      child: Container(
+                                        width: 23,
+                                        height: 23,
+                                        decoration: BoxDecoration(color: accentNow(), shape: BoxShape.circle, boxShadow: [BoxShadow(color: accentNow().withValues(alpha: 0.35), blurRadius: 8)]),
+                                        child: const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06111F)),
+                                      ),
+                                    ),
+                                ],
+                              ),
                                 const SizedBox(height: 4),
                                 SizedBox(
                                   width: 78,
@@ -101,8 +113,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Text('٢ · اختر الصوت المحيط',
-                        style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                    _sectionHeading(fg, '٢', 'اختر الصوت المحيط'),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -173,7 +184,7 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  Widget _chip(String id, String label, Color fg) {
+  Widget _sectionHeading(Color fg, String number, String label) => Padding(\n    padding: const EdgeInsetsDirectional.only(start: 2),\n    child: Row(children: [\n      Container(width: 27, height: 27, decoration: BoxDecoration(color: accentNow().withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9), border: Border.all(color: accentNow().withValues(alpha: 0.3))), child: Center(child: Text(number, style: TextStyle(color: accentNow(), fontWeight: FontWeight.w800, fontSize: 12))),\n      ),\n      const SizedBox(width: 9),\n      Text(label, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w800)),\n    ]),\n  );\n\n  Widget _chip(String id, String label, Color fg) {
     final on = id == _ambient;
     return GestureDetector(
       onTap: () {
