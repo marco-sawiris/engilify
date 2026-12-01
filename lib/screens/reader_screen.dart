@@ -470,10 +470,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _ctlChip(IconData icon, String label, VoidCallback onTap) {
     return PressScale(
       onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
+      child: Container(
         constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
@@ -487,7 +484,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
           const SizedBox(width: 6),
           Text(label, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
         ]),
-        ),
       ),
     );
   }
