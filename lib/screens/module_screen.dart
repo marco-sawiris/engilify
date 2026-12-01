@@ -87,7 +87,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
     final q = _q.text.trim();
-    final list = m.entries.where((e) => q.isEmpty || e.title.contains(q)).toList();
+    final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)).toList();
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
