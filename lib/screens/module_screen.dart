@@ -487,7 +487,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
                     Text('المتبقي ${ar(left)}', style: const TextStyle(color: deepNavy, fontSize: 15, fontWeight: FontWeight.w800)),
                   ]),
                   const SizedBox(height: 8),
-                  Text(_line, style: const TextStyle(color: deepNavy, fontSize: 20, fontWeight: FontWeight.w700, height: 1.7)),
+                  Text(_line.replaceAll('يا رب ارحم', 'يا\u00A0رب\u00A0ارحم'), style: const TextStyle(color: deepNavy, fontSize: 20, fontWeight: FontWeight.w700, height: 1.7)),
                   const SizedBox(height: 6),
                   Text(done ? 'خلصت ٤١' : 'اضغط بعد كل سطر (−٣)', style: TextStyle(color: deepNavy.withValues(alpha: 0.7), fontSize: 12.5)),
                 ]),

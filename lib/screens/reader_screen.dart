@@ -154,7 +154,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     ('عادل ماهر', 'assets/img/reader_adel.jpg'),
     ('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
     ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
-    ('جرجس فلتاؤس', null),
+    ('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.
@@ -258,7 +258,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           end: Alignment.bottomCenter,
                           colors: [Color(0xFF0F355F), Color(0xFF07274C)]),
                       border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
-                      image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover) : null,
+                      image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover, onError: (_, __) {}) : null,
                     ),
                     child: img == null ? const Icon(Icons.person_rounded, color: Color(0xFFF1D78A), size: 34) : null,
                   ),
@@ -279,8 +279,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               const SizedBox(height: 7),
               Text(name,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 3,
                   style: TextStyle(fontSize: 12, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
             ],
           ),
