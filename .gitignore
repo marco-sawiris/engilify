@@ -65,3 +65,4 @@ assets/liturgical/
 test/goldens/
 test/final/
 test/*.png
+test/failures/
