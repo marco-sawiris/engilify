@@ -76,7 +76,7 @@ class _BootState extends State<_Boot> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.auto_stories, color: gold, size: 56),
+                  const Icon(Icons.auto_stories, color: cyan, size: 56),
                   const SizedBox(height: 18),
                   const Text('Engilify',
                       style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -87,7 +87,7 @@ class _BootState extends State<_Boot> {
                   const SizedBox(
                     width: 26,
                     height: 26,
-                    child: CircularProgressIndicator(color: gold, strokeWidth: 2),
+                    child: CircularProgressIndicator(color: cyan, strokeWidth: 2),
                   ),
                 ],
               ),
