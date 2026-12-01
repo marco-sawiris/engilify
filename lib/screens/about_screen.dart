@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../widgets.dart';
@@ -38,9 +39,11 @@ class AboutScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     _item(fg, 'الأسفار القانونية الثانية وتتمة دانيال',
-                        'المصدر المرجعي للنصوص العربية: موقع الأنبا تكلا هيمانوت. تُنسب النصوص إليه مع رابط المصدر الأصلي. '
-                        'الأسفار لم تُدمج كنصوص داخل التطبيق في هذه النسخة؛ جارٍ استكمال التحقق من شروط إعادة نشر النص الكامل داخل التطبيق.',
+                        'النص العربي الكامل متاح على موقع الأنبا تكلا هيمانوت. اختر السفر لفتح صفحة النص والإصحاحات على الموقع. '
+                        'النسخة المعروضة بالمصدر موصوفة بأنها الترجمة اليسوعية القديمة الصادرة سنة 1877. '
+                        'هذه النسخة تفتح النص عبر الإنترنت؛ لم يتم نسخ النصوص إلى ملفات التطبيق دون إذن إعادة النشر.',
                     ),
+                    _sourceLinks(fg),
                     _item(fg, 'نص الكتاب المقدس',
                         'ترجمة فان دايك (Smith–Van Dyck, 1865) — ملك عام (Public Domain). '
                         'المصدر: ebible.org (arb-vd) عبر مستودع bible-data. النص كامل: ٦٦ سفر، ١١٨٩ إصحاح، ٣١١٠٤ آية.'),
@@ -60,8 +63,8 @@ class AboutScreen extends StatelessWidget {
                     _item(fg, 'التقنيات',
                         'Flutter + audioplayers + shared_preferences. التطبيق مجاني، بدون إعلانات، ويعمل أوفلاين.'),
                     _item(fg, 'ما لم يكتمل بعد',
-                        'نصوص الأجبية والقطمارس والخولاجي والأسفار القانونية الثانية وتتمة دانيال لم تُدمج بعد. '
-                            'القراءات الصوتية لباقي الأسفار هتتنزّل عند الطلب لما الإذن يتوفر.'),
+                        'نصوص الأجبية والقطمارس والخولاجي لم تُدمج بعد. الأسفار القانونية الثانية متاحة حاليًا من روابط المصدر عبر الإنترنت، '
+                            'ولم تُضمَّن نصوصها محليًا داخل التطبيق.'),
                     const SizedBox(height: 20),
                     Center(
                       child: Text('الإصدار ٠.٢',
@@ -72,6 +75,54 @@ class AboutScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sourceLinks(Color fg) {
+    const sources = <Map<String, String>>[
+      {'name': 'سفر طوبيا', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__1-Tobit_.html'},
+      {'name': 'سفر يهوديت', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__2-Judith_.html'},
+      {'name': 'تتمة سفر أستير', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__3-Esther_.html'},
+      {'name': 'سفر الحكمة', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__4-Wisdon-of-Solomon_.html'},
+      {'name': 'سفر يشوع بن سيراخ', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__5-Wisdon-of-Joshua-Son-of-Sirach_.html'},
+      {'name': 'سفر باروخ', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__6-Baruch_.html'},
+      {'name': 'تتمة سفر دانيال', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__7-Daniel_.html'},
+      {'name': 'سفر المكابيين الأول', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__8-First-of-Maccabees_.html'},
+      {'name': 'سفر المكابيين الثاني', 'url': 'https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__9-Second-of-Maccabees_.html'},
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('افتح النص الكامل لكل سفر',
+                style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            ...sources.map((source) => ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(source['name']!, textAlign: TextAlign.right,
+                  style: TextStyle(color: fg, fontSize: 13)),
+              trailing: Icon(Icons.open_in_new, color: accentNow(), size: 18),
+              onTap: () async {
+                final uri = Uri.parse(source['url']!);
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              },
+            )),
+            const Divider(),
+            TextButton.icon(
+              onPressed: () async {
+                final uri = Uri.parse('https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__0-index_.html');
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              },
+              icon: const Icon(Icons.language),
+              label: const Text('صفحة مجموعة الأسفار على موقع الأنبا تكلا'),
+            ),
+          ],
         ),
       ),
     );
