@@ -38,34 +38,51 @@ class Bible {
   static List<Book> books = const [];
   static bool loaded = false;
 
+  /// Validates the canonical split used by the v0.9 local content pack.
+  /// The first 66 book indexes and the following 7 indexes must not shift.
+  static void validateBookCounts(int bibleCount, int deuteroCount) {
+    if (bibleCount != 66 || deuteroCount != 7) {
+      throw StateError(
+        'Invalid local Bible pack: expected 66 + 7 books, got $bibleCount + $deuteroCount.',
+      );
+    }
+  }
+
   static Future<void> load() async {
     if (loaded) return;
+    late final Map<String, dynamic> map;
     try {
       final raw = await rootBundle.loadString('assets/bible.json');
-      final map = json.decode(raw) as Map<String, dynamic>;
-      Book mk(dynamic b) {
-        final m = b as Map<String, dynamic>;
-        final chs = (m['c'] as List).map((c) => (c as List).cast<String>()).toList();
-        return Book(m['n'] as String, (m['e'] as String?) ?? '', (m['t'] as int) == 1, chs,
-            deutero: m['d'] == 1);
-      }
-
-      books = (map['books'] as List).map(mk).toList();
-      // الأسفار القانونية الثانية تُضاف في آخر القائمة كي لا تتغير أرقام الأسفار المحفوظة.
-      final dRaw = await rootBundle.loadString('assets/deutero.json');
-      books.addAll(((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk));
-    } catch (_) {
-      // النسخة الحالية لا تحتوي بعد على ملفي الكتاب الكامل. نعرض العينة الموجودة
-      // بدل تعطيل الإقلاع، مع عدم الادعاء بأنها الكتاب المقدس الكامل.
-      final sampleRaw = await rootBundle.loadString('assets/vd_text.json');
-      final sample = json.decode(sampleRaw) as Map<String, dynamic>;
-      final mark = (sample['mark1'] as List?)?.cast<String>() ?? const <String>[];
-      final psalm = (sample['psalm1'] as List?)?.cast<String>() ?? const <String>[];
-      books = [
-        if (mark.isNotEmpty) Book('مرقس', 'Mark', false, [mark]),
-        if (psalm.isNotEmpty) Book('المزامير', 'Psalms', true, [psalm]),
-      ];
+      map = json.decode(raw) as Map<String, dynamic>;
+    } catch (error) {
+      throw StateError('Missing or invalid local asset assets/bible.json: $error');
     }
+    Book mk(dynamic b) {
+      final m = b as Map<String, dynamic>;
+      final chs = (m['c'] as List).map((c) => (c as List).cast<String>()).toList();
+      return Book(m['n'] as String, (m['e'] as String?) ?? '', (m['t'] as int) == 1, chs,
+          deutero: m['d'] == 1);
+    }
+
+    final mainBooks = (map['books'] as List).map(mk).toList();
+    // الأسفار القانونية الثانية تُضاف في آخر القائمة كي لا تتغير أرقام الأسفار المحفوظة.
+    late final List<Book> deuteroBooks;
+    try {
+      final dRaw = await rootBundle.loadString('assets/deutero.json');
+      final dMap = json.decode(dRaw) as Map<String, dynamic>;
+      deuteroBooks = (dMap['books'] as List).map(mk).toList();
+    } catch (error) {
+      throw StateError('Missing or invalid local asset assets/deutero.json: $error');
+    }
+
+    validateBookCounts(mainBooks.length, deuteroBooks.length);
+    if ([...mainBooks, ...deuteroBooks].any((book) =>
+        book.chapters.isEmpty || book.chapters.any((chapter) => chapter.isEmpty))) {
+      throw StateError('The local Bible pack contains an empty book or chapter.');
+    }
+
+    // Publish only after both files pass validation; never expose a partial book list.
+    books = [...mainBooks, ...deuteroBooks];
     loaded = true;
   }
 
