@@ -8,7 +8,8 @@ void main() {
   test('Matthew is wired and Mark stays wired', () {
     expect(Commentary.has(Commentary.matthewIndex), true);
     expect(Commentary.has(Commentary.markIndex), true);
-    expect(Commentary.has(1), false);
+    // صفنيا ملهاش تفسير عند المصدرين، فبتفضل مخفية.
+    expect(Commentary.has(35), false);
   });
 
   test('a stored Matthew chapter yields sections with paragraphs', () async {
@@ -26,7 +27,7 @@ void main() {
     expect(sections.expand((s) => s.p).join(' ').length, greaterThan(500));
   });
 
-  test('an unknown book returns nothing instead of inventing text', () async {
-    expect(await Commentary.chapter(2, 1), isEmpty);
+  test('an uncovered book returns nothing instead of inventing text', () async {
+    expect(await Commentary.chapter(35, 1), isEmpty);
   });
 }

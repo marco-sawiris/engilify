@@ -25,7 +25,7 @@ void main() {
     expect(s.cleared, false);
     final e = ContentEntry(id: 'a', moduleId: 'm', title: 't', category: 'c', sections: const [ContentSection(id: 's', title: 's')], source: s);
     expect(e.hasText, false);
-    expect(ContentRegistry.modules.length, 8);
+    expect(ContentRegistry.modules.length, 9);
     expect(ContentRegistry.byId('agpeya').entries.length, 11);
     // Vespers is intentionally partial: its scripture sections read from the cleared
     // Van Dyck text, while its non-scripture sections stay as titles only.
