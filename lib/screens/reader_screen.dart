@@ -891,6 +891,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
               setState(_sel.clear);
             }),
             _selBtn(Icons.palette_outlined, 'تلوين', _showColorSheet),
+            if (Commentary.has(widget.bookIndex))
+              _selBtn(Icons.menu_book_rounded, 'تفسير', () {
+                final idx = (_sel.toList()..sort()).map((e) => e + 1).toList();
+                showCommentarySheet(context, bookIndex: widget.bookIndex, chapter: widget.chapter, verses: idx);
+              }),
             _selBtn(Icons.ios_share_rounded, 'مشاركة', () {
               final text = _selectionText();
               final idx = _sel.toList()..sort();

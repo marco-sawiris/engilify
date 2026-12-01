@@ -378,3 +378,168 @@ class CommentaryScreen extends StatelessWidget {
     );
   }
 }
+
+/// جزء من التفسير مربوط (أو لا) بنطاق آيات.
+class CommentarySegment {
+  final int? from;
+  final int? to;
+  final String? title;
+  final List<String> paras = [];
+  CommentarySegment(this.from, this.to, this.title);
+}
+
+final _verseMarker = RegExp(r'^\s*(?:الآيات|الآية|آيات|آية)\s*\(\s*(\d+)\s*(?:[-–،,]\s*(\d+))?\s*\)');
+final _verseNumLead = RegExp(r'^\s*(\d{1,3})\s+[\u0600-\u06FF]');
+
+/// يقسّم تفسير مفسّر واحد لأجزاء بنطاقات آيات. فكري بيحط "آية (n)" في أول كل جزء،
+/// وملطي أحيانا بيبدأ الفقرة برقم الآية. لو مفيش علامات، الجزء بيفضل من غير نطاق.
+({List<CommentarySegment> segs, bool tied}) commentarySegments(
+    List<({String a, int v, List<String> p, String? t})> all, String author) {
+  final segs = <CommentarySegment>[];
+  CommentarySegment? cur;
+  for (final it in all.where((e) => e.a == author)) {
+    if (it.v > 0) {
+      cur = CommentarySegment(it.v, null, it.t);
+      segs.add(cur);
+    } else if (it.t != null && it.t!.isNotEmpty) {
+      cur = CommentarySegment(null, null, it.t);
+      segs.add(cur);
+    } else if (cur == null) {
+      cur = CommentarySegment(null, null, null);
+      segs.add(cur);
+    }
+    for (final para in it.p) {
+      final m = _verseMarker.firstMatch(para);
+      final n = m == null ? _verseNumLead.firstMatch(para) : null;
+      if (m != null || n != null) {
+        final f = int.parse((m ?? n)!.group(1)!);
+        final t = m != null && m.group(2) != null ? int.parse(m.group(2)!) : f;
+        cur = CommentarySegment(f, t, it.t);
+        segs.add(cur);
+      }
+      cur!.paras.add(para);
+    }
+  }
+  segs.removeWhere((x) => x.paras.isEmpty);
+  // نهاية كل جزء: لحد بداية الجزء اللي بعده (أو نهاية الآية المكتوبة لو أكبر).
+  final out = <CommentarySegment>[];
+  for (var i = 0; i < segs.length; i++) {
+    final x = segs[i];
+    if (x.from == null) {
+      out.add(x);
+      continue;
+    }
+    int? nextFrom;
+    for (var j = i + 1; j < segs.length; j++) {
+      if (segs[j].from != null) {
+        nextFrom = segs[j].from;
+        break;
+      }
+    }
+    var end = x.to ?? x.from!;
+    if (nextFrom != null && nextFrom - 1 > end) end = nextFrom - 1;
+    if (nextFrom == null && x.to == null) end = 100000;
+    final y = CommentarySegment(x.from, end, x.title)..paras.addAll(x.paras);
+    out.add(y);
+  }
+  return (segs: out, tied: out.any((x) => x.from != null));
+}
+
+void showCommentarySheet(BuildContext context, {required int bookIndex, required int chapter, required List<int> verses}) {
+  final sel = verses.toSet();
+  final name = Bible.books[bookIndex].name;
+  final range = verses.length == 1 ? arNum(verses.first) : '${arNum(verses.first)}-${arNum(verses.last)}';
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.35),
+    builder: (ctx) => GlassSheet(
+      child: SizedBox(
+        height: MediaQuery.of(ctx).size.height * 0.78,
+        child: FutureBuilder<List<({String a, int v, List<String> p, String? t})>>(
+          future: Commentary.chapter(bookIndex, chapter),
+          builder: (context, snap) {
+            final all = snap.data;
+            if (all == null) return const Center(child: CircularProgressIndicator());
+            final authors = <String>[
+              for (final a in const ['m', 'f'])
+                if (all.any((e) => e.a == a)) a
+            ];
+            if (authors.isEmpty) {
+              return const Center(child: Text('التفسير قيد التوثيق', style: TextStyle(color: Colors.white70, fontSize: 15)));
+            }
+            return DefaultTabController(
+              length: authors.length,
+              child: Column(children: [
+                const SizedBox(height: 10),
+                Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text('تفسير $name ${arNum(chapter)}:$range',
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+                TabBar(
+                  indicatorColor: cyan,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.white60,
+                  dividerColor: Colors.white12,
+                  labelStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 13.5),
+                  tabs: [for (final a in authors) Tab(text: a == 'm' ? 'ملطي' : 'فكري')],
+                ),
+                Expanded(
+                  child: TabBarView(children: [
+                    for (final a in authors)
+                      Builder(builder: (context) {
+                        final r = commentarySegments(all, a);
+                        final shown = r.tied
+                            ? r.segs.where((x) => x.from != null && sel.any((v) => v >= x.from! && v <= x.to!)).toList()
+                            : r.segs;
+                        if (shown.isEmpty) {
+                          return const Center(
+                              child: Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Text('مفيش تفسير مرتبط بالآيات دي عند هذا المفسّر. جرّب المفسّر التاني.',
+                                textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 14.5, height: 1.8)),
+                          ));
+                        }
+                        return ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          children: [
+                            if (!r.tied)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 12),
+                                child: Text('تفسير هذا المفسّر لهذا الإصحاح غير مقسّم على الآيات، فده تفسير الإصحاح كله.',
+                                    style: TextStyle(color: Colors.white60, fontSize: 12.5, height: 1.7)),
+                              ),
+                            for (final it in shown) ...[
+                              if (it.title != null && it.title!.isNotEmpty)
+                                Text(it.title!, style: const TextStyle(color: cyan, fontWeight: FontWeight.w700, fontSize: 13.5)),
+                              if (it.title != null && it.title!.isNotEmpty) const SizedBox(height: 6),
+                              for (final p in it.paras)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Text(p, style: const TextStyle(color: Colors.white, fontSize: 15.5, height: 1.9)),
+                                ),
+                              const SizedBox(height: 6),
+                            ],
+                            Text(kCommentaryAuthors[a] ?? '',
+                                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 2),
+                            Text(kCommentarySource, style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
+                          ],
+                        );
+                      }),
+                  ]),
+                ),
+              ]),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
