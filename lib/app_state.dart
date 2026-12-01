@@ -87,8 +87,8 @@ class Ambient {
 class AppState {
   static late SharedPreferences prefs;
 
-  /// الخلفية الافتراضية الآمنة: كحلي سادة، حتى تتوفر ملفات الفيديو المفقودة.
-  static const String defaultBg = 'c-navy';
+  /// الخلفية الافتراضية لكل الشاشات: فيديو النار الهادية (من صاحب التطبيق).
+  static const String defaultBg = 'v-fire';
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);
