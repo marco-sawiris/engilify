@@ -13,8 +13,8 @@ import 'widgets.dart';
 const Map<String, Color> kHighlightColors = {
   'blue': Color(0xFF267AFF),
   'cyan': Color(0xFF20C7E8),
-  'violet': Color(0xFF6548F5),
-  'indigo': Color(0xFF3020A0),
+  'violet': Color(0xFF8B6CFF),
+  'indigo': Color(0xFFFF9F43),
 };
 
 /// تخزين محلي للآيات الملونة. المفتاح ثابت: سفر:أصحاح:آية (الآية من 1).

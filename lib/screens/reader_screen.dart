@@ -786,17 +786,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final hk = Highlights.map.value[Highlights.key(widget.bookIndex, widget.chapter, i + 1)];
     final hc = hk == null ? null : kHighlightColors[hk];
     if (_sel.contains(i)) {
+      // التحديد: إطار سماوي واضح، ولو الآية ملونة بنسيب لونها تحته.
       return BoxDecoration(
-        color: const Color(0xFF123FCE).withValues(alpha: 0.18),
+        color: hc != null ? hc.withValues(alpha: 0.38) : const Color(0xFF2A6BFF).withValues(alpha: 0.30),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cyan.withValues(alpha: 0.42)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.6),
       );
     }
     if (hc != null) {
       return BoxDecoration(
-        color: hc.withValues(alpha: 0.2),
+        color: hc.withValues(alpha: 0.38),
         borderRadius: BorderRadius.circular(12),
-        border: Border(right: BorderSide(color: hc, width: 3)),
+        border: Border(right: BorderSide(color: hc, width: 4)),
       );
     }
     return BoxDecoration(border: line);
@@ -948,7 +949,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: picked == e.key ? Colors.white : Colors.transparent, width: 2),
+                          border: Border.all(color: picked == e.key ? Colors.white : Colors.white24, width: 2),
                         ),
                         child: Container(
                           decoration: BoxDecoration(shape: BoxShape.circle, color: e.value),
