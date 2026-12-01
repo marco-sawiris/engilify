@@ -18,9 +18,12 @@ class EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = textOn(AppState.bgById(AppState.bgId.value));
     return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      splashColor: cyan.withValues(alpha: 0.08),
+      highlightColor: Colors.white.withValues(alpha: 0.035),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 60),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12)))),
         child: Row(
@@ -120,13 +123,19 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           ),
                         ),
                       for (final e in list)
-                        EntryRow(
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: EntryRow(
+                            key: ValueKey(e.id),
                           entry: e,
                           last: e.id == ContentStore.lastEntry(m.id),
                           onTap: () async {
-                            await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
-                            if (mounted) setState(() {});
-                          },
+                              await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
+                              if (mounted) setState(() {});
+                            },
+                          ),
                         ),
                     ],
                   ],
@@ -303,7 +312,7 @@ class _SectionAccordionState extends State<SectionAccordion> {
             ),
           ),
           if (open == i)
-            Container(
+            AnimatedSize(duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic, child: Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.fromLTRB(0, 4, 14, 8),
               decoration: const BoxDecoration(border: Border(right: BorderSide(color: cyan, width: 2.5))),
@@ -311,6 +320,7 @@ class _SectionAccordionState extends State<SectionAccordion> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: _body(widget.sections[i], fg),
               ),
+            ),
             ),
         ],
       ],
