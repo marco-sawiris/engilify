@@ -20,7 +20,9 @@ class EngilifyApp extends StatelessWidget {
       theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo').copyWith(
         primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
-        colorScheme: const ColorScheme.dark(primary: gold),
+        colorScheme: const ColorScheme.dark(primary: primary, secondary: cyan),
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: QuietTransition(), TargetPlatform.iOS: QuietTransition(), TargetPlatform.windows: QuietTransition(), TargetPlatform.macOS: QuietTransition(), TargetPlatform.linux: QuietTransition()}),
+        splashFactory: InkSparkle.splashFactory,
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
       ),
       builder: (context, child) => Directionality(
@@ -29,6 +31,15 @@ class EngilifyApp extends StatelessWidget {
       ),
       home: const _Boot(),
     );
+  }
+}
+
+class QuietTransition extends PageTransitionsBuilder {
+  const QuietTransition();
+  @override
+  Widget buildTransitions(PageRoute<dynamic> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    return FadeTransition(opacity: curved, child: SlideTransition(position: Tween<Offset>(begin: const Offset(.025, 0), end: Offset.zero).animate(curved), child: child));
   }
 }
 
@@ -65,7 +76,7 @@ class _BootState extends State<_Boot> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.auto_stories, color: gold, size: 56),
+                  const Icon(Icons.auto_stories, color: cyan, size: 56),
                   const SizedBox(height: 18),
                   const Text('Engilify',
                       style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -76,7 +87,7 @@ class _BootState extends State<_Boot> {
                   const SizedBox(
                     width: 26,
                     height: 26,
-                    child: CircularProgressIndicator(color: gold, strokeWidth: 2),
+                    child: CircularProgressIndicator(color: cyan, strokeWidth: 2),
                   ),
                 ],
               ),

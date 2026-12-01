@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../glass.dart';
 import '../bible.dart';
 import '../reading_plan.dart';
 import '../widgets.dart';
@@ -73,7 +74,7 @@ class _PlanCard extends StatelessWidget {
       if (AppState.isPlanDayDone(plan.id, d.day)) done++;
     }
     final v = plan.total == 0 ? 0.0 : done / plan.total;
-    return GestureDetector(
+    return PressScale(
       onTap: onTap,
       child: GlassCard(
         padding: const EdgeInsets.all(16),

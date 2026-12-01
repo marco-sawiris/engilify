@@ -13,6 +13,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
+        glow: true,
         child: SafeArea(
           child: Column(
             children: [
@@ -111,13 +112,29 @@ class AboutScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassCard(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: TextStyle(color: accentNow(), fontSize: 13, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 5),
-            Text(body, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12.5, height: 1.75)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: accentNow().withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: accentNow().withValues(alpha: 0.22)),
+                  ),
+                  child: Icon(Icons.info_outline_rounded, color: accentNow(), size: 17),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(title, style: TextStyle(color: accentNow(), fontSize: 13, fontWeight: FontWeight.w800))),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(body, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12.5, height: 1.8)),
           ],
         ),
       ),

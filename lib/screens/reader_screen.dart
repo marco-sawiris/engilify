@@ -551,9 +551,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Widget _ctlChip(IconData icon, String label, VoidCallback onTap) {
-    return InkWell(
+    return PressScale(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
       child: Container(
         constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
         padding: const EdgeInsets.symmetric(horizontal: 14),

@@ -40,16 +40,19 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           final parts = ref.split(':');
                           final bookIndex = Bible.indexOfBook(parts.first);
                           final chapter = parts.length > 1 ? int.tryParse(parts[1]) ?? 1 : 1;
-                          return GestureDetector(
-                            onTap: bookIndex < 0
-                                ? null
-                                : () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: chapter),
+                          return Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(22),
+                              onTap: bookIndex < 0
+                                  ? null
+                                  : () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: chapter),
+                                        ),
                                       ),
-                                    ),
-                            child: GlassCard(
+                              child: GlassCard(
                               padding: const EdgeInsets.all(14),
                               child: Row(
                                 children: [
@@ -59,13 +62,13 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                     child: Text('${parts.first} $chapter',
                                         style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w600)),
                                   ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      setState(() => AppState.toggleBookmark(ref));
-                                    },
-                                    child: Icon(Icons.close, size: 16, color: fg.withValues(alpha: 0.5)),
+                                  IconButton(
+                                    tooltip: 'إزالة العلامة',
+                                    onPressed: () => setState(() => AppState.toggleBookmark(ref)),
+                                    icon: Icon(Icons.close, size: 16, color: fg.withValues(alpha: 0.5)),
                                   ),
                                 ],
+                              ),
                               ),
                             ),
                           );
