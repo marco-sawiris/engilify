@@ -958,7 +958,21 @@ const _headerGroups = <String, List<String>>{
   'psalms': ['المزامير', 'صموئيل الثاني'], 'acts': ['أعمال الرسل'], 'revelation': ['رؤيا يوحنا'],
 };
 
+const _bookOwnHeader = <String, String>{
+  'القضاة': 'gideon', 'راعوث': 'ruth', 'صموئيل الأول': 'samuel1', 'الملوك الثاني': 'kings2',
+  'أخبار الأيام الأول': 'chron1', 'عزرا': 'ezra', 'نحميا': 'nehemiah', 'أستير': 'esther',
+  'أيوب': 'job', 'إرميا': 'jeremiah', 'مراثي إرميا': 'lamentations', 'حزقيال': 'ezekiel',
+  'دانيال': 'daniel', 'طوبيا': 'tobit', 'يهوديت': 'judith', 'الحكمة': 'wisdom',
+  'يشوع بن سيراخ': 'sirach', 'باروخ': 'baruch', 'المكابيين الأول': 'maccabees',
+  'المكابيين الثاني': 'maccabees', 'هوشع': 'hosea', 'يوئيل': 'joel', 'عاموس': 'amos',
+  'عوبديا': 'obadiah', 'يونان': 'jonah', 'ميخا': 'micah', 'ناحوم': 'nahum', 'حبقوق': 'habakkuk',
+  'صفنيا': 'zephaniah', 'حجي': 'haggai', 'زكريا': 'zechariah', 'ملاخي': 'malachi',
+  'يعقوب': 'james', 'يهوذا': 'jude',
+};
+
 String? _bookHeaderAsset(String name) {
+  final own = _bookOwnHeader[name];
+  if (own != null) return 'assets/headers/hdr_$own.webp';
   for (final e in _headerGroups.entries) {
     if (e.value.contains(name)) return 'assets/headers/hdr_${e.key}.webp';
   }
