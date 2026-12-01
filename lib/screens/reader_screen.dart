@@ -179,8 +179,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
           bookIndex: widget.bookIndex,
           chapter: widget.chapter,
           track: t,
-          resumeVerse: _activeVerse < 0 ? 0 : _activeVerse,
-          autoPlay: _playing,
+          resumeVerse: widget.track == null ? -1 : (_activeVerse < 0 ? 0 : _activeVerse),
+          autoPlay: widget.track == null ? true : _playing,
         ),
       ),
     );
@@ -557,6 +557,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ),
                         if (widget.track != null)
                           Padding(padding: const EdgeInsets.only(bottom: 10), child: _playerBar(bg, fg)),
+                        if (widget.track == null && !_selecting && _pickerReaders.any((r) => _trackFor(r.$1) != null))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                            child: GestureDetector(
+                              onTap: _showReaderPicker,
+                              child: GlassCard(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  const Icon(Icons.headphones_rounded, color: cyan, size: 20),
+                                  const SizedBox(width: 8),
+                                  const Text('استمع بصوت قارئ',
+                                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.expand_less_rounded, color: cyan, size: 22),
+                                ]),
+                              ),
+                            ),
+                          ),
                       ]),
                     ),
                     ]),
