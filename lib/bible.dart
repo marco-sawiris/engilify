@@ -40,19 +40,32 @@ class Bible {
 
   static Future<void> load() async {
     if (loaded) return;
-    final raw = await rootBundle.loadString('assets/bible.json');
-    final map = json.decode(raw) as Map<String, dynamic>;
-    Book mk(dynamic b) {
-      final m = b as Map<String, dynamic>;
-      final chs = (m['c'] as List).map((c) => (c as List).cast<String>()).toList();
-      return Book(m['n'] as String, (m['e'] as String?) ?? '', (m['t'] as int) == 1, chs,
-          deutero: m['d'] == 1);
-    }
+    try {
+      final raw = await rootBundle.loadString('assets/bible.json');
+      final map = json.decode(raw) as Map<String, dynamic>;
+      Book mk(dynamic b) {
+        final m = b as Map<String, dynamic>;
+        final chs = (m['c'] as List).map((c) => (c as List).cast<String>()).toList();
+        return Book(m['n'] as String, (m['e'] as String?) ?? '', (m['t'] as int) == 1, chs,
+            deutero: m['d'] == 1);
+      }
 
-    books = (map['books'] as List).map(mk).toList();
-    // الأسفار القانونية الثانية تُضاف في آخر القائمة كي لا تتغير أرقام الأسفار المحفوظة.
-    final dRaw = await rootBundle.loadString('assets/deutero.json');
-    books.addAll(((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk));
+      books = (map['books'] as List).map(mk).toList();
+      // الأسفار القانونية الثانية تُضاف في آخر القائمة كي لا تتغير أرقام الأسفار المحفوظة.
+      final dRaw = await rootBundle.loadString('assets/deutero.json');
+      books.addAll(((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk));
+    } catch (_) {
+      // النسخة الحالية لا تحتوي بعد على ملفي الكتاب الكامل. نعرض العينة الموجودة
+      // بدل تعطيل الإقلاع، مع عدم الادعاء بأنها الكتاب المقدس الكامل.
+      final sampleRaw = await rootBundle.loadString('assets/vd_text.json');
+      final sample = json.decode(sampleRaw) as Map<String, dynamic>;
+      final mark = (sample['mark1'] as List?)?.cast<String>() ?? const <String>[];
+      final psalm = (sample['psalm1'] as List?)?.cast<String>() ?? const <String>[];
+      books = [
+        if (mark.isNotEmpty) Book('مرقس', 'Mark', false, [mark]),
+        if (psalm.isNotEmpty) Book('المزامير', 'Psalms', true, [psalm]),
+      ];
+    }
     loaded = true;
   }
 
