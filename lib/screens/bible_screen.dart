@@ -719,18 +719,34 @@ class _MiniTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: GlassCard(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        radius: 22,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: accentNow(), size: 20),
-            const SizedBox(width: 8),
-            Flexible(child: Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
-          ],
+    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: GlassCard(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          radius: 22,
+          strength: 0.55,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: accentNow().withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: accentNow().withValues(alpha: 0.24)),
+                ),
+                child: Icon(icon, color: accentNow(), size: 20),
+              ),
+              const SizedBox(height: 9),
+              Text(title, textAlign: TextAlign.center,
+                  style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       ),
     );
