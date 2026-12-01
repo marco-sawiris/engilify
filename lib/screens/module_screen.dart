@@ -267,14 +267,9 @@ List<Widget> _body(ContentSection sec, Color fg) {
   final lines = <String>[...sec.paragraphs];
   final r = sec.scripture;
   if (r != null) {
-    if (r.book >= 0 && r.book < Bible.books.length) {
-      final chapters = Bible.books[r.book].chapters;
-      if (r.chapter > 0 && r.chapter <= chapters.length) {
-        final vs = chapters[r.chapter - 1];
-        for (var v = r.from; v <= r.to && v <= vs.length; v++) {
-          if (v > 0) lines.add('${arNum(v)}  ${AppState.stripTashkeel(vs[v - 1])}');
-        }
-      }
+    final vs = Bible.books[r.book].chapters[r.chapter - 1];
+    for (var v = r.from; v <= r.to && v <= vs.length; v++) {
+      lines.add('${arNum(v)}  ${AppState.stripTashkeel(vs[v - 1])}');
     }
   }
   if (lines.isEmpty) {
