@@ -21,6 +21,7 @@ class EngilifyApp extends StatelessWidget {
         primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
         colorScheme: const ColorScheme.dark(primary: primary, secondary: cyan),
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: QuietTransition(), TargetPlatform.iOS: QuietTransition(), TargetPlatform.windows: QuietTransition(), TargetPlatform.macOS: QuietTransition(), TargetPlatform.linux: QuietTransition()}),
         splashFactory: InkSparkle.splashFactory,
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
       ),
@@ -33,7 +34,7 @@ class EngilifyApp extends StatelessWidget {
   }
 }
 
-class _Boot extends StatefulWidget {
+class QuietTransition extends PageTransitionsBuilder {\n  const QuietTransition();\n  @override\n  Widget buildTransitions(PageRoute<dynamic> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {\n    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);\n    return FadeTransition(opacity: curved, child: SlideTransition(position: Tween<Offset>(begin: const Offset(.025, 0), end: Offset.zero).animate(curved), child: child));\n  }\n}\n\nclass _Boot extends StatefulWidget {
   const _Boot();
 
   @override
