@@ -20,7 +20,8 @@ class EngilifyApp extends StatelessWidget {
       theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo').copyWith(
         primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
-        colorScheme: const ColorScheme.dark(primary: gold),
+        colorScheme: const ColorScheme.dark(primary: primary, secondary: cyan),
+        splashFactory: InkSparkle.splashFactory,
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
       ),
       builder: (context, child) => Directionality(
