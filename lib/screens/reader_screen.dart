@@ -154,6 +154,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     ('عادل ماهر', 'assets/img/reader_adel.jpg'),
     ('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
     ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
+    ('جرجس فلتاؤس', null),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.
@@ -203,7 +204,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 const SizedBox(height: 4),
                 const Text('اختيار الصوت اللي تسمع بيه الكتاب المقدس', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
                 const SizedBox(height: 10),
-                for (final r in _pickerReaders) _readerRow(ctx, r.$1, r.$2),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Wrap(
+                      alignment: WrapAlignment.start,
+                      spacing: 4,
+                      runSpacing: 16,
+                      children: [for (final r in _pickerReaders) _readerCell(ctx, r.$1, r.$2)],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
               ],
             ),
           ),
@@ -212,38 +226,65 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  Widget _readerRow(BuildContext ctx, String name, String? img) {
+  Widget _readerCell(BuildContext ctx, String name, String? img) {
     final t = _trackFor(name);
     final ok = t != null;
     final cur = widget.track?.subtitle == name;
-    return Opacity(
-      opacity: ok ? 1 : 0.4,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        enabled: ok,
-        onTap: !ok
-            ? null
-            : () {
-                Navigator.pop(ctx);
-                if (!cur) _switchReader(t);
-              },
-        leading: Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B4F9C), Color(0xFF0B2A5B)]),
-            border: Border.all(color: const Color(0xFFE2B84A), width: 2),
-            image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover) : null,
+    return SizedBox(
+      width: 80,
+      child: Opacity(
+        opacity: ok ? 1 : 0.4,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: !ok
+              ? null
+              : () {
+                  Navigator.pop(ctx);
+                  if (!cur) _switchReader(t);
+                },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF0F355F), Color(0xFF07274C)]),
+                      border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
+                      image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover) : null,
+                    ),
+                    child: img == null ? const Icon(Icons.person_rounded, color: Color(0xFFF1D78A), size: 34) : null,
+                  ),
+                  if (!ok)
+                    const Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: CircleAvatar(radius: 11, backgroundColor: Color(0xFF07274C), child: Icon(Icons.lock_rounded, size: 13, color: Colors.white)),
+                    ),
+                  if (cur)
+                    const Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: CircleAvatar(radius: 11, backgroundColor: cyan, child: Icon(Icons.check_rounded, size: 15, color: Color(0xFF030711))),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Text(name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
+            ],
           ),
-          child: img == null ? const Icon(Icons.person_rounded, color: Color(0xFFF1D78A), size: 28) : null,
         ),
-        title: Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-        subtitle: ok ? null : const Text('غير متاح لهذا الإصحاح', style: TextStyle(fontSize: 12, color: Colors.white70)),
-        trailing: ok
-            ? (cur ? const Icon(Icons.check_circle_rounded, color: cyan) : null)
-            : const Icon(Icons.lock_rounded, color: Colors.white70, size: 20),
       ),
     );
   }
