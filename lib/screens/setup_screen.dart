@@ -1,3 +1,4 @@
+import '../remote_video.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -31,6 +32,10 @@ class _SetupScreenState extends State<SetupScreen> {
     super.dispose();
   }
 
+  List<BgTheme> _bgChoices() => AppState.backgrounds
+      .where((b) => !RemoteVideo.isRemote(b.video) || RemoteVideo.has(RemoteVideo.nameOf(b.video!)))
+      .toList();
+
   @override
   Widget build(BuildContext context) {
     final bg = AppState.bgById(_bg);
@@ -53,10 +58,10 @@ class _SetupScreenState extends State<SetupScreen> {
                       height: 132,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        itemCount: AppState.backgrounds.length,
+                        itemCount: _bgChoices().length,
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
                         itemBuilder: (context, i) {
-                          final b = AppState.backgrounds[i];
+                          final b = _bgChoices()[i];
                           return GestureDetector(
                             onTap: () {
                               setState(() => _bg = b.id);

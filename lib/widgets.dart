@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'remote_video.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -213,7 +215,7 @@ class BgBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (bg.video != null)
+        if (bg.video != null && (!RemoteVideo.isRemote(bg.video) || RemoteVideo.has(RemoteVideo.nameOf(bg.video!))))
           VideoBackdrop(asset: bg.video!, poster: bg.asset)
         else if (bg.asset != null)
           ImageFiltered(
@@ -341,8 +343,15 @@ class _SharedVideo {
 
   static Future<VideoPlayerController?> _open(String asset) async {
     for (var i = 0; i < 3; i++) {
-      final c = VideoPlayerController.asset(asset,
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      final opts = VideoPlayerOptions(mixWithOthers: true);
+      VideoPlayerController c;
+      if (RemoteVideo.isRemote(asset)) {
+        final p = await RemoteVideo.path(RemoteVideo.nameOf(asset));
+        if (p == null) break;
+        c = VideoPlayerController.file(File(p), videoPlayerOptions: opts);
+      } else {
+        c = VideoPlayerController.asset(asset, videoPlayerOptions: opts);
+      }
       try {
         await c.initialize();
         await c.setLooping(true);

@@ -1,3 +1,4 @@
+import 'remote_video.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -38,6 +39,7 @@ class BgTheme {
   final double scrim;
   final String credit;
   final String ambient;
+  final int size;
 
   const BgTheme({
     required this.id,
@@ -50,6 +52,7 @@ class BgTheme {
     this.scrim = 1,
     this.credit = '',
     this.ambient = 'none',
+    this.size = 0,
   });
 
   static BgTheme fromJson(Map<String, dynamic> m) {
@@ -65,6 +68,7 @@ class BgTheme {
       scrim: ((m['scrim'] as num?) ?? 1).toDouble(),
       credit: (m['credit'] as String?) ?? '',
       ambient: (m['ambient'] as String?) ?? 'none',
+      size: (m['size'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -129,6 +133,7 @@ class AppState {
     planDone = (prefs.getStringList('planDone') ?? []).toSet();
 
     backgrounds = await _loadManifest<BgTheme>('assets/bg/manifest.json', BgTheme.fromJson);
+    await RemoteVideo.refresh();
     ambients = await _loadManifest<Ambient>('assets/ambient/manifest.json', Ambient.fromJson);
     if (backgrounds.isEmpty) {
       backgrounds = const [BgTheme(id: 'c-navy', label: 'كحلي سادة', color: deepNavy, credit: 'لون سادة')];

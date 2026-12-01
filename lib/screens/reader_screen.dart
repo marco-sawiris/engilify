@@ -13,6 +13,7 @@ import '../glass.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
 import '../reading_plan.dart' show arNum;
+import '../remote_video.dart';
 import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
@@ -1335,7 +1336,21 @@ class _BgPickerState extends State<_BgPicker> {
               final b = items[i];
               final on = b.id == sel;
               return GestureDetector(
-                onTap: () {
+                onTap: () async {
+                  if (RemoteVideo.isRemote(b.video)) {
+                    final name = RemoteVideo.nameOf(b.video!);
+                    if (RemoteVideo.downloading(name)) return;
+                    if (!RemoteVideo.has(name)) {
+                      final ok = await RemoteVideo.download(name);
+                      if (!ok) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              content: Text('تعذر تنزيل الفيديو. تأكد من الإنترنت وجرب تاني.')));
+                        }
+                        return;
+                      }
+                    }
+                  }
                   AppState.setBg(b.id);
                   widget.onPick();
                 },
@@ -1349,7 +1364,61 @@ class _BgPickerState extends State<_BgPicker> {
                         color: b.color,
                       ),
                       child: Stack(children: [
-                        if (b.video != null)
+                        if (RemoteVideo.isRemote(b.video))
+                          Positioned.fill(
+                            child: ValueListenableBuilder<int>(
+                              valueListenable: RemoteVideo.tick,
+                              builder: (context, _, __) {
+                                final name = RemoteVideo.nameOf(b.video!);
+                                final have = RemoteVideo.has(name);
+                                final prog = RemoteVideo.progress[name];
+                                return Stack(children: [
+                                  if (!have)
+                                    Positioned.fill(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(13),
+                                          color: Colors.black.withValues(alpha: 0.38),
+                                        ),
+                                      ),
+                                    ),
+                                  Center(
+                                    child: prog != null
+                                        ? SizedBox(
+                                            width: 40, height: 40,
+                                            child: Stack(alignment: Alignment.center, children: [
+                                              CircularProgressIndicator(
+                                                  value: prog > 0 ? prog : null, strokeWidth: 3, color: accentNow()),
+                                              Text('${(prog * 100).round()}',
+                                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                                            ]),
+                                          )
+                                        : Container(
+                                            width: 34, height: 34,
+                                            decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: Colors.black.withValues(alpha: 0.55),
+                                                border: Border.all(color: Colors.white70)),
+                                            child: Icon(
+                                                !have
+                                                    ? Icons.download_rounded
+                                                    : (on ? Icons.check : Icons.play_arrow_rounded),
+                                                size: 20,
+                                                color: on ? accentNow() : Colors.white),
+                                          ),
+                                  ),
+                                  if (!have && prog == null && b.size > 0)
+                                    Positioned(
+                                      bottom: 6, left: 0, right: 0,
+                                      child: Text('${(b.size / 1048576).toStringAsFixed(1)} ميجا',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(fontSize: 10, color: Colors.white70)),
+                                    ),
+                                ]);
+                              },
+                            ),
+                          )
+                        else if (b.video != null)
                           Center(
                             child: Container(
                               width: 34, height: 34,
@@ -1382,3 +1451,6 @@ class _BgPickerState extends State<_BgPicker> {
     ]);
   }
 }
+
+/// للاختبارات والـ render فقط.
+typedef BgPickerForTest = _BgPicker;

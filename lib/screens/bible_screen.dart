@@ -628,13 +628,21 @@ class _ReaderHero extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (t?.image != null)
-              Image.asset(t!.image!,
+            Builder(builder: (_) {
+              final fallback = t?.image != null
+                  ? Image.asset(t!.image!,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -0.4),
+                      errorBuilder: (_, __, ___) => Container(color: royal))
+                  : Container(color: royal);
+              final hdr = _bookHeaderAsset(book.name);
+              if (hdr == null) return fallback;
+              // لو الصورة غير موجودة نرجع للشكل الأصلي.
+              return Image.asset(hdr,
                   fit: BoxFit.cover,
-                  alignment: const Alignment(0, -0.4),
-                  errorBuilder: (_, __, ___) => Container(color: royal))
-            else
-              Container(color: royal),
+                  alignment: const Alignment(-0.7, -0.3),
+                  errorBuilder: (_, __, ___) => fallback);
+            }),
             // تدرج غامق من تحت ولون بنفسجي زي كارت الـ CodePen
             DecoratedBox(
               decoration: BoxDecoration(
@@ -830,4 +838,29 @@ class _LayoutToggle extends StatelessWidget {
       },
     );
   }
+}
+
+const _headerGroups = <String, List<String>>{
+  'paul': ['رومية', 'كورنثوس الأولى', 'كورنثوس الثانية', 'غلاطية', 'أفسس', 'فيلبي', 'كولوسي',
+    'تسالونيكي الأولى', 'تسالونيكي الثانية', 'تيموثاوس الأولى', 'تيموثاوس الثانية', 'تيطس',
+    'فليمون', 'العبرانيين'],
+  'moses': ['التكوين', 'الخروج', 'اللاويين', 'العدد', 'التثنية'],
+  'joshua': ['يشوع', 'القضاة', 'راعوث', 'صموئيل الأول', 'صموئيل الثاني', 'الملوك الأول',
+    'الملوك الثاني', 'أخبار الأيام الأول', 'أخبار الأيام الثاني', 'عزرا', 'نحميا', 'أستير',
+    'طوبيا', 'يهوديت', 'المكابيين الأول', 'المكابيين الثاني'],
+  'solomon': ['أيوب', 'الأمثال', 'الجامعة', 'نشيد الأنشاد', 'الحكمة', 'يشوع بن سيراخ'],
+  'isaiah': ['إشعياء', 'إرميا', 'مراثي إرميا', 'حزقيال', 'دانيال', 'باروخ'],
+  'elijah': ['هوشع', 'يوئيل', 'عاموس', 'عوبديا', 'يونان', 'ميخا', 'ناحوم', 'حبقوق', 'صفنيا',
+    'حجي', 'زكريا', 'ملاخي'],
+  'peter': ['يعقوب', 'بطرس الأولى', 'بطرس الثانية', 'يوحنا الأولى', 'يوحنا الثانية',
+    'يوحنا الثالثة', 'يهوذا'],
+  'matthew': ['متى'], 'mark': ['مرقس'], 'luke': ['لوقا'], 'john': ['يوحنا'],
+  'psalms': ['المزامير'], 'acts': ['أعمال الرسل'], 'revelation': ['رؤيا يوحنا'],
+};
+
+String? _bookHeaderAsset(String name) {
+  for (final e in _headerGroups.entries) {
+    if (e.value.contains(name)) return 'assets/headers/hdr_${e.key}.webp';
+  }
+  return null;
 }
