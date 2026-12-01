@@ -26,7 +26,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     _Reader('بولس ملاك', 'assets/img/reader_boles.jpg'),
     _Reader('عادل ماهر', 'assets/img/reader_adel.jpg'),
     _Reader('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
-    _Reader('جرجس فلتاؤس'),
+    _Reader('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
     _Reader('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
   ];
   int _sel = 0;

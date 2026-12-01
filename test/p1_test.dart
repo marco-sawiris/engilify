@@ -25,9 +25,19 @@ void main() {
     expect(s.cleared, false);
     final e = ContentEntry(id: 'a', moduleId: 'm', title: 't', category: 'c', sections: const [ContentSection(id: 's', title: 's')], source: s);
     expect(e.hasText, false);
-    expect(ContentRegistry.modules.length, 8);
+    expect(ContentRegistry.modules.length, 9);
     expect(ContentRegistry.byId('agpeya').entries.length, 11);
-    expect(ContentRegistry.modules.every((m) => m.entries.every((e) => !e.hasText)), true);
+    // Vespers is intentionally partial: its scripture sections read from the cleared
+    // Van Dyck text, while its non-scripture sections stay as titles only.
+    final vespers = ContentRegistry.byId('agpeya').entries.firstWhere((e) => e.id == 'agpeya-vespers');
+    expect(vespers.hasText, true);
+    expect(vespers.sections.any((s) => s.scripture != null), true);
+    expect(vespers.sections.any((s) => s.scripture == null && !s.hasBody), true);
+    expect(
+      ContentRegistry.byId('agpeya').entries.where((e) => e.id != 'agpeya-vespers').every((e) => !e.hasText),
+      true,
+    );
+    expect(ContentRegistry.modules.where((m) => m.id != 'agpeya').every((m) => m.entries.every((e) => !e.hasText)), true);
   });
 
   testWidgets('screens', (tester) async {

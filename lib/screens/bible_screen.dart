@@ -331,13 +331,17 @@ class BookListScreen extends StatelessWidget {
           child: Column(
             children: [
               TopBar(title: reader == null ? (ot ? 'العهد القديم' : 'العهد الجديد') : reader!, color: fg),
+              _LayoutToggle(fg: fg),
               Expanded(
-                child: FutureBuilder<void>(
+                child: ValueListenableBuilder<String>(
+                valueListenable: AppState.booksLayout,
+                builder: (context, layout, _) => FutureBuilder<void>(
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
                       return Center(child: CircularProgressIndicator(color: accentNow()));
                     }
+                    final grid = layout == 'grid';
                     final sections = <MapEntry<int, List<int>>>[];
                     // 0 = جديد، 1 = قديم، 2 = الأسفار القانونية الثانية
                     final kinds = reader == kReaderBarsoum
@@ -359,7 +363,7 @@ class BookListScreen extends StatelessWidget {
                       return GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i)),
+                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i, readerName: reader)),
                         ),
                         child: GlassCard(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -376,6 +380,33 @@ class BookListScreen extends StatelessWidget {
                                       ? '${kBarsoumBooks[b.name]} · ${arNum(b.chapterCount)} إصحاح'
                                       : '${arNum(b.chapterCount)} إصحاح',
                                   style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11.5)),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    Widget gridCard(int i) {
+                      final b = Bible.books[i];
+                      return GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i, readerName: reader)),
+                        ),
+                        child: GlassCard(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(bookAbbr(b.name),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: accentNow(), fontSize: 18, fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 2),
+                              Text(b.name,
+                                  style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis),
                             ],
                           ),
                         ),
@@ -408,14 +439,14 @@ class BookListScreen extends StatelessWidget {
                           SliverPadding(
                             padding: const EdgeInsets.all(16),
                             sliver: SliverGrid(
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: grid ? 3 : 2,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio: 2.6,
+                                childAspectRatio: grid ? 1.5 : 2.6,
                               ),
                               delegate: SliverChildBuilderDelegate(
-                                  (c, k) => card(sec.value[k]),
+                                  (c, k) => grid ? gridCard(sec.value[k]) : card(sec.value[k]),
                                   childCount: sec.value.length),
                             ),
                           ),
@@ -423,6 +454,7 @@ class BookListScreen extends StatelessWidget {
                       ],
                     );
                   },
+                ),
                 ),
               ),
             ],
@@ -436,7 +468,8 @@ class BookListScreen extends StatelessWidget {
 /// صفحة القارئ: صورة القارئ واختيار الإصحاح.
 class ReaderPageScreen extends StatefulWidget {
   final int bookIndex;
-  const ReaderPageScreen({super.key, required this.bookIndex});
+  final String? readerName;
+  const ReaderPageScreen({super.key, required this.bookIndex, this.readerName});
 
   @override
   State<ReaderPageScreen> createState() => _ReaderPageScreenState();
@@ -450,7 +483,14 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
     final book = Bible.books[widget.bookIndex];
-    final bookTracks = tracks.where((t) => t.bookName == book.name).toList();
+    final bookTracks = tracks
+        .where((t) => t.bookName == book.name && (widget.readerName == null || t.subtitle == widget.readerName))
+        .toList();
+    final onlyAudio = widget.readerName != null && bookTracks.isNotEmpty;
+    final chapterNums = [
+      for (var c = 1; c <= book.chapterCount; c++)
+        if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c
+    ];
     final reader = bookTracks.isEmpty ? null : bookTracks[_reader.clamp(0, bookTracks.length - 1)];
 
     return Scaffold(
@@ -494,8 +534,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                     Text('اختَر الإصحاح',
                         style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
-                    ...List.generate(book.chapterCount, (i) {
-                      final ch = i + 1;
+                    ...chapterNums.map((ch) {
                       final tr = bookTracks.where((t) => t.chapter == ch).toList();
                       final audio = tr.isEmpty
                           ? null
@@ -596,13 +635,21 @@ class _ReaderHero extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (t?.image != null)
-              Image.asset(t!.image!,
+            Builder(builder: (_) {
+              final fallback = t?.image != null
+                  ? Image.asset(t!.image!,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -0.4),
+                      errorBuilder: (_, __, ___) => Container(color: royal))
+                  : Container(color: royal);
+              final hdr = _bookHeaderAsset(book.name);
+              if (hdr == null) return fallback;
+              // لو الصورة غير موجودة نرجع للشكل الأصلي.
+              return Image.asset(hdr,
                   fit: BoxFit.cover,
-                  alignment: const Alignment(0, -0.4),
-                  errorBuilder: (_, __, ___) => Container(color: royal))
-            else
-              Container(color: royal),
+                  alignment: const Alignment(-0.7, -0.3),
+                  errorBuilder: (_, __, ___) => fallback);
+            }),
             // تدرج غامق من تحت ولون بنفسجي زي كارت الـ CodePen
             DecoratedBox(
               decoration: BoxDecoration(
@@ -757,4 +804,177 @@ class _MiniTile extends StatelessWidget {
       ),
     );
   }
+}
+
+const Map<String, String> kBookAbbr = {
+  'التكوين': 'تك',
+  'الخروج': 'خر',
+  'اللاويين': 'لا',
+  'العدد': 'عد',
+  'التثنية': 'تث',
+  'يشوع': 'يش',
+  'القضاة': 'قض',
+  'راعوث': 'را',
+  'صموئيل الأول': 'صم1',
+  'صموئيل الثاني': 'صم2',
+  'الملوك الأول': 'مل1',
+  'الملوك الثاني': 'مل2',
+  'أخبار الأيام الأول': 'أخ1',
+  'أخبار الأيام الثاني': 'أخ2',
+  'عزرا': 'عز',
+  'نحميا': 'نح',
+  'أستير': 'أس',
+  'أيوب': 'أي',
+  'المزامير': 'مز',
+  'الأمثال': 'أم',
+  'الجامعة': 'جا',
+  'نشيد الأنشاد': 'نش',
+  'إشعياء': 'إش',
+  'إرميا': 'إر',
+  'مراثي إرميا': 'مرا',
+  'حزقيال': 'حز',
+  'دانيال': 'دا',
+  'هوشع': 'هو',
+  'يوئيل': 'يوئ',
+  'عاموس': 'عا',
+  'عوبديا': 'عو',
+  'يونان': 'يون',
+  'ميخا': 'مي',
+  'ناحوم': 'نا',
+  'حبقوق': 'حب',
+  'صفنيا': 'صف',
+  'حجي': 'حج',
+  'زكريا': 'زك',
+  'ملاخي': 'مل',
+  'متى': 'مت',
+  'مرقس': 'مر',
+  'لوقا': 'لو',
+  'يوحنا': 'يو',
+  'أعمال الرسل': 'أع',
+  'رومية': 'رو',
+  'كورنثوس الأولى': 'كو1',
+  'كورنثوس الثانية': 'كو2',
+  'غلاطية': 'غل',
+  'أفسس': 'أف',
+  'فيلبي': 'في',
+  'كولوسي': 'كو',
+  'تسالونيكي الأولى': 'تس1',
+  'تسالونيكي الثانية': 'تس2',
+  'تيموثاوس الأولى': 'تي1',
+  'تيموثاوس الثانية': 'تي2',
+  'تيطس': 'تي',
+  'فليمون': 'فل',
+  'العبرانيين': 'عب',
+  'يعقوب': 'يع',
+  'بطرس الأولى': 'بط1',
+  'بطرس الثانية': 'بط2',
+  'يوحنا الأولى': 'يو1',
+  'يوحنا الثانية': 'يو2',
+  'يوحنا الثالثة': 'يو3',
+  'يهوذا': 'يه',
+  'رؤيا يوحنا': 'رؤ',
+};
+
+/// اختصار عربي للسفر (مشتق من الاسم): أول حروف الاسم الأساسي، ومعاه رقم لو فيه "الأولى/الثانية/الثالثة".
+String bookAbbr(String name) {
+  final fixed = kBookAbbr[name];
+  if (fixed != null) return fixed;
+  var n = AppState.stripTashkeel(name).trim();
+  if (n.startsWith('أعمال')) return 'أع';
+  var num = '';
+  if (n.endsWith('الأولى')) num = '١';
+  if (n.endsWith('الثانية')) num = '٢';
+  if (n.endsWith('الثالثة')) num = '٣';
+  for (final p in ['سفر ', 'رسالة ', 'إنجيل ', 'انجيل ', 'نبوة ', 'مزامير ']) {
+    if (n.startsWith(p) && n.length > p.length) {
+      n = n.substring(p.length);
+      break;
+    }
+  }
+  var w = n.split(' ').first;
+  if (w.startsWith('ال') && w.length > 4) w = w.substring(2);
+  final len = num.isEmpty ? 3 : 2;
+  w = w.length > len ? w.substring(0, len) : w;
+  return num.isEmpty ? w : '$num $w';
+}
+
+/// اختيار شكل قائمة الأسفار: الحالي أو الشبكة.
+class _LayoutToggle extends StatelessWidget {
+  final Color fg;
+  const _LayoutToggle({required this.fg});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.booksLayout,
+      builder: (context, v, _) {
+        Widget opt(String id, String label, IconData ic) {
+          final on = v == id;
+          return GestureDetector(
+            onTap: () => AppState.setBooksLayout(id),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: on ? accentNow() : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: fg.withValues(alpha: 0.35)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(ic, size: 16, color: on ? lbni : fg),
+                const SizedBox(width: 6),
+                Text(label, style: TextStyle(color: on ? lbni : fg, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+          child: Row(children: [
+            opt('list', 'قائمة', Icons.view_agenda_outlined),
+            const SizedBox(width: 8),
+            opt('grid', 'شبكة', Icons.grid_view),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+const _headerGroups = <String, List<String>>{
+  'paul': ['رومية', 'كورنثوس الأولى', 'كورنثوس الثانية', 'غلاطية', 'أفسس', 'فيلبي', 'كولوسي',
+    'تسالونيكي الأولى', 'تسالونيكي الثانية', 'تيموثاوس الأولى', 'تيموثاوس الثانية', 'تيطس',
+    'فليمون', 'العبرانيين'],
+  'moses': ['التكوين', 'الخروج', 'اللاويين', 'العدد', 'التثنية'],
+  'joshua': ['يشوع', 'القضاة', 'راعوث', 'صموئيل الأول',
+    'الملوك الثاني', 'أخبار الأيام الأول', 'عزرا', 'نحميا', 'أستير',
+    'طوبيا', 'يهوديت', 'المكابيين الأول', 'المكابيين الثاني'],
+  'solomon': ['الملوك الأول', 'أخبار الأيام الثاني', 'أيوب', 'الأمثال', 'الجامعة', 'نشيد الأنشاد', 'الحكمة', 'يشوع بن سيراخ'],
+  'isaiah': ['إشعياء', 'إرميا', 'مراثي إرميا', 'حزقيال', 'دانيال', 'باروخ'],
+  'elijah': ['هوشع', 'يوئيل', 'عاموس', 'عوبديا', 'يونان', 'ميخا', 'ناحوم', 'حبقوق', 'صفنيا',
+    'حجي', 'زكريا', 'ملاخي'],
+  'peter': ['يعقوب', 'بطرس الأولى', 'بطرس الثانية', 'يهوذا'],
+  'matthew': ['متى'], 'mark': ['مرقس'], 'luke': ['لوقا'],
+  'john': ['يوحنا', 'يوحنا الأولى', 'يوحنا الثانية', 'يوحنا الثالثة'],
+  'psalms': ['المزامير', 'صموئيل الثاني'], 'acts': ['أعمال الرسل'], 'revelation': ['رؤيا يوحنا'],
+};
+
+const _bookOwnHeader = <String, String>{
+  'القضاة': 'gideon', 'راعوث': 'ruth', 'صموئيل الأول': 'samuel1', 'الملوك الثاني': 'kings2',
+  'أخبار الأيام الأول': 'chron1', 'عزرا': 'ezra', 'نحميا': 'nehemiah', 'أستير': 'esther',
+  'أيوب': 'job', 'إرميا': 'jeremiah', 'مراثي إرميا': 'lamentations', 'حزقيال': 'ezekiel',
+  'دانيال': 'daniel', 'طوبيا': 'tobit', 'يهوديت': 'judith', 'الحكمة': 'wisdom',
+  'يشوع بن سيراخ': 'sirach', 'باروخ': 'baruch', 'المكابيين الأول': 'maccabees',
+  'المكابيين الثاني': 'maccabees', 'هوشع': 'hosea', 'يوئيل': 'joel', 'عاموس': 'amos',
+  'عوبديا': 'obadiah', 'يونان': 'jonah', 'ميخا': 'micah', 'ناحوم': 'nahum', 'حبقوق': 'habakkuk',
+  'صفنيا': 'zephaniah', 'حجي': 'haggai', 'زكريا': 'zechariah', 'ملاخي': 'malachi',
+  'يعقوب': 'james', 'يهوذا': 'jude',
+};
+
+String? _bookHeaderAsset(String name) {
+  final own = _bookOwnHeader[name];
+  if (own != null) return 'assets/headers/hdr_$own.webp';
+  for (final e in _headerGroups.entries) {
+    if (e.value.contains(name)) return 'assets/headers/hdr_${e.key}.webp';
+  }
+  return null;
 }

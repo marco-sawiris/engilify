@@ -1,7 +1,7 @@
 name: engilify
 description: "Engilify - بدل ما تسمع سبوتيفاي اسمع الانجيل"
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.9.0
@@ -30,10 +30,12 @@ flutter:
     - assets/img/
     - assets/fonts/
     - assets/vd_text.json
-    - assets/bible.json
-    - assets/deutero.json
+    - assets/bible.json.gz
+    - assets/deutero.json.gz
     - assets/timings.json
     - assets/mark_commentary.json
+    - assets/local_content/
+    - assets/headers/
   fonts:
     - family: Cairo
       fonts:

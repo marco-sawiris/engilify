@@ -13,8 +13,8 @@ import 'widgets.dart';
 const Map<String, Color> kHighlightColors = {
   'blue': Color(0xFF267AFF),
   'cyan': Color(0xFF20C7E8),
-  'violet': Color(0xFF6548F5),
-  'indigo': Color(0xFF3020A0),
+  'violet': Color(0xFF8B6CFF),
+  'indigo': Color(0xFFFF9F43),
 };
 
 /// تخزين محلي للآيات الملونة. المفتاح ثابت: سفر:أصحاح:آية (الآية من 1).
@@ -98,7 +98,10 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
               child: ValueListenableBuilder<Map<String, String>>(
                 valueListenable: Highlights.map,
                 builder: (context, m, _) {
-                  final all = m.entries.map((e) {
+                  final all = m.entries.where((e) {
+                    final p = e.key.split(':').map(int.tryParse).toList();
+                    return p.length == 3 && p.every((v) => v != null) && Bible.validReference(p[0]!, p[1]!, p[2]!);
+                  }).map((e) {
                     final p = e.key.split(':').map(int.parse).toList();
                     return (b: p[0], c: p[1], v: p[2], color: e.value, key: e.key);
                   }).toList()

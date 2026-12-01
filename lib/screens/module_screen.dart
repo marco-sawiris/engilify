@@ -4,8 +4,11 @@ import '../app_state.dart';
 import '../bible.dart';
 import '../reading_plan.dart' show arNum;
 import '../content/models.dart';
+import '../content/agpeya_content.dart';
+import '../content/local_content.dart';
 import '../content/store.dart';
 import '../widgets.dart';
+import 'daily_readings_screen.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 class EntryRow extends StatelessWidget {
@@ -101,6 +104,33 @@ class _ModuleScreenState extends State<ModuleScreen> {
                   children: [
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
                     const SizedBox(height: 14),
+                    if (m.id == 'readings') ...[
+                      InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
+                        ),
+                        child: GlassCard(
+                          child: Row(
+                            children: [
+                              const Icon(Icons.today, color: cyan, size: 22),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('قراءات اليوم', style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                                    Text('القطمارس والسنكسار من المصدر المخزّن', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_left, color: cyan, size: 22),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (m.entries.isEmpty) ...[
                       const _Label('الأقسام'),
                       for (final c in m.categories)
@@ -196,11 +226,92 @@ class EntryScreen extends StatefulWidget {
 }
 
 class _EntryScreenState extends State<EntryScreen> {
+  List<ContentSection>? _loaded;
+  final _acc = GlobalKey<SectionAccordionState>();
+  List<GlobalKey> _keys = [];
+  int _cur = 0;
+
   @override
   void initState() {
     super.initState();
     ContentStore.setLast(widget.entry.moduleId, widget.entry.id);
+    _load();
   }
+
+  Future<void> _load() async {
+    final s = LocalContent.has(widget.entry.moduleId)
+        ? await LocalContent.sections(widget.entry.moduleId, widget.entry.id)
+        : await AgpeyaContent.sections(widget.entry.id);
+    if (mounted && s != null && s.isNotEmpty) setState(() => _loaded = s);
+  }
+
+  void _go(int i, List<ContentSection> secs) {
+    if (i < 0 || i >= secs.length) return;
+    setState(() => _cur = i);
+    _acc.currentState?.jumpTo(i);
+  }
+
+  /// شريط تحت القارئ: الجزء اللي بعده بزر واضح، والسابق جنبه، ورقم الجزء الحالي.
+  /// اللمس على الشاشة نفسه مش بينقل جزء، عشان مفيش تنقل بالغلط أثناء الصلاة.
+  Widget _pager(List<ContentSection> secs, Color fg, bool fabMode) {
+    final next = _cur + 1 < secs.length ? _cur + 1 : -1;
+    return Container(
+      padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B1B33).withValues(alpha: 0.94),
+        border: const Border(top: BorderSide(color: Colors.white12)),
+      ),
+      child: Row(children: [
+        if (fabMode) _pagerInfo(secs, fg),
+        if (fabMode) const SizedBox(width: 10),
+        if (next >= 0)
+          Expanded(
+            child: Material(
+              color: cyan,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _go(next, secs),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.arrow_back, color: deepNavy, size: 18),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text('التالي: ${secs[next].title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: deepNavy, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          )
+        else
+          Expanded(
+            child: Text('آخر جزء في الصلاة', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13.5)),
+          ),
+        if (!fabMode) const SizedBox(width: 10),
+        if (!fabMode) _pagerInfo(secs, fg),
+      ]),
+    );
+  }
+
+  Widget _pagerInfo(List<ContentSection> secs, Color fg) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('${arNum(_cur + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        if (_cur > 0)
+          InkWell(
+            onTap: () => _go(_cur - 1, secs),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(children: [
+                Text('السابق', style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
+                Icon(Icons.arrow_forward, color: fg.withValues(alpha: 0.75), size: 16),
+              ]),
+            ),
+          ),
+      ]);
 
   String _licenseText(SourceInfo? s) {
     if (s == null) return 'المصدر: لم يُحدد بعد. الترخيص: غير معروف.';
@@ -220,7 +331,12 @@ class _EntryScreenState extends State<EntryScreen> {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
     final marked = ContentStore.isMarked(e.id);
+    final secs = _loaded ?? e.sections;
+    if (_keys.length != secs.length) _keys = List.generate(secs.length, (_) => GlobalKey());
+    final nav = AppState.partNav.value;
     return Scaffold(
+      floatingActionButton: nav == 'fab' && secs.length > 1 ? _PartsFab(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)) : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       body: BgBackdrop(
         bg: bg,
         child: SafeArea(
@@ -230,6 +346,12 @@ class _EntryScreenState extends State<EntryScreen> {
                 title: e.title,
                 color: fg,
                 actions: [
+                  if (secs.length > 1)
+                    IconButton(
+                      tooltip: 'طريقة التنقل بين الأجزاء',
+                      icon: Icon(nav == 'fab' ? Icons.view_list_outlined : Icons.linear_scale, color: fg),
+                      onPressed: () => setState(() => AppState.setPartNav(nav == 'fab' ? 'chips' : 'fab')),
+                    ),
                   IconButton(
                     icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: marked ? cyan : fg),
                     onPressed: () async {
@@ -239,12 +361,18 @@ class _EntryScreenState extends State<EntryScreen> {
                   ),
                 ],
               ),
+              if (nav == 'chips' && secs.length > 1)
+                _PartChips(sections: secs, current: _cur, onPick: (i) => _go(i, secs)),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
                   children: [
-                    if (e.hasText)
-                      SectionAccordion(sections: e.sections)
+                    if ((_loaded ?? e.sections).isNotEmpty)
+                      SectionAccordion(
+                          key: _acc,
+                          sections: _loaded ?? e.sections,
+                          keys: _keys,
+                          onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
                     else
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -255,11 +383,19 @@ class _EntryScreenState extends State<EntryScreen> {
                           style: TextStyle(color: fg.withValues(alpha: 0.8), fontSize: 13.5, height: 1.9),
                         ),
                       ),
+                    if ((_loaded ?? e.sections).isNotEmpty && !e.hasText && _loaded == null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        'الأجزاء اللي فوق جاهزة كقايمة. النصوص نفسها لسه قيد التوثيق، وهتظهر في مكانها أول ما يبقى لها مصدر موثّق.',
+                        style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12, height: 1.8),
+                      ),
+                    ],
                     const SizedBox(height: 22),
                     Text(_licenseText(e.source), style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 11.5, height: 1.8)),
                   ],
                 ),
               ),
+              if (secs.length > 1) _pager(secs, fg, nav == 'fab'),
             ],
           ),
         ),
@@ -272,29 +408,115 @@ class _EntryScreenState extends State<EntryScreen> {
 class SectionAccordion extends StatefulWidget {
   final List<ContentSection> sections;
   final int initiallyOpen;
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0});
+  final List<GlobalKey>? keys;
+  final ValueChanged<int>? onOpenChanged;
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged});
 
   @override
-  State<SectionAccordion> createState() => _SectionAccordionState();
+  State<SectionAccordion> createState() => SectionAccordionState();
 }
 
 List<Widget> _body(ContentSection sec, Color fg) {
   final lines = <String>[...sec.paragraphs];
   final r = sec.scripture;
-  if (r != null) {
+  if (r != null && Bible.validReference(r.book, r.chapter)) {
     final vs = Bible.books[r.book].chapters[r.chapter - 1];
-    for (var v = r.from; v <= r.to && v <= vs.length; v++) {
+    for (var v = r.from < 1 ? 1 : r.from; v <= r.to && v <= vs.length; v++) {
       lines.add('${arNum(v)}  ${AppState.stripTashkeel(vs[v - 1])}');
     }
   }
   if (lines.isEmpty) {
     return [Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
   }
-  return [for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2)))];
+  return [
+    for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2))),
+    if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3, lines: sec.paragraphs),
+  ];
 }
 
-class _SectionAccordionState extends State<SectionAccordion> {
+/// عدّاد الرد الجماعي: مستطيل عريض بيعرض السطر اللي لازم يتقال دلوقتي والعدد المتبقي.
+/// كل ضغطة = ٣ كيريي: بتنقص ٣ وبتنقل للسطر اللي بعده. الأسطر ١-٣ بتتكرر ٤ مرات (١٢ ضغطة)،
+/// بعدها سطر الـ٣ كيريي (ضغطة ١٣)، وآخر سطر (كيريي مرتين) هو الباقي: النهاية.
+class RepeatCounter extends StatefulWidget {
+  final int total;
+  final int step;
+  final List<String> lines;
+  const RepeatCounter({super.key, required this.total, this.step = 3, this.lines = const []});
+
+  @override
+  State<RepeatCounter> createState() => _RepeatCounterState();
+}
+
+class _RepeatCounterState extends State<RepeatCounter> {
+  int taps = 0;
+
+  int get _maxTaps => widget.total ~/ widget.step;
+  int get left => widget.total - taps * widget.step;
+  bool get done => taps >= _maxTaps;
+
+  String get _line {
+    final l = widget.lines;
+    if (l.isEmpty) return '';
+    if (l.length < 5) return l[taps % l.length];
+    if (done) return l[4];
+    if (taps < _maxTaps - 1) return l[taps % 3];
+    return l[3];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const digits = '٠١٢٣٤٥٦٧٨٩';
+    String ar(int n) => '$n'.split('').map((c) => digits[int.parse(c)]).join();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      child: Column(children: [
+        SizedBox(
+          width: double.infinity,
+          child: Material(
+            color: done ? cyan.withValues(alpha: 0.3) : cyan,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: done ? null : () => setState(() => taps++),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Text(done ? 'النهاية' : 'قُل الآن', style: const TextStyle(color: deepNavy, fontSize: 13, fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    Text('المتبقي ${ar(left)}', style: const TextStyle(color: deepNavy, fontSize: 15, fontWeight: FontWeight.w800)),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(_line.replaceAll('يا رب ارحم', 'يا\u00A0رب\u00A0ارحم'), style: const TextStyle(color: deepNavy, fontSize: 20, fontWeight: FontWeight.w700, height: 1.7)),
+                  const SizedBox(height: 6),
+                  Text(done ? 'خلصت ٤١' : 'اضغط بعد كل سطر (−٣)', style: TextStyle(color: deepNavy.withValues(alpha: 0.7), fontSize: 12.5)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: taps == 0 ? null : () => setState(() => taps = 0),
+          icon: const Icon(Icons.restart_alt, size: 18, color: cyan),
+          label: Text('إعادة من ${ar(widget.total)}', style: const TextStyle(color: cyan, fontSize: 14)),
+        ),
+      ]),
+    );
+  }
+}
+
+class SectionAccordionState extends State<SectionAccordion> {
   late int open = widget.initiallyOpen;
+
+  /// افتح الجزء i وانزل له على طول.
+  void jumpTo(int i) {
+    setState(() => open = i);
+    widget.onOpenChanged?.call(i);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
+      if (k != null) Scrollable.ensureVisible(k, alignment: 0.0, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +527,11 @@ class _SectionAccordionState extends State<SectionAccordion> {
       children: [
         for (var i = 0; i < widget.sections.length; i++) ...[
           InkWell(
-            onTap: () => setState(() => open = open == i ? -1 : i),
+            key: widget.keys != null && i < widget.keys!.length ? widget.keys![i] : null,
+            onTap: () {
+              setState(() => open = open == i ? -1 : i);
+              widget.onOpenChanged?.call(open);
+            },
             child: Container(
               constraints: const BoxConstraints(minHeight: 56),
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -330,6 +556,113 @@ class _SectionAccordionState extends State<SectionAccordion> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// زر عايم: بيفتح قايمة أجزاء الصلاة، واللمس بينزل للجزء على طول.
+class _PartsFab extends StatelessWidget {
+  final List<ContentSection> sections;
+  final int current;
+  final ValueChanged<int> onPick;
+  const _PartsFab({required this.sections, required this.current, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingActionButton(
+      backgroundColor: cyan,
+      foregroundColor: deepNavy,
+      tooltip: 'أجزاء الصلاة',
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFF0B1B33),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        builder: (ctx) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(height: 10),
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
+                child: Align(alignment: Alignment.centerRight, child: Text('أجزاء الصلاة', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800))),
+              ),
+              Flexible(
+                child: ListView(shrinkWrap: true, children: [
+                  for (var i = 0; i < sections.length; i++)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: i == current ? cyan.withValues(alpha: 0.16) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border(right: BorderSide(color: i == current ? cyan : Colors.transparent, width: 3)),
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        leading: Text(arNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
+                        title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          onPick(i);
+                        },
+                      ),
+                    ),
+                  const Divider(color: Colors.white12),
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.list, color: cyan, size: 20),
+                    title: const Text('قايمة الساعات', style: TextStyle(color: Colors.white, fontSize: 15.5)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+      child: const Icon(Icons.format_list_bulleted),
+    );
+  }
+}
+
+/// شريط أجزاء أفقي ثابت فوق النص: اللمس بينزل للجزء.
+class _PartChips extends StatelessWidget {
+  final List<ContentSection> sections;
+  final int current;
+  final ValueChanged<int> onPick;
+  const _PartChips({required this.sections, required this.current, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 46,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        itemCount: sections.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final on = i == current;
+          return GestureDetector(
+            onTap: () => onPick(i),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? cyan : Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: on ? cyan : Colors.white24),
+              ),
+              child: Text(sections[i].title, style: TextStyle(color: on ? deepNavy : Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+          );
+        },
+      ),
     );
   }
 }

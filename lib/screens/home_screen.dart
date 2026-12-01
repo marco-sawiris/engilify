@@ -74,7 +74,7 @@ class HomeScreen extends StatelessWidget {
                       _LedgerRow(
                         no: '١',
                         title: 'الكتاب المقدس',
-                        subtitle: 'العهد القديم · العهد الجديد · الأسفار القانونية كاملة',
+                        subtitle: 'العهد القديم · العهد الجديد\nالأسفار القانونية كاملة',
                         onTap: () => _open(context, const BibleScreen()),
                       ),
                       _LedgerRow(
@@ -128,7 +128,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 5),
               Text(text,
                   style: const TextStyle(
-                      color: Colors.white, fontSize: 14, height: 1.8, fontWeight: FontWeight.w500)),
+                      color: Colors.white, fontSize: 12.5, height: 1.75, fontWeight: FontWeight.w500)),
               const SizedBox(height: 4),
               Text('${ref[0]} ${ref[1]}:${ref[2]}',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
