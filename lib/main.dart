@@ -17,11 +17,11 @@ class EngilifyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Engilify',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo').copyWith(
-        primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Amiri').copyWith(
+        primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Amiri'),
         scaffoldBackgroundColor: deepNavy,
         colorScheme: const ColorScheme.dark(primary: gold),
-        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
+        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Amiri'),
       ),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
