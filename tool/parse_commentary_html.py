@@ -32,6 +32,7 @@ SKIP_LINE = (
     re.compile(r'^\* ?تأملات'),
     re.compile(r'^←'),
     re.compile(r'^for smaller screens$'),
+    re.compile(r'^شرح الكتاب المقدس'),
     re.compile(r'^Toggle navigation$'),
 )
 
@@ -83,9 +84,13 @@ class Chapter:
                 continue
             if name in DROP:
                 continue
+            if name == 'h1':
+                # عنوان الأصحاح مش قسم؛ القسم الأول يبدأ بالعنوان اللي بعده.
+                continue
             if name in HEADING:
                 title = clean(child.get_text(' '))
-                if title:
+                # سطر زي "شرح الكتاب المقدس - العهد الجديد - القمص ..." مش عنوان قسم.
+                if title and not skipped(title):
                     self.new_section(title)
                 continue
             if name in BLOCK:

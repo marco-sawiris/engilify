@@ -18,9 +18,11 @@ void main() {
       markTestSkipped('local Matthew commentary file not present in this environment');
       return;
     }
-    expect(sections.every((s) => s.a == 'm'), true);
+    // متى بقى فيه المفسرين الاتنين: ملطي الأول وبعده فكري.
+    expect(sections.any((s) => s.a == 'm'), true);
+    expect(sections.any((s) => s.a == 'f'), true);
     expect(sections.any((s) => s.p.isNotEmpty), true);
-    expect(sections.any((s) => s.v > 0), true);
+    expect(sections.any((s) => (s.t ?? '').isNotEmpty || s.v > 0), true);
     expect(sections.expand((s) => s.p).join(' ').length, greaterThan(500));
   });
 

@@ -16,31 +16,57 @@ const kCommentarySource = 'المصدر: موقع الأنبا تكلا هيما
 class Commentary {
   static const int matthewIndex = 39;
   static const int markIndex = 40;
+  static const int lukeIndex = 41;
+  static const int johnIndex = 42;
 
-  /// الملفات المخزّنة محليًا لكل سفر. الملفات دي مش في المستودع العام.
-  static const Map<int, String> _assets = {
-    matthewIndex: 'assets/local_content/commentary_matt_malaty.json',
-    markIndex: 'assets/mark_commentary.json',
+  /// الملفات المخزّنة محليًا لكل سفر، بالترتيب اللي بيتعرض بيه: ملطي الأول وبعده فكري.
+  /// الملفات دي مش في المستودع العام. مرقس بيبدأ بملفه القديم زي ما هو.
+  static const Map<int, List<String>> _assets = {
+    matthewIndex: [
+      'assets/local_content/commentary_matt_malaty.json',
+      'assets/local_content/commentary_matt_fekry.json',
+    ],
+    markIndex: [
+      'assets/mark_commentary.json',
+      'assets/local_content/commentary_mark_fekry.json',
+    ],
+    lukeIndex: [
+      'assets/local_content/commentary_luke_malaty.json',
+      'assets/local_content/commentary_luke_fekry.json',
+    ],
+    johnIndex: [
+      'assets/local_content/commentary_john_malaty.json',
+      'assets/local_content/commentary_john_fekry.json',
+    ],
   };
 
   static bool has(int bookIndex) => _assets.containsKey(bookIndex);
 
-  static Future<List<({String a, int v, List<String> p})>> chapter(int bookIndex, int ch) async {
-    final path = _assets[bookIndex];
-    if (path == null) return [];
-    Map<String, dynamic>? root;
-    try {
-      root = jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
-    } catch (_) {
-      return [];
+  static Future<List<({String a, int v, List<String> p, String? t})>> chapter(int bookIndex, int ch) async {
+    final paths = _assets[bookIndex];
+    if (paths == null) return [];
+    final out = <({String a, int v, List<String> p, String? t})>[];
+    for (final path in paths) {
+      Map<String, dynamic>? root;
+      try {
+        root = jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
+      } catch (_) {
+        continue;
+      }
+      // ملف مرقس القديم: {chapter: [...]} — ملفات المصدر الجديدة: {chapters: {chapter: [...]}}
+      final map = (root['chapters'] as Map<String, dynamic>?) ?? root;
+      final l = (map['$ch'] as List?) ?? [];
+      for (final e in l) {
+        final m = e as Map<String, dynamic>;
+        out.add((
+          a: m['a'] as String,
+          v: (m['v'] as num).toInt(),
+          p: (m['p'] as List).cast<String>(),
+          t: m['t'] as String?,
+        ));
+      }
     }
-    // ملف مرقس القديم: {chapter: [...]} — ملفات المصدر الجديدة: {chapters: {chapter: [...]}}
-    final map = (root['chapters'] as Map<String, dynamic>?) ?? root;
-    final l = (map['$ch'] as List?) ?? [];
-    return l.map((e) {
-      final m = e as Map<String, dynamic>;
-      return (a: m['a'] as String, v: m['v'] as int, p: (m['p'] as List).cast<String>());
-    }).toList();
+    return out;
   }
 }
 
@@ -61,7 +87,7 @@ class CommentaryScreen extends StatelessWidget {
           child: Column(children: [
             TopBar(title: 'التفسير · $name ${arNum(chapter)}', color: fg),
             Expanded(
-              child: FutureBuilder<List<({String a, int v, List<String> p})>>(
+              child: FutureBuilder<List<({String a, int v, List<String> p, String? t})>>(
                 future: Commentary.chapter(bookIndex, chapter),
                 builder: (context, snap) {
                   final items = snap.data;
@@ -83,7 +109,10 @@ class CommentaryScreen extends StatelessWidget {
                           border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                         ),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(i == 0 && it.v == 1 && it.a == 'm' ? 'مدخل الأصحاح' : 'من الآية ${arNum(it.v)}',
+                          Text(
+                              (it.t != null && it.t!.isNotEmpty)
+                                  ? it.t!
+                                  : (it.v > 0 ? 'من الآية ${arNum(it.v)}' : 'تفسير'),
                               style: const TextStyle(color: cyan, fontWeight: FontWeight.w700, fontSize: 13.5)),
                           const SizedBox(height: 8),
                           for (final p in it.p)
