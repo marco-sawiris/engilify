@@ -48,6 +48,14 @@ class Bible {
     }
   }
 
+  static List<Book> composeCanonicalBooks(
+    List<Book> mainBooks,
+    List<Book> deuteroBooks,
+  ) {
+    validateBookCounts(mainBooks.length, deuteroBooks.length);
+    return [...mainBooks, ...deuteroBooks];
+  }
+
   static Future<void> load() async {
     if (loaded) return;
     late final Map<String, dynamic> map;
@@ -75,14 +83,17 @@ class Bible {
       throw StateError('Missing or invalid local asset assets/deutero.json: $error');
     }
 
-    validateBookCounts(mainBooks.length, deuteroBooks.length);
-    if ([...mainBooks, ...deuteroBooks].any((book) =>
-        book.chapters.isEmpty || book.chapters.any((chapter) => chapter.isEmpty))) {
-      throw StateError('The local Bible pack contains an empty book or chapter.');
+    final combinedBooks = composeCanonicalBooks(mainBooks, deuteroBooks);
+    if (combinedBooks.any((book) =>
+        book.name.trim().isEmpty ||
+        book.chapters.isEmpty ||
+        book.chapters.any((chapter) =>
+            chapter.isEmpty || chapter.any((verse) => verse.trim().isEmpty)))) {
+      throw StateError('The local Bible pack contains an empty book, chapter, or verse.');
     }
 
     // Publish only after both files pass validation; never expose a partial book list.
-    books = [...mainBooks, ...deuteroBooks];
+    books = combinedBooks;
     loaded = true;
   }
 
