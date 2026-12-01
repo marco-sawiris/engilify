@@ -5,7 +5,8 @@
     "name": "موقع الأنبا تكلا هيمانوت",
     "url": "https://st-takla.org/pub_Deuterocanon/Deuterocanon-Apocrypha_El-Asfar_El-Kanoneya_El-Tanya__0-index_.html",
     "attribution": "تُنسب النصوص العربية للأسفار القانونية الثانية وتتمة دانيال إلى موقع الأنبا تكلا هيمانوت، مع الإحالة إلى صفحاتها الأصلية.",
-    "integration_status": "source_identified_text_not_embedded_pending_republication_confirmation"
+    "translation": "الترجمة اليسوعية القديمة الصادرة سنة 1877 م بحسب صفحة المصدر",
+    "integration_status": "source_links_integrated_online_text_not_embedded_offline"
   },
   "required_books": [
     {"name": "طوبيا", "english": "Tobit", "chapters": 14},
