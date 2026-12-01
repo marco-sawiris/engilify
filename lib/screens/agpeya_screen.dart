@@ -91,15 +91,16 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                         style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     for (final e in list)
-                      EntryRow(
+                      AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: EntryRow(
+                        key: ValueKey(e.id),
                         entry: e,
                         last: e.id == last,
                         onTap: () async {
                           await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
                           if (mounted) setState(() {});
                         },
-                      ),
-                    if (list.isEmpty)
+                      )),
+                    if (list.isEmpty
                       Padding(
                         padding: const EdgeInsets.only(top: 20),
                         child: Text('مفيش نتيجة', style: TextStyle(color: fg.withValues(alpha: 0.6))),
