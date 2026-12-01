@@ -230,6 +230,70 @@ class _EntryScreenState extends State<EntryScreen> {
     if (mounted && s != null && s.isNotEmpty) setState(() => _loaded = s);
   }
 
+  void _go(int i, List<ContentSection> secs) {
+    if (i < 0 || i >= secs.length) return;
+    setState(() => _cur = i);
+    _acc.currentState?.jumpTo(i);
+  }
+
+  /// شريط تحت القارئ: الجزء اللي بعده بزر واضح، والسابق جنبه، ورقم الجزء الحالي.
+  /// اللمس على الشاشة نفسه مش بينقل جزء، عشان مفيش تنقل بالغلط أثناء الصلاة.
+  Widget _pager(List<ContentSection> secs, Color fg, bool fabMode) {
+    final next = _cur + 1 < secs.length ? _cur + 1 : -1;
+    return Container(
+      padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B1B33).withValues(alpha: 0.94),
+        border: const Border(top: BorderSide(color: Colors.white12)),
+      ),
+      child: Row(children: [
+        if (next >= 0)
+          Expanded(
+            child: Material(
+              color: cyan,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _go(next, secs),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.arrow_back, color: deepNavy, size: 18),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text('التالي: ${secs[next].title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: deepNavy, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          )
+        else
+          Expanded(
+            child: Text('آخر جزء في الصلاة', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13.5)),
+          ),
+        const SizedBox(width: 10),
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('${arNum(_cur + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          if (_cur > 0)
+            InkWell(
+              onTap: () => _go(_cur - 1, secs),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  Text('السابق', style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
+                  Icon(Icons.arrow_forward, color: fg.withValues(alpha: 0.75), size: 16),
+                ]),
+              ),
+            ),
+        ]),
+      ]),
+    );
+  }
+
   String _licenseText(SourceInfo? s) {
     if (s == null) return 'المصدر: لم يُحدد بعد. الترخيص: غير معروف.';
     final lic = switch (s.license) {
@@ -279,7 +343,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 ],
               ),
               if (nav == 'chips' && secs.length > 1)
-                _PartChips(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)),
+                _PartChips(sections: secs, current: _cur, onPick: (i) => _go(i, secs)),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
@@ -312,6 +376,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   ],
                 ),
               ),
+              if (secs.length > 1) _pager(secs, fg, nav == 'fab'),
             ],
           ),
         ),
@@ -432,15 +497,23 @@ class _PartsFab extends StatelessWidget {
               Flexible(
                 child: ListView(shrinkWrap: true, children: [
                   for (var i = 0; i < sections.length; i++)
-                    ListTile(
-                      dense: true,
-                      leading: Text(arNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
-                      title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
-                      trailing: i == current ? const Icon(Icons.circle, size: 8, color: cyan) : null,
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        onPick(i);
-                      },
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: i == current ? cyan.withValues(alpha: 0.16) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border(right: BorderSide(color: i == current ? cyan : Colors.transparent, width: 3)),
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        leading: Text(arNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
+                        title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          onPick(i);
+                        },
+                      ),
                     ),
                   const Divider(color: Colors.white12),
                   ListTile(
