@@ -19,7 +19,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Timer? _debounce;
   List<SearchHit> _hits = const [];
   bool _searching = false;
-  String _query = '';\n  int _searchVersion = 0;
+  String _query = '';
+  int _searchVersion = 0;
 
   @override
   void dispose() {
@@ -78,7 +79,17 @@ class _SearchScreenState extends State<SearchScreen> {
                       border: InputBorder.none,
                       hintText: 'اكتب كلمة أو جزء من آية',
                       hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
-                      icon: Icon(Icons.search, color: accentNow(), size: 20),\n                      suffixIcon: _ctl.text.isNotEmpty\n                          ? IconButton(\n                              tooltip: 'مسح البحث',\n                              icon: Icon(Icons.close, color: fg.withValues(alpha: 0.65)),\n                              onPressed: () {\n                                _ctl.clear();\n                                _onChanged('');\n                              },\n                            )\n                          : null,
+                      icon: Icon(Icons.search, color: accentNow(), size: 20),
+                      suffixIcon: _ctl.text.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'مسح البحث',
+                              icon: Icon(Icons.close, color: fg.withValues(alpha: 0.65)),
+                              onPressed: () {
+                                _ctl.clear();
+                                _onChanged('');
+                              },
+                            )
+                          : null,
                     ),
                   ),
                 ),

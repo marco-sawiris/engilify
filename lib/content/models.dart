@@ -50,7 +50,10 @@ class ContentSection {
 
   /// مرجع كتابي (سفر، أصحاح، من آية، إلى آية) بيتقرأ من نص فان دايك وقت العرض.
   final ({int book, int chapter, int from, int to})? scripture;
-  const ContentSection({required this.id, required this.title, this.paragraphs = const [], this.children = const [], this.scripture});
+
+  /// عدد التكرار (مثلاً كيريي إيليسون ٤١ مرة): لو أكبر من صفر بيظهر عدّاد تحت النص.
+  final int repeat;
+  const ContentSection({required this.id, required this.title, this.paragraphs = const [], this.children = const [], this.scripture, this.repeat = 0});
   bool get hasBody => paragraphs.isNotEmpty || scripture != null;
 }
 
@@ -64,6 +67,8 @@ class ContentEntry {
   final List<ContentSection> sections;
   final SourceInfo? source;
   final List<String> audioTrackIds; // ربط مستقبلي بالصوت
+  /// النص بيتحمّل من ملف محلي (assets/local_content) وقت فتح العنصر، مش من هنا.
+  final bool localContent;
   const ContentEntry({
     required this.id,
     required this.moduleId,
@@ -73,10 +78,12 @@ class ContentEntry {
     this.sections = const [],
     this.source,
     this.audioTrackIds = const [],
+    this.localContent = false,
   });
 
   /// فيه نص جاهز للعرض؟ بس لو فيه أقسام ومصدر متحقق منه.
-  bool get hasText => sections.any((x) => x.hasBody) && (source?.cleared ?? false);
+  bool get hasText =>
+      (localContent || sections.any((x) => x.hasBody)) && (source?.cleared ?? false);
   bool get hasAudio => audioTrackIds.isNotEmpty;
 }
 
