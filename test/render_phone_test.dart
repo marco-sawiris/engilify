@@ -10,6 +10,7 @@ import 'package:engilify/screens/bible_screen.dart';
 import 'package:engilify/screens/home_cards_screen.dart';
 import 'package:engilify/screens/home_screen.dart';
 import 'package:engilify/screens/module_screen.dart';
+import 'package:engilify/screens/reader_screen.dart';
 import 'player_test.dart' show loadCairo, host;
 
 /// Phone-layout renders from current code, with a still background so no
@@ -200,4 +201,26 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/agpeya-$mode.png'));
     });
   }
+
+  testWidgets('bible reader chapter end', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    AppState.bgId.value = 'ph-sanctuary';
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await Bible.load();
+      await tester.pumpWidget(host(const ReaderScreen(bookIndex: 41, chapter: 3)));
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1500));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1500));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1500));
+    await tester.pump(const Duration(seconds: 1));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/bible-chapter-end.png'));
+  });
 }

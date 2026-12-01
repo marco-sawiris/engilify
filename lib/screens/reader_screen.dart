@@ -206,6 +206,70 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return '$m:$s';
   }
 
+  /// الفصل المجاور: (سفر، إصحاح) أو null لو ده أول/آخر الكتاب.
+  ({int book, int chapter})? _neighbor(int delta) {
+    final c = widget.chapter + delta;
+    final book = Bible.books[widget.bookIndex];
+    if (c >= 1 && c <= book.chapters.length) return (book: widget.bookIndex, chapter: c);
+    final b = widget.bookIndex + delta;
+    if (b < 0 || b >= Bible.books.length) return null;
+    return (book: b, chapter: delta > 0 ? 1 : Bible.books[b].chapters.length);
+  }
+
+  void _openChapter(({int book, int chapter}) t) {
+    Track? tr;
+    final cur = widget.track;
+    if (cur != null) {
+      final name = Bible.books[t.book].name;
+      for (final x in tracks) {
+        if (x.bookName == name && x.chapter == t.chapter && x.subtitle == cur.subtitle) tr = x;
+      }
+    }
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: t.book, chapter: t.chapter, track: tr)));
+  }
+
+  /// أزرار واضحة في آخر الفصل: الفصل التالي والسابق. مفيش انتقال باللمس على النص.
+  Widget _chapterNav(Color fg) {
+    final next = _neighbor(1), prev = _neighbor(-1);
+    String label(({int book, int chapter}) t) => t.book == widget.bookIndex
+        ? 'الإصحاح ${arNum(t.chapter)}'
+        : '${Bible.books[t.book].name} ${arNum(t.chapter)}';
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(children: [
+        if (next != null)
+          SizedBox(
+            width: double.infinity,
+            child: Material(
+              color: cyan,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _openChapter(next),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.arrow_forward, color: deepNavy, size: 18),
+                    const SizedBox(width: 8),
+                    Text('التالي: ${label(next)}', style: const TextStyle(color: deepNavy, fontSize: 15, fontWeight: FontWeight.w800)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        if (prev != null)
+          TextButton(
+            onPressed: () => _openChapter(prev),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('السابق: ${label(prev)}', style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 13)),
+              const SizedBox(width: 4),
+              Icon(Icons.arrow_back, color: fg.withValues(alpha: 0.75), size: 16),
+            ]),
+          ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
@@ -258,8 +322,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         return ListView.builder(
                           controller: _scroll,
                           padding: EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 230 : 40),
-                          itemCount: _verses.length,
+                          itemCount: _verses.length + 1,
                           itemBuilder: (context, i) {
+                            if (i == _verses.length) return _chapterNav(fg);
                             final key = _keys.putIfAbsent(i, () => GlobalKey());
                             final isActive = i == _activeVerse;
                             return GestureDetector(
