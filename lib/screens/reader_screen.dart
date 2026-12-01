@@ -155,6 +155,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     ('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
     ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
     ('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
+    ('الدراما الكتابية', 'assets/img/reader_drama.png'),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.
@@ -257,7 +258,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [Color(0xFF0F355F), Color(0xFF07274C)]),
-                      border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
+                      // صورة الدراما فيها الإطار الغامق جاهز: من غير إطار إضافي.
+                      border: img != null && img.endsWith('.png')
+                          ? (cur ? Border.all(color: cyan, width: 3) : null)
+                          : Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
                       image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover, onError: (_, __) {}) : null,
                     ),
                     child: img == null ? const Icon(Icons.person_rounded, color: Color(0xFFF1D78A), size: 34) : null,
