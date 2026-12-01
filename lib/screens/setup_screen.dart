@@ -69,12 +69,17 @@ class _SetupScreenState extends State<SetupScreen> {
                             },
                             child: Column(
                               children: [
-                                Container(
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutCubic,
                                   width: 78,
                                   height: 104,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: b.id == _bg ? accentNow() : Colors.white24, width: 2),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: b.id == _bg ? accentNow() : Colors.white24, width: b.id == _bg ? 2.4 : 1),
+                                    boxShadow: b.id == _bg
+                                        ? [BoxShadow(color: accentNow().withValues(alpha: 0.22), blurRadius: 12, spreadRadius: 1)]
+                                        : null,
                                     image: b.asset != null
                                         ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
                                         : null,
