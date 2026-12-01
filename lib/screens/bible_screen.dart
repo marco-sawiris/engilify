@@ -677,10 +677,11 @@ class ChaptersScreen extends StatelessWidget {
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.all(16),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 72,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
+                    childAspectRatio: 0.92,
                   ),
                   itemCount: book.chapterCount,
                   itemBuilder: (context, i) {
