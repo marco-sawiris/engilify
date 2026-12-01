@@ -413,7 +413,57 @@ List<Widget> _body(ContentSection sec, Color fg) {
   if (lines.isEmpty) {
     return [Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
   }
-  return [for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2)))];
+  return [
+    for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2))),
+    if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3),
+  ];
+}
+
+/// عدّاد سبحة: كل ضغطة بتنقص ٣ (كل سطر = ٣ كيريي) من العدد الكلي، ومبيقلش عن صفر.
+class RepeatCounter extends StatefulWidget {
+  final int total;
+  final int step;
+  const RepeatCounter({super.key, required this.total, this.step = 3});
+
+  @override
+  State<RepeatCounter> createState() => _RepeatCounterState();
+}
+
+class _RepeatCounterState extends State<RepeatCounter> {
+  late int left = widget.total;
+
+  @override
+  Widget build(BuildContext context) {
+    const digits = '٠١٢٣٤٥٦٧٨٩';
+    final n = '$left'.split('').map((c) => digits[int.parse(c)]).join();
+    final done = left < widget.step;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      child: Column(children: [
+        Material(
+          color: done ? cyan.withValues(alpha: 0.25) : cyan,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: done ? null : () => setState(() => left = (left - widget.step).clamp(0, widget.total)),
+            child: SizedBox(
+              width: 132,
+              height: 132,
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(n, style: const TextStyle(color: deepNavy, fontSize: 44, fontWeight: FontWeight.w800, height: 1.1)),
+                Text(done ? 'النهاية' : 'اضغط (−٣)', style: const TextStyle(color: deepNavy, fontSize: 13, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: left == widget.total ? null : () => setState(() => left = widget.total),
+          icon: const Icon(Icons.restart_alt, size: 18, color: cyan),
+          label: const Text('إعادة من ٤١', style: TextStyle(color: cyan, fontSize: 14)),
+        ),
+      ]),
+    );
+  }
 }
 
 class SectionAccordionState extends State<SectionAccordion> {

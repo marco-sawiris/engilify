@@ -40,6 +40,7 @@ class AgpeyaContent {
           id: '$key-$i',
           title: title.isEmpty ? 'الصلاة' : title,
           paragraphs: (m['p'] as List).cast<String>(),
+          repeat: (m['n'] as int?) ?? 0,
         ));
       }
       return out;

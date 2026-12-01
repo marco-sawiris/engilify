@@ -223,4 +223,35 @@ void main() {
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/bible-chapter-end.png'));
   });
+
+  testWidgets('agpeya kyrie counter', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    AppState.bgId.value = 'ph-sanctuary';
+    final entry = ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.title == 'صلاة باكر');
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(EntryScreen(entry: entry)));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    final t = find.text('كيريي إيليسون (يا رب ارحم) ٤١ مرة');
+    await tester.scrollUntilVisible(t, 300, scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+    await tester.ensureVisible(t);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(t);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.byType(RepeatCounter));
+    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 0; i < 5; i++) { await tester.tap(find.text('اضغط (−٣)')); await tester.pump(); }
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/kyrie-counter-mid.png'));
+    for (var i = 0; i < 8; i++) { await tester.tap(find.byType(RepeatCounter), warnIfMissed: false); await tester.pump(); }
+    final c = find.byType(RepeatCounter);
+    for (var i = 0; i < 9; i++) { if (find.text('اضغط (−٣)').evaluate().isNotEmpty) { await tester.tap(find.text('اضغط (−٣)')); await tester.pump(); } }
+    await tester.pump(const Duration(milliseconds: 400));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/kyrie-counter-end.png'));
+  });
 }
