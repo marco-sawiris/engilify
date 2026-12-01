@@ -363,7 +363,7 @@ class BookListScreen extends StatelessWidget {
                       return GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i)),
+                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i, readerName: reader)),
                         ),
                         child: GlassCard(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -390,7 +390,7 @@ class BookListScreen extends StatelessWidget {
                       return GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i)),
+                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i, readerName: reader)),
                         ),
                         child: GlassCard(
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
@@ -468,7 +468,8 @@ class BookListScreen extends StatelessWidget {
 /// صفحة القارئ: صورة القارئ واختيار الإصحاح.
 class ReaderPageScreen extends StatefulWidget {
   final int bookIndex;
-  const ReaderPageScreen({super.key, required this.bookIndex});
+  final String? readerName;
+  const ReaderPageScreen({super.key, required this.bookIndex, this.readerName});
 
   @override
   State<ReaderPageScreen> createState() => _ReaderPageScreenState();
@@ -482,7 +483,14 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
     final book = Bible.books[widget.bookIndex];
-    final bookTracks = tracks.where((t) => t.bookName == book.name).toList();
+    final bookTracks = tracks
+        .where((t) => t.bookName == book.name && (widget.readerName == null || t.subtitle == widget.readerName))
+        .toList();
+    final onlyAudio = widget.readerName != null && bookTracks.isNotEmpty;
+    final chapterNums = [
+      for (var c = 1; c <= book.chapterCount; c++)
+        if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c
+    ];
     final reader = bookTracks.isEmpty ? null : bookTracks[_reader.clamp(0, bookTracks.length - 1)];
 
     return Scaffold(
@@ -526,8 +534,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                     Text('اختَر الإصحاح',
                         style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
-                    ...List.generate(book.chapterCount, (i) {
-                      final ch = i + 1;
+                    ...chapterNums.map((ch) {
                       final tr = bookTracks.where((t) => t.chapter == ch).toList();
                       final audio = tr.isEmpty
                           ? null
