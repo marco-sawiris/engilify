@@ -14,6 +14,8 @@ import sys
 MONTHS = {
     'يناير': 1, 'فبراير': 2, 'مارس': 3, 'أبريل': 4, 'مايو': 5, 'يونيو': 6,
     'يوليو': 7, 'أغسطس': 8, 'سبتمبر': 9, 'أكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12,
+    # spelling variants seen on st-takla headings
+    'يونية': 6, 'يولية': 7, 'اغسطس': 8,
 }
 SERVICES = ['العشية', 'باكر', 'قراءات القداس', 'القداس', 'القداس الإلهي', 'الساعة الثالثة', 'السادسة', 'التاسعة']
 READING_TYPES = ('مزمور', 'إنجيل', 'البولس', 'الكاثوليكون', 'الكاثوليكون', 'الإبركسيس', 'ابركسيس', 'المزمور', 'الرسالة')
@@ -26,7 +28,7 @@ def parse_pages(text, requested=None):
     days = {}
     unresolved = []
     mismatches = []
-    pages = [p for p in re.split(r'\n\[\d+\] ', text) if 'قراءات' in p]
+    pages = [p for p in re.split(r'\n\[\d+\] ', text) if 'view=reading-arabic' in p]
     for idx, page in enumerate(pages):
         head = re.search(r'قراءات\s+\S+,\s+(\d+)\s+(\S+)\s+(\d{4})\s+---\s+([^\n]+)', page)
         key = None
@@ -37,6 +39,9 @@ def parse_pages(text, requested=None):
             if month:
                 key = f'{year}-{month:02d}-{int(day):02d}'
             body = page[head.end():]
+            if not month:
+                # heading month spelling not recognized: fall through to URL key below
+                head = None
         else:
             # e.g. "قراءات الأول الأحد من Kiank - Abstinence"
             alt = re.search(r'قراءات\s+([^\n]+)', page)
@@ -45,17 +50,18 @@ def parse_pages(text, requested=None):
                 key = requested[idx]
             coptic = (alt.group(1).strip() if alt else '')
         requested_date = requested[idx] if requested and idx < len(requested) else None
+        um = re.search(r'iday=(\d+)&imonth=(\d+)&iyear=(\d{4})', page[:400])
+        url_key = f'{um.group(3)}-{int(um.group(2)):02d}-{int(um.group(1)):02d}' if um else None
         if not head:
-            # A page whose heading carries no Gregorian date cannot be keyed safely.
-            # Record it separately instead of guessing which day it belongs to.
-            unresolved.append({
-                'requestedDate': requested_date,
-                'heading': coptic,
-                'services': [s['name'] for s in services],
-                'verses': sum(len(r['verses']) for s in services for r in s['readings']),
-                'reason': 'no Gregorian date in the page heading',
-            })
-            continue
+            # Heading has no Gregorian date (e.g. a Sunday page): key it by the date in the
+            # page's own request URL, which is the date that was fetched. No guessing.
+            if not url_key:
+                unresolved.append({'requestedDate': requested_date, 'heading': coptic,
+                                   'reason': 'no Gregorian date in heading or URL'})
+                continue
+            key = url_key
+        elif url_key and url_key != key:
+            mismatches.append({'requestedDate': url_key, 'headingDate': key})
         if requested_date and requested_date != key:
             mismatches.append({'requestedDate': requested_date, 'headingDate': key})
         if not key:
@@ -75,6 +81,17 @@ def parse_pages(text, requested=None):
                 services.append(current)
                 reading = None
                 continue
+            if line.startswith(READING_TYPES):
+                # Infer the service from the reading line itself; on pages with
+                # explicit service headers this matches the header, on pages
+                # without them (some weekdays) it rebuilds the grouping.
+                implicit = ('العشية' if 'العشية' in line else
+                            'باكر' if 'باكر' in line else 'قراءات القداس')
+                if current is None or current['name'] != implicit:
+                    current = next((s for s in services if s['name'] == implicit), None)
+                    if current is None:
+                        current = {'name': implicit, 'readings': []}
+                        services.append(current)
             if line.startswith(READING_TYPES) and current is not None:
                 reading = {'type': line, 'ref': '', 'verses': []}
                 current['readings'].append(reading)
