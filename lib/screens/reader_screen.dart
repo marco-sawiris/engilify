@@ -199,9 +199,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('اختر القارئ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const Text('الأصوات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                const Text('القراءة تكمل من نفس الآية', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+                const Text('اختيار الصوت اللي تسمع بيه الكتاب المقدس', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
                 const SizedBox(height: 10),
                 for (final r in _pickerReaders) _readerRow(ctx, r.$1, r.$2),
               ],
