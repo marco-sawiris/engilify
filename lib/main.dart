@@ -34,7 +34,16 @@ class EngilifyApp extends StatelessWidget {
   }
 }
 
-class QuietTransition extends PageTransitionsBuilder {\n  const QuietTransition();\n  @override\n  Widget buildTransitions(PageRoute<dynamic> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {\n    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);\n    return FadeTransition(opacity: curved, child: SlideTransition(position: Tween<Offset>(begin: const Offset(.025, 0), end: Offset.zero).animate(curved), child: child));\n  }\n}\n\nclass _Boot extends StatefulWidget {
+class QuietTransition extends PageTransitionsBuilder {
+  const QuietTransition();
+  @override
+  Widget buildTransitions(PageRoute<dynamic> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    return FadeTransition(opacity: curved, child: SlideTransition(position: Tween<Offset>(begin: const Offset(.025, 0), end: Offset.zero).animate(curved), child: child));
+  }
+}
+
+class _Boot extends StatefulWidget {
   const _Boot();
 
   @override
