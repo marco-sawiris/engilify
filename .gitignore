@@ -56,3 +56,12 @@ android/local.properties
 *.jks
 assets/bible.json
 assets/timings.json
+
+# Private v0.9 local build inputs — never commit these files
+assets/fonts/*.ttf
+assets/bg/*.jpg
+assets/bg/*.jpeg
+assets/bg/*.png
+assets/vid/*
+assets/ambient/*.ogg
+assets/audio/*
