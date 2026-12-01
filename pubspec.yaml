@@ -1,5 +1,5 @@
 name: engilify
-description: "Engilify - بدل ما تسمع سبوتفاي اسمع الانجيل"
+description: "Engilify - بدل ما تسمع سبوتيفاي اسمع الانجيل"
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -26,12 +26,24 @@ flutter:
     - assets/audio/
     - assets/ambient/
     - assets/bg/
+    - assets/vid/
+    - assets/img/
     - assets/fonts/
     - assets/vd_text.json
+    - assets/bible.json
+    - assets/deutero.json
+    - assets/timings.json
+    - assets/mark_commentary.json
   fonts:
-    - family: Amiri
+    - family: Cairo
       fonts:
-        - asset: assets/fonts/Amiri-Regular.ttf
+        - asset: assets/fonts/Cairo-400.ttf
           weight: 400
-        - asset: assets/fonts/Amiri-Bold.ttf
+        - asset: assets/fonts/Cairo-500.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
           weight: 700
+        - asset: assets/fonts/Cairo-800.ttf
+          weight: 800
