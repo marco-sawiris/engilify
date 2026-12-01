@@ -191,7 +191,17 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  Widget _sectionHeading(Color fg, String number, String label) => Padding(\n    padding: const EdgeInsetsDirectional.only(start: 2),\n    child: Row(children: [\n      Container(width: 27, height: 27, decoration: BoxDecoration(color: accentNow().withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9), border: Border.all(color: accentNow().withValues(alpha: 0.3))), child: Center(child: Text(number, style: TextStyle(color: accentNow(), fontWeight: FontWeight.w800, fontSize: 12))),\n      ),\n      const SizedBox(width: 9),\n      Text(label, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w800)),\n    ]),\n  );\n\n  Widget _chip(String id, String label, Color fg) {
+  Widget _sectionHeading(Color fg, String number, String label) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 2),
+    child: Row(children: [
+      Container(width: 27, height: 27, decoration: BoxDecoration(color: accentNow().withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9), border: Border.all(color: accentNow().withValues(alpha: 0.3))), child: Center(child: Text(number, style: TextStyle(color: accentNow(), fontWeight: FontWeight.w800, fontSize: 12))),
+      ),
+      const SizedBox(width: 9),
+      Text(label, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w800)),
+    ]),
+  );
+
+  Widget _chip(String id, String label, Color fg) {
     final on = id == _ambient;
     return GestureDetector(
       onTap: () {
