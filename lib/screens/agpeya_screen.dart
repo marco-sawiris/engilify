@@ -100,7 +100,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                           if (mounted) setState(() {});
                         },
                       )),
-                    if (list.isEmpty
+                    if (list.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 20),
                         child: Text('مفيش نتيجة', style: TextStyle(color: fg.withValues(alpha: 0.6))),
