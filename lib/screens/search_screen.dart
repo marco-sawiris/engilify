@@ -35,10 +35,14 @@ class _SearchScreenState extends State<SearchScreen> {
         setState(() {
           _hits = const [];
           _query = q;
+          _searching = false;
         });
         return;
       }
-      setState(() => _searching = true);
+      setState(() {
+        _searching = true;
+        _hits = const [];
+      });
       await Bible.load();
       final hits = Bible.search(q);
       if (!mounted) return;
