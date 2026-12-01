@@ -415,51 +415,75 @@ List<Widget> _body(ContentSection sec, Color fg) {
   }
   return [
     for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2))),
-    if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3),
+    if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3, lines: sec.paragraphs),
   ];
 }
 
-/// عدّاد سبحة: كل ضغطة بتنقص ٣ (كل سطر = ٣ كيريي) من العدد الكلي، ومبيقلش عن صفر.
+/// عدّاد الرد الجماعي: مستطيل عريض بيعرض السطر اللي لازم يتقال دلوقتي والعدد المتبقي.
+/// كل ضغطة = ٣ كيريي: بتنقص ٣ وبتنقل للسطر اللي بعده. الأسطر ١-٣ بتتكرر ٤ مرات (١٢ ضغطة)،
+/// بعدها سطر الـ٣ كيريي (ضغطة ١٣)، وآخر سطر (كيريي مرتين) هو الباقي: النهاية.
 class RepeatCounter extends StatefulWidget {
   final int total;
   final int step;
-  const RepeatCounter({super.key, required this.total, this.step = 3});
+  final List<String> lines;
+  const RepeatCounter({super.key, required this.total, this.step = 3, this.lines = const []});
 
   @override
   State<RepeatCounter> createState() => _RepeatCounterState();
 }
 
 class _RepeatCounterState extends State<RepeatCounter> {
-  late int left = widget.total;
+  int taps = 0;
+
+  int get _maxTaps => widget.total ~/ widget.step;
+  int get left => widget.total - taps * widget.step;
+  bool get done => taps >= _maxTaps;
+
+  String get _line {
+    final l = widget.lines;
+    if (l.isEmpty) return '';
+    if (l.length < 5) return l[taps % l.length];
+    if (done) return l[4];
+    if (taps < _maxTaps - 1) return l[taps % 3];
+    return l[3];
+  }
 
   @override
   Widget build(BuildContext context) {
     const digits = '٠١٢٣٤٥٦٧٨٩';
-    final n = '$left'.split('').map((c) => digits[int.parse(c)]).join();
-    final done = left < widget.step;
+    String ar(int n) => '$n'.split('').map((c) => digits[int.parse(c)]).join();
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Column(children: [
-        Material(
-          color: done ? cyan.withValues(alpha: 0.25) : cyan,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: done ? null : () => setState(() => left = (left - widget.step).clamp(0, widget.total)),
-            child: SizedBox(
-              width: 132,
-              height: 132,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(n, style: const TextStyle(color: deepNavy, fontSize: 44, fontWeight: FontWeight.w800, height: 1.1)),
-                Text(done ? 'النهاية' : 'اضغط (−٣)', style: const TextStyle(color: deepNavy, fontSize: 13, fontWeight: FontWeight.w700)),
-              ]),
+        SizedBox(
+          width: double.infinity,
+          child: Material(
+            color: done ? cyan.withValues(alpha: 0.3) : cyan,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: done ? null : () => setState(() => taps++),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Text(done ? 'النهاية' : 'قُل الآن', style: const TextStyle(color: deepNavy, fontSize: 13, fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    Text('المتبقي ${ar(left)}', style: const TextStyle(color: deepNavy, fontSize: 15, fontWeight: FontWeight.w800)),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(_line, style: const TextStyle(color: deepNavy, fontSize: 20, fontWeight: FontWeight.w700, height: 1.7)),
+                  const SizedBox(height: 6),
+                  Text(done ? 'خلصت ٤١' : 'اضغط بعد كل سطر (−٣)', style: TextStyle(color: deepNavy.withValues(alpha: 0.7), fontSize: 12.5)),
+                ]),
+              ),
             ),
           ),
         ),
         TextButton.icon(
-          onPressed: left == widget.total ? null : () => setState(() => left = widget.total),
+          onPressed: taps == 0 ? null : () => setState(() => taps = 0),
           icon: const Icon(Icons.restart_alt, size: 18, color: cyan),
-          label: const Text('إعادة من ٤١', style: TextStyle(color: cyan, fontSize: 14)),
+          label: Text('إعادة من ${ar(widget.total)}', style: const TextStyle(color: cyan, fontSize: 14)),
         ),
       ]),
     );

@@ -244,13 +244,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.ensureVisible(find.byType(RepeatCounter));
     await tester.pump(const Duration(milliseconds: 400));
-    for (var i = 0; i < 5; i++) { await tester.tap(find.text('اضغط (−٣)')); await tester.pump(); }
+    for (var i = 0; i < 5; i++) { await tester.tap(find.textContaining('اضغط بعد كل سطر')); await tester.pump(); }
     await tester.pump(const Duration(milliseconds: 400));
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/kyrie-counter-mid.png'));
     for (var i = 0; i < 8; i++) { await tester.tap(find.byType(RepeatCounter), warnIfMissed: false); await tester.pump(); }
     final c = find.byType(RepeatCounter);
-    for (var i = 0; i < 9; i++) { if (find.text('اضغط (−٣)').evaluate().isNotEmpty) { await tester.tap(find.text('اضغط (−٣)')); await tester.pump(); } }
+    for (var i = 0; i < 9; i++) { if (find.textContaining('اضغط بعد كل سطر').evaluate().isNotEmpty) { await tester.tap(find.textContaining('اضغط بعد كل سطر')); await tester.pump(); } }
     await tester.pump(const Duration(milliseconds: 400));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/kyrie-counter-end.png'));
   });
