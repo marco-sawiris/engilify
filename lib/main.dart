@@ -17,11 +17,11 @@ class EngilifyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Engilify',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Amiri').copyWith(
-        primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Amiri'),
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo').copyWith(
+        primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
         colorScheme: const ColorScheme.dark(primary: gold),
-        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Amiri'),
+        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
       ),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
@@ -58,6 +58,43 @@ class _BootState extends State<_Boot> {
     return FutureBuilder<void>(
       future: _ready,
       builder: (context, snap) {
+        if (snap.hasError) {
+          return Scaffold(
+            backgroundColor: deepNavy,
+            body: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off, color: cyan, size: 48),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'ملفات المحتوى المحلي غير مكتملة',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'لم يتم تحميل الكتاب المقدس كاملًا. راجع تعليمات تجهيز ملفات النسخة المحلية، وتأكد من وجود ملفي bible.json وdeutero.json الصحيحين. لم يتم استخدام عينة بديلة.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white70, height: 1.8),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '${snap.error}',
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(color: cyan, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
         if (snap.connectionState != ConnectionState.done) {
           return Scaffold(
             backgroundColor: deepNavy,
