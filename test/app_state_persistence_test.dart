@@ -26,6 +26,7 @@ void main() {
   test('bookmarks and read-chapter indexes retain their original keys', () async {
     AppState.toggleBookmark('مرقس|3');
     AppState.markRead(40, 3);
+    await Future<void>.delayed(Duration.zero);
 
     await AppState.prefs.reload();
     expect(AppState.prefs.getStringList('bookmarks'), ['مرقس|3']);
