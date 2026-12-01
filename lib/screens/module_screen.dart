@@ -17,16 +17,20 @@ class EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.bgById(AppState.bgId.value));
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      splashColor: cyan.withValues(alpha: 0.08),
-      highlightColor: Colors.white.withValues(alpha: 0.035),
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 60),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12)))),
-        child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          splashColor: cyan.withValues(alpha: 0.08),
+          highlightColor: Colors.white.withValues(alpha: 0.035),
+          onTap: onTap,
+          child: GlassCard(
+            radius: 18,
+            strength: 0.55,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
           children: [
             Expanded(
               child: Column(
@@ -51,6 +55,8 @@ class EntryRow extends StatelessWidget {
               ),
             const Icon(Icons.chevron_left, color: cyan, size: 22),
           ],
+            ),
+          ),
         ),
       ),
     );
