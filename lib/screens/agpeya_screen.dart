@@ -150,9 +150,14 @@ class ReaderCircle extends StatelessWidget {
                 boxShadow: selected ? [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 16)] : null,
               ),
               child: ClipOval(
-                child: image != null
-                    ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
-                    : _initial(),
+                child: AnimatedScale(
+                  scale: selected ? 1.035 : 1.0,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  child: image != null
+                      ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
+                      : _initial(),
+                ),
               ),
             ),
             const SizedBox(height: 8),
