@@ -95,6 +95,8 @@ class AppState {
   static final fontScale = ValueNotifier<double>(1.0);
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
   static final tashkeel = ValueNotifier<bool>(true);
+  /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
+  static final booksLayout = ValueNotifier<String>('list');
 
   static List<BgTheme> backgrounds = const [];
   static List<Ambient> ambients = const [];
@@ -116,6 +118,7 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
+    booksLayout.value = prefs.getString('books_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
     lastBook = prefs.getString('lastBook') ?? '';
     lastChapter = prefs.getInt('lastChapter') ?? 1;
@@ -168,6 +171,11 @@ class AppState {
   static void setVolume(double v) {
     ambientVolume.value = v;
     prefs.setDouble('ambientVolume', v);
+  }
+
+  static void setBooksLayout(String v) {
+    booksLayout.value = v;
+    prefs.setString('books_layout', v);
   }
 
   static void setTashkeel(bool v) {

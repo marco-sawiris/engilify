@@ -331,13 +331,17 @@ class BookListScreen extends StatelessWidget {
           child: Column(
             children: [
               TopBar(title: reader == null ? (ot ? 'العهد القديم' : 'العهد الجديد') : reader!, color: fg),
+              _LayoutToggle(fg: fg),
               Expanded(
-                child: FutureBuilder<void>(
+                child: ValueListenableBuilder<String>(
+                valueListenable: AppState.booksLayout,
+                builder: (context, layout, _) => FutureBuilder<void>(
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
                       return Center(child: CircularProgressIndicator(color: accentNow()));
                     }
+                    final grid = layout == 'grid';
                     final sections = <MapEntry<int, List<int>>>[];
                     // 0 = جديد، 1 = قديم، 2 = الأسفار القانونية الثانية
                     final kinds = reader == kReaderBarsoum
@@ -381,6 +385,33 @@ class BookListScreen extends StatelessWidget {
                         ),
                       );
                     }
+                    Widget gridCard(int i) {
+                      final b = Bible.books[i];
+                      return GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i)),
+                        ),
+                        child: GlassCard(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(bookAbbr(b.name),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: accentNow(), fontSize: 18, fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 2),
+                              Text(b.name,
+                                  style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
                     return CustomScrollView(
                       slivers: [
                         for (final sec in sections) ...[
@@ -408,14 +439,14 @@ class BookListScreen extends StatelessWidget {
                           SliverPadding(
                             padding: const EdgeInsets.all(16),
                             sliver: SliverGrid(
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: grid ? 3 : 2,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio: 2.6,
+                                childAspectRatio: grid ? 1.5 : 2.6,
                               ),
                               delegate: SliverChildBuilderDelegate(
-                                  (c, k) => card(sec.value[k]),
+                                  (c, k) => grid ? gridCard(sec.value[k]) : card(sec.value[k]),
                                   childCount: sec.value.length),
                             ),
                           ),
@@ -423,6 +454,7 @@ class BookListScreen extends StatelessWidget {
                       ],
                     );
                   },
+                ),
                 ),
               ),
             ],
@@ -733,6 +765,69 @@ class _MiniTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// اختصار عربي للسفر (مشتق من الاسم): أول حروف الاسم الأساسي، ومعاه رقم لو فيه "الأولى/الثانية/الثالثة".
+String bookAbbr(String name) {
+  var n = AppState.stripTashkeel(name).trim();
+  if (n.startsWith('أعمال')) return 'أع';
+  var num = '';
+  if (n.endsWith('الأولى')) num = '١';
+  if (n.endsWith('الثانية')) num = '٢';
+  if (n.endsWith('الثالثة')) num = '٣';
+  for (final p in ['سفر ', 'رسالة ', 'إنجيل ', 'انجيل ', 'نبوة ', 'مزامير ']) {
+    if (n.startsWith(p) && n.length > p.length) {
+      n = n.substring(p.length);
+      break;
+    }
+  }
+  var w = n.split(' ').first;
+  if (w.startsWith('ال') && w.length > 4) w = w.substring(2);
+  final len = num.isEmpty ? 3 : 2;
+  w = w.length > len ? w.substring(0, len) : w;
+  return num.isEmpty ? w : '$num $w';
+}
+
+/// اختيار شكل قائمة الأسفار: الحالي أو الشبكة.
+class _LayoutToggle extends StatelessWidget {
+  final Color fg;
+  const _LayoutToggle({required this.fg});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.booksLayout,
+      builder: (context, v, _) {
+        Widget opt(String id, String label, IconData ic) {
+          final on = v == id;
+          return GestureDetector(
+            onTap: () => AppState.setBooksLayout(id),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: on ? accentNow() : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: fg.withValues(alpha: 0.35)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(ic, size: 16, color: on ? lbni : fg),
+                const SizedBox(width: 6),
+                Text(label, style: TextStyle(color: on ? lbni : fg, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+          child: Row(children: [
+            opt('list', 'قائمة', Icons.view_agenda_outlined),
+            const SizedBox(width: 8),
+            opt('grid', 'شبكة', Icons.grid_view),
+          ]),
+        );
+      },
     );
   }
 }

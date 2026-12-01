@@ -6,6 +6,7 @@ import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
 import 'package:engilify/content/registry.dart';
 import 'package:engilify/screens/agpeya_screen.dart';
+import 'package:engilify/screens/bible_screen.dart';
 import 'package:engilify/screens/home_cards_screen.dart';
 import 'package:engilify/screens/home_screen.dart';
 import 'package:engilify/screens/module_screen.dart';
@@ -81,4 +82,22 @@ void main() {
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/home-cards.png'));
   });
+
+  for (final lay in ['list', 'grid']) {
+    testWidgets('books $lay phone', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      AppState.bgId.value = 'ph-sanctuary';
+      AppState.booksLayout.value = lay;
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(const BookListScreen(ot: false)));
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+      });
+      await tester.pump(const Duration(milliseconds: 400));
+      tester.takeException();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/books-$lay.png'));
+    });
+  }
 }
