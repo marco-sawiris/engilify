@@ -93,12 +93,19 @@ class _SearchScreenState extends State<SearchScreen> {
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                  itemCount: _hits.length,
+                  itemCount: _hits.isEmpty ? (_query.length < 2 ? 1 : 1) : _hits.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
+                    if (_hits.isEmpty) {
+                      final msg = _query.length < 2 ? 'اكتب كلمتين على الأقل عشان نبدأ البحث' : 'ملقيناش آيات مطابقة. جرّب كلمة مختلفة.';
+                      return Padding(padding: const EdgeInsets.only(top: 40), child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(_query.length < 2 ? Icons.manage_search : Icons.search_off, color: cyan, size: 42), const SizedBox(height: 12), Text(msg, textAlign: TextAlign.center, style: TextStyle(color: fg.withValues(alpha: 0.65), fontSize: 13, height: 1.7))])));
+                    }
                     final h = _hits[i];
                     final book = Bible.books[h.book];
-                    return GestureDetector(
+                    return AnimatedOpacity(
+                      opacity: 1,
+                      duration: const Duration(milliseconds: 220),
+                      child: GestureDetector(
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -120,6 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           ],
                         ),
                       ),
+                    );
                     );
                   },
                 ),
