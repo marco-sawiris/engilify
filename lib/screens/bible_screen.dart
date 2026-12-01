@@ -23,7 +23,7 @@ const List<String> _ordinals = [
   'العاشر',
 ];
 
-String chapterName(int n) => n <= 10 ? 'الإصحاح ${_ordinals[n - 1]}' : 'الإصحاح $n';
+String chapterName(int n) => n >= 1 && n <= 10 ? 'الإصحاح ${_ordinals[n - 1]}' : 'الإصحاح $n';
 
 /// أول شاشة في الكتاب المقدس: اختيار العهد.
 class BibleScreen extends StatelessWidget {
@@ -685,19 +685,24 @@ class ChaptersScreen extends StatelessWidget {
                   ),
                   itemCount: book.chapterCount,
                   itemBuilder: (context, i) {
-                    return GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: i + 1),
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: i + 1),
+                          ),
                         ),
-                      ),
-                      child: GlassCard(
-                        padding: EdgeInsets.zero,
-                        radius: 14,
-                        child: Center(
-                          child: Text('${i + 1}',
-                              style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                        child: GlassCard(
+                          padding: EdgeInsets.zero,
+                          radius: 16,
+                          strength: 0.55,
+                          child: Center(
+                            child: Text(arNum(i + 1),
+                                style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w800)),
+                          ),
                         ),
                       ),
                     );
