@@ -6,6 +6,7 @@ import '../reading_plan.dart' show arNum;
 import '../content/models.dart';
 import '../content/store.dart';
 import '../widgets.dart';
+import 'daily_readings_screen.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 class EntryRow extends StatelessWidget {
@@ -92,6 +93,33 @@ class _ModuleScreenState extends State<ModuleScreen> {
                   children: [
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
                     const SizedBox(height: 14),
+                    if (m.id == 'readings') ...[
+                      InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
+                        ),
+                        child: GlassCard(
+                          child: Row(
+                            children: [
+                              const Icon(Icons.today, color: cyan, size: 22),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('قراءات اليوم', style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                                    Text('القطمارس والسنكسار من المصدر المخزّن', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_left, color: cyan, size: 22),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (m.entries.isEmpty) ...[
                       const _Label('الأقسام'),
                       for (final c in m.categories)

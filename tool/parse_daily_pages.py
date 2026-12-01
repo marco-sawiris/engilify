@@ -24,6 +24,8 @@ def parse_pages(text, requested=None):
     each page is assigned the date that was requested for it, so Sunday pages
     (whose heading carries no Gregorian date) are not dropped."""
     days = {}
+    unresolved = []
+    mismatches = []
     pages = [p for p in re.split(r'\n\[\d+\] ', text) if 'قراءات' in p]
     for idx, page in enumerate(pages):
         head = re.search(r'قراءات\s+\S+,\s+(\d+)\s+(\S+)\s+(\d{4})\s+---\s+([^\n]+)', page)
@@ -42,10 +44,22 @@ def parse_pages(text, requested=None):
             if requested and idx < len(requested):
                 key = requested[idx]
             coptic = (alt.group(1).strip() if alt else '')
+        requested_date = requested[idx] if requested and idx < len(requested) else None
+        if not head:
+            # A page whose heading carries no Gregorian date cannot be keyed safely.
+            # Record it separately instead of guessing which day it belongs to.
+            unresolved.append({
+                'requestedDate': requested_date,
+                'heading': coptic,
+                'services': [s['name'] for s in services],
+                'verses': sum(len(r['verses']) for s in services for r in s['readings']),
+                'reason': 'no Gregorian date in the page heading',
+            })
+            continue
+        if requested_date and requested_date != key:
+            mismatches.append({'requestedDate': requested_date, 'headingDate': key})
         if not key:
             continue
-        if not head and requested and idx < len(requested):
-            key = requested[idx]
         synax = ''
         cut = body.find('\nالسنكسار')
         if cut >= 0:
@@ -73,16 +87,30 @@ def parse_pages(text, requested=None):
                 if verse:
                     reading['verses'].append({'n': int(verse.group(1)), 't': verse.group(2).strip()})
 
-        memorials = [l.strip() for l in synax.split('\n') if l.strip().startswith('تذكار')]
+        # السنكسار: عناوين التذكار + النص الكامل اللي بعد كل عنوان
+        syn_entries = []
+        cur = None
+        for raw in synax.split('\n'):
+            t = raw.strip()
+            if not t or t.startswith('|') or t.startswith('---'):
+                continue
+            if t.startswith('تذكار') or t.startswith('في مثل هذا اليوم') or t.startswith('استشهاد') or t.startswith('نياحة'):
+                cur = {'title': t, 'body': []}
+                syn_entries.append(cur)
+                continue
+            if cur is not None and len(t) > 40:
+                cur['body'].append(t)
+        memorials = [e['title'] for e in syn_entries]
         days[key] = {
             'gregorian': key,
             'coptic': coptic.strip(),
             'services': services,
             'synaxariumMemorials': memorials,
+            'synaxariumEntries': [{'title': e['title'], 'body': ' '.join(e['body'])[:4000]} for e in syn_entries],
             'synaxariumPresent': bool(synax.strip()),
             'source': 'st-takla.org reading-arabic (sm=3-8) + synaxarium-arabic (sm=3-7)',
         }
-    return days
+    return days, unresolved, mismatches
 
 
 def main():
@@ -90,14 +118,17 @@ def main():
     requested = None
     if len(sys.argv) > 3:
         requested = [l.strip() for l in open(sys.argv[3], encoding='utf-8') if l.strip()]
-    days = parse_pages(open(src, encoding='utf-8').read(), requested)
+    days, unresolved, mismatches = parse_pages(open(src, encoding='utf-8').read(), requested)
     payload = {
         'generatedFrom': 'st-takla daily pages',
         'license': 'unverified; owner instructed personal use with attribution; not for public distribution',
         'days': [days[k] for k in sorted(days)],
+        'unresolvedPages': unresolved,
+        'dateMismatches': mismatches,
     }
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
+    print(f"verified days={len(days)} unresolved={len(unresolved)} mismatches={len(mismatches)}")
     for k in sorted(days):
         d = days[k]
         verses = sum(len(r['verses']) for s in d['services'] for r in s['readings'])
