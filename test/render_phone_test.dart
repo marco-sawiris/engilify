@@ -4,7 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
+import 'package:engilify/content/registry.dart';
+import 'package:engilify/screens/agpeya_screen.dart';
+import 'package:engilify/screens/home_cards_screen.dart';
 import 'package:engilify/screens/home_screen.dart';
+import 'package:engilify/screens/module_screen.dart';
 import 'player_test.dart' show loadCairo, host;
 
 /// Phone-layout renders from current code, with a still background so no
@@ -30,5 +34,51 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/home-phone.png'));
+  });
+
+  testWidgets('agpeya hours list phone', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    AppState.bgId.value = 'ph-sanctuary';
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(const AgpeyaScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/agpeya-list.png'));
+  });
+
+  testWidgets('agpeya hour parts phone', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    AppState.bgId.value = 'ph-sanctuary';
+    final entry = ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.title == 'صلاة باكر');
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(EntryScreen(entry: entry)));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/agpeya-prime-parts.png'));
+  });
+
+  testWidgets('home cards phone', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    AppState.bgId.value = 'ph-sanctuary';
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(const HomeCardsScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/home-cards.png'));
   });
 }

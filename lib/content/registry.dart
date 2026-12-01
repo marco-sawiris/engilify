@@ -37,6 +37,26 @@ class ContentRegistry {
     const ContentSection(id: 'petition', title: 'طلبة تقال آخر كل ساعة'),
   ];
 
+  /// أجزاء الساعة زي ما بتتقرأ في الأجبية: عنوان كل جزء، والنص لما يبقى له مصدر.
+  /// المزامير والإنجيل الخاصين بكل ساعة لسه محتاجين مصدر موثّق، فبيظهروا بعنوان عام
+  /// من غير رقم مزمور أو مرجع إنجيل مُخترع.
+  static const List<ContentSection> _hourParts = [
+    ContentSection(id: 'lords', title: 'الصلاة الربانية'),
+    ContentSection(id: 'thanks', title: 'صلاة الشكر'),
+    ContentSection(id: 'ps50', title: 'المزمور الخمسون', scripture: (book: 18, chapter: 51, from: 1, to: 999)),
+    ContentSection(id: 'start', title: 'بدء الصلاة'),
+    ContentSection(id: 'psalms', title: 'مزامير الساعة'),
+    ContentSection(id: 'gospel', title: 'الإنجيل'),
+    ContentSection(id: 'p1', title: 'القطعة الأولى'),
+    ContentSection(id: 'p2', title: 'القطعة الثانية'),
+    ContentSection(id: 'p3', title: 'القطعة الثالثة'),
+    ContentSection(id: 'kyrie', title: 'كيريي إليسون (يا رب ارحم) ٤١ مرة'),
+    ContentSection(id: 'holy', title: 'قدوس قدوس قدوس'),
+    ContentSection(id: 'lords2', title: 'الصلاة الربانية'),
+    ContentSection(id: 'absol', title: 'التحليل'),
+    ContentSection(id: 'petition', title: 'طلبة تقال آخر كل ساعة'),
+  ];
+
   static final List<ContentModule> modules = [
     ContentModule(
       id: 'agpeya',
@@ -47,16 +67,16 @@ class ContentRegistry {
       searchable: true,
       categories: const [ContentCategory('hours', 'صلوات النهار'), ContentCategory('night', 'صلوات الليل'), ContentCategory('other', 'صلوات أخرى')],
       entries: [
-        _e('agpeya', 'prime', 'صلاة باكر', 'hours', sub: 'الساعة الأولى'),
-        _e('agpeya', 'terce', 'صلاة الساعة الثالثة', 'hours'),
-        _e('agpeya', 'sext', 'صلاة الساعة السادسة', 'hours'),
-        _e('agpeya', 'none', 'صلاة الساعة التاسعة', 'hours'),
+        ContentEntry(id: 'agpeya-prime', moduleId: 'agpeya', title: 'صلاة باكر', category: 'hours', subtitle: 'الساعة الأولى', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-terce', moduleId: 'agpeya', title: 'صلاة الساعة الثالثة', category: 'hours', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-sext', moduleId: 'agpeya', title: 'صلاة الساعة السادسة', category: 'hours', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-none', moduleId: 'agpeya', title: 'صلاة الساعة التاسعة', category: 'hours', sections: _hourParts, source: _svd),
         ContentEntry(id: 'agpeya-vespers', moduleId: 'agpeya', title: 'صلاة الغروب', category: 'hours', subtitle: 'الساعة الحادية عشر', sections: _vespersSections, source: _svd),
-        _e('agpeya', 'compline', 'صلاة النوم', 'night', sub: 'الساعة الثانية عشر'),
-        _e('agpeya', 'veil', 'صلاة الستار', 'night'),
-        _e('agpeya', 'night1', 'نصف الليل: الخدمة الأولى', 'night'),
-        _e('agpeya', 'night2', 'نصف الليل: الخدمة الثانية', 'night'),
-        _e('agpeya', 'night3', 'نصف الليل: الخدمة الثالثة', 'night'),
+        ContentEntry(id: 'agpeya-compline', moduleId: 'agpeya', title: 'صلاة النوم', category: 'night', subtitle: 'الساعة الثانية عشر', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-veil', moduleId: 'agpeya', title: 'صلاة الستار', category: 'night', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-night1', moduleId: 'agpeya', title: 'نصف الليل: الخدمة الأولى', category: 'night', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-night2', moduleId: 'agpeya', title: 'نصف الليل: الخدمة الثانية', category: 'night', sections: _hourParts, source: _svd),
+        ContentEntry(id: 'agpeya-night3', moduleId: 'agpeya', title: 'نصف الليل: الخدمة الثالثة', category: 'night', sections: _hourParts, source: _svd),
         _e('agpeya', 'other', 'صلوات أخرى', 'other'),
       ],
     ),

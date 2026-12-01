@@ -256,7 +256,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
                   children: [
-                    if (e.hasText)
+                    if (e.sections.isNotEmpty)
                       SectionAccordion(sections: e.sections)
                     else
                       Container(
@@ -268,6 +268,13 @@ class _EntryScreenState extends State<EntryScreen> {
                           style: TextStyle(color: fg.withValues(alpha: 0.8), fontSize: 13.5, height: 1.9),
                         ),
                       ),
+                    if (e.sections.isNotEmpty && !e.hasText) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        'الأجزاء اللي فوق جاهزة كقايمة. النصوص نفسها لسه قيد التوثيق، وهتظهر في مكانها أول ما يبقى لها مصدر موثّق.',
+                        style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12, height: 1.8),
+                      ),
+                    ],
                     const SizedBox(height: 22),
                     Text(_licenseText(e.source), style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 11.5, height: 1.8)),
                   ],
