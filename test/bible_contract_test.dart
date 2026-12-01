@@ -21,6 +21,24 @@ void main() {
       );
     });
 
+    test('preserves all original indexes and appends the seven additional books', () {
+      final main = List.generate(
+        66,
+        (i) => Book('main-$i', '', true, const [['verse']]),
+      );
+      final additional = List.generate(
+        7,
+        (i) => Book('extra-$i', '', false, const [['verse']], deutero: true),
+      );
+
+      final combined = Bible.composeCanonicalBooks(main, additional);
+      expect(combined, hasLength(73));
+      expect(combined[0].name, 'main-0');
+      expect(combined[65].name, 'main-65');
+      expect(combined[66].name, 'extra-0');
+      expect(combined[72].name, 'extra-6');
+    });
+
     test('rejects a changed main-canon book count', () {
       expect(
         () => Bible.validateBookCounts(65, 7),
