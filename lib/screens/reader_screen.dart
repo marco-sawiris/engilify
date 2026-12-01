@@ -18,6 +18,9 @@ import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
 
+/// للرندر بس: يفرض مجموعة قراء متاحين.
+Set<String>? debugReaderAvailable;
+
 class ReaderScreen extends StatefulWidget {
   final int bookIndex;
   final int chapter;
@@ -30,6 +33,10 @@ class ReaderScreen extends StatefulWidget {
   /// آية يفتح عندها (من موضع القراءة المحفوظ)، 0 = من البداية.
   final int startVerse;
 
+  /// عند تبديل القارئ: كمّل من نفس الآية، وشغّل لو كان شغّال.
+  final int resumeVerse;
+  final bool autoPlay;
+
   const ReaderScreen({
     super.key,
     required this.bookIndex,
@@ -38,6 +45,8 @@ class ReaderScreen extends StatefulWidget {
     this.previewVerse = -1,
     this.previewGroup = 0,
     this.startVerse = 0,
+    this.resumeVerse = -1,
+    this.autoPlay = false,
   });
 
   @override
@@ -129,7 +138,154 @@ class _ReaderScreenState extends State<ReaderScreen> {
       }
       if (mounted) setState(() => _playing = on);
     });
+    final st = _starts;
+    if (widget.resumeVerse >= 0 && st != null && widget.resumeVerse < st.length) {
+      await a.seek(Duration(milliseconds: st[widget.resumeVerse]));
+    }
+    if (widget.autoPlay) await a.play();
     if (mounted) setState(() {});
+  }
+
+  /// قراء متاحين لنفس السفر والإصحاح (بالترتيب المعروض في الاختيار).
+  static const _pickerReaders = <(String, String?)>[
+    ('القمص برسوم إسحاق', 'assets/img/reader_barsoum.jpg'),
+    ('د. عادل نصحي', 'assets/img/nasshi.jpg'),
+    ('بولس ملاك', 'assets/img/reader_boles.jpg'),
+    ('عادل ماهر', 'assets/img/reader_adel.jpg'),
+    ('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
+    ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
+    ('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
+  ];
+
+  /// للرندر بس: يفرض مجموعة قراء متاحين.
+
+
+  Track? _trackFor(String reader) {
+    if (debugReaderAvailable != null) {
+      return debugReaderAvailable!.contains(reader) ? tracks.first : null;
+    }
+    final name = Bible.books[widget.bookIndex].name;
+    for (final x in tracks) {
+      if (x.bookName == name && x.chapter == widget.chapter && x.subtitle == reader) return x;
+    }
+    return null;
+  }
+
+  void _switchReader(Track t) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+          bookIndex: widget.bookIndex,
+          chapter: widget.chapter,
+          track: t,
+          resumeVerse: widget.track == null ? -1 : (_activeVerse < 0 ? 0 : _activeVerse),
+          autoPlay: widget.track == null ? true : _playing,
+        ),
+      ),
+    );
+  }
+
+  void _showReaderPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      isScrollControlled: true,
+      builder: (ctx) => GlassSheet(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('الأصوات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const Text('اختيار الصوت اللي تسمع بيه الكتاب المقدس', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+                const SizedBox(height: 10),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Wrap(
+                      alignment: WrapAlignment.start,
+                      spacing: 4,
+                      runSpacing: 16,
+                      children: [for (final r in _pickerReaders) _readerCell(ctx, r.$1, r.$2)],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _readerCell(BuildContext ctx, String name, String? img) {
+    final t = _trackFor(name);
+    final ok = t != null;
+    final cur = widget.track?.subtitle == name;
+    return SizedBox(
+      width: 80,
+      child: Opacity(
+        opacity: ok ? 1 : 0.4,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: !ok
+              ? null
+              : () {
+                  Navigator.pop(ctx);
+                  if (!cur) _switchReader(t);
+                },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF0F355F), Color(0xFF07274C)]),
+                      border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
+                      image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover, onError: (_, __) {}) : null,
+                    ),
+                    child: img == null ? const Icon(Icons.person_rounded, color: Color(0xFFF1D78A), size: 34) : null,
+                  ),
+                  if (!ok)
+                    const Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: CircleAvatar(radius: 11, backgroundColor: Color(0xFF07274C), child: Icon(Icons.lock_rounded, size: 13, color: Colors.white)),
+                    ),
+                  if (cur)
+                    const Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: CircleAvatar(radius: 11, backgroundColor: cyan, child: Icon(Icons.check_rounded, size: 15, color: Color(0xFF030711))),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Text(name,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  style: TextStyle(fontSize: 12, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _onPos(Duration p) {
@@ -400,6 +556,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ),
                         if (widget.track != null)
                           Padding(padding: const EdgeInsets.only(bottom: 10), child: _playerBar(bg, fg)),
+                        if (widget.track == null && !_selecting && _pickerReaders.any((r) => _trackFor(r.$1) != null))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                            child: GestureDetector(
+                              onTap: _showReaderPicker,
+                              child: GlassCard(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  const Icon(Icons.headphones_rounded, color: cyan, size: 20),
+                                  const SizedBox(width: 8),
+                                  const Text('استمع بصوت قارئ',
+                                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.expand_less_rounded, color: cyan, size: 22),
+                                ]),
+                              ),
+                            ),
+                          ),
                       ]),
                     ),
                     ]),
@@ -482,9 +656,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text(widget.track!.subtitle,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: _showReaderPicker,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(children: [
+                        const Icon(Icons.mic_rounded, color: cyan, size: 17),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text('بصوت ${widget.track!.subtitle}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                        ),
+                        const Icon(Icons.expand_more_rounded, color: cyan, size: 20),
+                      ]),
+                    ),
+                  ),
                 ),
                 Text('${_fmt(_pos)} / ${_fmt(_dur)}',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
