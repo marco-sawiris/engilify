@@ -1,101 +1,150 @@
 [
-  {
-    "id": "c-navy",
-    "label": "كحلي سادة",
-    "color": "0xFF071B3B",
-    "light": false,
-    "credit": "لون سادة",
-    "ambient": "none",
-    "warm": false
-  },
-  {
-    "id": "bg-clouds",
-    "label": "سحاب",
-    "asset": "assets/bg/bg-clouds.jpg",
-    "light": true,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "wind",
-    "warm": false
-  },
-  {
-    "id": "bg-dawn",
-    "label": "الفجر",
-    "asset": "assets/bg/bg-dawn.jpg",
-    "light": true,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "wind",
-    "warm": true
-  },
-  {
-    "id": "bg-desert",
-    "label": "البرية",
-    "asset": "assets/bg/bg-desert.jpg",
-    "light": false,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "wind",
-    "warm": false
-  },
-  {
-    "id": "bg-forest",
-    "label": "الغابة",
-    "asset": "assets/bg/bg-forest.jpg",
-    "light": false,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "forest",
-    "warm": false
-  },
-  {
-    "id": "bg-mountains",
-    "label": "الجبال",
-    "asset": "assets/bg/bg-mountains.jpg",
-    "light": false,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "wind",
-    "warm": false
-  },
-  {
-    "id": "bg-night",
-    "label": "سماء الليل",
-    "asset": "assets/bg/bg-night.jpg",
-    "light": false,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "night",
-    "warm": false
-  },
-  {
-    "id": "bg-sea",
-    "label": "البحر",
-    "asset": "assets/bg/bg-sea.jpg",
-    "light": false,
-    "credit": "مولّدة خصيصاً للتطبيق",
-    "ambient": "sea",
-    "warm": false
-  },
-  {
-    "id": "photo-forest-fog",
-    "label": "ضباب الغابة",
-    "asset": "assets/bg/photo-forest-fog.jpg",
-    "light": false,
-    "credit": "US Forest Service — Public Domain (Flickr 36168555872)",
-    "ambient": "forest",
-    "warm": false
-  },
-  {
-    "id": "photo-mist-mountains",
-    "label": "ضباب الجبال",
-    "asset": "assets/bg/photo-mist-mountains.jpg",
-    "light": false,
-    "credit": "pixellaphoto — CC0 (Flickr 24244093431)",
-    "ambient": "wind",
-    "warm": false
-  },
-  {
-    "id": "photo-sea-sunset",
-    "label": "غروب البحر",
-    "asset": "assets/bg/photo-sea-sunset.jpg",
-    "light": false,
-    "credit": "bowo.nugroho — Public Domain (Flickr 47339527662)",
-    "ambient": "sea",
-    "warm": true
-  }
+ {
+  "id": "c-navy",
+  "label": "كحلي سادة",
+  "color": "0xFF0A1628",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "c-black",
+  "label": "أسود سادة",
+  "color": "0xFF050505",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "c-brown",
+  "label": "بني سادة",
+  "color": "0xFF241A12",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "ph-sanctuary",
+  "label": "الهيكل",
+  "asset": "assets/bg/ph-sanctuary.jpg",
+  "light": false,
+  "credit": "Wikimedia Commons — CC BY 2.0 (Cairo Coptic, San Giorgio)",
+  "ambient": "church",
+  "warm": false
+ },
+ {
+  "id": "ph-sanctuary2",
+  "label": "هيكل وصلبان",
+  "asset": "assets/bg/ph-sanctuary2.jpg",
+  "light": false,
+  "credit": "Wikimedia Commons — CC BY 3.0 (Cairo Coptic, San Giorgio)",
+  "ambient": "church",
+  "warm": false
+ },
+ {
+  "id": "ph-candles",
+  "label": "شموع وأيقونة",
+  "asset": "assets/bg/ph-candles.jpg",
+  "light": false,
+  "credit": "Wikimedia Commons — CC BY 2.0",
+  "ambient": "fire",
+  "warm": true
+ },
+ {
+  "id": "ph-night",
+  "label": "سماء ليل",
+  "asset": "assets/bg/ph-night.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "night",
+  "warm": false
+ },
+ {
+  "id": "ph-clouds",
+  "label": "سحاب",
+  "asset": "assets/bg/ph-clouds.jpg",
+  "light": true,
+  "credit": "Pexels License",
+  "ambient": "wind",
+  "warm": false
+ },
+ {
+  "id": "ph-rain",
+  "label": "مطر",
+  "asset": "assets/bg/ph-rain.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "rain",
+  "warm": false
+ },
+ {
+  "id": "ph-bokeh",
+  "label": "ليل ونور دافي",
+  "asset": "assets/bg/ph-bokeh.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "rain_after",
+  "warm": true
+ },
+ {
+  "id": "ph-sea",
+  "label": "بحر",
+  "asset": "assets/bg/ph-sea.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "sea",
+  "warm": false
+ },
+ {
+  "id": "ph-mountain",
+  "label": "جبال",
+  "asset": "assets/bg/ph-mountain.jpg",
+  "light": true,
+  "credit": "Pexels License",
+  "ambient": "wind",
+  "warm": false
+ },
+ {
+  "id": "ph-forest",
+  "label": "غابة",
+  "asset": "assets/bg/ph-forest.jpg",
+  "light": false,
+  "credit": "Pexels License",
+  "ambient": "forest",
+  "warm": false
+ },
+ {
+  "id": "v-fire",
+  "label": "نار هادية (فيديو)",
+  "asset": "assets/bg/ph-firestill.jpg",
+  "video": "assets/vid/fire.mp4",
+  "light": false,
+  "credit": "فيديو: من صاحب التطبيق (خاص)",
+  "ambient": "fire",
+  "warm": true,
+  "scrim": 0.7
+ },
+ {
+  "id": "v-icon",
+  "label": "أيقونة وشموع (فيديو)",
+  "asset": "assets/bg/ph-iconstill.jpg",
+  "video": "assets/vid/icon.mp4",
+  "light": false,
+  "warm": true,
+  "credit": "فيديو: Pexels License",
+  "ambient": "church"
+ },
+ {
+  "id": "v-nightrain",
+  "label": "مطر ليلي (فيديو)",
+  "asset": "assets/bg/ph-nightrainstill.jpg",
+  "video": "assets/vid/nightrain.mp4",
+  "light": false,
+  "warm": false,
+  "credit": "فيديو: Pexels License",
+  "ambient": "rain"
+ }
 ]
