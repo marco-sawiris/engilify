@@ -450,7 +450,7 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                         const Text('تعذر تشغيل الخلفية المتحركة، اتستخدمت الصورة الثابتة بدالها. اضغط للتفاصيل.',
                             textDirection: TextDirection.rtl,
-                            style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none, fontFamily: 'Amiri')),
+                            style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none, fontFamily: 'Cairo')),
                         const SizedBox(height: 4),
                         Text(e,
                             maxLines: 3,
