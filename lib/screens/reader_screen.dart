@@ -1055,7 +1055,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             Rise(
               index: 5,
               child: Row(children: [
-                for (final e in const [(Icons.translate, 'إنجليزي'), (Icons.info_outline, 'مقدمة السفر'), (Icons.help_outline, 'أسئلة السفر')]) ...[
+                for (final e in const [(Icons.translate, 'إنجليزي'), (Icons.info_outline, 'مقدمة السفر')]) ...[
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
@@ -1072,7 +1072,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ]),
                     ),
                   ),
-                  if (e.$2 != 'أسئلة السفر') const SizedBox(width: 8),
+                  if (e.$2 != 'مقدمة السفر') const SizedBox(width: 8),
                 ],
               ]),
             ),

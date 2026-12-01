@@ -34,6 +34,7 @@ flutter:
     - assets/deutero.json
     - assets/timings.json
     - assets/mark_commentary.json
+    - assets/local_content/
   fonts:
     - family: Cairo
       fonts:

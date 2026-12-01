@@ -14,15 +14,29 @@ const kCommentaryAuthors = {'m': 'تفسير القمص تادرس يعقوب م
 const kCommentarySource = 'المصدر: موقع الأنبا تكلا هيمانوت (St-Takla.org)';
 
 class Commentary {
-  static Map<String, dynamic>? _data;
+  static const int matthewIndex = 39;
   static const int markIndex = 40;
 
-  static bool has(int bookIndex) => bookIndex == markIndex;
+  /// الملفات المخزّنة محليًا لكل سفر. الملفات دي مش في المستودع العام.
+  static const Map<int, String> _assets = {
+    matthewIndex: 'assets/local_content/commentary_matt_malaty.json',
+    markIndex: 'assets/mark_commentary.json',
+  };
+
+  static bool has(int bookIndex) => _assets.containsKey(bookIndex);
 
   static Future<List<({String a, int v, List<String> p})>> chapter(int bookIndex, int ch) async {
-    if (!has(bookIndex)) return [];
-    _data ??= jsonDecode(await rootBundle.loadString('assets/mark_commentary.json')) as Map<String, dynamic>;
-    final l = (_data!['$ch'] as List?) ?? [];
+    final path = _assets[bookIndex];
+    if (path == null) return [];
+    Map<String, dynamic>? root;
+    try {
+      root = jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
+    } catch (_) {
+      return [];
+    }
+    // ملف مرقس القديم: {chapter: [...]} — ملفات المصدر الجديدة: {chapters: {chapter: [...]}}
+    final map = (root['chapters'] as Map<String, dynamic>?) ?? root;
+    final l = (map['$ch'] as List?) ?? [];
     return l.map((e) {
       final m = e as Map<String, dynamic>;
       return (a: m['a'] as String, v: m['v'] as int, p: (m['p'] as List).cast<String>());

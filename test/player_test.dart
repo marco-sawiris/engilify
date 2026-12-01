@@ -21,6 +21,7 @@ import 'package:engilify/screens/plan_screen.dart';
 import 'package:engilify/screens/progress_screen.dart';
 import 'package:engilify/reading_plan.dart';
 import 'package:engilify/verse_card.dart';
+import 'support/plugin_mocks.dart';
 
 Future<void> loadCairo() async {
   for (final w in [400, 500, 600, 700, 800]) {
@@ -79,6 +80,7 @@ Future<void> sheet(WidgetTester tester, String bg, Widget screen, IconData icon,
 
 void main() {
   setUpAll(() async {
+    installAudioVideoMocks();
     SharedPreferences.setMockInitialValues({});
     await loadCairo();
     await AppState.init();

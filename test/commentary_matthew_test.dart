@@ -1,0 +1,30 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:engilify/commentary.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('Matthew is wired and Mark stays wired', () {
+    expect(Commentary.has(Commentary.matthewIndex), true);
+    expect(Commentary.has(Commentary.markIndex), true);
+    expect(Commentary.has(1), false);
+  });
+
+  test('a stored Matthew chapter yields sections with paragraphs', () async {
+    final sections = await Commentary.chapter(Commentary.matthewIndex, 1);
+    // الملف محلي؛ لو مش موجود الاختبار بيتخطى بدل ما يدّعي محتوى.
+    if (sections.isEmpty) {
+      markTestSkipped('local Matthew commentary file not present in this environment');
+      return;
+    }
+    expect(sections.every((s) => s.a == 'm'), true);
+    expect(sections.any((s) => s.p.isNotEmpty), true);
+    expect(sections.any((s) => s.v > 0), true);
+    expect(sections.expand((s) => s.p).join(' ').length, greaterThan(500));
+  });
+
+  test('an unknown book returns nothing instead of inventing text', () async {
+    expect(await Commentary.chapter(2, 1), isEmpty);
+  });
+}
