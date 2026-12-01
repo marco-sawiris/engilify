@@ -481,10 +481,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
           children: [
             Row(
               children: [
+                const Icon(Icons.mic_rounded, color: cyan, size: 17),
+                const SizedBox(width: 6),
                 Expanded(
-                  child: Text(widget.track!.subtitle,
+                  child: Text('بصوت ${widget.track!.subtitle}',
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
                 ),
                 Text('${_fmt(_pos)} / ${_fmt(_dur)}',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
