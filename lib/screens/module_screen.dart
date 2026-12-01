@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../bible.dart';
 import '../reading_plan.dart' show arNum;
 import '../content/models.dart';
+import '../content/agpeya_content.dart';
 import '../content/store.dart';
 import '../widgets.dart';
 import 'daily_readings_screen.dart';
@@ -209,10 +210,18 @@ class EntryScreen extends StatefulWidget {
 }
 
 class _EntryScreenState extends State<EntryScreen> {
+  List<ContentSection>? _loaded;
+
   @override
   void initState() {
     super.initState();
     ContentStore.setLast(widget.entry.moduleId, widget.entry.id);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final s = await AgpeyaContent.sections(widget.entry.id);
+    if (mounted && s != null && s.isNotEmpty) setState(() => _loaded = s);
   }
 
   String _licenseText(SourceInfo? s) {
@@ -256,8 +265,8 @@ class _EntryScreenState extends State<EntryScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
                   children: [
-                    if (e.sections.isNotEmpty)
-                      SectionAccordion(sections: e.sections)
+                    if ((_loaded ?? e.sections).isNotEmpty)
+                      SectionAccordion(sections: _loaded ?? e.sections)
                     else
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -268,7 +277,7 @@ class _EntryScreenState extends State<EntryScreen> {
                           style: TextStyle(color: fg.withValues(alpha: 0.8), fontSize: 13.5, height: 1.9),
                         ),
                       ),
-                    if (e.sections.isNotEmpty && !e.hasText) ...[
+                    if ((_loaded ?? e.sections).isNotEmpty && !e.hasText && _loaded == null) ...[
                       const SizedBox(height: 14),
                       Text(
                         'الأجزاء اللي فوق جاهزة كقايمة. النصوص نفسها لسه قيد التوثيق، وهتظهر في مكانها أول ما يبقى لها مصدر موثّق.',

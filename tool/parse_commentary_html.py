@@ -33,6 +33,8 @@ SKIP_LINE = (
     re.compile(r'^←'),
     re.compile(r'^for smaller screens$'),
     re.compile(r'^شرح الكتاب المقدس'),
+    re.compile(r'^الأجبية'),
+    re.compile(r'^محتويات$'),
     re.compile(r'^Toggle navigation$'),
 )
 
@@ -51,10 +53,11 @@ def skipped(line):
 
 
 class Chapter:
-    def __init__(self):
+    def __init__(self, br_breaks=False):
         self.sections = []
         self.current = None
         self.buf = []
+        self.br_breaks = br_breaks
 
     def new_section(self, title):
         self.flush()
@@ -81,6 +84,9 @@ class Chapter:
                 text = clean(str(child))
                 if text:
                     self.buf.append(text)
+                continue
+            if name == 'br' and self.br_breaks:
+                self.flush()
                 continue
             if name in DROP:
                 continue
