@@ -247,6 +247,8 @@ class _EntryScreenState extends State<EntryScreen> {
         border: const Border(top: BorderSide(color: Colors.white12)),
       ),
       child: Row(children: [
+        if (fabMode) _pagerInfo(secs, fg),
+        if (fabMode) const SizedBox(width: 10),
         if (next >= 0)
           Expanded(
             child: Material(
@@ -275,24 +277,26 @@ class _EntryScreenState extends State<EntryScreen> {
           Expanded(
             child: Text('آخر جزء في الصلاة', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13.5)),
           ),
-        const SizedBox(width: 10),
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('${arNum(_cur + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
-          if (_cur > 0)
-            InkWell(
-              onTap: () => _go(_cur - 1, secs),
-              child: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(children: [
-                  Text('السابق', style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
-                  Icon(Icons.arrow_forward, color: fg.withValues(alpha: 0.75), size: 16),
-                ]),
-              ),
-            ),
-        ]),
+        if (!fabMode) const SizedBox(width: 10),
+        if (!fabMode) _pagerInfo(secs, fg),
       ]),
     );
   }
+
+  Widget _pagerInfo(List<ContentSection> secs, Color fg) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('${arNum(_cur + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        if (_cur > 0)
+          InkWell(
+            onTap: () => _go(_cur - 1, secs),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(children: [
+                Text('السابق', style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
+                Icon(Icons.arrow_forward, color: fg.withValues(alpha: 0.75), size: 16),
+              ]),
+            ),
+          ),
+      ]);
 
   String _licenseText(SourceInfo? s) {
     if (s == null) return 'المصدر: لم يُحدد بعد. الترخيص: غير معروف.';
