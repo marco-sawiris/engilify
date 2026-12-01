@@ -60,7 +60,7 @@ class HomeScreen extends StatelessWidget {
                         Container(width: 44, height: 3, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text('بدل ما تسمع سبوتيفاي اسمع الانجيل',
+                          child: Text('كلمة ربنا.. في كل وقت',
                               style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13.5)),
                         ),
                       ]),
@@ -111,7 +111,11 @@ class HomeScreen extends StatelessWidget {
         if (i < 0) return const SizedBox(height: 0);
         final ch = Bible.books[i].chapters[(ref[1] as int) - 1];
         final text = ch[(ref[2] as int) - 1];
-        return Container(
+        return GlassCard(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          radius: 24,
+          strength: 0.65,
+          child: Container(
           padding: const EdgeInsets.fromLTRB(0, 4, 18, 4),
           decoration: const BoxDecoration(
             border: Border(right: BorderSide(color: cyan, width: 2.5)),
@@ -129,6 +133,7 @@ class HomeScreen extends StatelessWidget {
               Text('${ref[0]} ${ref[1]}:${ref[2]}',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
             ],
+          ),
           ),
         );
       },
