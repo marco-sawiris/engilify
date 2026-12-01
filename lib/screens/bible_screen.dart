@@ -23,7 +23,7 @@ const List<String> _ordinals = [
   'العاشر',
 ];
 
-String chapterName(int n) => n <= 10 ? 'الإصحاح ${_ordinals[n - 1]}' : 'الإصحاح $n';
+String chapterName(int n) => n >= 1 && n <= 10 ? 'الإصحاح ${_ordinals[n - 1]}' : 'الإصحاح $n';
 
 /// أول شاشة في الكتاب المقدس: اختيار العهد.
 class BibleScreen extends StatelessWidget {
@@ -677,26 +677,32 @@ class ChaptersScreen extends StatelessWidget {
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.all(16),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 72,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
+                    childAspectRatio: 0.92,
                   ),
                   itemCount: book.chapterCount,
                   itemBuilder: (context, i) {
-                    return GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: i + 1),
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: i + 1),
+                          ),
                         ),
-                      ),
-                      child: GlassCard(
-                        padding: EdgeInsets.zero,
-                        radius: 14,
-                        child: Center(
-                          child: Text('${i + 1}',
-                              style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                        child: GlassCard(
+                          padding: EdgeInsets.zero,
+                          radius: 16,
+                          strength: 0.55,
+                          child: Center(
+                            child: Text(arNum(i + 1),
+                                style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w800)),
+                          ),
                         ),
                       ),
                     );
@@ -719,18 +725,34 @@ class _MiniTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: GlassCard(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        radius: 22,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: accentNow(), size: 20),
-            const SizedBox(width: 8),
-            Flexible(child: Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
-          ],
+    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: GlassCard(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          radius: 22,
+          strength: 0.55,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: accentNow().withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: accentNow().withValues(alpha: 0.24)),
+                ),
+                child: Icon(icon, color: accentNow(), size: 20),
+              ),
+              const SizedBox(height: 9),
+              Text(title, textAlign: TextAlign.center,
+                  style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       ),
     );

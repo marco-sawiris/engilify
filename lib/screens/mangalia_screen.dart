@@ -69,32 +69,41 @@ class _ModuleRow extends StatelessWidget {
     final fg = textOn(AppState.bgById(AppState.bgId.value));
     const digits = '٠١٢٣٤٥٦٧٨٩';
     final n = '$no'.split('').map((c) => digits[int.parse(c)]).join();
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12)))),
-        child: Row(
-          children: [
-            SizedBox(width: 30, child: Text(n, style: const TextStyle(color: cyan, fontSize: 15, fontWeight: FontWeight.w700))),
-            module.id == 'sagda'
-                ? SagdaIcon(color: fg.withValues(alpha: 0.7), size: 24)
-                : Icon(module.icon, color: fg.withValues(alpha: 0.7), size: 22),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(module.title, style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w700)),
-                  Text(module.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
-                ],
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: GlassCard(
+            radius: 20,
+            strength: 0.65,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(width: 38, height: 38, decoration: BoxDecoration(color: primary.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(13), border: Border.all(color: cyan.withValues(alpha: 0.24))),
+                  alignment: Alignment.center, child: Text(n, style: const TextStyle(color: cyan, fontSize: 15, fontWeight: FontWeight.w800))),
+                const SizedBox(width: 12),
+                module.id == 'sagda'
+                    ? SagdaIcon(color: fg.withValues(alpha: 0.7), size: 24)
+                    : Icon(module.icon, color: fg.withValues(alpha: 0.7), size: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(module.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text(module.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
+                    ],
+                  ),
+                ),
+                Text(module.status == ModuleStatus.listReady ? 'جاهز' : 'قيد التوثيق',
+                    style: TextStyle(color: module.status == ModuleStatus.listReady ? cyan : fg.withValues(alpha: 0.45), fontSize: 10)),
+                const Icon(Icons.chevron_left, color: cyan, size: 22),
+              ],
             ),
-            Text(module.status == ModuleStatus.listReady ? 'القايمة جاهزة' : 'قيد التوثيق',
-                style: TextStyle(color: module.status == ModuleStatus.listReady ? cyan : fg.withValues(alpha: 0.45), fontSize: 10.5)),
-            const Icon(Icons.chevron_left, color: cyan, size: 22),
-          ],
+          ),
         ),
       ),
     );

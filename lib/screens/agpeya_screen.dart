@@ -91,14 +91,15 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                         style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     for (final e in list)
-                      EntryRow(
+                      AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: EntryRow(
+                        key: ValueKey(e.id),
                         entry: e,
                         last: e.id == last,
                         onTap: () async {
                           await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
                           if (mounted) setState(() {});
                         },
-                      ),
+                      )),
                     if (list.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 20),
@@ -149,9 +150,14 @@ class ReaderCircle extends StatelessWidget {
                 boxShadow: selected ? [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 16)] : null,
               ),
               child: ClipOval(
-                child: image != null
-                    ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
-                    : _initial(),
+                child: AnimatedScale(
+                  scale: selected ? 1.035 : 1.0,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  child: image != null
+                      ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
+                      : _initial(),
+                ),
               ),
             ),
             const SizedBox(height: 8),

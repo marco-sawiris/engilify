@@ -13,61 +13,96 @@ class _SectionItem {
 class _PlaceholderScreen extends StatelessWidget {
   final String title;
   final String intro;
+  final IconData icon;
   final List<_SectionItem> items;
 
-  const _PlaceholderScreen({required this.title, required this.intro, required this.items});
+  const _PlaceholderScreen({required this.title, required this.intro, required this.icon, required this.items});
 
   @override
   Widget build(BuildContext context) {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
+    final accent = accentNow();
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
+        glow: true,
         child: SafeArea(
           child: Column(
             children: [
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                   children: [
                     GlassCard(
-                      child: Text(intro, style: TextStyle(color: fg, fontSize: 13, height: 1.7)),
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: accent.withValues(alpha: 0.28)),
+                            ),
+                            child: Icon(icon, color: accent, size: 25),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(title, style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 8),
+                          Text(intro, style: TextStyle(color: fg.withValues(alpha: 0.78), fontSize: 13, height: 1.8)),
+                          const SizedBox(height: 12),
+                          Row(children: [
+                            Icon(Icons.info_outline_rounded, color: accent, size: 15),
+                            const SizedBox(width: 6),
+                            Text('محتوى قيد التجهيز', style: TextStyle(color: accent, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                          ]),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 18),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+                      child: Text('الأقسام', style: TextStyle(color: fg.withValues(alpha: 0.9), fontSize: 14, fontWeight: FontWeight.w800)),
+                    ),
                     ...items.map((it) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: GlassCard(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(15),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  margin: const EdgeInsets.only(top: 3),
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  width: 40,
+                                  height: 40,
                                   decoration: BoxDecoration(
-                                    color: it.status == 'متاح'
-                                        ? accentNow().withValues(alpha: 0.22)
-                                        : Colors.white.withValues(alpha: 0.10),
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: Colors.white.withValues(alpha: 0.055),
+                                    borderRadius: BorderRadius.circular(13),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                                   ),
-                                  child: Text(it.status,
-                                      style: TextStyle(
-                                          color: it.status == 'متاح' ? accentNow() : fg.withValues(alpha: 0.7),
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w700)),
+                                  child: Icon(Icons.menu_book_rounded, color: fg.withValues(alpha: 0.8), size: 20),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(it.title,
-                                          style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w700)),
-                                      const SizedBox(height: 3),
-                                      Text(it.note,
-                                          style: TextStyle(color: fg.withValues(alpha: 0.65), fontSize: 12, height: 1.6)),
+                                      Text(it.title, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
+                                      const SizedBox(height: 5),
+                                      Text(it.note, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 12, height: 1.65)),
+                                      const SizedBox(height: 9),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: accent.withValues(alpha: 0.11),
+                                          borderRadius: BorderRadius.circular(20),
+                                          border: Border.all(color: accent.withValues(alpha: 0.2)),
+                                        ),
+                                        child: Text(it.status, style: TextStyle(color: accent.withValues(alpha: 0.95), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -93,8 +128,8 @@ class KatamerosScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _PlaceholderScreen(
       title: 'القطمارس',
-      intro: 'القطمارس هو ترتيب القراءات اليومية (بولس، كاثوليكون، أعمال، إنجيل) حسب السنة القبطية. '
-          'الشاشة جاهزة، لكن جدول القراءات نفسه لسه مش محمّل: مفيش مصدر حر موثّق للجدول كامل.',
+      icon: Icons.calendar_month_rounded,
+      intro: 'القطمارس هو ترتيب القراءات اليومية (بولس، كاثوليكون، أعمال، إنجيل) حسب السنة القبطية. الشاشة جاهزة، لكن جدول القراءات نفسه لسه مش محمّل: مفيش مصدر حر موثّق للجدول كامل.',
       items: [
         _SectionItem('قراءات اليوم', 'قيد الإضافة', 'هتظهر هنا لما نضيف جدول قراءات موثّق المصدر.'),
         _SectionItem('التقويم القبطي', 'قيد الإضافة', 'حساب الشهر القبطي والمناسبات.'),
@@ -111,8 +146,8 @@ class KhulagyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _PlaceholderScreen(
       title: 'الخولاجي',
-      intro: 'الخولاجي هو كتاب التسبحة والتماجيد القبطية. الشاشة جاهزة، والنصوص واللحن الصوتي لسه مش مضافين '
-          'لعدم وجود مصدر حر موثّق.',
+      icon: Icons.auto_awesome_rounded,
+      intro: 'الخولاجي هو كتاب التسبحة والتماجيد القبطية. الشاشة جاهزة، والنصوص واللحن الصوتي لسه مش مضافين لعدم وجود مصدر حر موثّق.',
       items: [
         _SectionItem('تسبحة نصف الليل', 'قيد الإضافة', 'النص واللحن.'),
         _SectionItem('الهوسات', 'قيد الإضافة', 'هوسات التسبحة السبعة.'),

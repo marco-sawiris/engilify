@@ -51,20 +51,20 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SafeArea(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(26, 30, 26, 32),
+                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 34),
                     children: [
                       Text('Engilify',
-                          style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.13).clamp(40.0, 58.0), fontWeight: FontWeight.w800, height: 1.1)),
+                          style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.12).clamp(38.0, 54.0), fontWeight: FontWeight.w800, height: 1.16, letterSpacing: .2)),
                       const SizedBox(height: 10),
                       Row(children: [
                         Container(width: 44, height: 3, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text('بدل ما تسمع سبوتيفاي اسمع الانجيل',
+                          child: Text('كلمة ربنا.. في كل وقت',
                               style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13.5)),
                         ),
                       ]),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
                       _verseOfDay(),
                       GestureDetector(
                         behavior: HitTestBehavior.translucent,
@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                         onTap: () => _open(context, const MangaliaScreen()),
                       ),
                       if (AppState.lastBook.isNotEmpty) ...[
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 24),
                         const _LedgerLabel('كمّل من حيث وقفت'),
                         _ContinueRow(),
                       ],
@@ -111,7 +111,11 @@ class HomeScreen extends StatelessWidget {
         if (i < 0) return const SizedBox(height: 0);
         final ch = Bible.books[i].chapters[(ref[1] as int) - 1];
         final text = ch[(ref[2] as int) - 1];
-        return Container(
+        return GlassCard(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          radius: 24,
+          strength: 0.65,
+          child: Container(
           padding: const EdgeInsets.fromLTRB(0, 4, 18, 4),
           decoration: const BoxDecoration(
             border: Border(right: BorderSide(color: cyan, width: 2.5)),
@@ -129,6 +133,7 @@ class HomeScreen extends StatelessWidget {
               Text('${ref[0]} ${ref[1]}:${ref[2]}',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
             ],
+          ),
           ),
         );
       },
@@ -166,33 +171,45 @@ class _LedgerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12))),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 64,
-              child: Text(no,
-                  style: TextStyle(
-                      color: primary.withValues(alpha: 0.95), fontSize: 38, fontWeight: FontWeight.w800, height: 1)),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: GlassCard(
+            radius: 24,
+            strength: 0.7,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(17),
+                    gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [royal, indigo]),
+                    border: Border.all(color: cyan.withValues(alpha: 0.3)),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(no, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12.5, height: 1.45)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_left, color: cyan, size: 26),
+              ],
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13)),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_left, color: cyan, size: 28),
-          ],
+          ),
         ),
       ),
     );
