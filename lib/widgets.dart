@@ -38,7 +38,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20 * t, sigmaY: 20 * t),
+          filter: ImageFilter.blur(sigmaX: 12 * t, sigmaY: 12 * t),
           child: Stack(
             children: [
               // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
@@ -123,7 +123,7 @@ class GlassButton extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
             height: height,
             width: width,
@@ -249,7 +249,7 @@ class BgBackdrop extends StatelessWidget {
 
 /// Accent colour for the current background: gold only where it contrasts.
 /// Warm golden scenes (candles, fire, bokeh) get a neutral near-white instead.
-Color accentOn(BgTheme bg) => bg.warm ? const Color(0xFFEDEFF2) : gold;
+Color accentOn(BgTheme bg) => bg.warm ? const Color(0xFFEDEFF2) : cyan;
 
 Color accentNow() => accentOn(AppState.bgById(AppState.bgId.value));
 
@@ -294,7 +294,7 @@ class GlassSheet extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
