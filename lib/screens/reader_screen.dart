@@ -18,6 +18,9 @@ import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
 
+/// للرندر بس: يفرض مجموعة قراء متاحين.
+Set<String>? debugReaderAvailable;
+
 class ReaderScreen extends StatefulWidget {
   final int bookIndex;
   final int chapter;
@@ -30,6 +33,10 @@ class ReaderScreen extends StatefulWidget {
   /// آية يفتح عندها (من موضع القراءة المحفوظ)، 0 = من البداية.
   final int startVerse;
 
+  /// عند تبديل القارئ: كمّل من نفس الآية، وشغّل لو كان شغّال.
+  final int resumeVerse;
+  final bool autoPlay;
+
   const ReaderScreen({
     super.key,
     required this.bookIndex,
@@ -38,6 +45,8 @@ class ReaderScreen extends StatefulWidget {
     this.previewVerse = -1,
     this.previewGroup = 0,
     this.startVerse = 0,
+    this.resumeVerse = -1,
+    this.autoPlay = false,
   });
 
   @override
@@ -129,7 +138,114 @@ class _ReaderScreenState extends State<ReaderScreen> {
       }
       if (mounted) setState(() => _playing = on);
     });
+    final st = _starts;
+    if (widget.resumeVerse >= 0 && st != null && widget.resumeVerse < st.length) {
+      await a.seek(Duration(milliseconds: st[widget.resumeVerse]));
+    }
+    if (widget.autoPlay) await a.play();
     if (mounted) setState(() {});
+  }
+
+  /// قراء متاحين لنفس السفر والإصحاح (بالترتيب المعروض في الاختيار).
+  static const _pickerReaders = <(String, String?)>[
+    ('القمص برسوم إسحاق', 'assets/img/reader_barsoum.jpg'),
+    ('د. عادل نصحي', 'assets/img/nasshi.jpg'),
+    ('بولس ملاك', 'assets/img/reader_boles.jpg'),
+    ('عادل ماهر', 'assets/img/reader_adel.jpg'),
+    ('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
+    ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
+  ];
+
+  /// للرندر بس: يفرض مجموعة قراء متاحين.
+
+
+  Track? _trackFor(String reader) {
+    if (debugReaderAvailable != null) {
+      return debugReaderAvailable!.contains(reader) ? tracks.first : null;
+    }
+    final name = Bible.books[widget.bookIndex].name;
+    for (final x in tracks) {
+      if (x.bookName == name && x.chapter == widget.chapter && x.subtitle == reader) return x;
+    }
+    return null;
+  }
+
+  void _switchReader(Track t) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+          bookIndex: widget.bookIndex,
+          chapter: widget.chapter,
+          track: t,
+          resumeVerse: _activeVerse < 0 ? 0 : _activeVerse,
+          autoPlay: _playing,
+        ),
+      ),
+    );
+  }
+
+  void _showReaderPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      isScrollControlled: true,
+      builder: (ctx) => GlassSheet(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('اختر القارئ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const Text('القراءة تكمل من نفس الآية', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+                const SizedBox(height: 10),
+                for (final r in _pickerReaders) _readerRow(ctx, r.$1, r.$2),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _readerRow(BuildContext ctx, String name, String? img) {
+    final t = _trackFor(name);
+    final ok = t != null;
+    final cur = widget.track?.subtitle == name;
+    return Opacity(
+      opacity: ok ? 1 : 0.4,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        enabled: ok,
+        onTap: !ok
+            ? null
+            : () {
+                Navigator.pop(ctx);
+                if (!cur) _switchReader(t);
+              },
+        leading: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B4F9C), Color(0xFF0B2A5B)]),
+            border: Border.all(color: const Color(0xFFE2B84A), width: 2),
+            image: img != null ? DecorationImage(image: AssetImage(img), fit: BoxFit.cover) : null,
+          ),
+          child: img == null ? const Icon(Icons.person_rounded, color: Color(0xFFF1D78A), size: 28) : null,
+        ),
+        title: Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        subtitle: ok ? null : const Text('غير متاح لهذا الإصحاح', style: TextStyle(fontSize: 12, color: Colors.white70)),
+        trailing: ok
+            ? (cur ? const Icon(Icons.check_circle_rounded, color: cyan) : null)
+            : const Icon(Icons.lock_rounded, color: Colors.white70, size: 20),
+      ),
+    );
   }
 
   void _onPos(Duration p) {
@@ -481,12 +597,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.mic_rounded, color: cyan, size: 17),
-                const SizedBox(width: 6),
                 Expanded(
-                  child: Text('بصوت ${widget.track!.subtitle}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: _showReaderPicker,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(children: [
+                        const Icon(Icons.mic_rounded, color: cyan, size: 17),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text('بصوت ${widget.track!.subtitle}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                        ),
+                        const Icon(Icons.expand_more_rounded, color: cyan, size: 20),
+                      ]),
+                    ),
+                  ),
                 ),
                 Text('${_fmt(_pos)} / ${_fmt(_dur)}',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
