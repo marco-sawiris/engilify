@@ -101,31 +101,35 @@ class ProgressScreen extends StatelessWidget {
       }
       final bv = b.chapterCount == 0 ? 0.0 : r / b.chapterCount;
       rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(b.name,
-                      style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w600)),
-                ),
-                Text('${arNum(r)}/${arNum(b.chapterCount)}',
-                    style: TextStyle(color: accentNow().withValues(alpha: 0.9), fontSize: 11)),
-              ],
-            ),
-            const SizedBox(height: 5),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: bv,
-                minHeight: 4,
-                backgroundColor: fg.withValues(alpha: 0.12),
-                valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
+        padding: const EdgeInsets.only(bottom: 9),
+        child: GlassCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          strength: 0.42,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(b.name,
+                        style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  ),
+                  Text('${arNum(r)}/${arNum(b.chapterCount)}',
+                      style: TextStyle(color: accentNow().withValues(alpha: 0.9), fontSize: 11)),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: bv,
+                  minHeight: 5,
+                  backgroundColor: fg.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
+                ),
+              ),
+            ],
+          ),
         ),
       ));
     }
