@@ -98,7 +98,10 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
               child: ValueListenableBuilder<Map<String, String>>(
                 valueListenable: Highlights.map,
                 builder: (context, m, _) {
-                  final all = m.entries.map((e) {
+                  final all = m.entries.where((e) {
+                    final p = e.key.split(':').map(int.tryParse).toList();
+                    return p.length == 3 && p.every((v) => v != null) && Bible.validReference(p[0]!, p[1]!, p[2]!);
+                  }).map((e) {
                     final p = e.key.split(':').map(int.parse).toList();
                     return (b: p[0], c: p[1], v: p[2], color: e.value, key: e.key);
                   }).toList()

@@ -56,3 +56,7 @@ android/local.properties
 *.jks
 assets/bible.json
 assets/timings.json
+
+# Private converted content and raw liturgical corpora
+assets/local_content/
+assets/liturgical/

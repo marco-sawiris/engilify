@@ -266,9 +266,9 @@ class SectionAccordion extends StatefulWidget {
 List<Widget> _body(ContentSection sec, Color fg) {
   final lines = <String>[...sec.paragraphs];
   final r = sec.scripture;
-  if (r != null) {
+  if (r != null && Bible.validReference(r.book, r.chapter)) {
     final vs = Bible.books[r.book].chapters[r.chapter - 1];
-    for (var v = r.from; v <= r.to && v <= vs.length; v++) {
+    for (var v = r.from < 1 ? 1 : r.from; v <= r.to && v <= vs.length; v++) {
       lines.add('${arNum(v)}  ${AppState.stripTashkeel(vs[v - 1])}');
     }
   }

@@ -38,6 +38,12 @@ class Bible {
   static List<Book> books = const [];
   static bool loaded = false;
 
+  /// Validate saved numeric references without reindexing the corpus.
+  static bool validReference(int book, int chapter, [int? verse]) {
+    if (book < 0 || book >= books.length || chapter < 1 || chapter > books[book].chapters.length) return false;
+    return verse == null || (verse > 0 && verse <= books[book].chapters[chapter - 1].length);
+  }
+
   static Future<void> load() async {
     if (loaded) return;
     final raw = await rootBundle.loadString('assets/bible.json');
