@@ -85,19 +85,26 @@ class _SetupScreenState extends State<SetupScreen> {
                                         : null,
                                     color: b.color,
                                   ),
-                                  if (b.id == _bg)
-                                    PositionedDirectional(
-                                      top: 7,
-                                      end: 7,
-                                      child: Container(
-                                        width: 23,
-                                        height: 23,
-                                        decoration: BoxDecoration(color: accentNow(), shape: BoxShape.circle, boxShadow: [BoxShadow(color: accentNow().withValues(alpha: 0.35), blurRadius: 8)]),
-                                        child: const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06111F)),
-                                      ),
-                                    ),
-                                ],
-                              ),
+                                  child: Stack(
+                                    children: [
+                                      if (b.id == _bg)
+                                        PositionedDirectional(
+                                          top: 7,
+                                          end: 7,
+                                          child: Container(
+                                            width: 23,
+                                            height: 23,
+                                            decoration: BoxDecoration(
+                                              color: accentNow(),
+                                              shape: BoxShape.circle,
+                                              boxShadow: [BoxShadow(color: accentNow().withValues(alpha: 0.35), blurRadius: 8)],
+                                            ),
+                                            child: const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06111F)),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
                                 SizedBox(
                                   width: 78,
