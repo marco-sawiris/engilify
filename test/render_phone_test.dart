@@ -137,4 +137,38 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/agpeya-nav-$mode.png'));
     });
   }
+
+  for (final m in ['khulagy', 'psalmody']) {
+    testWidgets('$m list phone', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      AppState.bgId.value = 'ph-sanctuary';
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(ModuleScreen(module: ContentRegistry.byId(m))));
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+      });
+      await tester.pump(const Duration(milliseconds: 400));
+      tester.takeException();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/$m-list.png'));
+    });
+
+    testWidgets('$m entry phone', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      AppState.bgId.value = 'ph-sanctuary';
+      AppState.partNav.value = 'chips';
+      final entry = ContentRegistry.byId(m).entries.first;
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(EntryScreen(entry: entry)));
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+      });
+      await tester.pump(const Duration(milliseconds: 400));
+      tester.takeException();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/$m-entry.png'));
+    });
+  }
 }

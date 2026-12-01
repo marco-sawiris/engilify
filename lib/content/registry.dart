@@ -16,6 +16,17 @@ class ContentRegistry {
     licenseNote: 'ملك عام. النصوص الكتابية فقط. باقي صلوات الساعة قيد التوثيق.',
   );
 
+  // نصوص الخولاجي والإبصلمودية من موقع الأنبا تكلا، مضافة بموافقة Marco على مسؤوليته الشخصية.
+  static const _st = SourceInfo(
+    name: 'موقع الأنبا تكلا هيمانوت (St-Takla.org)',
+    reference: 'https://st-takla.org',
+    license: LicenseStatus.permissionGranted,
+    licenseNote: 'الموقع مش بينص على ترخيص صريح لإعادة التوزيع. الإضافة بموافقة Marco على مسؤوليته الشخصية، مع ذكر المصدر.',
+    redistributionInApkAllowed: true,
+    attribution: 'الأنبا تكلا هيمانوت',
+    verification: VerificationStatus.verified,
+  );
+
   // ترتيب أقسام صلاة الغروب (الساعة 11) زي ما في تقسيم Marco. المزامير بترقيم السبعينية في الأجبية = ترقيم العبري + 1 في فان دايك.
   static ContentSection _ps(int lxx) => ContentSection(
       id: 'ps$lxx', title: 'مزمور $lxx', scripture: (book: 18, chapter: lxx + 1, from: 1, to: 999));
@@ -111,16 +122,46 @@ class ContentRegistry {
       title: 'الإبصلمودية',
       subtitle: 'التسبحة السنوية والكيهكية',
       icon: Icons.music_note,
-      status: ModuleStatus.planned,
-      categories: [ContentCategory('annual', 'السنوية'), ContentCategory('kiahk', 'الكيهكية'), ContentCategory('hymns', 'ألحان')],
+      status: ModuleStatus.listReady,
+      searchable: true,
+      categories: [
+        ContentCategory('annual', 'التسبحة السنوية'),
+        ContentCategory('theotokia', 'الثيؤطوكيات'),
+        ContentCategory('doxology', 'الذكصولوجيات'),
+        ContentCategory('arba3', 'أرباع الناقوس'),
+        ContentCategory('epsalia', 'الإبصاليات'),
+      ],
+      entries: [
+        ContentEntry(id: 'ps-01', moduleId: 'psalmody', title: 'التسبحة السنوية', category: 'annual', subtitle: '16 لحنًا', localContent: true, source: _st),
+        ContentEntry(id: 'ps-02', moduleId: 'psalmody', title: 'ثيؤطوكية الأحد', category: 'theotokia', subtitle: '26 لحنًا', localContent: true, source: _st),
+        ContentEntry(id: 'ps-03', moduleId: 'psalmody', title: 'ختام الثيؤطوكيات والطلبات', category: 'theotokia', subtitle: 'لحنان', localContent: true, source: _st),
+        ContentEntry(id: 'ps-04', moduleId: 'psalmody', title: 'ثيؤطوكيات أيام الأسبوع', category: 'theotokia', subtitle: '62 لحنًا', localContent: true, source: _st),
+        ContentEntry(id: 'ps-05', moduleId: 'psalmody', title: 'ذكصولوجيات باكر', category: 'doxology', subtitle: '8 ألحان', localContent: true, source: _st),
+        ContentEntry(id: 'ps-06', moduleId: 'psalmody', title: 'أرباع الناقوس', category: 'arba3', subtitle: '34 لحنًا', localContent: true, source: _st),
+        ContentEntry(id: 'ps-07', moduleId: 'psalmody', title: 'ذكصولوجيات واطس والقديسين', category: 'doxology', subtitle: '30 لحنًا', localContent: true, source: _st),
+        ContentEntry(id: 'ps-08', moduleId: 'psalmody', title: 'ذكصولوجيات المناسبات والأعياد', category: 'doxology', subtitle: '39 لحنًا', localContent: true, source: _st),
+        ContentEntry(id: 'ps-09', moduleId: 'psalmody', title: 'الإبصاليات الموسمية', category: 'epsalia', subtitle: '11 إبصالية', localContent: true, source: _st),
+      ],
     ),
     const ContentModule(
       id: 'khulagy',
       title: 'الخولاجي',
       subtitle: 'القداسات والصلوات والمردات',
       icon: Icons.library_books_outlined,
-      status: ModuleStatus.planned,
-      categories: [ContentCategory('liturgies', 'القداسات'), ContentCategory('prayers', 'الصلوات'), ContentCategory('responses', 'المردات')],
+      status: ModuleStatus.listReady,
+      searchable: true,
+      categories: [
+        ContentCategory('liturgies', 'القداسات'),
+        ContentCategory('prayers', 'الصلوات'),
+        ContentCategory('kesma', 'القسمة'),
+      ],
+      entries: [
+        ContentEntry(id: 'kh-vespers', moduleId: 'khulagy', title: 'رفع بخور عشية وباكر', category: 'prayers', subtitle: '24 جزءًا', localContent: true, source: _st),
+        ContentEntry(id: 'kh-basil', moduleId: 'khulagy', title: 'القداس الباسيلي', category: 'liturgies', subtitle: 'للقديس باسيليوس الكبير - 67 جزءًا', localContent: true, source: _st),
+        ContentEntry(id: 'kh-gregory', moduleId: 'khulagy', title: 'القداس الغريغوري', category: 'liturgies', subtitle: 'للقديس غريغوريوس - 34 جزءًا', localContent: true, source: _st),
+        ContentEntry(id: 'kh-cyril', moduleId: 'khulagy', title: 'القداس الكيرلسي', category: 'liturgies', subtitle: 'للقديس كيرلس - 41 جزءًا', localContent: true, source: _st),
+        ContentEntry(id: 'sv-kesma', moduleId: 'khulagy', title: 'القسمة', category: 'kesma', subtitle: 'أقسمة الأعياد والمواسم - 47 قسمة', localContent: true, source: _st),
+      ],
     ),
     const ContentModule(
       id: 'sagda',

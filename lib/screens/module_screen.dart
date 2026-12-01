@@ -5,6 +5,7 @@ import '../bible.dart';
 import '../reading_plan.dart' show arNum;
 import '../content/models.dart';
 import '../content/agpeya_content.dart';
+import '../content/local_content.dart';
 import '../content/store.dart';
 import '../widgets.dart';
 import 'daily_readings_screen.dart';
@@ -223,7 +224,9 @@ class _EntryScreenState extends State<EntryScreen> {
   }
 
   Future<void> _load() async {
-    final s = await AgpeyaContent.sections(widget.entry.id);
+    final s = LocalContent.has(widget.entry.moduleId)
+        ? await LocalContent.sections(widget.entry.moduleId, widget.entry.id)
+        : await AgpeyaContent.sections(widget.entry.id);
     if (mounted && s != null && s.isNotEmpty) setState(() => _loaded = s);
   }
 

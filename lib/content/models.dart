@@ -64,6 +64,8 @@ class ContentEntry {
   final List<ContentSection> sections;
   final SourceInfo? source;
   final List<String> audioTrackIds; // ربط مستقبلي بالصوت
+  /// النص بيتحمّل من ملف محلي (assets/local_content) وقت فتح العنصر، مش من هنا.
+  final bool localContent;
   const ContentEntry({
     required this.id,
     required this.moduleId,
@@ -73,10 +75,12 @@ class ContentEntry {
     this.sections = const [],
     this.source,
     this.audioTrackIds = const [],
+    this.localContent = false,
   });
 
   /// فيه نص جاهز للعرض؟ بس لو فيه أقسام ومصدر متحقق منه.
-  bool get hasText => sections.any((x) => x.hasBody) && (source?.cleared ?? false);
+  bool get hasText =>
+      (localContent || sections.any((x) => x.hasBody)) && (source?.cleared ?? false);
   bool get hasAudio => audioTrackIds.isNotEmpty;
 }
 
