@@ -36,6 +36,10 @@ void main() {
     await shoot(tester, const CommentaryScreen(bookIndex: 39, chapter: 1), 'matthew-1-commentary');
   });
 
+  testWidgets('genesis commentary (two authors)', (tester) async {
+    await shoot(tester, const CommentaryScreen(bookIndex: 0, chapter: 1), 'genesis-1-commentary');
+  });
+
   testWidgets('daily readings', (tester) async {
     await shoot(tester, DailyReadingsScreen(date: DateTime(2026, 12, 2)), 'daily-readings-2026-12-02');
   });

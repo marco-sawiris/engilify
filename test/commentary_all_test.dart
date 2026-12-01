@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:engilify/commentary.dart';
 
-/// التفسير متاح للأربع أناجيل، للمفسرين الاتنين، لكل الأصحاحات.
+/// التفسير متاح للأناجيل ومعظم الأسفار التانية، من سان تكلا (ملطي و/أو فكري).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -13,12 +13,35 @@ void main() {
     Commentary.johnIndex: 21,
   };
 
-  test('the four Gospels are wired and nothing else is', () {
+  test('the four Gospels are wired', () {
     for (final b in books.keys) {
       expect(Commentary.has(b), true, reason: 'book $b should be wired');
     }
-    expect(Commentary.has(1), false);
-    expect(Commentary.has(0), false);
+  });
+
+  test('other covered books are wired and uncovered ones stay hidden', () {
+    // مغطى: تكوين، خروج، مزامير، حكمة سليمان، مكابيين تاني.
+    for (final b in [0, 1, 18, 68, 72]) {
+      expect(Commentary.has(b), true, reason: 'book $b should be wired');
+    }
+    // ملوش تفسير عندنا: صفنيا، تسالونيكي الأولى، بطرس الثانية، يهوديت، سيراخ.
+    for (final b in [35, 51, 60, 67, 69]) {
+      expect(Commentary.has(b), false, reason: 'book $b has no commentary source');
+    }
+  });
+
+  test('a non-Gospel book loads real sections (gz assets)', () async {
+    final gen = await Commentary.chapter(0, 1);
+    if (gen.isEmpty) {
+      markTestSkipped('local commentary files not present in this environment');
+      return;
+    }
+    expect(gen.any((s) => s.a == 'm' && s.p.isNotEmpty), true, reason: 'Genesis 1 missing ملطي');
+    expect(gen.any((s) => s.a == 'f' && s.p.isNotEmpty), true, reason: 'Genesis 1 missing فكري');
+    final wisdom = await Commentary.chapter(68, 1);
+    expect(wisdom.any((s) => s.a == 'm'), true, reason: 'Wisdom 1 missing ملطي');
+    final tobit = await Commentary.chapter(66, 1);
+    expect(tobit.any((s) => s.a == 'f'), true, reason: 'Tobit 1 missing فكري');
   });
 
   test('every chapter of every Gospel has sections, from both authors', () async {
