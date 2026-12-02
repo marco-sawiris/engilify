@@ -15,7 +15,7 @@ class BookmarksScreen extends StatefulWidget {
 class _BookmarksScreenState extends State<BookmarksScreen> {
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final items = List<String>.from(AppState.bookmarks.reversed);
     return Scaffold(

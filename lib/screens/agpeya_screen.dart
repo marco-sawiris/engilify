@@ -40,7 +40,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final m = ContentRegistry.byId('agpeya');
     final q = _q.text.trim();
@@ -49,7 +49,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
-        child: SafeArea(
+        child: PickerGradient(child: SafeArea(
           child: Column(
             children: [
               TopBar(title: 'الأجبية', color: fg),
@@ -57,8 +57,6 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
                   children: [
-                    Text('اختر القارئ', style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 14,
@@ -115,7 +113,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -131,7 +129,7 @@ class ReaderCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    final fg = textOn(AppState.baseBg());
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,

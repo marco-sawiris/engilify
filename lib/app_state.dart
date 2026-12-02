@@ -93,8 +93,8 @@ class Ambient {
 class AppState {
   static late SharedPreferences prefs;
 
-  /// الخلفية الافتراضية لكل الشاشات: فيديو النار الهادية (من صاحب التطبيق).
-  static const String defaultBg = 'v-fire';
+  /// الخلفية الافتراضية لكل الشاشات: فيديو الوهج الأزرق (من مارك).
+  static const String defaultBg = 'v-blue';
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);
@@ -168,6 +168,10 @@ class AppState {
       return <T>[];
     }
   }
+
+  /// خلفية التطبيق الثابتة (كل الشاشات ما عدا القراءة). اختيار المستخدم من خيارات القراءة بيأثر على شاشة القراءة بس.
+  static const String baseBgId = 'v-blue';
+  static BgTheme baseBg() => bgById(baseBgId);
 
   static BgTheme bgById(String id) =>
       backgrounds.firstWhere((b) => b.id == id, orElse: () => backgrounds.first);

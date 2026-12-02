@@ -148,16 +148,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   /// قراء متاحين لنفس السفر والإصحاح (بالترتيب المعروض في الاختيار).
-  static const _pickerReaders = <(String, String?)>[
+  static final _pickerReaders = <(String, String?)>[
     ('القمص برسوم إسحاق', 'assets/img/reader_barsoum.jpg'),
     ('د. عادل نصحي', 'assets/img/nasshi.jpg'),
-    ('بولس ملاك', 'assets/img/reader_boles.jpg'),
-    ('عادل ماهر', 'assets/img/reader_adel.jpg'),
-    ('فريق أبو فام', 'assets/img/reader_abofam.jpg'),
-    ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
-    ('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
-    ('الدراما الكتابية', 'assets/img/reader_drama.png'),
     (kReaderOnav, 'assets/img/reader_onav.jpg'),
+    ('الدراما الكتابية', 'assets/img/reader_drama.png'),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.
@@ -203,10 +198,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('الأصوات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                const Text('اختيار الصوت اللي تسمع بيه الكتاب المقدس', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
-                const SizedBox(height: 10),
+                const Text('اسمع الكتاب المقدس بصوت', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 14),
                 const SizedBox(height: 4),
                 SizedBox(
                   width: double.infinity,
@@ -617,7 +610,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                   const Icon(Icons.headphones_rounded, color: cyan, size: 20),
                                   const SizedBox(width: 8),
-                                  const Text('استمع بصوت قارئ',
+                                  const Text('اسمع الكتاب المقدس بصوت',
                                       style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
                                   const SizedBox(width: 4),
                                   const Icon(Icons.expand_less_rounded, color: cyan, size: 22),

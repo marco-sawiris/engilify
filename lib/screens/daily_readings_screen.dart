@@ -35,7 +35,7 @@ class _DailyReadingsScreenState extends State<DailyReadingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final d = _day;
     return Scaffold(

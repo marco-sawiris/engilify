@@ -13,7 +13,7 @@ class MangaliaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
       body: BgBackdrop(
@@ -24,19 +24,19 @@ class MangaliaScreen extends StatelessWidget {
               TopBar(title: 'المنجلية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   children: [
                     GlassCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       child: Text(
                         'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة. '
                         'هنا تجد كتب الكنيسة في مكان واحد.',
-                        style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13, height: 1.7),
+                        style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12.5, height: 1.55),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 8),
                     for (var i = 0; i < ContentRegistry.modules.length; i++)
                       _ModuleRow(
-                        no: i + 1,
                         module: ContentRegistry.modules[i],
                         onTap: () => Navigator.push(
                           context,
@@ -59,18 +59,15 @@ class MangaliaScreen extends StatelessWidget {
 }
 
 class _ModuleRow extends StatelessWidget {
-  final int no;
   final ContentModule module;
   final VoidCallback onTap;
-  const _ModuleRow({required this.no, required this.module, required this.onTap});
+  const _ModuleRow({required this.module, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
-    const digits = '٠١٢٣٤٥٦٧٨٩';
-    final n = '$no'.split('').map((c) => digits[int.parse(c)]).join();
+    final fg = textOn(AppState.baseBg());
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -79,22 +76,19 @@ class _ModuleRow extends StatelessWidget {
           child: GlassCard(
             radius: 20,
             strength: 0.65,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                Container(width: 38, height: 38, decoration: BoxDecoration(color: primary.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(13), border: Border.all(color: cyan.withValues(alpha: 0.24))),
-                  alignment: Alignment.center, child: Text(n, style: const TextStyle(color: cyan, fontSize: 15, fontWeight: FontWeight.w800))),
-                const SizedBox(width: 12),
                 module.id == 'sagda'
-                    ? SagdaIcon(color: fg.withValues(alpha: 0.7), size: 24)
-                    : Icon(module.icon, color: fg.withValues(alpha: 0.7), size: 22),
+                    ? SagdaIcon(color: cyan, size: 26)
+                    : Icon(module.icon, color: cyan, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(module.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text(module.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
+                      Text(module.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
                     ],
                   ),
                 ),

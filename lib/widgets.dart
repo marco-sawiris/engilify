@@ -655,3 +655,22 @@ class ProgressRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(ProgressRingPainter old) => old.value != value;
 }
+
+/// تدرج الخلفية للشاشات اللي فيها دواير القراء: غامق فوق وبيفتح لتحت.
+class PickerGradient extends StatelessWidget {
+  final Widget child;
+  const PickerGradient({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        position: DecorationPosition.background,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.black.withValues(alpha: 0.72), Colors.black.withValues(alpha: 0.05)],
+          ),
+        ),
+        child: child,
+      );
+}

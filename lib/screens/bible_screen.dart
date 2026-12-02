@@ -33,7 +33,7 @@ class BibleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
       body: BgBackdrop(
@@ -271,19 +271,101 @@ const Map<String, String> kBarsoumBooks = {
 };
 
 /// الخطوة التانية: اختيار القارئ قبل الأسفار.
+/// للمعاينة بس: يظهر كارت الدراما الكتابية (لسه من غير صوت).
+bool kShowDramaPreview = false;
+
+class _ReaderSquare extends StatelessWidget {
+  final String name, note;
+  final String? image;
+  final Color fg;
+  const _ReaderSquare({
+    required this.name,
+    required this.note,
+    required this.image,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FractionallySizedBox(
+            widthFactor: 0.66,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: cyan.withValues(alpha: 0.7),
+                    width: 2,
+                  ),
+                ),
+                child: ClipOval(
+                  child: image == null
+                      ? const Icon(Icons.person, color: Colors.white70)
+                      : Image.asset(
+                          image!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.person, color: Colors.white70),
+                        ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: TextStyle(
+              color: fg,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          SizedBox(
+            height: 36,
+            child: Text(
+              note,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              style: TextStyle(
+                color: fg.withValues(alpha: 0.7),
+                fontSize: 11.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class ReaderChoiceScreen extends StatelessWidget {
   final bool ot;
   const ReaderChoiceScreen({super.key, required this.ot});
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
-    final names = [kReaderBarsoum, kReaderAdel, kReaderOnav];
+    final names = [
+      kReaderBarsoum,
+      kReaderAdel,
+      kReaderOnav,
+      if (kShowDramaPreview) 'الدراما الكتابية',
+    ];
     final imgs = <String?>[
       'assets/img/barsoum.jpg',
       'assets/img/nasshi.jpg',
       'assets/img/reader_onav.jpg',
+      if (kShowDramaPreview) 'assets/img/reader_drama.png',
     ];
     final notes = [
       ot
@@ -291,129 +373,77 @@ class ReaderChoiceScreen extends StatelessWidget {
           : 'البشائر الملحنة وأسفار مختارة',
       ot ? 'العهد القديم كله' : 'العهد الجديد كله',
       'بث مباشر أونلاين فقط',
+      if (kShowDramaPreview) 'قريبا',
     ];
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
-        child: SafeArea(
-          child: Column(
-            children: [
-              TopBar(title: ot ? 'العهد القديم' : 'العهد الجديد', color: fg),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: [
-                    Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: ot ? [indigo, violet] : [royal, cyan],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        ot ? 'أنت في: العهد القديم' : 'أنت في: العهد الجديد',
-                        style: const TextStyle(
-                          color: lbni,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'اختَر القارئ',
-                      style: TextStyle(
-                        color: fg,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    for (var i = 0; i < names.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  BookListScreen(ot: ot, reader: names[i]),
-                            ),
+        child: PickerGradient(
+          child: SafeArea(
+            child: Column(
+              children: [
+                TopBar(title: ot ? 'العهد القديم' : 'العهد الجديد', color: fg),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: [
+                      Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: ot ? [indigo, violet] : [royal, cyan],
                           ),
-                          child: GlassCard(
-                            radius: 30,
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 64,
-                                  height: 64,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: cyan.withValues(alpha: 0.7),
-                                      width: 2,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          ot ? 'أنت في: العهد القديم' : 'أنت في: العهد الجديد',
+                          style: const TextStyle(
+                            color: lbni,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      LayoutBuilder(
+                        builder: (context, c) {
+                          const gap = 12.0;
+                          final w = (c.maxWidth - gap) / 2;
+                          return Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (var i = 0; i < names.length; i++)
+                                SizedBox(
+                                  width: w,
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => BookListScreen(
+                                          ot: ot,
+                                          reader: names[i],
+                                        ),
+                                      ),
+                                    ),
+                                    child: _ReaderSquare(
+                                      name: names[i],
+                                      note: notes[i],
+                                      image: imgs[i],
+                                      fg: fg,
                                     ),
                                   ),
-                                  child: ClipOval(
-                                    child: imgs[i] == null
-                                        ? const Icon(
-                                            Icons.cloud_queue_rounded,
-                                            color: cyan,
-                                            size: 30,
-                                          )
-                                        : Image.asset(
-                                            imgs[i]!,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) =>
-                                                const Icon(
-                                                  Icons.person,
-                                                  color: Colors.white70,
-                                                ),
-                                          ),
-                                  ),
                                 ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        names[i],
-                                        style: TextStyle(
-                                          color: fg,
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        notes[i],
-                                        maxLines: 3,
-                                        style: TextStyle(
-                                          color: fg.withValues(alpha: 0.7),
-                                          fontSize: 12.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.arrow_back_ios_new,
-                                  size: 14,
-                                  color: fg.withValues(alpha: 0.6),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                            ],
+                          );
+                        },
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -428,7 +458,7 @@ class BookListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
       body: BgBackdrop(
@@ -670,7 +700,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final book = Bible.books[widget.bookIndex];
     final bookTracks = tracks
@@ -980,7 +1010,7 @@ class ChaptersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final book = Bible.books[bookIndex];
     return Scaffold(
@@ -1054,7 +1084,7 @@ class _MiniTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
       child: InkWell(

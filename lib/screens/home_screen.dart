@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget {
     return ValueListenableBuilder<String>(
       valueListenable: AppState.bgId,
       builder: (context, id, _) {
-        final bg = AppState.bgById(id);
+        final bg = AppState.baseBg();
         return Scaffold(
           body: BgBackdrop(
             bg: bg,

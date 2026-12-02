@@ -76,7 +76,7 @@ class ContentRegistry {
       icon: Icons.menu_book,
       status: ModuleStatus.listReady,
       searchable: true,
-      categories: const [ContentCategory('hours', 'صلوات النهار'), ContentCategory('night', 'صلوات الليل'), ContentCategory('other', 'صلوات أخرى')],
+      categories: const [ContentCategory('hours', 'صلوات النهار'), ContentCategory('night', 'صلوات الليل')],
       entries: [
         ContentEntry(id: 'agpeya-prime', moduleId: 'agpeya', title: 'صلاة باكر', category: 'hours', subtitle: 'الساعة الأولى', sections: _hourParts, source: _svd),
         ContentEntry(id: 'agpeya-terce', moduleId: 'agpeya', title: 'صلاة الساعة الثالثة', category: 'hours', sections: _hourParts, source: _svd),
@@ -88,7 +88,6 @@ class ContentRegistry {
         ContentEntry(id: 'agpeya-night1', moduleId: 'agpeya', title: 'نصف الليل: الخدمة الأولى', category: 'night', sections: _hourParts, source: _svd),
         ContentEntry(id: 'agpeya-night2', moduleId: 'agpeya', title: 'نصف الليل: الخدمة الثانية', category: 'night', sections: _hourParts, source: _svd),
         ContentEntry(id: 'agpeya-night3', moduleId: 'agpeya', title: 'نصف الليل: الخدمة الثالثة', category: 'night', sections: _hourParts, source: _svd),
-        _e('agpeya', 'other', 'صلوات أخرى', 'other'),
       ],
     ),
     const ContentModule(

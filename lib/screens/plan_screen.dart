@@ -13,7 +13,7 @@ class PlanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     Plans.build();
     return Scaffold(
@@ -68,7 +68,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    final fg = textOn(AppState.baseBg());
     var done = 0;
     for (final d in plan.days) {
       if (AppState.isPlanDayDone(plan.id, d.day)) done++;
@@ -127,7 +127,7 @@ class PlanDetailScreen extends StatefulWidget {
 class _PlanDetailScreenState extends State<PlanDetailScreen> {
   @override
   Widget build(BuildContext context) {
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final plan = widget.plan;
     var done = 0;

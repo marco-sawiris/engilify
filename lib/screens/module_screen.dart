@@ -19,7 +19,7 @@ class EntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    final fg = textOn(AppState.baseBg());
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
@@ -87,7 +87,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
   @override
   Widget build(BuildContext context) {
     final m = widget.module;
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final q = _q.text.trim();
     final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)).toList();
@@ -200,7 +200,7 @@ class _StateNote extends StatelessWidget {
   const _StateNote({required this.module});
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    final fg = textOn(AppState.baseBg());
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -328,7 +328,7 @@ class _EntryScreenState extends State<EntryScreen> {
   @override
   Widget build(BuildContext context) {
     final e = widget.entry;
-    final bg = AppState.bgById(AppState.bgId.value);
+    final bg = AppState.baseBg();
     final fg = textOn(bg);
     final marked = ContentStore.isMarked(e.id);
     final secs = _loaded ?? e.sections;
@@ -515,7 +515,7 @@ class SectionAccordionState extends State<SectionAccordion> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    final fg = textOn(AppState.baseBg());
     const digits = '٠١٢٣٤٥٦٧٨٩';
     String ar(int n) => '$n'.split('').map((c) => digits[int.parse(c)]).join();
     return Column(
