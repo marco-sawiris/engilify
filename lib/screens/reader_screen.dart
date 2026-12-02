@@ -794,12 +794,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return PressScale(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 52, minWidth: 76),
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 76),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 22, color: cyan),
-          const SizedBox(height: 3),
-          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11.5, fontWeight: FontWeight.w600)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 20, color: cyan),
+          const SizedBox(width: 7),
+          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600)),
         ]),
       ),
     );
