@@ -157,7 +157,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
     ('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
     ('الدراما الكتابية', 'assets/img/reader_drama.png'),
-    (kReaderOnav, null),
+    (kReaderOnav, 'assets/img/reader_onav.jpg'),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.

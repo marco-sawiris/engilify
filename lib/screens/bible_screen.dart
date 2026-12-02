@@ -283,7 +283,7 @@ class ReaderChoiceScreen extends StatelessWidget {
     final imgs = <String?>[
       'assets/img/barsoum.jpg',
       'assets/img/nasshi.jpg',
-      null,
+      'assets/img/reader_onav.jpg',
     ];
     final notes = [
       ot
