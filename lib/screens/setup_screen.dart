@@ -125,13 +125,13 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    _sectionHeading(fg, '٢', 'اختر الصوت المحيط'),
+                    _sectionHeading(fg, '٢', 'اختر الأصوات المحيطة'),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        _chip('none', 'بدون صوت', fg),
+                        _chip('none', 'بدون', fg),
                         ...AppState.ambients.map((a) => _chip(a.id, a.label, fg)),
                       ],
                     ),

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'player_test.dart' show loadCairo;
 
 const cyan = Color(0xFF20C7E8);
-const names = ['القمص برسوم إسحاق', 'بولس ملاك', 'عادل ماهر', 'فريق أبو فام', 'جرجس فلتاؤس', 'ساتر ميخائيل'];
+const names = ['برسوم القمص إسحق', 'بولس ملاك', 'عادل ماهر', 'فريق الشهيد العظيم أبو فام', 'جرجس فلتاؤس', 'ساتر ميخائيل'];
 const hours = ['صلاة باكر', 'الساعة الثالثة', 'الساعة السادسة', 'الساعة التاسعة', 'صلاة الغروب', 'صلاة النوم', 'صلاة نصف الليل'];
 
 Widget chip(String n, bool sel) => SizedBox(
@@ -48,7 +48,7 @@ void main() {
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, runSpacing: 16, alignment: WrapAlignment.start, children: [for (var i = 0; i < names.length; i++) chip(names[i], i == 3)]),
                 const SizedBox(height: 22),
-                const Text('الصلوات السبع بصوت فريق أبو فام', style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600)),
+                const Text('الصلوات السبع بصوت فريق الشهيد العظيم أبو فام', style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 for (var i = 0; i < hours.length; i++)
                   Container(

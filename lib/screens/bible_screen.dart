@@ -243,8 +243,8 @@ class _CovenantCard extends StatelessWidget {
 }
 
 /// أسفار العهد المختار.
-/// القراء وما عندهم من أسفار. القمص برسوم: بشائر ملحنة وتراتيل وأسفار محددة، د. عادل: الكتاب كله.
-const String kReaderBarsoum = 'القمص برسوم إسحاق';
+/// القراء وما عندهم من أسفار. برسوم القمص إسحق: بشائر ملحنة وتراتيل وأسفار محددة، د. عادل: الكتاب كله.
+const String kReaderBarsoum = 'برسوم القمص إسحق';
 const String kReaderAdel = 'د. عادل نصحي';
 const Map<String, String> kBarsoumBooks = {
   'متى': 'بشارة ملحنة',
@@ -318,14 +318,18 @@ class _ReaderSquare extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: TextStyle(
-              color: fg,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              name,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                color: fg,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 3),
@@ -359,21 +363,21 @@ class ReaderChoiceScreen extends StatelessWidget {
       kReaderBarsoum,
       kReaderAdel,
       kReaderOnav,
-      if (kShowDramaPreview) 'الدراما الكتابية',
+      'الكتاب المقدس الدرامي',
     ];
     final imgs = <String?>[
       'assets/img/barsoum.jpg',
       'assets/img/nasshi.jpg',
       'assets/img/reader_onav.jpg',
-      if (kShowDramaPreview) 'assets/img/reader_drama.png',
+      'assets/img/reader_drama.png',
     ];
     final notes = [
       ot
           ? 'ترتيل الأمثال والجامعة ونشيد الأنشاد والمزامير'
           : 'البشائر الملحنة وأسفار مختارة',
-      ot ? 'العهد القديم كله' : 'العهد الجديد كله',
+      'ترجمة سميث فان دايك',
       'بث مباشر أونلاين فقط',
-      if (kShowDramaPreview) 'قريبا',
+      'صوت درامي',
     ];
     return Scaffold(
       body: BgBackdrop(
@@ -419,19 +423,26 @@ class ReaderChoiceScreen extends StatelessWidget {
                                   width: w,
                                   child: GestureDetector(
                                     onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => BookListScreen(
-                                          ot: ot,
-                                          reader: names[i],
-                                        ),
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => BookListScreen(
+                                                ot: ot,
+                                                reader: names[i],
+                                              ),
+                                            ),
+                                          ),
+                                    child: Opacity(
+                                      opacity: 1,
+                                      child: _ReaderSquare(
+                                        name: names[i] == kReaderAdel
+                                            ? 'الكتاب المقدس'
+                                            : names[i] == kReaderBarsoum
+                                            ? 'برسوم القمص إسحق'
+                                            : names[i],
+                                        note: notes[i],
+                                        image: imgs[i],
+                                        fg: fg,
                                       ),
-                                    ),
-                                    child: _ReaderSquare(
-                                      name: names[i],
-                                      note: notes[i],
-                                      image: imgs[i],
-                                      fg: fg,
                                     ),
                                   ),
                                 ),

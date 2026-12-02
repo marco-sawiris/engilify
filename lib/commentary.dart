@@ -363,8 +363,6 @@ class CommentaryScreen extends StatelessWidget {
                             ),
                           Divider(color: Colors.white.withValues(alpha: 0.12), height: 18),
                           Text(kCommentaryAuthors[it.a] ?? '', style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 2),
-                          Text(kCommentarySource, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5)),
                         ]),
                       );
                     },
@@ -490,7 +488,7 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                   labelStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700, fontSize: 12.5),
                   tabs: [
                     for (final a in authors)
-                      Tab(height: 58, child: Text(a == 'm' ? 'حسب أبونا تادرس يعقوب ملطي' : 'حسب أبونا أنطونيوس فكري', textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(height: 1.35))),
+                      Tab(height: 58, child: Text(a == 'm' ? 'حسب القمص تادرس يعقوب ملطي' : 'حسب القمص أنطونيوس فكري', textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(height: 1.35))),
                   ],
                 ),
                 Expanded(
@@ -531,8 +529,6 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                             ],
                             Text(kCommentaryAuthors[a] ?? '',
                                 style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Text(kCommentarySource, style: const TextStyle(color: Colors.white54, fontSize: 11.5)),
                           ],
                         );
                       }),

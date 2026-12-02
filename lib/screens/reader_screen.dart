@@ -11,6 +11,7 @@ import '../audio.dart';
 import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
+import '../offline.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
 import '../reading_plan.dart' show arNum;
@@ -149,10 +150,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// قراء متاحين لنفس السفر والإصحاح (بالترتيب المعروض في الاختيار).
   static final _pickerReaders = <(String, String?)>[
-    ('القمص برسوم إسحاق', 'assets/img/reader_barsoum.jpg'),
+    ('برسوم القمص إسحق', 'assets/img/reader_barsoum.jpg'),
     ('د. عادل نصحي', 'assets/img/nasshi.jpg'),
     (kReaderOnav, 'assets/img/reader_onav.jpg'),
-    ('الدراما الكتابية', 'assets/img/reader_drama.png'),
+    ('الكتاب المقدس الدرامي', 'assets/img/reader_drama.png'),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.
@@ -772,6 +773,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _ctlChip(Icons.speed, '${_speed == _speed.roundToDouble() ? _speed.toStringAsFixed(1) : _speed}x', _cycleSpeed),
+                _downloadChip(),
                 _ctlChip(Icons.tune_rounded, 'خيارات', _showReadingOptions),
                 _ctlChip(Icons.nightlight_outlined,
                     _sleepEnd == null ? 'نوم' : '${_sleepEnd!.difference(DateTime.now()).inMinutes + 1} د',
@@ -781,6 +783,44 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  bool? _offlineHave;
+
+  /// زر تحميل الاصحاح أوفلاين (للصوت المستضاف بس، مش ONAV).
+  Widget _downloadChip() {
+    final url = widget.track?.audio ?? '';
+    if (!OfflineStore.allowed(url)) return const SizedBox.shrink();
+    if (_offlineHave == null) {
+      OfflineStore.existing(url).then((f) {
+        if (mounted) setState(() => _offlineHave = f != null);
+      });
+    }
+    final prog = OfflineStore.progressOf(url);
+    return ValueListenableBuilder<double?>(
+      valueListenable: prog,
+      builder: (_, p, __) {
+        if (p != null) {
+          return _ctlChip(Icons.downloading_rounded, '${(p * 100).round()}%', () {});
+        }
+        if (_offlineHave == true) {
+          return _ctlChip(Icons.download_done_rounded, 'محمّل', () async {
+            await OfflineStore.delete(url);
+            if (mounted) setState(() => _offlineHave = false);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اتمسح التحميل')));
+            }
+          });
+        }
+        return _ctlChip(Icons.download_rounded, 'تحميل', () async {
+          final ok = await OfflineStore.download(url);
+          if (!mounted) return;
+          setState(() => _offlineHave = ok);
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
+        });
+      },
     );
   }
 
@@ -1461,17 +1501,53 @@ class _ReaderScreenState extends State<ReaderScreen> {
             color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
             border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
-          ]),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
+                const SizedBox(width: 6),
+                Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+              ]),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  /// الخلفية والصوت: تلات تبويبات (الأصوات / الصور / الفيديو).
+  /// عنوان لوحة الخلفية كلها ووصفه.
+  Widget _liveHeader() => const Padding(
+        padding: EdgeInsets.only(bottom: 14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('عِش الأجواء', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          SizedBox(height: 4),
+          Text('اصنع أجواءً تساعدك على قراءة كلمة الله والاستماع إليها والتأمل فيها، في لحظات من السلام والهدوء.', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+        ]),
+      );
+
+  /// عنوان ووصف تبويب الأصوات المحيطة.
+  Widget _ambientIntro() => const Padding(
+        padding: EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('الأصوات المحيطة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          SizedBox(height: 4),
+          Text('استمتع بأصوات الطبيعة الهادئة، مثل المطر والرياح و المياه، واجعلها رفيقًا لك أثناء القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+        ]),
+      );
+
+  /// عنوان ووصف تبويب المشاهد المرئية.
+  Widget _visualBgIntro() => const Padding(
+        padding: EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('المشاهد المرئية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          SizedBox(height: 4),
+          Text('مشاهد طبيعية هادئة تضفي على وقت قراءتك للكتاب المقدس أجواءً من السلام والتأمل.', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+        ]),
+      );
+
+  /// الخلفية والصوت: تلات تبويبات (الأصوات المحيطة / الصور / الفيديو).
   void _showThemeSheet() {
     // 0 أصوات، 1 صور، 2 فيديو. يفتح على نوع الخلفية الحالية.
     var tab = AppState.bgById(AppState.bgId.value).video != null ? 2 : 1;
@@ -1490,20 +1566,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const Text('عِش الأجواء', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    const Text('اصنع أجواءً تساعدك على قراءة كلمة الله والاستماع إليها والتأمل فيها، في لحظات من السلام والهدوء.', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+                    const SizedBox(height: 14),
                     Directionality(
                       textDirection: TextDirection.rtl,
                       child: Row(children: [
-                        _sheetTab('الأصوات', Icons.spa_outlined, tab == 0, () => setSheet(() => tab = 0)),
+                        _sheetTab('الأصوات المحيطة', Icons.spa_outlined, tab == 0, () => setSheet(() => tab = 0)),
                         const SizedBox(width: 8),
                         _sheetTab('الصور', Icons.image_outlined, tab == 1, () => setSheet(() => tab = 1)),
                         const SizedBox(width: 8),
-                        _sheetTab('الفيديو', Icons.play_circle_outline, tab == 2, () => setSheet(() => tab = 2)),
+                        _sheetTab('المشاهد المرئية', Icons.play_circle_outline, tab == 2, () => setSheet(() => tab = 2)),
                       ]),
                     ),
                     const SizedBox(height: 14),
                     if (tab == 0) ...[
-                      const Text('الصوت المحيط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 12),
+                      _ambientIntro(),
                       ValueListenableBuilder<String>(
                         valueListenable: AppState.ambientId,
                         builder: (context, sel, _) => SizedBox(
@@ -1526,7 +1605,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Text('مستوى الصوت', style: TextStyle(fontSize: 13)),
+                          const Text('مستوى الأصوات المحيطة', style: TextStyle(fontSize: 13)),
                           Expanded(
                             child: ValueListenableBuilder<double>(
                               valueListenable: AppState.ambientVolume,
@@ -1542,12 +1621,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           ),
                         ],
                       ),
-                    ] else
+                    ] else ...[
+                      if (tab == 2) _visualBgIntro(),
                       _BgPicker(
                         key: ValueKey('bg$tab'),
                         videos: tab == 2,
                         onPick: () => Navigator.pop(context),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -1644,7 +1725,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  /// خيارات القراءة كلها في لوحة واحدة من تحت: العرض / الخط / الخلفية / الأصوات.
+  /// خيارات القراءة كلها في لوحة واحدة من تحت: العرض / الخط / الخلفية / الأصوات المحيطة.
   void _showReadingOptions({int initialTab = 0}) {
     var tab = initialTab;
     var vids = AppState.bgById(AppState.bgId.value).video != null;
@@ -1670,7 +1751,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       const SizedBox(width: 6),
                       _sheetTab('الخلفية', Icons.wallpaper_outlined, tab == 2, () => setSheet(() => tab = 2)),
                       const SizedBox(width: 6),
-                      _sheetTab('الأصوات', Icons.spa_outlined, tab == 3, () => setSheet(() => tab = 3)),
+                      _sheetTab('الأصوات المحيطة', Icons.spa_outlined, tab == 3, () => setSheet(() => tab = 3)),
                     ]),
                   ),
                   const SizedBox(height: 14),
@@ -1764,14 +1845,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             child: Row(children: [
                               _sheetTab('صور', Icons.image_outlined, !vids, () => setSheet(() => vids = false)),
                               const SizedBox(width: 8),
-                              _sheetTab('فيديو', Icons.play_circle_outline, vids, () => setSheet(() => vids = true)),
+                              _sheetTab('المشاهد المرئية', Icons.play_circle_outline, vids, () => setSheet(() => vids = true)),
                             ]),
                           ),
                           const SizedBox(height: 12),
+                          _liveHeader(),
                           _bgDimControls(),
                           const SizedBox(height: 14),
+                          if (vids) _visualBgIntro(),
                           _BgPicker(key: ValueKey('rbg$vids'), videos: vids, onPick: () => Navigator.pop(context)),
                         ] else ...[
+                          _liveHeader(),
+                          _ambientIntro(),
                           ValueListenableBuilder<String>(
                             valueListenable: AppState.ambientId,
                             builder: (context, sel, _) => SizedBox(
@@ -1792,7 +1877,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           ),
                           const SizedBox(height: 12),
                           Row(children: [
-                            const Text('مستوى الصوت', style: TextStyle(fontSize: 13)),
+                            const Text('مستوى الأصوات المحيطة', style: TextStyle(fontSize: 13)),
                             Expanded(
                               child: ValueListenableBuilder<double>(
                                 valueListenable: AppState.ambientVolume,
@@ -1856,11 +1941,17 @@ class _BgPickerState extends State<_BgPicker> {
             color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
             border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
-          ]),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
+                const SizedBox(width: 6),
+                Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+              ]),
+            ),
+          ),
         ),
       ),
     );
@@ -1876,7 +1967,7 @@ class _BgPickerState extends State<_BgPicker> {
         Row(children: [
           _seg('صور', Icons.image_outlined, !_videos, () => setState(() => _videos = false)),
           const SizedBox(width: 10),
-          _seg('فيديو', Icons.play_circle_outline, _videos, () => setState(() => _videos = true)),
+          _seg('المشاهد المرئية', Icons.play_circle_outline, _videos, () => setState(() => _videos = true)),
         ]),
         const SizedBox(height: 12),
       ],

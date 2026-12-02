@@ -77,8 +77,6 @@ class _DailyReadingsScreenState extends State<DailyReadingsScreen> {
                                   child: Text(m, style: TextStyle(color: fg, fontSize: 14, height: 1.7)),
                                 ),
                             ],
-                            const SizedBox(height: 10),
-                            Text(d.source, style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 11)),
                           ],
                         ],
                       ),

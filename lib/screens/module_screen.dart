@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -12,8 +13,13 @@ import 'daily_readings_screen.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
+/// للرندر بس: يستبدل صور الهيدر.
+Map<String, String>? debugHeaderImages;
+
 String? entryHeaderImage(ContentEntry e) {
   if (e.moduleId != 'agpeya') return null;
+  final o = debugHeaderImages?[e.id];
+  if (o != null) return o;
   const m = {
     'agpeya-prime': 'ap_prime', 'agpeya-terce': 'ap_terce', 'agpeya-sext': 'ap_sext', 'agpeya-none': 'ap_none',
     'agpeya-vespers': 'ap_vespers', 'agpeya-compline': 'ap_compline', 'agpeya-veil': 'ap_veil',
@@ -21,6 +27,48 @@ String? entryHeaderImage(ContentEntry e) {
   };
   final f = m[e.id];
   return f == null ? null : 'assets/img/$f.jpg';
+}
+
+/// هيدر الصلاة: كارت زجاجي زي كارت العهدين، الصورة كاملة (مربعة) والعنوان والساعة تحتها.
+class PrayerHeaderCard extends StatelessWidget {
+  final ContentEntry entry;
+  final String image;
+  final bool last;
+  final VoidCallback? onTap;
+  const PrayerHeaderCard({super.key, required this.entry, required this.image, this.last = false, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(28);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            decoration: BoxDecoration(borderRadius: radius, color: Colors.white.withValues(alpha: 0.07), border: Border.all(color: glassBorderHi, width: 1.1)),
+            padding: const EdgeInsets.all(7),
+            child: Row(children: [
+              ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 130, child: AspectRatio(aspectRatio: 3 / 2, child: Image.asset(image, fit: BoxFit.contain)))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(entry.title, style: const TextStyle(color: lbni, fontSize: 17, fontWeight: FontWeight.w800)),
+                  if (entry.subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(entry.subtitle!, style: TextStyle(color: lbni.withValues(alpha: 0.8), fontSize: 12.5)),
+                  ],
+                  if (last) const Padding(padding: EdgeInsets.only(top: 2), child: Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700))),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class EntryRow extends StatelessWidget {
@@ -170,7 +218,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('قراءات اليوم', style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
-                                    Text('القطمارس والسنكسار من المصدر المخزّن', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
+                                    Text('القطمارس والسنكسار من المحتوى المخزّن', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
                                   ],
                                 ),
                               ),
@@ -257,7 +305,7 @@ class _StateNote extends StatelessWidget {
         border: Border(right: BorderSide(color: cyan.withValues(alpha: 0.8), width: 2.5)),
       ),
       child: Text(
-        'الهيكل والأقسام جاهزة. المحتوى: غير متوفر حاليًا، لأن كل نص لازم يتضاف بمصدر موثّق وترخيص واضح.\n'
+        'الهيكل والأقسام جاهزة. المحتوى: غير متوفر حاليًا، لأن كل نص لازم يتضاف بعد التوثيق.\n'
         'البحث: ${module.searchable ? 'هيشتغل أول ما تتضاف النصوص' : 'مش مطلوب في هذا القسم'}.\n'
         'الصوت: لسه مفيش تسجيلات مضافة لهذا القسم.',
         style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12.5, height: 1.8),
@@ -363,18 +411,6 @@ class _EntryScreenState extends State<EntryScreen> {
           ),
       ]);
 
-  String _licenseText(SourceInfo? s) {
-    if (s == null) return 'المصدر: لم يُحدد بعد. الترخيص: غير معروف.';
-    final lic = switch (s.license) {
-      LicenseStatus.unknown => 'غير معروف',
-      LicenseStatus.publicDomain => 'ملكية عامة',
-      LicenseStatus.licensed => 'مرخّص',
-      LicenseStatus.permissionGranted => 'بإذن',
-      LicenseStatus.restricted => 'مقيّد',
-    };
-    return 'المصدر: ${s.name}\nالترخيص: $lic';
-  }
-
   @override
   Widget build(BuildContext context) {
     final e = widget.entry;
@@ -418,13 +454,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
                   children: [
                     if (entryHeaderImage(e) != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: SizedBox(height: 130, width: double.infinity, child: Image.asset(entryHeaderImage(e)!, fit: BoxFit.cover)),
-                        ),
-                      ),
+                      Padding(padding: const EdgeInsets.only(bottom: 14), child: PrayerHeaderCard(entry: e, image: entryHeaderImage(e)!)),
                     if ((_loaded ?? e.sections).isNotEmpty)
                       SectionAccordion(
                           key: _acc,
@@ -436,7 +466,7 @@ class _EntryScreenState extends State<EntryScreen> {
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(border: Border(right: BorderSide(color: cyan.withValues(alpha: 0.8), width: 2.5))),
                         child: Text(
-                          'نص هذه الصلاة غير متوفر حاليًا. الشاشة والقارئ جاهزين، والنص هيتضاف بعد التأكد من مصدره وترخيصه.\n'
+                          'نص هذه الصلاة غير متوفر حاليًا. الشاشة والقارئ جاهزين، والنص هيتضاف بعد التوثيق.\n'
                           'الصوت: ${e.hasAudio ? 'متوفر' : 'لسه غير متوفر'}.',
                           style: TextStyle(color: fg.withValues(alpha: 0.8), fontSize: 13.5, height: 1.9),
                         ),
@@ -444,12 +474,10 @@ class _EntryScreenState extends State<EntryScreen> {
                     if ((_loaded ?? e.sections).isNotEmpty && !e.hasText && _loaded == null) ...[
                       const SizedBox(height: 14),
                       Text(
-                        'الأجزاء اللي فوق جاهزة كقايمة. النصوص نفسها لسه قيد التوثيق، وهتظهر في مكانها أول ما يبقى لها مصدر موثّق.',
+                        'الأجزاء اللي فوق جاهزة كقايمة. النصوص نفسها لسه قيد التوثيق، وهتظهر في مكانها أول ما تتوثق.',
                         style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12, height: 1.8),
                       ),
                     ],
-                    const SizedBox(height: 22),
-                    Text(_licenseText(e.source), style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 11.5, height: 1.8)),
                   ],
                 ),
               ),

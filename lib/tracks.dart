@@ -1,3 +1,5 @@
+import 'hosted_audio.dart';
+
 /// ONAV: Biblica Open New Arabic Version (CC BY-SA 4.0). صوت بس، بيتبث من موقع ebible.org الرسمي، مفيش استضافة عندنا.
 const String kReaderOnav = 'الترجمة العربية الجديدة';
 // ONAV بث فقط: ممنوع تحميله أوفلاين (قرار مارك). أي تصميم تحميلات لازم يستثني القارئ ده.
@@ -68,12 +70,59 @@ class Track {
   });
 }
 
+const String kReaderBarsoumName = 'برسوم القمص إسحق';
+const String kReaderNosshyName = 'د. عادل نصحي';
+const String kReaderDramaName = 'الكتاب المقدس الدرامي';
+
+Iterable<int> _chapterRange(String spec) sync* {
+  for (final part in spec.split(',')) {
+    final ab = part.split('-');
+    final a = int.parse(ab[0]);
+    final b = ab.length > 1 ? int.parse(ab[1]) : a;
+    for (var c = a; c <= b; c++) {
+      yield c;
+    }
+  }
+}
+
+/// تراكات الصوت المستضاف (Cloudflare Pages): بث أو تحميل أوفلاين.
+List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, Set<String> skip) {
+  final out = <Track>[];
+  for (final b in books) {
+    for (final c in _chapterRange(b.chapters)) {
+      final key = '${b.bookIndex ?? b.bookName}:$c';
+      if (skip.contains('$reader|$key')) continue;
+      final sub = b.sub.isEmpty ? '' : '${b.sub}/';
+      out.add(Track(
+        id: '$prefix-${b.id}-$c',
+        title: '${b.bookName ?? b.id} $c',
+        subtitle: reader,
+        audio: '${b.base}$sub${b.id}/${b.id}_${c.toString().padLeft(3, '0')}.${b.ext}',
+        bookIndex: b.bookIndex,
+        bookName: b.bookName,
+        chapter: c,
+      ));
+    }
+  }
+  return out;
+}
+
+// فصول ليها تراك محلي (مع مزامنة الآيات) بنسيبها كما هي بدل الرابط.
+const Set<String> _localChapters = {
+  '$kReaderBarsoumName|40:1',
+  '$kReaderNosshyName|40:1',
+  '$kReaderNosshyName|40:2',
+};
+
 final List<Track> tracks = [
   ...onavTracks(),
+  ..._hostedTracks(kReaderNosshyName, 'nosshy', kHostedNosshy, _localChapters),
+  ..._hostedTracks(kReaderBarsoumName, 'barsoum', kHostedBarsoum, _localChapters),
+  ..._hostedTracks(kReaderDramaName, 'drama', kHostedDrama, _localChapters),
   Track(
     id: 'barsoum-mark1',
     title: 'إنجيل مرقس - الإصحاح الأول',
-    subtitle: 'القمص برسوم إسحاق',
+    subtitle: 'برسوم القمص إسحق',
     audio: 'audio/barsoum-mark1.ogg',
     image: 'assets/img/barsoum.jpg',
     bookName: 'مرقس',
