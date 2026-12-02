@@ -76,5 +76,11 @@
   "label": "أمواج البحر",
   "asset": "assets/ambient/sea.ogg",
   "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)"
+ },
+ {
+  "id": "train",
+  "label": "قطار ماشي",
+  "asset": "assets/ambient/train.ogg",
+  "credit": "Wikimedia Commons, Ural-66 — CC0 (Knocking wheels of train)"
  }
 ]

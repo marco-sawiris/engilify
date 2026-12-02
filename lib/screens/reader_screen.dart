@@ -843,6 +843,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     'crickets': Icons.pest_control_rounded,
     'night': Icons.nightlight_round,
     'fire': Icons.local_fire_department_rounded,
+    'train': Icons.train_rounded,
   };
 
   Widget _ambientCell(String id, String label, String sel, VoidCallback onTap) {
