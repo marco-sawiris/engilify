@@ -863,10 +863,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   height: 64,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF0F355F), Color(0xFF07274C)]),
+                    // خلفية شفافة زجاجية بدل الكحلي الصلب
+                    color: Colors.white.withValues(alpha: cur ? 0.16 : 0.09),
                     border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
                   ),
                   child: Icon(_ambientIcons[id] ?? Icons.music_note_rounded,
@@ -934,9 +932,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         builder: (context, sel, _) => Directionality(
                           textDirection: TextDirection.rtl,
                           child: Wrap(
-                            alignment: WrapAlignment.start,
-                            spacing: 4,
-                            runSpacing: 16,
+                            alignment: WrapAlignment.spaceEvenly,
+                            spacing: 10,
+                            runSpacing: 26,
                             children: [
                               _ambientCell('none', 'بدون', sel, () {
                                 AppState.setAmbient('none');
