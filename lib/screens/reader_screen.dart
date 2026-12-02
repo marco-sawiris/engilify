@@ -828,6 +828,69 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  static const _ambientIcons = <String, IconData>{
+    'none': Icons.volume_off_rounded,
+    'rain': Icons.water_drop_rounded,
+    'rain_after': Icons.cloud_rounded,
+    'storm': Icons.thunderstorm_rounded,
+    'thunder': Icons.flash_on_rounded,
+    'wind': Icons.air_rounded,
+    'stream': Icons.water_rounded,
+    'lake': Icons.kayaking_rounded,
+    'sea': Icons.waves_rounded,
+    'forest': Icons.park_rounded,
+    'birds': Icons.music_note_rounded,
+    'crickets': Icons.pest_control_rounded,
+    'night': Icons.nightlight_round,
+    'fire': Icons.local_fire_department_rounded,
+  };
+
+  Widget _ambientCell(String id, String label, String sel, VoidCallback onTap) {
+    final cur = id == sel;
+    return SizedBox(
+      width: 80,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF0F355F), Color(0xFF07274C)]),
+                    border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
+                  ),
+                  child: Icon(_ambientIcons[id] ?? Icons.music_note_rounded,
+                      color: cur ? cyan : const Color(0xFFF1D78A), size: 30),
+                ),
+                if (cur)
+                  const Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: CircleAvatar(radius: 11, backgroundColor: cyan, child: Icon(Icons.check_rounded, size: 15, color: Color(0xFF030711))),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 7),
+            Text(label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: TextStyle(fontSize: 12, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showAmbientSheet() {
     showModalBottomSheet(
       context: context,
@@ -842,7 +905,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('الأصوات الخلفية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const Text('الأصوات الطبيعية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 const Text('صوت هادي يشتغل ورا القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
                 const SizedBox(height: 8),
@@ -863,30 +926,32 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ]),
                 ),
                 Flexible(
-                  child: ValueListenableBuilder<String>(
-                    valueListenable: AppState.ambientId,
-                    builder: (context, sel, _) => ListView(
-                      shrinkWrap: true,
-                      children: [
-                        ListTile(
-                          title: const Text('بدون'),
-                          trailing: sel == 'none' ? const Icon(Icons.check, color: Colors.white) : null,
-                          onTap: () {
-                            AppState.setAmbient('none');
-                            AmbientEngine.instance.stop();
-                          },
-                        ),
-                        for (final a in AppState.ambients)
-                          ListTile(
-                            title: Text(a.label),
-                            trailing: sel == a.id ? const Icon(Icons.check, color: Colors.white) : null,
-                            onTap: () {
-                              AppState.setAmbient(a.id);
-                              // يشتغل فورا حتى لو القراءة الصوتية واقفة أو الإصحاح من غير صوت
-                              AmbientEngine.instance.play(a.id);
-                            },
+                  child: SingleChildScrollView(
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ValueListenableBuilder<String>(
+                        valueListenable: AppState.ambientId,
+                        builder: (context, sel, _) => Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: Wrap(
+                            alignment: WrapAlignment.start,
+                            spacing: 4,
+                            runSpacing: 16,
+                            children: [
+                              _ambientCell('none', 'بدون', sel, () {
+                                AppState.setAmbient('none');
+                                AmbientEngine.instance.stop();
+                              }),
+                              for (final a in AppState.ambients)
+                                _ambientCell(a.id, a.label, sel, () {
+                                  AppState.setAmbient(a.id);
+                                  // يشتغل فورا حتى لو القراءة الصوتية واقفة أو الإصحاح من غير صوت
+                                  AmbientEngine.instance.play(a.id);
+                                }),
+                            ],
                           ),
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
