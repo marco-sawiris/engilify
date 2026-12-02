@@ -864,17 +864,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     // خلفية شفافة زجاجية بدل الكحلي الصلب
-                    color: cur ? accentNow().withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(color: cur ? accentNow() : Colors.white24, width: cur ? 2 : 1),
+                    color: cur ? cyan.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.08),
+                    border: Border.all(color: cur ? cyan : Colors.white24, width: cur ? 2 : 1),
                   ),
                   child: Icon(_ambientIcons[id] ?? Icons.music_note_rounded,
-                      color: cur ? accentNow() : Colors.white, size: 24),
+                      color: cur ? cyan : Colors.white, size: 24),
                 ),
                 if (cur)
                   Positioned(
                     right: -2,
                     bottom: -2,
-                    child: CircleAvatar(radius: 9, backgroundColor: accentNow(), child: const Icon(Icons.check_rounded, size: 12, color: Colors.black)),
+                    child: CircleAvatar(radius: 9, backgroundColor: cyan, child: const Icon(Icons.check_rounded, size: 12, color: Colors.black)),
                   ),
               ],
             ),
