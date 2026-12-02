@@ -492,7 +492,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   Expanded(
                     child: Stack(children: [
                     AnimatedBuilder(
-                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map, AppState.focusMode]),
+                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map, AppState.focusMode, AppState.fontWeightStep]),
                       builder: (context, _) {
                         final scale = AppState.fontScale.value;
                         final size = 21.0 * scale;
@@ -577,7 +577,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   child: _selectionBar())
                               : const SizedBox.shrink(key: ValueKey('nosel')),
                         ),
-                        if (!_selecting)
+                        if (!_selecting && widget.track == null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: GestureDetector(
@@ -641,7 +641,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final base = TextStyle(
       color: fg,
       fontSize: size,
-      fontWeight: FontWeight.w500,
+      fontWeight: AppState.verseWeight,
       height: 1.95,
     );
     final spans = <InlineSpan>[];
@@ -675,7 +675,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               style: base.copyWith(
                 color: const Color(0xFF0B1220),
                 height: 1.28,
-                fontWeight: FontWeight.w700,
+                fontWeight: AppState.fontWeightStep.value == 2 ? FontWeight.w800 : FontWeight.w700,
               ),
             ),
           ),
@@ -776,7 +776,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _ctlChip(Icons.speed, '${_speed == _speed.roundToDouble() ? _speed.toStringAsFixed(1) : _speed}x', _cycleSpeed),
-                _ctlChip(Icons.spa_outlined, 'أصوات', _showAmbientSheet),
+                _ctlChip(Icons.tune_rounded, 'خيارات القراءة', _showReadingOptions),
                 _ctlChip(Icons.nightlight_outlined,
                     _sleepEnd == null ? 'نوم' : '${_sleepEnd!.difference(DateTime.now()).inMinutes + 1} د',
                     _showSleepSheet),
@@ -931,78 +931,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 maxLines: 2,
                 style: TextStyle(fontSize: 11.5, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
           ],
-        ),
-      ),
-    );
-  }
-
-  void _showAmbientSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
-      isScrollControlled: true,
-      builder: (context) => GlassSheet(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('الأصوات الطبيعية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                const Text('صوت هادي يشتغل ورا القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
-                const SizedBox(height: 8),
-                ValueListenableBuilder<double>(
-                  valueListenable: AppState.ambientVolume,
-                  builder: (context, vol, _) => Row(children: [
-                    const Icon(Icons.volume_up, size: 20, color: Colors.white),
-                    Expanded(
-                      child: Slider(
-                        value: vol,
-                        onChanged: (nv) {
-                          AppState.ambientVolume.value = nv;
-                          AppState.prefs.setDouble('ambientVolume', nv);
-                          AmbientEngine.instance.setVolume(nv);
-                        },
-                      ),
-                    ),
-                  ]),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ValueListenableBuilder<String>(
-                        valueListenable: AppState.ambientId,
-                        builder: (context, sel, _) => Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceEvenly,
-                            spacing: 10,
-                            runSpacing: 18,
-                            children: [
-                              _ambientCell('none', 'بدون', sel, () {
-                                AppState.setAmbient('none');
-                                AmbientEngine.instance.stop();
-                              }),
-                              for (final a in AppState.ambients)
-                                _ambientCell(a.id, a.label, sel, () {
-                                  AppState.setAmbient(a.id);
-                                  // يشتغل فورا حتى لو القراءة الصوتية واقفة أو الإصحاح من غير صوت
-                                  AmbientEngine.instance.play(a.id);
-                                }),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
@@ -1728,8 +1656,44 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   onPressed: () => AppState.setFontScale((scale + 0.1).clamp(0.8, 1.8)),
                                 ),
                               ]),
-                              Text('نص تجريبي بحجم ${(19 * scale).round()}',
-                                  style: TextStyle(fontSize: 19 * scale, fontWeight: FontWeight.w600, height: 1.6)),
+                              ValueListenableBuilder<int>(
+                                valueListenable: AppState.fontWeightStep,
+                                builder: (context, step, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text('وَكَانَ يُوحَنَّا يَعْمَدُ فِي ٱلْبَرِّيَّةِ',
+                                      style: TextStyle(fontSize: 19 * scale, fontWeight: AppState.verseWeight, height: 1.6)),
+                                  const SizedBox(height: 10),
+                                  const Text('سُمك الخط', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                                  const SizedBox(height: 8),
+                                  Directionality(
+                                    textDirection: TextDirection.rtl,
+                                    child: Row(children: [
+                                      for (final e in const [(0, 'رفيع'), (1, 'عادي'), (2, 'سميك')]) ...[
+                                        if (e.$1 > 0) const SizedBox(width: 8),
+                                        Expanded(
+                                          child: GestureDetector(
+                                            onTap: () => AppState.setFontWeightStep(e.$1),
+                                            child: AnimatedContainer(
+                                              duration: const Duration(milliseconds: 200),
+                                              height: 42,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(12),
+                                                color: step == e.$1 ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
+                                                border: Border.all(color: step == e.$1 ? accentNow() : Colors.white24, width: step == e.$1 ? 1.5 : 1),
+                                              ),
+                                              child: Text(e.$2,
+                                                  style: TextStyle(
+                                                      fontSize: 15,
+                                                      fontWeight: const [FontWeight.w400, FontWeight.w500, FontWeight.w700][e.$1],
+                                                      color: step == e.$1 ? Colors.white : Colors.white70)),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ]),
+                                  ),
+                                ]),
+                              ),
                               const Divider(height: 24),
                               ValueListenableBuilder<bool>(
                                 valueListenable: AppState.tashkeel,
