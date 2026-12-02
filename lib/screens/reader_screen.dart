@@ -1564,6 +1564,63 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  Widget _dimChip(String label, bool on, VoidCallback tap, {bool enabled = true}) {
+    return Expanded(
+      child: Opacity(
+        opacity: enabled ? 1 : 0.4,
+        child: GestureDetector(
+          onTap: enabled ? tap : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
+              border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+            ),
+            child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// تغميق الخلفية: مستوى (بدون/خفيف/متوسط/قوي) ولون (أسود/كحلي). مش متاح على الخلفيات الفاتحة.
+  Widget _bgDimControls() {
+    final light = AppState.bgById(AppState.bgId.value).light;
+    return ValueListenableBuilder<int>(
+      valueListenable: AppState.bgDim,
+      builder: (context, dim, _) => ValueListenableBuilder<int>(
+        valueListenable: AppState.bgTint,
+        builder: (context, tint, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('تغميق الخلفية', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+          if (light)
+            Text('الخلفية دي فاتحة والنص عليها غامق، فالتغميق مش متاح', style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.65))),
+          const SizedBox(height: 8),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Column(children: [
+              Row(children: [
+                for (final e in const [(0, 'بدون'), (1, 'خفيف'), (2, 'متوسط'), (3, 'قوي')]) ...[
+                  if (e.$1 > 0) const SizedBox(width: 8),
+                  _dimChip(e.$2, dim == e.$1, () => AppState.setBgDim(e.$1), enabled: !light),
+                ],
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                _dimChip('أسود', tint == 0, () => AppState.setBgTint(0), enabled: !light && dim > 0),
+                const SizedBox(width: 8),
+                _dimChip('كحلي', tint == 1, () => AppState.setBgTint(1), enabled: !light && dim > 0),
+                const Expanded(flex: 2, child: SizedBox()),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
   Widget _displayOption(String title, String sub, IconData icon, bool on, VoidCallback? tap) {
     return Opacity(
       opacity: tap == null ? 0.5 : 1,
@@ -1717,6 +1774,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             ]),
                           ),
                           const SizedBox(height: 12),
+                          _bgDimControls(),
+                          const SizedBox(height: 14),
                           _BgPicker(key: ValueKey('rbg$vids'), videos: vids, onPick: () => Navigator.pop(context)),
                         ] else ...[
                           ValueListenableBuilder<String>(

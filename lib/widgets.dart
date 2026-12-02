@@ -242,6 +242,19 @@ class BgBackdrop extends StatelessWidget {
             ),
           ),
         ),
+        // تغميق إضافي من اختيار المستخدم (مش على الخلفيات الفاتحة لأن النص عليها غامق)
+        if (!bg.light)
+          ValueListenableBuilder<int>(
+            valueListenable: AppState.bgDim,
+            builder: (context, dim, _) => ValueListenableBuilder<int>(
+              valueListenable: AppState.bgTint,
+              builder: (context, tint, _) => IgnorePointer(
+                child: Container(
+                  color: (tint == 1 ? const Color(0xFF020B1F) : Colors.black).withValues(alpha: AppState.dimAlpha[dim.clamp(0, 3)]),
+                ),
+              ),
+            ),
+          ),
         if (glow) const CyanGlow(alignment: Alignment.topCenter, size: 460, opacity: 0.20),
         child,
       ],
