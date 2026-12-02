@@ -318,6 +318,27 @@ class GlassSheet extends StatelessWidget {
 
 /// Looping, silent, cropped video background. Falls back to its poster still
 /// while the first frame decodes and if the platform refuses to play.
+/// الفيديو بنسبته الأصلية: ارتفاعه = ارتفاع الشاشة كله، والعرض الزايد بيتقص من
+/// الجنبين (من النص) من غير ما يتمط أو يتضغط. مفيش fit تاني.
+class VideoFill extends StatelessWidget {
+  final double width;
+  final double height;
+  final Widget child;
+  const VideoFill({super.key, required this.width, required this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.fitHeight,
+        alignment: Alignment.center,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(width: width, height: height, child: child),
+      ),
+    );
+  }
+}
+
 class VideoBackdrop extends StatefulWidget {
   final String asset;
   final String? poster;
@@ -435,14 +456,10 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
       children: [
         if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
         if (c != null && c.value.isInitialized)
-          FittedBox(
-            fit: BoxFit.cover,
-            clipBehavior: Clip.hardEdge,
-            child: SizedBox(
-              width: c.value.size.width,
-              height: c.value.size.height,
-              child: VideoPlayer(c),
-            ),
+          VideoFill(
+            width: c.value.size.width,
+            height: c.value.size.height,
+            child: VideoPlayer(c),
           ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
