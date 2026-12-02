@@ -491,7 +491,13 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
       for (var c = 1; c <= book.chapterCount; c++)
         if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c
     ];
-    final reader = bookTracks.isEmpty ? null : bookTracks[_reader.clamp(0, bookTracks.length - 1)];
+    // قراء السفر من غير تكرار (كل إصحاح له تراك، فنفس القارئ كان بيتكرر).
+    final readerTracks = <Track>[];
+    for (final t in bookTracks) {
+      if (!readerTracks.any((r) => r.subtitle == t.subtitle)) readerTracks.add(t);
+    }
+    final selReader = readerTracks.isEmpty ? null : readerTracks[_reader.clamp(0, readerTracks.length - 1)].subtitle;
+    final reader = selReader == null ? null : bookTracks.firstWhere((t) => t.subtitle == selReader);
 
     return Scaffold(
       body: BgBackdrop(
@@ -520,11 +526,11 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                                 ),
                               ),
                     ),
-                    if (bookTracks.length > 1) ...[
+                    if (readerTracks.length > 1) ...[
                       const SizedBox(height: 12),
                       ReaderPetals(
-                        names: bookTracks.map((t) => t.subtitle).toList(),
-                        images: bookTracks.map((t) => t.image).toList(),
+                        names: readerTracks.map((t) => t.subtitle).toList(),
+                        images: readerTracks.map((t) => t.image).toList(),
                         selected: _reader,
                         onSelect: (i) => setState(() => _reader = i),
                         fg: fg,
@@ -538,7 +544,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                       final tr = bookTracks.where((t) => t.chapter == ch).toList();
                       final audio = tr.isEmpty
                           ? null
-                          : tr[_reader.clamp(0, tr.length - 1)];
+                          : tr.firstWhere((t) => t.subtitle == selReader, orElse: () => tr.first);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
