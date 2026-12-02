@@ -4,8 +4,8 @@ import '../app_state.dart';
 import '../tracks.dart';
 import '../widgets.dart';
 
-/// رقم النسخة المعروض. لازم يطابق `version:` في pubspec.yaml.
-const String kAppVersion = '0.1.2+3';
+/// رقم النسخة المعروض: ثابت "3" بقرار ماركو، مش مربوط بـpubspec.
+const String kAppVersion = '3';
 
 /// شاشة "عن التطبيق" مختصرة. التفاصيل الكاملة للمصادر والتراخيص في CREDITS.md بالمستودع.
 class AboutScreen extends StatelessWidget {

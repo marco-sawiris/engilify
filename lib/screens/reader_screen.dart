@@ -1533,7 +1533,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('الأصوات المحيطة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           SizedBox(height: 4),
-          Text('استمتع بأصوات الطبيعة الهادئة، مثل المطر والرياح و المياه، واجعلها رفيقًا لك أثناء القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+          Text('استمتع بأصوات الطبيعة الهادئة، مثل المطر والرياح والمياه، واجعلها رفيقًا لك أثناء القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
         ]),
       );
 
