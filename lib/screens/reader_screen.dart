@@ -1467,7 +1467,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       barrierColor: Colors.black.withValues(alpha: 0.35),
       isScrollControlled: true,
       builder: (context) => GlassSheet(child: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1481,13 +1481,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
               const SizedBox(height: 8),
               ValueListenableBuilder<String>(
                 valueListenable: AppState.ambientId,
-                builder: (context, sel, _) => Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _ambientChip('none', 'بدون', sel),
-                    ...AppState.ambients.map((a) => _ambientChip(a.id, a.label, sel)),
-                  ],
+                builder: (context, sel, _) => SizedBox(
+                  width: double.infinity,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceEvenly,
+                      spacing: 10,
+                      runSpacing: 18,
+                      children: [
+                        _ambientCell('none', 'بدون', sel, () => _pickAmbient('none')),
+                        for (final a in AppState.ambients)
+                          _ambientCell(a.id, a.label, sel, () => _pickAmbient(a.id)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -1513,31 +1521,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ),
         ),
+        ),
       ),
     );
   }
 
-  Widget _ambientChip(String id, String label, String selected) {
-    final on = id == selected;
-    return GestureDetector(
-      onTap: () {
-        AppState.setAmbient(id);
-        if (id == 'none') {
-          AmbientEngine.instance.stop();
-        } else if (_playing) {
-          AmbientEngine.instance.play(id);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: on ? accentNow() : Colors.white24),
-        ),
-        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? accentNow() : Colors.white)),
-      ),
-    );
+  void _pickAmbient(String id) {
+    AppState.setAmbient(id);
+    if (id == 'none') {
+      AmbientEngine.instance.stop();
+    } else if (_playing) {
+      AmbientEngine.instance.play(id);
+    }
   }
 }
 
