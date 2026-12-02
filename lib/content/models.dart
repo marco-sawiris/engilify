@@ -51,7 +51,7 @@ class ContentSection {
   /// مرجع كتابي (سفر، أصحاح، من آية، إلى آية) بيتقرأ من نص فان دايك وقت العرض.
   final ({int book, int chapter, int from, int to})? scripture;
 
-  /// عدد التكرار (مثلاً كيريي إيليسون ٤١ مرة): لو أكبر من صفر بيظهر عدّاد تحت النص.
+  /// عدد التكرار (مثلاً كِيريي إِيليسونُ ٤١ مرة): لو أكبر من صفر بيظهر عدّاد تحت النص.
   final int repeat;
   const ContentSection({required this.id, required this.title, this.paragraphs = const [], this.children = const [], this.scripture, this.repeat = 0});
   bool get hasBody => paragraphs.isNotEmpty || scripture != null;
