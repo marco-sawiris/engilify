@@ -848,7 +848,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _ambientCell(String id, String label, String sel, VoidCallback onTap) {
     final cur = id == sel;
     return SizedBox(
-      width: 80,
+      width: 68,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -859,30 +859,30 @@ class _ReaderScreenState extends State<ReaderScreen> {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 64,
-                  height: 64,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     // خلفية شفافة زجاجية بدل الكحلي الصلب
-                    color: Colors.white.withValues(alpha: cur ? 0.16 : 0.09),
-                    border: Border.all(color: cur ? cyan : const Color(0xFFE2B84A), width: cur ? 3 : 2),
+                    color: cur ? accentNow().withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.08),
+                    border: Border.all(color: cur ? accentNow() : Colors.white24, width: cur ? 2 : 1),
                   ),
                   child: Icon(_ambientIcons[id] ?? Icons.music_note_rounded,
-                      color: cur ? cyan : const Color(0xFFF1D78A), size: 30),
+                      color: cur ? accentNow() : Colors.white, size: 24),
                 ),
                 if (cur)
-                  const Positioned(
+                  Positioned(
                     right: -2,
                     bottom: -2,
-                    child: CircleAvatar(radius: 11, backgroundColor: cyan, child: Icon(Icons.check_rounded, size: 15, color: Color(0xFF030711))),
+                    child: CircleAvatar(radius: 9, backgroundColor: accentNow(), child: const Icon(Icons.check_rounded, size: 12, color: Colors.black)),
                   ),
               ],
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 5),
             Text(label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: TextStyle(fontSize: 12, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
+                style: TextStyle(fontSize: 11.5, height: 1.25, fontWeight: cur ? FontWeight.w800 : FontWeight.w600)),
           ],
         ),
       ),
@@ -934,7 +934,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           child: Wrap(
                             alignment: WrapAlignment.spaceEvenly,
                             spacing: 10,
-                            runSpacing: 26,
+                            runSpacing: 18,
                             children: [
                               _ambientCell('none', 'بدون', sel, () {
                                 AppState.setAmbient('none');
