@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -576,6 +577,33 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   child: _selectionBar())
                               : const SizedBox.shrink(key: ValueKey('nosel')),
                         ),
+                        if (!_selecting)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: GestureDetector(
+                              onTap: _showReadingOptions,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(22),
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                                  child: Container(
+                                    height: 44,
+                                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(22),
+                                      border: Border.all(color: Colors.white24),
+                                    ),
+                                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                      Icon(Icons.tune_rounded, size: 20, color: accentNow()),
+                                      const SizedBox(width: 8),
+                                      const Text('خيارات القراءة', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                                    ]),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (widget.track != null)
                           Padding(padding: const EdgeInsets.only(bottom: 10), child: _playerBar(bg, fg)),
                         if (widget.track == null && !_selecting && _pickerReaders.any((r) => _trackFor(r.$1) != null))
@@ -1603,6 +1631,173 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _displayOption(String title, String sub, IconData icon, bool on, VoidCallback? tap) {
+    return Opacity(
+      opacity: tap == null ? 0.5 : 1,
+      child: GestureDetector(
+        onTap: tap,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: on ? accentNow().withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.06),
+            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+          ),
+          child: Row(children: [
+            Icon(icon, size: 24, color: on ? accentNow() : Colors.white70),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(sub, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.65))),
+              ]),
+            ),
+            if (on) Icon(Icons.check_circle_rounded, size: 20, color: accentNow()),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// خيارات القراءة كلها في لوحة واحدة من تحت: العرض / الخط / الخلفية / الأصوات.
+  void _showReadingOptions({int initialTab = 0}) {
+    var tab = initialTab;
+    var vids = AppState.bgById(AppState.bgId.value).video != null;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => GlassSheet(
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                height: 470,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Row(children: [
+                      _sheetTab('العرض', Icons.chrome_reader_mode_outlined, tab == 0, () => setSheet(() => tab = 0)),
+                      const SizedBox(width: 6),
+                      _sheetTab('الخط', Icons.text_fields, tab == 1, () => setSheet(() => tab = 1)),
+                      const SizedBox(width: 6),
+                      _sheetTab('الخلفية', Icons.wallpaper_outlined, tab == 2, () => setSheet(() => tab = 2)),
+                      const SizedBox(width: 6),
+                      _sheetTab('الأصوات', Icons.spa_outlined, tab == 3, () => setSheet(() => tab = 3)),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if (tab == 0)
+                          ValueListenableBuilder<bool>(
+                            valueListenable: AppState.focusMode,
+                            builder: (context, focus, _) => Column(children: [
+                              _displayOption('النص كامل', 'كل الآيات قدامك زي ما هي', Icons.view_agenda_outlined, !focus, () => AppState.setFocusMode(false)),
+                              _displayOption('فقرة فقرة', 'فقرة واحدة في المرة (قريبا)', Icons.view_carousel_outlined, false, null),
+                              _displayOption('وضع التركيز', 'النص يطلع لنص الشاشة ويتلاشى فوقه والخلفية تبان', Icons.center_focus_strong_outlined, focus, () => AppState.setFocusMode(true)),
+                            ]),
+                          )
+                        else if (tab == 1)
+                          ValueListenableBuilder<double>(
+                            valueListenable: AppState.fontScale,
+                            builder: (context, scale, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              const Text('حجم الخط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                              Row(children: [
+                                IconButton(
+                                  icon: Icon(Icons.remove_circle_outline, color: accentNow()),
+                                  onPressed: () => AppState.setFontScale((scale - 0.1).clamp(0.8, 1.8)),
+                                ),
+                                Expanded(
+                                  child: Slider(value: scale, min: 0.8, max: 1.8, divisions: 10, activeColor: accentNow(), onChanged: AppState.setFontScale),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.add_circle_outline, color: accentNow()),
+                                  onPressed: () => AppState.setFontScale((scale + 0.1).clamp(0.8, 1.8)),
+                                ),
+                              ]),
+                              Text('نص تجريبي بحجم ${(19 * scale).round()}',
+                                  style: TextStyle(fontSize: 19 * scale, fontWeight: FontWeight.w600, height: 1.6)),
+                              const Divider(height: 24),
+                              ValueListenableBuilder<bool>(
+                                valueListenable: AppState.tashkeel,
+                                builder: (context, on, _) => Row(children: [
+                                  Expanded(
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                      const Text('التشكيل', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                                      Text(on ? 'النص بالتشكيل الكامل' : 'النص من غير تشكيل',
+                                          style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.65))),
+                                    ]),
+                                  ),
+                                  Switch(value: on, activeThumbColor: accentNow(), onChanged: AppState.setTashkeel),
+                                ]),
+                              ),
+                            ]),
+                          )
+                        else if (tab == 2) ...[
+                          Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: Row(children: [
+                              _sheetTab('صور', Icons.image_outlined, !vids, () => setSheet(() => vids = false)),
+                              const SizedBox(width: 8),
+                              _sheetTab('فيديو', Icons.play_circle_outline, vids, () => setSheet(() => vids = true)),
+                            ]),
+                          ),
+                          const SizedBox(height: 12),
+                          _BgPicker(key: ValueKey('rbg$vids'), videos: vids, onPick: () => Navigator.pop(context)),
+                        ] else ...[
+                          ValueListenableBuilder<String>(
+                            valueListenable: AppState.ambientId,
+                            builder: (context, sel, _) => SizedBox(
+                              width: double.infinity,
+                              child: Directionality(
+                                textDirection: TextDirection.rtl,
+                                child: Wrap(
+                                  alignment: WrapAlignment.spaceEvenly,
+                                  spacing: 10,
+                                  runSpacing: 18,
+                                  children: [
+                                    _ambientCell('none', 'بدون', sel, () => _pickAmbient('none')),
+                                    for (final a in AppState.ambients) _ambientCell(a.id, a.label, sel, () => _pickAmbient(a.id)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(children: [
+                            const Text('مستوى الصوت', style: TextStyle(fontSize: 13)),
+                            Expanded(
+                              child: ValueListenableBuilder<double>(
+                                valueListenable: AppState.ambientVolume,
+                                builder: (context, v, _) => Slider(
+                                  value: v,
+                                  activeColor: accentNow(),
+                                  onChanged: (nv) {
+                                    AppState.setVolume(nv);
+                                    AmbientEngine.instance.setVolume(nv);
+                                  },
+                                ),
+                              ),
+                            ),
+                          ]),
+                        ],
+                      ]),
+                    ),
+                  ),
+                ]),
               ),
             ),
           ),
