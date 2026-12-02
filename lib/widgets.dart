@@ -242,6 +242,19 @@ class BgBackdrop extends StatelessWidget {
             ),
           ),
         ),
+        // تغميق إضافي من اختيار المستخدم (مش على الخلفيات الفاتحة لأن النص عليها غامق)
+        if (!bg.light)
+          ValueListenableBuilder<int>(
+            valueListenable: AppState.bgDim,
+            builder: (context, dim, _) => ValueListenableBuilder<int>(
+              valueListenable: AppState.bgTint,
+              builder: (context, tint, _) => IgnorePointer(
+                child: Container(
+                  color: (tint == 1 ? const Color(0xFF020B1F) : Colors.black).withValues(alpha: AppState.dimAlpha[dim.clamp(0, 3)]),
+                ),
+              ),
+            ),
+          ),
         if (glow) const CyanGlow(alignment: Alignment.topCenter, size: 460, opacity: 0.20),
         child,
       ],
@@ -318,6 +331,27 @@ class GlassSheet extends StatelessWidget {
 
 /// Looping, silent, cropped video background. Falls back to its poster still
 /// while the first frame decodes and if the platform refuses to play.
+/// الفيديو بنسبته الأصلية: ارتفاعه = ارتفاع الشاشة كله، والعرض الزايد بيتقص من
+/// الجنبين (من النص) من غير ما يتمط أو يتضغط. مفيش fit تاني.
+class VideoFill extends StatelessWidget {
+  final double width;
+  final double height;
+  final Widget child;
+  const VideoFill({super.key, required this.width, required this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.fitHeight,
+        alignment: Alignment.center,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(width: width, height: height, child: child),
+      ),
+    );
+  }
+}
+
 class VideoBackdrop extends StatefulWidget {
   final String asset;
   final String? poster;
@@ -435,14 +469,10 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
       children: [
         if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
         if (c != null && c.value.isInitialized)
-          FittedBox(
-            fit: BoxFit.cover,
-            clipBehavior: Clip.hardEdge,
-            child: SizedBox(
-              width: c.value.size.width,
-              height: c.value.size.height,
-              child: VideoPlayer(c),
-            ),
+          VideoFill(
+            width: c.value.size.width,
+            height: c.value.size.height,
+            child: VideoPlayer(c),
           ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
@@ -497,65 +527,69 @@ class ReaderPetals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: List.generate(names.length, (i) {
-        final on = i == selected;
-        final img = images[i];
-        return GestureDetector(
-          onTap: () => onSelect(i),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 98,
-            padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-            decoration: BoxDecoration(
-              color: on ? primary.withValues(alpha: 0.28) : glassFill,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(34),
-                bottomRight: Radius.circular(34),
-                topRight: Radius.circular(10),
-                bottomLeft: Radius.circular(10),
+    // دواير بس: صورة القارئ والاسم تحتها، من غير كارت.
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 14,
+        children: List.generate(names.length, (i) {
+          final on = i == selected;
+          final img = images[i];
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onSelect(i),
+            child: SizedBox(
+              width: 84,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: royal.withValues(alpha: 0.5),
+                          border: Border.all(color: on ? cyan : const Color(0xFFE2B84A), width: on ? 3 : 2),
+                        ),
+                        child: ClipOval(
+                          child: img == null
+                              ? const Icon(Icons.record_voice_over, color: Colors.white70, size: 28)
+                              : Image.asset(img,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) =>
+                                      const Icon(Icons.person, color: Colors.white70, size: 30)),
+                        ),
+                      ),
+                      if (on)
+                        const Positioned(
+                          right: -2,
+                          bottom: -2,
+                          child: CircleAvatar(
+                              radius: 11,
+                              backgroundColor: cyan,
+                              child: Icon(Icons.check_rounded, size: 15, color: Color(0xFF030711))),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  Text(names[i],
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      style: TextStyle(
+                          color: on ? Colors.white : Colors.white70,
+                          fontSize: 12,
+                          height: 1.25,
+                          fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+                ],
               ),
-              border: Border.all(color: on ? cyan : glassBorder, width: on ? 1.6 : 1),
-              boxShadow: on
-                  ? [BoxShadow(color: primary.withValues(alpha: 0.45), blurRadius: 16)]
-                  : null,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: royal.withValues(alpha: 0.5),
-                    border: Border.all(color: violet.withValues(alpha: 0.9), width: 2),
-                  ),
-                  child: ClipOval(
-                    child: img == null
-                        ? const Icon(Icons.record_voice_over, color: Colors.white70, size: 22)
-                        : Image.asset(img,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.person, color: Colors.white70, size: 22)),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(names[i],
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: TextStyle(
-                        color: on ? Colors.white : Colors.white70,
-                        fontSize: 11,
-                        height: 1.3,
-                        fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
-              ],
-            ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }

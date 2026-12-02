@@ -495,11 +495,6 @@ class _RepeatCounterState extends State<RepeatCounter> {
             ),
           ),
         ),
-        TextButton.icon(
-          onPressed: taps == 0 ? null : () => setState(() => taps = 0),
-          icon: const Icon(Icons.restart_alt, size: 18, color: cyan),
-          label: Text('إعادة من ${ar(widget.total)}', style: const TextStyle(color: cyan, fontSize: 14)),
-        ),
       ]),
     );
   }
