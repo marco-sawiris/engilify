@@ -223,5 +223,49 @@
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
   "ambient": "none",
   "warm": false
+ },
+ {
+  "id": "rv-rain",
+  "label": "مطر على الطريق",
+  "asset": "assets/bg/vp-rain.jpg",
+  "video": "remote:bg-rain.mp4",
+  "size": 1378608,
+  "light": false,
+  "credit": "فيديو من مارك (تحميل عند الطلب)",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "rv-car",
+  "label": "سيارة في الغيم",
+  "asset": "assets/bg/vp-car.jpg",
+  "video": "remote:bg-car.mp4",
+  "size": 301634,
+  "light": false,
+  "credit": "فيديو من مارك (تحميل عند الطلب)",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "rv-earth",
+  "label": "الأرض من الفضاء",
+  "asset": "assets/bg/vp-earth.jpg",
+  "video": "remote:bg-earth.mp4",
+  "size": 2244301,
+  "light": false,
+  "credit": "فيديو من مارك (تحميل عند الطلب)",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "rv-night",
+  "label": "سماء الليل",
+  "asset": "assets/bg/vp-night.jpg",
+  "video": "remote:bg-night.mp4",
+  "size": 273523,
+  "light": false,
+  "credit": "فيديو من مارك (تحميل عند الطلب)",
+  "ambient": "none",
+  "warm": false
  }
 ]
