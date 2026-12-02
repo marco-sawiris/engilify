@@ -24,7 +24,8 @@ const List<String> _ordinals = [
   'العاشر',
 ];
 
-String chapterName(int n) => n >= 1 && n <= 10 ? 'الإصحاح ${_ordinals[n - 1]}' : 'الإصحاح $n';
+String chapterName(int n) =>
+    n >= 1 && n <= 10 ? 'الإصحاح ${_ordinals[n - 1]}' : 'الإصحاح $n';
 
 /// أول شاشة في الكتاب المقدس: اختيار العهد.
 class BibleScreen extends StatelessWidget {
@@ -46,7 +47,9 @@ class BibleScreen extends StatelessWidget {
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: accentNow()));
+                      return Center(
+                        child: CircularProgressIndicator(color: accentNow()),
+                      );
                     }
                     var ot = 0;
                     var nt = 0;
@@ -57,40 +60,85 @@ class BibleScreen extends StatelessWidget {
                     return ListView(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                       children: [
-                        Text('اختَر العهد',
-                            style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
+                        Text(
+                          'اختَر العهد',
+                          style: TextStyle(
+                            color: fg,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         _CovenantCard(
                           title: 'العهد القديم',
                           subtitle: '${arNum(ot)} سفر',
                           header: 'assets/headers/hdr_moses.webp',
-                          onTap: () => _open(context, const ReaderChoiceScreen(ot: true)),
+                          onTap: () => _open(
+                            context,
+                            const ReaderChoiceScreen(ot: true),
+                          ),
                         ),
                         const SizedBox(height: 14),
                         _CovenantCard(
                           title: 'العهد الجديد',
                           subtitle: '${arNum(nt)} سفر',
                           header: 'assets/headers/hdr_john.webp',
-                          onTap: () => _open(context, const ReaderChoiceScreen(ot: false)),
+                          onTap: () => _open(
+                            context,
+                            const ReaderChoiceScreen(ot: false),
+                          ),
                         ),
                         const SizedBox(height: 14),
                         Row(
                           children: [
-                            Expanded(child: _MiniTile(icon: Icons.search, title: 'بحث', onTap: () => _open(context, const SearchScreen()))),
+                            Expanded(
+                              child: _MiniTile(
+                                icon: Icons.search,
+                                title: 'بحث',
+                                onTap: () =>
+                                    _open(context, const SearchScreen()),
+                              ),
+                            ),
                             const SizedBox(width: 10),
-                            Expanded(child: _MiniTile(icon: Icons.bookmark_outline, title: 'العلامات', onTap: () => _open(context, const BookmarksScreen()))),
+                            Expanded(
+                              child: _MiniTile(
+                                icon: Icons.bookmark_outline,
+                                title: 'العلامات',
+                                onTap: () =>
+                                    _open(context, const BookmarksScreen()),
+                              ),
+                            ),
                             const SizedBox(width: 10),
-                            Expanded(child: _MiniTile(icon: Icons.info_outline, title: 'عن التطبيق', onTap: () => _open(context, const AboutScreen()))),
+                            Expanded(
+                              child: _MiniTile(
+                                icon: Icons.info_outline,
+                                title: 'عن التطبيق',
+                                onTap: () =>
+                                    _open(context, const AboutScreen()),
+                              ),
+                            ),
                           ],
                         ),
                         if (AppState.lastBook.isNotEmpty) ...[
                           const SizedBox(height: 10),
                           _MiniTile(
                             icon: Icons.play_circle_outline,
-                            title: 'متابعة القراءة: ${AppState.lastBook} ${AppState.lastChapter}',
+                            title:
+                                'متابعة القراءة: ${AppState.lastBook} ${AppState.lastChapter}',
                             onTap: () {
                               final i = Bible.indexOfBook(AppState.lastBook);
-                              if (i >= 0) _open(context, ReaderScreen(bookIndex: i, chapter: AppState.lastChapter, startVerse: AppState.savedVerseFor(AppState.lastBook, AppState.lastChapter)));
+                              if (i >= 0)
+                                _open(
+                                  context,
+                                  ReaderScreen(
+                                    bookIndex: i,
+                                    chapter: AppState.lastChapter,
+                                    startVerse: AppState.savedVerseFor(
+                                      AppState.lastBook,
+                                      AppState.lastChapter,
+                                    ),
+                                  ),
+                                );
                             },
                           ),
                         ],
@@ -111,9 +159,6 @@ class BibleScreen extends StatelessWidget {
   }
 }
 
-/// شكل رأس كارت العهد: 0 = شريط صورة فوق النص، 1 = الصورة تذوب في الزجاج من الجنب.
-int kCovenantHeaderStyle = 0;
-
 class _CovenantCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -129,15 +174,23 @@ class _CovenantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(28);
-    final strip = kCovenantHeaderStyle == 0;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: strip ? MainAxisAlignment.end : MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text(title,
-            style: const TextStyle(color: lbni, fontSize: 24, fontWeight: FontWeight.w800)),
+        Text(
+          title,
+          style: const TextStyle(
+            color: lbni,
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 4),
-        Text(subtitle, style: TextStyle(color: lbni.withValues(alpha: 0.8), fontSize: 12.5)),
+        Text(
+          subtitle,
+          style: TextStyle(color: lbni.withValues(alpha: 0.8), fontSize: 12.5),
+        ),
       ],
     );
     return GestureDetector(
@@ -148,49 +201,40 @@ class _CovenantCard extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
-            height: strip ? 188 : 150,
+            height: 188,
             decoration: BoxDecoration(
               borderRadius: radius,
               color: Colors.white.withValues(alpha: 0.07),
               border: Border.all(color: glassBorderHi, width: 1.1),
             ),
-            child: strip
-                ? Column(
-                    children: [
-                      SizedBox(
-                        height: 104,
-                        width: double.infinity,
-                        child: ShaderMask(
-                          shaderCallback: (r) => const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.white, Colors.white, Colors.transparent],
-                            stops: [0, 0.6, 1],
-                          ).createShader(r),
-                          blendMode: BlendMode.dstIn,
-                          child: Image.asset(header, fit: BoxFit.cover, alignment: const Alignment(-0.6, -0.55)),
-                        ),
-                      ),
-                      Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 14), child: SizedBox(width: double.infinity, child: text))),
-                    ],
-                  )
-                : Stack(
-                    children: [
-                      Positioned.fill(
-                        child: ShaderMask(
-                          shaderCallback: (r) => const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [Colors.white, Colors.white, Colors.transparent],
-                            stops: [0, 0.35, 0.72],
-                          ).createShader(r),
-                          blendMode: BlendMode.dstIn,
-                          child: Image.asset(header, fit: BoxFit.cover, alignment: const Alignment(-1, -0.4)),
-                        ),
-                      ),
-                      Padding(padding: const EdgeInsets.all(20), child: SizedBox(width: double.infinity, child: text)),
-                    ],
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 104,
+                  width: double.infinity,
+                  child: ShaderMask(
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Colors.white, Colors.transparent],
+                      stops: [0, 0.6, 1],
+                    ).createShader(r),
+                    blendMode: BlendMode.dstIn,
+                    child: Image.asset(
+                      header,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(-0.6, -0.55),
+                    ),
                   ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                    child: SizedBox(width: double.infinity, child: text),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -236,9 +280,15 @@ class ReaderChoiceScreen extends StatelessWidget {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
     final names = [kReaderBarsoum, kReaderAdel, kReaderOnav];
-    final imgs = <String?>['assets/img/barsoum.jpg', 'assets/img/nasshi.jpg', null];
+    final imgs = <String?>[
+      'assets/img/barsoum.jpg',
+      'assets/img/nasshi.jpg',
+      null,
+    ];
     final notes = [
-      ot ? 'ترتيل الأمثال والجامعة ونشيد الأنشاد والمزامير' : 'البشائر الملحنة وأسفار مختارة',
+      ot
+          ? 'ترتيل الأمثال والجامعة ونشيد الأنشاد والمزامير'
+          : 'البشائر الملحنة وأسفار مختارة',
       ot ? 'العهد القديم كله' : 'العهد الجديد كله',
       'صوت فقط · بيتبث من الموقع الرسمي · ترجمة مختلفة عن فان دايك · CC BY-SA (Biblica)',
     ];
@@ -257,16 +307,29 @@ class ReaderChoiceScreen extends StatelessWidget {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: ot ? [indigo, violet] : [royal, cyan]),
+                        gradient: LinearGradient(
+                          colors: ot ? [indigo, violet] : [royal, cyan],
+                        ),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(ot ? 'أنت في: العهد القديم' : 'أنت في: العهد الجديد',
-                          style: const TextStyle(
-                              color: lbni, fontSize: 19, fontWeight: FontWeight.w800)),
+                      child: Text(
+                        ot ? 'أنت في: العهد القديم' : 'أنت في: العهد الجديد',
+                        style: const TextStyle(
+                          color: lbni,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 14),
-                    Text('اختَر القارئ',
-                        style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text(
+                      'اختَر القارئ',
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     for (var i = 0; i < names.length; i++)
                       Padding(
@@ -275,7 +338,9 @@ class ReaderChoiceScreen extends StatelessWidget {
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => BookListScreen(ot: ot, reader: names[i])),
+                              builder: (_) =>
+                                  BookListScreen(ot: ot, reader: names[i]),
+                            ),
                           ),
                           child: GlassCard(
                             radius: 30,
@@ -286,34 +351,60 @@ class ReaderChoiceScreen extends StatelessWidget {
                                   height: 64,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: cyan.withValues(alpha: 0.7), width: 2),
+                                    border: Border.all(
+                                      color: cyan.withValues(alpha: 0.7),
+                                      width: 2,
+                                    ),
                                   ),
                                   child: ClipOval(
                                     child: imgs[i] == null
-                                        ? const Icon(Icons.cloud_queue_rounded, color: cyan, size: 30)
-                                        : Image.asset(imgs[i]!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
-                                            const Icon(Icons.person, color: Colors.white70)),
+                                        ? const Icon(
+                                            Icons.cloud_queue_rounded,
+                                            color: cyan,
+                                            size: 30,
+                                          )
+                                        : Image.asset(
+                                            imgs[i]!,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) =>
+                                                const Icon(
+                                                  Icons.person,
+                                                  color: Colors.white70,
+                                                ),
+                                          ),
                                   ),
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(names[i],
-                                          style: TextStyle(
-                                              color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
+                                      Text(
+                                        names[i],
+                                        style: TextStyle(
+                                          color: fg,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
                                       const SizedBox(height: 3),
-                                      Text(notes[i],
-                                          maxLines: 3,
-                                          style: TextStyle(
-                                              color: fg.withValues(alpha: 0.7), fontSize: 12.5)),
+                                      Text(
+                                        notes[i],
+                                        maxLines: 3,
+                                        style: TextStyle(
+                                          color: fg.withValues(alpha: 0.7),
+                                          fontSize: 12.5,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                                Icon(Icons.arrow_back_ios_new, size: 14, color: fg.withValues(alpha: 0.6)),
+                                Icon(
+                                  Icons.arrow_back_ios_new,
+                                  size: 14,
+                                  color: fg.withValues(alpha: 0.6),
+                                ),
                               ],
                             ),
                           ),
@@ -345,133 +436,215 @@ class BookListScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(title: reader == null ? (ot ? 'العهد القديم' : 'العهد الجديد') : reader!, color: fg),
+              TopBar(
+                title: reader == null
+                    ? (ot ? 'العهد القديم' : 'العهد الجديد')
+                    : reader!,
+                color: fg,
+              ),
               _LayoutToggle(fg: fg),
               Expanded(
                 child: ValueListenableBuilder<String>(
-                valueListenable: AppState.booksLayout,
-                builder: (context, layout, _) => FutureBuilder<void>(
-                  future: Bible.load(),
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: accentNow()));
-                    }
-                    final grid = layout == 'grid';
-                    final sections = <MapEntry<int, List<int>>>[];
-                    // 0 = جديد، 1 = قديم، 2 = الأسفار القانونية الثانية
-                    final kinds = reader == kReaderBarsoum
-                        ? (ot ? [1, 0] : [0, 1])
-                        : reader == kReaderOnav
-                            ? (ot ? [1] : [0])
-                            : (ot ? [1, 2] : [0]);
-                    for (final t in kinds) {
-                      final l = <int>[];
-                      for (var i = 0; i < Bible.books.length; i++) {
-                        final bk = Bible.books[i];
-                        final kind = bk.deutero ? 2 : (bk.ot ? 1 : 0);
-                        if (kind != t) continue;
-                        if (reader == kReaderBarsoum && !kBarsoumBooks.containsKey(Bible.books[i].name)) continue;
-                        l.add(i);
+                  valueListenable: AppState.booksLayout,
+                  builder: (context, layout, _) => FutureBuilder<void>(
+                    future: Bible.load(),
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return Center(
+                          child: CircularProgressIndicator(color: accentNow()),
+                        );
                       }
-                      if (l.isNotEmpty) sections.add(MapEntry(t, l));
-                    }
-                    Widget card(int i) {
-                      final b = Bible.books[i];
-                      return GestureDetector(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i, readerName: reader)),
-                        ),
-                        child: GlassCard(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(b.name,
-                                  style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w700),
-                                  overflow: TextOverflow.ellipsis),
-                              const SizedBox(height: 2),
-                              Text(
+                      final grid = layout == 'grid';
+                      final sections = <MapEntry<int, List<int>>>[];
+                      // 0 = جديد، 1 = قديم، 2 = الأسفار القانونية الثانية
+                      final kinds = reader == kReaderBarsoum
+                          ? (ot ? [1, 0] : [0, 1])
+                          : reader == kReaderOnav
+                          ? (ot ? [1] : [0])
+                          : (ot ? [1, 2] : [0]);
+                      for (final t in kinds) {
+                        final l = <int>[];
+                        for (var i = 0; i < Bible.books.length; i++) {
+                          final bk = Bible.books[i];
+                          final kind = bk.deutero ? 2 : (bk.ot ? 1 : 0);
+                          if (kind != t) continue;
+                          if (reader == kReaderBarsoum &&
+                              !kBarsoumBooks.containsKey(Bible.books[i].name))
+                            continue;
+                          l.add(i);
+                        }
+                        if (l.isNotEmpty) sections.add(MapEntry(t, l));
+                      }
+                      Widget card(int i) {
+                        final b = Bible.books[i];
+                        return GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ReaderPageScreen(
+                                bookIndex: i,
+                                readerName: reader,
+                              ),
+                            ),
+                          ),
+                          child: GlassCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  b.name,
+                                  style: TextStyle(
+                                    color: fg,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
                                   reader == kReaderBarsoum
                                       ? '${kBarsoumBooks[b.name]} · ${arNum(b.chapterCount)} إصحاح'
                                       : '${arNum(b.chapterCount)} إصحاح',
-                                  style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11.5)),
-                            ],
+                                  style: TextStyle(
+                                    color: fg.withValues(alpha: 0.6),
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    }
-                    Widget gridCard(int i) {
-                      final b = Bible.books[i];
-                      return GestureDetector(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => ReaderPageScreen(bookIndex: i, readerName: reader)),
-                        ),
-                        child: GlassCard(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(bookAbbr(b.name),
+                        );
+                      }
+
+                      Widget gridCard(int i) {
+                        final b = Bible.books[i];
+                        return GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ReaderPageScreen(
+                                bookIndex: i,
+                                readerName: reader,
+                              ),
+                            ),
+                          ),
+                          child: GlassCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 6,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  bookAbbr(b.name),
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: accentNow(), fontSize: 18, fontWeight: FontWeight.w800)),
-                              const SizedBox(height: 2),
-                              Text(b.name,
-                                  style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                  style: TextStyle(
+                                    color: accentNow(),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  b.name,
+                                  style: TextStyle(
+                                    color: fg,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                   maxLines: 1,
                                   textAlign: TextAlign.center,
-                                  overflow: TextOverflow.ellipsis),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                    return CustomScrollView(
-                      slivers: [
-                        for (final sec in sections) ...[
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                              child: Row(children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                        colors: sec.key == 2 ? [violet, royal] : sec.key == 1 ? [indigo, violet] : [royal, cyan]),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(sec.key == 2 ? 'الأسفار القانونية الثانية' : sec.key == 1 ? 'العهد القديم' : 'العهد الجديد',
-                                      style: const TextStyle(
-                                          color: lbni, fontSize: 15, fontWeight: FontWeight.w800)),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(width: 10),
-                                Text('${arNum(sec.value.length)} سفر',
-                                    style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
-                              ]),
+                              ],
                             ),
                           ),
-                          SliverPadding(
-                            padding: const EdgeInsets.all(16),
-                            sliver: SliverGrid(
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: grid ? 3 : 2,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: grid ? 1.5 : 2.6,
+                        );
+                      }
+
+                      return CustomScrollView(
+                        slivers: [
+                          for (final sec in sections) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  14,
+                                  16,
+                                  4,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: sec.key == 2
+                                              ? [violet, royal]
+                                              : sec.key == 1
+                                              ? [indigo, violet]
+                                              : [royal, cyan],
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        sec.key == 2
+                                            ? 'الأسفار القانونية الثانية'
+                                            : sec.key == 1
+                                            ? 'العهد القديم'
+                                            : 'العهد الجديد',
+                                        style: const TextStyle(
+                                          color: lbni,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '${arNum(sec.value.length)} سفر',
+                                      style: TextStyle(
+                                        color: fg.withValues(alpha: 0.6),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              delegate: SliverChildBuilderDelegate(
-                                  (c, k) => grid ? gridCard(sec.value[k]) : card(sec.value[k]),
-                                  childCount: sec.value.length),
                             ),
-                          ),
+                            SliverPadding(
+                              padding: const EdgeInsets.all(16),
+                              sliver: SliverGrid(
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: grid ? 3 : 2,
+                                      mainAxisSpacing: 10,
+                                      crossAxisSpacing: 10,
+                                      childAspectRatio: grid ? 1.5 : 2.6,
+                                    ),
+                                delegate: SliverChildBuilderDelegate(
+                                  (c, k) => grid
+                                      ? gridCard(sec.value[k])
+                                      : card(sec.value[k]),
+                                  childCount: sec.value.length,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -501,20 +674,29 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
     final fg = textOn(bg);
     final book = Bible.books[widget.bookIndex];
     final bookTracks = tracks
-        .where((t) => trackIsBook(t, widget.bookIndex, book.name) && (widget.readerName == null || t.subtitle == widget.readerName))
+        .where(
+          (t) =>
+              trackIsBook(t, widget.bookIndex, book.name) &&
+              (widget.readerName == null || t.subtitle == widget.readerName),
+        )
         .toList();
     final onlyAudio = widget.readerName != null && bookTracks.isNotEmpty;
     final chapterNums = [
       for (var c = 1; c <= book.chapterCount; c++)
-        if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c
+        if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c,
     ];
     // قراء السفر من غير تكرار (كل إصحاح له تراك، فنفس القارئ كان بيتكرر).
     final readerTracks = <Track>[];
     for (final t in bookTracks) {
-      if (!readerTracks.any((r) => r.subtitle == t.subtitle)) readerTracks.add(t);
+      if (!readerTracks.any((r) => r.subtitle == t.subtitle))
+        readerTracks.add(t);
     }
-    final selReader = readerTracks.isEmpty ? null : readerTracks[_reader.clamp(0, readerTracks.length - 1)].subtitle;
-    final reader = selReader == null ? null : bookTracks.firstWhere((t) => t.subtitle == selReader);
+    final selReader = readerTracks.isEmpty
+        ? null
+        : readerTracks[_reader.clamp(0, readerTracks.length - 1)].subtitle;
+    final reader = selReader == null
+        ? null
+        : bookTracks.firstWhere((t) => t.subtitle == selReader);
 
     return Scaffold(
       body: BgBackdrop(
@@ -533,15 +715,15 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                       onListen: reader == null
                           ? null
                           : () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ReaderScreen(
-                                    bookIndex: widget.bookIndex,
-                                    chapter: reader.chapter ?? 1,
-                                    track: reader,
-                                  ),
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ReaderScreen(
+                                  bookIndex: widget.bookIndex,
+                                  chapter: reader.chapter ?? 1,
+                                  track: reader,
                                 ),
                               ),
+                            ),
                     ),
                     if (readerTracks.length > 1) ...[
                       const SizedBox(height: 12),
@@ -554,14 +736,25 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                       ),
                     ],
                     const SizedBox(height: 18),
-                    Text('اختَر الإصحاح',
-                        style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
+                    Text(
+                      'اختَر الإصحاح',
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     ...chapterNums.map((ch) {
-                      final tr = bookTracks.where((t) => t.chapter == ch).toList();
+                      final tr = bookTracks
+                          .where((t) => t.chapter == ch)
+                          .toList();
                       final audio = tr.isEmpty
                           ? null
-                          : tr.firstWhere((t) => t.subtitle == selReader, orElse: () => tr.first);
+                          : tr.firstWhere(
+                              (t) => t.subtitle == selReader,
+                              orElse: () => tr.first,
+                            );
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
@@ -576,7 +769,10 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                             ),
                           ),
                           child: GlassCard(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             child: Row(
                               children: [
                                 Container(
@@ -584,40 +780,56 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                                   height: 34,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: primary.withValues(alpha: audio != null ? 0.22 : 0.10),
+                                    color: primary.withValues(
+                                      alpha: audio != null ? 0.22 : 0.10,
+                                    ),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: Text(arNum(ch),
-                                      style: TextStyle(
-                                          color: audio != null
-                                              ? Colors.white
-                                              : fg.withValues(alpha: 0.75),
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w700)),
+                                  child: Text(
+                                    arNum(ch),
+                                    style: TextStyle(
+                                      color: audio != null
+                                          ? Colors.white
+                                          : fg.withValues(alpha: 0.75),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(chapterName(ch),
-                                          style: TextStyle(
-                                              color: fg,
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w600)),
+                                      Text(
+                                        chapterName(ch),
+                                        style: TextStyle(
+                                          color: fg,
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                                       if (audio != null) ...[
                                         const SizedBox(height: 2),
-                                        Text('مسموع · ${audio.subtitle}',
-                                            style: TextStyle(
-                                                color: cyan.withValues(alpha: 0.9),
-                                                fontSize: 10.5)),
+                                        Text(
+                                          'مسموع · ${audio.subtitle}',
+                                          style: TextStyle(
+                                            color: cyan.withValues(alpha: 0.9),
+                                            fontSize: 10.5,
+                                          ),
+                                        ),
                                       ],
                                     ],
                                   ),
                                 ),
                                 Icon(
-                                  audio != null ? Icons.play_circle_fill : Icons.chevron_left,
-                                  color: audio != null ? primary : fg.withValues(alpha: 0.4),
+                                  audio != null
+                                      ? Icons.play_circle_fill
+                                      : Icons.chevron_left,
+                                  color: audio != null
+                                      ? primary
+                                      : fg.withValues(alpha: 0.4),
                                   size: 22,
                                 ),
                               ],
@@ -641,7 +853,11 @@ class _ReaderHero extends StatelessWidget {
   final Book book;
   final Track? reader;
   final VoidCallback? onListen;
-  const _ReaderHero({required this.book, required this.reader, required this.onListen});
+  const _ReaderHero({
+    required this.book,
+    required this.reader,
+    required this.onListen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -651,28 +867,40 @@ class _ReaderHero extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: violet.withValues(alpha: 0.75), width: 1.6),
-        boxShadow: [BoxShadow(color: violet.withValues(alpha: 0.35), blurRadius: 26, offset: const Offset(0, 10))],
+        boxShadow: [
+          BoxShadow(
+            color: violet.withValues(alpha: 0.35),
+            blurRadius: 26,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Builder(builder: (_) {
-              final fallback = t?.image != null
-                  ? Image.asset(t!.image!,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.4),
-                      errorBuilder: (_, __, ___) => Container(color: royal))
-                  : Container(color: royal);
-              final hdr = _bookHeaderAsset(book.name);
-              if (hdr == null) return fallback;
-              // لو الصورة غير موجودة نرجع للشكل الأصلي.
-              return Image.asset(hdr,
+            Builder(
+              builder: (_) {
+                final fallback = t?.image != null
+                    ? Image.asset(
+                        t!.image!,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, -0.4),
+                        errorBuilder: (_, __, ___) => Container(color: royal),
+                      )
+                    : Container(color: royal);
+                final hdr = _bookHeaderAsset(book.name);
+                if (hdr == null) return fallback;
+                // لو الصورة غير موجودة نرجع للشكل الأصلي.
+                return Image.asset(
+                  hdr,
                   fit: BoxFit.cover,
                   alignment: const Alignment(-0.7, -0.3),
-                  errorBuilder: (_, __, ___) => fallback);
-            }),
+                  errorBuilder: (_, __, ___) => fallback,
+                );
+              },
+            ),
             // تدرج غامق من تحت ولون بنفسجي زي كارت الـ CodePen
             DecoratedBox(
               decoration: BoxDecoration(
@@ -692,27 +920,45 @@ class _ReaderHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(book.name,
-                      style: const TextStyle(
-                          color: lbni, fontSize: 30, fontWeight: FontWeight.w800)),
+                  Text(
+                    book.name,
+                    style: const TextStyle(
+                      color: lbni,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(t?.subtitle ?? 'قراءة نصية',
-                      style: TextStyle(color: lbni.withValues(alpha: 0.75), fontSize: 13)),
+                  Text(
+                    t?.subtitle ?? 'قراءة نصية',
+                    style: TextStyle(
+                      color: lbni.withValues(alpha: 0.75),
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   if (onListen != null)
                     GestureDetector(
                       onTap: onListen,
                       child: GlassCard(
                         radius: 16,
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
+                        ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.play_circle_fill, color: lbni, size: 20),
                             SizedBox(width: 8),
-                            Text('اسمع الآن',
-                                style: TextStyle(
-                                    color: lbni, fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            Text(
+                              'اسمع الآن',
+                              style: TextStyle(
+                                color: lbni,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -762,7 +1008,10 @@ class ChaptersScreen extends StatelessWidget {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: i + 1),
+                            builder: (_) => ReaderScreen(
+                              bookIndex: bookIndex,
+                              chapter: i + 1,
+                            ),
                           ),
                         ),
                         child: GlassCard(
@@ -770,8 +1019,14 @@ class ChaptersScreen extends StatelessWidget {
                           radius: 16,
                           strength: 0.55,
                           child: Center(
-                            child: Text(arNum(i + 1),
-                                style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w800)),
+                            child: Text(
+                              arNum(i + 1),
+                              style: TextStyle(
+                                color: fg,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -791,7 +1046,11 @@ class _MiniTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final VoidCallback onTap;
-  const _MiniTile({required this.icon, required this.title, required this.onTap});
+  const _MiniTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -814,13 +1073,22 @@ class _MiniTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: accentNow().withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: accentNow().withValues(alpha: 0.24)),
+                  border: Border.all(
+                    color: accentNow().withValues(alpha: 0.24),
+                  ),
                 ),
                 child: Icon(icon, color: accentNow(), size: 20),
               ),
               const SizedBox(height: 9),
-              Text(title, textAlign: TextAlign.center,
-                  style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),
@@ -942,21 +1210,34 @@ class _LayoutToggle extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: fg.withValues(alpha: 0.35)),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(ic, size: 16, color: on ? lbni : fg),
-                const SizedBox(width: 6),
-                Text(label, style: TextStyle(color: on ? lbni : fg, fontSize: 12.5, fontWeight: FontWeight.w700)),
-              ]),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(ic, size: 16, color: on ? lbni : fg),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: on ? lbni : fg,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }
+
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-          child: Row(children: [
-            opt('list', 'قائمة', Icons.view_agenda_outlined),
-            const SizedBox(width: 8),
-            opt('grid', 'شبكة', Icons.grid_view),
-          ]),
+          child: Row(
+            children: [
+              opt('list', 'قائمة', Icons.view_agenda_outlined),
+              const SizedBox(width: 8),
+              opt('grid', 'شبكة', Icons.grid_view),
+            ],
+          ),
         );
       },
     );
@@ -964,33 +1245,108 @@ class _LayoutToggle extends StatelessWidget {
 }
 
 const _headerGroups = <String, List<String>>{
-  'paul': ['رومية', 'كورنثوس الأولى', 'كورنثوس الثانية', 'غلاطية', 'أفسس', 'فيلبي', 'كولوسي',
-    'تسالونيكي الأولى', 'تسالونيكي الثانية', 'تيموثاوس الأولى', 'تيموثاوس الثانية', 'تيطس',
-    'فليمون', 'العبرانيين'],
+  'paul': [
+    'رومية',
+    'كورنثوس الأولى',
+    'كورنثوس الثانية',
+    'غلاطية',
+    'أفسس',
+    'فيلبي',
+    'كولوسي',
+    'تسالونيكي الأولى',
+    'تسالونيكي الثانية',
+    'تيموثاوس الأولى',
+    'تيموثاوس الثانية',
+    'تيطس',
+    'فليمون',
+    'العبرانيين',
+  ],
   'moses': ['التكوين', 'الخروج', 'اللاويين', 'العدد', 'التثنية'],
-  'joshua': ['يشوع', 'القضاة', 'راعوث', 'صموئيل الأول',
-    'الملوك الثاني', 'أخبار الأيام الأول', 'عزرا', 'نحميا', 'أستير',
-    'طوبيا', 'يهوديت', 'المكابيين الأول', 'المكابيين الثاني'],
-  'solomon': ['الملوك الأول', 'أخبار الأيام الثاني', 'أيوب', 'الأمثال', 'الجامعة', 'نشيد الأنشاد', 'الحكمة', 'يشوع بن سيراخ'],
+  'joshua': [
+    'يشوع',
+    'القضاة',
+    'راعوث',
+    'صموئيل الأول',
+    'الملوك الثاني',
+    'أخبار الأيام الأول',
+    'عزرا',
+    'نحميا',
+    'أستير',
+    'طوبيا',
+    'يهوديت',
+    'المكابيين الأول',
+    'المكابيين الثاني',
+  ],
+  'solomon': [
+    'الملوك الأول',
+    'أخبار الأيام الثاني',
+    'أيوب',
+    'الأمثال',
+    'الجامعة',
+    'نشيد الأنشاد',
+    'الحكمة',
+    'يشوع بن سيراخ',
+  ],
   'isaiah': ['إشعياء', 'إرميا', 'مراثي إرميا', 'حزقيال', 'دانيال', 'باروخ'],
-  'elijah': ['هوشع', 'يوئيل', 'عاموس', 'عوبديا', 'يونان', 'ميخا', 'ناحوم', 'حبقوق', 'صفنيا',
-    'حجي', 'زكريا', 'ملاخي'],
+  'elijah': [
+    'هوشع',
+    'يوئيل',
+    'عاموس',
+    'عوبديا',
+    'يونان',
+    'ميخا',
+    'ناحوم',
+    'حبقوق',
+    'صفنيا',
+    'حجي',
+    'زكريا',
+    'ملاخي',
+  ],
   'peter': ['يعقوب', 'بطرس الأولى', 'بطرس الثانية', 'يهوذا'],
-  'matthew': ['متى'], 'mark': ['مرقس'], 'luke': ['لوقا'],
+  'matthew': ['متى'],
+  'mark': ['مرقس'],
+  'luke': ['لوقا'],
   'john': ['يوحنا', 'يوحنا الأولى', 'يوحنا الثانية', 'يوحنا الثالثة'],
-  'psalms': ['المزامير', 'صموئيل الثاني'], 'acts': ['أعمال الرسل'], 'revelation': ['رؤيا يوحنا'],
+  'psalms': ['المزامير', 'صموئيل الثاني'],
+  'acts': ['أعمال الرسل'],
+  'revelation': ['رؤيا يوحنا'],
 };
 
 const _bookOwnHeader = <String, String>{
-  'القضاة': 'gideon', 'راعوث': 'ruth', 'صموئيل الأول': 'samuel1', 'الملوك الثاني': 'kings2',
-  'أخبار الأيام الأول': 'chron1', 'عزرا': 'ezra', 'نحميا': 'nehemiah', 'أستير': 'esther',
-  'أيوب': 'job', 'إرميا': 'jeremiah', 'مراثي إرميا': 'lamentations', 'حزقيال': 'ezekiel',
-  'دانيال': 'daniel', 'طوبيا': 'tobit', 'يهوديت': 'judith', 'الحكمة': 'wisdom',
-  'يشوع بن سيراخ': 'sirach', 'باروخ': 'baruch', 'المكابيين الأول': 'maccabees',
-  'المكابيين الثاني': 'maccabees', 'هوشع': 'hosea', 'يوئيل': 'joel', 'عاموس': 'amos',
-  'عوبديا': 'obadiah', 'يونان': 'jonah', 'ميخا': 'micah', 'ناحوم': 'nahum', 'حبقوق': 'habakkuk',
-  'صفنيا': 'zephaniah', 'حجي': 'haggai', 'زكريا': 'zechariah', 'ملاخي': 'malachi',
-  'يعقوب': 'james', 'يهوذا': 'jude',
+  'القضاة': 'gideon',
+  'راعوث': 'ruth',
+  'صموئيل الأول': 'samuel1',
+  'الملوك الثاني': 'kings2',
+  'أخبار الأيام الأول': 'chron1',
+  'عزرا': 'ezra',
+  'نحميا': 'nehemiah',
+  'أستير': 'esther',
+  'أيوب': 'job',
+  'إرميا': 'jeremiah',
+  'مراثي إرميا': 'lamentations',
+  'حزقيال': 'ezekiel',
+  'دانيال': 'daniel',
+  'طوبيا': 'tobit',
+  'يهوديت': 'judith',
+  'الحكمة': 'wisdom',
+  'يشوع بن سيراخ': 'sirach',
+  'باروخ': 'baruch',
+  'المكابيين الأول': 'maccabees',
+  'المكابيين الثاني': 'maccabees',
+  'هوشع': 'hosea',
+  'يوئيل': 'joel',
+  'عاموس': 'amos',
+  'عوبديا': 'obadiah',
+  'يونان': 'jonah',
+  'ميخا': 'micah',
+  'ناحوم': 'nahum',
+  'حبقوق': 'habakkuk',
+  'صفنيا': 'zephaniah',
+  'حجي': 'haggai',
+  'زكريا': 'zechariah',
+  'ملاخي': 'malachi',
+  'يعقوب': 'james',
+  'يهوذا': 'jude',
 };
 
 String? _bookHeaderAsset(String name) {
