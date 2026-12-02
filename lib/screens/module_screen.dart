@@ -11,6 +11,18 @@ import '../widgets.dart';
 import 'daily_readings_screen.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
+/// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
+String? entryHeaderImage(ContentEntry e) {
+  if (e.moduleId != 'agpeya') return null;
+  const m = {
+    'agpeya-prime': 'ap_prime', 'agpeya-terce': 'ap_terce', 'agpeya-sext': 'ap_sext', 'agpeya-none': 'ap_none',
+    'agpeya-vespers': 'ap_vespers', 'agpeya-compline': 'ap_compline', 'agpeya-veil': 'ap_veil',
+    'agpeya-night1': 'ap_midnight', 'agpeya-night2': 'ap_midnight2', 'agpeya-night3': 'ap_midnight3',
+  };
+  final f = m[e.id];
+  return f == null ? null : 'assets/img/$f.jpg';
+}
+
 class EntryRow extends StatelessWidget {
   final ContentEntry entry;
   final bool last;
@@ -20,6 +32,44 @@ class EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.baseBg());
+    final img = entryHeaderImage(entry);
+    if (img != null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              child: Ink(
+                height: 92,
+                decoration: BoxDecoration(image: DecorationImage(image: AssetImage(img), fit: BoxFit.cover)),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: cyan.withValues(alpha: 0.35)),
+                    borderRadius: BorderRadius.circular(18),
+                    gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Colors.black.withValues(alpha: 0.72), Colors.black.withValues(alpha: 0.08)]),
+                  ),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(entry.title, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                        if (entry.subtitle != null) Text(entry.subtitle!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        if (last) const Padding(padding: EdgeInsets.only(top: 2), child: Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700))),
+                      ]),
+                    ),
+                    if (ContentStore.isMarked(entry.id)) const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.bookmark, color: cyan, size: 18)),
+                    const Icon(Icons.chevron_left, color: cyan, size: 22),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
@@ -367,6 +417,14 @@ class _EntryScreenState extends State<EntryScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
                   children: [
+                    if (entryHeaderImage(e) != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: SizedBox(height: 130, width: double.infinity, child: Image.asset(entryHeaderImage(e)!, fit: BoxFit.cover)),
+                        ),
+                      ),
                     if ((_loaded ?? e.sections).isNotEmpty)
                       SectionAccordion(
                           key: _acc,
