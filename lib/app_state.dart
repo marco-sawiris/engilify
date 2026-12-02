@@ -101,6 +101,7 @@ class AppState {
   static final fontScale = ValueNotifier<double>(1.0);
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
   static final tashkeel = ValueNotifier<bool>(true);
+  static final focusMode = ValueNotifier<bool>(false);
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
   static final partNav = ValueNotifier<String>('fab');
@@ -126,6 +127,7 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
+    focusMode.value = prefs.getBool('focus_mode') ?? false;
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
@@ -191,6 +193,11 @@ class AppState {
   static void setBooksLayout(String v) {
     booksLayout.value = v;
     prefs.setString('books_layout', v);
+  }
+
+  static void setFocusMode(bool v) {
+    focusMode.value = v;
+    prefs.setBool('focus_mode', v);
   }
 
   static void setTashkeel(bool v) {

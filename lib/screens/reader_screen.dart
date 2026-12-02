@@ -332,7 +332,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _keys[verse]?.currentContext;
       if (ctx != null) {
-        Scrollable.ensureVisible(ctx, alignment: 0.35, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
+        Scrollable.ensureVisible(ctx, alignment: AppState.focusMode.value ? 0.5 : 0.35, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
       }
     });
   }
@@ -491,13 +491,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   Expanded(
                     child: Stack(children: [
                     AnimatedBuilder(
-                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map]),
+                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map, AppState.focusMode]),
                       builder: (context, _) {
                         final scale = AppState.fontScale.value;
                         final size = 21.0 * scale;
-                        return ListView.builder(
+                        final focus = AppState.focusMode.value;
+                        return LayoutBuilder(builder: (context, box) {
+                        final vh = box.maxHeight;
+                        final list = ListView.builder(
                           controller: _scroll,
-                          padding: EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 230 : 40),
+                          padding: focus
+                              ? EdgeInsets.fromLTRB(22, vh * 0.5, 22, vh * 0.5)
+                              : EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 230 : 40),
                           itemCount: _verses.length + 1,
                           itemBuilder: (context, i) {
                             if (i == _verses.length) return _chapterNav(fg);
@@ -542,6 +547,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             );
                           },
                         );
+                        if (!focus) return list;
+                        // وضع التركيز: النص يطلع من تحت لنص الشاشة وبعدها يتلاشى لحد الصفر فوق النص، ومن النص لتحت واضح 100%
+                        return ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (r) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                            stops: [0.0, 0.30, 0.50, 0.94, 1.0],
+                          ).createShader(r),
+                          child: list,
+                        );
+                        });
                       },
                     ),
                     Positioned(
@@ -1023,6 +1041,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         value: on,
                         activeThumbColor: accentNow(),
                         onChanged: AppState.setTashkeel,
+                      ),
+                    ],
+                  ),
+                ),
+                ValueListenableBuilder<bool>(
+                  valueListenable: AppState.focusMode,
+                  builder: (context, on, _) => Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('وضع التركيز',
+                                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                            Text('النص يطلع لنص الشاشة ويتلاشى فوقه',
+                                style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.65))),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: on,
+                        activeThumbColor: accentNow(),
+                        onChanged: AppState.setFocusMode,
                       ),
                     ],
                   ),
