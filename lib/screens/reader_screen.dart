@@ -503,7 +503,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           controller: _scroll,
                           padding: focus
                               ? EdgeInsets.fromLTRB(22, vh * 0.5, 22, vh * 0.5)
-                              : EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 230 : 40),
+                              : EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 270 : 40),
                           itemCount: _verses.length + 1,
                           itemBuilder: (context, i) {
                             if (i == _verses.length) return _chapterNav(fg);
@@ -700,7 +700,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+        padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
         child: Column(
           children: [
             Row(
@@ -728,7 +728,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
               ],
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -737,7 +737,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   icon: const Icon(Icons.skip_next_rounded, color: Colors.white),
                   onPressed: () => _seekToVerse((_activeVerse < 0 ? 0 : _activeVerse - 1).clamp(0, last)),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 28),
                 GestureDetector(
                   onTap: _toggle,
                   child: SizedBox(
@@ -763,7 +763,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 28),
                 IconButton(
                   iconSize: 30,
                   icon: const Icon(Icons.skip_previous_rounded, color: Colors.white),
@@ -771,12 +771,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 0),
+            const SizedBox(height: 12),
+            Divider(height: 1, thickness: 1, color: Colors.white.withValues(alpha: 0.10)),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _ctlChip(Icons.speed, '${_speed == _speed.roundToDouble() ? _speed.toStringAsFixed(1) : _speed}x', _cycleSpeed),
-                _ctlChip(Icons.tune_rounded, 'خيارات القراءة', _showReadingOptions),
+                _ctlChip(Icons.tune_rounded, 'خيارات', _showReadingOptions),
                 _ctlChip(Icons.nightlight_outlined,
                     _sleepEnd == null ? 'نوم' : '${_sleepEnd!.difference(DateTime.now()).inMinutes + 1} د',
                     _showSleepSheet),
@@ -792,18 +794,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return PressScale(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        constraints: const BoxConstraints(minHeight: 52, minWidth: 76),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          color: Colors.white.withValues(alpha: 0.07),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 17, color: cyan),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 22, color: cyan),
+          const SizedBox(height: 3),
+          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11.5, fontWeight: FontWeight.w600)),
         ]),
       ),
     );
