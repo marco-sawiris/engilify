@@ -79,7 +79,7 @@ class ReaderAudio {
     ready = false;
     await player.setAudioContext(mixingContext());
     await player.setReleaseMode(ReleaseMode.stop);
-    await player.setSource(AssetSource(assetKey(asset)));
+    await player.setSource(asset.startsWith('http') ? UrlSource(asset) : AssetSource(assetKey(asset)));
     _loaded = asset;
     ready = true;
   }

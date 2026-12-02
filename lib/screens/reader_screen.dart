@@ -157,6 +157,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     ('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
     ('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
     ('الدراما الكتابية', 'assets/img/reader_drama.png'),
+    (kReaderOnav, null),
   ];
 
   /// للرندر بس: يفرض مجموعة قراء متاحين.
@@ -168,7 +169,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
     final name = Bible.books[widget.bookIndex].name;
     for (final x in tracks) {
-      if (x.bookName == name && x.chapter == widget.chapter && x.subtitle == reader) return x;
+      if (trackIsBook(x, widget.bookIndex, name) && x.chapter == widget.chapter && x.subtitle == reader) return x;
     }
     return null;
   }
@@ -389,7 +390,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (cur != null) {
       final name = Bible.books[t.book].name;
       for (final x in tracks) {
-        if (x.bookName == name && x.chapter == t.chapter && x.subtitle == cur.subtitle) tr = x;
+        if (trackIsBook(x, t.book, name) && x.chapter == t.chapter && x.subtitle == cur.subtitle) tr = x;
       }
     }
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: t.book, chapter: t.chapter, track: tr)));

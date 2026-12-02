@@ -5,6 +5,9 @@
 - د. عادل ناشي: تسجيل دار الكتاب المقدس.
 - الأجبية (صلاة باكر): بصوت القمص برسوم إسحاق من ساوندكلاود.
 
+## صوت ONAV (بث فقط، غير مستضاف عندنا ولا في المستودع)
+- الترجمة العربية الجديدة المفتوحة، Biblica® Open New Arabic Version، الصوت. © 1988, 1997, 2012 Biblica, Inc. الرخصة CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). المصدر الرسمي: https://ebible.org/arbnav/mp3/ و https://open.bible. الملفات بتتشغّل مباشرة من الموقع الرسمي بدون تعديل. العلامة Biblica® تخص مؤسسة بيبلكا.
+
 ## النص
 - ترجمة فان دايك (١٨٦٥) - ملك عام (Public Domain). المصدر: ebible.org عبر مستودع bible-data (midvash/bible-data, sourceVerified).
 

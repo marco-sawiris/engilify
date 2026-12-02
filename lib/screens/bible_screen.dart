@@ -235,11 +235,12 @@ class ReaderChoiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
-    final names = [kReaderBarsoum, kReaderAdel];
-    final imgs = <String?>['assets/img/barsoum.jpg', 'assets/img/nasshi.jpg'];
+    final names = [kReaderBarsoum, kReaderAdel, kReaderOnav];
+    final imgs = <String?>['assets/img/barsoum.jpg', 'assets/img/nasshi.jpg', null];
     final notes = [
       ot ? 'ترتيل الأمثال والجامعة ونشيد الأنشاد والمزامير' : 'البشائر الملحنة وأسفار مختارة',
       ot ? 'العهد القديم كله' : 'العهد الجديد كله',
+      'صوت فقط · بيتبث من الموقع الرسمي · ترجمة مختلفة عن فان دايك · CC BY-SA (Biblica)',
     ];
     return Scaffold(
       body: BgBackdrop(
@@ -288,7 +289,9 @@ class ReaderChoiceScreen extends StatelessWidget {
                                     border: Border.all(color: cyan.withValues(alpha: 0.7), width: 2),
                                   ),
                                   child: ClipOval(
-                                    child: Image.asset(imgs[i]!,
+                                    child: imgs[i] == null
+                                        ? const Icon(Icons.cloud_queue_rounded, color: cyan, size: 30)
+                                        : Image.asset(imgs[i]!,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) =>
                                             const Icon(Icons.person, color: Colors.white70)),
@@ -304,6 +307,7 @@ class ReaderChoiceScreen extends StatelessWidget {
                                               color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
                                       const SizedBox(height: 3),
                                       Text(notes[i],
+                                          maxLines: 3,
                                           style: TextStyle(
                                               color: fg.withValues(alpha: 0.7), fontSize: 12.5)),
                                     ],
@@ -357,7 +361,9 @@ class BookListScreen extends StatelessWidget {
                     // 0 = جديد، 1 = قديم، 2 = الأسفار القانونية الثانية
                     final kinds = reader == kReaderBarsoum
                         ? (ot ? [1, 0] : [0, 1])
-                        : (ot ? [1, 2] : [0]);
+                        : reader == kReaderOnav
+                            ? (ot ? [1] : [0])
+                            : (ot ? [1, 2] : [0]);
                     for (final t in kinds) {
                       final l = <int>[];
                       for (var i = 0; i < Bible.books.length; i++) {
@@ -495,7 +501,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
     final fg = textOn(bg);
     final book = Bible.books[widget.bookIndex];
     final bookTracks = tracks
-        .where((t) => t.bookName == book.name && (widget.readerName == null || t.subtitle == widget.readerName))
+        .where((t) => trackIsBook(t, widget.bookIndex, book.name) && (widget.readerName == null || t.subtitle == widget.readerName))
         .toList();
     final onlyAudio = widget.readerName != null && bookTracks.isNotEmpty;
     final chapterNums = [

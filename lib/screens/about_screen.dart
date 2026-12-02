@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../tracks.dart';
 import '../widgets.dart';
 
 /// شاشة "عن التطبيق" مختصرة. التفاصيل الكاملة للمصادر والتراخيص في CREDITS.md بالمستودع.
@@ -37,6 +38,9 @@ class AboutScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           Text('النصوص والتسجيلات ملك أصحابها.',
                               style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13.5, height: 1.7)),
+                          const SizedBox(height: 12),
+                          Text(kOnavAttribution,
+                              style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12, height: 1.7)),
                         ],
                       ),
                     ),

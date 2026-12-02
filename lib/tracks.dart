@@ -1,3 +1,47 @@
+/// ONAV: Biblica Open New Arabic Version (CC BY-SA 4.0). صوت بس، بيتبث من موقع ebible.org الرسمي، مفيش استضافة عندنا.
+const String kReaderOnav = 'الترجمة العربية الجديدة (ONAV)';
+const String kOnavBase = 'https://ebible.org/arbnav/mp3/';
+const String kOnavAttribution =
+    'الترجمة العربية الجديدة المفتوحة (Biblica® Open New Arabic Version) © 1988, 1997, 2012 Biblica, Inc. '
+    'مرخصة بموجب CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). الصوت بيتبث من ebible.org/arbnav ولا نستضيفه. '
+    'ترجمة مختلفة عن نص فان دايك المعروض في التطبيق.';
+
+/// كودات ONAV بترتيب أسفار التطبيق (٦٦ سفر)، وعدد إصحاحات كل سفر زي ما في موقع ONAV.
+const List<(String, int)> _onavBooks = [
+  ('GEN', 50), ('EXO', 40), ('LEV', 27), ('NUM', 36), ('DEU', 34), ('JOS', 24), ('JDG', 21), ('RUT', 4),
+  ('1SA', 31), ('2SA', 24), ('1KI', 22), ('2KI', 25), ('1CH', 29), ('2CH', 36), ('EZR', 10), ('NEH', 13),
+  ('EST', 10), ('JOB', 42), ('PSA', 150), ('PRO', 31), ('ECC', 12), ('SNG', 8), ('ISA', 66), ('JER', 52),
+  ('LAM', 5), ('EZK', 48), ('DAN', 12), ('HOS', 14), ('JOL', 3), ('AMO', 9), ('OBA', 1), ('JON', 4),
+  ('MIC', 7), ('NAM', 3), ('HAB', 3), ('ZEP', 3), ('HAG', 2), ('ZEC', 14), ('MAL', 4), ('MAT', 28),
+  ('MRK', 16), ('LUK', 24), ('JHN', 21), ('ACT', 28), ('ROM', 16), ('1CO', 16), ('2CO', 13), ('GAL', 6),
+  ('EPH', 6), ('PHP', 4), ('COL', 4), ('1TH', 5), ('2TH', 3), ('1TI', 6), ('2TI', 4), ('TIT', 3),
+  ('PHM', 1), ('HEB', 13), ('JAS', 5), ('1PE', 5), ('2PE', 3), ('1JN', 5), ('2JN', 1), ('3JN', 1),
+  ('JUD', 1), ('REV', 22),
+];
+
+/// رابط ملف ONAV لإصحاح (فهرس السفر ٠-٦٥).
+String onavUrl(int bookIndex, int chapter) =>
+    '$kOnavBase${_onavBooks[bookIndex].$1}_${chapter.toString().padLeft(3, '0')}.mp3';
+
+List<Track> onavTracks() {
+  // أسماء الأسفار بتتحمل من نص الكتاب، فهنا بنحط الاسم بعد التحميل عبر onavBookNames.
+  return [
+    for (var b = 0; b < _onavBooks.length; b++)
+      for (var c = 1; c <= _onavBooks[b].$2; c++)
+        Track(
+          id: 'onav-$b-$c',
+          title: 'ONAV $b:$c',
+          subtitle: kReaderOnav,
+          audio: onavUrl(b, c),
+          bookIndex: b,
+          chapter: c,
+        ),
+  ];
+}
+
+bool trackIsBook(Track t, int bookIndex, String bookName) =>
+    t.bookIndex != null ? t.bookIndex == bookIndex : t.bookName == bookName;
+
 class Track {
   final String id;
   final String title;
@@ -7,6 +51,7 @@ class Track {
   final String? bookName;
   final int? chapter;
   final String? syncKey;
+  final int? bookIndex;
 
   const Track({
     required this.id,
@@ -17,10 +62,12 @@ class Track {
     this.bookName,
     this.chapter,
     this.syncKey,
+    this.bookIndex,
   });
 }
 
-const List<Track> tracks = [
+final List<Track> tracks = [
+  ...onavTracks(),
   Track(
     id: 'barsoum-mark1',
     title: 'إنجيل مرقس - الإصحاح الأول',
