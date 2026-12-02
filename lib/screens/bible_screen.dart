@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -62,16 +63,14 @@ class BibleScreen extends StatelessWidget {
                         _CovenantCard(
                           title: 'العهد القديم',
                           subtitle: '${arNum(ot)} سفر',
-                          icon: Icons.auto_stories,
-                          colors: const [royal, indigo],
+                          header: 'assets/headers/hdr_moses.webp',
                           onTap: () => _open(context, const ReaderChoiceScreen(ot: true)),
                         ),
                         const SizedBox(height: 14),
                         _CovenantCard(
                           title: 'العهد الجديد',
                           subtitle: '${arNum(nt)} سفر',
-                          icon: Icons.menu_book,
-                          colors: const [primary, violet],
+                          header: 'assets/headers/hdr_john.webp',
                           onTap: () => _open(context, const ReaderChoiceScreen(ot: false)),
                         ),
                         const SizedBox(height: 14),
@@ -112,74 +111,86 @@ class BibleScreen extends StatelessWidget {
   }
 }
 
+/// شكل رأس كارت العهد: 0 = شريط صورة فوق النص، 1 = الصورة تذوب في الزجاج من الجنب.
+int kCovenantHeaderStyle = 0;
+
 class _CovenantCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final IconData icon;
-  final List<Color> colors;
+  final String header;
   final VoidCallback onTap;
   const _CovenantCard({
     required this.title,
     required this.subtitle,
-    required this.icon,
-    required this.colors,
+    required this.header,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(28);
+    final strip = kCovenantHeaderStyle == 0;
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: strip ? MainAxisAlignment.end : MainAxisAlignment.center,
+      children: [
+        Text(title,
+            style: const TextStyle(color: lbni, fontSize: 24, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        Text(subtitle, style: TextStyle(color: lbni.withValues(alpha: 0.8), fontSize: 12.5)),
+      ],
+    );
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
-          height: 168,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [colors.first.withValues(alpha: 0.85), colors.last.withValues(alpha: 0.95)],
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            height: strip ? 188 : 150,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              color: Colors.white.withValues(alpha: 0.07),
+              border: Border.all(color: glassBorderHi, width: 1.1),
             ),
-            border: Border.all(color: glassBorderHi, width: 1.1),
-            boxShadow: [
-              BoxShadow(
-                color: colors.first.withValues(alpha: 0.35),
-                blurRadius: 26,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: -18,
-                bottom: -18,
-                child: Icon(icon, size: 150, color: Colors.white.withValues(alpha: 0.10)),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Spacer(),
-                    Text(title,
-                        style: const TextStyle(
-                            color: lbni, fontSize: 24, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(subtitle,
-                        style: TextStyle(
-                            color: lbni.withValues(alpha: 0.8), fontSize: 12.5)),
-                    const SizedBox(height: 14),
-                    GlassButton(
-                      label: 'اختَر',
-                      icon: Icons.arrow_back_ios_new,
-                      onTap: onTap,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            child: strip
+                ? Column(
+                    children: [
+                      SizedBox(
+                        height: 104,
+                        width: double.infinity,
+                        child: ShaderMask(
+                          shaderCallback: (r) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.white, Colors.white, Colors.transparent],
+                            stops: [0, 0.6, 1],
+                          ).createShader(r),
+                          blendMode: BlendMode.dstIn,
+                          child: Image.asset(header, fit: BoxFit.cover, alignment: const Alignment(-0.6, -0.55)),
+                        ),
+                      ),
+                      Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 14), child: SizedBox(width: double.infinity, child: text))),
+                    ],
+                  )
+                : Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ShaderMask(
+                          shaderCallback: (r) => const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [Colors.white, Colors.white, Colors.transparent],
+                            stops: [0, 0.35, 0.72],
+                          ).createShader(r),
+                          blendMode: BlendMode.dstIn,
+                          child: Image.asset(header, fit: BoxFit.cover, alignment: const Alignment(-1, -0.4)),
+                        ),
+                      ),
+                      Padding(padding: const EdgeInsets.all(20), child: SizedBox(width: double.infinity, child: text)),
+                    ],
+                  ),
           ),
         ),
       ),
