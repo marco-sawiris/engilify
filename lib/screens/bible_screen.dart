@@ -290,7 +290,7 @@ class ReaderChoiceScreen extends StatelessWidget {
           ? 'ترتيل الأمثال والجامعة ونشيد الأنشاد والمزامير'
           : 'البشائر الملحنة وأسفار مختارة',
       ot ? 'العهد القديم كله' : 'العهد الجديد كله',
-      'بث مباشر أونلاين فقط · ترجمة مختلفة عن فان دايك · CC BY-SA (Biblica)',
+      'بث مباشر أونلاين فقط',
     ];
     return Scaffold(
       body: BgBackdrop(
