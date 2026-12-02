@@ -1460,67 +1460,110 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
       );
 
+  Widget _sheetTab(String label, IconData icon, bool on, VoidCallback tap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: tap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 44,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
+            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
+            const SizedBox(width: 6),
+            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// الخلفية والصوت: تلات تبويبات (الأصوات / الصور / الفيديو).
   void _showThemeSheet() {
+    // 0 أصوات، 1 صور، 2 فيديو. يفتح على نوع الخلفية الحالية.
+    var tab = AppState.bgById(AppState.bgId.value).video != null ? 2 : 1;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.35),
       isScrollControlled: true,
-      builder: (context) => GlassSheet(child: SafeArea(
-        child: SingleChildScrollView(child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('الخلفية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              _BgPicker(onPick: () => Navigator.pop(context)),
-              const SizedBox(height: 14),
-              const Text('الصوت المحيط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              ValueListenableBuilder<String>(
-                valueListenable: AppState.ambientId,
-                builder: (context, sel, _) => SizedBox(
-                  width: double.infinity,
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceEvenly,
-                      spacing: 10,
-                      runSpacing: 18,
-                      children: [
-                        _ambientCell('none', 'بدون', sel, () => _pickAmbient('none')),
-                        for (final a in AppState.ambients)
-                          _ambientCell(a.id, a.label, sel, () => _pickAmbient(a.id)),
-                      ],
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => GlassSheet(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: Row(children: [
+                        _sheetTab('الأصوات', Icons.spa_outlined, tab == 0, () => setSheet(() => tab = 0)),
+                        const SizedBox(width: 8),
+                        _sheetTab('الصور', Icons.image_outlined, tab == 1, () => setSheet(() => tab = 1)),
+                        const SizedBox(width: 8),
+                        _sheetTab('الفيديو', Icons.play_circle_outline, tab == 2, () => setSheet(() => tab = 2)),
+                      ]),
                     ),
-                  ),
+                    const SizedBox(height: 14),
+                    if (tab == 0) ...[
+                      const Text('الصوت المحيط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 12),
+                      ValueListenableBuilder<String>(
+                        valueListenable: AppState.ambientId,
+                        builder: (context, sel, _) => SizedBox(
+                          width: double.infinity,
+                          child: Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceEvenly,
+                              spacing: 10,
+                              runSpacing: 18,
+                              children: [
+                                _ambientCell('none', 'بدون', sel, () => _pickAmbient('none')),
+                                for (final a in AppState.ambients)
+                                  _ambientCell(a.id, a.label, sel, () => _pickAmbient(a.id)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Text('مستوى الصوت', style: TextStyle(fontSize: 13)),
+                          Expanded(
+                            child: ValueListenableBuilder<double>(
+                              valueListenable: AppState.ambientVolume,
+                              builder: (context, v, _) => Slider(
+                                value: v,
+                                activeColor: accentNow(),
+                                onChanged: (nv) {
+                                  AppState.setVolume(nv);
+                                  AmbientEngine.instance.setVolume(nv);
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else
+                      _BgPicker(
+                        key: ValueKey('bg$tab'),
+                        videos: tab == 2,
+                        onPick: () => Navigator.pop(context),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Text('مستوى الصوت', style: TextStyle(fontSize: 13)),
-                  Expanded(
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: AppState.ambientVolume,
-                      builder: (context, v, _) => Slider(
-                        value: v,
-                        activeColor: accentNow(),
-                        onChanged: (nv) {
-                          AppState.setVolume(nv);
-                          AmbientEngine.instance.setVolume(nv);
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
-        ),
         ),
       ),
     );
@@ -1540,13 +1583,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
 /// اختيار الخلفية: تبويب صور / فيديو، وشبكة بوسترات ثابتة (الفيديو ما بيشتغلش جوه الشبكة).
 class _BgPicker extends StatefulWidget {
   final VoidCallback onPick;
-  const _BgPicker({required this.onPick});
+  /// لو متحدد: يعرض صور بس (false) أو فيديو بس (true) من غير تبويب داخلي.
+  final bool? videos;
+  const _BgPicker({super.key, required this.onPick, this.videos});
   @override
   State<_BgPicker> createState() => _BgPickerState();
 }
 
 class _BgPickerState extends State<_BgPicker> {
-  late bool _videos = AppState.bgById(AppState.bgId.value).video != null;
+  late bool _videos = widget.videos ?? AppState.bgById(AppState.bgId.value).video != null;
 
   Widget _seg(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
@@ -1572,16 +1617,20 @@ class _BgPickerState extends State<_BgPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final items = AppState.backgrounds.where((b) => _videos ? b.video != null : b.video == null).toList();
+    final fixed = widget.videos != null;
+    final vids = widget.videos ?? _videos;
+    final items = AppState.backgrounds.where((b) => vids ? b.video != null : b.video == null).toList();
     return Column(children: [
-      Row(children: [
-        _seg('صور', Icons.image_outlined, !_videos, () => setState(() => _videos = false)),
-        const SizedBox(width: 10),
-        _seg('فيديو', Icons.play_circle_outline, _videos, () => setState(() => _videos = true)),
-      ]),
-      const SizedBox(height: 12),
+      if (!fixed) ...[
+        Row(children: [
+          _seg('صور', Icons.image_outlined, !_videos, () => setState(() => _videos = false)),
+          const SizedBox(width: 10),
+          _seg('فيديو', Icons.play_circle_outline, _videos, () => setState(() => _videos = true)),
+        ]),
+        const SizedBox(height: 12),
+      ],
       SizedBox(
-        height: 236,
+        height: fixed ? 380 : 236,
         child: ValueListenableBuilder<String>(
           valueListenable: AppState.bgId,
           builder: (context, sel, _) => GridView.builder(
