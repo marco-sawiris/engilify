@@ -533,12 +533,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
           itemBuilder: (context, pi) {
             if (pi == paras.length) {
               return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(22, 12, 22, _playerPad),
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
                 child: _chapterNav(fg),
               );
             }
             return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(22, 12, 22, _playerPad),
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
               child: Column(children: [for (final i in paras[pi]) _verseItem(i, fg, bg, size)]),
             );
           },
@@ -697,7 +697,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                   Expanded(
                     child: Stack(children: [
-                    AnimatedBuilder(
+                    // جاب أمان ثابت: مساحة النص بتنتهي فوق شريط الأزرار العايم،
+                    // فمفيش آية بتترسم تحته مهما نزلت بالسكرول (قاعدة ماركو).
+                    Padding(
+                      padding: EdgeInsets.only(bottom: _playerPad),
+                      child: AnimatedBuilder(
                       animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map, AppState.focusMode, AppState.paraMode, AppState.fontWeightStep, AppState.fontFamily]),
                       builder: (context, _) {
                         final scale = AppState.fontScale.value;
@@ -710,7 +714,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           controller: _scroll,
                           padding: focus
                               ? EdgeInsets.fromLTRB(22, vh * 0.5, 22, vh * 0.5)
-                              : EdgeInsets.fromLTRB(22, 12, 22, _playerPad),
+                              : const EdgeInsets.fromLTRB(22, 12, 22, 16),
                           itemCount: _verses.length + 1,
                           itemBuilder: (context, i) {
                             if (i == _verses.length) return _chapterNav(fg);
@@ -749,6 +753,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         );
                         });
                       },
+                    ),
                     ),
                     if (widget.track != null)
                       Positioned(
@@ -909,9 +914,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return spans;
   }
 
-  /// المسافة تحت النص على قد الأشرطة العائمة الفعلية + هامش أمان، عشان
-  /// آخر آية تطلع فوق الأزرار وما تتغطيش: «خيارات القراءة» (~52) + «اسمع
-  /// الكتاب المقدس بصوت» (~82 لو في قارئ متاح للإصحاح) + هامش (~26).
+  /// جاب الأمان تحت النص: بارتفاع الأشرطة العائمة الفعلية + هامش، وبيتحجز
+  /// من مساحة النص نفسها (Padding على حامل النص)، فمفيش آية بتدخل تحت
+  /// الأزرار أبداً: «خيارات القراءة» (~52) + «اسمع الكتاب المقدس بصوت»
+  /// (~82 لو في قارئ متاح للإصحاح) + هامش (~26).
   double get _playerPad {
     if (widget.track != null) return _collapsed ? 110 : 270;
     final listen = _pickerReaders.any((r) => _trackFor(r.$1) != null);
