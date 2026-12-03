@@ -178,9 +178,8 @@ class _LedgerRow extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
           onTap: onTap,
-          child: GlassCard(
+          child: LiquidGlassConic(
             radius: 24,
-            strength: 0.7,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
             child: Row(
               children: [

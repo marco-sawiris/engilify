@@ -127,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           builder: (_) => ReaderScreen(bookIndex: h.book, chapter: h.chapter),
                         ),
                       ),
-                      child: GlassCard(
+                      child: LiquidGlassConic(
                         padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -57,6 +57,8 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen> {
   final ScrollController _scroll = ScrollController();
+  PageController? _paraCtl;
+  int _paraPage = 0;
   final Map<int, GlobalKey> _keys = {};
   ReaderAudio? _audio;
   StreamSubscription<Duration>? _posSub;
@@ -70,6 +72,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int _activeVerse = -1;
   int _activeGroup = 0;
   final Set<int> _sel = {};
+  bool _collapsed = false;
   bool get _selecting => _sel.isNotEmpty;
 
   bool _en = false;
@@ -87,6 +90,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     AppState.savePosition(Bible.books[widget.bookIndex].name, widget.chapter);
     AppState.markRead(widget.bookIndex, widget.chapter);
     Highlights.load();
+    _collapsed = AppState.prefs.getBool('player_collapsed') ?? false;
     if (widget.previewVerse >= 0) {
       _activeVerse = widget.previewVerse;
       _activeGroup = widget.previewGroup;
@@ -325,6 +329,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _scrollTo(int verse) {
+    if (AppState.paraMode.value) {
+      final p = _paraIndexFor(verse);
+      final ctl = _paraCtl;
+      if (ctl != null && ctl.hasClients && p != _paraPage) {
+        ctl.animateToPage(p, duration: motion(context, 300), curve: Curves.easeOut);
+      }
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _keys[verse]?.currentContext;
       if (ctx != null) {
@@ -333,8 +345,119 @@ class _ReaderScreenState extends State<ReaderScreen> {
     });
   }
 
+
+  /// تقسيم الأصحاح لفقرات: نجمّع الآيات لحد ٧٠ كلمة أو ٥ آيات في الفقرة.
+  List<List<int>> get _paragraphs {
+    final paras = <List<int>>[];
+    var cur = <int>[];
+    var words = 0;
+    for (var i = 0; i < _verses.length; i++) {
+      cur.add(i);
+      words += _verses[i].split(' ').length;
+      if (words >= 70 || cur.length >= 5) {
+        paras.add(cur);
+        cur = <int>[];
+        words = 0;
+      }
+    }
+    if (cur.isNotEmpty) {
+      if (paras.isNotEmpty && paras.last.length < 5) {
+        paras.last.addAll(cur);
+      } else {
+        paras.add(cur);
+      }
+    }
+    return paras;
+  }
+
+  int _paraIndexFor(int verse) {
+    final paras = _paragraphs;
+    for (var p = 0; p < paras.length; p++) {
+      if (paras[p].contains(verse)) return p;
+    }
+    return 0;
+  }
+
+  Widget _verseItem(int i, Color fg, BgTheme bg, double size) {
+    final key = _keys.putIfAbsent(i, () => GlobalKey());
+    final isActive = i == _activeVerse;
+    return GestureDetector(
+      onTap: _selecting
+          ? () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i))
+          : (widget.track != null ? () => _seekToVerse(i) : null),
+      onLongPress: () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i)),
+      child: AnimatedContainer(
+        key: key,
+        duration: motion(context, 180),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: _verseDecoration(i),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          textDirection: _en ? TextDirection.ltr : TextDirection.rtl,
+          children: [
+            SizedBox(
+              width: 34,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 9),
+                child: Text(_en ? '${i + 1}' : arNum(i + 1),
+                    style: TextStyle(color: isActive ? cyan : cyan.withValues(alpha: 0.6), fontSize: 14, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: _spans(i, size, fg, bg, isActive)),
+                textAlign: _en ? TextAlign.left : TextAlign.right,
+                textDirection: _en ? TextDirection.ltr : TextDirection.rtl,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// عرض فقرة فقرة: فقرة واحدة في المرة، بالسحب يمين وشمال، مع عداد الفقرات.
+  Widget _paraView(Color fg, BgTheme bg, double size, double vh) {
+    final paras = _paragraphs;
+    final total = paras.length + 1; // صفحة أخيرة فيها التنقل بين الأصحاحات
+    if (_paraCtl == null) {
+      final start = widget.startVerse > 1 ? widget.startVerse - 1 : _firstVisibleVerse();
+      _paraCtl = PageController(initialPage: _paraIndexFor(start));
+      _paraPage = _paraIndexFor(start);
+    }
+    if (_paraPage >= total) _paraPage = total - 1;
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 2),
+        child: Text('فقرة ${arNum(_paraPage + 1)} من ${arNum(total)}',
+            style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 13, fontWeight: FontWeight.w600)),
+      ),
+      Expanded(
+        child: PageView.builder(
+          controller: _paraCtl,
+          itemCount: total,
+          onPageChanged: (p) => setState(() => _paraPage = p),
+          itemBuilder: (context, pi) {
+            if (pi == paras.length) {
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(22, 12, 22, _playerPad),
+                child: _chapterNav(fg),
+              );
+            }
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(22, 12, 22, _playerPad),
+              child: Column(children: [for (final i in paras[pi]) _verseItem(i, fg, bg, size)]),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
+
   @override
   void dispose() {
+    _paraCtl?.dispose();
     _posSub?.cancel();
     _sleepTimer?.cancel();
     _stateSub?.cancel();
@@ -487,60 +610,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   Expanded(
                     child: Stack(children: [
                     AnimatedBuilder(
-                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map, AppState.focusMode, AppState.fontWeightStep]),
+                      animation: Listenable.merge([AppState.fontScale, AppState.tashkeel, Highlights.map, AppState.focusMode, AppState.paraMode, AppState.fontWeightStep, AppState.fontFamily]),
                       builder: (context, _) {
                         final scale = AppState.fontScale.value;
                         final size = 21.0 * scale;
                         final focus = AppState.focusMode.value;
                         return LayoutBuilder(builder: (context, box) {
                         final vh = box.maxHeight;
+                        if (AppState.paraMode.value) return _paraView(fg, bg, size, vh);
                         final list = ListView.builder(
                           controller: _scroll,
                           padding: focus
                               ? EdgeInsets.fromLTRB(22, vh * 0.5, 22, vh * 0.5)
-                              : EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 270 : 40),
+                              : EdgeInsets.fromLTRB(22, 12, 22, _playerPad),
                           itemCount: _verses.length + 1,
                           itemBuilder: (context, i) {
                             if (i == _verses.length) return _chapterNav(fg);
-                            final key = _keys.putIfAbsent(i, () => GlobalKey());
-                            final isActive = i == _activeVerse;
-                            return GestureDetector(
-                              onTap: _selecting
-                                  ? () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i))
-                                  : (widget.track != null ? () => _seekToVerse(i) : null),
-                              onLongPress: () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i)),
-                              child: AnimatedContainer(
-                                key: key,
-                                duration: motion(context, 180),
-                                curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                decoration: _verseDecoration(i),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  textDirection: _en ? TextDirection.ltr : TextDirection.rtl,
-                                  children: [
-                                    SizedBox(
-                                      width: 34,
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(top: 9),
-                                        child: Text(_en ? '${i + 1}' : arNum(i + 1),
-                                            style: TextStyle(
-                                                color: isActive ? cyan : cyan.withValues(alpha: 0.6),
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w700)),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Text.rich(
-                                        TextSpan(children: _spans(i, size, fg, bg, isActive)),
-                                        textAlign: _en ? TextAlign.left : TextAlign.right,
-                                        textDirection: _en ? TextDirection.ltr : TextDirection.rtl,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
+                            return _verseItem(i, fg, bg, size);
                           },
                         );
                         if (!focus) return list;
@@ -600,7 +686,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             ),
                           ),
                         if (widget.track != null)
-                          Padding(padding: const EdgeInsets.only(bottom: 10), child: _playerBar(bg, fg)),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: AnimatedSize(
+                              duration: motion(context, 220),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.bottomCenter,
+                              child: _playerBar(bg, fg),
+                            ),
+                          ),
                         if (widget.track == null && !_selecting && _pickerReaders.any((r) => _trackFor(r.$1) != null))
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -638,6 +732,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       fontSize: size,
       fontWeight: AppState.verseWeight,
       height: 1.95,
+      fontFamily: AppState.verseFontFamily,
     );
     final spans = <InlineSpan>[];
     final shown = _en ? _verses[i] : (AppState.tashkeel.value ? _verses[i] : AppState.stripTashkeel(_verses[i]));
@@ -688,11 +783,100 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return spans;
   }
 
+  /// المسافة تحت النص عشان المشغل: أقل لما يكون مطوي.
+  double get _playerPad => widget.track == null ? 40 : (_collapsed ? 110 : 270);
+
+  void _setCollapsed(bool c) {
+    setState(() => _collapsed = c);
+    AppState.prefs.setBool('player_collapsed', c);
+  }
+
+  double _dragDy = 0;
+
+  /// مقبض سحب صغير فوق المشغل (زي البوتوم شيت).
+  Widget _dragHandle() => Center(
+        child: Container(
+          width: 46,
+          height: 5,
+          margin: const EdgeInsets.only(bottom: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      );
+
+  /// المشغل يتسحب بإصبعك: لتحت يتطوى لشريط مصغر، ولفوق يرجع كامل.
+  Widget _draggablePlayer(Widget child) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (d) => _dragDy += d.delta.dy,
+        onVerticalDragCancel: () => _dragDy = 0,
+        onVerticalDragEnd: (d) {
+          final dy = _dragDy;
+          _dragDy = 0;
+          final v = d.primaryVelocity ?? 0;
+          if (dy > 50 || v > 300) {
+            _setCollapsed(true);
+          } else if (dy < -50 || v < -300) {
+            _setCollapsed(false);
+          }
+        },
+        child: Column(mainAxisSize: MainAxisSize.min, children: [_dragHandle(), child]),
+      );
+
+  /// شريط مشغل مصغر ثابت تحت: زر تشغيل/إيقاف، اسم الصوت، الوقت، وزر فتح المشغل الكامل.
+  Widget _miniPlayerBar(double v) {
+    return Padding(
+      key: const ValueKey('mini'),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(children: [
+          GestureDetector(
+            onTap: _toggle,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: CustomPaint(
+                painter: ProgressRingPainter(v),
+                child: Center(
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(colors: [primary, royal]),
+                    ),
+                    child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text('بصوت ${widget.track!.subtitle}',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
+          ),
+          Text(_fmt(_pos), style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
+          IconButton(
+            icon: const Icon(Icons.expand_less_rounded, color: cyan),
+            tooltip: 'فتح المشغل',
+            onPressed: () => _setCollapsed(false),
+          ),
+        ]),
+      ),
+    );
+  }
+
   Widget _playerBar(BgTheme bg, Color fg) {
     final dur = _dur.inMilliseconds == 0 ? 1 : _dur.inMilliseconds;
     final v = (_pos.inMilliseconds / dur).clamp(0.0, 1.0);
     final last = _verses.length - 1;
-    return Padding(
+    if (_collapsed) return _draggablePlayer(_miniPlayerBar(v));
+    return _draggablePlayer(Padding(
+      key: const ValueKey('full'),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GlassCard(
         padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
@@ -721,6 +905,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ),
                 Text('${_fmt(_pos)} / ${_fmt(_dur)}',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5)),
+                IconButton(
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: cyan),
+                  tooltip: 'طي المشغل',
+                  onPressed: () => _setCollapsed(true),
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -741,13 +930,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     child: CustomPaint(
                       painter: ProgressRingPainter(v),
                       child: Center(
-                        child: Container(
+                        child: SizedBox(
                           width: 48,
                           height: 48,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: [primary, royal]),
-                          ),
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 180),
                             child: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -783,7 +968,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   bool? _offlineHave;
@@ -825,18 +1010,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Widget _ctlChip(IconData icon, String label, VoidCallback onTap) {
+    final inner = Container(
+      constraints: const BoxConstraints(minHeight: 48, minWidth: 76),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 20, color: cyan),
+        const SizedBox(width: 7),
+        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600)),
+      ]),
+    );
     return PressScale(
       onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48, minWidth: 76),
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        alignment: Alignment.center,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 20, color: cyan),
-          const SizedBox(width: 7),
-          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600)),
-        ]),
-      ),
+      child: inner,
     );
   }
 
@@ -967,6 +1153,46 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// اختيار خط نص الآيات (واجهة التطبيق نفسها تفضل Cairo دائماً).
+  Widget _fontFamilyPicker(VoidCallback refresh) {
+    const fonts = [('cairo', 'القاهرة', 'Cairo'), ('amiri', 'أميري', 'Amiri'), ('almarai', 'المراعي', 'Almarai')];
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.fontFamily,
+      builder: (context, sel, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('نوع الخط', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Row(children: [
+          for (final f in fonts) ...[
+            if (f.$1 != 'cairo') const SizedBox(width: 8),
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  AppState.setFontFamily(f.$1);
+                  refresh();
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: sel == f.$1 ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
+                    border: Border.all(color: sel == f.$1 ? accentNow() : Colors.white24, width: sel == f.$1 ? 1.5 : 1),
+                  ),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text('إنجيل', style: TextStyle(fontFamily: f.$3, fontSize: 15, color: sel == f.$1 ? Colors.white : Colors.white70)),
+                    Text(f.$2, style: TextStyle(fontSize: 10.5, color: Colors.white.withValues(alpha: 0.55))),
+                  ]),
+                ),
+              ),
+            ),
+          ],
+        ]),
+        const SizedBox(height: 14),
+      ]),
+    );
+  }
+
   void _showFontSheet() {
     showModalBottomSheet(
       context: context,
@@ -975,12 +1201,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
       builder: (context) => GlassSheet(child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(18),
-          child: ValueListenableBuilder<double>(
-            valueListenable: AppState.fontScale,
-            builder: (context, scale, _) => Column(
+          child: AnimatedBuilder(
+            animation: Listenable.merge([AppState.fontScale, AppState.fontFamily]),
+            builder: (context, _) { final scale = AppState.fontScale.value; return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _fontFamilyPicker(() {}),
                 const Text('حجم الخط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 Row(
@@ -1006,7 +1233,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ],
                 ),
                 Text('نص تجريبي بحجم ${(19 * scale).round()}',
-                    style: TextStyle(fontSize: 19 * scale, fontWeight: FontWeight.w600, height: 1.6)),
+                    style: TextStyle(fontSize: 19 * scale, fontWeight: FontWeight.w600, height: 1.6, fontFamily: AppState.verseFontFamily)),
                 const SizedBox(height: 6),
                 const Divider(height: 20),
                 ValueListenableBuilder<bool>(
@@ -1056,7 +1283,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                 ),
               ],
-            ),
+            ); },
           ),
         ),
         ),
@@ -1626,7 +1853,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       _BgPicker(
                         key: ValueKey('bg$tab'),
                         videos: tab == 2,
-                        onPick: () => Navigator.pop(context),
+                        onPick: () {},
                       ),
                     ],
                   ],
@@ -1636,7 +1863,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      // لو القراءة مش شغالة، وقّف معاينة الأصوات المحيطة مع قفل اللوحة.
+      if (!_playing) AmbientEngine.instance.pause();
+    });
   }
 
   Widget _dimChip(String label, bool on, VoidCallback tap, {bool enabled = true}) {
@@ -1740,7 +1970,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: SizedBox(
-                height: 470,
+                height: MediaQuery.of(context).size.height * 0.85,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Directionality(
                     textDirection: TextDirection.rtl,
@@ -1759,18 +1989,32 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     child: SingleChildScrollView(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         if (tab == 0)
-                          ValueListenableBuilder<bool>(
-                            valueListenable: AppState.focusMode,
-                            builder: (context, focus, _) => Column(children: [
-                              _displayOption('النص كامل', 'كل الآيات قدامك زي ما هي', Icons.view_agenda_outlined, !focus, () => AppState.setFocusMode(false)),
-                              _displayOption('فقرة فقرة', 'فقرة واحدة في المرة (قريبا)', Icons.view_carousel_outlined, false, null),
-                              _displayOption('وضع التركيز', 'النص يطلع لنص الشاشة ويتلاشى فوقه والخلفية تبان', Icons.center_focus_strong_outlined, focus, () => AppState.setFocusMode(true)),
-                            ]),
+                          AnimatedBuilder(
+                            animation: Listenable.merge([AppState.focusMode, AppState.paraMode]),
+                            builder: (context, _) {
+                              final focus = AppState.focusMode.value;
+                              final para = AppState.paraMode.value;
+                              return Column(children: [
+                                _displayOption('النص كامل', 'كل الآيات قدامك زي ما هي', Icons.view_agenda_outlined, !focus && !para, () {
+                                  AppState.setParaMode(false);
+                                  AppState.setFocusMode(false);
+                                }),
+                                _displayOption('فقرة فقرة', 'فقرة واحدة في المرة، قلّب بينها بالسحب', Icons.view_carousel_outlined, para, () {
+                                  AppState.setParaMode(true);
+                                  AppState.setFocusMode(false);
+                                }),
+                                _displayOption('وضع التركيز', 'النص يطلع لنص الشاشة ويتلاشى فوقه والخلفية تبان', Icons.center_focus_strong_outlined, focus, () {
+                                  AppState.setFocusMode(true);
+                                  AppState.setParaMode(false);
+                                }),
+                              ]);
+                            },
                           )
                         else if (tab == 1)
                           ValueListenableBuilder<double>(
                             valueListenable: AppState.fontScale,
                             builder: (context, scale, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              _fontFamilyPicker(() => setSheet(() {})),
                               const Text('حجم الخط', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                               Row(children: [
                                 IconButton(
@@ -1789,7 +2033,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 valueListenable: AppState.fontWeightStep,
                                 builder: (context, step, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text('وَكَانَ يُوحَنَّا يَعْمَدُ فِي ٱلْبَرِّيَّةِ',
-                                      style: TextStyle(fontSize: 19 * scale, fontWeight: AppState.verseWeight, height: 1.6)),
+                                      style: TextStyle(fontSize: 19 * scale, fontWeight: AppState.verseWeight, height: 1.6, fontFamily: AppState.verseFontFamily)),
                                   const SizedBox(height: 10),
                                   const Text('سُمك الخط', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 8),
@@ -1853,7 +2097,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           _bgDimControls(),
                           const SizedBox(height: 14),
                           if (vids) _visualBgIntro(),
-                          _BgPicker(key: ValueKey('rbg$vids'), videos: vids, onPick: () => Navigator.pop(context)),
+                          _BgPicker(key: ValueKey('rbg$vids'), videos: vids, onPick: () {}),
                         ] else ...[
                           _liveHeader(),
                           _ambientIntro(),
@@ -1902,14 +2146,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      // لو القراءة مش شغالة، وقّف معاينة الأصوات المحيطة مع قفل اللوحة.
+      if (!_playing) AmbientEngine.instance.pause();
+    });
   }
 
   void _pickAmbient(String id) {
     AppState.setAmbient(id);
     if (id == 'none') {
       AmbientEngine.instance.stop();
-    } else if (_playing) {
+    } else {
+      // معاينة فورية حتى لو القراءة واقفة؛ لو الصوت لسه ما اشتغلش، المعاينة بتقف مع قفل اللوحة.
       AmbientEngine.instance.play(id);
     }
   }
@@ -1962,6 +2210,8 @@ class _BgPickerState extends State<_BgPicker> {
     final fixed = widget.videos != null;
     final vids = widget.videos ?? _videos;
     final items = AppState.backgrounds.where((b) => vids ? b.video != null : b.video == null).toList();
+    final solids = items.where((b) => b.asset == null && b.video == null).toList();
+    final pics = items.where((b) => b.asset != null || b.video != null).toList();
     return Column(children: [
       if (!fixed) ...[
         Row(children: [
@@ -1971,16 +2221,30 @@ class _BgPickerState extends State<_BgPicker> {
         ]),
         const SizedBox(height: 12),
       ],
-      SizedBox(
-        height: fixed ? 380 : 236,
-        child: ValueListenableBuilder<String>(
-          valueListenable: AppState.bgId,
-          builder: (context, sel, _) => GridView.builder(
+      ValueListenableBuilder<String>(
+        valueListenable: AppState.bgId,
+        builder: (context, sel, _) => Column(children: [
+          if (solids.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SizedBox(
+                height: 62,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: solids.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) => _solidChip(solids[i], solids[i].id == sel),
+                ),
+              ),
+            ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 0.72),
-            itemCount: items.length,
+              crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
+            itemCount: pics.length,
             itemBuilder: (context, i) {
-              final b = items[i];
+              final b = pics[i];
               final on = b.id == sel;
               return GestureDetector(
                 onTap: () async {
@@ -2093,9 +2357,34 @@ class _BgPickerState extends State<_BgPicker> {
               );
             },
           ),
-        ),
+        ]),
       ),
     ]);
+  }
+
+  /// لون سادة: شريحة صغيرة في صف واحد بدل كارت كبير.
+  Widget _solidChip(BgTheme b, bool on) {
+    return GestureDetector(
+      onTap: () {
+        AppState.setBg(b.id);
+        widget.onPick();
+      },
+      child: Column(children: [
+        Container(
+          width: 56,
+          height: 38,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: b.color,
+            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 2 : 1),
+          ),
+          child: on ? Icon(Icons.check, size: 16, color: accentNow()) : null,
+        ),
+        const SizedBox(height: 3),
+        Text(b.label,
+            style: const TextStyle(fontSize: 10, color: Colors.white70), maxLines: 1, overflow: TextOverflow.ellipsis),
+      ]),
+    );
   }
 }
 

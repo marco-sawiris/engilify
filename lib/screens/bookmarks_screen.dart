@@ -52,7 +52,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                           builder: (_) => ReaderScreen(bookIndex: bookIndex, chapter: chapter),
                                         ),
                                       ),
-                              child: GlassCard(
+                              child: LiquidGlassConic(
                               padding: const EdgeInsets.all(14),
                               child: Row(
                                 children: [

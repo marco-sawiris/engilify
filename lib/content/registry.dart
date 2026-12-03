@@ -290,22 +290,6 @@ class ContentRegistry {
         ContentEntry(id: 'intro-nt-27', moduleId: 'intros', title: 'مقدمة في سفر الرؤيا', category: 'nt', localContent: true, source: _st),
       ],
     ),
-    const ContentModule(
-      id: 'sagda',
-      title: 'السجدة',
-      subtitle: 'مقدمة السجدة والسجدات الثلاث',
-      icon: Icons.self_improvement,
-      status: ModuleStatus.planned,
-      categories: [ContentCategory('sagda', 'السجدة')],
-    ),
-    const ContentModule(
-      id: 'services',
-      title: 'خدمات طقسية أخرى',
-      subtitle: 'البصخة، اللقان، القنديل، القسم',
-      icon: Icons.church_outlined,
-      status: ModuleStatus.planned,
-      categories: [ContentCategory('holyweek', 'أسبوع الآلام'), ContentCategory('lakan', 'اللقان'), ContentCategory('kandil', 'القنديل'), ContentCategory('occasions', 'مناسبات')],
-    ),
   ];
 
   static ContentModule byId(String id) => modules.firstWhere((m) => m.id == id);

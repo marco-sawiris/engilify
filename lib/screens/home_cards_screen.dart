@@ -193,13 +193,9 @@ class _ModuleCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
-      child: Container(
+      child: LiquidGlassConic(
+        radius: 18,
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: Colors.white.withValues(alpha: 0.05),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-        ),
         child: Column(
           children: [
             Icon(icon, color: cyan, size: 46),

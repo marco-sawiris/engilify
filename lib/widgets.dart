@@ -14,17 +14,21 @@ class GlassCard extends StatelessWidget {
   final EdgeInsets padding;
   final double radius;
   final double strength;
+  // شدة لون التعبئة: 0 = من غير لون خالص (حدود ولمعة وتمويه بس)، 1 = الافتراضي.
+  final double fill;
   const GlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.radius = 28,
     this.strength = 1,
+    this.fill = 1.0,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = strength.clamp(0.0, 2.0);
+    final f = fill.clamp(0.0, 1.0);
     final r = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -48,14 +52,14 @@ class GlassCard extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: r,
-                    color: const Color(0xFF000000).withValues(alpha: 0.28),
+                    color: const Color(0xFF000000).withValues(alpha: 0.28 * f),
                     gradient: LinearGradient(
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                       colors: [
-                        Colors.white.withValues(alpha: 0.17),
-                        glassTint.withValues(alpha: 0.12),
-                        Colors.white.withValues(alpha: 0.035),
+                        Colors.white.withValues(alpha: 0.17 * f),
+                        glassTint.withValues(alpha: 0.12 * f),
+                        Colors.white.withValues(alpha: 0.035 * f),
                       ],
                     ),
                   ),
@@ -236,8 +240,8 @@ class BgBackdrop extends StatelessWidget {
                       Colors.white.withValues(alpha: 0.80 * bg.scrim)
                     ]
                   : [
-                      Colors.black.withValues(alpha: (bg.video != null ? 0.74 : 0.46) * bg.scrim),
-                      Colors.black.withValues(alpha: (bg.video != null ? 0.92 : 0.84) * bg.scrim)
+                      Colors.black.withValues(alpha: (bg.video != null ? 0.84 : 0.46) * bg.scrim),
+                      Colors.black.withValues(alpha: (bg.video != null ? 0.96 : 0.84) * bg.scrim)
                     ],
             ),
           ),
@@ -443,6 +447,15 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
     if (mounted && c != null) {
       if (!c.value.isPlaying) c.play();
       setState(() => _c = c);
+    }
+  }
+
+  @override
+  void didUpdateWidget(VideoBackdrop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.asset != widget.asset) {
+      _c = null;
+      _start();
     }
   }
 
@@ -673,4 +686,213 @@ class PickerGradient extends StatelessWidget {
         ),
         child: child,
       );
+}
+
+/// عدسة زجاج سائل (تجربة من مرجع ماركو): بلور قوي + انعكاسان متقابلان +
+/// حافة مضيئة (caustic) ولمعة داخلية. للعرض على زرارين فقط قبل التعميم.
+class LiquidGlass extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  const LiquidGlass({super.key, required this.child, this.radius = 999});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: [
+          BoxShadow(color: const Color(0xFF04101F).withValues(alpha: 0.45), blurRadius: 22, offset: const Offset(0, 10)),
+          BoxShadow(color: Colors.white.withValues(alpha: 0.10), blurRadius: 18, offset: const Offset(0, -4)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Stack(children: [
+            child,
+            // تعبئة العدسة فوق المحتوى: مركز أفتح قليلاً (إحساس السماكة)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.35),
+                      radius: 1.15,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.10),
+                        royal.withValues(alpha: 0.16),
+                        Colors.black.withValues(alpha: 0.10),
+                      ],
+                      stops: const [0.0, 0.55, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // لمعة داخلية حادة أعلى-اليمين (inset highlight)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0.92, -0.92),
+                      radius: 0.55,
+                      colors: [Colors.white.withValues(alpha: 0.5), Colors.white.withValues(alpha: 0.0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // لمعة مقابلة أسفل-الشمال (dual opposing)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.92, 0.92),
+                      radius: 0.6,
+                      colors: [Colors.white.withValues(alpha: 0.3), Colors.white.withValues(alpha: 0.0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // انعكاس سينمائي واسع أعلى-الشمال (حجم العدسة)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.75, -0.85),
+                      radius: 0.85,
+                      colors: [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // حافة العدسة المضيئة
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: r,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.38), width: 1.0),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// مرجع ماركو التاني: زجاج مصنفر + إطار ضوئي conic بيلف حوالين الزرار.
+/// للعرض على زرارين فقط قبل التعميم.
+class LiquidGlassConic extends StatefulWidget {
+  final Widget child;
+  final double radius;
+  final EdgeInsets padding;
+  const LiquidGlassConic({super.key, required this.child, this.radius = 999, this.padding = EdgeInsets.zero});
+
+  @override
+  State<LiquidGlassConic> createState() => _LiquidGlassConicState();
+}
+
+class _LiquidGlassConicState extends State<LiquidGlassConic> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(widget.radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: [
+          BoxShadow(color: const Color(0xFF04101F).withValues(alpha: 0.42), blurRadius: 20, offset: const Offset(0, 10)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Stack(children: [
+            // عمق مصنفر: فتحة علوية هادية لغمقان سفلي خفيف
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.14),
+                      royal.withValues(alpha: 0.10),
+                      Colors.black.withValues(alpha: 0.14),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // الإطار الضوئي اللافّ (conic rim)
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) => CustomPaint(painter: _ConicRimPainter(_c.value, widget.radius)),
+              ),
+            ),
+            Padding(padding: widget.padding, child: widget.child),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConicRimPainter extends CustomPainter {
+  final double t;
+  final double radius;
+  _ConicRimPainter(this.t, this.radius);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..shader = SweepGradient(
+        transform: GradientRotation(t * 2 * 3.14159265),
+        colors: [
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: 0.85),
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: 0.0),
+          const Color(0xFF8FD8FF).withValues(alpha: 0.45),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+        stops: const [0.0, 0.10, 0.26, 0.52, 0.62, 0.78],
+      ).createShader(rect);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(1.3), Radius.circular(radius >= 999 ? size.height / 2 : radius)),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ConicRimPainter old) => old.t != t;
 }

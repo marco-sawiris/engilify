@@ -103,7 +103,21 @@ void main() {
     final r = ReaderScreen(bookIndex: 40, chapter: 1, track: tracks.first, previewVerse: 4, previewGroup: 2);
     await shoot(tester, 'v-fire', const HomeScreen(), '40-home');
     await shoot(tester, 'v-fire', r, '30-player');
-    await sheet(tester, 'v-fire', r, Icons.spa_outlined, '31-player-ambient');
+    AppState.bgId.value = 'v-fire';
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(r));
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byIcon(Icons.spa_outlined).last);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('final/31-player-ambient.png'));
     await sheet(tester, 'v-fire', r, Icons.nightlight_outlined, '32-player-sleep');
   });
 

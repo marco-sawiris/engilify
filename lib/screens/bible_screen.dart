@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -173,10 +172,12 @@ class _CovenantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(28);
+    const shadows = [
+      Shadow(color: Color(0xE6000000), blurRadius: 10, offset: Offset(0, 2)),
+      Shadow(color: Color(0xB3000000), blurRadius: 3),
+    ];
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.end,
       children: [
         Text(
           title,
@@ -184,59 +185,45 @@ class _CovenantCard extends StatelessWidget {
             color: lbni,
             fontSize: 24,
             fontWeight: FontWeight.w800,
+            shadows: shadows,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: TextStyle(color: lbni.withValues(alpha: 0.8), fontSize: 12.5),
+          style: TextStyle(
+            color: lbni.withValues(alpha: 0.85),
+            fontSize: 12.5,
+            shadows: shadows,
+          ),
         ),
       ],
     );
+    // الصورة فقط: الاسم وعدد الأسفار فوق الصورة، من غير شريط.
+    final body = Stack(
+      children: [
+        AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Image.asset(header, fit: BoxFit.cover),
+        ),
+        Positioned(
+          right: 20,
+          left: 20,
+          bottom: 14,
+          child: text,
+        ),
+      ],
+    );
+    // المعتمد من ماركو: صورة فقط بإطار زجاجي شفاف من غير لون ولا شريط.
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            height: 188,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              color: Colors.white.withValues(alpha: 0.07),
-              border: Border.all(color: glassBorderHi, width: 1.1),
-            ),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 104,
-                  width: double.infinity,
-                  child: ShaderMask(
-                    shaderCallback: (r) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Colors.white, Colors.white, Colors.transparent],
-                      stops: [0, 0.6, 1],
-                    ).createShader(r),
-                    blendMode: BlendMode.dstIn,
-                    child: Image.asset(
-                      header,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(-0.6, -0.55),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                    child: SizedBox(width: double.infinity, child: text),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      child: GlassCard(
+        padding: EdgeInsets.zero,
+        radius: 28,
+        strength: 0.55,
+        fill: 0,
+        child: body,
       ),
     );
   }

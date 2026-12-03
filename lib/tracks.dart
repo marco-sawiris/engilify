@@ -101,6 +101,8 @@ List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, 
         bookIndex: b.bookIndex,
         bookName: b.bookName,
         chapter: c,
+        // مزامنة الآيات متاحة لمرقس 1-16 بصوت برسوم (توقيتات محلية في assets/timings.json)
+        syncKey: (prefix == 'barsoum' && b.id == 'MRK' && c >= 1 && c <= 16) ? 'barsoum-mark$c' : null,
       ));
     }
   }

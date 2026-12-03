@@ -102,12 +102,19 @@ class AppState {
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
   static final tashkeel = ValueNotifier<bool>(true);
   static final focusMode = ValueNotifier<bool>(false);
+  /// عرض فقرة فقرة: فقرة واحدة في المرة.
+  static final paraMode = ValueNotifier<bool>(false);
   /// تغميق الخلفية: 0 بدون، 1 خفيف، 2 متوسط، 3 قوي. اللون: 0 أسود، 1 كحلي
   static final bgDim = ValueNotifier<int>(0);
   static final bgTint = ValueNotifier<int>(0);
   static const dimAlpha = [0.0, 0.15, 0.30, 0.50];
   /// وزن خط الآيات: 0 رفيع، 1 عادي، 2 سميك
   static final fontWeightStep = ValueNotifier<int>(1);
+
+  /// خط نص الآيات: cairo (الافتراضي)، amiri، almarai. واجهة التطبيق تفضل Cairo دائماً.
+  static final fontFamily = ValueNotifier<String>('cairo');
+  static String get verseFontFamily =>
+      const {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'}[fontFamily.value] ?? 'Cairo';
   static FontWeight get verseWeight => const [FontWeight.w400, FontWeight.w500, FontWeight.w700][fontWeightStep.value.clamp(0, 2)];
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
@@ -135,9 +142,11 @@ class AppState {
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
     focusMode.value = prefs.getBool('focus_mode') ?? false;
+    paraMode.value = prefs.getBool('para_mode') ?? false;
     bgDim.value = (prefs.getInt('bg_dim') ?? 0).clamp(0, 3);
     bgTint.value = (prefs.getInt('bg_tint') ?? 0).clamp(0, 1);
     fontWeightStep.value = (prefs.getInt('font_weight_step') ?? 1).clamp(0, 2);
+    fontFamily.value = prefs.getString('font_family') ?? 'cairo';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
@@ -229,6 +238,11 @@ class AppState {
     prefs.setBool('focus_mode', v);
   }
 
+  static void setParaMode(bool v) {
+    paraMode.value = v;
+    prefs.setBool('para_mode', v);
+  }
+
   static void setTashkeel(bool v) {
     tashkeel.value = v;
     prefs.setBool('tashkeel', v);
@@ -237,6 +251,11 @@ class AppState {
   /// شيل الحركات من النص العربي.
   static String stripTashkeel(String s) =>
       s.replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]'), '');
+
+  static void setFontFamily(String v) {
+    fontFamily.value = v;
+    prefs.setString('font_family', v);
+  }
 
   static void setFontScale(double v) {
     fontScale.value = v;

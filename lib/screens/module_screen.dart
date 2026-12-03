@@ -127,9 +127,8 @@ class EntryRow extends StatelessWidget {
           splashColor: cyan.withValues(alpha: 0.08),
           highlightColor: Colors.white.withValues(alpha: 0.035),
           onTap: onTap,
-          child: GlassCard(
+          child: LiquidGlassConic(
             radius: 18,
-            strength: 0.55,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
           children: [
@@ -208,7 +207,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           context,
                           MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
                         ),
-                        child: GlassCard(
+                        child: LiquidGlassConic(
                           child: Row(
                             children: [
                               const Icon(Icons.today, color: cyan, size: 22),

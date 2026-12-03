@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
-import '../tracks.dart';
 import '../widgets.dart';
-
-/// رقم النسخة المعروض: ثابت "3" بقرار ماركو، مش مربوط بـpubspec.
-const String kAppVersion = '3';
 
 /// شاشة "عن التطبيق" مختصرة. التفاصيل الكاملة للمصادر والتراخيص في CREDITS.md بالمستودع.
 class AboutScreen extends StatelessWidget {
@@ -70,22 +66,6 @@ class AboutScreen extends StatelessWidget {
                           _p(fg, 'جميع الحقوق محفوظة.'),
                           _p(fg, 'التطبيق وتصميماته وأكوادُه ومكوناته الأصلية ومستودع المشروع محمية بحقوق الملكية الفكرية، وهي ملك حصري لمالك التطبيق ومصممه.'),
                           _p(fg, 'لا يُسمح بالنسخ أو التعديل أو النشر أو إعادة الاستخدام دون إذن كتابي مسبق من المالك.'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    GlassCard(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('الإصدار $kAppVersion', style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12.5)),
-                          const SizedBox(height: 12),
-                          Text('النصوص والتسجيلات ملك أصحابها.',
-                              style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13.5, height: 1.7)),
-                          const SizedBox(height: 12),
-                          Text(kOnavAttribution,
-                              style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12, height: 1.7)),
                         ],
                       ),
                     ),

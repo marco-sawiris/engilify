@@ -73,9 +73,8 @@ class _ModuleRow extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: GlassCard(
+          child: LiquidGlassConic(
             radius: 20,
-            strength: 0.65,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
