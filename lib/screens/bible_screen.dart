@@ -95,28 +95,35 @@ class BibleScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         // ترتيب بصري: العلامات أقصى اليمين، إحصائيات في النص،
                         // عن التطبيق أقصى الشمال (طلب ماركو باللفظ: «اعكس مكان
-                        // العلامات وعن التطبيق»).
+                        // العلامات وعن التطبيق»). التلاتة بنفس العرض والارتفاع
+                        // والإطار، موزعين بالتساوي على الصف.
                         Row(
                           children: [
-                            _TextAction(
-                              icon: Icons.bookmark_outline,
-                              title: 'العلامات',
-                              onTap: () =>
-                                  _open(context, const LibraryScreen()),
+                            Expanded(
+                              child: _TextAction(
+                                icon: Icons.bookmark_outline,
+                                title: 'العلامات',
+                                onTap: () =>
+                                    _open(context, const LibraryScreen()),
+                              ),
                             ),
-                            const Spacer(),
-                            _TextAction(
-                              icon: Icons.insights_outlined,
-                              title: 'إحصائيات',
-                              onTap: () =>
-                                  _open(context, const LibraryScreen(initialTab: 1)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _TextAction(
+                                icon: Icons.insights_outlined,
+                                title: 'إحصائيات',
+                                onTap: () => _open(
+                                    context, const LibraryScreen(initialTab: 1)),
+                              ),
                             ),
-                            const Spacer(),
-                            _TextAction(
-                              icon: Icons.info_outline,
-                              title: 'عن التطبيق',
-                              onTap: () =>
-                                  _open(context, const LibraryScreen(scrollToAbout: true)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _TextAction(
+                                icon: Icons.info_outline,
+                                title: 'عن التطبيق',
+                                onTap: () => _open(context,
+                                    const LibraryScreen(scrollToAbout: true)),
+                              ),
                             ),
                           ],
                         ),
@@ -1120,12 +1127,15 @@ class _TextAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassLens(
       height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      // بدون حشوة جانبية: المحتوى متوسط أصلاً، والحشوة كانت بتضيّق المكان
+      // فأطول كلمة («عن التطبيق») بتعمل overflow بشريط أحمر في الديباج.
+      padding: EdgeInsets.zero,
       onTap: onTap,
       caustic: false,
       innerRim: false,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.max,
         children: [
           Icon(icon, color: accentNow(), size: 17),
           const SizedBox(width: 7),
