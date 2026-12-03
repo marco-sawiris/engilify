@@ -1,4 +1,3 @@
-import '../remote_video.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -32,9 +31,7 @@ class _SetupScreenState extends State<SetupScreen> {
     super.dispose();
   }
 
-  List<BgTheme> _bgChoices() => AppState.backgrounds
-      .where((b) => !RemoteVideo.isRemote(b.video) || RemoteVideo.has(RemoteVideo.nameOf(b.video!)))
-      .toList();
+  List<BgTheme> _bgChoices() => AppState.backgrounds;
 
   @override
   Widget build(BuildContext context) {

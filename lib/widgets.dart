@@ -1,5 +1,3 @@
-import 'dart:io';
-import 'remote_video.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -220,7 +218,7 @@ class BgBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (bg.video != null && (!RemoteVideo.isRemote(bg.video) || RemoteVideo.has(RemoteVideo.nameOf(bg.video!))))
+        if (bg.video != null)
           VideoBackdrop(asset: bg.video!, poster: bg.asset)
         else if (bg.asset != null)
           ImageFiltered(
@@ -383,16 +381,10 @@ class _SharedVideo {
   static Future<VideoPlayerController?> _open(String asset) async {
     for (var i = 0; i < 3; i++) {
       final opts = VideoPlayerOptions(mixWithOthers: true);
-      VideoPlayerController c;
-      if (RemoteVideo.isRemote(asset)) {
-        final p = await RemoteVideo.path(RemoteVideo.nameOf(asset));
-        if (p == null) break;
-        c = VideoPlayerController.file(File(p), videoPlayerOptions: opts);
-      } else {
-        c = VideoPlayerController.asset(asset, videoPlayerOptions: opts);
-      }
+      final c = VideoPlayerController.asset(asset, videoPlayerOptions: opts);
       try {
-        await c.initialize();
+        // مهلة التهيئة: أي تعليق صامت يتحول لخطأ ظاهر بدل صورة ثابتة من غير تفسير.
+        await c.initialize().timeout(const Duration(seconds: 8));
         await c.setLooping(true);
         await c.setVolume(0);
         await c.play();
@@ -418,6 +410,7 @@ class _SharedVideo {
     _pending.remove(asset);
     return null;
   }
+
 
   static void resumeAll() {
     for (final c in _map.values) {
@@ -793,11 +786,18 @@ class LiquidGlass extends StatelessWidget {
 
 /// مرجع ماركو التاني: زجاج مصنفر + إطار ضوئي conic بيلف حوالين الزرار.
 /// للعرض على زرارين فقط قبل التعميم.
+/// للرندر بس: بيئة الاختبار مفيهاش مشغل فيديو فالتهيئة بتفشل عمدًا
+/// وشريط الخطأ بيلوث الرندر. بيمسحه بعد ما تجارب التهيئة تخلص.
+@visibleForTesting
+void debugClearVideoError() => _SharedVideo.error.value = null;
+
 class LiquidGlassConic extends StatefulWidget {
   final Widget child;
   final double radius;
   final EdgeInsets padding;
-  const LiquidGlassConic({super.key, required this.child, this.radius = 999, this.padding = EdgeInsets.zero});
+  /// الإطار الضوئي اللافّ. ماركو شاله من كروت الرئيسية: rim: false هناك.
+  final bool rim;
+  const LiquidGlassConic({super.key, required this.child, this.radius = 999, this.padding = EdgeInsets.zero, this.rim = true});
 
   @override
   State<LiquidGlassConic> createState() => _LiquidGlassConicState();
@@ -809,7 +809,8 @@ class _LiquidGlassConicState extends State<LiquidGlassConic> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200))..repeat();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+    if (widget.rim) _c.repeat();
   }
 
   @override
@@ -824,6 +825,8 @@ class _LiquidGlassConicState extends State<LiquidGlassConic> with SingleTickerPr
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
+        // من غير الإطار اللافّ: حد ساكن خفيف عشان حرف الزجاج يفضل مقروء
+        border: widget.rim ? null : Border.all(color: Colors.white.withValues(alpha: 0.14)),
         boxShadow: [
           BoxShadow(color: const Color(0xFF04101F).withValues(alpha: 0.42), blurRadius: 20, offset: const Offset(0, 10)),
         ],
@@ -850,12 +853,13 @@ class _LiquidGlassConicState extends State<LiquidGlassConic> with SingleTickerPr
               ),
             ),
             // الإطار الضوئي اللافّ (conic rim)
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) => CustomPaint(painter: _ConicRimPainter(_c.value, widget.radius)),
+            if (widget.rim)
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _c,
+                  builder: (context, _) => CustomPaint(painter: _ConicRimPainter(_c.value, widget.radius)),
+                ),
               ),
-            ),
             Padding(padding: widget.padding, child: widget.child),
           ]),
         ),

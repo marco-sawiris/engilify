@@ -58,7 +58,7 @@ class HomeCardsScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  _VerseCard(),
+                  HomeVerseCard(),
                   const SizedBox(height: 26),
                   IntrinsicHeight(
                     child: Row(
@@ -115,8 +115,11 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-class _VerseCard extends StatelessWidget {
-  const _VerseCard();
+/// كارت آية اليوم في الرئيسية (بيستخدمه تصميم الكروت ومقترح الهيكلة الجديدة).
+class HomeVerseCard extends StatelessWidget {
+  /// glass: نفس الكارت بأسلوب الزجاج المصنفر (لمقترح الهيكلة الجديدة).
+  final bool glass;
+  const HomeVerseCard({super.key, this.glass = false});
 
   @override
   Widget build(BuildContext context) {
@@ -127,14 +130,15 @@ class _VerseCard extends StatelessWidget {
       future: Bible.load(),
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return Container(height: 190, decoration: _cardDecoration());
+          return glass
+              ? const LiquidGlassConic(radius: 18, rim: false, child: SizedBox(height: 190))
+              : Container(height: 190, decoration: _cardDecoration());
         }
         final i = Bible.indexOfBook(ref[0] as String);
         if (i < 0) return const SizedBox(height: 0);
         final text = Bible.books[i].chapters[(ref[1] as int) - 1][(ref[2] as int) - 1];
-        return Container(
+        final content = Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          decoration: _cardDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -170,6 +174,9 @@ class _VerseCard extends StatelessWidget {
             ],
           ),
         );
+        return glass
+            ? LiquidGlassConic(radius: 18, rim: false, child: content)
+            : Container(decoration: _cardDecoration(), child: content);
       },
     );
   }
@@ -195,6 +202,7 @@ class _ModuleCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: LiquidGlassConic(
         radius: 18,
+        rim: false, // ماركو: شيل الأضواء اللي شغالة من كروت الرئيسية
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
         child: Column(
           children: [

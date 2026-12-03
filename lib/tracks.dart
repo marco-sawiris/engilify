@@ -1,3 +1,4 @@
+import 'bible.dart';
 import 'hosted_audio.dart';
 
 /// ONAV: Biblica Open New Arabic Version (CC BY-SA 4.0). صوت بس، بيتبث من موقع ebible.org الرسمي، مفيش استضافة عندنا.
@@ -45,6 +46,17 @@ List<Track> onavTracks() {
 
 bool trackIsBook(Track t, int bookIndex, String bookName) =>
     t.bookIndex != null ? t.bookIndex == bookIndex : t.bookName == bookName;
+
+/// تراك الإصحاح اللي بعده لنفس القارئ، أو null لو مش متسجل (آخر إصحاح متاح).
+/// بيستخدم نفس منطق اختيار التراك في شاشة القراءة.
+Track? nextChapterTrack(int bookIndex, int chapter, String reader) {
+  if (bookIndex < 0 || bookIndex >= Bible.books.length) return null;
+  final name = Bible.books[bookIndex].name;
+  for (final x in tracks) {
+    if (trackIsBook(x, bookIndex, name) && x.chapter == chapter + 1 && x.subtitle == reader) return x;
+  }
+  return null;
+}
 
 class Track {
   final String id;

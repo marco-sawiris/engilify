@@ -8,7 +8,6 @@ import 'package:engilify/commentary.dart';
 import 'package:engilify/screens/daily_readings_screen.dart';
 import 'package:engilify/screens/bible_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
-import 'package:engilify/remote_video.dart';
 import 'package:engilify/widgets.dart';
 import 'player_test.dart' show loadCairo, host;
 
@@ -57,7 +56,6 @@ void main() {
   }
 
   testWidgets('bg video picker', (tester) async {
-    RemoteVideo.debugSet(have: {'bg-candles.mp4'}, loading: {'bg-train.mp4': 0.45});
     await shoot(
         tester,
         Scaffold(

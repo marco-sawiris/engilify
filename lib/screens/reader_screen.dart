@@ -15,7 +15,6 @@ import '../offline.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
 import '../reading_plan.dart' show arNum;
-import '../remote_video.dart';
 import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
@@ -63,6 +62,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   ReaderAudio? _audio;
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<void>? _stateSub;
+  StreamSubscription<void>? _completeSub;
   Duration _pos = Duration.zero;
   Duration _dur = Duration.zero;
   bool _playing = false;
@@ -133,6 +133,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (mounted) setState(() => _dur = d);
     });
     _posSub = a.player.onPositionChanged.listen(_onPos);
+    _completeSub = a.player.onPlayerComplete.listen((_) => _advanceChapter());
     _stateSub = a.player.onPlayerStateChanged.listen((s) {
       final on = s == PlayerState.playing;
       // الصوت الخلفي يشتغل مع القراءة ويقف معاها
@@ -172,6 +173,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (trackIsBook(x, widget.bookIndex, name) && x.chapter == widget.chapter && x.subtitle == reader) return x;
     }
     return null;
+  }
+
+  /// الصوت خلّص الإصحاح للآخر: ندخل على الإصحاح اللي بعده بنفس القارئ
+  /// ونكمّل تشغيل لوحدها. لو مفيش تسجيل للإصحاح اللي بعده بنفس الصوت
+  /// (أو دي آخر إصحاحات السفر المتاحة) يقف عادي من غير ما نفبرك حاجة.
+  void _advanceChapter() {
+    final t = widget.track;
+    if (t == null || !mounted) return;
+    final nt = nextChapterTrack(widget.bookIndex, widget.chapter, t.subtitle);
+    if (nt == null) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+          bookIndex: widget.bookIndex,
+          chapter: widget.chapter + 1,
+          track: nt,
+          autoPlay: true,
+        ),
+      ),
+    );
   }
 
   void _switchReader(Track t) {
@@ -459,6 +481,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     _paraCtl?.dispose();
     _posSub?.cancel();
+    _completeSub?.cancel();
     _sleepTimer?.cancel();
     _stateSub?.cancel();
     _audio?.player.pause();
@@ -783,8 +806,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return spans;
   }
 
-  /// المسافة تحت النص عشان المشغل: أقل لما يكون مطوي.
-  double get _playerPad => widget.track == null ? 40 : (_collapsed ? 110 : 270);
+  /// المسافة تحت النص على قد الأشرطة العائمة الفعلية + هامش أمان، عشان
+  /// آخر آية تطلع فوق الأزرار وما تتغطيش: «خيارات القراءة» (~52) + «اسمع
+  /// الكتاب المقدس بصوت» (~82 لو في قارئ متاح للإصحاح) + هامش (~26).
+  double get _playerPad {
+    if (widget.track != null) return _collapsed ? 110 : 270;
+    final listen = _pickerReaders.any((r) => _trackFor(r.$1) != null);
+    return 62 + (listen ? 82 : 0) + 26;
+  }
 
   void _setCollapsed(bool c) {
     setState(() => _collapsed = c);
@@ -2247,21 +2276,7 @@ class _BgPickerState extends State<_BgPicker> {
               final b = pics[i];
               final on = b.id == sel;
               return GestureDetector(
-                onTap: () async {
-                  if (RemoteVideo.isRemote(b.video)) {
-                    final name = RemoteVideo.nameOf(b.video!);
-                    if (RemoteVideo.downloading(name)) return;
-                    if (!RemoteVideo.has(name)) {
-                      final ok = await RemoteVideo.download(name);
-                      if (!ok) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              content: Text('تعذر تنزيل الفيديو. تأكد من الإنترنت وجرب تاني.')));
-                        }
-                        return;
-                      }
-                    }
-                  }
+                onTap: () {
                   AppState.setBg(b.id);
                   widget.onPick();
                 },
@@ -2275,61 +2290,7 @@ class _BgPickerState extends State<_BgPicker> {
                         color: b.color,
                       ),
                       child: Stack(children: [
-                        if (RemoteVideo.isRemote(b.video))
-                          Positioned.fill(
-                            child: ValueListenableBuilder<int>(
-                              valueListenable: RemoteVideo.tick,
-                              builder: (context, _, __) {
-                                final name = RemoteVideo.nameOf(b.video!);
-                                final have = RemoteVideo.has(name);
-                                final prog = RemoteVideo.progress[name];
-                                return Stack(children: [
-                                  if (!have)
-                                    Positioned.fill(
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(13),
-                                          color: Colors.black.withValues(alpha: 0.38),
-                                        ),
-                                      ),
-                                    ),
-                                  Center(
-                                    child: prog != null
-                                        ? SizedBox(
-                                            width: 40, height: 40,
-                                            child: Stack(alignment: Alignment.center, children: [
-                                              CircularProgressIndicator(
-                                                  value: prog > 0 ? prog : null, strokeWidth: 3, color: accentNow()),
-                                              Text('${(prog * 100).round()}',
-                                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                                            ]),
-                                          )
-                                        : Container(
-                                            width: 34, height: 34,
-                                            decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.black.withValues(alpha: 0.55),
-                                                border: Border.all(color: Colors.white70)),
-                                            child: Icon(
-                                                !have
-                                                    ? Icons.download_rounded
-                                                    : (on ? Icons.check : Icons.play_arrow_rounded),
-                                                size: 20,
-                                                color: on ? accentNow() : Colors.white),
-                                          ),
-                                  ),
-                                  if (!have && prog == null && b.size > 0)
-                                    Positioned(
-                                      bottom: 6, left: 0, right: 0,
-                                      child: Text('${(b.size / 1048576).toStringAsFixed(1)} ميجا',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(fontSize: 10, color: Colors.white70)),
-                                    ),
-                                ]);
-                              },
-                            ),
-                          )
-                        else if (b.video != null)
+                        if (b.video != null)
                           Center(
                             child: Container(
                               width: 34, height: 34,

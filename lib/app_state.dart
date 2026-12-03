@@ -1,4 +1,3 @@
-import 'remote_video.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -156,7 +155,6 @@ class AppState {
     planDone = (prefs.getStringList('planDone') ?? []).toSet();
 
     backgrounds = await _loadManifest<BgTheme>('assets/bg/manifest.json', BgTheme.fromJson);
-    await RemoteVideo.refresh();
     ambients = await _loadManifest<Ambient>('assets/ambient/manifest.json', Ambient.fromJson);
     if (backgrounds.isEmpty) {
       backgrounds = const [BgTheme(id: 'c-navy', label: 'كحلي سادة', color: deepNavy, credit: 'لون سادة')];
@@ -179,7 +177,8 @@ class AppState {
   }
 
   /// خلفية التطبيق الثابتة (كل الشاشات ما عدا القراءة). اختيار المستخدم من خيارات القراءة بيأثر على شاشة القراءة بس.
-  static const String baseBgId = 'v-blue';
+  /// خلفية التطبيق الأساسية. مش ثابتة عشان الرندر يقدر يبدّلها في الاختبار.
+  static String baseBgId = 'v-blue';
   static BgTheme baseBg() => bgById(baseBgId);
 
   static BgTheme bgById(String id) =>
