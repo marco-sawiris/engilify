@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 
 
 import 'app_state.dart';
+import 'listen_stats.dart';
 import 'offline.dart';
 
 /// Both the reader and the ambient bed use this context: no audio focus
@@ -73,10 +74,15 @@ class AmbientEngine {
 
 class ReaderAudio {
   final AudioPlayer player = AudioPlayer();
+  bool _statsAttached = false;
   String? _loaded;
   bool ready = false;
 
   Future<void> load(String asset) async {
+    if (!_statsAttached) {
+      _statsAttached = true;
+      ListenStats.attach(player);
+    }
     if (ready && _loaded == asset) return;
     ready = false;
     await player.setAudioContext(mixingContext());

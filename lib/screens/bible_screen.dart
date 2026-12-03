@@ -8,6 +8,7 @@ import '../widgets.dart';
 import 'reader_screen.dart';
 import 'search_screen.dart';
 import 'bookmarks_screen.dart';
+import 'library_screen.dart';
 import 'about_screen.dart';
 
 const List<String> _ordinals = [
@@ -98,14 +99,14 @@ class BibleScreen extends StatelessWidget {
                               icon: Icons.bookmark_outline,
                               title: 'العلامات',
                               onTap: () =>
-                                  _open(context, const BookmarksScreen()),
+                                  _open(context, const LibraryScreen()),
                             ),
                             const Spacer(),
                             _TextAction(
                               icon: Icons.info_outline,
                               title: 'عن التطبيق',
                               onTap: () =>
-                                  _open(context, const AboutScreen()),
+                                  _open(context, const LibraryScreen(scrollToAbout: true)),
                             ),
                           ],
                         ),
@@ -210,6 +211,8 @@ class _CovenantCard extends StatelessWidget {
       radius: BorderRadius.circular(28),
       padding: EdgeInsets.zero,
       onTap: onTap,
+      caustic: false,
+      innerRim: false,
       child: body,
     );
   }

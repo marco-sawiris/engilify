@@ -928,6 +928,10 @@ class GlassLens extends StatelessWidget {
   final double? height;
   final EdgeInsetsGeometry padding;
   final BorderRadius radius;
+  /// الكاوستك الغامق والإطار الداخلي التاني بيتقفلوا في الكروت المصورة (صورة معتمة
+  /// جواها إطار خاص بيها)، عشان العدسة تبقي إطار واحد مش إطارين متداخلين.
+  final bool caustic;
+  final bool innerRim;
   const GlassLens({
     super.key,
     required this.child,
@@ -935,6 +939,8 @@ class GlassLens extends StatelessWidget {
     this.height,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.radius = const BorderRadius.all(Radius.circular(100)),
+    this.caustic = true,
+    this.innerRim = true,
   });
 
   @override
@@ -972,6 +978,7 @@ class GlassLens extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     // :before — الكاوستك الداخلي الغامق (إطار أسود مبلور داخلي)
+                    if (caustic)
                     Positioned.fill(
                       child: ImageFiltered(
                         imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
@@ -1034,6 +1041,7 @@ class GlassLens extends StatelessWidget {
                       ),
                     ),
                     // circle-overlay — الإطار الداخلي الرفيع المبلور قليلاً
+                    if (innerRim)
                     Positioned.fill(
                       child: ImageFiltered(
                         imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),

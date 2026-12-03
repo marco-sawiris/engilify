@@ -281,6 +281,19 @@ class AppState {
     prefs.setString('lastVerseKey', '$book|$chapter|$verse');
   }
 
+  /// سجل آخر القراءات: كل إصحاح بيتفتح بيتسجل هنا (الأحدث أولاً، بحد أقصى ٣٠)،
+  /// والتقدم بيقرأ لحظيا من الآية المحفوظة — فكل اللي بيتعرض حقيقي.
+  static List<String> get recentReads => prefs.getStringList('recentReads') ?? [];
+
+  static void recordChapterOpen(int bookIndex, int chapter) {
+    final key = '$bookIndex|$chapter';
+    final l = recentReads;
+    l.removeWhere((e) => e.startsWith('$key|'));
+    l.insert(0, '$key|${DateTime.now().millisecondsSinceEpoch ~/ 60000}');
+    if (l.length > 30) l.removeRange(30, l.length);
+    prefs.setStringList('recentReads', l);
+  }
+
   static void markRead(int bookIndex, int chapter) {
     final key = '$bookIndex:$chapter';
     if (readChapters.add(key)) {

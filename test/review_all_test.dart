@@ -9,6 +9,8 @@ import 'package:engilify/screens/splash_screen.dart';
 import 'package:engilify/screens/module_screen.dart';
 import 'package:engilify/screens/home_dir_d.dart';
 import 'package:engilify/screens/agpeya_screen.dart';
+import 'package:engilify/screens/about_screen.dart';
+import 'package:engilify/screens/library_screen.dart';
 import 'package:engilify/screens/mangalia_screen.dart';
 import 'package:engilify/screens/plan_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
@@ -58,6 +60,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
   }));
   testWidgets('rv-splash', (t) async => shoot(t, const SplashScreen(progress: 0.87), 'rv-splash'));
+  testWidgets('rv-library', (t) async => shoot(t, const LibraryScreen(), 'rv-library'));
+  testWidgets('rv-library-stats', (t) async => shoot(t, const LibraryScreen(initialTab: 1), 'rv-library-stats'));
+  testWidgets('rv-library-recent', (t) async => shoot(t, const LibraryScreen(initialTab: 2), 'rv-library-recent'));
+  testWidgets('rv-about', (t) async => shoot(t, const AboutScreen(), 'rv-about'));
   testWidgets('rv-hour', (t) async => shoot(t, ModuleScreen(module: ContentRegistry.byId('agpeya')), 'rv-hour', after: () async {
     await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
     await t.pump(const Duration(milliseconds: 500));

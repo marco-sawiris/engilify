@@ -122,6 +122,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _en = AppState.prefs.getBool('bible_lang_en') ?? false;
     AppState.savePosition(Bible.books[widget.bookIndex].name, widget.chapter);
     AppState.markRead(widget.bookIndex, widget.chapter);
+    AppState.recordChapterOpen(widget.bookIndex, widget.chapter);
     Highlights.load();
     _collapsed = AppState.prefs.getBool('player_collapsed') ?? false;
     if (widget.previewVerse >= 0) {
