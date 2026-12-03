@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -30,6 +31,9 @@ class ReaderScreen extends StatefulWidget {
   /// لرندر المعاينة بس: يظهر التظليل على آية ومجموعة كلمات معيّنة.
   final int previewVerse;
   final int previewGroup;
+  /// معاينة/اختبار: يبدأ مفصول عن الصوت (زرار الرجوع ظاهر).
+  final bool previewDetached;
+  final double previewShare;
 
   /// آية يفتح عندها (من موضع القراءة المحفوظ)، 0 = من البداية.
   final int startVerse;
@@ -45,6 +49,8 @@ class ReaderScreen extends StatefulWidget {
     this.track,
     this.previewVerse = -1,
     this.previewGroup = 0,
+    this.previewDetached = false,
+    this.previewShare = 0,
     this.startVerse = 0,
     this.resumeVerse = -1,
     this.autoPlay = false,
@@ -80,8 +86,35 @@ class _ReaderScreenState extends State<ReaderScreen> {
   List<String> get _verses => (_en && _enVerses != null)
       ? _enVerses!
       : Bible.books[widget.bookIndex].chapters[widget.chapter - 1];
-  List<int>? get _starts =>
+  List<int>? get _realStarts =>
       widget.track?.syncKey == null ? null : AppState.timings[widget.track!.syncKey!];
+
+  /// بداية كل آية: التوقيتات الحقيقية لو موجودة، وإلا تقدير بنسبة طول نص الآية
+  /// على مدة الملف (تقريبي، بيخلّي النص يمشي مع الصوت في أي إصحاح).
+  List<int>? _estCache;
+  int _estKey = 0;
+  bool get _syncApprox => widget.track != null && _realStarts == null && _dur.inMilliseconds > 0;
+  List<int>? get _starts {
+    final real = _realStarts;
+    if (real != null) return real;
+    if (widget.track == null || _dur.inMilliseconds == 0) return null;
+    final key = _dur.inMilliseconds * 3 + (_en ? 1 : 0);
+    if (_estCache != null && _estKey == key) return _estCache;
+    final v = _verses;
+    final lens = v.map((t) => t.length + 8).toList();
+    final total = lens.fold<int>(0, (a, b) => a + b);
+    final out = <int>[];
+    var acc = 0;
+    for (final l in lens) {
+      out.add((acc * _dur.inMilliseconds / total).round());
+      acc += l;
+    }
+    _estKey = key;
+    return _estCache = out;
+  }
+
+  /// الليستة بتتبع الصوت لحد ما المستخدم يسحب بإيده؛ وقتها يظهر زرار الرجوع للآية الحالية.
+  bool _following = true;
 
   @override
   void initState() {
@@ -94,6 +127,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (widget.previewVerse >= 0) {
       _activeVerse = widget.previewVerse;
       _activeGroup = widget.previewGroup;
+      if (widget.previewDetached) {
+        _following = false;
+        _playing = true;
+      }
     }
     if (widget.track != null) _initAudio();
     if (widget.startVerse > 1 && widget.startVerse <= _verses.length) {
@@ -128,10 +165,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<void> _initAudio() async {
     final a = ReaderAudio();
     _audio = a;
-    await a.load(widget.track!.audio);
+    // الاشتراك قبل التحميل: الحدث بيطلع وقت setSource، ولو اتسجّل بعده بيفوت والمدة تفضل صفر
     a.player.onDurationChanged.listen((d) {
-      if (mounted) setState(() => _dur = d);
+      if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
     });
+    await a.load(widget.track!.audio);
+    final d0 = await a.player.getDuration();
+    if (mounted && d0 != null && d0.inMilliseconds > 0) setState(() => _dur = d0);
     _posSub = a.player.onPositionChanged.listen(_onPos);
     _completeSub = a.player.onPlayerComplete.listen((_) => _advanceChapter());
     _stateSub = a.player.onPlayerStateChanged.listen((s) {
@@ -314,7 +354,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  bool _durAsked = false;
+
   void _onPos(Duration p) {
+    if (_dur.inMilliseconds == 0 && !_durAsked && _audio != null) {
+      _durAsked = true;
+      _audio!.player.getDuration().then((d) {
+        _durAsked = false;
+        if (mounted && d != null && d.inMilliseconds > 0) setState(() => _dur = d);
+      });
+    }
     final starts = _starts;
     var verse = -1;
     var group = 0;
@@ -344,10 +393,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _activeGroup = group;
         _pos = p;
       });
-      if (changedVerse && verse >= 0) _scrollTo(verse);
+      if (changedVerse && verse >= 0 && _following) _scrollTo(verse);
+      if (changedVerse && verse >= 0 && !_following) {
+        WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && _verseVisible(verse)) setState(() => _following = true); });
+      }
     } else {
       setState(() => _pos = p);
     }
+  }
+
+  /// الآية ظاهرة فعلا في نافذة القايمة؟ (آية ما اتبنتش = مش ظاهرة)
+  bool _verseVisible(int verse) {
+    final ctx = _keys[verse]?.currentContext;
+    if (ctx == null || !ctx.mounted) return false;
+    final rb = ctx.findRenderObject();
+    final vp = Scrollable.maybeOf(ctx)?.context.findRenderObject();
+    if (rb is! RenderBox || vp is! RenderBox || !rb.attached || !vp.attached) return false;
+    final top = rb.localToGlobal(Offset.zero, ancestor: vp).dy;
+    return top + rb.size.height > 0 && top < vp.size.height;
   }
 
   void _scrollTo(int verse) {
@@ -359,9 +422,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
       }
       return;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _keys[verse]?.currentContext;
-      if (ctx != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      var ctx = _keys[verse]?.currentContext;
+      if (ctx == null && _scroll.hasClients && _verses.isNotEmpty) {
+        // الآية بعيدة وما اتبنتش لسه: نقرّب بالنسبة ثم نضبط.
+        final frac = verse / _verses.length;
+        _scroll.jumpTo((_scroll.position.maxScrollExtent * frac).clamp(0, _scroll.position.maxScrollExtent));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        ctx = _keys[verse]?.currentContext;
+      }
+      if (ctx != null && ctx.mounted) {
         Scrollable.ensureVisible(ctx, alignment: AppState.focusMode.value ? 0.5 : 0.35, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
       }
     });
@@ -504,6 +574,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<void> _seekToVerse(int verse) async {
     final starts = _starts;
     if (starts == null || verse >= starts.length) return;
+    _following = true;
     await _audio?.seek(Duration(milliseconds: starts[verse]));
     if (!_playing) await _audio?.play();
   }
@@ -548,21 +619,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
         if (next != null)
           SizedBox(
             width: double.infinity,
-            child: Material(
-              color: cyan,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _openChapter(next),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    const Icon(Icons.arrow_forward, color: deepNavy, size: 18),
-                    const SizedBox(width: 8),
-                    Text('التالي: ${label(next)}', style: const TextStyle(color: deepNavy, fontSize: 15, fontWeight: FontWeight.w800)),
-                  ]),
-                ),
-              ),
+            child: GlassLens(
+              radius: BorderRadius.circular(14),
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              onTap: () => _openChapter(next),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.arrow_forward, color: cyan, size: 18),
+                const SizedBox(width: 8),
+                Text('التالي: ${label(next)}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+              ]),
             ),
           ),
         if (prev != null)
@@ -652,7 +717,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             return _verseItem(i, fg, bg, size);
                           },
                         );
-                        if (!focus) return list;
+                        final watched = NotificationListener<ScrollNotification>(
+                          onNotification: (n) {
+                            // شريط "الصوت عند الآية" مربوط بالموضع الفعلي: بيظهر لما الآية اللي بتتقرأ تبقى برّه الشاشة بعد سحب المستخدم،
+                            // ويختفي أول ما تبقى ظاهرة تاني (بسحب أو بالرجوع التلقائي).
+                            if (_playing && _activeVerse >= 0) {
+                              final userDriven = (n is ScrollUpdateNotification && n.dragDetails != null) ||
+                                  (n is UserScrollNotification && n.direction != ScrollDirection.idle);
+                              final vis = _verseVisible(_activeVerse);
+                              if (vis && !_following) {
+                                WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) setState(() => _following = true); });
+                              } else if (!vis && userDriven && _following) {
+                                WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) setState(() => _following = false); });
+                              }
+                            }
+                            return false;
+                          },
+                          child: list,
+                        );
+                        if (!focus) return watched;
                         // وضع التركيز: النص يطلع من تحت لنص الشاشة وبعدها يتلاشى لحد الصفر فوق النص، ومن النص لتحت واضح 100%
                         return ShaderMask(
                           blendMode: BlendMode.dstIn,
@@ -662,11 +745,47 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
                             stops: [0.0, 0.30, 0.50, 0.94, 1.0],
                           ).createShader(r),
-                          child: list,
+                          child: watched,
                         );
                         });
                       },
                     ),
+                    if (widget.track != null)
+                      Positioned(
+                        top: 0, left: 0, right: 0,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          // مؤشر الموضع: نسبة اللي اتسمع من الإصحاح (من وقت الصوت نفسه).
+                          LinearProgressIndicator(
+                            value: _dur.inMilliseconds > 0
+                                ? (_pos.inMilliseconds / _dur.inMilliseconds).clamp(0.0, 1.0)
+                                : widget.previewShare,
+                            minHeight: 2,
+                            backgroundColor: Colors.white.withValues(alpha: 0.10),
+                            valueColor: const AlwaysStoppedAnimation(cyan),
+                          ),
+                          if (_playing && !_following && _activeVerse >= 0)
+                            InkWell(
+                              onTap: () {
+                                setState(() => _following = true);
+                                _scrollTo(_activeVerse);
+                              },
+                              splashFactory: NoSplash.splashFactory,
+                              child: Container(
+                                width: double.infinity,
+                                color: const Color(0xFF071B3B),
+                                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                                child: Row(children: [
+                                  Text('الصوت عند الآية ${arNum(_activeVerse + 1)}',
+                                      style: const TextStyle(color: cyan, fontSize: 14, fontWeight: FontWeight.w800)),
+                                  const Spacer(),
+                                  const Text('ارجع له', style: TextStyle(color: Color(0xB8FFFFFF), fontSize: 13)),
+                                  const SizedBox(width: 6),
+                                  const Icon(Icons.keyboard_arrow_down_rounded, color: cyan, size: 20),
+                                ]),
+                              ),
+                            ),
+                        ]),
+                      ),
                     Positioned(
                       left: 0, right: 0, bottom: 0,
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -721,19 +840,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         if (widget.track == null && !_selecting && _pickerReaders.any((r) => _trackFor(r.$1) != null))
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                            child: GestureDetector(
+                            child: GlassLens(
+                              radius: BorderRadius.circular(18),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               onTap: _showReaderPicker,
-                              child: GlassCard(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                  const Icon(Icons.headphones_rounded, color: cyan, size: 20),
-                                  const SizedBox(width: 8),
-                                  const Text('اسمع الكتاب المقدس بصوت',
-                                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                                  const SizedBox(width: 4),
-                                  const Icon(Icons.expand_less_rounded, color: cyan, size: 22),
-                                ]),
-                              ),
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                const Icon(Icons.headphones_rounded, color: cyan, size: 20),
+                                const SizedBox(width: 8),
+                                const Text('اسمع الكتاب المقدس بصوت',
+                                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.expand_less_rounded, color: cyan, size: 22),
+                              ]),
                             ),
                           ),
                       ]),
@@ -763,7 +881,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
       spans.add(TextSpan(text: shown, style: base));
       return spans;
     }
-    // فقاعة مدوّرة أزرق فاتح حوالين الجزء اللي بيتقرأ دلوقتي
     final words = shown.split(' ');
     var k = 0;
     while (k < words.length) {
@@ -771,26 +888,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (g == _activeGroup) {
         final end = (k + 4 > words.length) ? words.length : k + 4;
         final phrase = words.sublist(k, end).join(' ');
-        spans.add(WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-            padding: EdgeInsets.symmetric(horizontal: size * 1.26, vertical: size * 0.55),
-            decoration: BoxDecoration(
-              color: bg.light ? const Color(0xFFB4D6F7) : const Color(0xFFCFE4FB),
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(color: const Color(0xFF267AFF).withValues(alpha: 0.35), blurRadius: 12, spreadRadius: 1),
-              ],
-            ),
-            child: Text(
-              phrase,
-              style: base.copyWith(
-                color: const Color(0xFF0B1220),
-                height: 1.28,
-                fontWeight: AppState.fontWeightStep.value == 2 ? FontWeight.w800 : FontWeight.w700,
-              ),
-            ),
+        // تظليل مسطح للجزء اللي بيتسمع بس: خلفية سماوية خفيفة ورا الكلمات، بدون ظل ولا فقاعة.
+        spans.add(TextSpan(
+          text: phrase,
+          style: base.copyWith(
+            backgroundColor: const Color(0xFF20C7E8).withValues(alpha: 0.30),
+            fontWeight: AppState.fontWeightStep.value == 2 ? FontWeight.w800 : FontWeight.w700,
           ),
         ));
         if (end < words.length) spans.add(TextSpan(text: ' ', style: base));

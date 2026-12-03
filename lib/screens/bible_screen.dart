@@ -88,33 +88,24 @@ class BibleScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 14),
+                        _SearchEntry(
+                          onTap: () => _open(context, const SearchScreen()),
+                        ),
+                        const SizedBox(height: 6),
                         Row(
                           children: [
-                            Expanded(
-                              child: _MiniTile(
-                                icon: Icons.search,
-                                title: 'بحث',
-                                onTap: () =>
-                                    _open(context, const SearchScreen()),
-                              ),
+                            _TextAction(
+                              icon: Icons.bookmark_outline,
+                              title: 'العلامات',
+                              onTap: () =>
+                                  _open(context, const BookmarksScreen()),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _MiniTile(
-                                icon: Icons.bookmark_outline,
-                                title: 'العلامات',
-                                onTap: () =>
-                                    _open(context, const BookmarksScreen()),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _MiniTile(
-                                icon: Icons.info_outline,
-                                title: 'عن التطبيق',
-                                onTap: () =>
-                                    _open(context, const AboutScreen()),
-                              ),
+                            const Spacer(),
+                            _TextAction(
+                              icon: Icons.info_outline,
+                              title: 'عن التطبيق',
+                              onTap: () =>
+                                  _open(context, const AboutScreen()),
                             ),
                           ],
                         ),
@@ -214,17 +205,12 @@ class _CovenantCard extends StatelessWidget {
         ),
       ],
     );
-    // المعتمد من ماركو: صورة فقط بإطار زجاجي شفاف من غير لون ولا شريط.
-    return GestureDetector(
+    // بطاقة العهد: صورة داخل عدسة زجاجية.
+    return GlassLens(
+      radius: BorderRadius.circular(28),
+      padding: EdgeInsets.zero,
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: GlassCard(
-        padding: EdgeInsets.zero,
-        radius: 28,
-        strength: 0.55,
-        fill: 0,
-        child: body,
-      ),
+      child: body,
     );
   }
 }
@@ -1065,6 +1051,72 @@ class ChaptersScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// حقل البحث بعدسة الزجاج السائل (ماركو 3 ديسمبر): بنفس عرض كروت العهد،
+/// بيفتح شاشة البحث. النص والأيقونة حادّين فوق الزجاج.
+class _SearchEntry extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SearchEntry({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassLens(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(Icons.search, color: accentNow(), size: 20),
+          const SizedBox(width: 10),
+          Text(
+            'ابحث داخل الكتاب المقدس',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.55),
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// العلامات / عن التطبيق: كبسولتين بعدسة الزجاج السائل تحت حقل البحث
+/// (العلامات يمين، عن التطبيق شمال).
+class _TextAction extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+  const _TextAction({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassLens(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: accentNow(), size: 17),
+          const SizedBox(width: 7),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

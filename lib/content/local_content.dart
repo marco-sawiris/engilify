@@ -12,7 +12,6 @@ class LocalContent {
   static const Map<String, String> _paths = {
     'khulagy': 'assets/local_content/khulagy.json',
     'psalmody': 'assets/local_content/psalmody.json',
-    'intros': 'assets/local_content/intros.json',
   };
 
   static final Map<String, Map<String, dynamic>> _cache = {};

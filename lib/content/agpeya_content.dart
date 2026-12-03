@@ -23,6 +23,11 @@ class AgpeyaContent {
     'agpeya-night3': 'midnight3',
   };
 
+  /// عدد جمل الافتتاحية اللي مكتوبة جوّه صورة الهيدر لكل ساعة.
+  static const Map<String, int> _sentencesInBanner = {
+    'agpeya-prime': 1, 'agpeya-terce': 2, 'agpeya-sext': 3, 'agpeya-none': 2, 'agpeya-vespers': 2,
+    'agpeya-compline': 3, 'agpeya-veil': 1, 'agpeya-night1': 1,
+  };
   static Map<String, dynamic>? _cache;
 
   static Future<List<ContentSection>?> sections(String entryId) async {
@@ -38,10 +43,23 @@ class AgpeyaContent {
       for (var i = 0; i < list.length; i++) {
         final m = list[i] as Map<String, dynamic>;
         final title = (m['t'] as String?) ?? '';
+        var paras = (m['p'] as List).cast<String>();
+        // الهيدر المصمّم فيه أول جمل الافتتاحية، فالجمل دي بتتشال من الجسم والباقي بيفضل.
+        // خدمتا نصف الليل التانية والتالتة: الهيدر فيه أول فقرة من "بدء الصلاة".
+        if (i == 0 && (entryId == 'agpeya-night2' || entryId == 'agpeya-night3') && paras.length > 1) {
+          paras = paras.sublist(1);
+        }
+        final shown = _sentencesInBanner[entryId];
+        if (i == 0 && title.isEmpty && shown != null && paras.length == 1) {
+          final sents = paras.first.split(RegExp(r'(?<=\.)\s+'));
+          final rest = sents.skip(shown).toList();
+          if (rest.isEmpty) continue;
+          paras = [rest.join(' ')];
+        }
         out.add(ContentSection(
           id: '$key-$i',
           title: title.isEmpty ? 'الصلاة' : title,
-          paragraphs: (m['p'] as List).cast<String>(),
+          paragraphs: paras,
           repeat: (m['n'] as int?) ?? 0,
         ));
       }

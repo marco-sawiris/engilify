@@ -76,7 +76,7 @@ class _PlanCard extends StatelessWidget {
     final v = plan.total == 0 ? 0.0 : done / plan.total;
     return PressScale(
       onTap: onTap,
-      child: LiquidGlassConic(
+      child: FlatSurface(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +189,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                 builder: (_) => ReaderScreen(bookIndex: first.book, chapter: first.chapter)),
                           ).then((_) => setState(() {}));
                         },
-                        child: LiquidGlassConic(
+                        child: FlatSurface(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           child: Row(
                             children: [

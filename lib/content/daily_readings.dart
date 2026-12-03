@@ -32,12 +32,14 @@ class DailyReadings {
   final String coptic;
   final List<DailyService> services;
   final List<String> synaxariumMemorials;
+  final List<(String, String)> synaxariumEntries; // (عنوان، نص)
   final String source;
   const DailyReadings({
     required this.gregorian,
     required this.coptic,
     required this.services,
     required this.synaxariumMemorials,
+    this.synaxariumEntries = const [],
     required this.source,
   });
 
@@ -75,6 +77,11 @@ class DailyReadings {
       services: services,
       synaxariumMemorials:
           ((m['synaxariumMemorials'] as List?) ?? const []).whereType<String>().toList(),
+      synaxariumEntries: [
+        for (final e in (m['synaxariumEntries'] as List? ?? const []))
+          if (e is Map && (e['title'] is String))
+            ((e['title'] as String).trim(), ((e['body'] as String?) ?? '').trim())
+      ],
       source: (m['source'] as String? ?? '').trim(),
     );
   }

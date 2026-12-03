@@ -23,6 +23,18 @@ class HomeCardsScreen extends StatelessWidget {
     ['يوحنا', 14, 27],
   ];
 
+  /// آية اليوم كنص ومرجع (بتتحمل من الكتاب مرة واحدة). بترجع null لو لسه بيتحمل.
+  static Future<(String, String)?> todaysVerse() async {
+    await Bible.load();
+    final now = DateTime.now();
+    final day = now.difference(DateTime(now.year)).inDays;
+    final ref = _verses[day % _verses.length];
+    final i = Bible.indexOfBook(ref[0] as String);
+    if (i < 0) return null;
+    final text = Bible.books[i].chapters[(ref[1] as int) - 1][(ref[2] as int) - 1];
+    return (text, '${ref[0]} ${ref[1]}:${ref[2]}');
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
@@ -51,7 +63,7 @@ class HomeCardsScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text('بدل ما تسمع سوتيفاي اسمع إنجيل',
+                      Text('اسمع الكتاب المقدس',
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13)),
                       const SizedBox(width: 10),
                       Container(width: 54, height: 3, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),

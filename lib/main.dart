@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'bible.dart';
-import 'screens/home_cards_screen.dart';
+import 'package:audioplayers/audioplayers.dart';
+
+import 'screens/home_dir_d.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +57,7 @@ class _Boot extends StatefulWidget {
 
 class _BootState extends State<_Boot> {
   late Future<void> _ready;
+  final _progress = ValueNotifier<double>(0);
 
   @override
   void initState() {
@@ -59,9 +65,51 @@ class _BootState extends State<_Boot> {
     _ready = _init();
   }
 
+  // مدة السبلاش = طول المقطع الحقيقي + ثانية (بتتحدّث أول ما المدة تتعرف؛ القيمة الابتدائية للمقطع الحالي).
+  int _splashMs = 11200;
+  int _clipMs = 10200;
+
   Future<void> _init() async {
-    await AppState.init();
-    await Bible.load();
+    final started = DateTime.now();
+    final tone = _playTone();
+    // العداد بيمشي مع الزمن عشان يوصل ١٠٠٪ مع نهاية المقطع + ثانية.
+    final ticker = Timer.periodic(const Duration(milliseconds: 60), (_) {
+      final t = DateTime.now().difference(started).inMilliseconds / _splashMs;
+      _progress.value = t.clamp(0.0, 0.99);
+    });
+    try {
+      await AppState.init();
+      await Bible.load();
+      await tone.timeout(Duration(milliseconds: _clipMs + 2000), onTimeout: () {});
+      await Future<void>.delayed(const Duration(seconds: 1));
+    } finally {
+      ticker.cancel();
+    }
+    _progress.value = 1.0;
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+
+  /// بيكمّل لما المقطع يخلص (أو فورا لو الصوت فشل).
+  Future<void> _playTone() async {
+    try {
+      final p = AudioPlayer();
+      final done = Completer<void>();
+      p.onPlayerComplete.listen((_) {
+        if (!done.isCompleted) done.complete();
+        p.dispose();
+      });
+      await p.setSource(AssetSource(splashSoundAsset));
+      final d = await p.getDuration();
+      if (d != null && d.inMilliseconds > 0) {
+        _clipMs = d.inMilliseconds;
+        _splashMs = _clipMs + 1000;
+      }
+      await p.setVolume(0.8);
+      await p.resume();
+      return done.future;
+    } catch (_) {
+      // الصوت اختياري: لو فشل بنكمّل من غيره.
+    }
   }
 
   @override
@@ -70,31 +118,12 @@ class _BootState extends State<_Boot> {
       future: _ready,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return Scaffold(
-            backgroundColor: deepNavy,
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.auto_stories, color: cyan, size: 56),
-                  const SizedBox(height: 18),
-                  const Text('Engilify',
-                      style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white)),
-                  const SizedBox(height: 8),
-                  Text('بدل ما تسمع سبوتفاي اسمع الانجيل',
-                      style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.7))),
-                  const SizedBox(height: 26),
-                  const SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(color: cyan, strokeWidth: 2),
-                  ),
-                ],
-              ),
-            ),
+          return ValueListenableBuilder<double>(
+            valueListenable: _progress,
+            builder: (_, v, __) => SplashScreen(progress: v),
           );
         }
-        return const HomeCardsScreen();
+        return const HomeDirD();
       },
     );
   }

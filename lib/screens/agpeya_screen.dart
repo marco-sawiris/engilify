@@ -70,47 +70,57 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
   }
 
-  Widget _audioSection(Color fg) {
+  static const _titleToEntry = {
+    'باكر': 'agpeya-prime', 'الساعة الثالثة': 'agpeya-terce', 'الساعة السادسة': 'agpeya-sext',
+    'الساعة التاسعة': 'agpeya-none', 'الغروب': 'agpeya-vespers', 'النوم': 'agpeya-compline',
+    'نصف الليل (الخدمة الأولى)': 'agpeya-night1', 'نصف الليل (الخدمة الثانية)': 'agpeya-night2',
+    'نصف الليل (الخدمة الثالثة)': 'agpeya-night3',
+  };
+
+  /// ملفات القارئ المختار: entryId -> (url, عنوان) للي ليه صلاة مطابقة، والباقي (مقدمة، ملف مجمّع) لوحده.
+  (Map<String, String>, List<(String, String)>) _filesFor() {
     final slug = kAgpeyaReaderSlug[readers[_sel].name];
     final files = slug == null ? const <(String, String)>[] : kAgpeyaFiles[slug]!;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('الاستماع بصوت ${readers[_sel].name}',
-          style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
-      for (final f in files)
-        Builder(builder: (_) {
-          final url = _url(slug!, f.$1);
-          final on = _playingUrl == url && _isPlaying;
-          OfflineStore.existing(url).then((x) {
-            if (x != null && !_have.contains(url) && mounted) setState(() => _have.add(url));
-          });
-          return ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: IconButton(
-              icon: Icon(on ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded, color: cyan, size: 32),
-              onPressed: () => _togglePlay(url),
-            ),
-            title: Text(f.$2, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w600)),
-            trailing: ValueListenableBuilder<double?>(
-              valueListenable: OfflineStore.progressOf(url),
-              builder: (_, p, __) => p != null
-                  ? Text('${(p * 100).round()}%', style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12))
-                  : _have.contains(url)
-                      ? IconButton(
-                          icon: Icon(Icons.download_done_rounded, color: fg.withValues(alpha: 0.7)),
-                          onPressed: () async {
-                            await OfflineStore.delete(url);
-                            if (mounted) setState(() => _have.remove(url));
-                          })
-                      : IconButton(
-                          icon: Icon(Icons.download_rounded, color: fg.withValues(alpha: 0.7)),
-                          onPressed: () => _download(url)),
-            ),
-          );
-        }),
-      const SizedBox(height: 10),
+    final byEntry = <String, String>{};
+    final extra = <(String, String)>[];
+    for (final f in files) {
+      final id = _titleToEntry[f.$2];
+      final url = _url(slug!, f.$1);
+      if (id != null) { byEntry[id] = url; } else { extra.add((url, f.$2)); }
+    }
+    return (byEntry, extra);
+  }
+
+  Widget _audioControls(String url, Color fg) {
+    OfflineStore.existing(url).then((x) {
+      if (x != null && !_have.contains(url) && mounted) setState(() => _have.add(url));
+    });
+    final on = _playingUrl == url && _isPlaying;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      ValueListenableBuilder<double?>(
+        valueListenable: OfflineStore.progressOf(url),
+        builder: (_, p, __) => p != null
+            ? Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('${(p * 100).round()}%', style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12)))
+            : _have.contains(url)
+                ? IconButton(
+                    icon: Icon(Icons.download_done_rounded, color: fg.withValues(alpha: 0.7), size: 22),
+                    onPressed: () async {
+                      await OfflineStore.delete(url);
+                      if (mounted) setState(() => _have.remove(url));
+                    })
+                : IconButton(icon: Icon(Icons.download_rounded, color: fg.withValues(alpha: 0.7), size: 22), onPressed: () => _download(url)),
+      ),
+      IconButton(
+        icon: Icon(on ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cyan, size: 28),
+        onPressed: () => _togglePlay(url),
+      ),
     ]);
   }
+
+  Widget _flatRow({required Widget child}) => Container(
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+        child: child,
+      );
 
   @override
   void dispose() {
@@ -127,76 +137,104 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     final q = _q.text.trim();
     final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle ?? '').contains(q)).toList();
     final last = ContentStore.lastEntry('agpeya');
+    final (byEntry, extra) = _filesFor();
+    final showExtra = q.isEmpty;
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
-        child: PickerGradient(child: SafeArea(
-          child: Column(
-            children: [
-              TopBar(title: 'الأجبية', color: fg),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 14,
-                      children: [
-                        for (var i = 0; i < readers.length; i++)
-                          ReaderCircle(
+      backgroundColor: const Color(0xFF030711),
+      body: SafeArea(
+        child: Column(
+          children: [
+            TopBar(title: 'الأجبية', color: fg),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < readers.length; i++)
+                        Expanded(
+                          child: ReaderCircle(
                             name: readers[i].name,
                             image: readers[i].image,
                             selected: i == _sel,
                             onTap: () => setState(() => _sel = i),
                           ),
-                      ],
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _q,
+                    onChanged: (_) => setState(() {}),
+                    style: TextStyle(color: fg, fontSize: 14),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: 'ابحث في الصلوات',
+                      hintStyle: TextStyle(color: fg.withValues(alpha: 0.5)),
+                      prefixIcon: Icon(Icons.search, color: fg.withValues(alpha: 0.6), size: 20),
+                      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0x3D267AFF))),
+                      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: cyan)),
                     ),
-                    const SizedBox(height: 18),
-                    _audioSection(fg),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _q,
-                      onChanged: (_) => setState(() {}),
-                      style: TextStyle(color: fg, fontSize: 14),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: 'ابحث في الصلوات',
-                        hintStyle: TextStyle(color: fg.withValues(alpha: 0.5)),
-                        prefixIcon: Icon(Icons.search, color: fg.withValues(alpha: 0.6), size: 20),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: fg.withValues(alpha: 0.2))),
-                        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: cyan)),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text('الصلوات بصوت ${readers[_sel].name}',
-                        style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 4),
-                    for (final e in list)
-                      AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: EntryRow(
-                        key: ValueKey(e.id),
-                        entry: e,
-                        last: e.id == last,
+                  ),
+                  const SizedBox(height: 14),
+                  Text('الصلوات بصوت ${readers[_sel].name}',
+                      style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  for (final e in list)
+                    _flatRow(
+                      child: InkWell(
                         onTap: () async {
                           await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
                           if (mounted) setState(() {});
                         },
-                      )),
-                    if (list.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: Text('مفيش نتيجة', style: TextStyle(color: fg.withValues(alpha: 0.6))),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(children: [
+                            const Icon(Icons.chevron_left, color: cyan, size: 22),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(e.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                                if (e.subtitle != null) Text(e.subtitle!, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
+                                if (e.id == last) const Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11)),
+                              ]),
+                            ),
+                            if (byEntry[e.id] != null) _audioControls(byEntry[e.id]!, fg),
+                          ]),
+                        ),
                       ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'نص الأجبية والصوت لسه في مرحلة التوثيق. القايمة والتنقل جاهزين، والنصوص هتتضاف أول ما يتوثق كل نص.',
-                      style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5, height: 1.7),
                     ),
+                  if (list.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Text('مفيش نتيجة', style: TextStyle(color: fg.withValues(alpha: 0.6))),
+                    ),
+                  if (showExtra && extra.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    const Text('تسجيلات أخرى', style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    for (final f in extra)
+                      _flatRow(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(children: [
+                            _audioControls(f.$1, fg),
+                            const Spacer(),
+                            Text(f.$2, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w600)),
+                          ]),
+                        ),
+                      ),
                   ],
-                ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'نص الأجبية والصوت لسه في مرحلة التوثيق. القايمة والتنقل جاهزين، والنصوص هتتضاف أول ما يتوثق كل نص.',
+                    style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5, height: 1.7),
+                  ),
+                ],
               ),
-            ],
-          ),
-        )),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -217,38 +255,30 @@ class ReaderCircle extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 96,
         child: Column(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 72,
-              height: 72,
+            Container(
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: const Color(0xFF0B1B3A),
-                border: Border.all(color: selected ? cyan : Colors.white24, width: selected ? 2.5 : 1.2),
-                boxShadow: selected ? [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 16)] : null,
+                border: Border.all(color: selected ? cyan : const Color(0x3D267AFF), width: selected ? 2 : 1),
               ),
               child: ClipOval(
-                child: AnimatedScale(
-                  scale: selected ? 1.035 : 1.0,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  child: image != null
+                child: SizedBox.expand(child: image != null
                       ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
-                      : _initial(),
-                ),
+                      : _initial(),),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
             Text(name,
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 3,
                 style: TextStyle(
                     color: selected ? Colors.white : fg.withValues(alpha: 0.75),
-                    fontSize: 12,
-                    height: 1.35,
+                    fontSize: 10,
+                    height: 1.25,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
           ],
         ),

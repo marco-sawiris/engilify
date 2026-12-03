@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -15,6 +14,8 @@ import 'daily_readings_screen.dart';
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
 /// للرندر بس: يستبدل صور الهيدر.
 Map<String, String>? debugHeaderImages;
+double? debugHeaderRatio;
+double? debugHeaderAnchor;
 
 String? entryHeaderImage(ContentEntry e) {
   if (e.moduleId != 'agpeya') return null;
@@ -29,47 +30,26 @@ String? entryHeaderImage(ContentEntry e) {
   return f == null ? null : 'assets/img/$f.jpg';
 }
 
-/// هيدر الصلاة: كارت زجاجي زي كارت العهدين، الصورة كاملة (مربعة) والعنوان والساعة تحتها.
-class PrayerHeaderCard extends StatelessWidget {
-  final ContentEntry entry;
-  final String image;
-  final bool last;
-  final VoidCallback? onTap;
-  const PrayerHeaderCard({super.key, required this.entry, required this.image, this.last = false, this.onTap});
+/// نقطة ربط القص رأسيا لكل صورة (-1 فوق، 0 وسط) عشان ما يتقطعش راس ولا هالة.
+const Map<String, double> _headerAnchorY = {
+  'agpeya-prime': -1.0, 'agpeya-terce': -1.0, 'agpeya-sext': -1.0, 'agpeya-none': -1.0,
+  'agpeya-vespers': -1.0, 'agpeya-compline': -0.2, 'agpeya-veil': -0.5,
+  'agpeya-night1': -1.0, 'agpeya-night2': -0.6, 'agpeya-night3': -0.2,
+};
 
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(28);
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            decoration: BoxDecoration(borderRadius: radius, color: Colors.white.withValues(alpha: 0.07), border: Border.all(color: glassBorderHi, width: 1.1)),
-            padding: const EdgeInsets.all(7),
-            child: Row(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 130, child: AspectRatio(aspectRatio: 3 / 2, child: Image.asset(image, fit: BoxFit.contain)))),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(entry.title, style: const TextStyle(color: lbni, fontSize: 17, fontWeight: FontWeight.w800)),
-                  if (entry.subtitle != null) ...[
-                    const SizedBox(height: 4),
-                    Text(entry.subtitle!, style: TextStyle(color: lbni.withValues(alpha: 0.8), fontSize: 12.5)),
-                  ],
-                  if (last) const Padding(padding: EdgeInsets.only(top: 2), child: Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700))),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
+/// هيدرات مصمّمة كاملة (الاسم والنص جوّه الصورة): بتتعرض بعرض الشريط بدون نص فوقها.
+const Map<String, String> _fullBanner = {
+  'agpeya-prime': 'assets/img/hdr_prime_full.jpg',
+  'agpeya-terce': 'assets/img/hdr_terce_full.jpg',
+  'agpeya-sext': 'assets/img/hdr_sext_full.jpg',
+  'agpeya-none': 'assets/img/hdr_none_full.jpg',
+  'agpeya-vespers': 'assets/img/hdr_vespers_full.jpg',
+  'agpeya-compline': 'assets/img/hdr_compline_full.jpg',
+  'agpeya-veil': 'assets/img/hdr_veil_full.jpg',
+  'agpeya-night1': 'assets/img/hdr_night1_full.jpg',
+  'agpeya-night2': 'assets/img/hdr_night2_full.jpg',
+  'agpeya-night3': 'assets/img/hdr_night3_full.jpg',
+};
 
 class EntryRow extends StatelessWidget {
   final ContentEntry entry;
@@ -80,44 +60,6 @@ class EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.baseBg());
-    final img = entryHeaderImage(entry);
-    if (img != null) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              child: Ink(
-                height: 92,
-                decoration: BoxDecoration(image: DecorationImage(image: AssetImage(img), fit: BoxFit.cover)),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: cyan.withValues(alpha: 0.35)),
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [Colors.black.withValues(alpha: 0.72), Colors.black.withValues(alpha: 0.08)]),
-                  ),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(entry.title, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                        if (entry.subtitle != null) Text(entry.subtitle!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                        if (last) const Padding(padding: EdgeInsets.only(top: 2), child: Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700))),
-                      ]),
-                    ),
-                    if (ContentStore.isMarked(entry.id)) const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.bookmark, color: cyan, size: 18)),
-                    const Icon(Icons.chevron_left, color: cyan, size: 22),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
@@ -127,11 +69,16 @@ class EntryRow extends StatelessWidget {
           splashColor: cyan.withValues(alpha: 0.08),
           highlightColor: Colors.white.withValues(alpha: 0.035),
           onTap: onTap,
-          child: LiquidGlassConic(
+          child: FlatSurface(
             radius: 18,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
           children: [
+            if (entryHeaderImage(entry) != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: Image.asset(entryHeaderImage(entry)!, width: 56, height: 56, fit: BoxFit.cover),
+              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +154,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           context,
                           MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
                         ),
-                        child: LiquidGlassConic(
+                        child: FlatSurface(
                           child: Row(
                             children: [
                               const Icon(Icons.today, color: cyan, size: 22),
@@ -363,26 +310,20 @@ class _EntryScreenState extends State<EntryScreen> {
         if (fabMode) const SizedBox(width: 10),
         if (next >= 0)
           Expanded(
-            child: Material(
-              color: cyan,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _go(next, secs),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    const Icon(Icons.arrow_back, color: deepNavy, size: 18),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text('التالي: ${secs[next].title}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: deepNavy, fontSize: 14.5, fontWeight: FontWeight.w800)),
-                    ),
-                  ]),
+            child: GlassLens(
+              radius: BorderRadius.circular(14),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              onTap: () => _go(next, secs),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.arrow_back, color: cyan, size: 18),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text('التالي: ${secs[next].title}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
                 ),
-              ),
+              ]),
             ),
           )
         else
@@ -452,8 +393,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
                   children: [
-                    if (entryHeaderImage(e) != null)
-                      Padding(padding: const EdgeInsets.only(bottom: 14), child: PrayerHeaderCard(entry: e, image: entryHeaderImage(e)!)),
+                    FlatEntryHeader(entry: e),
                     if ((_loaded ?? e.sections).isNotEmpty)
                       SectionAccordion(
                           key: _acc,
@@ -719,29 +659,66 @@ class _PartChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 46,
+    // تبويبات مسطّحة: نص وتحته خط للمختار، بدون كبسولات ولا إطارات.
+    return Container(
+      height: 44,
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         itemCount: sections.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 22),
         itemBuilder: (_, i) {
           final on = i == current;
           return GestureDetector(
             onTap: () => onPick(i),
+            behavior: HitTestBehavior.opaque,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: on ? cyan : Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: on ? cyan : Colors.white24),
-              ),
-              child: Text(sections[i].title, style: TextStyle(color: on ? deepNavy : Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: on ? cyan : Colors.transparent, width: 2.5))),
+              child: Text(sections[i].title, style: TextStyle(color: on ? cyan : const Color(0xB8FFFFFF), fontSize: 14, fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// هيدر الصلاة المسطّح: الاسم والعنوان الفرعي بس، بدون صورة ولا إطار زجاجي.
+class FlatEntryHeader extends StatelessWidget {
+  final ContentEntry entry;
+  const FlatEntryHeader({super.key, required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final full = _fullBanner[entry.id];
+    if (full != null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: AspectRatio(aspectRatio: 985 / 400, child: Image.asset(full, fit: BoxFit.fill, width: double.infinity)),
+      );
+    }
+    final img = entryHeaderImage(entry);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: FlatSurface(
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (img != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: AspectRatio(aspectRatio: 1 / (debugHeaderRatio ?? 0.82), child: Image.asset(img, fit: BoxFit.cover, alignment: Alignment(0, debugHeaderAnchor ?? _headerAnchorY[entry.id] ?? -1.0), width: double.infinity)),
+              ),
+            Text(entry.title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
+            if (entry.subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(entry.subtitle!, style: const TextStyle(color: Color(0xB8FFFFFF), fontSize: 13.5)),
+            ],
+          ]),
+        ),
       ),
     );
   }

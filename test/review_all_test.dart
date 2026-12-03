@@ -1,0 +1,68 @@
+// مراجعة شاملة: ريندر لكل شاشات التطبيق (اختبار فقط، لا يغيّر كود التطبيق).
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:engilify/app_state.dart';
+import 'package:engilify/bible.dart';
+import 'package:engilify/screens/coptic_screens.dart';
+import 'package:engilify/screens/splash_screen.dart';
+import 'package:engilify/screens/module_screen.dart';
+import 'package:engilify/screens/home_dir_d.dart';
+import 'package:engilify/screens/agpeya_screen.dart';
+import 'package:engilify/screens/mangalia_screen.dart';
+import 'package:engilify/screens/plan_screen.dart';
+import 'package:engilify/screens/reader_screen.dart';
+import 'package:engilify/content/registry.dart';
+import 'package:engilify/screens/daily_readings_screen.dart';
+import 'package:engilify/screens/bible_screen.dart';
+import 'player_test.dart' show loadCairo, host;
+import 'support/plugin_mocks.dart';
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    installAudioVideoMocks();
+    await loadCairo();
+    await AppState.init();
+    AppState.setPartNav('chips');
+    await Bible.load();
+  });
+  Future<void> shoot(WidgetTester t, Widget w, String name, {Future<void> Function()? after, Size size = const Size(1080, 2400)}) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() async {
+      await t.pumpWidget(host(w));
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    if (after != null) { await after(); await t.pump(const Duration(milliseconds: 300)); }
+    t.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/$name.png'));
+  }
+
+  testWidgets('rv-home', (t) async => shoot(t, const HomeDirD(), 'rv-home'));
+  testWidgets('rv-bible', (t) async => shoot(t, const BibleScreen(), 'rv-bible', after: () async {
+    await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 3)); });
+    await t.pump(const Duration(milliseconds: 500));
+  }));
+  testWidgets('rv-mangalia', (t) async => shoot(t, const MangaliaScreen(), 'rv-mangalia'));
+  testWidgets('rv-daily', (t) async => shoot(t, const DailyReadingsScreen(), 'rv-daily'));
+  testWidgets('rv-plan', (t) async => shoot(t, const PlanScreen(), 'rv-plan'));
+  testWidgets('rv-agpeya', (t) async => shoot(t, const AgpeyaScreen(), 'rv-agpeya'));
+  testWidgets('rv-calendar', (t) async => shoot(t, CopticCalendarScreen(today: DateTime(2026, 12, 3)), 'rv-calendar'));
+  testWidgets('rv-synax', (t) async => shoot(t, SynaxariumScreen(date: DateTime(2026, 12, 3)), 'rv-synax'));
+  testWidgets('rv-reader', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-reader', after: () async {
+    await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
+    await t.pump(const Duration(milliseconds: 500));
+  }));
+  testWidgets('rv-splash', (t) async => shoot(t, const SplashScreen(progress: 0.87), 'rv-splash'));
+  testWidgets('rv-hour', (t) async => shoot(t, ModuleScreen(module: ContentRegistry.byId('agpeya')), 'rv-hour', after: () async {
+    await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
+    await t.pump(const Duration(milliseconds: 500));
+  }));
+  for (final id in ['agpeya-prime','agpeya-terce','agpeya-sext','agpeya-none','agpeya-vespers','agpeya-compline','agpeya-veil','agpeya-night1','agpeya-night2','agpeya-night3']) {
+    testWidgets('rv-$id', (t) async => shoot(t, EntryScreen(entry: ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.id == id)), 'rv-$id'));
+  }
+}

@@ -39,9 +39,9 @@ class _DailyReadingsScreenState extends State<DailyReadingsScreen> {
     final fg = textOn(bg);
     final d = _day;
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
-        child: SafeArea(
+      backgroundColor: const Color(0xFF030711),
+      body: Builder(
+        builder: (_) => SafeArea(
           child: Column(
             children: [
               TopBar(title: 'قراءات اليوم', color: fg),

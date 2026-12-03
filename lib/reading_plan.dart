@@ -112,3 +112,6 @@ class Plans {
     return null;
   }
 }
+
+/// يحوّل كل الأرقام اللاتينية جوه نص لأرقام عربية-هندية.
+String arDigitsIn(String s) => s.replaceAllMapped(RegExp(r'[0-9]'), (m) => _arDigits[int.parse(m[0]!)]);

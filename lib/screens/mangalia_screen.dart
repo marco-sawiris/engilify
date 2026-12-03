@@ -6,6 +6,7 @@ import '../content/models.dart';
 import '../content/registry.dart';
 import 'agpeya_screen.dart';
 import 'module_screen.dart';
+import 'coptic_screens.dart';
 
 /// قسم "المنجلية": مكتبة الكتب الكنسية.
 class MangaliaScreen extends StatelessWidget {
@@ -41,9 +42,12 @@ class MangaliaScreen extends StatelessWidget {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => ContentRegistry.modules[i].id == 'agpeya'
-                                ? const AgpeyaScreen()
-                                : ModuleScreen(module: ContentRegistry.modules[i]),
+                            builder: (_) => switch (ContentRegistry.modules[i].id) {
+                              'agpeya' => const AgpeyaScreen(),
+                              'calendar' => const CopticCalendarScreen(),
+                              'synaxarium' => const SynaxariumScreen(),
+                              _ => ModuleScreen(module: ContentRegistry.modules[i]),
+                            },
                           ),
                         ),
                       ),
@@ -73,7 +77,7 @@ class _ModuleRow extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: LiquidGlassConic(
+          child: FlatSurface(
             radius: 20,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(

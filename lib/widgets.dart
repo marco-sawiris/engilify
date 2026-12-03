@@ -900,3 +900,163 @@ class _ConicRimPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ConicRimPainter old) => old.t != t;
 }
+
+/// سطح مسطح ساكن لصفوف القوائم (مكان الزجاج): بدون blur ولا ظل ولا إطار متحرك،
+/// خط سفلي رفيع من نظام تصميم ماركو (--bd). نفس شكل صفوف الرئيسية.
+class FlatSurface extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  const FlatSurface({super.key, required this.child, this.padding = EdgeInsets.zero, double radius = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+      child: child,
+    );
+  }
+}
+
+/// عدسة الزجاج السائل بتاعة ماركو (مرجع: زر Liquid Glass Lens — ٣ ديسمبر):
+/// بلور خفيف + تعبئة شفافة + حد رفيع + كاوستك داخلي غامق مبلور + مسحة قطرية
+/// مبلورة + لمعة حواف متقابلة + إطار داخلي + ظل خارجي ناعم.
+/// المحتوى (أيقونة/نص) بيفضل حاد فوق الطبقات.
+class GlassLens extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final double? height;
+  final EdgeInsetsGeometry padding;
+  final BorderRadius radius;
+  const GlassLens({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.height,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.radius = const BorderRadius.all(Radius.circular(100)),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = BorderRadius.all(Radius.circular(radius.topLeft.x > 8 ? radius.topLeft.x - 8 : 0));
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.06),
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            // الظل الخارجي الناعم 0 4px 8px rgba(0,0,0,.2)
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 4)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+              child: Container(
+                padding: padding,
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  // تعبئة القاعدة + الحد الرفيع
+                  color: Colors.white.withValues(alpha: 0.03),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // :before — الكاوستك الداخلي الغامق (إطار أسود مبلور داخلي)
+                    Positioned.fill(
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                        child: Padding(
+                          padding: const EdgeInsets.all(7),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: inner,
+                              border: Border.all(color: Colors.black.withValues(alpha: 0.9)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // :after — المسحة القطرية المبلورة (أبيض عند الطرفين)
+                    Positioned.fill(
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: radius,
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomLeft,
+                              end: Alignment.topRight,
+                              colors: [
+                                Colors.white.withValues(alpha: 0.14),
+                                Colors.transparent,
+                                Colors.transparent,
+                                Colors.white.withValues(alpha: 0.14),
+                              ],
+                              stops: const [0.0, 0.15, 0.85, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // اللمعة الحادة: حافة علوية + حافة سفلية أضعف (inset highlights المتقابلة)
+                    Positioned(
+                      top: 0, left: 12, right: 12, height: 1.5,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [
+                            Colors.transparent,
+                            Colors.white.withValues(alpha: 0.55),
+                            Colors.transparent,
+                          ]),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0, left: 12, right: 12, height: 1.5,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [
+                            Colors.transparent,
+                            Colors.white.withValues(alpha: 0.30),
+                            Colors.transparent,
+                          ]),
+                        ),
+                      ),
+                    ),
+                    // circle-overlay — الإطار الداخلي الرفيع المبلور قليلاً
+                    Positioned.fill(
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+                        child: Padding(
+                          padding: const EdgeInsets.all(3.5),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: inner,
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // المحتوى الحاد فوق الزجاج
+                    child,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
