@@ -93,20 +93,29 @@ class BibleScreen extends StatelessWidget {
                           onTap: () => _open(context, const SearchScreen()),
                         ),
                         const SizedBox(height: 6),
+                        // ترتيب بصري: العلامات أقصى الشمال، إحصائيات في النص،
+                        // عن التطبيق أقصى اليمين (الصف RTL فالأولادي بيترسموا من اليمين).
                         Row(
                           children: [
-                            _TextAction(
-                              icon: Icons.bookmark_outline,
-                              title: 'العلامات',
-                              onTap: () =>
-                                  _open(context, const LibraryScreen()),
-                            ),
-                            const Spacer(),
                             _TextAction(
                               icon: Icons.info_outline,
                               title: 'عن التطبيق',
                               onTap: () =>
                                   _open(context, const LibraryScreen(scrollToAbout: true)),
+                            ),
+                            const Spacer(),
+                            _TextAction(
+                              icon: Icons.insights_outlined,
+                              title: 'إحصائيات',
+                              onTap: () =>
+                                  _open(context, const LibraryScreen(initialTab: 1)),
+                            ),
+                            const Spacer(),
+                            _TextAction(
+                              icon: Icons.bookmark_outline,
+                              title: 'العلامات',
+                              onTap: () =>
+                                  _open(context, const LibraryScreen()),
                             ),
                           ],
                         ),
@@ -206,13 +215,17 @@ class _CovenantCard extends StatelessWidget {
         ),
       ],
     );
-    // بطاقة العهد: صورة داخل عدسة زجاجية.
+    // بطاقة العهد: صورة لاجقة في إطار زجاجي واحد — من غير كاوستك ولا إطار
+    /// داخلي ولا مسحة ولا لمعات، عشان ميبقاش فيه إطارين فوق بعض.
     return GlassLens(
       radius: BorderRadius.circular(28),
       padding: EdgeInsets.zero,
       onTap: onTap,
       caustic: false,
       innerRim: false,
+      sheen: false,
+      highlights: false,
+      rimAlpha: 0.22,
       child: body,
     );
   }
@@ -1088,8 +1101,8 @@ class _SearchEntry extends StatelessWidget {
   }
 }
 
-/// العلامات / عن التطبيق: كبسولتين بعدسة الزجاج السائل تحت حقل البحث
-/// (العلامات يمين، عن التطبيق شمال).
+/// العلامات / إحصائيات / عن التطبيق: تلات كبسولات بعدسة الزجاج السائل تحت
+/// حقل البحث (العلامات شمال، إحصائيات في النص، عن التطبيق يمين).
 class _TextAction extends StatelessWidget {
   final IconData icon;
   final String title;

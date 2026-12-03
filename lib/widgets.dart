@@ -932,6 +932,12 @@ class GlassLens extends StatelessWidget {
   /// جواها إطار خاص بيها)، عشان العدسة تبقي إطار واحد مش إطارين متداخلين.
   final bool caustic;
   final bool innerRim;
+  /// المسحة القطرية واللمعات الحادة بتترسم فوق الصورة فتبان كإطار تاني؛
+  /// في الكروت المصورة بتتقفل عشان يفضل إطار واحد بس (الحد الرفيع).
+  final bool sheen;
+  final bool highlights;
+  /// شفافية الحد الخارجي (الإطار الوحيد في الكروت المصورة بيبقي أوضح شوية).
+  final double rimAlpha;
   const GlassLens({
     super.key,
     required this.child,
@@ -941,6 +947,9 @@ class GlassLens extends StatelessWidget {
     this.radius = const BorderRadius.all(Radius.circular(100)),
     this.caustic = true,
     this.innerRim = true,
+    this.sheen = true,
+    this.highlights = true,
+    this.rimAlpha = 0.10,
   });
 
   @override
@@ -972,7 +981,7 @@ class GlassLens extends StatelessWidget {
                   borderRadius: radius,
                   // تعبئة القاعدة + الحد الرفيع
                   color: Colors.white.withValues(alpha: 0.03),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                  border: Border.all(color: Colors.white.withValues(alpha: rimAlpha)),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
@@ -994,6 +1003,7 @@ class GlassLens extends StatelessWidget {
                       ),
                     ),
                     // :after — المسحة القطرية المبلورة (أبيض عند الطرفين)
+                    if (sheen)
                     Positioned.fill(
                       child: ImageFiltered(
                         imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
@@ -1016,6 +1026,7 @@ class GlassLens extends StatelessWidget {
                       ),
                     ),
                     // اللمعة الحادة: حافة علوية + حافة سفلية أضعف (inset highlights المتقابلة)
+                    if (highlights)
                     Positioned(
                       top: 0, left: 12, right: 12, height: 1.5,
                       child: DecoratedBox(
@@ -1028,6 +1039,7 @@ class GlassLens extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (highlights)
                     Positioned(
                       bottom: 0, left: 12, right: 12, height: 1.5,
                       child: DecoratedBox(
