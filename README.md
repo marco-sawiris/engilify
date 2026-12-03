@@ -48,7 +48,7 @@ Any unauthorized use, reproduction, modification, or redistribution of these mat
 | `engilify-drama1` إلى `engilify-drama4` | الكتاب المقدس الدرامي (1189 إصحاحاً) | `<BOOK>/<BOOK>_NNN.mp3` |
 
 - الروابط مولّدة في `lib/hosted_audio.dart`، والتحميل أوفلاين في `lib/offline.dart` (يقبل روابط مشاريعنا فقط).
-- الترجمة العربية الجديدة (ONAV) بث مباشر من الموقع الرسمي فقط، وتنسيب Biblica في `CREDITS.md` وشاشة "عن التطبيق".
+- الترجمة العربية الجديدة (ONAV) بث مباشر من الموقع الرسمي فقط، وتنسيب Biblica في `CREDITS.md`.
 - لا مفاتيح ولا توكنات في المستودع. النشر يتم بتوكن خارج المستودع.
 - بنية الأسفار والمعرّفات ثابتة (Stable book IDs).
 
