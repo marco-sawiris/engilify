@@ -93,15 +93,16 @@ class BibleScreen extends StatelessWidget {
                           onTap: () => _open(context, const SearchScreen()),
                         ),
                         const SizedBox(height: 6),
-                        // ترتيب بصري: العلامات أقصى الشمال، إحصائيات في النص،
-                        // عن التطبيق أقصى اليمين (الصف RTL فالأولادي بيترسموا من اليمين).
+                        // ترتيب بصري: العلامات أقصى اليمين، إحصائيات في النص،
+                        // عن التطبيق أقصى الشمال (طلب ماركو باللفظ: «اعكس مكان
+                        // العلامات وعن التطبيق»).
                         Row(
                           children: [
                             _TextAction(
-                              icon: Icons.info_outline,
-                              title: 'عن التطبيق',
+                              icon: Icons.bookmark_outline,
+                              title: 'العلامات',
                               onTap: () =>
-                                  _open(context, const LibraryScreen(scrollToAbout: true)),
+                                  _open(context, const LibraryScreen()),
                             ),
                             const Spacer(),
                             _TextAction(
@@ -112,10 +113,10 @@ class BibleScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             _TextAction(
-                              icon: Icons.bookmark_outline,
-                              title: 'العلامات',
+                              icon: Icons.info_outline,
+                              title: 'عن التطبيق',
                               onTap: () =>
-                                  _open(context, const LibraryScreen()),
+                                  _open(context, const LibraryScreen(scrollToAbout: true)),
                             ),
                           ],
                         ),
@@ -1102,7 +1103,9 @@ class _SearchEntry extends StatelessWidget {
 }
 
 /// العلامات / إحصائيات / عن التطبيق: تلات كبسولات بعدسة الزجاج السائل تحت
-/// حقل البحث (العلامات شمال، إحصائيات في النص، عن التطبيق يمين).
+/// حقل البحث (العلامات يمين، إحصائيات في النص، عن التطبيق شمال).
+/// الكاوستك والإطار الداخلي مقفولين: على الحجم الصغير ده كانوا بيبانوا كإطار
+/// تاني جوه الكبسولة، فالزرار بيبقي بإطار واحد بس.
 class _TextAction extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -1119,6 +1122,8 @@ class _TextAction extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       onTap: onTap,
+      caustic: false,
+      innerRim: false,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
