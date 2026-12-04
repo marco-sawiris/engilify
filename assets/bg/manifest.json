@@ -8,7 +8,7 @@
   "credit": "فيديو: من مارك (خاص)",
   "ambient": "none",
   "warm": false,
-  "scrim": 0.8
+  "scrim": 0.69
  },
  {
   "id": "c-navy",
@@ -65,13 +65,24 @@
   "warm": false
  },
  {
-  "id": "ph-sanctuary",
-  "label": "الهيكل",
-  "asset": "assets/bg/ph-sanctuary.jpg",
-  "light": false,
-  "credit": "Wikimedia Commons — CC BY 2.0 (Cairo Coptic, San Giorgio)",
-  "ambient": "church",
-  "warm": false
+  "id": "photo-sea-sunset",
+  "label": "غروب على الميّة",
+  "asset": "assets/bg/photo-sea-sunset.jpg",
+  "light": true,
+  "warm": true,
+  "ambient": "sea",
+  "credit": "",
+  "scrim": 0.9
+ },
+ {
+  "id": "photo-mist-mountains",
+  "label": "جبال في الضباب",
+  "asset": "assets/bg/photo-mist-mountains.jpg",
+  "light": true,
+  "warm": false,
+  "ambient": "wind",
+  "credit": "",
+  "scrim": 0.96
  },
  {
   "id": "ph-sanctuary2",
@@ -80,16 +91,8 @@
   "light": false,
   "credit": "Wikimedia Commons — CC BY 3.0 (Cairo Coptic, San Giorgio)",
   "ambient": "church",
-  "warm": false
- },
- {
-  "id": "ph-candles",
-  "label": "شموع وأيقونة",
-  "asset": "assets/bg/ph-candles.jpg",
-  "light": false,
-  "credit": "Wikimedia Commons — CC BY 2.0",
-  "ambient": "fire",
-  "warm": true
+  "warm": false,
+  "scrim": 0.73
  },
  {
   "id": "ph-night",
@@ -98,16 +101,8 @@
   "light": false,
   "credit": "Pexels License",
   "ambient": "night",
-  "warm": false
- },
- {
-  "id": "ph-clouds",
-  "label": "سحاب",
-  "asset": "assets/bg/ph-clouds.jpg",
-  "light": true,
-  "credit": "Pexels License",
-  "ambient": "wind",
-  "warm": false
+  "warm": false,
+  "scrim": 0.58
  },
  {
   "id": "ph-rain",
@@ -116,7 +111,8 @@
   "light": false,
   "credit": "Pexels License",
   "ambient": "rain",
-  "warm": false
+  "warm": false,
+  "scrim": 0.8
  },
  {
   "id": "ph-bokeh",
@@ -125,7 +121,8 @@
   "light": false,
   "credit": "Pexels License",
   "ambient": "rain_after",
-  "warm": true
+  "warm": true,
+  "scrim": 0.68
  },
  {
   "id": "ph-sea",
@@ -134,7 +131,8 @@
   "light": false,
   "credit": "Pexels License",
   "ambient": "sea",
-  "warm": false
+  "warm": false,
+  "scrim": 0.76
  },
  {
   "id": "ph-mountain",
@@ -143,7 +141,8 @@
   "light": true,
   "credit": "Pexels License",
   "ambient": "wind",
-  "warm": false
+  "warm": false,
+  "scrim": 0.9
  },
  {
   "id": "ph-forest",
@@ -152,7 +151,8 @@
   "light": false,
   "credit": "Pexels License",
   "ambient": "forest",
-  "warm": false
+  "warm": false,
+  "scrim": 0.91
  },
  {
   "id": "v-fire",
@@ -163,7 +163,7 @@
   "credit": "فيديو: من صاحب التطبيق (خاص)",
   "ambient": "fire",
   "warm": true,
-  "scrim": 0.85
+  "scrim": 1.0
  },
  {
   "id": "v-icon",
@@ -173,7 +173,8 @@
   "light": false,
   "warm": true,
   "credit": "فيديو: Pexels License",
-  "ambient": "church"
+  "ambient": "church",
+  "scrim": 0.91
  },
  {
   "id": "v-nightrain",
@@ -183,7 +184,8 @@
   "light": false,
   "warm": false,
   "credit": "فيديو: Pexels License",
-  "ambient": "rain"
+  "ambient": "rain",
+  "scrim": 0.87
  },
  {
   "id": "rv-candles",
@@ -193,8 +195,9 @@
   "size": 439897,
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "fire",
+  "warm": false,
+  "scrim": 0.91
  },
  {
   "id": "rv-cross",
@@ -204,8 +207,9 @@
   "size": 304026,
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "wind",
+  "warm": false,
+  "scrim": 1.0
  },
  {
   "id": "rv-bible",
@@ -216,7 +220,8 @@
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
   "ambient": "none",
-  "warm": false
+  "warm": false,
+  "scrim": 0.93
  },
  {
   "id": "rv-clouds",
@@ -226,8 +231,9 @@
   "size": 545314,
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "wind",
+  "warm": false,
+  "scrim": 1.0
  },
  {
   "id": "rv-train",
@@ -237,8 +243,9 @@
   "size": 482575,
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "train",
+  "warm": false,
+  "scrim": 0.97
  },
  {
   "id": "rv-rainglass",
@@ -248,8 +255,9 @@
   "size": 2923070,
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "rain",
+  "warm": false,
+  "scrim": 1.0
  },
  {
   "id": "rv-nightrain2",
@@ -259,8 +267,9 @@
   "size": 1355442,
   "light": false,
   "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "rain",
+  "warm": false,
+  "scrim": 0.88
  },
  {
   "id": "rv-rain",
@@ -270,8 +279,9 @@
   "size": 1378608,
   "light": false,
   "credit": "فيديو من مارك (تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "rain",
+  "warm": false,
+  "scrim": 0.84
  },
  {
   "id": "rv-car",
@@ -281,8 +291,9 @@
   "size": 301634,
   "light": false,
   "credit": "فيديو من مارك (تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "rain",
+  "warm": false,
+  "scrim": 0.87
  },
  {
   "id": "rv-earth",
@@ -293,7 +304,8 @@
   "light": false,
   "credit": "فيديو من مارك (تحميل عند الطلب)",
   "ambient": "none",
-  "warm": false
+  "warm": false,
+  "scrim": 0.78
  },
  {
   "id": "rv-night",
@@ -303,7 +315,8 @@
   "size": 273523,
   "light": false,
   "credit": "فيديو من مارك (تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false
+  "ambient": "night",
+  "warm": false,
+  "scrim": 0.83
  }
 ]
