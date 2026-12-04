@@ -59,6 +59,16 @@ void main() {
     await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
     await t.pump(const Duration(milliseconds: 500));
   }));
+  testWidgets('rv-reader-options', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-reader-options', after: () async {
+    AppState.bgId.value = AppState.backgrounds.firstWhere((b) => b.label.contains('أبيض')).id;
+    await t.pump(const Duration(milliseconds: 200));
+    await t.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 400)); });
+    await t.tap(find.text('خيارات القراءة').last);
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('الخلفية').last);
+    await t.pump(const Duration(milliseconds: 500));
+  }));
   testWidgets('rv-splash', (t) async => shoot(t, const SplashScreen(progress: 0.87), 'rv-splash'));
   testWidgets('rv-library', (t) async => shoot(t, const LibraryScreen(), 'rv-library'));
   testWidgets('rv-library-stats', (t) async => shoot(t, const LibraryScreen(initialTab: 1), 'rv-library-stats'));

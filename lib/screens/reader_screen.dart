@@ -1855,6 +1855,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
       );
 
+  /// ألوان النص جوه اللوحة الزجاجية: غامق على خلفية فاتحة، أبيض على الغامقة.
+  /// اللوحة زجاج شفاف فوق خلفية القراءة، فلما الخلفية فاتحة الأبيض بيختفي.
+  bool get _sheetLight => AppState.bgById(AppState.bgId.value).light;
+  Color get _inkStrong => _sheetLight ? const Color(0xFF101A20) : Colors.white;
+  Color get _inkSoft => _sheetLight ? const Color(0xFF3A464E) : Colors.white.withValues(alpha: 0.72);
+  Color get _hairline => _sheetLight ? Colors.black.withValues(alpha: 0.16) : Colors.white24;
+
   Widget _sheetTab(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
       child: GestureDetector(
@@ -1865,16 +1872,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
-            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+            border: Border.all(color: on ? accentNow() : _hairline, width: on ? 1.5 : 1),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
+                Icon(icon, size: 18, color: on ? accentNow() : _inkSoft),
                 const SizedBox(width: 6),
-                Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+                Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? _inkStrong : _inkSoft)),
               ]),
             ),
           ),
@@ -1884,32 +1891,44 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   /// عنوان لوحة الخلفية كلها ووصفه.
-  Widget _liveHeader() => const Padding(
-        padding: EdgeInsets.only(bottom: 14),
+  Widget _liveHeader() => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('عِش الأجواء', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          SizedBox(height: 4),
-          Text('اصنع أجواءً تساعدك على قراءة كلمة الله والاستماع إليها والتأمل فيها، في لحظات من السلام والهدوء.', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+          Text('عِش الأجواء', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _inkStrong)),
+          const SizedBox(height: 5),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2, end: 2),
+            child: Text('اصنع أجواءً تساعدك على قراءة كلمة الله والاستماع إليها والتأمل فيها، في لحظات من السلام والهدوء.',
+                style: TextStyle(fontSize: 12.5, height: 1.45, color: _inkSoft)),
+          ),
         ]),
       );
 
   /// عنوان ووصف تبويب الأصوات المحيطة.
-  Widget _ambientIntro() => const Padding(
-        padding: EdgeInsets.only(bottom: 12),
+  Widget _ambientIntro() => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('الأصوات المحيطة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          SizedBox(height: 4),
-          Text('استمتع بأصوات الطبيعة الهادئة، مثل المطر والرياح والمياه، واجعلها رفيقًا لك أثناء القراءة', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+          Text('الأصوات المحيطة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _inkStrong)),
+          const SizedBox(height: 5),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2, end: 2),
+            child: Text('استمتع بأصوات الطبيعة الهادئة، مثل المطر والرياح والمياه، واجعلها رفيقًا لك أثناء القراءة',
+                style: TextStyle(fontSize: 12.5, height: 1.45, color: _inkSoft)),
+          ),
         ]),
       );
 
   /// عنوان ووصف تبويب المشاهد المرئية.
-  Widget _visualBgIntro() => const Padding(
-        padding: EdgeInsets.only(bottom: 12),
+  Widget _visualBgIntro() => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('المشاهد المرئية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          SizedBox(height: 4),
-          Text('مشاهد طبيعية هادئة تضفي على وقت قراءتك للكتاب المقدس أجواءً من السلام والتأمل.', style: TextStyle(fontSize: 12.5, color: Colors.white70)),
+          Text('المشاهد المرئية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _inkStrong)),
+          const SizedBox(height: 5),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2, end: 2),
+            child: Text('مشاهد طبيعية هادئة تضفي على وقت قراءتك للكتاب المقدس أجواءً من السلام والتأمل.',
+                style: TextStyle(fontSize: 12.5, height: 1.45, color: _inkSoft)),
+          ),
         ]),
       );
 
@@ -2011,7 +2030,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _dimChip(String label, bool on, VoidCallback tap, {bool enabled = true}) {
     return Expanded(
       child: Opacity(
-        opacity: enabled ? 1 : 0.4,
+        opacity: enabled ? 1 : 0.55,
         child: GestureDetector(
           onTap: enabled ? tap : null,
           child: AnimatedContainer(
@@ -2021,9 +2040,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
-              border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+              border: Border.all(color: on ? accentNow() : _hairline, width: on ? 1.5 : 1),
             ),
-            child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
+            child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? _inkStrong : _inkSoft)),
           ),
         ),
       ),
@@ -2038,10 +2057,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
       builder: (context, dim, _) => ValueListenableBuilder<int>(
         valueListenable: AppState.bgTint,
         builder: (context, tint, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('تغميق الخلفية', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
-          if (light)
-            Text('الخلفية دي فاتحة والنص عليها غامق، فالتغميق مش متاح', style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.65))),
-          const SizedBox(height: 8),
+          Text('تغميق الخلفية', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: _inkStrong)),
+          if (light) ...[
+            const SizedBox(height: 5),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 2, end: 2),
+              child: Text('الخلفية دي فاتحة والنص عليها غامق، فالتعميق مش متاح',
+                  style: TextStyle(fontSize: 12, height: 1.4, color: _inkSoft)),
+            ),
+          ],
+          const SizedBox(height: 10),
           Directionality(
             textDirection: TextDirection.rtl,
             child: Column(children: [
@@ -2076,15 +2101,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: on ? accentNow().withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.06),
-            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+            border: Border.all(color: on ? accentNow() : _hairline, width: on ? 1.5 : 1),
           ),
           child: Row(children: [
-            Icon(icon, size: 24, color: on ? accentNow() : Colors.white70),
+            Icon(icon, size: 24, color: on ? accentNow() : _inkSoft),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                Text(sub, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.65))),
+                Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _inkStrong)),
+                Text(sub, style: TextStyle(fontSize: 12, height: 1.35, color: _inkSoft)),
               ]),
             ),
             if (on) Icon(Icons.check_circle_rounded, size: 20, color: accentNow()),
@@ -2107,7 +2132,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         builder: (context, setSheet) => GlassSheet(
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: SizedBox(
                 height: MediaQuery.of(context).size.height * 0.85,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2304,6 +2329,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
 
 /// اختيار الخلفية: تبويب صور / فيديو، وشبكة بوسترات ثابتة (الفيديو ما بيشتغلش جوه الشبكة).
+/// لون النص الثاني جوه اللوحات الزجاجية، حسب خلفية القراءة (فاتحة ولا غامقة).
+Color sheetInkSoft() => AppState.bgById(AppState.bgId.value).light
+    ? const Color(0xFF3A464E)
+    : Colors.white.withValues(alpha: 0.72);
+
 class _BgPicker extends StatefulWidget {
   final VoidCallback onPick;
   /// لو متحدد: يعرض صور بس (false) أو فيديو بس (true) من غير تبويب داخلي.
@@ -2423,7 +2453,7 @@ class _BgPickerState extends State<_BgPicker> {
                   ),
                   const SizedBox(height: 4),
                   Text(b.label.replaceAll(' (فيديو)', ''),
-                      style: const TextStyle(fontSize: 11), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      style: TextStyle(fontSize: 11, color: sheetInkSoft()), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
               );
             },
@@ -2453,7 +2483,7 @@ class _BgPickerState extends State<_BgPicker> {
         ),
         const SizedBox(height: 3),
         Text(b.label,
-            style: const TextStyle(fontSize: 10, color: Colors.white70), maxLines: 1, overflow: TextOverflow.ellipsis),
+            style: TextStyle(fontSize: 10, color: sheetInkSoft()), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     );
   }
