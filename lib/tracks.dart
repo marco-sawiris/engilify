@@ -122,6 +122,20 @@ List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, 
 }
 
 // فصول ليها تراك محلي (مع مزامنة الآيات) بنسيبها كما هي بدل الرابط.
+/// برسوم القمص إسحق: المزامير ١-٥١ (مستضافة على engilify-psalms، بث بس). ٥٢-١٥١ في kHostedBarsoum.
+const String kPsalmsBarsoumBase = 'https://engilify-psalms.pages.dev/hymns/';
+List<Track> _barsoumPsalms1to51() => [
+      for (var c = 1; c <= 51; c++)
+        Track(
+          id: 'barsoum-PSA-$c',
+          title: 'المزامير $c',
+          subtitle: kReaderBarsoumName,
+          audio: '$kPsalmsBarsoumBase${c.toString().padLeft(3, '0')}.mp3',
+          bookIndex: 18,
+          chapter: c,
+        ),
+    ];
+
 const Set<String> _localChapters = {
   '$kReaderBarsoumName|40:1',
   '$kReaderNosshyName|40:1',
@@ -132,6 +146,7 @@ final List<Track> tracks = [
   ...onavTracks(),
   ..._hostedTracks(kReaderNosshyName, 'nosshy', kHostedNosshy, _localChapters),
   ..._hostedTracks(kReaderBarsoumName, 'barsoum', kHostedBarsoum, _localChapters),
+  ..._barsoumPsalms1to51(),
   ..._hostedTracks(kReaderDramaName, 'drama', kHostedDrama, _localChapters),
   Track(
     id: 'barsoum-mark1',
