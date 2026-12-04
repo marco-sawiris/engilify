@@ -81,7 +81,7 @@ void main() {
     await t.tap(find.text('الخلفية').last);
     await t.pump(const Duration(milliseconds: 500));
   }));
-  testWidgets('rv-bg-grid', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-bg-grid', size: const Size(1080, 6200), precacheBg: true, after: () async {
+  testWidgets('rv-bg-grid', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-bg-grid', size: const Size(1080, 7200), precacheBg: true, after: () async {
     await t.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 400)); });
     await t.tap(find.text('خيارات القراءة').last);
     await t.pump(const Duration(milliseconds: 500));
@@ -91,7 +91,7 @@ void main() {
     await t.tap(find.text('صور').last);
     await t.pump(const Duration(milliseconds: 600));
   }));
-  testWidgets('rv-bg-video', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-bg-video', size: const Size(1080, 7400), precacheBg: true, after: () async {
+  testWidgets('rv-bg-video', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-bg-video', size: const Size(1080, 9200), precacheBg: true, after: () async {
     await t.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 400)); });
     await t.tap(find.text('خيارات القراءة').last);
     await t.pump(const Duration(milliseconds: 500));
@@ -119,6 +119,17 @@ void main() {
     });
     kReaderBottomFade = false;
   });
+  testWidgets('rv-reader-bottom', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-reader-bottom', after: () async {
+    AppState.setFontScale(1.8);
+    await t.pump(const Duration(milliseconds: 400));
+    await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
+    for (var i = 0; i < 14; i++) {
+      await t.drag(find.byType(ListView).first, const Offset(0, -700));
+      await t.pump(const Duration(milliseconds: 120));
+    }
+    await t.pump(const Duration(milliseconds: 600));
+    AppState.setFontScale(1.0);
+  }));
   testWidgets('rv-splash', (t) async => shoot(t, const SplashScreen(progress: 0.87), 'rv-splash'));
   testWidgets('rv-library', (t) async => shoot(t, const LibraryScreen(), 'rv-library'));
   testWidgets('rv-library-stats', (t) async => shoot(t, const LibraryScreen(initialTab: 1), 'rv-library-stats'));

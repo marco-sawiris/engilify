@@ -96,8 +96,6 @@ class _ModuleRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(module.status == ModuleStatus.listReady ? 'جاهز' : 'قيد التوثيق',
-                    style: TextStyle(color: module.status == ModuleStatus.listReady ? cyan : fg.withValues(alpha: 0.45), fontSize: 10)),
                 const Icon(Icons.chevron_left, color: cyan, size: 22),
               ],
             ),

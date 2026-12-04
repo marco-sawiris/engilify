@@ -740,19 +740,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           },
                           child: list,
                         );
-                        if (!focus && kReaderBottomFade) {
-                          // آخر سطر بيتلاشى قبل شريط الأزرار بدل ما يتقطع نصّه.
-                          return ShaderMask(
-                            blendMode: BlendMode.dstIn,
-                            shaderCallback: (rect) => const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-                              stops: [0.0, 0.94, 1.0],
-                            ).createShader(rect),
-                            child: watched,
-                          );
-                        }
                         if (!focus) return watched;
                         // وضع التركيز: النص يطلع من تحت لنص الشاشة وبعدها يتلاشى لحد الصفر فوق النص، ومن النص لتحت واضح 100%
                         return ShaderMask(
@@ -935,7 +922,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
   double get _playerPad {
     if (widget.track != null) return _collapsed ? 110 : 270;
     final listen = _pickerReaders.any((r) => _trackFor(r.$1) != null);
-    return 62 + (listen ? 82 : 0) + 26;
+    // سطر كامل بأكبر حجم خط (١.٨) فوق المساحة الآمنة، عشان آخر آية تطلع كاملة
+    // فوق الأزرار ومتتقطعش (قرار ماركو، ٤ ديسمبر).
+    final line = 21.0 * AppState.fontScale.value * 1.75;
+    return 62 + (listen ? 82 : 0) + 26 + line;
   }
 
   void _setCollapsed(bool c) {
