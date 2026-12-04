@@ -9,6 +9,9 @@ import 'package:engilify/screens/module_screen.dart';
 import 'package:engilify/content/registry.dart';
 import 'package:engilify/screens/daily_readings_screen.dart';
 import 'package:engilify/screens/bible_screen.dart';
+import 'package:engilify/screens/reader_screen.dart';
+import 'package:engilify/tracks.dart';
+import 'package:engilify/widgets.dart' show GlassSheet;
 import 'player_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
 
@@ -54,6 +57,59 @@ void main() {
     });
   }
   testWidgets('prime-banner', (t) async => shoot(t, EntryScreen(entry: ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.id == 'agpeya-prime')), 'prime-banner'));
+  testWidgets('home-fix', (t) async { AppState.lastBook='لوقا'; AppState.lastChapter=1; await shoot(t, const BibleScreen(), 'home-fix', after: () async { await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 3)); }); await t.pump(const Duration(milliseconds: 500)); }); });
+  testWidgets('opts-light', (t) async {
+    AppState.bgId.value = 'c-white';
+    await shoot(t, const ReaderScreen(bookIndex: 41, chapter: 4), 'opts-light', after: () async {
+      await t.tap(find.byIcon(Icons.tune_rounded).first);
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 900));
+      await t.tap(find.text('الخط'), warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 900));
+    });
+  });
+  for (final tb in [('0', Icons.chrome_reader_mode_outlined), ('2', Icons.wallpaper_outlined), ('3', Icons.spa_outlined)]) {
+    testWidgets('opts-light-${tb.$1}', (t) async {
+      AppState.bgId.value = 'c-white';
+      await shoot(t, const ReaderScreen(bookIndex: 41, chapter: 4), 'opts-light-${tb.$1}', after: () async {
+        await t.tap(find.byIcon(Icons.tune_rounded).first);
+        await t.pump(const Duration(milliseconds: 900));
+        final f = find.descendant(of: find.byType(GlassSheet), matching: find.byIcon(tb.$2)); print("C ${f.evaluate().length} ${t.getCenter(f.first)}"); await t.tapAt(t.getCenter(f.first)); await t.pump(const Duration(milliseconds: 300)); print("EXC ${t.takeException()}");
+        await t.pump(const Duration(milliseconds: 1500));
+        await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 1)); });
+        await t.pump(const Duration(milliseconds: 500));
+      });
+    });
+  }
+  testWidgets('mark-sync', (t) async {
+    await AppState.prefs.setBool('player_collapsed', false);
+    AppState.bgId.value = 'v-fire';
+    final tr = tracks.firstWhere((x) => x.subtitle.contains('الدرامي') && x.bookIndex == 40 && x.chapter == 4);
+    await shoot(t, ReaderScreen(bookIndex: 40, chapter: 4, track: tr, previewVerse: 4, previewGroup: 0), 'mark-sync');
+  });
+  testWidgets('pill', (t) async {
+    await AppState.prefs.setBool('player_collapsed', true);
+    AppState.bgId.value = 'v-fire';
+    final tr = tracks.firstWhere((x) => x.subtitle.contains('الدرامي') && x.bookIndex == 43 && x.chapter == 1);
+    await shoot(t, ReaderScreen(bookIndex: 43, chapter: 1, track: tr, previewVerse: 1, previewGroup: 0), 'pill');
+  });
+  testWidgets('pill-full', (t) async {
+    await AppState.prefs.setBool('player_collapsed', false);
+    AppState.bgId.value = 'v-fire';
+    final tr = tracks.firstWhere((x) => x.subtitle.contains('الدرامي') && x.bookIndex == 43 && x.chapter == 1);
+    await shoot(t, ReaderScreen(bookIndex: 43, chapter: 1, track: tr, previewVerse: 1, previewGroup: 0), 'pill-full');
+  });
+  testWidgets('opts-dark', (t) async {
+    AppState.bgId.value = 'v-fire';
+    AppState.setFontFamily('almarai');
+    await shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'opts-dark', after: () async {
+      await t.tap(find.byIcon(Icons.tune_rounded).first);
+      await t.pump(const Duration(milliseconds: 900));
+      await t.tap(find.text('الخط'), warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 900));
+    });
+    AppState.setFontFamily('cairo');
+  });
   testWidgets('bible', (t) async => shoot(t, const BibleScreen(), 'bible-screen', after: () async { await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 3)); }); await t.pump(const Duration(milliseconds: 500)); }));
   for (final id in ['agpeya-sext','agpeya-terce','agpeya-none','agpeya-vespers','agpeya-compline','agpeya-veil','agpeya-night1','agpeya-night2','agpeya-night3']) {
     testWidgets('bn-$id', (t) async => shoot(t, EntryScreen(entry: ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.id == id)), 'bn-$id'));

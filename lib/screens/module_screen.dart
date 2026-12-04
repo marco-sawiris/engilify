@@ -307,13 +307,17 @@ class _EntryScreenState extends State<EntryScreen> {
       ),
       child: Row(children: [
         if (fabMode) _pagerInfo(secs, fg),
-        if (fabMode) const SizedBox(width: 10),
+        if (fabMode) const SizedBox(width: 12),
         if (next >= 0)
           Expanded(
             child: GlassLens(
-              radius: BorderRadius.circular(14),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              radius: BorderRadius.circular(100),
+              height: 46,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               onTap: () => _go(next, secs),
+              caustic: false,
+              innerRim: false,
+              sheen: false,
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.arrow_back, color: cyan, size: 18),
                 const SizedBox(width: 8),
@@ -330,13 +334,17 @@ class _EntryScreenState extends State<EntryScreen> {
           Expanded(
             child: Text('آخر جزء في الصلاة', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13.5)),
           ),
-        if (!fabMode) const SizedBox(width: 10),
+        if (!fabMode) const SizedBox(width: 12),
         if (!fabMode) _pagerInfo(secs, fg),
       ]),
     );
   }
 
-  Widget _pagerInfo(List<ContentSection> secs, Color fg) => Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget _pagerInfo(List<ContentSection> secs, Color fg) => SizedBox(
+      width: 78,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text('${arNum(_cur + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
         if (_cur > 0)
           InkWell(
@@ -349,7 +357,7 @@ class _EntryScreenState extends State<EntryScreen> {
               ]),
             ),
           ),
-      ]);
+      ])));
 
   @override
   Widget build(BuildContext context) {
@@ -396,6 +404,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     FlatEntryHeader(entry: e),
                     if ((_loaded ?? e.sections).isNotEmpty)
                       SectionAccordion(
+                          emphasize: e.moduleId == 'agpeya',
                           key: _acc,
                           sections: _loaded ?? e.sections,
                           keys: _keys,
@@ -435,13 +444,20 @@ class SectionAccordion extends StatefulWidget {
   final int initiallyOpen;
   final List<GlobalKey>? keys;
   final ValueChanged<int>? onOpenChanged;
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged});
+  final bool emphasize;
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false});
 
   @override
   State<SectionAccordion> createState() => SectionAccordionState();
 }
 
-List<Widget> _body(ContentSection sec, Color fg) {
+bool _isDoxology(String p) {
+  final s = p.trimLeft();
+  if (s.startsWith('ذوكصاصى') || s.startsWith('تين أووأوشت') || s.startsWith('نسجد لك أيها المسيح مع')) return true;
+  return s.startsWith('(') && (s.startsWith('(ذوكصابتري') || s.startsWith('( ذوكصابتري') || s.startsWith('(كي نين') || s.startsWith('( كي نين'));
+}
+
+List<Widget> _body(ContentSection sec, Color fg, {bool emphasize = false}) {
   final lines = <String>[...sec.paragraphs];
   final r = sec.scripture;
   if (r != null && Bible.validReference(r.book, r.chapter)) {
@@ -454,7 +470,13 @@ List<Widget> _body(ContentSection sec, Color fg) {
     return [Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
   }
   return [
-    for (final p in lines) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2))),
+    for (final p in lines)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: emphasize && _isDoxology(p)
+            ? Text(p, style: const TextStyle(color: cyan, fontSize: 19, height: 2, fontWeight: FontWeight.w800))
+            : Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2)),
+      ),
     if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3, lines: sec.paragraphs),
   ];
 }
@@ -570,7 +592,7 @@ class SectionAccordionState extends State<SectionAccordion> {
               decoration: const BoxDecoration(border: Border(right: BorderSide(color: cyan, width: 2.5))),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: _body(widget.sections[i], fg),
+                children: _body(widget.sections[i], fg, emphasize: widget.emphasize),
               ),
             ),
             ),

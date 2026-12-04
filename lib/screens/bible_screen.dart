@@ -132,7 +132,7 @@ class BibleScreen extends StatelessWidget {
                           _MiniTile(
                             icon: Icons.play_circle_outline,
                             title:
-                                'متابعة القراءة: ${AppState.lastBook} ${AppState.lastChapter}',
+                                'متابعة آخر قراءة: ${AppState.lastBook} ${arNum(AppState.lastChapter)}',
                             onTap: () {
                               final i = Bible.indexOfBook(AppState.lastBook);
                               if (i >= 0)
@@ -215,6 +215,7 @@ class _CovenantCard extends StatelessWidget {
           aspectRatio: 16 / 9,
           child: Image.asset(header, fit: BoxFit.cover),
         ),
+        const Positioned.fill(child: IgnorePointer(child: _GlassGloss())),
         Positioned(
           right: 20,
           left: 20,
@@ -233,8 +234,94 @@ class _CovenantCard extends StatelessWidget {
       innerRim: false,
       sheen: false,
       highlights: false,
-      rimAlpha: 0.22,
+      rimAlpha: 0.38,
       child: body,
+    );
+  }
+}
+
+/// نفس وصفة زجاج الأزرار (مسحة قطرية + لمعة علوية وسفلية) بس أقوى، مرسومة
+/// فوق صورة كارت العهد عشان تبان كزرار بارز.
+class _GlassGloss extends StatelessWidget {
+  const _GlassGloss();
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(28);
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: 0.20),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.18),
+                ],
+                stops: const [0.0, 0.28, 0.7, 1.0],
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              gradient: LinearGradient(
+                begin: Alignment.bottomLeft,
+                end: Alignment.topRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.30),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Colors.white.withValues(alpha: 0.30),
+                ],
+                stops: const [0.0, 0.22, 0.78, 1.0],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0, left: 22, right: 22, height: 2,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                Colors.transparent,
+                Colors.white.withValues(alpha: 0.9),
+                Colors.transparent,
+              ]),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 0, left: 22, right: 22, height: 2,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                Colors.transparent,
+                Colors.white.withValues(alpha: 0.5),
+                Colors.transparent,
+              ]),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.all(3.5),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24.5),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1092,6 +1179,9 @@ class _SearchEntry extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       onTap: onTap,
+      caustic: false,
+      innerRim: false,
+      sheen: false,
       child: Row(
         children: [
           Icon(Icons.search, color: accentNow(), size: 20),
@@ -1153,6 +1243,7 @@ class _TextAction extends StatelessWidget {
   }
 }
 
+/// متابعة آخر قراءة: زرار زجاج واحد بنفس أسلوب العلامات/إحصائيات/عن التطبيق.
 class _MiniTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -1165,44 +1256,31 @@ class _MiniTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.baseBg());
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        child: GlassCard(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          radius: 22,
-          strength: 0.55,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: accentNow().withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: accentNow().withValues(alpha: 0.24),
-                  ),
-                ),
-                child: Icon(icon, color: accentNow(), size: 20),
+    return GlassLens(
+      height: 40,
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      caustic: false,
+      innerRim: false,
+      sheen: false,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: accentNow(), size: 17),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(height: 9),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

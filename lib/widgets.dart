@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'screens/video_diag_screen.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 
 import 'app_state.dart';
@@ -304,7 +305,9 @@ class TopBar extends StatelessWidget {
 /// Frosted sheet used by every bottom picker, so the photo behind stays visible.
 class GlassSheet extends StatelessWidget {
   final Widget child;
-  const GlassSheet({super.key, required this.child});
+  /// على الخلفيات الفاتحة: تعبئة بيضاء أكتر عشان النص الغامق يتقري فوق الصفحة المموهة.
+  final bool light;
+  const GlassSheet({super.key, required this.child, this.light = false});
 
   @override
   Widget build(BuildContext context) {
@@ -318,8 +321,8 @@ class GlassSheet extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.white.withValues(alpha: 0.20),
-                Colors.white.withValues(alpha: 0.09),
+                Colors.white.withValues(alpha: light ? 0.88 : 0.20),
+                Colors.white.withValues(alpha: light ? 0.80 : 0.09),
               ],
             ),
             border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.28))),
@@ -482,7 +485,7 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
           ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
-          builder: (context, e, _) => e == null
+          builder: (context, e, _) => (e == null || !kDebugMode)
               ? const SizedBox.shrink()
               : Align(
                   alignment: Alignment.bottomCenter,

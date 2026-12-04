@@ -237,16 +237,31 @@ def duration_of(path):
     return float(out.strip())
 
 
+CHUNK_S = 240
+
+
 def transcribe(model, wav, cache, beam, vad):
+    """Transcribes in CHUNK_S pieces (1 GB RAM: long chapters get OOM-killed whole);
+    word times are shifted back to the full file."""
     if os.path.exists(cache):
         return json.load(open(cache))
-    seg, _info = model.transcribe(wav, language='ar', word_timestamps=True,
-                                  vad_filter=vad, condition_on_previous_text=False,
-                                  beam_size=beam)
+    import gc
+    total = duration_of(wav)
     words = []
-    for s in seg:
-        for w in s.words or []:
-            words.append([round(w.start, 3), round(w.end, 3), w.word])
+    off = 0.0
+    while off < total - 0.5:
+        part = wav + '.part.wav'
+        sh(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(off), '-t', str(CHUNK_S), '-i', wav,
+            '-ar', '16000', '-ac', '1', part])
+        seg, _info = model.transcribe(part, language='ar', word_timestamps=True,
+                                      vad_filter=vad, condition_on_previous_text=False,
+                                      beam_size=beam)
+        for s in seg:
+            for w in s.words or []:
+                words.append([round(w.start + off, 3), round(w.end + off, 3), w.word])
+        os.remove(part)
+        gc.collect()
+        off += CHUNK_S
     json.dump(words, open(cache, 'w'), ensure_ascii=False)
     return words
 
