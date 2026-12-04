@@ -10,6 +10,7 @@ import 'daily_readings_screen.dart';
 import 'home_cards_screen.dart' show HomeCardsScreen;
 import 'mangalia_screen.dart';
 import 'plan_screen.dart';
+import 'taratil_screen.dart';
 
 /// يعزل الرقم في سطر عربي RTL عشان علامة ٪ والأرقام متتقلبش مع الخوارزمية
 /// الثنائية (ماركو 3 ديسمبر: «%4» غلط — المطلوب الرقم وبعدين ٪).
@@ -74,6 +75,8 @@ class HomeDirD extends StatelessWidget {
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
           _row(Icons.menu_book_outlined, 'المنجلية', 'الأجبية · القطمارس · الخولاجي',
               () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen()))),
+          _row(Icons.music_note_outlined, 'تراتيل', '٥١ مزمور بصوت القمص برسوم إسحق',
+              () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TaratilScreen()))),
           _readingsRow(context),
           _planRow(),
           _row(Icons.access_time_rounded, 'الأجبية', _agpeyaNow(),
