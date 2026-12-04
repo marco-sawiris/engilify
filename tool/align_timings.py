@@ -320,6 +320,9 @@ def main():
         print(line, flush=True)
         report.append(dict(key=key, verses=len(starts), anchored=anchored,
                            audio=round(dur, 1), took=round(time.time() - t0, 1)))
+        # كل إصحاح بيتكتب على طول: الجهاز نواة واحدة والذاكرة ضيقة، فأي قتل للعملية
+        # ما يضيّعش أكتر من الإصحاح اللي شغال.
+        json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         if added % 5 == 0:
             json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             print('  ... wrote timings.json ({} keys)'.format(len(timings)), flush=True)

@@ -29,7 +29,7 @@ void main() {
     AppState.setPartNav('chips');
     await Bible.load();
   });
-  Future<void> shoot(WidgetTester t, Widget w, String name, {Future<void> Function()? after, Size size = const Size(1080, 2400)}) async {
+  Future<void> shoot(WidgetTester t, Widget w, String name, {Future<void> Function()? after, Size size = const Size(1080, 2400), bool precacheBg = false}) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 2.625;
     addTearDown(t.view.reset);
@@ -39,6 +39,17 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 1500));
     });
     await t.pump(const Duration(milliseconds: 300));
+    if (precacheBg) {
+      // صور الخلفيات بتتحمل لا مركزيًا: لازم نستناها تتفك قبل تصوير اللوحة.
+      await t.runAsync(() async {
+        final ctx = t.element(find.byType(MaterialApp));
+        for (final b in AppState.backgrounds) {
+          if (b.asset == null) continue;
+          try { await precacheImage(AssetImage(b.asset!), ctx); } catch (_) {}
+        }
+      });
+      await t.pump(const Duration(milliseconds: 300));
+    }
     if (after != null) { await after(); await t.pump(const Duration(milliseconds: 300)); }
     t.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('render_phone/$name.png'));
@@ -59,7 +70,7 @@ void main() {
     await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
     await t.pump(const Duration(milliseconds: 500));
   }));
-  testWidgets('rv-reader-options', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-reader-options', after: () async {
+  testWidgets('rv-reader-options', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-reader-options', precacheBg: true, after: () async {
     AppState.bgId.value = AppState.backgrounds.firstWhere((b) => b.label.contains('أبيض')).id;
     await t.pump(const Duration(milliseconds: 200));
     await t.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 400)); });
