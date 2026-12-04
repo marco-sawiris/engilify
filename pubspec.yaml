@@ -27,6 +27,7 @@ flutter:
     - assets/ambient/
     - assets/bg/
     - assets/vid/
+    - assets/vid/prev/
     - assets/img/
     - assets/fonts/
     - assets/vd_text.json

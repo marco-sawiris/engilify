@@ -64,7 +64,8 @@
   "ambient": "wind",
   "warm": false,
   "scrim": 1.0,
-  "group": "sky"
+  "group": "sky",
+  "preview": "assets/vid/prev/bg-clouds.mp4"
  },
  {
   "id": "v-blue",
@@ -76,20 +77,8 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.69,
-  "group": "sky"
- },
- {
-  "id": "rv-train",
-  "label": "غروب من القطار",
-  "asset": "assets/bg/vp-train.jpg",
-  "video": "assets/vid/bg-train.mp4",
-  "size": 482575,
-  "light": false,
-  "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "train",
-  "warm": false,
-  "scrim": 0.97,
-  "group": "sky"
+  "group": "sky",
+  "preview": "assets/vid/prev/bg-blue.mp4"
  },
  {
   "id": "rv-earth",
@@ -102,7 +91,8 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.78,
-  "group": "sky"
+  "group": "sky",
+  "preview": "assets/vid/prev/bg-earth.mp4"
  },
  {
   "id": "ph-sea",
@@ -113,17 +103,6 @@
   "ambient": "sea",
   "warm": false,
   "scrim": 0.76,
-  "group": "sea"
- },
- {
-  "id": "photo-sea-sunset",
-  "label": "غروب على الميّة",
-  "asset": "assets/bg/photo-sea-sunset.jpg",
-  "light": true,
-  "warm": true,
-  "ambient": "sea",
-  "credit": "",
-  "scrim": 0.9,
   "group": "sea"
  },
  {
@@ -148,45 +127,8 @@
   "ambient": "rain",
   "warm": false,
   "scrim": 0.88,
-  "group": "rain"
- },
- {
-  "id": "v-nightrain",
-  "label": "مطر ليلي (فيديو)",
-  "asset": "assets/bg/ph-nightrainstill.jpg",
-  "video": "assets/vid/nightrain.mp4",
-  "light": false,
-  "warm": false,
-  "credit": "فيديو: Pexels License",
-  "ambient": "rain",
-  "scrim": 0.87,
-  "group": "rain"
- },
- {
-  "id": "rv-rainglass",
-  "label": "مطر على الزجاج",
-  "asset": "assets/bg/vp-rainglass.jpg",
-  "video": "assets/vid/bg-rainglass.mp4",
-  "size": 2923070,
-  "light": false,
-  "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "rain",
-  "warm": false,
-  "scrim": 1.0,
-  "group": "rain"
- },
- {
-  "id": "rv-rain",
-  "label": "مطر على الطريق",
-  "asset": "assets/bg/vp-rain.jpg",
-  "video": "assets/vid/bg-rain.mp4",
-  "size": 1378608,
-  "light": false,
-  "credit": "فيديو من مارك (تحميل عند الطلب)",
-  "ambient": "rain",
-  "warm": false,
-  "scrim": 0.84,
-  "group": "rain"
+  "group": "rain",
+  "preview": "assets/vid/prev/bg-nightrain2.mp4"
  },
  {
   "id": "photo-mist-mountains",
@@ -222,32 +164,6 @@
   "group": "nature"
  },
  {
-  "id": "rv-car",
-  "label": "سيارة في الغيم",
-  "asset": "assets/bg/vp-car.jpg",
-  "video": "assets/vid/bg-car.mp4",
-  "size": 301634,
-  "light": false,
-  "credit": "فيديو من مارك (تحميل عند الطلب)",
-  "ambient": "rain",
-  "warm": false,
-  "scrim": 0.87,
-  "group": "nature"
- },
- {
-  "id": "rv-cross",
-  "label": "صليب على الجبل",
-  "asset": "assets/bg/vp-cross.jpg",
-  "video": "assets/vid/bg-cross.mp4",
-  "size": 304026,
-  "light": false,
-  "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "wind",
-  "warm": false,
-  "scrim": 1.0,
-  "group": "nature"
- },
- {
   "id": "ph-night",
   "label": "سماء ليل",
   "asset": "assets/bg/ph-night.jpg",
@@ -280,7 +196,8 @@
   "ambient": "night",
   "warm": false,
   "scrim": 0.83,
-  "group": "night"
+  "group": "night",
+  "preview": "assets/vid/prev/bg-night.mp4"
  },
  {
   "id": "v-icon",
@@ -292,20 +209,8 @@
   "credit": "فيديو: Pexels License",
   "ambient": "church",
   "scrim": 0.91,
-  "group": "places"
- },
- {
-  "id": "rv-candles",
-  "label": "شموع وأيقونة",
-  "asset": "assets/bg/vp-candles.jpg",
-  "video": "assets/vid/bg-candles.mp4",
-  "size": 439897,
-  "light": false,
-  "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "fire",
-  "warm": false,
-  "scrim": 0.91,
-  "group": "places"
+  "group": "places",
+  "preview": "assets/vid/prev/icon.mp4"
  },
  {
   "id": "rv-bible",
@@ -318,29 +223,18 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.93,
-  "group": "places"
+  "group": "places",
+  "preview": "assets/vid/prev/bg-bible.mp4"
  },
  {
   "id": "ph-sanctuary2",
-  "label": "هيكل وصلبان",
+  "label": "داخل الكنيسة",
   "asset": "assets/bg/ph-sanctuary2.jpg",
   "light": false,
   "credit": "Wikimedia Commons — CC BY 3.0 (Cairo Coptic, San Giorgio)",
   "ambient": "church",
   "warm": false,
   "scrim": 0.73,
-  "group": "places"
- },
- {
-  "id": "v-fire",
-  "label": "نار هادية (فيديو)",
-  "asset": "assets/bg/v-fire.jpg",
-  "video": "assets/vid/fire.mp4",
-  "light": false,
-  "credit": "فيديو: من صاحب التطبيق (خاص)",
-  "ambient": "fire",
-  "warm": true,
-  "scrim": 0.92,
   "group": "places"
  }
 ]

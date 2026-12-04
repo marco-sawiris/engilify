@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:video_player/video_player.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:audioplayers/audioplayers.dart';
@@ -2337,6 +2338,44 @@ Color sheetInkSoft() => AppState.bgById(AppState.bgId.value).light
     ? const Color(0xFF3A464E)
     : Colors.white.withValues(alpha: 0.72);
 
+/// معاينة فيديو صغيرة: لوب صامت قصير جوه مربع الاختيار (من غير صوت).
+class _PreviewLoop extends StatefulWidget {
+  final String asset;
+  const _PreviewLoop({required this.asset});
+  @override
+  State<_PreviewLoop> createState() => _PreviewLoopState();
+}
+
+class _PreviewLoopState extends State<_PreviewLoop> {
+  VideoPlayerController? _c;
+  @override
+  void initState() {
+    super.initState();
+    final c = VideoPlayerController.asset(widget.asset, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+    _c = c;
+    c.initialize().then((_) async {
+      await c.setLooping(true);
+      await c.setVolume(0);
+      await c.play();
+      if (mounted) setState(() {});
+    }).catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null || !c.value.isInitialized) return const SizedBox.expand();
+    return FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge,
+        child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)));
+  }
+}
+
 class _BgPicker extends StatefulWidget {
   final VoidCallback onPick;
   /// لو متحدد: يعرض صور بس (false) أو فيديو بس (true) من غير تبويب داخلي.
@@ -2441,7 +2480,7 @@ class _BgPickerState extends State<_BgPicker> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
+          crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1),
         itemCount: list.length,
         itemBuilder: (context, i) => _bgCard(list[i], sel),
       ),
@@ -2449,48 +2488,55 @@ class _BgPickerState extends State<_BgPicker> {
     ];
   }
 
+  /// كارت الخلفية: مربع بالظبط (١:١) والاسم فوق الصورة في شريط متدرّج،
+  /// عشان الصورة تقرا كمربّع مش مستطيل طويل (طلب ماركو، ٤ ديسمبر).
   Widget _bgCard(BgTheme b, String sel) {
     final on = b.id == sel;
     return GestureDetector(
-                onTap: () {
-                  AppState.setBg(b.id);
-                  widget.onPick();
-                },
-                child: Column(children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 2 : 1),
-                        image: b.asset != null ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover) : null,
-                        color: b.color,
-                      ),
-                      child: Stack(children: [
-                        if (b.video != null)
-                          Center(
-                            child: Container(
-                              width: 34, height: 34,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: 0.55),
-                                  border: Border.all(color: Colors.white70)),
-                              child: Icon(on ? Icons.check : Icons.play_arrow_rounded, size: 20, color: on ? accentNow() : Colors.white),
-                            ),
-                          )
-                        else if (on)
-                          Positioned(
-                            top: 6, right: 6,
-                            child: Container(
-                              width: 20, height: 20,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: accentNow()),
-                              child: const Icon(Icons.check, size: 14, color: Colors.black),
-                            ),
-                          ),
-                      ]),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(b.label.replaceAll(' (فيديو)', ''),
-                      style: TextStyle(fontSize: 11, color: sheetInkSoft()), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ]),
+      onTap: () {
+        AppState.setBg(b.id);
+        widget.onPick();
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 2 : 1),
+          image: b.asset != null ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover) : null,
+          color: b.color,
+        ),
+        child: Stack(children: [
+          if (b.preview != null)
+            Positioned.fill(
+              child: ClipRRect(borderRadius: BorderRadius.circular(13), child: _PreviewLoop(asset: b.preview!)),
+            ),
+          if (on)
+            Positioned(
+              top: 6, right: 6,
+              child: Container(
+                width: 20, height: 20,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: accentNow()),
+                child: const Icon(Icons.check, size: 14, color: Colors.black),
+              ),
+            ),
+          Positioned(
+            left: 0, right: 0, bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(6, 12, 6, 5),
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13)),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black.withValues(alpha: 0.62)],
+                ),
+              ),
+              child: Text(b.label.replaceAll(' (فيديو)', ''),
+                  style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 

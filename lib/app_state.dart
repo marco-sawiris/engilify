@@ -43,6 +43,8 @@ class BgTheme {
   final int size;
   /// مجموعة الخلفية في شبكة الاختيار: sky/sea/rain/nature/night/places.
   final String group;
+  /// معاينة قصيرة صامتة (٣ ثواني، ٢٤٠×٢٤٠) تتكرر جوه المربع في شبكة الاختيار.
+  final String? preview;
 
   const BgTheme({
     required this.id,
@@ -57,6 +59,7 @@ class BgTheme {
     this.ambient = 'none',
     this.size = 0,
     this.group = '',
+    this.preview,
   });
 
   static BgTheme fromJson(Map<String, dynamic> m) {
@@ -74,6 +77,7 @@ class BgTheme {
       ambient: (m['ambient'] as String?) ?? 'none',
       size: (m['size'] as num?)?.toInt() ?? 0,
       group: (m['group'] as String?) ?? '',
+      preview: m['preview'] as String?,
     );
   }
 }

@@ -91,7 +91,7 @@ void main() {
     await t.tap(find.text('صور').last);
     await t.pump(const Duration(milliseconds: 600));
   }));
-  testWidgets('rv-bg-video', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-bg-video', size: const Size(1080, 9200), precacheBg: true, after: () async {
+  testWidgets('rv-bg-video', (t) async => shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-bg-video', size: const Size(1080, 5400), precacheBg: true, after: () async {
     await t.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 400)); });
     await t.tap(find.text('خيارات القراءة').last);
     await t.pump(const Duration(milliseconds: 500));
