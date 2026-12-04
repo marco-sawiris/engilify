@@ -263,6 +263,8 @@ def main():
     ap.add_argument('--no-vad', action='store_true')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--commit', action='store_true',
+                    help='git commit assets/timings.json after the book finishes')
     ap.add_argument('--list', action='store_true')
     args = ap.parse_args()
 
@@ -321,6 +323,14 @@ def main():
         if added % 5 == 0:
             json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             print('  ... wrote timings.json ({} keys)'.format(len(timings)), flush=True)
+            if args.commit:
+                # safety checkpoint: never leave finished chapters only in /tmp
+                subprocess.run(['git', 'add', 'assets/timings.json'], cwd=ROOT, check=True)
+                subprocess.run(['git', '-c', 'user.name=Marco Sawiris',
+                                '-c', 'user.email=marco.sawiris@users.noreply.github.com',
+                                'commit', '-q', '-m', 'Timings: {} {} ch {} partial ({} chapters)'.format(
+                                    args.voice, args.book, ch, added)], cwd=ROOT, check=True)
+                print('  ... checkpoint commit', flush=True)
 
     if added and not args.dry_run:
         json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -330,6 +340,17 @@ def main():
         tot_a = sum(r['anchored'] for r in report)
         print('DONE {} chapters={} verses={} anchored={} ({:.1f}%) keys={}'.format(
             args.book, added, tot_v, tot_a, 100.0 * tot_a / max(tot_v, 1), len(timings)), flush=True)
+        if args.commit:
+            msg = ('Timings: {} {} {} - {} chapters, {} verses, {:.1f}% anchored '
+                   '(faster-whisper small + difflib)').format(
+                args.voice, args.book, 'ch ' + str(chapters[0]) + '-' + str(chapters[-1]) if chapters else '',
+                added, tot_v, 100.0 * tot_a / max(tot_v, 1))
+            subprocess.run(['git', 'add', 'assets/timings.json'], cwd=ROOT, check=True)
+            subprocess.run(['git', '-c', 'user.name=Marco Sawiris',
+                            '-c', 'user.email=marco.sawiris@users.noreply.github.com',
+                            'commit', '-q', '-m', msg], cwd=ROOT, check=True)
+            head = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT).decode().strip()
+            print('COMMITTED {} {}'.format(head, msg), flush=True)
     if skipped:
         print('already had {} chapters: {}'.format(len(skipped), skipped), flush=True)
     return 0
