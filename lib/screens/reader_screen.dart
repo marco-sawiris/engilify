@@ -2130,15 +2130,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
+      barrierColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, setSheet) => GlassSheet(
+        builder: (context, setSheet) {
+          final screenH = MediaQuery.of(context).size.height;
+          final bgTab = tab == 2;
+          // تبويب الخلفية: لوحة قصيرة تحت والقراءة فوقها لايف بالعرض الكامل.
+          final panelH = bgTab ? screenH * 0.36 : screenH * 0.85;
+          final panel = GlassSheet(
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: SizedBox(
-                height: MediaQuery.of(context).size.height * 0.85,
+                height: panelH,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Directionality(
                     textDirection: TextDirection.rtl,
@@ -2260,12 +2265,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               _sheetTab('المشاهد المرئية', Icons.play_circle_outline, vids, () => setSheet(() => vids = true)),
                             ]),
                           ),
-                          const SizedBox(height: 12),
-                          _liveHeader(),
+                          const SizedBox(height: 10),
+                          _BgPicker(key: ValueKey('rbg$vids'), videos: vids, strip: true, onPick: () {}),
+                          const SizedBox(height: 8),
                           _bgDimControls(),
-                          const SizedBox(height: 14),
-                          if (vids) _visualBgIntro(),
-                          _BgPicker(key: ValueKey('rbg$vids'), videos: vids, onPick: () {}),
                         ] else ...[
                           _liveHeader(),
                           _ambientIntro(),
@@ -2312,7 +2315,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
             ),
           ),
-        ),
+      );
+          if (!bgTab) return panel;
+          return SizedBox(
+            height: screenH,
+            child: Stack(children: [
+              Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTap: () => Navigator.of(context).maybePop())),
+              Positioned(left: 0, right: 0, bottom: 0, child: panel),
+            ]),
+          );
+        },
       ),
     ).whenComplete(() {
       // لو القراءة مش شغالة، وقّف معاينة الأصوات المحيطة مع قفل اللوحة.
@@ -2380,7 +2392,9 @@ class _BgPicker extends StatefulWidget {
   final VoidCallback onPick;
   /// لو متحدد: يعرض صور بس (false) أو فيديو بس (true) من غير تبويب داخلي.
   final bool? videos;
-  const _BgPicker({super.key, required this.onPick, this.videos});
+  /// شريط مربعات أفقي من غير أسماء (تحت اللوحة)، والقراءة فوقه لايف بالعرض الكامل.
+  final bool strip;
+  const _BgPicker({super.key, required this.onPick, this.videos, this.strip = false});
   @override
   State<_BgPicker> createState() => _BgPickerState();
 }
@@ -2423,6 +2437,7 @@ class _BgPickerState extends State<_BgPicker> {
     final items = AppState.backgrounds.where((b) => vids ? b.video != null : b.video == null).toList();
     final solids = items.where((b) => b.asset == null && b.video == null).toList();
     final pics = items.where((b) => b.asset != null || b.video != null).toList();
+    if (widget.strip) return _stripView(pics);
     return Column(children: [
       if (!fixed) ...[
         Row(children: [
@@ -2463,19 +2478,31 @@ class _BgPickerState extends State<_BgPicker> {
     ]);
   }
 
+  /// شريط أفقي من مربعات صغيرة متجاورة، مرتبة بالمجموعات (من غير فواصل ولا عناوين) ومن غير أسماء.
+  Widget _stripView(List<BgTheme> pics) {
+    const t = 78.0;
+    const order = ['sky', 'sea', 'rain', 'nature', 'night', 'places', ''];
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.bgId,
+      builder: (context, sel, _) {
+        final kids = <Widget>[];
+        for (final g in order) {
+          final list = pics.where((b) => b.group == g).toList();
+          if (list.isEmpty) continue;
+          for (final b in list) {
+            kids.add(Padding(padding: const EdgeInsets.only(right: 8), child: SizedBox(width: t, height: t, child: _bgCard(b, sel))));
+          }
+        }
+        return SizedBox(height: t + 4, child: ListView(scrollDirection: Axis.horizontal, children: kids));
+      },
+    );
+  }
+
   /// قسم واحد في شبكة الخلفيات: عنوان المجموعة ثم شبكتها.
   List<Widget> _bgSection(String key, String label, List<BgTheme> pics, String sel) {
     final list = pics.where((b) => (b.group.isEmpty ? '' : b.group) == key).toList();
     if (list.isEmpty) return const [];
     return [
-      Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 8),
-        child: Row(children: [
-          Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: sheetInkSoft())),
-          const SizedBox(width: 10),
-          Expanded(child: Container(height: 1, color: Colors.white24)),
-        ]),
-      ),
       GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -2521,7 +2548,7 @@ class _BgPickerState extends State<_BgPicker> {
           Positioned(
             left: 0, right: 0, bottom: 0,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(6, 12, 6, 5),
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
               decoration: BoxDecoration(
                 borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13)),
                 gradient: LinearGradient(
@@ -2531,7 +2558,7 @@ class _BgPickerState extends State<_BgPicker> {
                 ),
               ),
               child: Text(b.label.replaceAll(' (فيديو)', ''),
-                  style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
