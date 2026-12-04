@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/app_state.dart';
+import 'package:engilify/widgets.dart' show kGlassRowsDemo, kReaderBottomFade;
 import 'package:engilify/bible.dart';
 import 'package:engilify/screens/coptic_screens.dart';
 import 'package:engilify/screens/splash_screen.dart';
@@ -100,6 +101,24 @@ void main() {
     await t.tap(find.text('المشاهد المرئية').last);
     await t.pump(const Duration(milliseconds: 600));
   }));
+  testWidgets('rv-mangalia-glass', (t) async {
+    kGlassRowsDemo = true;
+    await shoot(t, const MangaliaScreen(), 'rv-mangalia-glass');
+    kGlassRowsDemo = false;
+  });
+  testWidgets('rv-plan-glass', (t) async {
+    kGlassRowsDemo = true;
+    await shoot(t, const PlanScreen(), 'rv-plan-glass');
+    kGlassRowsDemo = false;
+  });
+  testWidgets('rv-reader-fade', (t) async {
+    kReaderBottomFade = true;
+    await shoot(t, const ReaderScreen(bookIndex: 41, chapter: 1), 'rv-reader-fade', after: () async {
+      await t.runAsync(() async { await Future<void>.delayed(const Duration(seconds: 2)); });
+      await t.pump(const Duration(milliseconds: 500));
+    });
+    kReaderBottomFade = false;
+  });
   testWidgets('rv-splash', (t) async => shoot(t, const SplashScreen(progress: 0.87), 'rv-splash'));
   testWidgets('rv-library', (t) async => shoot(t, const LibraryScreen(), 'rv-library'));
   testWidgets('rv-library-stats', (t) async => shoot(t, const LibraryScreen(initialTab: 1), 'rv-library-stats'));

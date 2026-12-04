@@ -903,13 +903,34 @@ class _ConicRimPainter extends CustomPainter {
 
 /// سطح مسطح ساكن لصفوف القوائم (مكان الزجاج): بدون blur ولا ظل ولا إطار متحرك،
 /// خط سفلي رفيع من نظام تصميم ماركو (--bd). نفس شكل صفوف الرئيسية.
+/// مقارنة (تجربة للمراجعة، مقفولة): الجلاس على صفوف المنجلية وخطة القراءة.
+bool kGlassRowsDemo = false;
+
+/// مقارنة (تجربة للمراجعة، مقفولة): تلاشي آخر سطر في القارئ قبل زر «خيارات القراءة».
+bool kReaderBottomFade = false;
+
 class FlatSurface extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
-  const FlatSurface({super.key, required this.child, this.padding = EdgeInsets.zero, double radius = 0});
+  /// صف بلوح زجاج واحد (GlassLens) بدل الخط السفلي — ماركو وافق عليه في
+  /// المنجلية وخطة القراءة (٤ ديسمبر). مش مفعّل افتراضيًا لباقي الشاشات.
+  final bool glass;
+  const FlatSurface({super.key, required this.child, this.padding = EdgeInsets.zero, double radius = 0, this.glass = false});
 
   @override
   Widget build(BuildContext context) {
+    if (glass || kGlassRowsDemo) {
+      return GlassLens(
+        radius: BorderRadius.circular(20),
+        padding: padding,
+        caustic: false,
+        innerRim: false,
+        sheen: false,
+        highlights: false,
+        rimAlpha: 0.22,
+        child: child,
+      );
+    }
     return Container(
       padding: padding,
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),

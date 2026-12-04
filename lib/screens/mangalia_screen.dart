@@ -78,6 +78,7 @@ class _ModuleRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: FlatSurface(
+            glass: true,
             radius: 20,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(

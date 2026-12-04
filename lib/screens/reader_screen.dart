@@ -740,6 +740,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           },
                           child: list,
                         );
+                        if (!focus && kReaderBottomFade) {
+                          // آخر سطر بيتلاشى قبل شريط الأزرار بدل ما يتقطع نصّه.
+                          return ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (rect) => const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                              stops: [0.0, 0.94, 1.0],
+                            ).createShader(rect),
+                            child: watched,
+                          );
+                        }
                         if (!focus) return watched;
                         // وضع التركيز: النص يطلع من تحت لنص الشاشة وبعدها يتلاشى لحد الصفر فوق النص، ومن النص لتحت واضح 100%
                         return ShaderMask(
@@ -2406,16 +2419,49 @@ class _BgPickerState extends State<_BgPicker> {
                 ),
               ),
             ),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
-            itemCount: pics.length,
-            itemBuilder: (context, i) {
-              final b = pics[i];
-              final on = b.id == sel;
-              return GestureDetector(
+          for (final g in const [
+            ['sky', 'السماء والغيوم'],
+            ['sea', 'البحر والمية'],
+            ['rain', 'المطر'],
+            ['nature', 'الجبال والغابات'],
+            ['night', 'الليل والنجوم'],
+            ['places', 'الأماكن'],
+            ['', 'غير مصنّف'],
+          ])
+            ..._bgSection(g[0], g[1], pics, sel),
+        ]),
+      ),
+    ]);
+  }
+
+  /// قسم واحد في شبكة الخلفيات: عنوان المجموعة ثم شبكتها.
+  List<Widget> _bgSection(String key, String label, List<BgTheme> pics, String sel) {
+    final list = pics.where((b) => (b.group.isEmpty ? '' : b.group) == key).toList();
+    if (list.isEmpty) return const [];
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: Row(children: [
+          Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: sheetInkSoft())),
+          const SizedBox(width: 10),
+          Expanded(child: Container(height: 1, color: Colors.white24)),
+        ]),
+      ),
+      GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.78),
+        itemCount: list.length,
+        itemBuilder: (context, i) => _bgCard(list[i], sel),
+      ),
+      const SizedBox(height: 6),
+    ];
+  }
+
+  Widget _bgCard(BgTheme b, String sel) {
+    final on = b.id == sel;
+    return GestureDetector(
                 onTap: () {
                   AppState.setBg(b.id);
                   widget.onPick();
@@ -2455,12 +2501,7 @@ class _BgPickerState extends State<_BgPicker> {
                   Text(b.label.replaceAll(' (فيديو)', ''),
                       style: TextStyle(fontSize: 11, color: sheetInkSoft()), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
-              );
-            },
-          ),
-        ]),
-      ),
-    ]);
+    );
   }
 
   /// لون سادة: شريحة صغيرة في صف واحد بدل كارت كبير.

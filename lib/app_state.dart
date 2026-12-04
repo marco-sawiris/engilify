@@ -41,6 +41,8 @@ class BgTheme {
   final String credit;
   final String ambient;
   final int size;
+  /// مجموعة الخلفية في شبكة الاختيار: sky/sea/rain/nature/night/places.
+  final String group;
 
   const BgTheme({
     required this.id,
@@ -54,6 +56,7 @@ class BgTheme {
     this.credit = '',
     this.ambient = 'none',
     this.size = 0,
+    this.group = '',
   });
 
   static BgTheme fromJson(Map<String, dynamic> m) {
@@ -70,6 +73,7 @@ class BgTheme {
       credit: (m['credit'] as String?) ?? '',
       ambient: (m['ambient'] as String?) ?? 'none',
       size: (m['size'] as num?)?.toInt() ?? 0,
+      group: (m['group'] as String?) ?? '',
     );
   }
 }
