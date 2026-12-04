@@ -73,6 +73,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
   StreamSubscription<void>? _completeSub;
   Duration _pos = Duration.zero;
   Duration _dur = Duration.zero;
+
+  /// المدة اللي بنحسب بيها: مدة المشغّل لو معروفة، وإلا المدة من جدول
+  /// assets/durations.json (الصوت المستضاف: السيرفر مابيدعمش Range فبيرجّع صفر).
+  Duration get _effDur => Duration(
+      milliseconds: AppState.effectiveMs(_dur.inMilliseconds, widget.track?.id));
   bool _playing = false;
   double _speed = 1.0;
   Timer? _sleepTimer;
@@ -98,12 +103,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   List<int>? _estCache;
   int _estKey = 0;
   bool get _syncApprox =>
-      widget.track != null && _realStarts == null && _dur.inMilliseconds > 0;
+      widget.track != null &&
+      _realStarts == null &&
+      _effDur.inMilliseconds > 0;
   List<int>? get _starts {
     final real = _realStarts;
     if (real != null) return real;
-    if (widget.track == null || _dur.inMilliseconds == 0) return null;
-    final key = _dur.inMilliseconds * 3 + (_en ? 1 : 0);
+    final durMs = _effDur.inMilliseconds;
+    if (widget.track == null || durMs == 0) return null;
+    final key = durMs * 3 + (_en ? 1 : 0);
     if (_estCache != null && _estKey == key) return _estCache;
     final v = _verses;
     final lens = v.map((t) => t.length + 8).toList();
@@ -111,7 +119,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final out = <int>[];
     var acc = 0;
     for (final l in lens) {
-      out.add((acc * _dur.inMilliseconds / total).round());
+      out.add((acc * durMs / total).round());
       acc += l;
     }
     _estKey = key;
@@ -970,9 +978,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               children: [
                                 // مؤشر الموضع: نسبة اللي اتسمع من الإصحاح (من وقت الصوت نفسه).
                                 LinearProgressIndicator(
-                                  value: _dur.inMilliseconds > 0
+                                  value: _effDur.inMilliseconds > 0
                                       ? (_pos.inMilliseconds /
-                                                _dur.inMilliseconds)
+                                                _effDur.inMilliseconds)
                                             .clamp(0.0, 1.0)
                                       : widget.previewShare,
                                   minHeight: 2,
@@ -1362,7 +1370,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Widget _playerBar(BgTheme bg, Color fg) {
-    final dur = _dur.inMilliseconds == 0 ? 1 : _dur.inMilliseconds;
+    final dur = _effDur.inMilliseconds == 0 ? 1 : _effDur.inMilliseconds;
     final v = (_pos.inMilliseconds / dur).clamp(0.0, 1.0);
     final last = _verses.length - 1;
     if (_collapsed) return _draggablePlayer(_miniPlayerBar(v));
@@ -1412,7 +1420,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ),
                   ),
                   Text(
-                    '${_fmt(_pos)} / ${_fmt(_dur)}',
+                    '${_fmt(_pos)} / ${_fmt(_effDur)}',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11.5,

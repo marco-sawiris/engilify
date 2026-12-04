@@ -131,6 +131,21 @@ class AppState {
   static List<BgTheme> backgrounds = const [];
   static List<Ambient> ambients = const [];
   static Map<String, List<int>> timings = {};
+  /// مدة كل إصحاح صوت مستضاف بالثواني (assets/durations.json).
+  /// السيرفر (Cloudflare Pages) مابيدعمش Range، فالمشغّل بيرجّع مدة = ٠
+  /// للصوت المستضاف، والجدول ده بديل محلي بدون أي تنزيل.
+  static Map<String, int> durations = {};
+
+  /// مدة تراك بالثواني من الجدول المحلي، أو ٠ لو مش موجود.
+  static int durationFor(String trackId) => durations[trackId] ?? 0;
+
+  /// المدة اللي بنحسب بيها بالمللي ثانية: مدة المشغّل لو معروفة،
+  /// وإلا المدة المحلية من الجدول (الصوت المستضاف: السيرفر مابيدعمش Range).
+  static int effectiveMs(int playerMs, String? trackId) {
+    if (playerMs > 0) return playerMs;
+    final s = trackId == null ? 0 : durationFor(trackId);
+    return s > 0 ? s * 1000 : 0;
+  }
 
   static List<String> bookmarks = [];
   static String lastBook = '';
@@ -171,6 +186,11 @@ class AppState {
       final raw = await rootBundle.loadString('assets/timings.json');
       final map = json.decode(raw) as Map<String, dynamic>;
       timings = map.map((k, v) => MapEntry(k, (v as List).cast<int>()));
+    } catch (_) {}
+    try {
+      final raw = await rootBundle.loadString('assets/durations.json');
+      final map = json.decode(raw) as Map<String, dynamic>;
+      durations = map.map((k, v) => MapEntry(k, (v as num).toInt()));
     } catch (_) {}
   }
 

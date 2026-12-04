@@ -34,6 +34,7 @@ flutter:
     - assets/bible.json.gz
     - assets/deutero.json.gz
     - assets/timings.json
+    - assets/durations.json
     - assets/mark_commentary.json
     - assets/local_content/
     - assets/headers/
