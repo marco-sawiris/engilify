@@ -157,13 +157,13 @@
  {
   "id": "v-fire",
   "label": "نار هادية (فيديو)",
-  "asset": "assets/bg/ph-firestill.jpg",
+  "asset": "assets/bg/v-fire.jpg",
   "video": "assets/vid/fire.mp4",
   "light": false,
   "credit": "فيديو: من صاحب التطبيق (خاص)",
   "ambient": "fire",
   "warm": true,
-  "scrim": 1.0
+  "scrim": 0.92
  },
  {
   "id": "v-icon",
