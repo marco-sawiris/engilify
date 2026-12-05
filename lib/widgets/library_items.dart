@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -21,9 +23,14 @@ const Color kGlossBottom = Color(0xFF10337E);
 // لون النص المميز في التطبيق: PANTONE 14-4812 TCX Aqua Splash (#85CED1).
 const Color kAccent = Color(0xFF85CED1);
 
-/// نفس الدرجة أفتح شوية للصفوف الزرقا اللامعة: #85CED1 على أعلى التدرّج
-/// (#2A6BE0) نسبة التباين 2.75 بس، والدرجة الأفتح بتوصل 3.48 مع نفس الهيو.
+/// نفس الدرجة أفتح شوية لو احتجناها على خلفية فاتحة.
 const Color kAccentOnBlue = Color(0xFFA8E4E6);
+
+/// شكل صفوف القوايم: زجاج غامق على نفس عيلة خلفية التطبيق، من غير أزرق مشبع.
+enum GlossStyle { flat, frost, gradient }
+
+/// بيتغيّر مؤقتًا وقت الرندر عشان نورّي Marco التلاتة ويختار واحد.
+GlossStyle kGlossStyle = GlossStyle.flat;
 
 /// شريط لمّاع: خلفية زرقا متدرجة، الاسم برتقالي، وأيقونة صغيرة جانبه.
 class GlossRow extends StatelessWidget {
@@ -53,22 +60,31 @@ class GlossRow extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              gradient: compact
-                  ? null
-                  : LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: on
-                          ? const [kGlossTop, kGlossBottom]
-                          : const [Color(0xFF243043), Color(0xFF151B27)],
-                    ),
-              color: compact ? Colors.white.withValues(alpha: 0.055) : null,
-              border: Border.all(color: Colors.white.withValues(alpha: compact ? 0.12 : (on ? 0.28 : 0.10))),
-              boxShadow: (on && !compact)
-                  ? [BoxShadow(color: kGlossBottom.withValues(alpha: 0.45), blurRadius: 12, offset: const Offset(0, 5))]
-                  : null,
+              gradient: (compact || !on)
+                  ? (compact
+                      ? null
+                      : const LinearGradient(colors: [Color(0xFF243043), Color(0xFF151B27)]))
+                  : (kGlossStyle == GlossStyle.gradient
+                      ? const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF122033), Color(0xFF080D16)],
+                        )
+                      : null),
+              color: compact
+                  ? Colors.white.withValues(alpha: 0.055)
+                  : (on
+                      ? (kGlossStyle == GlossStyle.frost
+                          ? Colors.white.withValues(alpha: 0.07)
+                          : Colors.white.withValues(alpha: 0.045))
+                      : null),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: compact ? 0.12 : (on ? 0.16 : 0.10)),
+                width: 1,
+              ),
+              boxShadow: null,
             ),
-            child: Stack(
+            child: _frost(on: on && !compact && kGlossStyle == GlossStyle.frost, child: Stack(
               children: [
                 // لمعة فوق
                 Positioned(
@@ -113,7 +129,7 @@ class GlossRow extends StatelessWidget {
                                 style: TextStyle(
                                     color: compact
                                         ? Colors.white.withValues(alpha: on ? 0.92 : 0.45)
-                                        : (on ? kAccentOnBlue : Colors.white.withValues(alpha: 0.45)),
+                                        : (on ? kAccent : Colors.white.withValues(alpha: 0.45)),
                                     fontSize: compact ? 14 : 16.5,
                                     fontWeight: compact ? FontWeight.w700 : FontWeight.w800)),
                             if (sub != null) ...[
@@ -131,12 +147,16 @@ class GlossRow extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
+            )),
           ),
         ),
       ),
     );
   }
+
+  Widget _frost({required bool on, required Widget child}) => on
+      ? BackdropFilter(filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14), child: child)
+      : child;
 }
 
 /// آية اليوم: عنوان + تاريخ + نص الآية.
