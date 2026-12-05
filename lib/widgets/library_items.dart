@@ -20,17 +20,11 @@ String isoNum(String s) => '\u2066$s\u2069';
 
 const Color kGlossTop = Color(0xFF2A6BE0);
 const Color kGlossBottom = Color(0xFF10337E);
-// لون النص المميز في التطبيق: PANTONE 14-4812 TCX Aqua Splash (#85CED1).
-const Color kAccent = Color(0xFF85CED1);
-
-/// نفس الدرجة أفتح شوية لو احتجناها على خلفية فاتحة.
-const Color kAccentOnBlue = Color(0xFFA8E4E6);
-
 /// شكل صفوف القوايم: زجاج غامق على نفس عيلة خلفية التطبيق، من غير أزرق مشبع.
 enum GlossStyle { flat, frost, gradient }
 
 /// بيتغيّر مؤقتًا وقت الرندر عشان نورّي Marco التلاتة ويختار واحد.
-GlossStyle kGlossStyle = GlossStyle.flat;
+GlossStyle kGlossStyle = GlossStyle.frost;
 
 /// شريط لمّاع: خلفية زرقا متدرجة، الاسم برتقالي، وأيقونة صغيرة جانبه.
 class GlossRow extends StatelessWidget {
@@ -49,6 +43,9 @@ class GlossRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = onTap != null;
+    // الصفوف بقت بنفس ستايل الهوم: خلفية غامقة مسطّحة، خط فاصل رفيع بلون
+    // الحدود الأزرق الباهت، عنوان أبيض، والمميز بس هو اللون السماوي الصغير.
+    if (!compact) return _flat(context, on);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -129,7 +126,7 @@ class GlossRow extends StatelessWidget {
                                 style: TextStyle(
                                     color: compact
                                         ? Colors.white.withValues(alpha: on ? 0.92 : 0.45)
-                                        : (on ? kAccent : Colors.white.withValues(alpha: 0.45)),
+                                        : (on ? cyan : Colors.white.withValues(alpha: 0.45)),
                                     fontSize: compact ? 14 : 16.5,
                                     fontWeight: compact ? FontWeight.w700 : FontWeight.w800)),
                             if (sub != null) ...[
@@ -148,6 +145,56 @@ class GlossRow extends StatelessWidget {
                 ),
               ],
             )),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _flat(BuildContext context, bool on) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.03),
+        child: Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
+          child: Row(
+            children: [
+              Icon(icon, color: on ? const Color(0xFF267AFF) : Colors.white24, size: 24),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: labelLines,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: on ? Colors.white : Colors.white.withValues(alpha: 0.38),
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                      ),
+                    ),
+                    if (sub != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        sub!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11.5, height: 1.35),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: on ? 0.30 : 0.12)),
+            ],
           ),
         ),
       ),
