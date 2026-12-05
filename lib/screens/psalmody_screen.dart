@@ -20,6 +20,21 @@ const Map<String, String> kPsalmodyCategoryArt = {
   'defnar': 'assets/headers/hdr_elijah.webp',
 };
 
+/// صفوف الإبصلمودية بقت بستايل الهوم (بار مسطّح، خط فاصل رفيع، أيقونة يمين،
+/// شيفرون شمال). الكروت اللي فيها صورة هيدر لسه موجودة تحت الفلاج ده لو رجعلها.
+const bool kPsalmodyFlatRows = true;
+
+const Map<String, IconData> kPsalmodyCategoryIcon = {
+  'annual': Icons.music_note,
+  'theotokia': Icons.church,
+  'doxology': Icons.auto_stories,
+  'arba3': Icons.menu_book,
+  'epsalia': Icons.queue_music,
+  'kiahk': Icons.star,
+  'dallal': Icons.explore,
+  'defnar': Icons.celebration,
+};
+
 const Color _paper = Color(0xFFFFFFFF);
 const Color _paperAlt = Color(0xFFF2F4F7);
 const Color _paperInk = Color(0xFF1F2430);
@@ -32,6 +47,10 @@ String _countLabel(int n, String one, String two, String few, String many) {
   if (n == 2) return two;
   return '${arNum(n)} ${n >= 3 && n <= 10 ? few : many}';
 }
+
+/// قسم فيه لحن واحد بنفس اسم القسم: عنوان القسم فوق الصف يبقى تكرار.
+bool _hidesHeader(ContentCategory c, List<ContentEntry> list) =>
+    list.length == 1 && list.first.title.trim() == c.title.trim();
 
 /// قايمة الإبصلمودية: الأقسام التمانية بكروت فيها صورة هيدر، ودروب داون فوق
 /// بينقل على القسم على طول.
@@ -89,6 +108,11 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
             .toList(),
     };
 
+    void open(ContentEntry e) => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => PsalmodyEntryScreen(entry: e)),
+        );
+
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
@@ -126,33 +150,32 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                     const SizedBox(height: 8),
                     for (final c in cats)
                       if (byCat[c.id]!.isNotEmpty) ...[
-                        Padding(
-                          key: _keys.putIfAbsent(c.id, () => GlobalKey()),
-                          padding: const EdgeInsets.only(top: 10, bottom: 8),
-                          child: Row(
-                            children: [
-                              Container(width: 4, height: 20, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(c.title, style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
-                              ),
-                              Text(
-                                _countLabel(byCat[c.id]!.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
-                                style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        for (final e in byCat[c.id]!)
-                          _PsalmodyCard(
-                            entry: e,
-                            sections: _counts?[e.id],
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => PsalmodyEntryScreen(entry: e)),
+                        // القسم اللي فيه لحن واحد بنفس اسم القسم مش محتاج عنوان فوقه.
+                        if (!_hidesHeader(c, byCat[c.id]!))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12, bottom: 2),
+                            child: Row(
+                              children: [
+                                Container(width: 3, height: 13, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
+                                const SizedBox(width: 7),
+                                Expanded(
+                                  child: Text(c.title, style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 12.5, fontWeight: FontWeight.w700)),
+                                ),
+                                Text(
+                                  _countLabel(byCat[c.id]!.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+                                  style: TextStyle(color: fg.withValues(alpha: 0.40), fontSize: 11.5),
+                                ),
+                              ],
                             ),
                           ),
-                        const SizedBox(height: 10),
+                        for (var i = 0; i < byCat[c.id]!.length; i++)
+                          KeyedSubtree(
+                            key: i == 0 ? _keys.putIfAbsent(c.id, () => GlobalKey()) : null,
+                            child: kPsalmodyFlatRows
+                                ? _PsalmodyRow(entry: byCat[c.id]![i], sections: _counts?[byCat[c.id]![i].id], onTap: () => open(byCat[c.id]![i]))
+                                : _PsalmodyCard(entry: byCat[c.id]![i], sections: _counts?[byCat[c.id]![i].id], onTap: () => open(byCat[c.id]![i])),
+                          ),
+                        const SizedBox(height: 6),
                       ],
                   ],
                 ),
@@ -213,6 +236,61 @@ class _CategoryDropdown extends StatelessWidget {
             const SizedBox(width: 6),
             Icon(Icons.expand_more, color: fg.withValues(alpha: 0.7), size: 20),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// صف مسطّح زي صفوف الهوم: عنوان أبيض، سطر ثانوي باهت، أيقونة زرقا يمين،
+/// شيفرون شمال، وخط فاصل رفيع بلون حدود الهوم.
+class _PsalmodyRow extends StatelessWidget {
+  final ContentEntry entry;
+  final int? sections;
+  final VoidCallback onTap;
+  const _PsalmodyRow({required this.entry, this.sections, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    final n = sections ?? _PsalmodyCard._sectionCount(entry.subtitle);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.03),
+        child: Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
+          child: Row(
+            children: [
+              Icon(kPsalmodyCategoryIcon[entry.category] ?? Icons.music_note, color: const Color(0xFF267AFF), size: 24),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.25),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _countLabel(n, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 11.5, height: 1.35),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
+            ],
+          ),
         ),
       ),
     );

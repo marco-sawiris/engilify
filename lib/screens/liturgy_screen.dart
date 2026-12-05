@@ -14,6 +14,15 @@ final RegExp _numRun = RegExp(r'[0-9\u0660-\u0669]+(?:\s*[:.,\-\u2013]\s*[0-9\u0
 
 String isoRefs(String s) => s.replaceAllMapped(_numRun, (m) => '\u2066${m[0]}\u2069');
 
+/// سطر الأعداد تحت الصف: بنعرض اللي موجود بس، مش «٠ صفحة» جنب عدد الفقرات.
+String? _countSub({int pages = 0, int paragraphs = 0}) {
+  final parts = <String>[
+    if (pages > 0) '${arNum(pages)} صفحة',
+    if (paragraphs > 0) '${arNum(paragraphs)} فقرة',
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
 /// ورقة القراءة: خلفية بيضاء ونص عربي كبير، والإنجليزي تحته بخط أصغر باهت.
 const Color _paper = Color(0xFFFFFFFF);
 const Color _ink = Color(0xFF1F2430);
@@ -137,7 +146,7 @@ class _DallalScreenState extends State<DallalScreen> {
                             GlossRow(
                               icon: Icons.menu_book_rounded,
                               label: isoRefs(d.title),
-                              sub: '${arNum(d.pages)} صفحة · ${arNum(d.paragraphs)} فقرة',
+                              sub: _countSub(pages: d.pages, paragraphs: d.paragraphs),
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -208,7 +217,7 @@ class _LiturgyDocScreenState extends State<LiturgyDocScreen> {
                             GlossRow(
                               icon: Icons.format_list_bulleted_rounded,
                               label: isoRefs(secs[i].title),
-                              sub: '${arNum(secs[i].paraCount)} فقرة',
+                              sub: _countSub(pages: secs[i].pages.length, paragraphs: secs[i].paraCount),
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
