@@ -338,7 +338,6 @@ class _CategoryDropdown extends StatelessWidget {
             const SizedBox(width: 10),
             Text('روح للقسم', style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
             const Spacer(),
-            Text('${arNum(items.length)} أقسام', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 12)),
             const SizedBox(width: 6),
             Icon(Icons.expand_more, color: fg.withValues(alpha: 0.7), size: 20),
           ],
