@@ -37,6 +37,7 @@ flutter:
     - assets/durations.json
     - assets/mark_commentary.json
     - assets/local_content/
+    - assets/local_content/holy_week/
     - assets/headers/
   fonts:
     - family: Cairo

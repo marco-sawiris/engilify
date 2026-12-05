@@ -6,6 +6,7 @@ import '../book_names.dart';
 import '../reading_plan.dart';
 import '../tracks.dart';
 import '../widgets.dart';
+import '../widgets/library_items.dart';
 import 'reader_screen.dart';
 import 'search_screen.dart';
 import 'bookmarks_screen.dart';
@@ -89,7 +90,25 @@ class BibleScreen extends StatelessWidget {
                             const ReaderChoiceScreen(ot: false),
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
+                        const BibleProgressCard(),
+                        const SizedBox(height: 6),
+                        const PlanItem(),
+                        LastReadItem(
+                          onTap: () {
+                            final i = Bible.indexOfBook(AppState.lastBook);
+                            if (i >= 0)
+                              _open(
+                                context,
+                                ReaderScreen(
+                                  bookIndex: i,
+                                  chapter: AppState.lastChapter,
+                                  startVerse: AppState.savedVerseFor(AppState.lastBook, AppState.lastChapter),
+                                ),
+                              );
+                          },
+                        ),
+                        const SizedBox(height: 8),
                         _SearchEntry(
                           onTap: () => _open(context, const SearchScreen()),
                         ),
@@ -128,29 +147,6 @@ class BibleScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        if (AppState.lastBook.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          _MiniTile(
-                            icon: Icons.play_circle_outline,
-                            title:
-                                'متابعة آخر قراءة: ${AppState.lastBook} ${arNum(AppState.lastChapter)}',
-                            onTap: () {
-                              final i = Bible.indexOfBook(AppState.lastBook);
-                              if (i >= 0)
-                                _open(
-                                  context,
-                                  ReaderScreen(
-                                    bookIndex: i,
-                                    chapter: AppState.lastChapter,
-                                    startVerse: AppState.savedVerseFor(
-                                      AppState.lastBook,
-                                      AppState.lastChapter,
-                                    ),
-                                  ),
-                                );
-                            },
-                          ),
-                        ],
                       ],
                     );
                   },
@@ -1250,48 +1246,6 @@ class _TextAction extends StatelessWidget {
 }
 
 /// متابعة آخر قراءة: زرار زجاج واحد بنفس أسلوب العلامات/إحصائيات/عن التطبيق.
-class _MiniTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-  const _MiniTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassLens(
-      height: 40,
-      padding: EdgeInsets.zero,
-      onTap: onTap,
-      caustic: false,
-      innerRim: false,
-      sheen: false,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: accentNow(), size: 17),
-          const SizedBox(width: 7),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 const Map<String, String> kBookAbbr = {
   'التكوين': 'تك',
   'الخروج': 'خر',

@@ -1,0 +1,390 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../content/liturgy_content.dart';
+import '../content/registry.dart';
+import '../reading_plan.dart' show arNum;
+import '../widgets.dart';
+import '../widgets/library_items.dart';
+import 'module_screen.dart' show EntryScreen;
+
+/// ورقة القراءة: خلفية بيضاء ونص عربي كبير، والإنجليزي تحته بخط أصغر باهت.
+const Color _paper = Color(0xFFFFFFFF);
+const Color _ink = Color(0xFF1F2430);
+const Color _rubric = Color(0xFFC62828);
+const Color _faint = Color(0xFF6B7484);
+
+/// مرجع لصف في مجموعة صلوات: إما جزء من الخولاجي، أو ملف صلاة من الأنبا تكلا.
+class LiturgyRef {
+  final String title;
+  final String? sub;
+  final String? entryId;
+  final String? asset;
+  final int? itemIndex;
+
+  const LiturgyRef.entry(this.title, this.sub, String this.entryId)
+      : asset = null,
+        itemIndex = null;
+
+  const LiturgyRef.doc(this.title, this.sub, String this.asset, [this.itemIndex])
+      : entryId = null;
+}
+
+/// مجموعة صلوات مختلطة: أجزاء الخولاجي + صلوات من ملفات الأنبا تكلا.
+class LiturgyGroupScreen extends StatelessWidget {
+  final String title;
+  final List<LiturgyRef> refs;
+  const LiturgyGroupScreen({super.key, required this.title, required this.refs});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    final kh = ContentRegistry.byId('khulagy');
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: title, color: fg),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  children: [
+                    for (final r in refs)
+                      GlossRow(
+                        icon: Icons.article_rounded,
+                        label: r.title,
+                        sub: r.sub,
+                        onTap: () {
+                          final id = r.entryId;
+                          if (id != null) {
+                            final e = kh.entries.where((x) => x.id == id);
+                            if (e.isEmpty) return;
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e.first)));
+                            return;
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LiturgyDocScreen(
+                                title: r.title,
+                                asset: r.asset!,
+                                itemIndex: r.itemIndex,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// دلل أسبوع الآلام: الأيام العشرة، وكل يوم بيتفتح لوحده.
+class DallalScreen extends StatefulWidget {
+  const DallalScreen({super.key});
+
+  @override
+  State<DallalScreen> createState() => _DallalScreenState();
+}
+
+class _DallalScreenState extends State<DallalScreen> {
+  List<LiturgyDay>? _days;
+
+  @override
+  void initState() {
+    super.initState();
+    LiturgyContent.days().then((d) {
+      if (mounted) setState(() => _days = d);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: 'دلل أسبوع الآلام', color: fg),
+              Expanded(
+                child: _days == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                        children: [
+                          Text('طقس البصخة المقدسة حسب ترتيب الكنيسة القبطية الأرثوذكسية',
+                              style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5, height: 1.5)),
+                          const SizedBox(height: 12),
+                          for (final d in _days!)
+                            GlossRow(
+                              icon: Icons.menu_book_rounded,
+                              label: d.title,
+                              sub: '${arNum(d.pages)} صفحة · ${arNum(d.paragraphs)} فقرة',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => LiturgyDocScreen(title: d.title, asset: d.file),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ملف صلاة: قايمة أقسام، ولو قسم واحد بيفتح على طول.
+class LiturgyDocScreen extends StatefulWidget {
+  final String title;
+  final String asset;
+  final int? itemIndex;
+  const LiturgyDocScreen({super.key, required this.title, required this.asset, this.itemIndex});
+
+  @override
+  State<LiturgyDocScreen> createState() => _LiturgyDocScreenState();
+}
+
+class _LiturgyDocScreenState extends State<LiturgyDocScreen> {
+  List<LiturgySection>? _secs;
+
+  @override
+  void initState() {
+    super.initState();
+    LiturgyContent.sections(widget.asset, itemIndex: widget.itemIndex).then((s) {
+      if (!mounted) return;
+      if (s.length == 1) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => LiturgySectionScreen(title: widget.title, section: s.first)),
+        );
+        return;
+      }
+      setState(() => _secs = s);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    final secs = _secs;
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: widget.title, color: fg),
+              Expanded(
+                child: secs == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                        children: [
+                          for (var i = 0; i < secs.length; i++)
+                            GlossRow(
+                              icon: Icons.format_list_bulleted_rounded,
+                              label: secs[i].title,
+                              sub: '${arNum(secs[i].paraCount)} فقرة',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => LiturgySectionScreen(title: secs[i].title, section: secs[i]),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// قسم: لو فيه صفحات كتير بيعرض قايمتها، ولو صفحة واحدة بيعرض النص على طول.
+class LiturgySectionScreen extends StatelessWidget {
+  final String title;
+  final LiturgySection section;
+  const LiturgySectionScreen({super.key, required this.title, required this.section});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    final pages = section.pages;
+    if (pages.length == 1) return LiturgyTextScreen(title: title, pages: pages, start: 0);
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: title, color: fg),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  itemCount: pages.length,
+                  itemBuilder: (context, i) => GlossRow(
+                    icon: Icons.description_outlined,
+                    label: pages[i].title.isEmpty ? 'صفحة ${arNum(i + 1)}' : pages[i].title,
+                    sub: '${arNum(pages[i].paras.length)} فقرة',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => LiturgyTextScreen(title: title, pages: pages, start: i)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// نص الصلاة على ورقة بيضاء، مع تنقل بين صفحات القسم.
+class LiturgyTextScreen extends StatefulWidget {
+  final String title;
+  final List<LiturgyPage> pages;
+  final int start;
+  const LiturgyTextScreen({super.key, required this.title, required this.pages, required this.start});
+
+  @override
+  State<LiturgyTextScreen> createState() => _LiturgyTextScreenState();
+}
+
+class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
+  late int _i = widget.start;
+  final _sc = ScrollController();
+
+  @override
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
+
+  void _go(int i) {
+    if (i < 0 || i >= widget.pages.length) return;
+    setState(() => _i = i);
+    if (_sc.hasClients) _sc.jumpTo(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    final page = widget.pages[_i];
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: widget.title, color: fg),
+              if (widget.pages.length > 1)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+                  child: Row(
+                    children: [
+                      _navBtn(Icons.chevron_right, _i > 0 ? () => _go(_i - 1) : null, fg),
+                      Expanded(
+                        child: Text(
+                          'صفحة ${arNum(_i + 1)} من ${arNum(widget.pages.length)}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      _navBtn(Icons.chevron_left, _i < widget.pages.length - 1 ? () => _go(_i + 1) : null, fg),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: ListView(
+                  controller: _sc,
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+                      decoration: BoxDecoration(
+                        color: _paper,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (page.title.isNotEmpty) ...[
+                            Text(
+                              page.title,
+                              textDirection: TextDirection.rtl,
+                              style: const TextStyle(
+                                fontFamily: 'Cairo',
+                                color: _rubric,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          for (final p in page.paras)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: p.isArabic ? 10 : 4),
+                              child: Text(
+                                p.text,
+                                textDirection: p.isArabic ? TextDirection.rtl : TextDirection.ltr,
+                                textAlign: p.isArabic ? TextAlign.right : TextAlign.left,
+                                style: p.isArabic
+                                    ? const TextStyle(
+                                        fontFamily: 'Cairo',
+                                        color: _ink,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w500,
+                                        height: 1.9,
+                                      )
+                                    : const TextStyle(
+                                        fontFamily: 'Cairo',
+                                        color: _faint,
+                                        fontSize: 13.5,
+                                        height: 1.6,
+                                      ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navBtn(IconData icon, VoidCallback? onTap, Color fg) => IconButton(
+        onPressed: onTap,
+        icon: Icon(icon, color: onTap == null ? fg.withValues(alpha: 0.25) : fg, size: 22),
+      );
+}
