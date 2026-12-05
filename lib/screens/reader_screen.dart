@@ -2083,10 +2083,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// الآية جوه الفقرة النشِطة في إصحاح تقديري؟
   bool _inActivePara(int i) {
-    if (_activePara < 0) return false;
+    var p = _activePara;
+    // قبل أول نبضة من المشغّل: نستخدم الآية المعروفة (معاينة أو استكمال قراءة).
+    if (p < 0 && _syncApprox && _activeVerse >= 0) p = _paraIndexFor(_activeVerse);
+    if (p < 0) return false;
     final paras = _paragraphs;
-    if (_activePara >= paras.length) return false;
-    return paras[_activePara].contains(i);
+    if (p >= paras.length) return false;
+    return paras[p].contains(i);
   }
 
   BoxDecoration _verseDecoration(int i) {
