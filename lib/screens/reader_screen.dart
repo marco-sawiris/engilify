@@ -14,6 +14,7 @@ import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
 import '../offline.dart';
+import '../media_bridge.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
 import '../reading_plan.dart' show arNum;
@@ -72,6 +73,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   StreamSubscription<void>? _stateSub;
   StreamSubscription<void>? _completeSub;
   Duration _pos = Duration.zero;
+  int _lastMediaPush = 0;
   Duration _dur = Duration.zero;
 
   /// المدة اللي بنحسب بيها: مدة المشغّل لو معروفة، وإلا المدة من جدول
@@ -204,6 +206,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
         AmbientEngine.instance.pause();
       }
       if (mounted) setState(() => _playing = on);
+      MediaBridge.update(
+        title: _mediaTitle,
+        subtitle: widget.track?.subtitle ?? '',
+        playing: on,
+        position: _pos.inMilliseconds,
+        duration: _dur.inMilliseconds,
+      );
     });
     final st = _starts;
     if (widget.resumeVerse >= 0 &&
@@ -218,6 +227,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
       await a.seek(Duration(milliseconds: st[widget.startVerse - 1]));
     }
     if (widget.autoPlay) await a.play();
+    MediaBridge.onCommand = _onMediaCommand;
+    MediaBridge.start(
+      title: _mediaTitle,
+      subtitle: widget.track!.subtitle,
+      playing: a.player.state == PlayerState.playing,
+      position: 0,
+      duration: _dur.inMilliseconds,
+    );
     if (mounted) setState(() {});
   }
 
@@ -433,6 +450,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _durAsked = false;
 
   void _onPos(Duration p) {
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    if (nowMs - _lastMediaPush > 950) {
+      _lastMediaPush = nowMs;
+      MediaBridge.update(
+        title: _mediaTitle,
+        subtitle: widget.track?.subtitle ?? '',
+        playing: _playing,
+        position: p.inMilliseconds,
+        duration: _dur.inMilliseconds,
+      );
+    }
     if (_dur.inMilliseconds == 0 && !_durAsked && _audio != null) {
       _durAsked = true;
       _audio!.player.getDuration().then((d) {
@@ -673,10 +701,59 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _sleepTimer?.cancel();
     _stateSub?.cancel();
     _audio?.player.pause();
+    MediaBridge.onCommand = null;
+    MediaBridge.stop();
     AmbientEngine.instance.stop();
     _audio?.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// عنوان الميديا: اسم السفر + رقم الإصحاح.
+  String get _mediaTitle =>
+      '${Bible.books[widget.bookIndex].name} ${widget.chapter}';
+
+  /// أوامر أزرار شاشة القفل / الكنترول سنتر.
+  Future<void> _onMediaCommand(String cmd) async {
+    final a = _audio;
+    if (a == null) return;
+    if (cmd == 'play') {
+      await a.play();
+    } else if (cmd == 'pause') {
+      await a.pause();
+    } else if (cmd == 'next') {
+      _advanceChapter();
+    } else if (cmd == 'prev') {
+      _prevChapter();
+    } else if (cmd.startsWith('seek:')) {
+      final ms = int.tryParse(cmd.substring(5));
+      if (ms != null) await a.seek(Duration(milliseconds: ms));
+    }
+  }
+
+  /// الإصحاح اللي قبله بنفس القارئ لو له تسجيل.
+  void _prevChapter() {
+    final t = widget.track;
+    if (t == null || !mounted) return;
+    final name = Bible.books[widget.bookIndex].name;
+    Track? pt;
+    for (final x in tracks) {
+      if (trackIsBook(x, widget.bookIndex, name) &&
+          x.chapter == widget.chapter - 1 &&
+          x.subtitle == t.subtitle) pt = x;
+    }
+    if (pt == null) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+          bookIndex: widget.bookIndex,
+          chapter: widget.chapter - 1,
+          track: pt,
+          autoPlay: true,
+        ),
+      ),
+    );
   }
 
   Future<void> _toggle() async {
