@@ -150,6 +150,8 @@ class PsalmodyScreen extends StatefulWidget {
 class _PsalmodyScreenState extends State<PsalmodyScreen> {
   Map<String, int>? _counts;
   List<PsalmodyDay>? _days;
+  final _q = TextEditingController();
+  List<_Hit>? _hits;
 
   @override
   void initState() {
@@ -160,6 +162,26 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
     buildPsalmodyDays(widget.module.id).then((d) {
       if (mounted) setState(() => _days = d);
     });
+    _buildIndex();
+  }
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  /// فهرس البحث: كل مدخل وكل مقطع جوّاه، عشان الواحد يلاقي لحن بالاسم.
+  Future<void> _buildIndex() async {
+    final out = <_Hit>[];
+    for (final e in widget.module.entries) {
+      out.add(_Hit(e.id, e.title, null, e.title));
+      final secs = await LocalContent.sections(widget.module.id, e.id) ?? const <ContentSection>[];
+      for (var i = 0; i < secs.length; i++) {
+        out.add(_Hit(e.id, e.title, i, secs[i].title.replaceAll('\u00a0', ' ').trim()));
+      }
+    }
+    if (mounted) setState(() => _hits = out);
   }
 
   ContentEntry? _entry(String id) {
@@ -188,6 +210,13 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
     final days = _days ?? const <PsalmodyDay>[];
     final todayId = psalmodyDayId(liturgicalToday());
     final today = days.isEmpty ? null : days.firstWhere((d) => d.id == todayId, orElse: () => days.first);
+    final q = _norm(_q.text.trim());
+    final hits = q.isEmpty
+        ? null
+        : (_hits ?? const <_Hit>[])
+            .where((h) => _norm(h.title).contains(q) || _norm(h.entryTitle).contains(q))
+            .take(80)
+            .toList();
     final cats = m.categories;
     final byCat = <String, List<ContentEntry>>{
       for (final c in cats)
@@ -208,6 +237,35 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
                   children: [
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _q,
+                      onChanged: (_) => setState(() {}),
+                      style: TextStyle(color: fg),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: 'بحث في ألحان الإبصلمودية',
+                        hintStyle: TextStyle(color: fg.withValues(alpha: 0.45)),
+                        prefixIcon: Icon(Icons.search, color: fg.withValues(alpha: 0.6), size: 20),
+                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: fg.withValues(alpha: 0.2))),
+                        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: cyan)),
+                      ),
+                    ),
+                    if (hits != null) ...[
+                      const SizedBox(height: 10),
+                      if (_hits == null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Text('بيدوّر…', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 13)),
+                        )
+                      else if (hits.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Text('مفيش لحن بالاسم ده.', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 13)),
+                        )
+                      else
+                        for (final h in hits) _HitRow(hit: h, onTap: () => _open(context, h.entryId, index: h.index)),
+                    ] else ...[
                     const SizedBox(height: 14),
                     _MainRow(
                       icon: Icons.nights_stay_rounded,
@@ -251,6 +309,7 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                           ),
                         const SizedBox(height: 6),
                       ],
+                    ],
                   ],
                 ),
               ),
@@ -335,8 +394,8 @@ class PsalmodyDaysScreen extends StatelessWidget {
                       _DayRow(
                         title: d.title,
                         sub: d.id == todayId
-                            ? 'اليوم · ${_countLabel(d.rows.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا')}'
-                            : _countLabel(d.rows.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+                            ? 'اليوم · ${_countLabel(d.rows.length, 'لحن', 'لحنان', 'ألحان', 'لحنًا')}'
+                            : _countLabel(d.rows.length, 'لحن', 'لحنان', 'ألحان', 'لحنًا'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => PsalmodyDayScreen(day: d, module: module)),
@@ -558,7 +617,7 @@ class _PsalmodyRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _countLabel(n, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'),
+                      _countLabel(n, 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35),
@@ -637,7 +696,7 @@ class _PsalmodyCard extends StatelessWidget {
                             Text(entry.title, style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w800)),
                             const SizedBox(height: 3),
                             Text(
-                              _countLabel(sections ?? _sectionCount(entry.subtitle), 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'),
+                              _countLabel(sections ?? _sectionCount(entry.subtitle), 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
                               style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12),
                             ),
                           ],
@@ -891,6 +950,80 @@ class _NavBar extends StatelessWidget {
               Icon(icon, color: on ? cyan : c, size: 14),
               const SizedBox(width: 8),
               Text(label, style: TextStyle(color: c, fontSize: 14, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// سطر في نتايج البحث: يا إما مدخل كامل، يا إما مقطع جوّه مدخل.
+class _Hit {
+  final String entryId;
+  final String entryTitle;
+  final int? index;
+  final String title;
+  const _Hit(this.entryId, this.entryTitle, this.index, this.title);
+}
+
+/// تشكيل وتوحيد الحروف قبل المقارنة: عشان «ابصالية» تلاقي «إبصالية».
+String _norm(String s) {
+  var t = s.replaceAll('\u00a0', ' ');
+  t = t.replaceAll(RegExp(r'[\u064B-\u0652\u0670\u0640]'), '');
+  return t
+      .replaceAll('أ', 'ا')
+      .replaceAll('إ', 'ا')
+      .replaceAll('آ', 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ة', 'ه');
+}
+
+class _HitRow extends StatelessWidget {
+  final _Hit hit;
+  final VoidCallback onTap;
+  const _HitRow({required this.hit, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    final isEntry = hit.index == null;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.03),
+        child: Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 14),
+          child: Row(
+            children: [
+              Icon(isEntry ? Icons.queue_music_rounded : Icons.music_note_rounded,
+                  color: const Color(0xFF267AFF), size: 22),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hit.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700, height: 1.25),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      isEntry ? 'القسم كله' : hit.entryTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 12.5, fontWeight: FontWeight.w500, height: 1.35),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
             ],
           ),
         ),
