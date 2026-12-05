@@ -52,6 +52,89 @@ String _countLabel(int n, String one, String two, String few, String many) {
 bool _hidesHeader(ContentCategory c, List<ContentEntry> list) =>
     list.length == 1 && list.first.title.trim() == c.title.trim();
 
+/// أيام الأسبوع زي ما هي في الكنيسة، بالترتيب اللي بتبدأ بيه التسبحة.
+const List<(String, String, List<String>)> _kDayDefs = [
+  ('sat', 'السبت', ['السبت']),
+  ('sun', 'الأحد', ['الأحد', 'الاحد']),
+  ('mon', 'الاثنين', ['الاثنين', 'الأثنين', 'الإثنين', 'الاتنين']),
+  ('tue', 'الثلاثاء', ['الثلاثاء']),
+  ('wed', 'الأربعاء', ['الأربعاء', 'الاربعاء']),
+  ('thu', 'الخميس', ['الخميس']),
+  ('fri', 'الجمعة', ['الجمعة']),
+];
+
+/// ختام الثيؤطوكيات بيتقال بعد ثيؤطوكية أي يوم، فبيتحط آخر كل يوم.
+const String _kClosingTitle = 'ختام الثيؤطوكيات الواطس';
+
+/// الأقسام اللي صفوفها متقسّمة بالأيام. باقي الأقسام مش مربوطة بيوم.
+const List<String> _kDayEntries = ['ps-04', 'ps-02'];
+
+/// صف جوّه يوم: بيتفتح على القسم الأصلي عنده.
+class PsalmodyDayRow {
+  final String entryId;
+  final int index;
+  final String title;
+  const PsalmodyDayRow({required this.entryId, required this.index, required this.title});
+}
+
+class PsalmodyDay {
+  final String id;
+  final String title;
+  final List<PsalmodyDayRow> rows;
+  const PsalmodyDay({required this.id, required this.title, required this.rows});
+}
+
+/// اليوم اللي في عنوان الصف، أو null لو العنوان مسمّاش يوم واحد بس.
+String? _dayOf(String title) {
+  final s = title.replaceAll('\u00a0', ' ');
+  String? hit;
+  var n = 0;
+  for (final d in _kDayDefs) {
+    for (final w in d.$3) {
+      if (s.contains(w)) {
+        hit = d.$1;
+        n++;
+        break;
+      }
+    }
+  }
+  return n == 1 ? hit : null;
+}
+
+/// بيقسّم صفوف الأقسام اليومية على الأيام، ويضيف الختام آخر كل يوم.
+Future<List<PsalmodyDay>> buildPsalmodyDays(String moduleId) async {
+  final byDay = <String, List<PsalmodyDayRow>>{for (final d in _kDayDefs) d.$1: []};
+  String? closingTitle;
+  var closingIdx = 0;
+  var closingEntry = '';
+  for (final eid in _kDayEntries) {
+    final secs = await LocalContent.sections(moduleId, eid) ?? const <ContentSection>[];
+    for (var i = 0; i < secs.length; i++) {
+      final t = secs[i].title.replaceAll('\u00a0', ' ').trim();
+      final d = _dayOf(t);
+      if (d != null) {
+        byDay[d]!.add(PsalmodyDayRow(entryId: eid, index: i, title: t));
+      } else if (t.startsWith(_kClosingTitle)) {
+        closingTitle = t;
+        closingIdx = i;
+        closingEntry = eid;
+      } else if (eid == 'ps-02') {
+        // الإنجيل اللي جوّه ثيؤطوكية الأحد جزء من ترتيب اليوم نفسه.
+        byDay['sun']!.add(PsalmodyDayRow(entryId: eid, index: i, title: t));
+      }
+    }
+  }
+  final out = <PsalmodyDay>[];
+  for (final d in _kDayDefs) {
+    final rows = byDay[d.$1]!;
+    if (closingTitle != null) {
+      rows.add(PsalmodyDayRow(entryId: closingEntry, index: closingIdx, title: closingTitle));
+    }
+    if (rows.isNotEmpty) out.add(PsalmodyDay(id: d.$1, title: d.$2, rows: rows));
+  }
+  return out;
+}
+
 /// قايمة الإبصلمودية: الأقسام التمانية بكروت فيها صورة هيدر، ودروب داون فوق
 /// بينقل على القسم على طول.
 class PsalmodyScreen extends StatefulWidget {
@@ -67,12 +150,16 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
   final _sc = ScrollController();
   final Map<String, GlobalKey> _keys = {};
   Map<String, int>? _counts;
+  List<PsalmodyDay>? _days;
 
   @override
   void initState() {
     super.initState();
     LocalContent.counts(widget.module.id).then((c) {
       if (mounted) setState(() => _counts = c);
+    });
+    buildPsalmodyDays(widget.module.id).then((d) {
+      if (mounted) setState(() => _days = d);
     });
   }
 
@@ -104,9 +191,21 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
     final byCat = <String, List<ContentEntry>>{
       for (final c in cats)
         c.id: m.entries
-            .where((e) => e.category == c.id && (q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)))
+            .where((e) =>
+                e.category == c.id &&
+                !_kDayEntries.contains(e.id) &&
+                (q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)))
             .toList(),
     };
+
+    // الأيام بتتفلتر بنفس البحث: اليوم اللي مفيش فيه نتيجة بيختفي.
+    final dayList = <PsalmodyDay>[
+      for (final d in _days ?? const <PsalmodyDay>[])
+        if (q.isEmpty || d.title.contains(q) || d.rows.any((r) => r.title.contains(q)))
+          q.isEmpty
+              ? d
+              : PsalmodyDay(id: d.id, title: d.title, rows: d.rows.where((r) => r.title.contains(q)).toList()),
+    ];
 
     void open(ContentEntry e) => Navigator.push(
           context,
@@ -128,8 +227,10 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
                     const SizedBox(height: 12),
                     _CategoryDropdown(
-                      cats: cats,
-                      counts: {for (final c in cats) c.id: byCat[c.id]!.length},
+                      items: [
+                        for (final d in dayList) ('day-${d.id}', d.title, d.rows.length),
+                        for (final c in cats) (c.id, c.title, byCat[c.id]!.length),
+                      ],
                       onPick: _jump,
                       fg: fg,
                     ),
@@ -148,25 +249,31 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    if (dayList.isNotEmpty) ...[
+                      _GroupLabel(title: 'أيام الأسبوع', count: null, fg: fg),
+                      for (final d in dayList)
+                        KeyedSubtree(
+                          key: _keys.putIfAbsent('day-${d.id}', () => GlobalKey()),
+                          child: _DayRow(
+                            title: d.title,
+                            sub: _countLabel(d.rows.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => PsalmodyDayScreen(day: d, module: m)),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      _GroupLabel(title: 'أقسام تانية', count: null, fg: fg),
+                    ],
                     for (final c in cats)
                       if (byCat[c.id]!.isNotEmpty) ...[
                         // القسم اللي فيه لحن واحد بنفس اسم القسم مش محتاج عنوان فوقه.
                         if (!_hidesHeader(c, byCat[c.id]!))
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12, bottom: 2),
-                            child: Row(
-                              children: [
-                                Container(width: 3, height: 13, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
-                                const SizedBox(width: 7),
-                                Expanded(
-                                  child: Text(c.title, style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 12.5, fontWeight: FontWeight.w700)),
-                                ),
-                                Text(
-                                  _countLabel(byCat[c.id]!.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
-                                  style: TextStyle(color: fg.withValues(alpha: 0.40), fontSize: 11.5),
-                                ),
-                              ],
-                            ),
+                          _GroupLabel(
+                            title: c.title,
+                            count: _countLabel(byCat[c.id]!.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+                            fg: fg,
                           ),
                         for (var i = 0; i < byCat[c.id]!.length; i++)
                           KeyedSubtree(
@@ -189,11 +296,10 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
 }
 
 class _CategoryDropdown extends StatelessWidget {
-  final List<ContentCategory> cats;
-  final Map<String, int> counts;
+  final List<(String, String, int)> items;
   final ValueChanged<String> onPick;
   final Color fg;
-  const _CategoryDropdown({required this.cats, required this.counts, required this.onPick, required this.fg});
+  const _CategoryDropdown({required this.items, required this.onPick, required this.fg});
 
   @override
   Widget build(BuildContext context) {
@@ -204,15 +310,15 @@ class _CategoryDropdown extends StatelessWidget {
       elevation: 12,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: cyan.withValues(alpha: 0.35))),
       itemBuilder: (_) => [
-        for (final c in cats)
+        for (final it in items)
           PopupMenuItem<String>(
-            value: c.id,
+            value: it.$1,
             height: 46,
             child: Row(
               children: [
-                Expanded(child: Text(c.title, style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600))),
+                Expanded(child: Text(it.$2, style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600))),
                 Text(
-                  _countLabel(counts[c.id] ?? 0, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+                  _countLabel(it.$3, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12),
                 ),
               ],
@@ -232,10 +338,178 @@ class _CategoryDropdown extends StatelessWidget {
             const SizedBox(width: 10),
             Text('روح للقسم', style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
             const Spacer(),
-            Text('${arNum(cats.length)} أقسام', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 12)),
+            Text('${arNum(items.length)} أقسام', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 12)),
             const SizedBox(width: 6),
             Icon(Icons.expand_more, color: fg.withValues(alpha: 0.7), size: 20),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// عنوان مجموعة: خط صغير لبني على الشمال زي الهوم.
+class _GroupLabel extends StatelessWidget {
+  final String title;
+  final String? count;
+  final Color fg;
+  const _GroupLabel({required this.title, this.count, required this.fg});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 2),
+      child: Row(
+        children: [
+          Container(width: 3, height: 13, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(title, style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ),
+          if (count != null) Text(count!, style: TextStyle(color: fg.withValues(alpha: 0.40), fontSize: 11.5)),
+        ],
+      ),
+    );
+  }
+}
+
+/// صف اليوم في القايمة (السبت / الأحد …).
+class _DayRow extends StatelessWidget {
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+  const _DayRow({required this.title, required this.sub, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.03),
+        child: Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
+          child: Row(
+            children: [
+              const Icon(Icons.today_rounded, color: Color(0xFF267AFF), size: 24),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.25)),
+                    const SizedBox(height: 3),
+                    Text(sub, style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 11.5, height: 1.35)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// صف مرقّم جوّه اليوم: ١ ٢ ٣ … بنفس ترتيب الطقس.
+class _NumberedRow extends StatelessWidget {
+  final int n;
+  final String title;
+  final VoidCallback onTap;
+  const _NumberedRow({required this.n, required this.title, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.03),
+        child: Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          padding: const EdgeInsets.fromLTRB(4, 13, 4, 13),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 28,
+                child: Text('${arNum(n)}.',
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(color: Color(0xFF267AFF), fontSize: 13.5, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_left, size: 18, color: Colors.white.withValues(alpha: 0.24)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// شاشة يوم واحد: ألحان اليوم مرقّمة بترتيبها الطقسي، والختام آخرها.
+class PsalmodyDayScreen extends StatelessWidget {
+  final PsalmodyDay day;
+  final ContentModule module;
+  const PsalmodyDayScreen({super.key, required this.day, required this.module});
+
+  ContentEntry? _entry(String id) {
+    for (final e in module.entries) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: day.title, color: fg),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  children: [
+                    for (var i = 0; i < day.rows.length; i++)
+                      _NumberedRow(
+                        n: i + 1,
+                        title: day.rows[i].title,
+                        onTap: () {
+                          final e = _entry(day.rows[i].entryId);
+                          if (e == null) return;
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PsalmodyEntryScreen(entry: e, initialIndex: day.rows[i].index),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -395,7 +669,8 @@ class _PsalmodyCard extends StatelessWidget {
 /// وزرار السابق/التالي تحت.
 class PsalmodyEntryScreen extends StatefulWidget {
   final ContentEntry entry;
-  const PsalmodyEntryScreen({super.key, required this.entry});
+  final int? initialIndex;
+  const PsalmodyEntryScreen({super.key, required this.entry, this.initialIndex});
 
   @override
   State<PsalmodyEntryScreen> createState() => _PsalmodyEntryScreenState();
@@ -413,7 +688,13 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
 
   Future<void> _load() async {
     final s = await LocalContent.sections(widget.entry.moduleId, widget.entry.id);
-    if (mounted && s != null && s.isNotEmpty) setState(() => _secs = s);
+    if (mounted && s != null && s.isNotEmpty) {
+      setState(() {
+        _secs = s;
+        final start = widget.initialIndex ?? 0;
+        _i = start.clamp(0, s.length - 1);
+      });
+    }
   }
 
   void _go(int i) {
