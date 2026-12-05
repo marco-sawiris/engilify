@@ -250,16 +250,25 @@ class LiturgySectionScreen extends StatelessWidget {
                 child: ListView.builder(
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
                   itemCount: pages.length,
-                  itemBuilder: (context, i) => GlossRow(
+                  itemBuilder: (context, i) {
+                    // عنوان الصفحة في المصدر طويل وفيه المرجع بعد النقطتين، فبنقسمه:
+                    // العنوان فوق، والمراجع تحت مع عدد الفقرات، عشان مفيش كلمة تتقص.
+                    final raw = pages[i].title;
+                    final cut = raw.indexOf(':');
+                    final head = cut > 0 ? raw.substring(0, cut).trim() : raw;
+                    final tail = cut > 0 ? raw.substring(cut + 1).trim() : '';
+                    final count = '${arNum(pages[i].paras.length)} فقرة';
+                    return GlossRow(
                     labelLines: 4,
                     icon: Icons.description_outlined,
-                    label: pages[i].title.isEmpty ? 'صفحة ${arNum(i + 1)}' : isoRefs(pages[i].title),
-                    sub: '${arNum(pages[i].paras.length)} فقرة',
+                    label: head.isEmpty ? 'صفحة ${arNum(i + 1)}' : isoRefs(head),
+                    sub: tail.isEmpty ? count : '$count · ${isoRefs(tail)}',
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => LiturgyTextScreen(title: title, pages: pages, start: i)),
                     ),
-                  ),
+                  );
+                  },
                 ),
               ),
             ],
