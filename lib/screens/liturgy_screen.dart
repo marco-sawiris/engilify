@@ -8,6 +8,12 @@ import '../widgets.dart';
 import '../widgets/library_items.dart';
 import 'module_screen.dart' show EntryScreen;
 
+/// مراجع الآيات في النصوص الجاهزة (أر 8: 17-22، يو 13: 33-38؛ 14: 25-1) بتتقلب
+/// لو سبناها في السطر العربي، فبنلفّ الأرقام في عزل LTR (U+2066 … U+2069).
+final RegExp _numRun = RegExp(r'[0-9\u0660-\u0669]+(?:\s*[:.,\-\u2013]\s*[0-9\u0660-\u0669]+)*');
+
+String isoRefs(String s) => s.replaceAllMapped(_numRun, (m) => '\u2066${m[0]}\u2069');
+
 /// ورقة القراءة: خلفية بيضاء ونص عربي كبير، والإنجليزي تحته بخط أصغر باهت.
 const Color _paper = Color(0xFFFFFFFF);
 const Color _ink = Color(0xFF1F2430);
@@ -245,6 +251,8 @@ class LiturgySectionScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
                   itemCount: pages.length,
                   itemBuilder: (context, i) => GlossRow(
+                    compact: true,
+                    labelLines: 2,
                     icon: Icons.description_outlined,
                     label: pages[i].title.isEmpty ? 'صفحة ${arNum(i + 1)}' : pages[i].title,
                     sub: '${arNum(pages[i].paras.length)} فقرة',
@@ -335,7 +343,7 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
                         children: [
                           if (page.title.isNotEmpty) ...[
                             Text(
-                              page.title,
+                              isoRefs(page.title),
                               textDirection: TextDirection.rtl,
                               style: const TextStyle(
                                 fontFamily: 'Cairo',
@@ -351,7 +359,7 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
                             Padding(
                               padding: EdgeInsets.only(bottom: p.isArabic ? 10 : 4),
                               child: Text(
-                                p.text,
+                                isoRefs(p.text.replaceAll(RegExp(r'[ \t]{2,}'), ' ')),
                                 textDirection: p.isArabic ? TextDirection.rtl : TextDirection.ltr,
                                 textAlign: p.isArabic ? TextAlign.right : TextAlign.left,
                                 style: p.isArabic

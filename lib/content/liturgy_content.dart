@@ -168,10 +168,11 @@ class LiturgyContent {
     final out = <LiturgyPara>[];
     for (final p in raw) {
       if (p is String) {
-        if (p.trim().isNotEmpty) out.add(LiturgyPara(p, 'ar'));
+        final tt = p.trim();
+        if (tt.isNotEmpty) out.add(LiturgyPara(tt, 'ar'));
       } else if (p is Map<String, dynamic>) {
-        final t = (p['text'] as String?) ?? '';
-        if (t.trim().isNotEmpty) out.add(LiturgyPara(t, (p['lang'] as String?) ?? 'ar'));
+        final t = ((p['text'] as String?) ?? '').trim();
+        if (t.isNotEmpty) out.add(LiturgyPara(t, (p['lang'] as String?) ?? 'ar'));
       }
     }
     return out;

@@ -29,7 +29,10 @@ class GlossRow extends StatelessWidget {
 
   /// نسخة صغيرة هادية: من غير لون برتقالي ومن غير تدرّج أزرق لامع.
   final bool compact;
-  const GlossRow({super.key, required this.icon, required this.label, this.sub, this.onTap, this.compact = false});
+
+  /// أقصى عدد سطور لعنوان الصف (عناوين الصفحات الطويلة بتتقص بدل ما تعمل صف طويل).
+  final int labelLines;
+  const GlossRow({super.key, required this.icon, required this.label, this.sub, this.onTap, this.compact = false, this.labelLines = 3});
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +103,8 @@ class GlossRow extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(label,
+                                maxLines: labelLines,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     color: compact
                                         ? Colors.white.withValues(alpha: on ? 0.92 : 0.45)
@@ -283,7 +288,9 @@ class BibleProgressCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'العهد القديم ${pct(otR, otT)} · العهد الجديد ${pct(ntR, ntT)} · ${isoNum(arNum(r))} من ${isoNum(arNum(t))} إصحاح',
+                r == 0
+                    ? 'العهد القديم ${pct(otR, otT)} · العهد الجديد ${pct(ntR, ntT)} · لسه ما بدأتش من ${isoNum(arNum(t))} إصحاح'
+                    : 'العهد القديم ${pct(otR, otT)} · العهد الجديد ${pct(ntR, ntT)} · اقرأت ${isoNum(arNum(r))} من ${isoNum(arNum(t))} إصحاح',
                 textAlign: TextAlign.right,
                 style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5),
               ),
