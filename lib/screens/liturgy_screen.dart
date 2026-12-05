@@ -136,7 +136,7 @@ class _DallalScreenState extends State<DallalScreen> {
                           for (final d in _days!)
                             GlossRow(
                               icon: Icons.menu_book_rounded,
-                              label: d.title,
+                              label: isoRefs(d.title),
                               sub: '${arNum(d.pages)} صفحة · ${arNum(d.paragraphs)} فقرة',
                               onTap: () => Navigator.push(
                                 context,
@@ -207,7 +207,7 @@ class _LiturgyDocScreenState extends State<LiturgyDocScreen> {
                           for (var i = 0; i < secs.length; i++)
                             GlossRow(
                               icon: Icons.format_list_bulleted_rounded,
-                              label: secs[i].title,
+                              label: isoRefs(secs[i].title),
                               sub: '${arNum(secs[i].paraCount)} فقرة',
                               onTap: () => Navigator.push(
                                 context,
@@ -254,7 +254,7 @@ class LiturgySectionScreen extends StatelessWidget {
                     compact: true,
                     labelLines: 2,
                     icon: Icons.description_outlined,
-                    label: pages[i].title.isEmpty ? 'صفحة ${arNum(i + 1)}' : pages[i].title,
+                    label: pages[i].title.isEmpty ? 'صفحة ${arNum(i + 1)}' : isoRefs(pages[i].title),
                     sub: '${arNum(pages[i].paras.length)} فقرة',
                     onTap: () => Navigator.push(
                       context,
