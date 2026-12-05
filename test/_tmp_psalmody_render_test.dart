@@ -47,12 +47,8 @@ void main() {
     final mon = days.firstWhere((d) => d.id == 'mon');
     await shot(tester, PsalmodyDayScreen(day: mon, module: mod), 'psalmody-day');
 
-    // ٢) دروب داون الأقسام مفتوح
-    await shot(tester, PsalmodyScreen(module: mod), 'psalmody-list-dropdown', after: () async {
-      await tester.tap(find.text('روح للقسم'));
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-    });
+    // ٢) قايمة الأيام السبعة
+    await shot(tester, PsalmodyDaysScreen(module: mod, days: days, todayId: 'sun'), 'psalmody-days');
 
     // ٣) مدخل مفتوح (أول مقطع من التسبحة السنوية)
     await shot(tester, PsalmodyEntryScreen(entry: ps01), 'psalmody-entry');

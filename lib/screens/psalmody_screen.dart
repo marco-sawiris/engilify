@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../content/models.dart';
 import '../content/local_content.dart';
 import '../reading_plan.dart' show arNum;
+import '../liturgical_day.dart';
 import '../widgets.dart';
 
 /// صور الهيدر لكل قسم من أقسام الإبصلمودية.
@@ -65,6 +66,10 @@ const String _kClosingTitle = 'ختام الثيؤطوكيات الواطس';
 
 /// الأقسام اللي صفوفها متقسّمة بالأيام. باقي الأقسام مش مربوطة بيوم.
 const List<String> _kDayEntries = ['ps-04', 'ps-02'];
+
+/// الأربع مداخل اللي فوق، زي خريطة المرجع: تسبحة اليوم، اضف قديسين،
+/// ذكصولوجيات المناسبات، إبصاليات المناسبات. مش بتتكرر تحت في «أقسام تانية».
+const List<String> _kMainEntries = ['ps-07', 'ps-08', 'ps-09'];
 
 /// صف جوّه يوم: بيتفتح على القسم الأصلي عنده.
 class PsalmodyDayRow {
@@ -143,9 +148,6 @@ class PsalmodyScreen extends StatefulWidget {
 }
 
 class _PsalmodyScreenState extends State<PsalmodyScreen> {
-  final _q = TextEditingController();
-  final _sc = ScrollController();
-  final Map<String, GlobalKey> _keys = {};
   Map<String, int>? _counts;
   List<PsalmodyDay>? _days;
 
@@ -160,54 +162,39 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    _q.dispose();
-    _sc.dispose();
-    super.dispose();
+  ContentEntry? _entry(String id) {
+    for (final e in widget.module.entries) {
+      if (e.id == id) return e;
+    }
+    return null;
   }
 
-  void _jump(String catId) {
-    final ctx = _keys[catId]?.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      duration: const Duration(milliseconds: 420),
-      curve: Curves.easeOutCubic,
-      alignment: 0.02,
+  void _open(BuildContext context, String entryId, {int? index}) {
+    final e = _entry(entryId);
+    if (e == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => PsalmodyEntryScreen(entry: e, initialIndex: index)),
     );
   }
+
+  int _sections(String id) => _counts?[id] ?? 0;
 
   @override
   Widget build(BuildContext context) {
     final m = widget.module;
     final bg = AppState.baseBg();
     final fg = textOn(bg);
-    final q = _q.text.trim();
+    final days = _days ?? const <PsalmodyDay>[];
+    final todayId = psalmodyDayId(liturgicalToday());
+    final today = days.isEmpty ? null : days.firstWhere((d) => d.id == todayId, orElse: () => days.first);
     final cats = m.categories;
     final byCat = <String, List<ContentEntry>>{
       for (final c in cats)
         c.id: m.entries
-            .where((e) =>
-                e.category == c.id &&
-                !_kDayEntries.contains(e.id) &&
-                (q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)))
+            .where((e) => e.category == c.id && !_kDayEntries.contains(e.id) && !_kMainEntries.contains(e.id))
             .toList(),
     };
-
-    // الأيام بتتفلتر بنفس البحث: اليوم اللي مفيش فيه نتيجة بيختفي.
-    final dayList = <PsalmodyDay>[
-      for (final d in _days ?? const <PsalmodyDay>[])
-        if (q.isEmpty || d.title.contains(q) || d.rows.any((r) => r.title.contains(q)))
-          q.isEmpty
-              ? d
-              : PsalmodyDay(id: d.id, title: d.title, rows: d.rows.where((r) => r.title.contains(q)).toList()),
-    ];
-
-    void open(ContentEntry e) => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => PsalmodyEntryScreen(entry: e)),
-        );
 
     return Scaffold(
       body: BgBackdrop(
@@ -218,66 +205,49 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
               TopBar(title: m.title, color: fg),
               Expanded(
                 child: ListView(
-                  controller: _sc,
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
                   children: [
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
-                    const SizedBox(height: 12),
-                    _CategoryDropdown(
-                      items: [
-                        for (final d in dayList) ('day-${d.id}', d.title, d.rows.length),
-                        for (final c in cats) (c.id, c.title, byCat[c.id]!.length),
-                      ],
-                      onPick: _jump,
-                      fg: fg,
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _q,
-                      onChanged: (_) => setState(() {}),
-                      style: TextStyle(color: fg),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: 'بحث في ألحان الإبصلمودية',
-                        hintStyle: TextStyle(color: fg.withValues(alpha: 0.45)),
-                        prefixIcon: Icon(Icons.search, color: fg.withValues(alpha: 0.6), size: 20),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: fg.withValues(alpha: 0.2))),
-                        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: cyan)),
+                    const SizedBox(height: 14),
+                    _MainRow(
+                      icon: Icons.nights_stay_rounded,
+                      title: today == null ? 'تسبحة اليوم' : 'تسبحة يوم ${today.title}',
+                      sub: 'ألحان اليوم بالترتيب الطقسي',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => PsalmodyDaysScreen(module: m, days: days, todayId: todayId)),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    if (dayList.isNotEmpty) ...[
-                      _GroupLabel(title: 'أيام الأسبوع', count: null, fg: fg),
-                      for (final d in dayList)
-                        KeyedSubtree(
-                          key: _keys.putIfAbsent('day-${d.id}', () => GlobalKey()),
-                          child: _DayRow(
-                            title: d.title,
-                            sub: _countLabel(d.rows.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => PsalmodyDayScreen(day: d, module: m)),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      _GroupLabel(title: 'أقسام تانية', count: null, fg: fg),
-                    ],
+                    _MainRow(
+                      icon: Icons.person_add_alt_1_rounded,
+                      title: 'اضف قديسين',
+                      sub: _countLabel(_sections('ps-07'), 'ذكصولوجية', 'ذكصولوجيتان', 'ذكصولوجيات', 'ذكصولوجية'),
+                      onTap: () => _open(context, 'ps-07'),
+                    ),
+                    _MainRow(
+                      icon: Icons.celebration_rounded,
+                      title: 'ذكصولوجيات المناسبات والأعياد',
+                      sub: _countLabel(_sections('ps-08'), 'لحن', 'لحنان', 'ألحان', 'لحنًا'),
+                      onTap: () => _open(context, 'ps-08'),
+                    ),
+                    _MainRow(
+                      icon: Icons.queue_music_rounded,
+                      title: 'إبصاليات المناسبات والأعياد',
+                      sub: _countLabel(_sections('ps-09'), 'إبصالية', 'إبصاليتان', 'إبصاليات', 'إبصالية'),
+                      onTap: () => _open(context, 'ps-09'),
+                    ),
+                    const SizedBox(height: 18),
+                    _GroupLabel(title: 'أقسام تانية', count: null, fg: fg),
                     for (final c in cats)
                       if (byCat[c.id]!.isNotEmpty) ...[
                         // القسم اللي فيه لحن واحد بنفس اسم القسم مش محتاج عنوان فوقه.
                         if (!_hidesHeader(c, byCat[c.id]!))
-                          _GroupLabel(
-                            title: c.title,
-                            count: _countLabel(byCat[c.id]!.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
-                            fg: fg,
-                          ),
-                        for (var i = 0; i < byCat[c.id]!.length; i++)
-                          KeyedSubtree(
-                            key: i == 0 ? _keys.putIfAbsent(c.id, () => GlobalKey()) : null,
-                            child: kPsalmodyFlatRows
-                                ? _PsalmodyRow(entry: byCat[c.id]![i], sections: _counts?[byCat[c.id]![i].id], onTap: () => open(byCat[c.id]![i]))
-                                : _PsalmodyCard(entry: byCat[c.id]![i], sections: _counts?[byCat[c.id]![i].id], onTap: () => open(byCat[c.id]![i])),
+                          _GroupLabel(title: c.title, count: null, fg: fg),
+                        for (final e in byCat[c.id]!)
+                          _PsalmodyRow(
+                            entry: e,
+                            sections: _counts?[e.id],
+                            onTap: () => _open(context, e.id),
                           ),
                         const SizedBox(height: 6),
                       ],
@@ -292,52 +262,91 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
   }
 }
 
-class _CategoryDropdown extends StatelessWidget {
-  final List<(String, String, int)> items;
-  final ValueChanged<String> onPick;
-  final Color fg;
-  const _CategoryDropdown({required this.items, required this.onPick, required this.fg});
+/// مدخل من الأربعة اللي فوق: صف عريض بستايل الهوم.
+class _MainRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+  const _MainRow({required this.icon, required this.title, required this.sub, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      onSelected: onPick,
-      offset: const Offset(0, 48),
-      color: const Color(0xFF101A33),
-      elevation: 12,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: cyan.withValues(alpha: 0.35))),
-      itemBuilder: (_) => [
-        for (final it in items)
-          PopupMenuItem<String>(
-            value: it.$1,
-            height: 46,
-            child: Row(
-              children: [
-                Expanded(child: Text(it.$2, style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600))),
-                Text(
-                  _countLabel(it.$3, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12),
+    final fg = textOn(AppState.baseBg());
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.white.withValues(alpha: 0.03),
+        child: Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          padding: const EdgeInsets.fromLTRB(4, 17, 4, 17),
+          child: Row(
+            children: [
+              Icon(icon, color: const Color(0xFF267AFF), size: 26),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w700, height: 1.25)),
+                    const SizedBox(height: 3),
+                    Text(sub, style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35)),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
+            ],
           ),
-      ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0B1226).withValues(alpha: 0.62),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cyan.withValues(alpha: 0.35)),
         ),
-        child: Row(
-          children: [
-            const Icon(Icons.format_list_bulleted, color: cyan, size: 20),
-            const SizedBox(width: 10),
-            Text('روح للقسم', style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
-            const Spacer(),
-            const SizedBox(width: 6),
-            Icon(Icons.expand_more, color: fg.withValues(alpha: 0.7), size: 20),
-          ],
+      ),
+    );
+  }
+}
+
+/// أيام الأسبوع السبعة: الطريق لـ«تسبحة اليوم».
+class PsalmodyDaysScreen extends StatelessWidget {
+  final ContentModule module;
+  final List<PsalmodyDay> days;
+  final String todayId;
+  const PsalmodyDaysScreen({super.key, required this.module, required this.days, required this.todayId});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: 'تسبحة اليوم', color: fg),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  children: [
+                    for (final d in days)
+                      _DayRow(
+                        title: d.title,
+                        sub: d.id == todayId
+                            ? 'اليوم · ${_countLabel(d.rows.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا')}'
+                            : _countLabel(d.rows.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => PsalmodyDayScreen(day: d, module: module)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
