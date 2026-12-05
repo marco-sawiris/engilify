@@ -49,7 +49,7 @@ class SplashScreen extends StatelessWidget {
             const SizedBox(height: 10),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 32),
-              child: Text('كل ما يجمعك بالكتاب المقدس، في مكان واحد',
+              child: Text('كل ما يجمعك بالكتاب المقدس،\nفي مكان واحد',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 16, fontWeight: FontWeight.w300, height: 1.5)),
             ),
