@@ -16,9 +16,10 @@ String isoRefs(String s) => s.replaceAllMapped(_numRun, (m) => '\u2066${m[0]}\u2
 
 /// سطر الأعداد تحت الصف: بنعرض اللي موجود بس، مش «٠ صفحة» جنب عدد الفقرات.
 String? _countSub({int pages = 0, int paragraphs = 0}) {
+  // أرقام لاتينية في السطور الصغيرة: الهنيدي ٥ في القاهرة بيتقري ٠ في الحجم ده.
   final parts = <String>[
-    if (pages > 0) '${arNum(pages)} صفحة',
-    if (paragraphs > 0) '${arNum(paragraphs)} فقرة',
+    if (pages > 0) '$pages صفحة',
+    if (paragraphs > 0) '$paragraphs فقرة',
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }

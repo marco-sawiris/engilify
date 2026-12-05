@@ -45,7 +45,8 @@ const Color _paperLine = Color(0xFFE3E7EE);
 String _countLabel(int n, String one, String two, String few, String many) {
   if (n == 1) return one;
   if (n == 2) return two;
-  return '${arNum(n)} ${n >= 3 && n <= 10 ? few : many}';
+  // أرقام لاتينية في السطور الصغيرة: الهنيدي ٥ في القاهرة بيتقري ٠ في الحجم ده.
+  return '$n ${n >= 3 && n <= 10 ? few : many}';
 }
 
 /// قسم فيه لحن واحد بنفس اسم القسم: عنوان القسم فوق الصف يبقى تكرار.
@@ -365,7 +366,7 @@ class _GroupLabel extends StatelessWidget {
           Expanded(
             child: Text(title, style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 12.5, fontWeight: FontWeight.w700)),
           ),
-          if (count != null) Text(count!, style: TextStyle(color: fg.withValues(alpha: 0.40), fontSize: 11.5)),
+          if (count != null) Text(count!, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12.5, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -401,7 +402,7 @@ class _DayRow extends StatelessWidget {
                   children: [
                     Text(title, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.25)),
                     const SizedBox(height: 3),
-                    Text(sub, style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 11.5, height: 1.35)),
+                    Text(sub, style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35)),
                   ],
                 ),
               ),
@@ -555,7 +556,7 @@ class _PsalmodyRow extends StatelessWidget {
                       _countLabel(n, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 11.5, height: 1.35),
+                      style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35),
                     ),
                   ],
                 ),

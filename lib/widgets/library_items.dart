@@ -186,7 +186,7 @@ class GlossRow extends StatelessWidget {
                         sub!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11.5, height: 1.35),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35),
                       ),
                     ],
                   ],
