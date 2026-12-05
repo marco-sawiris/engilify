@@ -9,6 +9,7 @@ import '../content/local_content.dart';
 import '../content/store.dart';
 import '../widgets.dart';
 import 'daily_readings_screen.dart';
+import 'psalmody_screen.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
@@ -131,6 +132,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
   @override
   Widget build(BuildContext context) {
     final m = widget.module;
+    if (m.id == 'psalmody') return PsalmodyScreen(module: m);
     final bg = AppState.baseBg();
     final fg = textOn(bg);
     final q = _q.text.trim();
