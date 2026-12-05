@@ -1046,14 +1046,19 @@ class _ReaderHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    fullBookName(book.name),
-                    style: const TextStyle(
-                      color: lbni,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  Builder(builder: (_) {
+                    final ls = bookNameLines(book.name);
+                    return Text(
+                      ls.join('\n'),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        color: lbni,
+                        fontSize: bookNameFontSize(ls),
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    );
+                  }),
                   const SizedBox(height: 2),
                   Text(
                     t?.subtitle ?? 'قراءة نصية',
