@@ -88,6 +88,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   DateTime? _sleepEnd;
   int _activeVerse = -1;
   int _activeGroup = 0;
+  /// الفقرة النشِطة لما الإصحاح تقديري (مفيش توقيتات حقيقية).
+  int _activePara = -1;
   final Set<int> _sel = {};
   bool _collapsed = false;
   bool get _selecting => _sel.isNotEmpty;
@@ -496,11 +498,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
         group = (f * groups).floor();
       }
     }
-    if (verse != _activeVerse || group != _activeGroup) {
+    // إصحاح تقديري: التحديد على الفقرة مش على الآية (خطأ التقدير بيتحمل جوه فقرة).
+    final para = (_syncApprox && verse >= 0) ? _paraIndexFor(verse) : -1;
+    if (verse != _activeVerse || group != _activeGroup || para != _activePara) {
       final changedVerse = verse != _activeVerse;
       setState(() {
         _activeVerse = verse;
-        _activeGroup = group;
+        _activeGroup = _syncApprox ? -1 : group;
+        _activePara = para;
         _pos = p;
       });
       if (changedVerse && verse >= 0 && _following) _scrollTo(verse);
@@ -599,7 +604,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Widget _verseItem(int i, Color fg, BgTheme bg, double size) {
     final key = _keys.putIfAbsent(i, () => GlobalKey());
-    final isActive = i == _activeVerse;
+    final isActive = !_syncApprox && i == _activeVerse;
+    final inPara = _inActivePara(i);
     return GestureDetector(
       onTap: _selecting
           ? () =>
@@ -624,7 +630,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 child: Text(
                   _en ? '${i + 1}' : arNum(i + 1),
                   style: TextStyle(
-                    color: isActive ? cyan : cyan.withValues(alpha: 0.6),
+                    color: (isActive || inPara)
+                        ? cyan
+                        : cyan.withValues(alpha: 0.6),
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2073,6 +2081,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// الآية جوه الفقرة النشِطة في إصحاح تقديري؟
+  bool _inActivePara(int i) {
+    if (_activePara < 0) return false;
+    final paras = _paragraphs;
+    if (_activePara >= paras.length) return false;
+    return paras[_activePara].contains(i);
+  }
+
   BoxDecoration _verseDecoration(int i) {
     final line = Border(
       bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
@@ -2099,6 +2115,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
         color: hc.withValues(alpha: 0.38),
         borderRadius: BorderRadius.circular(12),
         border: Border(right: BorderSide(color: hc, width: 4)),
+      );
+    }
+    if (_inActivePara(i)) {
+      // تقديري: شريط خفيف على الفقرة كلها بدل تظليل كلمة بكلمة
+      return BoxDecoration(
+        color: const Color(0xFF20C7E8).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(
+          right: BorderSide(
+            color: const Color(0xFF20C7E8).withValues(alpha: 0.55),
+            width: 3,
+          ),
+        ),
       );
     }
     return BoxDecoration(border: line);
