@@ -251,7 +251,6 @@ class LiturgySectionScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
                   itemCount: pages.length,
                   itemBuilder: (context, i) => GlossRow(
-                    compact: true,
                     labelLines: 2,
                     icon: Icons.description_outlined,
                     label: pages[i].title.isEmpty ? 'صفحة ${arNum(i + 1)}' : isoRefs(pages[i].title),
