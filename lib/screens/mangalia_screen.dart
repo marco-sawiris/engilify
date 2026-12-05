@@ -4,7 +4,6 @@ import '../app_state.dart';
 import '../content/liturgy_content.dart';
 import '../content/models.dart';
 import '../content/registry.dart';
-import '../reading_plan.dart' show arNum;
 import '../widgets.dart';
 import '../widgets/library_items.dart';
 import 'coptic_screens.dart';
@@ -80,7 +79,7 @@ class MangaliaScreen extends StatelessWidget {
                     GlossRow(
                       icon: Icons.music_note_rounded,
                       label: 'الإبصلمودية',
-                      sub: 'التسبحة السنوية والكيهكية · ${arNum(psalmody.entries.length)} لحنًا',
+                      sub: 'التسبحة السنوية والكيهكية · ${pluralCount(psalmody.entries.length, one: 'لحن', two: 'لحنان', few: 'ألحان', many: 'لحنًا')}',
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PsalmodyScreen(module: psalmody))),
                     ),
                     GlossRow(

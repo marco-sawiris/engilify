@@ -8,6 +8,15 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'app_state.dart';
 
+/// عدد بالعربي صح: 1 فقرة، 2 فقرتان، 3-10 فقرات، 11+ فقرة.
+/// الأرقام لاتينية في السطور الصغيرة لأن الهنيدي ٥ بيتقري ٠ في القاهرة.
+String pluralCount(int n, {required String one, required String two, required String few, required String many}) {
+  if (n == 1) return '1 $one';
+  if (n == 2) return '2 $two';
+  if (n >= 3 && n <= 10) return '$n $few';
+  return '$n $many';
+}
+
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;

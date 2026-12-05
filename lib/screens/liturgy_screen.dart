@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../content/liturgy_content.dart';
 import '../content/registry.dart';
-import '../reading_plan.dart' show arNum;
 import '../widgets.dart';
 import '../widgets/library_items.dart';
 import 'module_screen.dart' show EntryScreen;
@@ -16,10 +15,9 @@ String isoRefs(String s) => s.replaceAllMapped(_numRun, (m) => '\u2066${m[0]}\u2
 
 /// سطر الأعداد تحت الصف: بنعرض اللي موجود بس، مش «٠ صفحة» جنب عدد الفقرات.
 String? _countSub({int pages = 0, int paragraphs = 0}) {
-  // أرقام لاتينية في السطور الصغيرة: الهنيدي ٥ في القاهرة بيتقري ٠ في الحجم ده.
   final parts = <String>[
-    if (pages > 0) '$pages صفحة',
-    if (paragraphs > 0) '$paragraphs فقرة',
+    if (pages > 0) pluralCount(pages, one: 'صفحة', two: 'صفحتان', few: 'صفحات', many: 'صفحة'),
+    if (paragraphs > 0) pluralCount(paragraphs, one: 'فقرة', two: 'فقرتان', few: 'فقرات', many: 'فقرة'),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
@@ -267,11 +265,11 @@ class LiturgySectionScreen extends StatelessWidget {
                     final cut = raw.indexOf(':');
                     final head = cut > 0 ? raw.substring(0, cut).trim() : raw;
                     final tail = cut > 0 ? raw.substring(cut + 1).trim() : '';
-                    final count = '${arNum(pages[i].paras.length)} فقرة';
+                    final count = pluralCount(pages[i].paras.length, one: 'فقرة', two: 'فقرتان', few: 'فقرات', many: 'فقرة');
                     return GlossRow(
                     labelLines: 4,
                     icon: Icons.description_outlined,
-                    label: head.isEmpty ? 'صفحة ${arNum(i + 1)}' : isoRefs(head),
+                    label: head.isEmpty ? 'صفحة ${i + 1}' : isoRefs(head),
                     sub: tail.isEmpty ? count : '$count · ${isoRefs(tail)}',
                     onTap: () => Navigator.push(
                       context,
@@ -336,7 +334,7 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
                       _navBtn(Icons.chevron_right, _i > 0 ? () => _go(_i - 1) : null, fg),
                       Expanded(
                         child: Text(
-                          'صفحة ${arNum(_i + 1)} من ${arNum(widget.pages.length)}',
+                          'صفحة ${_i + 1} من ${widget.pages.length}',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12.5, fontWeight: FontWeight.w600),
                         ),

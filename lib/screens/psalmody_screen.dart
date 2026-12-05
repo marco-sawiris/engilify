@@ -42,12 +42,8 @@ const Color _paperRed = Color(0xFFC62828);
 const Color _paperLine = Color(0xFFE3E7EE);
 
 /// صيغة العدد بالعربي: واحد / مثنى / جمع قلة / تمييز.
-String _countLabel(int n, String one, String two, String few, String many) {
-  if (n == 1) return one;
-  if (n == 2) return two;
-  // أرقام لاتينية في السطور الصغيرة: الهنيدي ٥ في القاهرة بيتقري ٠ في الحجم ده.
-  return '$n ${n >= 3 && n <= 10 ? few : many}';
-}
+String _countLabel(int n, String one, String two, String few, String many) =>
+    pluralCount(n, one: one, two: two, few: few, many: many);
 
 /// قسم فيه لحن واحد بنفس اسم القسم: عنوان القسم فوق الصف يبقى تكرار.
 bool _hidesHeader(ContentCategory c, List<ContentEntry> list) =>
