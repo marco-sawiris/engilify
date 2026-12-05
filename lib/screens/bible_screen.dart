@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../bible.dart';
+import '../book_names.dart';
 import '../reading_plan.dart';
 import '../tracks.dart';
 import '../widgets.dart';
@@ -1046,7 +1047,7 @@ class _ReaderHero extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    book.name,
+                    fullBookName(book.name),
                     style: const TextStyle(
                       color: lbni,
                       fontSize: 30,
