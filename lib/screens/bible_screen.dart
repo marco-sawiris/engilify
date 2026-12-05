@@ -1015,7 +1015,7 @@ class _ReaderHero extends StatelessWidget {
                         errorBuilder: (_, __, ___) => Container(color: royal),
                       )
                     : Container(color: royal);
-                final hdr = _bookHeaderAsset(book.name);
+                final hdr = bookHeaderAsset(book.name);
                 if (hdr == null) return fallback;
                 // لو الصورة غير موجودة نرجع للشكل الأصلي.
                 return Image.asset(
@@ -1538,7 +1538,7 @@ const _bookOwnHeader = <String, String>{
   'يهوذا': 'jude',
 };
 
-String? _bookHeaderAsset(String name) {
+String? bookHeaderAsset(String name) {
   final own = _bookOwnHeader[name];
   if (own != null) return 'assets/headers/hdr_$own.webp';
   for (final e in _headerGroups.entries) {

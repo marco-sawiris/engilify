@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:video_player/video_player.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -15,6 +16,7 @@ import '../commentary.dart';
 import '../glass.dart';
 import '../offline.dart';
 import '../media_bridge.dart';
+import 'bible_screen.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
 import '../reading_plan.dart' show arNum;
@@ -234,6 +236,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       playing: a.player.state == PlayerState.playing,
       position: 0,
       duration: _dur.inMilliseconds,
+      art: await _headerArt(),
     );
     if (mounted) setState(() {});
   }
@@ -707,6 +710,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _audio?.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// صورة هيدر السفر (base64 webp) عشان تظهر artwork في الإشعار وشاشة القفل.
+  Future<String?> _headerArt() async {
+    final p = bookHeaderAsset(Bible.books[widget.bookIndex].name);
+    if (p == null) return null;
+    try {
+      final d = await rootBundle.load(p);
+      return base64Encode(d.buffer.asUint8List());
+    } catch (_) {
+      return null;
+    }
   }
 
   /// عنوان الميديا: اسم السفر + رقم الإصحاح.

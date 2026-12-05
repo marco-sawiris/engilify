@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.IBinder
 import android.support.v4.media.MediaMetadataCompat
@@ -46,6 +47,7 @@ class MediaService : Service() {
     private var subtitle = ""
     private var positionMs = 0L
     private var durationMs = 0L
+    private var art: Bitmap? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -128,6 +130,7 @@ class MediaService : Service() {
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(if (title.isEmpty()) "Engilify" else title)
             .setContentText(subtitle)
+            .setLargeIcon(art)
             .setContentIntent(contentPi)
             .setOnlyAlertOnce(true)
             .setOngoing(playing)
@@ -169,6 +172,8 @@ class MediaService : Service() {
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, subtitle)
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs)
+                .apply { art?.let { putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it) } }
+                .apply { art?.let { putBitmap(MediaMetadataCompat.METADATA_KEY_ART, it) } }
                 .build()
         )
         val actions = PlaybackStateCompat.ACTION_PLAY or
@@ -195,8 +200,10 @@ class MediaService : Service() {
         newSubtitle: String,
         isPlaying: Boolean,
         posMs: Long,
-        durMs: Long
+        durMs: Long,
+        newArt: Bitmap? = null
     ) {
+        if (newArt != null) art = newArt
         title = newTitle
         subtitle = newSubtitle
         playing = isPlaying

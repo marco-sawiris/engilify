@@ -31,6 +31,7 @@ class MediaBridge {
     required bool playing,
     int position = 0,
     int duration = 0,
+    String? art,
   }) async {
     _ensure();
     _gen++;
@@ -41,6 +42,7 @@ class MediaBridge {
         'playing': playing,
         'position': position,
         'duration': duration,
+        if (art != null) 'art': art,
       });
     } catch (_) {}
   }
