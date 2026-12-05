@@ -18,7 +18,12 @@ String isoNum(String s) => '\u2066$s\u2069';
 
 const Color kGlossTop = Color(0xFF2A6BE0);
 const Color kGlossBottom = Color(0xFF10337E);
-const Color kOrange = Color(0xFFFFA23A);
+// لون النص المميز في التطبيق: PANTONE 14-4812 TCX Aqua Splash (#85CED1).
+const Color kAccent = Color(0xFF85CED1);
+
+/// نفس الدرجة أفتح شوية للصفوف الزرقا اللامعة: #85CED1 على أعلى التدرّج
+/// (#2A6BE0) نسبة التباين 2.75 بس، والدرجة الأفتح بتوصل 3.48 مع نفس الهيو.
+const Color kAccentOnBlue = Color(0xFFA8E4E6);
 
 /// شريط لمّاع: خلفية زرقا متدرجة، الاسم برتقالي، وأيقونة صغيرة جانبه.
 class GlossRow extends StatelessWidget {
@@ -108,7 +113,7 @@ class GlossRow extends StatelessWidget {
                                 style: TextStyle(
                                     color: compact
                                         ? Colors.white.withValues(alpha: on ? 0.92 : 0.45)
-                                        : (on ? kOrange : Colors.white.withValues(alpha: 0.45)),
+                                        : (on ? kAccentOnBlue : Colors.white.withValues(alpha: 0.45)),
                                     fontSize: compact ? 14 : 16.5,
                                     fontWeight: compact ? FontWeight.w700 : FontWeight.w800)),
                             if (sub != null) ...[
