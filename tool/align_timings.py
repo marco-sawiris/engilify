@@ -298,6 +298,8 @@ def main():
     ap.add_argument('--model', default='small')
     ap.add_argument('--beam', type=int, default=1)
     ap.add_argument('--threads', type=int, default=1)
+    ap.add_argument('--device', default='cpu', help='cpu أو cuda')
+    ap.add_argument('--compute', default='int8', help='int8 / float16 / int8_float16')
     ap.add_argument('--no-vad', action='store_true')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
@@ -347,7 +349,8 @@ def main():
             pcm = decode_pcm(audio)
             if model is None:
                 from faster_whisper import WhisperModel
-                model = WhisperModel(args.model, device='cpu', compute_type='int8', cpu_threads=args.threads)
+                model = WhisperModel(args.model, device=args.device, compute_type=args.compute,
+                                     cpu_threads=args.threads)
             words = transcribe(model, pcm, os.path.join(work, '{}_{:03d}.words.json'.format(args.book, ch)),
                                args.beam, not args.no_vad)
             dur = duration_of(pcm)
