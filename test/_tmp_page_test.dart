@@ -44,6 +44,7 @@ void main() {
 
     await shot(900, 2480, 'page-a');
     await shot(900, 1543, 'page-b');
+    await shot(900, 1915, 'page-b2');
     tester.view.reset();
   });
 }

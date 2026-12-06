@@ -48,6 +48,14 @@ void main() {
       progressTop: 0.930,
       accent: Color(0xFF20C7E8),
     ));
+    await shot('b2', const SplashPhoto(
+      image: AssetImage('x'),
+      scrimTop: 0.62,
+      nameTop: 0.705,
+      taglineTop: 0.772,
+      progressTop: 0.930,
+      accent: Color(0xFF7FD8FF),
+    ));
     await shot('b', const SplashPhoto(
       image: AssetImage('x'),
       scrimTop: 0.755,
