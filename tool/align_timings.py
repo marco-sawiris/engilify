@@ -210,6 +210,19 @@ def align(verses, words, duration):
 
 
 # ---------------------------------------------------------------- per chapter
+def _tool(name):
+    """مسار ffmpeg/ffprobe: متغيّر بيئة، أو جنب السكربت، أو جنب الفولدر الأب، أو PATH."""
+    env = os.environ.get(name.upper())
+    if env and os.path.exists(env):
+        return env
+    here = os.path.dirname(os.path.abspath(__file__))
+    exe = name + ('.exe' if os.name == 'nt' else '')
+    for cand in (os.path.join(here, exe), os.path.join(os.path.dirname(here), exe)):
+        if os.path.exists(cand):
+            return cand
+    return name
+
+
 def sh(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -226,13 +239,13 @@ def fetch(url, dest):
 def wav_of(audio, wav):
     if os.path.exists(wav) and os.path.getsize(wav) > 1000:
         return wav
-    sh(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', audio,
+    sh([_tool('ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y', '-i', audio,
         '-ac', '1', '-ar', '16000', wav])
     return wav
 
 
 def duration_of(path):
-    out = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
+    out = subprocess.check_output([_tool('ffprobe'), '-v', 'error', '-show_entries',
                                    'format=duration', '-of', 'csv=p=0', path])
     return float(out.strip())
 
@@ -251,7 +264,7 @@ def transcribe(model, wav, cache, beam, vad):
     off = 0.0
     while off < total - 0.5:
         part = wav + '.part.wav'
-        sh(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(off), '-t', str(CHUNK_S), '-i', wav,
+        sh([_tool('ffmpeg'), '-y', '-loglevel', 'error', '-ss', str(off), '-t', str(CHUNK_S), '-i', wav,
             '-ar', '16000', '-ac', '1', part])
         seg, _info = model.transcribe(part, language='ar', word_timestamps=True,
                                       vad_filter=vad, condition_on_previous_text=False,
