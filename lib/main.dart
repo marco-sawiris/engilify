@@ -6,7 +6,7 @@ import 'app_state.dart';
 import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-import 'screens/home_dir_d.dart';
+import 'screens/home_dir_e.dart';
 import 'screens/splash_screen.dart';
 
 void main() {
@@ -123,7 +123,7 @@ class _BootState extends State<_Boot> {
             builder: (_, v, __) => SplashScreen(progress: v),
           );
         }
-        return const HomeDirD();
+        return const HomeDirE();
       },
     );
   }
