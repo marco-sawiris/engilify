@@ -28,8 +28,8 @@ class HomeDirE extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xD9030711), Color(0x59030711), Color(0xE6030711), Color(0xFF030711)],
-                stops: [0.0, 0.30, 0.66, 1.0],
+                colors: [Color(0x33030711), Color(0x0F030711), Color(0x94030711), Color(0xF2030711)],
+                stops: [0.0, 0.44, 0.72, 1.0],
               ),
             ),
           ),
@@ -127,7 +127,10 @@ class HomeDirE extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 8))],
+          boxShadow: [
+            BoxShadow(color: tint.withValues(alpha: 0.30), blurRadius: 26, offset: const Offset(0, 10)),
+            BoxShadow(color: Colors.black.withValues(alpha: 0.20), blurRadius: 16, offset: const Offset(0, 6)),
+          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
@@ -139,7 +142,7 @@ class HomeDirE extends StatelessWidget {
                 color: tint,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                    color: hot ? Colors.white.withValues(alpha: 0.34) : Colors.white.withValues(alpha: 0.20),
+                    color: Colors.white.withValues(alpha: hot ? 0.45 : 0.30),
                     width: 1),
               ),
               child: Row(children: [
@@ -179,6 +182,6 @@ const _primary = Color(0xFF267AFF);
 const _accent = Color(0xFF20C7E8);
 const _midnight = Color(0xFF030711);
 // باستيل هادي: أزرق فاتح، نعناعي، لافندر — شفاف
-const _tintBible = Color(0x66B9D0FF);
-const _tintAgpeya = Color(0x66AEEFE6);
-const _tintMangalia = Color(0x66DCCBF7);
+const _tintBible = Color(0x8C9FC8FF);
+const _tintAgpeya = Color(0x8C8FF0DC);
+const _tintMangalia = Color(0x8CC0ACF2);
