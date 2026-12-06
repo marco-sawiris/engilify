@@ -210,69 +210,68 @@ def align(verses, words, duration):
 
 
 # ---------------------------------------------------------------- per chapter
-def _tool(name):
-    """مسار ffmpeg/ffprobe: متغيّر بيئة، أو جنب السكربت، أو جنب الفولدر الأب، أو PATH."""
-    env = os.environ.get(name.upper())
-    if env and os.path.exists(env):
-        return env
-    here = os.path.dirname(os.path.abspath(__file__))
-    exe = name + ('.exe' if os.name == 'nt' else '')
-    for cand in (os.path.join(here, exe), os.path.join(os.path.dirname(here), exe)):
-        if os.path.exists(cand):
-            return cand
-    return name
-
-
-def sh(cmd):
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
 def fetch(url, dest):
+    """ينزّل الملف بـurllib (مفيش curl خارجي)."""
     if os.path.exists(dest) and os.path.getsize(dest) > 1000:
         return dest
+    import urllib.request
     tmp = dest + '.part'
-    sh(['curl', '-sSL', '--max-time', '180', '-o', tmp, url])
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (engilify-align)'})
+    with urllib.request.urlopen(req, timeout=180) as r, open(tmp, 'wb') as fh:
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk:
+                break
+            fh.write(chunk)
     os.replace(tmp, dest)
     return dest
 
 
-def wav_of(audio, wav):
-    if os.path.exists(wav) and os.path.getsize(wav) > 1000:
-        return wav
-    sh([_tool('ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y', '-i', audio,
-        '-ac', '1', '-ar', '16000', wav])
-    return wav
+SR = 16000
 
 
-def duration_of(path):
-    out = subprocess.check_output([_tool('ffprobe'), '-v', 'error', '-show_entries',
-                                   'format=duration', '-of', 'csv=p=0', path])
-    return float(out.strip())
+def decode_pcm(path):
+    """يفك أي صيغة (opus/mp3/ogg) لـfloat32 مونو 16k بـPyAV، من غير ffmpeg خارجي."""
+    import av
+    import numpy as np
+    parts = []
+    with av.open(path) as c:
+        st = c.streams.audio[0]
+        res = av.AudioResampler(format='flt', layout='mono', rate=SR)
+        for frame in c.decode(st):
+            for f in res.resample(frame):
+                parts.append(f.to_ndarray().reshape(-1))
+        for f in res.resample(None):
+            parts.append(f.to_ndarray().reshape(-1))
+    if not parts:
+        return np.zeros(0, dtype='float32')
+    return np.concatenate(parts).astype('float32')
+
+
+def duration_of(pcm):
+    return len(pcm) / float(SR)
 
 
 CHUNK_S = 240
 
 
-def transcribe(model, wav, cache, beam, vad):
-    """Transcribes in CHUNK_S pieces (1 GB RAM: long chapters get OOM-killed whole);
-    word times are shifted back to the full file."""
+def transcribe(model, pcm, cache, beam, vad):
+    """بيفرّغ الصوت في قطع CHUNK_S (الذاكرة ضيقة)، وتوقيتات الكلمات بترجع لبداية الملف."""
     if os.path.exists(cache):
         return json.load(open(cache))
     import gc
-    total = duration_of(wav)
+    total = duration_of(pcm)
     words = []
     off = 0.0
     while off < total - 0.5:
-        part = wav + '.part.wav'
-        sh([_tool('ffmpeg'), '-y', '-loglevel', 'error', '-ss', str(off), '-t', str(CHUNK_S), '-i', wav,
-            '-ar', '16000', '-ac', '1', part])
-        seg, _info = model.transcribe(part, language='ar', word_timestamps=True,
+        a = int(off * SR)
+        b = int(min(off + CHUNK_S, total) * SR)
+        seg, _info = model.transcribe(pcm[a:b], language='ar', word_timestamps=True,
                                       vad_filter=vad, condition_on_previous_text=False,
                                       beam_size=beam)
         for s in seg:
             for w in s.words or []:
                 words.append([round(w.start + off, 3), round(w.end + off, 3), w.word])
-        os.remove(part)
         gc.collect()
         off += CHUNK_S
     json.dump(words, open(cache, 'w'), ensure_ascii=False)
@@ -295,21 +294,6 @@ def main():
                     help='git commit assets/timings.json after the book finishes')
     ap.add_argument('--list', action='store_true')
     args = ap.parse_args()
-
-    # فحص الأدوات الخارجية مرة واحدة برسالة واضحة، بدل traceback لكل سفر
-    for name in ('ffmpeg', 'ffprobe'):
-        exe = _tool(name)
-        ok = True
-        try:
-            ok = subprocess.run([exe, '-version'], stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL).returncode == 0
-        except Exception:
-            ok = False
-        if not ok:
-            print('!! {} مش موجود أو مش شغال.'.format(name))
-            print('!! حط {}.exe جنب السكربت أو في PATH.'.format(name))
-            print('!! {} not found: put {}.exe next to this script or on PATH.'.format(name, name))
-            return 1
 
     hosted = parse_hosted()
     if args.list:
@@ -348,13 +332,13 @@ def main():
             continue
         t0 = time.time()
         audio = fetch(audio_url(book, ch), os.path.join(work, '{}_{:03d}.{}'.format(args.book, ch, book['ext'])))
-        wav = wav_of(audio, os.path.join(work, '{}_{:03d}.wav'.format(args.book, ch)))
+        pcm = decode_pcm(audio)
         if model is None:
             from faster_whisper import WhisperModel
             model = WhisperModel(args.model, device='cpu', compute_type='int8', cpu_threads=args.threads)
-        words = transcribe(model, wav, os.path.join(work, '{}_{:03d}.words.json'.format(args.book, ch)),
+        words = transcribe(model, pcm, os.path.join(work, '{}_{:03d}.words.json'.format(args.book, ch)),
                            args.beam, not args.no_vad)
-        dur = duration_of(wav)
+        dur = duration_of(pcm)
         starts, anchored = align(verses[ch - 1], words, dur)
         timings[key] = starts
         added += 1
