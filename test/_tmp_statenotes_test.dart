@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:engilify/app_state.dart';
+import 'package:engilify/bible.dart';
+import 'package:engilify/content/registry.dart';
+import 'package:engilify/screens/agpeya_screen.dart';
+import 'package:engilify/screens/placeholders.dart';
+import 'package:engilify/screens/module_screen.dart';
+import 'package:engilify/screens/home_dir_e.dart';
+import 'final_test.dart' show loadCairo, host;
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await loadCairo();
+    await AppState.init();
+    await Bible.load();
+  });
+
+  testWidgets('state notes screens', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+
+    Future<void> shot(Widget w, String n) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(w));
+        await Future<void>.delayed(const Duration(milliseconds: 1400));
+      });
+      await tester.pump(const Duration(milliseconds: 300));
+      tester.takeException();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('statenotes/$n.png'));
+    }
+
+    await shot(const HomeDirE(), 'home');
+    await shot(const AgpeyaScreen(), 'agpeya');
+    await shot(const KatamerosScreen(), 'katameros');
+    await shot(const KhulagyScreen(), 'khulagy');
+
+    final emptyMod = ContentRegistry.modules.firstWhere((m) => m.entries.isEmpty,
+        orElse: () => ContentRegistry.modules.first);
+    await shot(ModuleScreen(module: emptyMod), 'module-${emptyMod.id}');
+
+    final withEntries = ContentRegistry.modules.firstWhere((m) => m.entries.isNotEmpty,
+        orElse: () => ContentRegistry.modules.first);
+    await shot(EntryScreen(entry: withEntries.entries.first), 'entry-${withEntries.id}');
+  });
+}

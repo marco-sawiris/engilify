@@ -29,6 +29,8 @@ flutter:
     - assets/vid/
     - assets/vid/prev/
     - assets/img/
+    - assets/icon/
+    - assets/splash/
     - assets/fonts/
     - assets/vd_text.json
     - assets/bible.json.gz

@@ -225,11 +225,6 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                         ),
                       ),
                   ],
-                  const SizedBox(height: 16),
-                  Text(
-                    'نص الأجبية والصوت لسه في مرحلة التوثيق. القايمة والتنقل جاهزين، والنصوص هتتضاف أول ما يتوثق كل نص.',
-                    style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5, height: 1.7),
-                  ),
                 ],
               ),
             ),

@@ -22,7 +22,16 @@ class HomeDirE extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image(image: background ?? const AssetImage('assets/bg/ph-sanctuary.jpg'), fit: BoxFit.cover),
+          // الهيرو مكبّر ومنزّل لتحت شوية: الموضوع (الهيكل) يبقى أكبر والفراغ اللي فوق يقل.
+          ClipRect(
+            child: Transform.scale(
+              scale: 1.38,
+              alignment: const Alignment(0, 0.72),
+              child: Image(
+                  image: background ?? const AssetImage('assets/bg/ph-sanctuary.jpg'),
+                  fit: BoxFit.cover),
+            ),
+          ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -40,15 +49,21 @@ class HomeDirE extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
                   child: Row(children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: _accent.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(color: _accent.withValues(alpha: 0.45)),
+                    // أيقونة التطبيق نفسها (اللانشر) بدل أيقونة الكتاب
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(11),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                          image: const DecorationImage(
+                            image: AssetImage('assets/icon/app_icon.png'),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
-                      child: const Icon(Icons.auto_stories_rounded, color: _accent, size: 23),
                     ),
                     const SizedBox(width: 11),
                     const Text('Engilify',
@@ -74,9 +89,9 @@ class HomeDirE extends StatelessWidget {
                         style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, height: 1.6)),
                   ]),
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 14),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 58),
                   child: Column(children: [
                     _glass(Icons.auto_stories_outlined, 'الكتاب المقدس', 'اقرأ واسمع · العهدين والأسفار القانونية',
                         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen())),
