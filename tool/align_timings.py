@@ -296,6 +296,21 @@ def main():
     ap.add_argument('--list', action='store_true')
     args = ap.parse_args()
 
+    # فحص الأدوات الخارجية مرة واحدة برسالة واضحة، بدل traceback لكل سفر
+    for name in ('ffmpeg', 'ffprobe'):
+        exe = _tool(name)
+        ok = True
+        try:
+            ok = subprocess.run([exe, '-version'], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL).returncode == 0
+        except Exception:
+            ok = False
+        if not ok:
+            print('!! {} مش موجود أو مش شغال.'.format(name))
+            print('!! حط {}.exe جنب السكربت أو في PATH.'.format(name))
+            print('!! {} not found: put {}.exe next to this script or on PATH.'.format(name, name))
+            return 1
+
     hosted = parse_hosted()
     if args.list:
         for voice, books in hosted.items():
@@ -355,13 +370,17 @@ def main():
             json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             print('  ... wrote timings.json ({} keys)'.format(len(timings)), flush=True)
             if args.commit:
-                # safety checkpoint: never leave finished chapters only in /tmp
-                subprocess.run(['git', 'add', 'assets/timings.json'], cwd=ROOT, check=True)
-                subprocess.run(['git', '-c', 'user.name=Marco Sawiris',
-                                '-c', 'user.email=marco.sawiris@users.noreply.github.com',
-                                'commit', '-q', '-m', 'Timings: {} {} ch {} partial ({} chapters)'.format(
-                                    args.voice, args.book, ch, added)], cwd=ROOT, check=True)
-                print('  ... checkpoint commit', flush=True)
+                # safety checkpoint: never leave finished chapters only in /tmp.
+                # best effort: على جهاز من غير git الـjson مكتوب على الديسك أصلاً.
+                try:
+                    subprocess.run(['git', 'add', 'assets/timings.json'], cwd=ROOT, check=True)
+                    subprocess.run(['git', '-c', 'user.name=Marco Sawiris',
+                                    '-c', 'user.email=marco.sawiris@users.noreply.github.com',
+                                    'commit', '-q', '-m', 'Timings: {} {} ch {} partial ({} chapters)'.format(
+                                        args.voice, args.book, ch, added)], cwd=ROOT, check=True)
+                    print('  ... checkpoint commit', flush=True)
+                except Exception:
+                    print('  ... (no git here - timings.json written to disk)', flush=True)
 
     if added and not args.dry_run:
         json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -376,12 +395,15 @@ def main():
                    '(faster-whisper small + difflib)').format(
                 args.voice, args.book, 'ch ' + str(chapters[0]) + '-' + str(chapters[-1]) if chapters else '',
                 added, tot_v, 100.0 * tot_a / max(tot_v, 1))
-            subprocess.run(['git', 'add', 'assets/timings.json'], cwd=ROOT, check=True)
-            subprocess.run(['git', '-c', 'user.name=Marco Sawiris',
-                            '-c', 'user.email=marco.sawiris@users.noreply.github.com',
-                            'commit', '-q', '-m', msg], cwd=ROOT, check=True)
-            head = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT).decode().strip()
-            print('COMMITTED {} {}'.format(head, msg), flush=True)
+            try:
+                subprocess.run(['git', 'add', 'assets/timings.json'], cwd=ROOT, check=True)
+                subprocess.run(['git', '-c', 'user.name=Marco Sawiris',
+                                '-c', 'user.email=marco.sawiris@users.noreply.github.com',
+                                'commit', '-q', '-m', msg], cwd=ROOT, check=True)
+                head = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT).decode().strip()
+                print('COMMITTED {} {}'.format(head, msg), flush=True)
+            except Exception:
+                print('  (no git here - timings.json written to disk)', flush=True)
     if skipped:
         print('already had {} chapters: {}'.format(len(skipped), skipped), flush=True)
     return 0
