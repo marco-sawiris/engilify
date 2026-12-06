@@ -1,11 +1,21 @@
-Engilify per-verse timing kit
-=============================
-1) Install Python 3 (per-user, no admin): https://www.python.org/downloads/
-   Tick "Add python.exe to PATH".
-2) Double-click run.bat in this folder.
-   It installs faster-whisper and starts the alignment for the reader عادل نصحي.
-   Everything it does is written to run.log next to it.
-3) Stop it whenever you like; run run.bat again to continue.
-4) Send back: assets\timings.json
+اقرا ده الأول
+=============
 
-No ffmpeg, no admin rights, nothing else to install.
+جوه الفولدر ده 3 ملفات تشغيل:
+
+  run-1.bat  =  الجزء الأول: أول 10 أسفار من كل قارئ
+  run-2.bat  =  الجزء التاني: باقي الأسفار
+  run.bat    =  كل حاجة مرة واحدة (لو مش عايز تقسيم)
+
+الخطوات:
+1. دوس دبل كليك على run-1.bat، وسيبه شغال لحد ما يكتب "خلصت 1".
+2. روح لفولدر assets، غير اسم timings.json لـ timings.txt، وابعتهولي على واتساب.
+3. بعد ما أرد عليك، دوس run-2.bat.
+
+مش محتاج أي برنامج تاني غير بايثون.
+لو بايثون مش مسطب، الـbat هيفتحلك صفحة التحميل. سطبه وفعل "Add python.exe to PATH".
+
+لو ويندوز عمل تحذير أزرق: More info ثم Run anyway.
+
+كل حاجة بتتسجل في run.log جنب الملف. لو وقف في مشكلة، ابعتهولي.
+ولو قفلته في النص، لما تشغله تاني بيكمل من حيث وقف ومش بيعيد اللي خلص.
