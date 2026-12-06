@@ -3,6 +3,7 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 set "LOG=%~dp0run.log"
+if exist "%LOG%" move /y "%LOG%" "%~dp0run-prev.log" >nul
 set "FAILED="
 set "FAILMSG="
 set "PYTHONUTF8=1"
@@ -86,6 +87,12 @@ if not errorlevel 1 (
   set "FAILED=1"
   set "FAILMSG=الشغل وقف بخطأ - ابعت run.log"
 )
+set "FAILN=0"
+for /f %%c in ('findstr /C:"FAILED " "%LOG%" ^| find /c /v ""') do set "FAILN=%%c"
+if "%FAILN%"=="0" goto :failcount_done
+set "FAILED=1"
+if not defined FAILMSG set "FAILMSG=مش كله خلص - %FAILN% إصحاح فشل - ابعت run.log"
+:failcount_done
 echo.
 echo ============================================
 if defined FAILED goto :report_fail
