@@ -30,7 +30,7 @@ def main():
         src = os.path.join(SRC, fn)
         if not os.path.exists(src):
             print('skip (missing):', src); continue
-        d = json.load(open(src))
+        d = json.load(open(src, encoding='utf-8'))
         if name != 'dallal_holy_week':
             n = write(os.path.join(OUT, name + '.json'), d)
             print(f'{name}.json {n} bytes')

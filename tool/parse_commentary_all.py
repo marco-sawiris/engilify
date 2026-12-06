@@ -76,9 +76,9 @@ def key_of(name):
 
 def main():
     crawl_path, raw, app = sys.argv[1:4]
-    crawl = json.load(open(crawl_path))
-    bible = json.load(open(os.path.join(app, 'assets/bible.json')))['books']
-    deut = json.load(open(os.path.join(app, 'assets/deutero.json')))['books']
+    crawl = json.load(open(crawl_path, encoding='utf-8'))
+    bible = json.load(open(os.path.join(app, 'assets/bible.json'), encoding='utf-8'))['books']
+    deut = json.load(open(os.path.join(app, 'assets/deutero.json'), encoding='utf-8'))['books']
     names = [b['e'] for b in bible] + [b['e'] for b in deut]
     chcounts = [len(b['c']) for b in bible] + [len(b['c']) for b in deut]
 

@@ -78,8 +78,8 @@ def index_order(html, base, known):
 
 def main():
     raw, crawl, out, spec = sys.argv[1:5]
-    known = set(json.load(open(crawl)))
-    spec = json.load(open(spec))
+    known = set(json.load(open(crawl, encoding='utf-8')))
+    spec = json.load(open(spec, encoding='utf-8'))
     entries, unresolved, used = [], [], set()
     for ent in spec['entries']:
         base = ent['index']
@@ -98,7 +98,7 @@ def main():
             secs.append({'t': title, 'p': paras, 'u': u})
         entries.append({'id': ent['id'], 'module': ent['module'], 'category': ent['category'],
                         'title': ent['title'], 'subtitle': ent.get('subtitle', ''), 'index': base, 'sections': secs})
-    json.dump({'entries': entries, 'unresolved': unresolved}, open(out, 'w'), ensure_ascii=False)
+    json.dump({'entries': entries, 'unresolved': unresolved}, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
     for e in entries:
         print(e['id'], len(e['sections']), 'sections', sum(len(s['p']) for s in e['sections']), 'paragraphs')
     print('unresolved', len(unresolved))

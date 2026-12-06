@@ -16,8 +16,8 @@ def clean(t):
 
 def main():
     raw, crawl, out = sys.argv[1:4]
-    known = set(json.load(open(crawl)))
-    data = json.load(open(out))
+    known = set(json.load(open(crawl, encoding='utf-8')))
+    data = json.load(open(out, encoding='utf-8'))
     ent = {k: v for k, v in data['entries'].items() if not k.startswith('ps-1')}
     idxs = sorted(u for u in known if re.search(r'index-0[1-9]\.html$', u))
     seen = set()
@@ -48,7 +48,7 @@ def main():
         report.append(('ps-%02d' % n, len(secs), sum(len(s['p']) for s in secs)))
         n += 1
     data['entries'] = ent
-    json.dump(data, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(data, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for r in report: print(*r)
     print('total', sum(r[1] for r in report), 'hymns', sum(r[2] for r in report), 'paragraphs; unresolved', len(unresolved), unresolved[:5])
 

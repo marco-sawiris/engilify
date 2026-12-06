@@ -28,8 +28,8 @@ def clean_paras(paras):
 
 def main():
     raw, crawl, out = sys.argv[1:4]
-    known = set(json.load(open(crawl)))
-    data = json.load(open(out))
+    known = set(json.load(open(crawl, encoding='utf-8')))
+    data = json.load(open(out, encoding='utf-8'))
     ent = {k: v for k, v in data['entries'].items() if not re.match(r'ps-(3[1-9]|4[0-3])$', k)}
     n = 31
     report = []
@@ -52,7 +52,7 @@ def main():
         report.append(('ps-%02d' % n, name, len(secs), sum(len(s['p']) for s in secs)))
         n += 1
     data['entries'] = ent
-    json.dump(data, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(data, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for r in report: print(*r)
     print('total', len(report), 'months', sum(r[2] for r in report), 'days',
           sum(r[3] for r in report), 'paragraphs; missing', len(missing), missing[:5])

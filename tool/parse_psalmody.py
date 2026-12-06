@@ -39,7 +39,7 @@ def clean(title):
 
 def main():
     raw, crawl, out, index = sys.argv[1:5]
-    known = set(json.load(open(crawl)))
+    known = set(json.load(open(crawl, encoding='utf-8')))
     html = page(raw, index)
     order = index_order(html, index, known)
     import urllib.parse
@@ -70,7 +70,7 @@ def main():
         entries.append({'id': 'ps-%02d' % i, 'module': 'psalmody', 'category': cat,
                         'title': cat, 'subtitle': '%d لحنًا' % len(secs), 'index': index,
                         'sections': secs})
-    json.dump({'entries': entries, 'unresolved': unresolved}, open(out, 'w'), ensure_ascii=False)
+    json.dump({'entries': entries, 'unresolved': unresolved}, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
     for e in entries:
         print(e['id'], e['category'], len(e['sections']), 'sections',
               sum(len(s['p']) for s in e['sections']), 'paragraphs')

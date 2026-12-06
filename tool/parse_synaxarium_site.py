@@ -2,7 +2,7 @@
 usage: parse_synaxarium_site.py RAWDIR  -> patches assets/local_content/daily_readings.json"""
 import json,re,sys,os
 raw=sys.argv[1]; P='assets/local_content/daily_readings.json'
-J=json.load(open(P))
+J=json.load(open(P, encoding='utf-8'))
 def is_title(p):
     s=p.strip()
     if re.match(r'^(في مثل هذا اليوم|في هذا اليوم|\+|أمثال|مثل)',s): return False
@@ -11,7 +11,7 @@ rep=[];changed=0;checked=0
 for day in J['days']:
     f=f"{raw}/{day['gregorian']}.txt"
     if not os.path.exists(f): rep.append((day['gregorian'],'no page'));continue
-    t=open(f).read()
+    t=open(f, encoding='utf-8').read()
     m=re.search(r'\nاليوم (\d+) من الشهر المبارك (\S+?),[^\n]*\n',t)
     if not m: rep.append((day['gregorian'],'no header'));continue
     checked+=1
@@ -30,5 +30,5 @@ for day in J['days']:
     day['synaxariumMemorials']=[e['title'] for e in new]
     day['synaxariumPresent']=True
     day['synaxariumSource']='st-takla.org synaxarium-arabic (sm=3-7) per-day page'
-json.dump(J,open(P,'w'),ensure_ascii=False,indent=1)
+json.dump(J,open(P,'w', encoding='utf-8'),ensure_ascii=False,indent=1)
 print('checked',checked,'changed',changed); print(rep)

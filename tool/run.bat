@@ -5,6 +5,8 @@ cd /d "%~dp0"
 set "LOG=%~dp0run.log"
 set "FAILED="
 set "FAILMSG="
+set "PYTHONUTF8=1"
+set "PYTHONIOENCODING=utf-8"
 
 echo ================================================== >> "%LOG%"
 echo run started  %DATE%  %TIME%   folder: %CD% >> "%LOG%"

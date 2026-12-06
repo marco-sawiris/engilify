@@ -44,6 +44,13 @@ import sys
 import time
 import difflib
 
+# ويندوز بيفتح الملفات والطرفية بترميز cp1252، والعربي بيرمي عليها. بنجبر UTF-8.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOSTED = os.path.join(ROOT, 'lib', 'hosted_audio.dart')
 BIBLE = os.path.join(ROOT, 'assets', 'bible.json')
@@ -258,7 +265,10 @@ CHUNK_S = 240
 def transcribe(model, pcm, cache, beam, vad):
     """بيفرّغ الصوت في قطع CHUNK_S (الذاكرة ضيقة)، وتوقيتات الكلمات بترجع لبداية الملف."""
     if os.path.exists(cache):
-        return json.load(open(cache))
+        try:
+            return json.load(open(cache, encoding='utf-8'))
+        except Exception:
+            pass
     import gc
     total = duration_of(pcm)
     words = []
@@ -274,7 +284,8 @@ def transcribe(model, pcm, cache, beam, vad):
                 words.append([round(w.start + off, 3), round(w.end + off, 3), w.word])
         gc.collect()
         off += CHUNK_S
-    json.dump(words, open(cache, 'w'), ensure_ascii=False)
+    with open(cache, 'w', encoding='utf-8') as _f:
+        json.dump(words, _f, ensure_ascii=False)
     return words
 
 
@@ -330,26 +341,34 @@ def main():
         if args.dry_run:
             print('would do {} ({} verses)'.format(key, len(verses[ch - 1])), flush=True)
             continue
-        t0 = time.time()
-        audio = fetch(audio_url(book, ch), os.path.join(work, '{}_{:03d}.{}'.format(args.book, ch, book['ext'])))
-        pcm = decode_pcm(audio)
-        if model is None:
-            from faster_whisper import WhisperModel
-            model = WhisperModel(args.model, device='cpu', compute_type='int8', cpu_threads=args.threads)
-        words = transcribe(model, pcm, os.path.join(work, '{}_{:03d}.words.json'.format(args.book, ch)),
-                           args.beam, not args.no_vad)
-        dur = duration_of(pcm)
-        starts, anchored = align(verses[ch - 1], words, dur)
-        timings[key] = starts
-        added += 1
-        line = '{} ch{:>3} verses={:>3} anchored={:>3} audio={:>6.1f}s took={:>5.0f}s first={:>6.2f}s'.format(
-            key, ch, len(starts), anchored, dur, time.time() - t0, starts[0] / 1000.0)
-        print(line, flush=True)
-        report.append(dict(key=key, verses=len(starts), anchored=anchored,
-                           audio=round(dur, 1), took=round(time.time() - t0, 1)))
-        # كل إصحاح بيتكتب على طول: الجهاز نواة واحدة والذاكرة ضيقة، فأي قتل للعملية
-        # ما يضيّعش أكتر من الإصحاح اللي شغال.
-        json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        try:
+            t0 = time.time()
+            audio = fetch(audio_url(book, ch), os.path.join(work, '{}_{:03d}.{}'.format(args.book, ch, book['ext'])))
+            pcm = decode_pcm(audio)
+            if model is None:
+                from faster_whisper import WhisperModel
+                model = WhisperModel(args.model, device='cpu', compute_type='int8', cpu_threads=args.threads)
+            words = transcribe(model, pcm, os.path.join(work, '{}_{:03d}.words.json'.format(args.book, ch)),
+                               args.beam, not args.no_vad)
+            dur = duration_of(pcm)
+            starts, anchored = align(verses[ch - 1], words, dur)
+            timings[key] = starts
+            added += 1
+            line = '{} ch{:>3} verses={:>3} anchored={:>3} audio={:>6.1f}s took={:>5.0f}s first={:>6.2f}s'.format(
+                key, ch, len(starts), anchored, dur, time.time() - t0, starts[0] / 1000.0)
+            print(line, flush=True)
+            report.append(dict(key=key, verses=len(starts), anchored=anchored,
+                               audio=round(dur, 1), took=round(time.time() - t0, 1)))
+            # كل إصحاح بيتكتب على طول: الجهاز نواة واحدة والذاكرة ضيقة، فأي قتل للعملية
+            # ما يضيّعش أكتر من الإصحاح اللي شغال.
+            json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        except Exception as _e:
+            print('FAILED {} ch{}: {}: {}'.format(key, ch, type(_e).__name__, _e), flush=True)
+            try:
+                json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            except Exception:
+                pass
+            continue
         if added % 5 == 0:
             json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             print('  ... wrote timings.json ({} keys)'.format(len(timings)), flush=True)
@@ -369,7 +388,7 @@ def main():
     if added and not args.dry_run:
         json.dump(timings, open(TIMINGS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         rep = os.path.join(work, 'report.json')
-        json.dump(report, open(rep, 'w'), ensure_ascii=False, indent=1)
+        json.dump(report, open(rep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         tot_v = sum(r['verses'] for r in report)
         tot_a = sum(r['anchored'] for r in report)
         print('DONE {} chapters={} verses={} anchored={} ({:.1f}%) keys={}'.format(

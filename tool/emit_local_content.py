@@ -6,7 +6,7 @@ Usage: emit_local_content.py <library_kh.json> <library_ps.json> <assets/local_c
 import gzip, json, os, sys
 
 def emit(lib, module, out_dir, name, module_override=None, category_override=None):
-    data = json.load(open(lib))
+    data = json.load(open(lib, encoding='utf-8'))
     entries = {}
     for e in data['entries']:
         if module_override:
