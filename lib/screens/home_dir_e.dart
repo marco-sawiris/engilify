@@ -7,7 +7,11 @@ import 'mangalia_screen.dart';
 /// الهوم — اتجاه E (٦ ديسمبر): صورة كبيرة بتاخد الشاشة، والعناوين فوقها بتباين واضح.
 /// الصورة موجودة أصلاً في التطبيق (assets/bg/ph-sanctuary.jpg) — مفيش أي زيادة في الحجم.
 class HomeDirE extends StatelessWidget {
-  const HomeDirE({super.key});
+  const HomeDirE({super.key, this.background});
+
+  /// الخلفية. الافتراضي صورة الكنيسة الموجودة في التطبيق؛ الاختبار بيمرّر صورة
+  /// تانية عشان نقارن أكتر من أيقونة من غير ما ندخلها التطبيق.
+  final ImageProvider? background;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +20,7 @@ class HomeDirE extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/bg/ph-sanctuary.jpg', fit: BoxFit.cover),
+          Image(image: background ?? const AssetImage('assets/bg/ph-sanctuary.jpg'), fit: BoxFit.cover),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
