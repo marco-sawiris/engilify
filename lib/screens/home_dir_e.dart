@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import 'agpeya_screen.dart';
@@ -77,14 +79,16 @@ class HomeDirE extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
                   child: Column(children: [
                     _glass(Icons.auto_stories_outlined, 'الكتاب المقدس', 'اقرأ واسمع · العهدين والأسفار القانونية',
-                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen())),
+                        tint: _tintBible),
                     const SizedBox(height: 10),
                     _glass(Icons.access_time_rounded, 'الأجبية', _agpeyaNow(),
                         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgpeyaScreen())),
-                        hot: true),
+                        hot: true, tint: _tintAgpeya),
                     const SizedBox(height: 10),
                     _glass(Icons.menu_book_outlined, 'المنجلية', 'الخولاجي · القطمارس · السنكسار · الإبصلمودية',
-                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen()))),
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                        tint: _tintMangalia),
                   ]),
                 ),
               ],
@@ -113,25 +117,37 @@ class HomeDirE extends StatelessWidget {
     return 'دلوقتي: صلاة $name · صلوات السواعي';
   }
 
-  Widget _glass(IconData icon, String label, String sub, VoidCallback onTap, {bool hot = false}) {
+  Widget _glass(IconData icon, String label, String sub, VoidCallback onTap,
+      {bool hot = false, required Color tint}) {
     return InkWell(
       onTap: onTap,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xCC0A1220),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: hot ? _accent.withValues(alpha: 0.55) : _bd, width: 1),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 8))],
         ),
-        child: Row(children: [
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+              decoration: BoxDecoration(
+                color: tint,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                    color: hot ? Colors.white.withValues(alpha: 0.34) : Colors.white.withValues(alpha: 0.20),
+                    width: 1),
+              ),
+              child: Row(children: [
           Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: (hot ? _accent : _primary).withValues(alpha: 0.16),
+              color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: hot ? _accent : _primary, size: 23),
@@ -150,13 +166,19 @@ class HomeDirE extends StatelessWidget {
             ]),
           ),
           const Icon(Icons.chevron_left, color: Color(0x66FFFFFF), size: 22),
-        ]),
+              ]),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-const _bd = Color(0x3D267AFF);
 const _primary = Color(0xFF267AFF);
 const _accent = Color(0xFF20C7E8);
 const _midnight = Color(0xFF030711);
+// باستيل هادي: أزرق فاتح، نعناعي، لافندر — شفاف
+const _tintBible = Color(0x66B9D0FF);
+const _tintAgpeya = Color(0x66AEEFE6);
+const _tintMangalia = Color(0x66DCCBF7);
