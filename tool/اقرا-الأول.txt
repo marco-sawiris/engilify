@@ -1,0 +1,11 @@
+Engilify per-verse timing kit
+=============================
+1) Install Python 3 (per-user, no admin): https://www.python.org/downloads/
+   Tick "Add python.exe to PATH".
+2) Double-click run.bat in this folder.
+   It installs faster-whisper and starts the alignment for the reader عادل نصحي.
+   Everything it does is written to run.log next to it.
+3) Stop it whenever you like; run run.bat again to continue.
+4) Send back: assets\timings.json
+
+No ffmpeg, no admin rights, nothing else to install.
