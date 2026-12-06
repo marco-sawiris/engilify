@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+
+import 'agpeya_screen.dart';
+import 'bible_screen.dart';
+import 'mangalia_screen.dart';
+
+/// الهوم — اتجاه E (٦ ديسمبر): صورة كبيرة بتاخد الشاشة، والعناوين فوقها بتباين واضح.
+/// الصورة موجودة أصلاً في التطبيق (assets/bg/ph-sanctuary.jpg) — مفيش أي زيادة في الحجم.
+class HomeDirE extends StatelessWidget {
+  const HomeDirE({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _midnight,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/bg/ph-sanctuary.jpg', fit: BoxFit.cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xD9030711), Color(0x59030711), Color(0xE6030711), Color(0xFF030711)],
+                stops: [0.0, 0.30, 0.66, 1.0],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                  child: Row(children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: _accent.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(color: _accent.withValues(alpha: 0.45)),
+                      ),
+                      child: const Icon(Icons.auto_stories_rounded, color: _accent, size: 23),
+                    ),
+                    const SizedBox(width: 11),
+                    const Text('Engilify',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
+                  ]),
+                ),
+                const Spacer(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 0, 24, 0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('اسمع',
+                        style: TextStyle(
+                            color: Color(0xCCFFFFFF), fontSize: 30, fontWeight: FontWeight.w400, height: 1.2)),
+                    SizedBox(height: 2),
+                    Text('الكتاب المقدس',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 46, fontWeight: FontWeight.w800, height: 1.15)),
+                    SizedBox(height: 14),
+                    SizedBox(width: 64, height: 4, child: DecoratedBox(decoration: BoxDecoration(color: _accent))),
+                    SizedBox(height: 14),
+                    Text('٧٣ سفرًا · العهدين والأسفار القانونية',
+                        style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, height: 1.6)),
+                  ]),
+                ),
+                const SizedBox(height: 26),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                  child: Column(children: [
+                    _glass(Icons.auto_stories_outlined, 'الكتاب المقدس', 'اقرأ واسمع · العهدين والأسفار القانونية',
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
+                    const SizedBox(height: 10),
+                    _glass(Icons.access_time_rounded, 'الأجبية', _agpeyaNow(),
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgpeyaScreen())),
+                        hot: true),
+                    const SizedBox(height: 10),
+                    _glass(Icons.menu_book_outlined, 'المنجلية', 'الخولاجي · القطمارس · السنكسار · الإبصلمودية',
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen()))),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _agpeyaNow() {
+    final h = DateTime.now().hour;
+    final name = h < 6
+        ? 'نصف الليل'
+        : h < 9
+            ? 'باكر'
+            : h < 12
+                ? 'الثالثة'
+                : h < 15
+                    ? 'السادسة'
+                    : h < 18
+                        ? 'التاسعة'
+                        : h < 21
+                            ? 'الغروب'
+                            : 'النوم';
+    return 'دلوقتي: صلاة $name · صلوات السواعي';
+  }
+
+  Widget _glass(IconData icon, String label, String sub, VoidCallback onTap, {bool hot = false}) {
+    return InkWell(
+      onTap: onTap,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+        decoration: BoxDecoration(
+          color: const Color(0xCC0A1220),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: hot ? _accent.withValues(alpha: 0.55) : _bd, width: 1),
+        ),
+        child: Row(children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: (hot ? _accent : _primary).withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: hot ? _accent : _primary, size: 23),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: TextStyle(
+                      color: hot ? _accent : Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 3),
+              Text(sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12)),
+            ]),
+          ),
+          const Icon(Icons.chevron_left, color: Color(0x66FFFFFF), size: 22),
+        ]),
+      ),
+    );
+  }
+}
+
+const _bd = Color(0x3D267AFF);
+const _primary = Color(0xFF267AFF);
+const _accent = Color(0xFF20C7E8);
+const _midnight = Color(0xFF030711);
