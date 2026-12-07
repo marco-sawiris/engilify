@@ -412,7 +412,8 @@ class _SharedVideo {
   }
 
   static Future<VideoPlayerController?> _open(String asset) async {
-    for (var i = 0; i < 3; i++) {
+    // محاولة واحدة بس: إعادة المحاولة كانت بتفتح متحكمات كتير على نت بطيء.
+    for (var i = 0; i < 1; i++) {
       final opts = VideoPlayerOptions(mixWithOthers: true);
       final hosted = asset.startsWith('http');
       final local = hosted ? await OfflineStore.existing(asset) : null;
@@ -422,9 +423,12 @@ class _SharedVideo {
               ? VideoPlayerController.networkUrl(Uri.parse(asset),
                   videoPlayerOptions: opts)
               : VideoPlayerController.asset(asset, videoPlayerOptions: opts);
+      // التهيئة بتتفتح مرة واحدة ونتيجتها محفوظة: لو المهلة عدّت بنستنى التهيئة
+      // تخلص لوحدها وبعدها بنقفل، لأن dispose على متحكم لسه بيتهيّأ مسار كراش نيتف.
+      final init = c.initialize();
       try {
         // مهلة التهيئة: أي تعليق صامت يتحول لخطأ ظاهر بدل صورة ثابتة من غير تفسير.
-        await c.initialize().timeout(const Duration(seconds: 8));
+        await init.timeout(const Duration(seconds: 8));
         await c.setLooping(true);
         await c.setVolume(0);
         await c.play();
@@ -443,7 +447,8 @@ class _SharedVideo {
       } catch (e) {
         error.value = 'video init [vp 2.10.1/android 2.9.5] $asset: $e';
         debugPrint('video init failed ($asset): $e');
-        await c.dispose();
+        // بنقفل المتحكم بعد ما التهيئة تخلص (نجحت أو فشلت)، مش وهي شغالة.
+        init.then<void>((_) => c.dispose(), onError: (Object _) => c.dispose());
         await Future<void>.delayed(const Duration(milliseconds: 700));
       }
     }
@@ -476,11 +481,20 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
   }
 
   Future<void> _start() async {
-    final c = await _SharedVideo.get(widget.asset);
-    if (mounted && c != null) {
-      if (!c.value.isPlaying) c.play();
-      c.addListener(_onPlayback);
-      setState(() => _c = c);
+    // بنستنى أول فريم يترسم قبل ما نفتح مشغل الفيديو: إقلاع التطبيق مايستناش
+    // ميديا نيتف على جهاز بطيء، والبوستر بيفضل ظاهر في الوقت ده.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    try {
+      final c = await _SharedVideo.get(widget.asset);
+      if (mounted && c != null) {
+        if (!c.value.isPlaying) c.play();
+        c.addListener(_onPlayback);
+        setState(() => _c = c);
+      }
+    } catch (e) {
+      // أي فشل هنا بيسيب البوستر أو اللون مكانهم، ومش بيوقف التطبيق.
+      debugPrint('video backdrop failed: $e');
     }
   }
 

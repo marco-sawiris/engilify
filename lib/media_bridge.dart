@@ -9,6 +9,10 @@ class MediaBridge {
   static const MethodChannel _ch = MethodChannel('engilify/media');
   static bool _ready = false;
   static int _gen = 0;
+  /// هل الخدمة شغالة فعلاً؟ الخدمة بتقفل نفسها لحظة الإيقاف، فأي «update»
+  /// بحالة إيقاف واحنا مش شغالين ممنوع تتبعت — بدء فورجراوند سيرفس من غير
+  /// startForeground في ٥ ثواني بيقفل التطبيق (كراش 0.1.9).
+  static bool _started = false;
 
   /// بيتظبط من شاشة القراءة.
   static void Function(String cmd)? onCommand;
@@ -44,6 +48,7 @@ class MediaBridge {
         'duration': duration,
         if (art != null) 'art': art,
       });
+      _started = true;
     } catch (_) {}
   }
 
@@ -55,6 +60,8 @@ class MediaBridge {
     int duration = 0,
   }) async {
     _ensure();
+    // مفيش خدمة شغالة ومفيش تشغيل: مبنبعتش حاجة عشان ما نبدأش الخدمة بالغلط.
+    if (!playing && !_started) return;
     try {
       await _ch.invokeMethod('update', {
         'title': title,
@@ -63,6 +70,7 @@ class MediaBridge {
         'position': position,
         'duration': duration,
       });
+      _started = playing;
     } catch (_) {}
   }
 
@@ -73,6 +81,7 @@ class MediaBridge {
     if (g != _gen) return;
     try {
       await _ch.invokeMethod('stop');
+      _started = false;
     } catch (_) {}
   }
 }

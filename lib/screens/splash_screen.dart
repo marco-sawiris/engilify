@@ -27,8 +27,17 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: Colors.black,
       body: Stack(fit: StackFit.expand, children: [
         // الصورة بنسبة الشاشة بالظبط (١٠٨٠×٢٣٤٠)، فمفيش قص ولا تكبير وقت التشغيل.
-        Image.asset(splashImageAsset,
-            fit: BoxFit.cover, alignment: Alignment.topCenter, filterQuality: FilterQuality.high),
+        Builder(builder: (context) {
+          // بنفكّ الصورة على عرض الشاشة بس، مش بأي مقاس أعلى.
+          final px = (MediaQuery.sizeOf(context).width *
+                  MediaQuery.devicePixelRatioOf(context))
+              .round();
+          return Image.asset(splashImageAsset,
+              cacheWidth: px,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              filterQuality: FilterQuality.high);
+        }),
         if (scrim)
           const DecoratedBox(
             decoration: BoxDecoration(

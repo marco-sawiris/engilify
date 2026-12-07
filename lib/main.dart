@@ -82,6 +82,9 @@ class _BootState extends State<_Boot> {
       await Bible.load();
       await tone.timeout(Duration(milliseconds: _clipMs + 2000), onTimeout: () {});
       await Future<void>.delayed(const Duration(seconds: 1));
+    } catch (e) {
+      // فشل الإقلاع مايقفلش التطبيق: بنكمل للرئيسية بأي حالة اتجهزت.
+      debugPrint('boot failed: $e');
     } finally {
       ticker.cancel();
     }

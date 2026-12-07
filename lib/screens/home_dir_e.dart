@@ -24,9 +24,16 @@ class HomeDirE extends StatelessWidget {
         children: [
           // خلفية الرئيسية: فسيفساء الشفاعة (آيا صوفيا) — مقصوصة على نسبة الشاشة
           // بالظبط، فالوجه والهالة في النص العلوي والجبس الباين تحت بيتغطى بالتدرّج.
-          Image(
-              image: background ?? const AssetImage('assets/bg/ph-deesis.jpg'),
-              fit: BoxFit.cover),
+          Builder(builder: (context) {
+            // الديكود على عرض الشاشة الفعلي بدل ما الصورة تتفتح بأي مقاس.
+            final px = (MediaQuery.sizeOf(context).width *
+                    MediaQuery.devicePixelRatioOf(context))
+                .round();
+            return Image(
+                image: background ??
+                    ResizeImage(const AssetImage('assets/bg/ph-deesis.jpg'), width: px),
+                fit: BoxFit.cover);
+          }),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

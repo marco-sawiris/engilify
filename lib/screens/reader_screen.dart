@@ -237,14 +237,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
     if (widget.autoPlay) await a.play();
     MediaBridge.onCommand = _onMediaCommand;
-    MediaBridge.start(
-      title: _mediaTitle,
-      subtitle: widget.track!.subtitle,
-      playing: a.player.state == PlayerState.playing,
-      position: 0,
-      duration: _dur.inMilliseconds,
-      art: await _headerArt(),
-    );
+    // خدمة الميديا بتتبدأ لحظة التشغيل الفعلي، مش مع فتح شاشة القارئ.
+    if (a.player.state == PlayerState.playing) {
+      MediaBridge.start(
+        title: _mediaTitle,
+        subtitle: widget.track!.subtitle,
+        playing: true,
+        position: 0,
+        duration: _dur.inMilliseconds,
+        art: await _headerArt(),
+      );
+    }
     if (mounted) setState(() {});
   }
 
