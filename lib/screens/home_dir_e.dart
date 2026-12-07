@@ -7,7 +7,8 @@ import 'bible_screen.dart';
 import 'mangalia_screen.dart';
 
 /// الهوم — اتجاه E (٦ ديسمبر): صورة كبيرة بتاخد الشاشة، والعناوين فوقها بتباين واضح.
-/// الصورة موجودة أصلاً في التطبيق (assets/bg/ph-sanctuary.jpg) — مفيش أي زيادة في الحجم.
+/// ٧ ديسمبر: الخلفية بقت فسيفساء الشفاعة (Christ Pantocrator، آيا صوفيا)، مقصوصة
+/// على نسبة الشاشة. الصورة: Myrabella / Wikimedia Commons — ملكية عامة (PD-Art).
 class HomeDirE extends StatelessWidget {
   const HomeDirE({super.key, this.background});
 
@@ -22,23 +23,24 @@ class HomeDirE extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // الهيرو مكبّر ومنزّل لتحت شوية: الموضوع (الهيكل) يبقى أكبر والفراغ اللي فوق يقل.
-          ClipRect(
-            child: Transform.scale(
-              scale: 1.38,
-              alignment: const Alignment(0, 0.72),
-              child: Image(
-                  image: background ?? const AssetImage('assets/bg/ph-sanctuary.jpg'),
-                  fit: BoxFit.cover),
-            ),
-          ),
+          // خلفية الرئيسية: فسيفساء الشفاعة (آيا صوفيا) — مقصوصة على نسبة الشاشة
+          // بالظبط، فالوجه والهالة في النص العلوي والجبس الباين تحت بيتغطى بالتدرّج.
+          Image(
+              image: background ?? const AssetImage('assets/bg/ph-deesis.jpg'),
+              fit: BoxFit.cover),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x33030711), Color(0x0F030711), Color(0x94030711), Color(0xF2030711)],
-                stops: [0.0, 0.44, 0.72, 1.0],
+                colors: [
+                  Color(0x3D030711),
+                  Color(0x0A030711),
+                  Color(0x99030711),
+                  Color(0xF2030711),
+                  Color(0xFF030711),
+                ],
+                stops: [0.0, 0.26, 0.42, 0.56, 0.66],
               ),
             ),
           ),
