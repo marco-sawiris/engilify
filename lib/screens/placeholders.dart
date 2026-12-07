@@ -314,8 +314,13 @@ class _SectionCardState extends State<_SectionCard> {
   }
 
   /// جسم الكارت الزجاجي الغامق. العادي أغمق، والمتحَدد بيفتح ويبقى فيه لمسة زرقا.
+  /// مفيش حد من تحت: الحد بيرسم على القوس العلوي والجوانب وبيختفي عند ٧٢٪ من الطول،
+  /// والتعبئة بتدوب في الخلفية في آخر ٢٠٪.
   Widget _glassBody({required bool on, required Widget child}) {
     final rb = BorderRadius.circular(28);
+    final rim = on
+        ? const Color(0xFF8FD9F2).withValues(alpha: 0.24)
+        : Colors.white.withValues(alpha: 0.14);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: rb,
@@ -325,69 +330,68 @@ class _SectionCardState extends State<_SectionCard> {
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
-          if (on)
-            BoxShadow(
-              color: const Color(0xFF29C7E6).withValues(alpha: 0.30),
-              blurRadius: 30,
-            ),
         ],
       ),
       child: ClipRRect(
         borderRadius: rb,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: rb,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: on
-                    ? [
-                        const Color(0xFF0E3140).withValues(alpha: 0.70),
-                        const Color(0xFF04090F).withValues(alpha: 0.70),
-                      ]
-                    : [
-                        const Color(0xFF0A1424).withValues(alpha: 0.70),
-                        const Color(0xFF050A12).withValues(alpha: 0.70),
-                      ],
-              ),
-              border: Border.all(
-                color: on
-                    ? const Color(0xFF8FD9F2).withValues(alpha: 0.24)
-                    : Colors.white.withValues(alpha: 0.14),
-                width: 1.0,
+          child: Stack(children: [
+            // تعبئة ٧٠٪ بتدوب لتحت في آخر ٢٠٪ من الكارت.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: rb,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: on
+                        ? [
+                            const Color(0xFF0E3140).withValues(alpha: 0.70),
+                            const Color(0xFF0A2531).withValues(alpha: 0.70),
+                            const Color(0xFF061218).withValues(alpha: 0.0),
+                          ]
+                        : [
+                            const Color(0xFF0A1424).withValues(alpha: 0.70),
+                            const Color(0xFF081020).withValues(alpha: 0.70),
+                            const Color(0xFF050A12).withValues(alpha: 0.0),
+                          ],
+                    stops: const [0.0, 0.60, 0.88],
+                  ),
+                ),
               ),
             ),
-            child: Stack(children: [
-              // لمعة نازلة من فوق وبتدوب.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: rb,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: on
-                            ? [
-                                const Color(0xFFBFEFFF).withValues(alpha: 0.11),
-                                const Color(0xFFBFEFFF).withValues(alpha: 0.035),
-                                const Color(0xFFBFEFFF).withValues(alpha: 0.0),
-                              ]
-                            : [
-                                Colors.white.withValues(alpha: 0.10),
-                                Colors.white.withValues(alpha: 0.0),
-                              ],
-                        stops: on ? const [0.0, 0.30, 0.60] : const [0.0, 0.45],
-                      ),
+            // لمعة نازلة من فوق وبتدوب.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: rb,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: on
+                          ? [
+                              const Color(0xFFBFEFFF).withValues(alpha: 0.11),
+                              const Color(0xFFBFEFFF).withValues(alpha: 0.035),
+                              const Color(0xFFBFEFFF).withValues(alpha: 0.0),
+                            ]
+                          : [
+                              Colors.white.withValues(alpha: 0.10),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                      stops: on ? const [0.0, 0.30, 0.60] : const [0.0, 0.45],
                     ),
                   ),
                 ),
               ),
-              Padding(padding: const EdgeInsets.all(15), child: child),
-            ]),
-          ),
+            ),
+            // حد علوي وجانبي بيختفي قبل القاع — مفيش أي خط أفقي تحت.
+            Positioned.fill(
+              child: IgnorePointer(child: CustomPaint(painter: _RimPainter(color: rim))),
+            ),
+            Padding(padding: const EdgeInsets.all(15), child: child),
+          ]),
         ),
       ),
     );
@@ -404,9 +408,45 @@ class _SectionCardState extends State<_SectionCard> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(30),
-              color: const Color(0xFF1E7FD0).withValues(alpha: 0.10),
+              // الهالة نفسها بتخفت لتحت عشان مايبانش حد عند آخر الكارت.
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF1E7FD0).withValues(alpha: 0.10),
+                  const Color(0xFF1E7FD0).withValues(alpha: 0.10),
+                  const Color(0xFF1E7FD0).withValues(alpha: 0.0),
+                ],
+                stops: const [0.0, 0.72, 1.0],
+              ),
             ),
           ),
         ),
       );
+}
+
+/// حد الزجاج: بيرسم القوس العلوي والجوانب بس، وبيختفي عند ٧٢٪ من طول الكارت،
+/// فمفيش أي حد أفقي في آخر الكارت.
+class _RimPainter extends CustomPainter {
+  final Color color;
+  const _RimPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(28)).deflate(0.5);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [color, color, color.withValues(alpha: 0.0)],
+        stops: const [0.0, 0.45, 0.72],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(_RimPainter old) => old.color != color;
 }
