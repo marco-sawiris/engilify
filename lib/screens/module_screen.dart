@@ -346,7 +346,35 @@ class _EntryScreenState extends State<EntryScreen> {
   Widget _agpeyaBar(ContentEntry e, List<ContentSection> secs, Color fg, bool fabMode) {
     final p = AgpeyaPlayer.instance;
     final link = p.links[e.id];
-    if (link == null) return const SizedBox.shrink();
+    // القارئ المختار مالوش تسجيل للساعة: سطر واضح وزرار يغيّر القارئ، مش اختفاء صامت.
+    if (link == null) {
+      return Container(
+        padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 8),
+        decoration: const BoxDecoration(
+          color: Color(0xFF07152B),
+          border: Border(top: BorderSide(color: Colors.white12)),
+        ),
+        child: Row(children: [
+          const Icon(Icons.mic_off_rounded, color: Colors.white54, size: 20),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text('مفيش تسجيل للساعة دي بصوت القارئ ده',
+                maxLines: 2,
+                style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4)),
+          ),
+          TextButton(
+            onPressed: _showReaderSheet,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 34),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('اختار قارئ تاني',
+                style: TextStyle(fontFamily: 'Cairo', color: cyan, fontSize: 12, fontWeight: FontWeight.w800)),
+          ),
+        ]),
+      );
+    }
     return ValueListenableBuilder<String?>(
       valueListenable: p.url,
       builder: (_, curUrl, __) => ValueListenableBuilder<bool>(

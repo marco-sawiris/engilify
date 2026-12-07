@@ -334,7 +334,7 @@ class CommentaryScreen extends StatelessWidget {
                   final items = snap.data;
                   if (items == null) return const Center(child: CircularProgressIndicator());
                   if (items.isEmpty) {
-                    return Center(child: Text('التفسير قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 15)));
+                    return Center(child: Text('مفيش تفسير للفصل ده', style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 15)));
                   }
                   return ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -465,7 +465,7 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                 if (all.any((e) => e.a == a)) a
             ];
             if (authors.isEmpty) {
-              return const Center(child: Text('التفسير قيد التوثيق', style: TextStyle(color: Colors.white70, fontSize: 15)));
+              return const Center(child: Text('مفيش تفسير للفصل ده', style: TextStyle(color: Colors.white70, fontSize: 15)));
             }
             return DefaultTabController(
               length: authors.length,

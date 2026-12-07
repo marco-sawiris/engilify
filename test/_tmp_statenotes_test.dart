@@ -145,5 +145,13 @@ void main() {
     AgpeyaPlayer.instance.downloadError.value = link;
     await shot(EntryScreen(entry: terce), 'agpeya-download-failed');
     AgpeyaPlayer.instance.downloadError.value = null;
+
+    // قارئ مالوش تسجيل للساعة
+    AgpeyaPlayer.instance.url.value = null;
+    AgpeyaPlayer.instance.entryId.value = '';
+    AgpeyaPlayer.instance.playing.value = false;
+    AgpeyaPlayer.instance.links = {};
+    await shot(EntryScreen(entry: terce), 'agpeya-no-audio');
+    AgpeyaPlayer.instance.links = {'agpeya-terce': link};
   });
 }
