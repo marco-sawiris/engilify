@@ -33,5 +33,6 @@ void main() {
 
     await shot(SectionCardStyle.whiteFade, 'a-white-fade');
     await shot(SectionCardStyle.milkFade, 'b-milk-fade');
+    await shot(SectionCardStyle.topGlow, 'c-top-glow');
   });
 }

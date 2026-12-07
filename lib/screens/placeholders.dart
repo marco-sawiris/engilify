@@ -174,6 +174,10 @@ enum SectionCardStyle {
 
   /// نفس الإضاءة بس بلون اللبن (نفس درجة فروستد الكارت العلوي) ومن غير إطار.
   milkFade,
+
+  /// إضاءة من فوق بس: مفيش إطار ولا ظل ولا تعبئة، والقاع والجوانب بيدوبوا في
+  /// الخلفية من غير أي حد ظاهر.
+  topGlow,
 }
 
 class _SectionCard extends StatelessWidget {
@@ -185,6 +189,41 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (style == SectionCardStyle.frosted) {
       return GlassCard(padding: const EdgeInsets.all(15), child: child);
+    }
+    if (style == SectionCardStyle.topGlow) {
+      // مفيش أي سطح: إضاءة بيضا من فوق بتخفت لحد ما تخلص قبل آخر الكارت،
+      // ومخففة على الجوانب كمان، فمفيش حد سفلي ولا جانبي ولا ظل.
+      return Stack(children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) => const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                stops: [0.0, 0.24, 0.76, 1.0],
+              ).createShader(rect),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.17),
+                      Colors.white.withValues(alpha: 0.10),
+                      Colors.white.withValues(alpha: 0.03),
+                      Colors.white.withValues(alpha: 0.0),
+                    ],
+                    stops: const [0.0, 0.22, 0.52, 0.90],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(padding: const EdgeInsets.all(15), child: child),
+      ]);
     }
     final r = BorderRadius.circular(28);
     final milky = style == SectionCardStyle.milkFade;
