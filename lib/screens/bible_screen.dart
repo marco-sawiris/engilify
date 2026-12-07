@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../bible.dart';
+import '../book_names.dart';
 import '../reading_plan.dart';
 import '../tracks.dart';
 import '../widgets.dart';
+import '../widgets/library_items.dart';
 import 'reader_screen.dart';
 import 'search_screen.dart';
 import 'bookmarks_screen.dart';
@@ -71,7 +73,7 @@ class BibleScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         _CovenantCard(
                           title: 'العهد القديم',
-                          subtitle: '${arNum(ot)} سفر',
+                          subtitle: '${uiNum(ot)} سفر',
                           header: 'assets/headers/hdr_moses.webp',
                           onTap: () => _open(
                             context,
@@ -81,14 +83,32 @@ class BibleScreen extends StatelessWidget {
                         const SizedBox(height: 14),
                         _CovenantCard(
                           title: 'العهد الجديد',
-                          subtitle: '${arNum(nt)} سفر',
+                          subtitle: '${uiNum(nt)} سفر',
                           header: 'assets/headers/hdr_john.webp',
                           onTap: () => _open(
                             context,
                             const ReaderChoiceScreen(ot: false),
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
+                        const BibleProgressCard(),
+                        const SizedBox(height: 6),
+                        const PlanItem(),
+                        LastReadItem(
+                          onTap: () {
+                            final i = Bible.indexOfBook(AppState.lastBook);
+                            if (i >= 0)
+                              _open(
+                                context,
+                                ReaderScreen(
+                                  bookIndex: i,
+                                  chapter: AppState.lastChapter,
+                                  startVerse: AppState.savedVerseFor(AppState.lastBook, AppState.lastChapter),
+                                ),
+                              );
+                          },
+                        ),
+                        const SizedBox(height: 8),
                         _SearchEntry(
                           onTap: () => _open(context, const SearchScreen()),
                         ),
@@ -127,29 +147,6 @@ class BibleScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        if (AppState.lastBook.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          _MiniTile(
-                            icon: Icons.play_circle_outline,
-                            title:
-                                'متابعة آخر قراءة: ${AppState.lastBook} ${arNum(AppState.lastChapter)}',
-                            onTap: () {
-                              final i = Bible.indexOfBook(AppState.lastBook);
-                              if (i >= 0)
-                                _open(
-                                  context,
-                                  ReaderScreen(
-                                    bookIndex: i,
-                                    chapter: AppState.lastChapter,
-                                    startVerse: AppState.savedVerseFor(
-                                      AppState.lastBook,
-                                      AppState.lastChapter,
-                                    ),
-                                  ),
-                                );
-                            },
-                          ),
-                        ],
                       ],
                     );
                   },
@@ -567,7 +564,11 @@ class BookListScreen extends StatelessWidget {
                     : reader!,
                 color: fg,
               ),
-              _LayoutToggle(fg: fg),
+              _LayoutToggle(
+                fg: fg,
+                value: AppState.booksLayout,
+                onChange: AppState.setBooksLayout,
+              ),
               Expanded(
                 child: ValueListenableBuilder<String>(
                   valueListenable: AppState.booksLayout,
@@ -633,8 +634,8 @@ class BookListScreen extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   reader == kReaderBarsoum
-                                      ? '${kBarsoumBooks[b.name]} · ${arNum(b.chapterCount)} إصحاح'
-                                      : '${arNum(b.chapterCount)} إصحاح',
+                                      ? '${kBarsoumBooks[b.name]} · ${uiNum(b.chapterCount)} إصحاح'
+                                      : '${uiNum(b.chapterCount)} إصحاح',
                                   style: TextStyle(
                                     color: fg.withValues(alpha: 0.6),
                                     fontSize: 11.5,
@@ -737,7 +738,7 @@ class BookListScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 10),
                                     Text(
-                                      '${arNum(sec.value.length)} سفر',
+                                      '${uiNum(sec.value.length)} سفر',
                                       style: TextStyle(
                                         color: fg.withValues(alpha: 0.6),
                                         fontSize: 12,
@@ -805,10 +806,9 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
               (widget.readerName == null || t.subtitle == widget.readerName),
         )
         .toList();
-    final onlyAudio = widget.readerName != null && bookTracks.isNotEmpty;
+    // كل إصحاحات السفر بتظهر دايمًا؛ اللي مالهوش صوت عند القارئ المختار بيبان باهت.
     final chapterNums = [
-      for (var c = 1; c <= book.chapterCount; c++)
-        if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c,
+      for (var c = 1; c <= book.chapterCount; c++) c,
     ];
     // قراء السفر من غير تكرار (كل إصحاح له تراك، فنفس القارئ كان بيتكرر).
     final readerTracks = <Track>[];
@@ -822,6 +822,31 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
     final reader = selReader == null
         ? null
         : bookTracks.firstWhere((t) => t.subtitle == selReader);
+
+    // صوت القارئ المختار بس: لو مالوش تسجيل للإصحاح يبقى null،
+    // مش بناخد صوت قارئ تاني مكانه.
+    Track? audioFor(int ch) {
+      for (final t in bookTracks) {
+        if (t.chapter != ch) continue;
+        if (selReader == null || t.subtitle == selReader) return t;
+      }
+      return null;
+    }
+
+    void open(int ch) {
+      final a = audioFor(ch);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReaderScreen(
+            bookIndex: widget.bookIndex,
+            chapter: ch,
+            track: a,
+            missingAudioReader: a == null ? selReader : null,
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       body: BgBackdrop(
@@ -861,108 +886,50 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                       ),
                     ],
                     const SizedBox(height: 18),
-                    Text(
-                      'اختَر الإصحاح',
-                      style: TextStyle(
-                        color: fg,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    ...chapterNums.map((ch) {
-                      final tr = bookTracks
-                          .where((t) => t.chapter == ch)
-                          .toList();
-                      final audio = tr.isEmpty
-                          ? null
-                          : tr.firstWhere(
-                              (t) => t.subtitle == selReader,
-                              orElse: () => tr.first,
-                            );
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ReaderScreen(
-                                bookIndex: widget.bookIndex,
-                                chapter: ch,
-                                track: audio,
-                              ),
-                            ),
-                          ),
-                          child: GlassCard(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: primary.withValues(
-                                      alpha: audio != null ? 0.22 : 0.10,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    arNum(ch),
-                                    style: TextStyle(
-                                      color: audio != null
-                                          ? Colors.white
-                                          : fg.withValues(alpha: 0.75),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        chapterName(ch),
-                                        style: TextStyle(
-                                          color: fg,
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      if (audio != null) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'مسموع · ${audio.subtitle}',
-                                          style: TextStyle(
-                                            color: cyan.withValues(alpha: 0.9),
-                                            fontSize: 10.5,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  audio != null
-                                      ? Icons.play_circle_fill
-                                      : Icons.chevron_left,
-                                  color: audio != null
-                                      ? primary
-                                      : fg.withValues(alpha: 0.4),
-                                  size: 22,
-                                ),
-                              ],
-                            ),
+                    Row(
+                      children: [
+                        Text(
+                          'اختَر الإصحاح',
+                          style: TextStyle(
+                            color: fg,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      );
-                    }),
+                        const Spacer(),
+                        _LayoutToggle(
+                          fg: fg,
+                          value: AppState.chapterLayout,
+                          onChange: AppState.setChapterLayout,
+                          dense: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ValueListenableBuilder<String>(
+                      valueListenable: AppState.chapterLayout,
+                      builder: (context, layout, _) => layout == 'grid'
+                          ? _ChapterGrid(
+                              chapters: chapterNums,
+                              audioFor: audioFor,
+                              onTap: open,
+                              fg: fg,
+                            )
+                          : Column(
+                              children: [
+                                for (final ch in chapterNums)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: _ChapterRow(
+                                      chapter: ch,
+                                      hasAudio: audioFor(ch) != null,
+                                      fg: fg,
+                                      onTap: () => open(ch),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                    ),
                   ],
                 ),
               ),
@@ -970,6 +937,227 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// لون «مش متاح»: كهرماني فاتح بيتقرا على الخلفية الغامقة.
+const Color _amberSoft = Color(0xFFF3CE72);
+
+/// صف إصحاح في عرض القائمة: رقم + اسم الإصحاح، وحالة «مش متاح» شيب واضح
+/// على الإصحاحات اللي مالهاش صوت بس (اسم القارئ فوق في الهيدر).
+class _ChapterRow extends StatelessWidget {
+  final int chapter;
+  final bool hasAudio;
+  final Color fg;
+  final VoidCallback onTap;
+  const _ChapterRow({
+    required this.chapter,
+    required this.hasAudio,
+    required this.fg,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: primary.withValues(alpha: hasAudio ? 0.22 : 0.10),
+                borderRadius: BorderRadius.circular(12),
+                border: hasAudio
+                    ? null
+                    : Border.all(color: fg.withValues(alpha: 0.18)),
+              ),
+              child: Text(
+                uiNum(chapter),
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  color: hasAudio ? Colors.white : fg.withValues(alpha: 0.55),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                chapterName(chapter),
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  color: hasAudio ? fg : fg.withValues(alpha: 0.55),
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ),
+            if (hasAudio)
+              Icon(Icons.play_circle_fill, color: primary, size: 22)
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: _amberSoft.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _amberSoft.withValues(alpha: 0.6)),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.headset_off_rounded,
+                      size: 12,
+                      color: _amberSoft,
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      'مش متاح',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        color: _amberSoft,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// عرض الشبكة: دواير بأرقام الإصحاحات، واللي مالهوش صوت بيبان باهت
+/// وعليه قفل صغير على الدايره نفسها.
+class _ChapterGrid extends StatelessWidget {
+  final List<int> chapters;
+  final Track? Function(int) audioFor;
+  final void Function(int) onTap;
+  final Color fg;
+  const _ChapterGrid({
+    required this.chapters,
+    required this.audioFor,
+    required this.onTap,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: chapters.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 6,
+        crossAxisSpacing: 6,
+        mainAxisSpacing: 6,
+        childAspectRatio: 1,
+      ),
+      itemBuilder: (context, i) {
+        final ch = chapters[i];
+        return GestureDetector(
+          onTap: () => onTap(ch),
+          child: _ChapterCircle(
+            chapter: ch,
+            hasAudio: audioFor(ch) != null,
+            fg: fg,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ChapterCircle extends StatelessWidget {
+  final int chapter;
+  final bool hasAudio;
+  final Color fg;
+  const _ChapterCircle({
+    required this.chapter,
+    required this.hasAudio,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: hasAudio
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        primary.withValues(alpha: 0.34),
+                        royal.withValues(alpha: 0.22),
+                      ],
+                    )
+                  : null,
+              color: hasAudio ? null : fg.withValues(alpha: 0.05),
+              border: Border.all(
+                color: hasAudio
+                    ? primary.withValues(alpha: 0.55)
+                    : fg.withValues(alpha: 0.16),
+                width: 1,
+              ),
+            ),
+            child: Text(
+              uiNum(chapter),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                color: hasAudio ? Colors.white : fg.withValues(alpha: 0.42),
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Cairo',
+              ),
+            ),
+          ),
+        ),
+        if (!hasAudio)
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Container(
+              width: 14,
+              height: 14,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF160D22),
+                border: Border.all(
+                  color: _amberSoft.withValues(alpha: 0.85),
+                  width: 1,
+                ),
+              ),
+              child: const Icon(
+                Icons.lock_rounded,
+                size: 8,
+                color: _amberSoft,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -1015,7 +1203,7 @@ class _ReaderHero extends StatelessWidget {
                         errorBuilder: (_, __, ___) => Container(color: royal),
                       )
                     : Container(color: royal);
-                final hdr = _bookHeaderAsset(book.name);
+                final hdr = bookHeaderAsset(book.name);
                 if (hdr == null) return fallback;
                 // لو الصورة غير موجودة نرجع للشكل الأصلي.
                 return Image.asset(
@@ -1045,14 +1233,19 @@ class _ReaderHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    book.name,
-                    style: const TextStyle(
-                      color: lbni,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  Builder(builder: (_) {
+                    final ls = bookNameLines(book.name);
+                    return Text(
+                      ls.join('\n'),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        color: lbni,
+                        fontSize: bookNameFontSize(ls),
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    );
+                  }),
                   const SizedBox(height: 2),
                   Text(
                     t?.subtitle ?? 'قراءة نصية',
@@ -1145,7 +1338,7 @@ class ChaptersScreen extends StatelessWidget {
                           strength: 0.55,
                           child: Center(
                             child: Text(
-                              arNum(i + 1),
+                              uiNum(i + 1),
                               style: TextStyle(
                                 color: fg,
                                 fontSize: 16,
@@ -1244,48 +1437,6 @@ class _TextAction extends StatelessWidget {
 }
 
 /// متابعة آخر قراءة: زرار زجاج واحد بنفس أسلوب العلامات/إحصائيات/عن التطبيق.
-class _MiniTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-  const _MiniTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassLens(
-      height: 40,
-      padding: EdgeInsets.zero,
-      onTap: onTap,
-      caustic: false,
-      innerRim: false,
-      sheen: false,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: accentNow(), size: 17),
-          const SizedBox(width: 7),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 const Map<String, String> kBookAbbr = {
   'التكوين': 'تك',
   'الخروج': 'خر',
@@ -1381,19 +1532,31 @@ String bookAbbr(String name) {
 /// اختيار شكل قائمة الأسفار: الحالي أو الشبكة.
 class _LayoutToggle extends StatelessWidget {
   final Color fg;
-  const _LayoutToggle({required this.fg});
+  final ValueNotifier<String> value;
+  final ValueChanged<String> onChange;
+
+  /// نسخة مصغّرة تتحط جنب عنوان داخل الصفحة (مش فوق لوحدها).
+  final bool dense;
+  const _LayoutToggle({
+    required this.fg,
+    required this.value,
+    required this.onChange,
+    this.dense = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
-      valueListenable: AppState.booksLayout,
+      valueListenable: value,
       builder: (context, v, _) {
         Widget opt(String id, String label, IconData ic) {
           final on = v == id;
           return GestureDetector(
-            onTap: () => AppState.setBooksLayout(id),
+            onTap: () => onChange(id),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              padding: dense
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 4)
+                  : const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: on ? accentNow() : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
@@ -1402,14 +1565,16 @@ class _LayoutToggle extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(ic, size: 16, color: on ? lbni : fg),
-                  const SizedBox(width: 6),
+                  Icon(ic, size: dense ? 14 : 16, color: on ? lbni : fg),
+                  const SizedBox(width: 5),
                   Text(
                     label,
+                    textDirection: TextDirection.rtl,
                     style: TextStyle(
                       color: on ? lbni : fg,
-                      fontSize: 12.5,
+                      fontSize: dense ? 11.5 : 12.5,
                       fontWeight: FontWeight.w700,
+                      fontFamily: 'Cairo',
                     ),
                   ),
                 ],
@@ -1418,15 +1583,18 @@ class _LayoutToggle extends StatelessWidget {
           );
         }
 
+        final row = Row(
+          mainAxisSize: dense ? MainAxisSize.min : MainAxisSize.max,
+          children: [
+            opt('list', 'قائمة', Icons.view_agenda_outlined),
+            const SizedBox(width: 8),
+            opt('grid', 'شبكة', Icons.grid_view),
+          ],
+        );
+        if (dense) return row;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-          child: Row(
-            children: [
-              opt('list', 'قائمة', Icons.view_agenda_outlined),
-              const SizedBox(width: 8),
-              opt('grid', 'شبكة', Icons.grid_view),
-            ],
-          ),
+          child: row,
         );
       },
     );
@@ -1538,7 +1706,7 @@ const _bookOwnHeader = <String, String>{
   'يهوذا': 'jude',
 };
 
-String? _bookHeaderAsset(String name) {
+String? bookHeaderAsset(String name) {
   final own = _bookOwnHeader[name];
   if (own != null) return 'assets/headers/hdr_$own.webp';
   for (final e in _headerGroups.entries) {

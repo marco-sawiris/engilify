@@ -6,7 +6,7 @@ import 'app_state.dart';
 import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-import 'screens/home_dir_d.dart';
+import 'screens/home_dir_e.dart';
 import 'screens/splash_screen.dart';
 
 void main() {
@@ -82,6 +82,9 @@ class _BootState extends State<_Boot> {
       await Bible.load();
       await tone.timeout(Duration(milliseconds: _clipMs + 2000), onTimeout: () {});
       await Future<void>.delayed(const Duration(seconds: 1));
+    } catch (e) {
+      // فشل الإقلاع مايقفلش التطبيق: بنكمل للرئيسية بأي حالة اتجهزت.
+      debugPrint('boot failed: $e');
     } finally {
       ticker.cancel();
     }
@@ -123,7 +126,7 @@ class _BootState extends State<_Boot> {
             builder: (_, v, __) => SplashScreen(progress: v),
           );
         }
-        return const HomeDirD();
+        return const HomeDirE();
       },
     );
   }

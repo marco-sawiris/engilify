@@ -100,6 +100,14 @@ Iterable<int> _chapterRange(String spec) sync* {
 /// اسم السفر الإنجليزي جوه مفاتيح assets/timings.json (بالترتيب القانوني).
 const List<String> _timingBases = ['genesis', 'exodus', 'leviticus', 'numbers', 'deuteronomy', 'joshua', 'judges', 'ruth', '1samuel', '2samuel', '1kings', '2kings', '1chronicles', '2chronicles', 'ezra', 'nehemiah', 'esther', 'job', 'psalms', 'proverbs', 'ecclesiastes', 'songofsolomon', 'isaiah', 'jeremiah', 'lamentations', 'ezekiel', 'daniel', 'hosea', 'joel', 'amos', 'obadiah', 'jonah', 'micah', 'nahum', 'habakkuk', 'zephaniah', 'haggai', 'zechariah', 'malachi', 'matthew', 'mark', 'luke', 'john', 'acts', 'romans', '1corinthians', '2corinthians', 'galatians', 'ephesians', 'philippians', 'colossians', '1thessalonians', '2thessalonians', '1timothy', '2timothy', 'titus', 'philemon', 'hebrews', 'james', '1peter', '2peter', '1john', '2john', '3john', 'jude', 'revelation'];
 
+/// مفتاح التوقيت لإصحاح: `<قارئ>-<اسم السفر الإنجليزي><رقم>`، زي `nasshi-acts1`
+/// أو `barsoum-psalms52`. صوت نصحي مخزّن بمفاتيح `nasshi` (مش `nosshy`).
+String? _syncKeyFor(String prefix, int? bookIndex, int chapter) {
+  if (bookIndex == null || bookIndex >= _timingBases.length) return null;
+  final reader = prefix == 'nosshy' ? 'nasshi' : prefix;
+  return '$reader-${_timingBases[bookIndex]}$chapter';
+}
+
 /// تراكات الصوت المستضاف (Cloudflare Pages): بث أو تحميل أوفلاين.
 List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, Set<String> skip) {
   final out = <Track>[];
@@ -116,12 +124,9 @@ List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, 
         bookIndex: b.bookIndex,
         bookName: b.bookName,
         chapter: c,
-        // مزامنة الآيات متاحة لمرقس 1-16 بصوت برسوم (توقيتات محلية في assets/timings.json)
-        syncKey: (prefix == 'barsoum' && b.id == 'MRK' && c >= 1 && c <= 16)
-            ? 'barsoum-mark$c'
-            : (prefix == 'drama' && b.bookIndex != null && b.bookIndex! < _timingBases.length)
-                ? 'drama-${_timingBases[b.bookIndex!]}$c'
-                : null,
+        // مزامنة الآيات: بنسجّل مفتاح التوقيت لكل إصحاح، والقارئ بيرجع للتقدير
+        // لو المفتاح مش موجود في assets/timings.json (شوف _realStarts في reader_screen).
+        syncKey: _syncKeyFor(prefix, b.bookIndex, c),
       ));
     }
   }
@@ -140,6 +145,7 @@ List<Track> _barsoumPsalms1to51() => [
           audio: '$kPsalmsBarsoumBase${c.toString().padLeft(3, '0')}.mp3',
           bookIndex: 18,
           chapter: c,
+          syncKey: 'barsoum-psalms$c',
         ),
     ];
 

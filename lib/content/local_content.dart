@@ -27,6 +27,22 @@ class LocalContent {
     }
   }
 
+  /// عدد المقاطع لكل مدخل، من غير ما نحمّل النصوص نفسها.
+  static Future<Map<String, int>> counts(String moduleId) async {
+    final path = _paths[moduleId];
+    if (path == null) return const {};
+    try {
+      final root = _cache[moduleId] ??= jsonDecode(await _read(path)) as Map<String, dynamic>;
+      final entries = (root['entries'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
+      return {
+        for (final e in entries.entries)
+          e.key: ((e.value as Map<String, dynamic>)['sections'] as List?)?.length ?? 0,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
   static Future<List<ContentSection>?> sections(String moduleId, String entryId) async {
     final path = _paths[moduleId];
     if (path == null) return null;

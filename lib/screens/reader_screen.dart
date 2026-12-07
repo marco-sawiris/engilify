@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:video_player/video_player.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -14,12 +15,16 @@ import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
 import '../offline.dart';
+import '../media_bridge.dart';
+import '../agpeya_player.dart';
+import 'bible_screen.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
-import '../reading_plan.dart' show arNum;
+import '../reading_plan.dart' show arNum, uiNum;
 import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
+import '../widgets/bg_picker.dart';
 
 /// للرندر بس: يفرض مجموعة قراء متاحين.
 Set<String>? debugReaderAvailable;
@@ -28,6 +33,10 @@ class ReaderScreen extends StatefulWidget {
   final int bookIndex;
   final int chapter;
   final Track? track;
+
+  /// اسم القارئ اللي الإصحاح ده مش متسجل بصوته (لما تيجي من قايمة إصحاحات
+  /// لقارئ معيّن). بيفتح النص للقراءة وبيقول للمستخدم يسمع بصوت تاني.
+  final String? missingAudioReader;
 
   /// لرندر المعاينة بس: يظهر التظليل على آية ومجموعة كلمات معيّنة.
   final int previewVerse;
@@ -49,6 +58,7 @@ class ReaderScreen extends StatefulWidget {
     required this.bookIndex,
     required this.chapter,
     this.track,
+    this.missingAudioReader,
     this.previewVerse = -1,
     this.previewGroup = 0,
     this.previewDetached = false,
@@ -72,6 +82,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   StreamSubscription<void>? _stateSub;
   StreamSubscription<void>? _completeSub;
   Duration _pos = Duration.zero;
+  int _lastMediaPush = 0;
   Duration _dur = Duration.zero;
 
   /// المدة اللي بنحسب بيها: مدة المشغّل لو معروفة، وإلا المدة من جدول
@@ -84,6 +95,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   DateTime? _sleepEnd;
   int _activeVerse = -1;
   int _activeGroup = 0;
+  /// الفقرة النشِطة لما الإصحاح تقديري (مفيش توقيتات حقيقية).
+  int _activePara = -1;
   final Set<int> _sel = {};
   bool _collapsed = false;
   bool get _selecting => _sel.isNotEmpty;
@@ -204,6 +217,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
         AmbientEngine.instance.pause();
       }
       if (mounted) setState(() => _playing = on);
+      if (on && !MediaBridge.started) {
+        // أول تشغيل حقيقي: start بالغلاف عشان صورة الغلاف ترجع في الإشعار
+        _headerArt().then((art) => MediaBridge.start(
+              title: _mediaTitle,
+              subtitle: widget.track?.subtitle ?? '',
+              playing: true,
+              position: _pos.inMilliseconds,
+              duration: _dur.inMilliseconds,
+              art: art,
+            ));
+      } else {
+        MediaBridge.update(
+          title: _mediaTitle,
+          subtitle: widget.track?.subtitle ?? '',
+          playing: on,
+          position: _pos.inMilliseconds,
+          duration: _dur.inMilliseconds,
+        );
+      }
     });
     final st = _starts;
     if (widget.resumeVerse >= 0 &&
@@ -217,7 +249,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
       // متابعة القراءة: الصوت يقف عند أول الآية المحفوظة (من غير تشغيل) فيتطابق مع النص
       await a.seek(Duration(milliseconds: st[widget.startVerse - 1]));
     }
-    if (widget.autoPlay) await a.play();
+    if (widget.autoPlay) {
+      await AgpeyaPlayer.instance.stopForOther();
+      await a.play();
+    }
+    MediaBridge.onCommand = _onMediaCommand;
+    // خدمة الميديا بتتبدأ لحظة التشغيل الفعلي، مش مع فتح شاشة القارئ.
+    if (a.player.state == PlayerState.playing) {
+      MediaBridge.start(
+        title: _mediaTitle,
+        subtitle: widget.track!.subtitle,
+        playing: true,
+        position: 0,
+        duration: _dur.inMilliseconds,
+        art: await _headerArt(),
+      );
+    }
     if (mounted) setState(() {});
   }
 
@@ -298,7 +345,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'اسمع الكتاب المقدس بصوت',
+                  'اسمع بصوت تاني',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 14),
@@ -433,6 +480,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _durAsked = false;
 
   void _onPos(Duration p) {
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    if (nowMs - _lastMediaPush > 950) {
+      _lastMediaPush = nowMs;
+      MediaBridge.update(
+        title: _mediaTitle,
+        subtitle: widget.track?.subtitle ?? '',
+        playing: _playing,
+        position: p.inMilliseconds,
+        duration: _dur.inMilliseconds,
+      );
+    }
     if (_dur.inMilliseconds == 0 && !_durAsked && _audio != null) {
       _durAsked = true;
       _audio!.player.getDuration().then((d) {
@@ -465,11 +523,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
         group = (f * groups).floor();
       }
     }
-    if (verse != _activeVerse || group != _activeGroup) {
+    // إصحاح تقديري: التحديد على الفقرة مش على الآية (خطأ التقدير بيتحمل جوه فقرة).
+    final para = (_syncApprox && verse >= 0) ? _paraIndexFor(verse) : -1;
+    if (verse != _activeVerse || group != _activeGroup || para != _activePara) {
       final changedVerse = verse != _activeVerse;
       setState(() {
         _activeVerse = verse;
-        _activeGroup = group;
+        _activeGroup = _syncApprox ? -1 : group;
+        _activePara = para;
         _pos = p;
       });
       if (changedVerse && verse >= 0 && _following) _scrollTo(verse);
@@ -568,7 +629,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Widget _verseItem(int i, Color fg, BgTheme bg, double size) {
     final key = _keys.putIfAbsent(i, () => GlobalKey());
-    final isActive = i == _activeVerse;
+    final isActive = !_syncApprox && i == _activeVerse;
+    final inPara = _inActivePara(i);
     return GestureDetector(
       onTap: _selecting
           ? () =>
@@ -593,7 +655,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 child: Text(
                   _en ? '${i + 1}' : arNum(i + 1),
                   style: TextStyle(
-                    color: isActive ? cyan : cyan.withValues(alpha: 0.6),
+                    color: (isActive || inPara)
+                        ? cyan
+                        : cyan.withValues(alpha: 0.6),
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -630,7 +694,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 6, bottom: 2),
           child: Text(
-            'فقرة ${arNum(_paraPage + 1)} من ${arNum(total)}',
+            'فقرة ${uiNum(_paraPage + 1)} من ${uiNum(total)}',
             style: TextStyle(
               color: fg.withValues(alpha: 0.55),
               fontSize: 13,
@@ -673,10 +737,71 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _sleepTimer?.cancel();
     _stateSub?.cancel();
     _audio?.player.pause();
+    MediaBridge.onCommand = null;
+    MediaBridge.stop();
     AmbientEngine.instance.stop();
     _audio?.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// صورة هيدر السفر (base64 webp) عشان تظهر artwork في الإشعار وشاشة القفل.
+  Future<String?> _headerArt() async {
+    final p = bookHeaderAsset(Bible.books[widget.bookIndex].name);
+    if (p == null) return null;
+    try {
+      final d = await rootBundle.load(p);
+      return base64Encode(d.buffer.asUint8List());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// عنوان الميديا: اسم السفر + رقم الإصحاح.
+  String get _mediaTitle =>
+      '${Bible.books[widget.bookIndex].name} ${widget.chapter}';
+
+  /// أوامر أزرار شاشة القفل / الكنترول سنتر.
+  Future<void> _onMediaCommand(String cmd) async {
+    final a = _audio;
+    if (a == null) return;
+    if (cmd == 'play') {
+      await a.play();
+    } else if (cmd == 'pause') {
+      await a.pause();
+    } else if (cmd == 'next') {
+      _advanceChapter();
+    } else if (cmd == 'prev') {
+      _prevChapter();
+    } else if (cmd.startsWith('seek:')) {
+      final ms = int.tryParse(cmd.substring(5));
+      if (ms != null) await a.seek(Duration(milliseconds: ms));
+    }
+  }
+
+  /// الإصحاح اللي قبله بنفس القارئ لو له تسجيل.
+  void _prevChapter() {
+    final t = widget.track;
+    if (t == null || !mounted) return;
+    final name = Bible.books[widget.bookIndex].name;
+    Track? pt;
+    for (final x in tracks) {
+      if (trackIsBook(x, widget.bookIndex, name) &&
+          x.chapter == widget.chapter - 1 &&
+          x.subtitle == t.subtitle) pt = x;
+    }
+    if (pt == null) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+          bookIndex: widget.bookIndex,
+          chapter: widget.chapter - 1,
+          track: pt,
+          autoPlay: true,
+        ),
+      ),
+    );
   }
 
   Future<void> _toggle() async {
@@ -685,6 +810,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_playing) {
       await a.pause();
     } else {
+      // مصدر صوت واحد: صوت الأجبية يقف قبل ما الإنجيل يبدأ.
+      await AgpeyaPlayer.instance.stopForOther();
       await a.play();
     }
   }
@@ -739,8 +866,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _chapterNav(Color fg) {
     final next = _neighbor(1), prev = _neighbor(-1);
     String label(({int book, int chapter}) t) => t.book == widget.bookIndex
-        ? 'الإصحاح ${arNum(t.chapter)}'
-        : '${Bible.books[t.book].name} ${arNum(t.chapter)}';
+        ? 'الإصحاح ${uiNum(t.chapter)}'
+        : '${Bible.books[t.book].name} ${uiNum(t.chapter)}';
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(
@@ -1010,7 +1137,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       child: Row(
                                         children: [
                                           Text(
-                                            'الصوت عند الآية ${arNum(_activeVerse + 1)}',
+                                            'الصوت عند الآية ${uiNum(_activeVerse + 1)}',
                                             style: const TextStyle(
                                               color: cyan,
                                               fontSize: 14,
@@ -1127,6 +1254,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   ),
                                 ),
                               if (widget.track == null &&
+                                  widget.missingAudioReader != null &&
+                                  !_selecting)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    0,
+                                    20,
+                                    8,
+                                  ),
+                                  child: Text(
+                                    'الإصحاح ده مش متسجل بصوت ${widget.missingAudioReader}',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: fg.withValues(alpha: 0.82),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              if (widget.track == null &&
                                   !_selecting &&
                                   _pickerReaders.any(
                                     (r) => _trackFor(r.$1) != null,
@@ -1159,7 +1307,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                         ),
                                         const SizedBox(width: 8),
                                         const Text(
-                                          'اسمع الكتاب المقدس بصوت',
+                                          'اسمع بصوت تاني',
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontSize: 15,
@@ -1981,6 +2129,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// الآية جوه الفقرة النشِطة في إصحاح تقديري؟
+  bool _inActivePara(int i) {
+    var p = _activePara;
+    // قبل أول نبضة من المشغّل: نستخدم الآية المعروفة (معاينة أو استكمال قراءة).
+    if (p < 0 && _syncApprox && _activeVerse >= 0) p = _paraIndexFor(_activeVerse);
+    if (p < 0) return false;
+    final paras = _paragraphs;
+    if (p >= paras.length) return false;
+    return paras[p].contains(i);
+  }
+
   BoxDecoration _verseDecoration(int i) {
     final line = Border(
       bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
@@ -2007,6 +2166,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
         color: hc.withValues(alpha: 0.38),
         borderRadius: BorderRadius.circular(12),
         border: Border(right: BorderSide(color: hc, width: 4)),
+      );
+    }
+    if (_inActivePara(i)) {
+      // تقديري: شريط خفيف على الفقرة كلها بدل تظليل كلمة بكلمة
+      return BoxDecoration(
+        color: const Color(0xFF20C7E8).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(
+          right: BorderSide(
+            color: const Color(0xFF20C7E8).withValues(alpha: 0.55),
+            width: 3,
+          ),
+        ),
       );
     }
     return BoxDecoration(border: line);
@@ -2126,7 +2298,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ),
                       ),
                       child: Text(
-                        arNum(_sel.length),
+                        uiNum(_sel.length),
                         key: ValueKey(_sel.length),
                         style: const TextStyle(
                           fontSize: 15,
@@ -2992,7 +3164,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ),
                     ] else ...[
                       if (tab == 2) _visualBgIntro(),
-                      _BgPicker(
+                      BgPicker(
                         key: ValueKey('bg$tab'),
                         videos: tab == 2,
                         onPick: () {},
@@ -3537,7 +3709,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  _BgPicker(
+                                  BgPicker(
                                     key: ValueKey('rbg$vids'),
                                     videos: vids,
                                     strip: true,
@@ -3696,331 +3868,14 @@ class _PreviewLoopState extends State<_PreviewLoop> {
   Widget build(BuildContext context) {
     final c = _c;
     if (c == null || !c.value.isInitialized) return const SizedBox.expand();
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: c.value.size.width,
-        height: c.value.size.height,
-        child: VideoPlayer(c),
-      ),
-    );
-  }
-}
-
-class _BgPicker extends StatefulWidget {
-  final VoidCallback onPick;
-
-  /// لو متحدد: يعرض صور بس (false) أو فيديو بس (true) من غير تبويب داخلي.
-  final bool? videos;
-
-  /// شريط مربعات أفقي من غير أسماء (تحت اللوحة)، والقراءة فوقه لايف بالعرض الكامل.
-  final bool strip;
-  const _BgPicker({
-    super.key,
-    required this.onPick,
-    this.videos,
-    this.strip = false,
-  });
-  @override
-  State<_BgPicker> createState() => _BgPickerState();
-}
-
-class _BgPickerState extends State<_BgPicker> {
-  late bool _videos =
-      widget.videos ?? AppState.bgById(AppState.bgId.value).video != null;
-
-  Widget _seg(String label, IconData icon, bool on, VoidCallback tap) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: tap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          height: 44,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: on
-                ? accentNow().withValues(alpha: 0.22)
-                : Colors.transparent,
-            border: Border.all(
-              color: on ? accentNow() : Colors.white24,
-              width: on ? 1.5 : 1,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: on ? accentNow() : Colors.white70,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: on ? Colors.white : Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fixed = widget.videos != null;
-    final vids = widget.videos ?? _videos;
-    final items = AppState.backgrounds
-        .where((b) => vids ? b.video != null : b.video == null)
-        .toList();
-    final solids = items
-        .where((b) => b.asset == null && b.video == null)
-        .toList();
-    final pics = items
-        .where((b) => b.asset != null || b.video != null)
-        .toList();
-    if (widget.strip) return _stripView(pics);
-    return Column(
-      children: [
-        if (!fixed) ...[
-          Row(
-            children: [
-              _seg(
-                'صور',
-                Icons.image_outlined,
-                !_videos,
-                () => setState(() => _videos = false),
-              ),
-              const SizedBox(width: 10),
-              _seg(
-                'المشاهد المرئية',
-                Icons.play_circle_outline,
-                _videos,
-                () => setState(() => _videos = true),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-        ],
-        ValueListenableBuilder<String>(
-          valueListenable: AppState.bgId,
-          builder: (context, sel, _) => Column(
-            children: [
-              if (solids.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: SizedBox(
-                    height: 62,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: solids.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) =>
-                          _solidChip(solids[i], solids[i].id == sel),
-                    ),
-                  ),
-                ),
-              for (final g in const [
-                ['sky', 'السماء والغيوم'],
-                ['sea', 'البحر والمية'],
-                ['rain', 'المطر'],
-                ['nature', 'الجبال والغابات'],
-                ['night', 'الليل والنجوم'],
-                ['places', 'الأماكن'],
-                ['', 'غير مصنّف'],
-              ])
-                ..._bgSection(g[0], g[1], pics, sel),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// شريط أفقي من مربعات صغيرة متجاورة، مرتبة بالمجموعات (من غير فواصل ولا عناوين) ومن غير أسماء.
-  Widget _stripView(List<BgTheme> pics) {
-    const t = 78.0;
-    const order = ['sky', 'sea', 'rain', 'nature', 'night', 'places', ''];
-    return ValueListenableBuilder<String>(
-      valueListenable: AppState.bgId,
-      builder: (context, sel, _) {
-        final kids = <Widget>[];
-        for (final g in order) {
-          final list = pics.where((b) => b.group == g).toList();
-          if (list.isEmpty) continue;
-          for (final b in list) {
-            kids.add(
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: SizedBox(width: t, height: t, child: _bgCard(b, sel)),
-              ),
-            );
-          }
-        }
-        return SizedBox(
-          height: t + 4,
-          child: ListView(scrollDirection: Axis.horizontal, children: kids),
-        );
-      },
-    );
-  }
-
-  /// قسم واحد في شبكة الخلفيات: عنوان المجموعة ثم شبكتها.
-  List<Widget> _bgSection(
-    String key,
-    String label,
-    List<BgTheme> pics,
-    String sel,
-  ) {
-    final list = pics
-        .where((b) => (b.group.isEmpty ? '' : b.group) == key)
-        .toList();
-    if (list.isEmpty) return const [];
-    return [
-      GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1,
-        ),
-        itemCount: list.length,
-        itemBuilder: (context, i) => _bgCard(list[i], sel),
-      ),
-      const SizedBox(height: 6),
-    ];
-  }
-
-  /// كارت الخلفية: مربع بالظبط (١:١) والاسم فوق الصورة في شريط متدرّج،
-  /// عشان الصورة تقرا كمربّع مش مستطيل طويل (طلب ماركو، ٤ ديسمبر).
-  Widget _bgCard(BgTheme b, String sel) {
-    final on = b.id == sel;
-    return GestureDetector(
-      onTap: () {
-        AppState.setBg(b.id);
-        widget.onPick();
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: on ? accentNow() : Colors.white24,
-            width: on ? 2 : 1,
-          ),
-          image: b.asset != null
-              ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
-              : null,
-          color: b.color,
-        ),
-        child: Stack(
-          children: [
-            if (b.preview != null)
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: _PreviewLoop(asset: b.preview!),
-                ),
-              ),
-            if (on)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: accentNow(),
-                  ),
-                  child: const Icon(Icons.check, size: 14, color: Colors.black),
-                ),
-              ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(13),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.62),
-                    ],
-                  ),
-                ),
-                child: Text(
-                  b.label.replaceAll(' (فيديو)', ''),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// لون سادة: شريحة صغيرة في صف واحد بدل كارت كبير.
-  Widget _solidChip(BgTheme b, bool on) {
-    return GestureDetector(
-      onTap: () {
-        AppState.setBg(b.id);
-        widget.onPick();
-      },
-      child: Column(
-        children: [
-          Container(
-            width: 56,
-            height: 38,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: b.color,
-              border: Border.all(
-                color: on ? accentNow() : Colors.white24,
-                width: on ? 2 : 1,
-              ),
-            ),
-            child: on ? Icon(Icons.check, size: 16, color: accentNow()) : null,
-          ),
-          const SizedBox(height: 3),
-          Text(
-            b.label,
-            style: TextStyle(fontSize: 10, color: sheetInkSoft()),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
+    // نفس قاعدة الخلفية: الارتفاع قد المربع، والعرض بيتقص من الجنبين، مفيش تمديد.
+    return VideoFill(
+      width: c.value.size.width,
+      height: c.value.size.height,
+      child: VideoPlayer(c),
     );
   }
 }
 
 /// للاختبارات والـ render فقط.
-typedef BgPickerForTest = _BgPicker;
+typedef BgPickerForTest = BgPicker;

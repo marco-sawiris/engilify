@@ -90,7 +90,19 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
             aspectRatio: 9 / 16,
             child: Container(
               color: const Color(0xFF222222),
-              child: (c != null && v!.isInitialized) ? VideoPlayer(c!) : const Center(child: Text('no video', style: mono)),
+              // نفس تأطير التطبيق: الارتفاع كامل والعرض بيتقص، عشان المعاينة هنا
+              // تشبه اللي بيحصل في الشاشات فعلاً وميحصلش تمديد للفيديو.
+              child: (c != null && v!.isInitialized)
+                  ? FittedBox(
+                      fit: BoxFit.fitHeight,
+                      clipBehavior: Clip.hardEdge,
+                      child: SizedBox(
+                        width: v.size.width,
+                        height: v.size.height,
+                        child: VideoPlayer(c!),
+                      ),
+                    )
+                  : const Center(child: Text('no video', style: mono)),
             ),
           ),
           const SizedBox(height: 10),

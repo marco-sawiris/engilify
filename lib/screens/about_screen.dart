@@ -66,6 +66,12 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
         'أدوات القراءة: سرعة الصوت، مؤقت النوم، وضع التركيز، حجم الخط وسُمكه، التشكيل، تلوين الآيات ونسخها ومشاركتها، البحث، والعلامات.',
       ]),
       const SizedBox(height: 12),
+      aboutSection(fg, 'المصادر', [
+        'الكتاب المقدس: ترجمة سميث فان دايك، والترجمة الإنجليزية KJV — ملك عام.',
+        'نصوص الخولاجي والإبصلمودية: موقع الأنبا تكلا هيمانوت (st-takla.org).',
+        'دلل أسبوع الآلام وصلاة السجدة واللقانات: موقع الأنبا تكلا هيمانوت (st-takla.org)، وكتاب السجدة وكتاب لقان عيد الظهور للقمص يعقوب ناديان — كنيسة ماربشوي القبطية الأرثوذكسية (saintbishoy.ca).',
+      ]),
+      const SizedBox(height: 12),
       aboutSection(fg, 'عِش الأجواء', [
         'اصنع أجواءً تساعدك على قراءة كلمة الله والاستماع إليها والتأمل فيها، في لحظات من السلام والهدوء.',
         'الأصوات المحيطة: استمتع بأصوات الطبيعة الهادئة، مثل المطر والرياح والمياه، واجعلها رفيقًا لك أثناء القراءة.',
@@ -90,19 +96,16 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
       ),
     ];
 
-String ar1(double v) {
-  final t = v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
-  const dg = '٠١٢٣٤٥٦٧٨٩';
-  return t.split('').map((c) => c == '.' ? '٫' : (int.tryParse(c) == null ? c : dg[int.parse(c)])).join();
-}
+String ar1(double v) =>
+    v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
 /// متابعة سمع كلمة الله: أرقام حقيقية من التشغيل الفعلي بس (ListenStats).
 Widget listenStatsCard(Color fg) {
   final rows = <(IconData, String, String)>[
-    (Icons.headphones_rounded, 'سمعتَ اليوم', '${arNum(ListenStats.todayMinutes())} دقيقة من ${arNum(ListenStats.goalMinutes)}'),
-    (Icons.event_repeat_rounded, 'أيام متوالية في السمع', arNum(ListenStats.streakDays())),
+    (Icons.headphones_rounded, 'سمعتَ اليوم', '${uiNum(ListenStats.todayMinutes())} دقيقة من ${uiNum(ListenStats.goalMinutes)}'),
+    (Icons.event_repeat_rounded, 'أيام متوالية في السمع', uiNum(ListenStats.streakDays())),
     (Icons.history_rounded, 'جملة ما سمعت', '${ar1(ListenStats.totalHours())} ساعة'),
-    (Icons.flag_rounded, 'القانون اليومي', '${arNum(ListenStats.goalMinutes)} دقيقة'),
+    (Icons.flag_rounded, 'القانون اليومي', '${uiNum(ListenStats.goalMinutes)} دقيقة'),
   ];
   return FlatSurface(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

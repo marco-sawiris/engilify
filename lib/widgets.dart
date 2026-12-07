@@ -7,6 +7,17 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 
 import 'app_state.dart';
+import 'offline.dart';
+
+/// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
+/// المثنى بيلغي الرقم خالص: «مقطعان» مش «2 مقطعان».
+/// الأرقام لاتينية في السطور الصغيرة لأن الهندي ٥ بيتقري ٠ في القاهرة.
+String pluralCount(int n, {required String one, required String two, required String few, required String many}) {
+  if (n == 1) return '1 $one';
+  if (n == 2) return two;
+  if (n >= 3 && n <= 10) return '$n $few';
+  return '$n $many';
+}
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -220,7 +231,11 @@ class BgBackdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (bg.video != null)
-          VideoBackdrop(asset: bg.video!, poster: bg.asset)
+          VideoBackdrop(
+            asset: bg.video!,
+            poster: bg.asset,
+            fallback: bg.color ?? deepNavy,
+          )
         else if (bg.asset != null)
           ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
@@ -358,9 +373,24 @@ class VideoFill extends StatelessWidget {
 }
 
 class VideoBackdrop extends StatefulWidget {
+  /// مسار أصلي من الحزمة (assets/...) أو رابط https مستضاف.
   final String asset;
   final String? poster;
-  const VideoBackdrop({super.key, required this.asset, this.poster});
+
+  /// اللون اللي بيتعرض لو الفيديو ما اشتغلش وأصلًا مفيش بوستر:
+  /// عشان مايبقاش فيه شاشة سودة لو النت قطع أو الرابط وقع.
+  final Color fallback;
+
+  /// شريط تشخيص الفيديو بيظهر في وضع التطوير بس. الرندرات بتقفله
+  /// عشان الصورة تطلع زي ما المستخدم شايفها في النسخة اللي بتتبعت.
+  static bool showDiagnostics = true;
+
+  const VideoBackdrop({
+    super.key,
+    required this.asset,
+    this.poster,
+    this.fallback = deepNavy,
+  });
 
   @override
   State<VideoBackdrop> createState() => _VideoBackdropState();
@@ -382,12 +412,23 @@ class _SharedVideo {
   }
 
   static Future<VideoPlayerController?> _open(String asset) async {
-    for (var i = 0; i < 3; i++) {
+    // محاولة واحدة بس: إعادة المحاولة كانت بتفتح متحكمات كتير على نت بطيء.
+    for (var i = 0; i < 1; i++) {
       final opts = VideoPlayerOptions(mixWithOthers: true);
-      final c = VideoPlayerController.asset(asset, videoPlayerOptions: opts);
+      final hosted = asset.startsWith('http');
+      final local = hosted ? await OfflineStore.existing(asset) : null;
+      final c = local != null
+          ? VideoPlayerController.file(local, videoPlayerOptions: opts)
+          : hosted
+              ? VideoPlayerController.networkUrl(Uri.parse(asset),
+                  videoPlayerOptions: opts)
+              : VideoPlayerController.asset(asset, videoPlayerOptions: opts);
+      // التهيئة بتتفتح مرة واحدة ونتيجتها محفوظة: لو المهلة عدّت بنستنى التهيئة
+      // تخلص لوحدها وبعدها بنقفل، لأن dispose على متحكم لسه بيتهيّأ مسار كراش نيتف.
+      final init = c.initialize();
       try {
         // مهلة التهيئة: أي تعليق صامت يتحول لخطأ ظاهر بدل صورة ثابتة من غير تفسير.
-        await c.initialize().timeout(const Duration(seconds: 8));
+        await init.timeout(const Duration(seconds: 8));
         await c.setLooping(true);
         await c.setVolume(0);
         await c.play();
@@ -406,7 +447,8 @@ class _SharedVideo {
       } catch (e) {
         error.value = 'video init [vp 2.10.1/android 2.9.5] $asset: $e';
         debugPrint('video init failed ($asset): $e');
-        await c.dispose();
+        // بنقفل المتحكم بعد ما التهيئة تخلص (نجحت أو فشلت)، مش وهي شغالة.
+        init.then<void>((_) => c.dispose(), onError: (Object _) => c.dispose());
         await Future<void>.delayed(const Duration(milliseconds: 700));
       }
     }
@@ -439,10 +481,29 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
   }
 
   Future<void> _start() async {
-    final c = await _SharedVideo.get(widget.asset);
-    if (mounted && c != null) {
-      if (!c.value.isPlaying) c.play();
-      setState(() => _c = c);
+    // بنستنى أول فريم يترسم قبل ما نفتح مشغل الفيديو: إقلاع التطبيق مايستناش
+    // ميديا نيتف على جهاز بطيء، والبوستر بيفضل ظاهر في الوقت ده.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    try {
+      final c = await _SharedVideo.get(widget.asset);
+      if (mounted && c != null) {
+        if (!c.value.isPlaying) c.play();
+        c.addListener(_onPlayback);
+        setState(() => _c = c);
+      }
+    } catch (e) {
+      // أي فشل هنا بيسيب البوستر أو اللون مكانهم، ومش بيوقف التطبيق.
+      debugPrint('video backdrop failed: $e');
+    }
+  }
+
+  /// لو الفيديو وقع في النص، نرجع للبوستر/اللون بدل صورة واقفة أو سودة.
+  void _onPlayback() {
+    final c = _c;
+    if (c != null && c.value.hasError && mounted) {
+      c.removeListener(_onPlayback);
+      setState(() => _c = null);
     }
   }
 
@@ -476,7 +537,12 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
+        // لون ثابت تحت كل حاجة: لو الفيديو المستضاف ما نزلش، الشاشة تفضل
+        // بلون الخلفية بدل ما تبقى سودة.
+        ColoredBox(color: widget.fallback),
+        // البوستر بنفس تأطير الفيديو (الارتفاع كامل والعرض بيتقص) عشان التبديل
+        // بين الصورة والفيديو مايعملش قفزة في التكوين.
+        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.fitHeight),
         if (c != null && c.value.isInitialized)
           VideoFill(
             width: c.value.size.width,
@@ -485,7 +551,7 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
           ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
-          builder: (context, e, _) => (e == null || !kDebugMode)
+          builder: (context, e, _) => (e == null || !kDebugMode || !VideoBackdrop.showDiagnostics)
               ? const SizedBox.shrink()
               : Align(
                   alignment: Alignment.bottomCenter,

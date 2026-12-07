@@ -1,16 +1,177 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
-import '../widgets.dart';
+import '../content/liturgy_content.dart';
 import '../content/models.dart';
 import '../content/registry.dart';
-import 'agpeya_screen.dart';
-import 'module_screen.dart';
+import '../widgets.dart';
+import '../widgets/library_items.dart';
 import 'coptic_screens.dart';
+import 'daily_readings_screen.dart';
+import 'liturgy_screen.dart';
+import 'module_screen.dart';
+import 'psalmody_screen.dart';
 
-/// قسم "المنجلية": مكتبة الكتب الكنسية.
+/// المنجلية: مكتبة الكنيسة. آية اليوم وقراءات اليوم فوق، وبعدهم صفوف الكتب.
 class MangaliaScreen extends StatelessWidget {
   const MangaliaScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    final psalmody = ContentRegistry.byId('psalmody');
+    final kh = ContentRegistry.byId('khulagy');
+    List<ContentEntry> pick(List<String> ids) => [
+          for (final id in ids)
+            if (kh.entries.any((e) => e.id == id)) kh.entries.firstWhere((e) => e.id == id),
+        ];
+
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: 'المنجلية', color: fg),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+                  children: [
+                    const _MangaliaHeader(),
+                    const SizedBox(height: 14),
+                    const TodaysVerseCard(),
+                    const ReadingsGlossRow(),
+                    const SizedBox(height: 4),
+                    GlossRow(
+                      icon: Icons.menu_book_rounded,
+                      label: 'الخولاجي',
+                      sub: 'رفع البخور · المردات · اللقانات · القنديل',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LiturgyGroupScreen(
+                            title: 'الخولاجي',
+                            refs: [
+                              LiturgyRef.entry('رفع بخور عشية وباكر', 'الخولاجي', 'kh-vespers'),
+                              LiturgyRef.entry('مردات خدمة الشماس', 'الخولاجي', 'kh-maradat'),
+                              LiturgyRef.doc('لقان عيد الرسل', 'اللقانات الثلاثة', LiturgyContent.lakan, 0),
+                              LiturgyRef.doc('لقان خميس العهد', 'اللقانات الثلاثة', LiturgyContent.lakan, 1),
+                              LiturgyRef.doc('لقان عيد الغطاس', 'اللقانات الثلاثة', LiturgyContent.lakan, 2),
+                              LiturgyRef.entry('صلاة القنديل', 'الخولاجي', 'kh-qandil'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    GlossRow(
+                      icon: Icons.event_note_rounded,
+                      label: 'القطمارس',
+                      sub: 'قراءات كل يوم مربوطة بالتقويم',
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyReadingsScreen())),
+                    ),
+                    GlossRow(
+                      icon: Icons.auto_stories_rounded,
+                      label: 'السنكسار',
+                      sub: 'سير القديسين والشهداء حسب اليوم القبطي',
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SynaxariumScreen())),
+                    ),
+                    GlossRow(
+                      icon: Icons.music_note_rounded,
+                      label: 'الإبصلمودية',
+                      sub: 'التسبحة السنوية والكيهكية · ${pluralCount(psalmody.entries.length, one: 'لحن', two: 'لحنان', few: 'ألحان', many: 'لحنًا')}',
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PsalmodyScreen(module: psalmody))),
+                    ),
+                    GlossRow(
+                      icon: Icons.dark_mode_rounded,
+                      label: 'دلل أسبوع الآلام',
+                      sub: 'البصخة المقدسة يوم بيوم، من سبت لعازر لعيد القيامة',
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DallalScreen())),
+                    ),
+                    GlossRow(
+                      icon: Icons.water_drop_rounded,
+                      label: 'صلوات أخرى',
+                      sub: 'صلاة السجدة',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LiturgyDocScreen(
+                            title: 'صلاة السجدة',
+                            asset: LiturgyContent.sagda,
+                          ),
+                        ),
+                      ),
+                    ),
+                    GlossRow(
+                      icon: Icons.church_rounded,
+                      label: 'صلوات القداس',
+                      sub: 'الباسيلي · الغريغوري · الكيرلسي · القسمة',
+                      onTap: () => _open(context, 'صلوات القداس', pick(['kh-basil', 'kh-gregory', 'kh-cyril', 'sv-kesma'])),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context, String title, List<ContentEntry> entries) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => _GroupScreen(title: title, entries: entries)));
+  }
+}
+
+/// هيدر كبير للشاشة.
+class _MangaliaHeader extends StatelessWidget {
+  const _MangaliaHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 132,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/headers/hdr_mark.webp', fit: BoxFit.cover, alignment: const Alignment(-0.5, -0.35)),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x3305010F), Color(0xE605010F)],
+              ),
+            ),
+          ),
+          Positioned(
+            right: 16,
+            left: 16,
+            bottom: 14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('المنجلية',
+                    style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.1)),
+                const SizedBox(height: 4),
+                Text('مكتبة الكنيسة القبطية — الخولاجي والقطمارس والسنكسار والإبصلمودية',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 11.5, height: 1.4)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// قايمة محتوى مجموعة (الخولاجي / صلوات أخرى / صلوات القداس).
+class _GroupScreen extends StatelessWidget {
+  final String title;
+  final List<ContentEntry> entries;
+  const _GroupScreen({required this.title, required this.entries});
 
   @override
   Widget build(BuildContext context) {
@@ -22,34 +183,17 @@ class MangaliaScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(title: 'المنجلية', color: fg),
+              TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
                   children: [
-                    GlassCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      child: Text(
-                        'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة. '
-                        'هنا تجد كتب الكنيسة في مكان واحد.',
-                        style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12.5, height: 1.55),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    for (var i = 0; i < ContentRegistry.modules.length; i++)
-                      _ModuleRow(
-                        module: ContentRegistry.modules[i],
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => switch (ContentRegistry.modules[i].id) {
-                              'agpeya' => const AgpeyaScreen(),
-                              'calendar' => const CopticCalendarScreen(),
-                              'synaxarium' => const SynaxariumScreen(),
-                              _ => ModuleScreen(module: ContentRegistry.modules[i]),
-                            },
-                          ),
-                        ),
+                    for (final e in entries)
+                      GlossRow(
+                        icon: Icons.article_rounded,
+                        label: e.title,
+                        sub: e.subtitle,
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e))),
                       ),
                   ],
                 ),
@@ -60,90 +204,4 @@ class MangaliaScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ModuleRow extends StatelessWidget {
-  final ContentModule module;
-  final VoidCallback onTap;
-  const _ModuleRow({required this.module, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = textOn(AppState.baseBg());
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: FlatSurface(
-            glass: true,
-            radius: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
-              children: [
-                module.id == 'sagda'
-                    ? SagdaIcon(color: cyan, size: 26)
-                    : Icon(module.icon, color: cyan, size: 24),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(module.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text(module.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_left, color: cyan, size: 22),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// أيقونة شخص ساجد (راهب) للسجدة.
-class SagdaIcon extends StatelessWidget {
-  final Color color;
-  final double size;
-  const SagdaIcon({super.key, required this.color, this.size = 22});
-  @override
-  Widget build(BuildContext context) => CustomPaint(size: Size(size, size), painter: _SagdaPainter(color));
-}
-
-class _SagdaPainter extends CustomPainter {
-  final Color color;
-  _SagdaPainter(this.color);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final k = s.width / 24;
-    Offset p(double x, double y) => Offset(x * k, y * k);
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.1 * k
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    // الأرض
-    canvas.drawLine(p(1.5, 21.5), p(22.5, 21.5), stroke..strokeWidth = 1.4 * k);
-    stroke.strokeWidth = 2.3 * k;
-    // الظهر والركبة والساق
-    final body = Path()
-      ..moveTo(p(8, 16).dx, p(8, 16).dy)
-      ..quadraticBezierTo(p(12, 8.5).dx, p(12, 8.5).dy, p(16, 13.5).dx, p(16, 13.5).dy)
-      ..lineTo(p(17.5, 19.8).dx, p(17.5, 19.8).dy)
-      ..lineTo(p(21.5, 19.8).dx, p(21.5, 19.8).dy);
-    canvas.drawPath(body, stroke);
-    // الذراعان للأمام
-    canvas.drawLine(p(8.5, 17), p(3.5, 19.8), stroke);
-    // الرأس (قلنسوة) لامس الأرض
-    canvas.drawCircle(p(6.2, 17.4), 2.1 * k, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SagdaPainter old) => old.color != color;
 }

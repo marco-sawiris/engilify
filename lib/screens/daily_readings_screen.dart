@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../liturgical_day.dart';
 import '../content/daily_readings.dart';
 import '../reading_plan.dart' show arNum;
 import '../widgets.dart';
@@ -19,7 +20,7 @@ class _DailyReadingsScreenState extends State<DailyReadingsScreen> {
   DailyReadings? _day;
   bool _loading = true;
 
-  DateTime get _date => widget.date ?? DateTime.now();
+  DateTime get _date => widget.date ?? liturgicalToday();
 
   @override
   void initState() {

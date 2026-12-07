@@ -142,7 +142,7 @@ class ContentRegistry {
         ContentEntry(id: 'ps-06', moduleId: 'psalmody', title: 'أرباع الناقوس', category: 'arba3', subtitle: '34 لحنًا', localContent: true, source: _st),
         ContentEntry(id: 'ps-07', moduleId: 'psalmody', title: 'ذكصولوجيات واطس والقديسين', category: 'doxology', subtitle: '30 لحنًا', localContent: true, source: _st),
         ContentEntry(id: 'ps-08', moduleId: 'psalmody', title: 'ذكصولوجيات المناسبات والأعياد', category: 'doxology', subtitle: '39 لحنًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-09', moduleId: 'psalmody', title: 'الإبصاليات الموسمية', category: 'epsalia', subtitle: '11 إبصالية', localContent: true, source: _st),
+        ContentEntry(id: 'ps-09', moduleId: 'psalmody', title: 'إبصاليات المناسبات والأعياد', category: 'epsalia', subtitle: '11 إبصالية', localContent: true, source: _st),
         ContentEntry(id: 'ps-10', moduleId: 'psalmody', title: 'تسبحة كيهك 1', category: 'kiahk', subtitle: '19 لحنًا', localContent: true, source: _st),
         ContentEntry(id: 'ps-11', moduleId: 'psalmody', title: 'تسبحة كيهك 2', category: 'kiahk', subtitle: '19 لحنًا', localContent: true, source: _st),
         ContentEntry(id: 'ps-12', moduleId: 'psalmody', title: 'تسبحة كيهك 3', category: 'kiahk', subtitle: '19 لحنًا', localContent: true, source: _st),

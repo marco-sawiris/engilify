@@ -8,6 +8,10 @@ String arNum(int n) => n.toString().split('').map((d) {
       return i == null ? d : _arDigits[i];
     }).join();
 
+/// رقم واقف لوحده في الواجهة (شبكة إصحاحات، عدّاد، إحصائية): أرقام لاتينية.
+/// أرقام الآيات جوه النص العربي بتفضل arNum زي ما هي.
+String uiNum(int n) => '$n';
+
 class ChapterRef {
   final int book;
   final int chapter;

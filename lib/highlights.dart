@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'bible.dart';
-import 'reading_plan.dart' show arNum;
+import 'reading_plan.dart' show arNum, uiNum;
 import 'screens/reader_screen.dart';
 import 'glass.dart';
 import 'widgets.dart';
@@ -78,7 +78,7 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
           ],
           Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
           const SizedBox(width: 6),
-          Text(arNum(count), style: const TextStyle(fontSize: 11.5, color: Colors.white54)),
+          Text(uiNum(count), style: const TextStyle(fontSize: 11.5, color: Colors.white54)),
         ]),
       ),
     );
