@@ -358,7 +358,7 @@ class _EntryScreenState extends State<EntryScreen> {
           const Icon(Icons.mic_off_rounded, color: Colors.white54, size: 20),
           const SizedBox(width: 10),
           const Expanded(
-            child: Text('مفيش تسجيل للساعة دي بصوت القارئ ده',
+            child: Text('لا يتوفر تسجيل بالصوت المختار.',
                 maxLines: 2,
                 style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4)),
           ),
