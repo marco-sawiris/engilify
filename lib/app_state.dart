@@ -127,6 +127,8 @@ class AppState {
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
   static final partNav = ValueNotifier<String>('fab');
   static final booksLayout = ValueNotifier<String>('list');
+  /// عرض إصحاحات السفر: قائمة أو شبكة دواير. الاختيار بيتحفظ.
+  static final chapterLayout = ValueNotifier<String>('list');
 
   static List<BgTheme> backgrounds = const [];
   static List<Ambient> ambients = const [];
@@ -171,6 +173,7 @@ class AppState {
     fontFamily.value = prefs.getString('font_family') ?? 'cairo';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
+    chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
     lastBook = prefs.getString('lastBook') ?? '';
     lastChapter = prefs.getInt('lastChapter') ?? 1;
@@ -243,6 +246,11 @@ class AppState {
   static void setBooksLayout(String v) {
     booksLayout.value = v;
     prefs.setString('books_layout', v);
+  }
+
+  static void setChapterLayout(String v) {
+    chapterLayout.value = v;
+    prefs.setString('chapter_layout', v);
   }
 
   static void setFontWeightStep(int v) {

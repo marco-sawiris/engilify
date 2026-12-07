@@ -20,38 +20,63 @@ void main() {
 
   testWidgets('chapter availability screens', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 1.0;
+    tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
 
     Future<void> shot(String n) async {
       await tester.pump(const Duration(milliseconds: 250));
       tester.takeException();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('chapavail/$n.png'));
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('chapavail/$n.png'));
     }
 
-    // 1) قايمة إصحاحات اللاويين مع القارئ عادل نصحي (اللاويين 6 مالوش صوت عنده)
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(() async {
-      await tester.pumpWidget(host(const ReaderPageScreen(bookIndex: 2, readerName: kReaderNosshyName)));
-      await Future<void>.delayed(const Duration(milliseconds: 1300));
-    });
-    await shot('a-chapter-list');
+    Future<void> page(Widget w) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(w));
+        await Future<void>.delayed(const Duration(milliseconds: 1400));
+      });
+    }
 
-    // 2) فتح اللاويين 6 من غير صوت: النص + السطر + الزرار
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(() async {
-      await tester.pumpWidget(host(const ReaderScreen(
-        bookIndex: 2,
-        chapter: 6,
-        missingAudioReader: kReaderNosshyName,
-      )));
-      await Future<void>.delayed(const Duration(milliseconds: 1300));
-    });
-    await shot('b-no-audio');
+    final lev = Bible.indexOfBook('اللاويين');
+    final psa = Bible.indexOfBook('المزامير');
 
-    // 3) قايمة «اسمع بصوت تاني»
-    await tester.tap(find.text('اسمع بصوت تاني'));
-    await tester.pumpAndSettle();
-    await shot('c-other-readers');
+    // 1) عرض القائمة بعد التعديل: من غير سطر اسم القارئ، «مش متاح» شيب واضح
+    AppState.setChapterLayout('list');
+    await page(ReaderPageScreen(bookIndex: lev, readerName: kReaderNosshyName));
+    await shot('a-list');
+
+    // 2) نفس السفر بعرض الشبكة: بالضغط على «شبكة» زي المستخدم
+    await tester.tap(find.text('شبكة'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await shot('b-grid');
+    // الاختيار اتحفظ فعلًا؟
+    expect(AppState.prefs.getString('chapter_layout'), 'grid');
+
+    // 3) الشبكة في أطول سفر: المزامير ١٥٠ إصحاح مع برسوم (١-٥١ متاح).
+    // الصفحة بتفتح على الشبكة من غير ما نغيّر حاجة = الاختيار محفوظ.
+    await page(ReaderPageScreen(bookIndex: psa, readerName: kReaderBarsoumName));
+    expect(AppState.chapterLayout.value, 'grid');
+    await shot('c-grid-psalms');
+
+    // 4) آخر المزامير بعد التمرير: نتأكد إن الشبكة بتتمرر لآخر إصحاح
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
+    await shot('d-grid-psalms-end');
+
+    // 5) شاشة إصحاح مالوش صوت زي ما هي
+    await page(const ReaderScreen(
+      bookIndex: 2,
+      chapter: 6,
+      missingAudioReader: kReaderNosshyName,
+    ));
+    await shot('e-no-audio');
+
+    // 6) شاشة أسفار العهد القديم: نتأكد إن زرار «قائمة/شبكة» القديم زي ما هو
+    await page(BookListScreen(ot: true, reader: kReaderNosshyName));
+    await shot('f-books-toggle');
   });
 }
