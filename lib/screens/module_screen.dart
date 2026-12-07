@@ -11,6 +11,7 @@ import '../content/store.dart';
 import '../widgets.dart';
 import 'daily_readings_screen.dart';
 import 'psalmody_screen.dart';
+import '../widgets/prayer_options.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
@@ -455,7 +456,7 @@ class _EntryScreenState extends State<EntryScreen> {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('${arNum(_cur + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        Text('${arNum(_cur + 1)} من ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
         if (_cur > 0)
           InkWell(
             onTap: () => _go(_cur - 1, secs),
@@ -478,8 +479,11 @@ class _EntryScreenState extends State<EntryScreen> {
     final secs = _loaded ?? e.sections;
     if (_keys.length != secs.length) _keys = List.generate(secs.length, (_) => GlobalKey());
     final nav = AppState.partNav.value;
+    // في صلاة الأجبية الزر العائم بيتشال: شريط الاستماع وشريط التالي/السابق
+    // بياخدوا العرض كله، والتنقل بين الأجزاء موجود في الشريط العلوي.
+    final showFab = nav == 'fab' && secs.length > 1 && e.moduleId != 'agpeya';
     return Scaffold(
-      floatingActionButton: nav == 'fab' && secs.length > 1 ? _PartsFab(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)) : null,
+      floatingActionButton: showFab ? _PartsFab(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)) : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       body: BgBackdrop(
         bg: bg,
@@ -495,6 +499,12 @@ class _EntryScreenState extends State<EntryScreen> {
                       tooltip: 'طريقة التنقل بين الأجزاء',
                       icon: Icon(nav == 'fab' ? Icons.view_list_outlined : Icons.linear_scale, color: fg),
                       onPressed: () => setState(() => AppState.setPartNav(nav == 'fab' ? 'chips' : 'fab')),
+                    ),
+                  if (e.moduleId == 'agpeya')
+                    IconButton(
+                      tooltip: 'عِش الأجواء: الخط والخلفية والأصوات',
+                      icon: Icon(Icons.spa_outlined, color: fg),
+                      onPressed: () => showPrayerOptionsSheet(context),
                     ),
                   IconButton(
                     icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: marked ? cyan : fg),
@@ -539,8 +549,8 @@ class _EntryScreenState extends State<EntryScreen> {
                   ],
                 ),
               ),
-              if (e.moduleId == 'agpeya') _agpeyaBar(e, secs, fg, nav == 'fab'),
-              if (secs.length > 1) _pager(secs, fg, nav == 'fab'),
+              if (e.moduleId == 'agpeya') _agpeyaBar(e, secs, fg, showFab),
+              if (secs.length > 1) _pager(secs, fg, showFab),
             ],
           ),
         ),
@@ -569,6 +579,9 @@ bool _isDoxology(String p) {
 }
 
 List<Widget> _body(ContentSection sec, Color fg, {bool emphasize = false}) {
+  // حجم ونوع الخط من نفس إعدادات قارئ الكتاب، عشان الاختيار يفضل واحد في الاتنين.
+  final fs = AppState.fontScale.value;
+  final ff = AppState.verseFontFamily;
   final lines = <String>[...sec.paragraphs];
   final r = sec.scripture;
   if (r != null && Bible.validReference(r.book, r.chapter)) {
@@ -585,8 +598,8 @@ List<Widget> _body(ContentSection sec, Color fg, {bool emphasize = false}) {
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: emphasize && _isDoxology(p)
-            ? Text(p, style: const TextStyle(color: cyan, fontSize: 19, height: 2, fontWeight: FontWeight.w800))
-            : Text(p, style: TextStyle(color: fg, fontSize: 19, height: 2)),
+            ? Text(p, style: TextStyle(color: cyan, fontSize: 19 * fs, height: 2, fontWeight: FontWeight.w800, fontFamily: ff))
+            : Text(p, style: TextStyle(color: fg, fontSize: 19 * fs, height: 2, fontFamily: ff)),
       ),
     if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3, lines: sec.paragraphs),
   ];
@@ -660,6 +673,25 @@ class _RepeatCounterState extends State<RepeatCounter> {
 
 class SectionAccordionState extends State<SectionAccordion> {
   late int open = widget.initiallyOpen;
+
+  // نص الصلاة بيتبع نفس إعدادات الخط بتاعة القارئ، فأي تغيير يعيد الرسم.
+  void _onFont() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppState.fontScale.addListener(_onFont);
+    AppState.fontFamily.addListener(_onFont);
+  }
+
+  @override
+  void dispose() {
+    AppState.fontScale.removeListener(_onFont);
+    AppState.fontFamily.removeListener(_onFont);
+    super.dispose();
+  }
 
   /// افتح الجزء i وانزل له على طول.
   void jumpTo(int i) {

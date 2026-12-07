@@ -8,11 +8,14 @@ import 'package:engilify/screens/agpeya_screen.dart';
 import 'package:engilify/screens/placeholders.dart';
 import 'package:engilify/screens/module_screen.dart';
 import 'package:engilify/screens/home_dir_e.dart';
+import 'package:engilify/agpeya_player.dart';
 import 'final_test.dart' show loadCairo, host;
+import 'support/plugin_mocks.dart';
 
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
+    installAudioVideoMocks();
     await loadCairo();
     await AppState.init();
     await Bible.load();
@@ -46,5 +49,39 @@ void main() {
     final withEntries = ContentRegistry.modules.firstWhere((m) => m.entries.isNotEmpty,
         orElse: () => ContentRegistry.modules.first);
     await shot(EntryScreen(entry: withEntries.entries.first), 'entry-${withEntries.id}');
+
+    // شاشة صلاة الأجبية بشريط الاستماع (نفس الصوت الحقيقي للساعة الثالثة، برسوم)
+    const link = 'https://engilify-agpeya.pages.dev/barsoum/02.opus';
+    final agp = ContentRegistry.byId('agpeya');
+    final terce = agp.entries.firstWhere((e) => e.id == 'agpeya-terce');
+    AgpeyaPlayer.instance.links = {'agpeya-terce': link};
+    AgpeyaPlayer.instance.readerName = 'برسوم القمص إسحق';
+    AgpeyaPlayer.instance.url.value = link;
+    AgpeyaPlayer.instance.entryId.value = 'agpeya-terce';
+    AgpeyaPlayer.instance.title.value = terce.title;
+    AgpeyaPlayer.instance.playing.value = true;
+    AgpeyaPlayer.instance.position.value = const Duration(seconds: 754);
+    AgpeyaPlayer.instance.duration.value = const Duration(seconds: 3040);
+    await shot(EntryScreen(entry: terce), 'agpeya-terce-audio');
+
+    // نفس الشاشة ولوحة عِش الأجواء مفتوحة (الخط / الأصوات المحيطة / الصور / المشاهد)
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(EntryScreen(entry: terce)));
+      await Future<void>.delayed(const Duration(milliseconds: 1400));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    final spa = find.byIcon(Icons.spa_outlined);
+    // ignore: avoid_print
+    print('SPA count=${spa.evaluate().length}');
+    if (spa.evaluate().isNotEmpty) {
+      await tester.tap(spa.first, warnIfMissed: false);
+      for (var k = 0; k < 6; k++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+    // ignore: avoid_print
+    print('SHEETS=${find.byType(BottomSheet).evaluate().length} EXC=${tester.takeException()}');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('statenotes/agpeya-terce-options.png'));
   });
 }
