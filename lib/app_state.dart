@@ -101,7 +101,7 @@ class AppState {
   static late SharedPreferences prefs;
 
   /// الخلفية الافتراضية لكل الشاشات: فيديو الوهج الأزرق (من مارك).
-  static const String defaultBg = 'v-blue';
+  static const String defaultBg = 'v-appglow'; // خلفية ماركو الجديدة: وهج أزرق متحرك في كل الأقسام
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);
@@ -209,7 +209,7 @@ class AppState {
 
   /// خلفية التطبيق الثابتة (كل الشاشات ما عدا القراءة). اختيار المستخدم من خيارات القراءة بيأثر على شاشة القراءة بس.
   /// خلفية التطبيق الأساسية. مش ثابتة عشان الرندر يقدر يبدّلها في الاختبار.
-  static String baseBgId = 'v-blue';
+  static String baseBgId = 'v-appglow';
   static BgTheme baseBg() => bgById(baseBgId);
 
   static BgTheme bgById(String id) =>

@@ -81,6 +81,19 @@
   "preview": "assets/vid/prev/bg-blue.mp4"
  },
  {
+  "id": "v-appglow",
+  "label": "وهج أزرق (خلفية التطبيق)",
+  "asset": "assets/bg/vp-appglow.jpg",
+  "video": "assets/vid/bg-appglow.mp4",
+  "light": false,
+  "credit": "فيديو: من مارك (خاص)",
+  "ambient": "none",
+  "warm": false,
+  "scrim": 0.6,
+  "group": "sky",
+  "preview": "assets/vid/prev/bg-appglow.mp4"
+ },
+ {
   "id": "rv-earth",
   "label": "الأرض من الفضاء",
   "asset": "assets/bg/vp-earth.jpg",
