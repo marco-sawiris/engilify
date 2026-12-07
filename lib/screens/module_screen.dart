@@ -315,6 +315,9 @@ class _EntryScreenState extends State<EntryScreen> {
     super.dispose();
   }
 
+  /// موضع السحب اليدوي على شريط التقدّم (بالمللي ثانية)، أو null لو مفيش سحب.
+  double? _dragMs;
+
   String _fmtDur(Duration d) {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -337,7 +340,9 @@ class _EntryScreenState extends State<EntryScreen> {
             valueListenable: p.duration,
             builder: (_, dur, __) {
               final mine = curUrl == link;
-              final now = mine ? pos : Duration.zero;
+              final now = _dragMs != null
+                  ? Duration(milliseconds: _dragMs!.round())
+                  : (mine ? pos : Duration.zero);
               final total = mine ? dur : Duration.zero;
               final frac = total.inMilliseconds == 0
                   ? 0.0
@@ -349,7 +354,8 @@ class _EntryScreenState extends State<EntryScreen> {
                   color: Color(0xFF07152B),
                   border: Border(top: BorderSide(color: Colors.white12)),
                 ),
-                child: Row(children: [
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Row(children: [
                   // نفس معالجة مشغّل قارئ الكتاب: حلقة تقدّم حواليها زرار تشغيل/إيقاف
                   GestureDetector(
                     onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
@@ -383,6 +389,35 @@ class _EntryScreenState extends State<EntryScreen> {
                           textDirection: TextDirection.ltr,
                           style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
                     ]),
+                  ),
+                  ]),
+                  SizedBox(
+                    height: 24,
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 3,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                        activeTrackColor: cyan,
+                        inactiveTrackColor: Colors.white24,
+                        thumbColor: Colors.white,
+                      ),
+                      child: Slider(
+                        value: total.inMilliseconds == 0
+                            ? 0
+                            : now.inMilliseconds.toDouble().clamp(0, total.inMilliseconds.toDouble()),
+                        max: total.inMilliseconds == 0 ? 1 : total.inMilliseconds.toDouble(),
+                        onChanged: total.inMilliseconds == 0 || !mine
+                            ? null
+                            : (v) => setState(() => _dragMs = v),
+                        onChangeEnd: total.inMilliseconds == 0 || !mine
+                            ? null
+                            : (v) {
+                                p.seekTo(Duration(milliseconds: v.round()));
+                                setState(() => _dragMs = null);
+                              },
+                      ),
+                    ),
                   ),
                 ]),
               );
