@@ -19,7 +19,10 @@ import androidx.core.app.NotificationCompat
 /**
  * ميديا سشن + إشعار تشغيل في المقدمة، عشان المشغّل يظهر في كارد الكنترول سنتر
  * وعلى شاشة القفل، والصوت يفضل شغال والشاشة مقفولة.
- * الأوامر بترجع للدارت عبر MediaService.onCommand.
+ *
+ * القاعدة: الجلسة موجودة بس وقت التشغيل الفعلي. أول ما التشغيل يقف — أو المستخدم
+ * يقفل التطبيق من قايمة التشغيل — الجلسة والإشعار بيتشالوا والتحكم بيرجع لأي
+ * تطبيق تاني (سبوتيفاي مثلًا).
  */
 class MediaService : Service() {
 
@@ -35,6 +38,10 @@ class MediaService : Service() {
         /** callback للدارت: play / pause / next / prev / seek:<ms> */
         @Volatile
         var onCommand: ((String) -> Unit)? = null
+
+        /** صاحب الـcallback (الأكتيفيتي اللي ظبطه) عشان ما نستخدمش قناة ميتة */
+        @Volatile
+        var onCommandOwner: Any? = null
 
         /** تحديث مستني الخدمة تبدأ (startForegroundService غير متزامنة) */
         @Volatile
@@ -54,18 +61,8 @@ class MediaService : Service() {
     override fun onCreate() {
         super.onCreate()
         active = this
-        val s = MediaSessionCompat(this, "EngilifySession")
-        s.setCallback(object : MediaSessionCompat.Callback() {
-            override fun onPlay() = emit("play")
-            override fun onPause() = emit("pause")
-            override fun onStop() = emit("pause")
-            override fun onSkipToNext() = emit("next")
-            override fun onSkipToPrevious() = emit("prev")
-            override fun onSeekTo(pos: Long) = emit("seek:$pos")
-        })
-        s.isActive = true
-        session = s
         createChannel()
+        ensureSession()
         pendingUpdate?.let { it(this) }
         pendingUpdate = null
     }
@@ -76,16 +73,47 @@ class MediaService : Service() {
         return START_NOT_STICKY
     }
 
+    /** المستخدم شال التطبيق من قايمة التشغيل: نقفل الجلسة والإشعار فورًا. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        emit("pause")
+        releaseSession()
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         if (active === this) active = null
-        session?.isActive = false
-        session?.release()
+        pendingUpdate = null
+        try {
+            session?.isActive = false
+            session?.release()
+        } catch (_: Exception) {
+        }
         session = null
         super.onDestroy()
     }
 
     private fun emit(cmd: String) {
         onCommand?.invoke(cmd)
+    }
+
+    private fun ensureSession(): MediaSessionCompat {
+        session?.let { return it }
+        val s = MediaSessionCompat(this, "EngilifySession")
+        s.setCallback(object : MediaSessionCompat.Callback() {
+            override fun onPlay() = emit("play")
+            override fun onPause() = emit("pause")
+            override fun onStop() {
+                emit("pause")
+                releaseSession()
+            }
+
+            override fun onSkipToNext() = emit("next")
+            override fun onSkipToPrevious() = emit("prev")
+            override fun onSeekTo(pos: Long) = emit("seek:$pos")
+        })
+        s.isActive = true
+        session = s
+        return s
     }
 
     private fun createChannel() {
@@ -194,7 +222,10 @@ class MediaService : Service() {
         )
     }
 
-    /** يبدأ/يحدّث الإشعار. */
+    /**
+     * يحدّث الإشعار والجلسة. لو isPlaying=false معناها التشغيل وقف، فبنقفل الجلسة
+     * ونشيل الإشعار بدل ما نفضل ماسكين الميديا سشن.
+     */
     fun update(
         newTitle: String,
         newSubtitle: String,
@@ -209,19 +240,39 @@ class MediaService : Service() {
         playing = isPlaying
         positionMs = posMs
         if (durMs > 0) durationMs = durMs
-        pushSessionState()
-        pushNotification()
+        if (isPlaying) {
+            ensureSession()
+            pushSessionState()
+            pushNotification()
+        } else {
+            releaseSession()
+        }
     }
 
-    fun stopPlayback() {
+    /** متوافقة مع نداء الدارت القديم: تقفل الجلسة والإشعار. */
+    fun stopPlayback() = releaseSession()
+
+    /** تقفل الميديا سشن + تشيل الإشعار + توقف الخدمة. */
+    private fun releaseSession() {
         playing = false
-        pushSessionState()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(true)
+        pendingUpdate = null
+        try {
+            session?.isActive = false
+            session?.release()
+        } catch (_: Exception) {
         }
+        session = null
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIF_ID)
+        } catch (_: Exception) {
+        }
+        if (active === this) active = null
         stopSelf()
     }
 }

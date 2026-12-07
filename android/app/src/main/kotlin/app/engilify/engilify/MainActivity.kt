@@ -11,12 +11,22 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "engilify/media"
 
+    /** علامة صاحب قناة الأوامر، عشان ما نندهش على قناة أكتيفيتي اتقفل. */
+    private val mediaOwner = Any()
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
 
+        MediaService.onCommandOwner = mediaOwner
         MediaService.onCommand = { cmd ->
-            runOnUiThread { ch.invokeMethod("cmd", cmd) }
+            runOnUiThread {
+                try {
+                    ch.invokeMethod("cmd", cmd)
+                } catch (_: Exception) {
+                    // الأكتيفيتي قفلت: مفيش حد يسمع الأمر، مش مشكلة
+                }
+            }
         }
 
         ch.setMethodCallHandler { call, result ->
@@ -51,6 +61,14 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (MediaService.onCommandOwner === mediaOwner) {
+            MediaService.onCommand = null
+            MediaService.onCommandOwner = null
+        }
+        super.onDestroy()
     }
 
     private fun ensureService() {
