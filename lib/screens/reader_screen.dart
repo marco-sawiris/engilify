@@ -19,7 +19,7 @@ import '../media_bridge.dart';
 import 'bible_screen.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
-import '../reading_plan.dart' show arNum;
+import '../reading_plan.dart' show arNum, uiNum;
 import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
@@ -690,7 +690,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 6, bottom: 2),
           child: Text(
-            'فقرة ${arNum(_paraPage + 1)} من ${arNum(total)}',
+            'فقرة ${uiNum(_paraPage + 1)} من ${uiNum(total)}',
             style: TextStyle(
               color: fg.withValues(alpha: 0.55),
               fontSize: 13,
@@ -860,8 +860,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _chapterNav(Color fg) {
     final next = _neighbor(1), prev = _neighbor(-1);
     String label(({int book, int chapter}) t) => t.book == widget.bookIndex
-        ? 'الإصحاح ${arNum(t.chapter)}'
-        : '${Bible.books[t.book].name} ${arNum(t.chapter)}';
+        ? 'الإصحاح ${uiNum(t.chapter)}'
+        : '${Bible.books[t.book].name} ${uiNum(t.chapter)}';
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(
@@ -1131,7 +1131,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       child: Row(
                                         children: [
                                           Text(
-                                            'الصوت عند الآية ${arNum(_activeVerse + 1)}',
+                                            'الصوت عند الآية ${uiNum(_activeVerse + 1)}',
                                             style: const TextStyle(
                                               color: cyan,
                                               fontSize: 14,
@@ -2292,7 +2292,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ),
                       ),
                       child: Text(
-                        arNum(_sel.length),
+                        uiNum(_sel.length),
                         key: ValueKey(_sel.length),
                         style: const TextStyle(
                           fontSize: 15,

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../agpeya_player.dart';
 import '../app_state.dart';
 import '../bible.dart';
-import '../reading_plan.dart' show arNum;
+import '../reading_plan.dart' show arNum, uiNum;
 import '../content/models.dart';
 import '../content/agpeya_content.dart';
 import '../content/local_content.dart';
@@ -499,7 +499,9 @@ class _EntryScreenState extends State<EntryScreen> {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('${arNum(_cur + 1)} من ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        Text('${uiNum(_cur + 1)} / ${uiNum(secs.length)}',
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
         if (_cur > 0)
           InkWell(
             onTap: () => _go(_cur - 1, secs),
@@ -689,8 +691,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
 
   @override
   Widget build(BuildContext context) {
-    const digits = '٠١٢٣٤٥٦٧٨٩';
-    String ar(int n) => '$n'.split('').map((c) => digits[int.parse(c)]).join();
+    String ar(int n) => '$n';
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 8),
       child: Column(children: [
@@ -759,8 +760,7 @@ class SectionAccordionState extends State<SectionAccordion> {
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.baseBg());
-    const digits = '٠١٢٣٤٥٦٧٨٩';
-    String ar(int n) => '$n'.split('').map((c) => digits[int.parse(c)]).join();
+    String ar(int n) => '$n';
     return Column(
       children: [
         for (var i = 0; i < widget.sections.length; i++) ...[
@@ -845,7 +845,7 @@ class _PartsFab extends StatelessWidget {
                       child: ListTile(
                         dense: true,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        leading: Text(arNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
+                        leading: Text(uiNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
                         title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
                         onTap: () {
                           Navigator.pop(ctx);

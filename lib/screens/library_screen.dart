@@ -170,10 +170,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
               Icon(Icons.menu_book_rounded, color: gold.withValues(alpha: 0.85), size: 19),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('${book.name} — الإصحاح ${arNum(ch)}',
+                child: Text('${book.name} — الإصحاح ${uiNum(ch)}',
                     style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w600)),
               ),
-              Text('${arNum(pct)}٪', style: const TextStyle(color: gold, fontSize: 14.5, fontWeight: FontWeight.w800)),
+              Text('${uiNum(pct)}٪', style: const TextStyle(color: gold, fontSize: 14.5, fontWeight: FontWeight.w800)),
             ]),
             const SizedBox(height: 7),
             ClipRRect(

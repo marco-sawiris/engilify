@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../content/models.dart';
 import '../content/local_content.dart';
-import '../reading_plan.dart' show arNum;
+import '../reading_plan.dart' show arNum, uiNum;
 import '../liturgical_day.dart';
 import '../widgets.dart';
 
@@ -865,7 +865,7 @@ class _SectionDropdown extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 26,
-                  child: Text(arNum(i + 1), style: TextStyle(color: i == index ? cyan : Colors.white.withValues(alpha: 0.5), fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  child: Text(uiNum(i + 1), style: TextStyle(color: i == index ? cyan : Colors.white.withValues(alpha: 0.5), fontSize: 12.5, fontWeight: FontWeight.w700)),
                 ),
                 Expanded(
                   child: Text(
@@ -888,7 +888,7 @@ class _SectionDropdown extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text('${arNum(index + 1)} / ${arNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
+            Text('${uiNum(index + 1)} / ${uiNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -922,7 +922,7 @@ class _NavBar extends StatelessWidget {
         children: [
           _btn('السابق', Icons.arrow_forward_ios, index > 0 ? onPrev : null, fg),
           const Spacer(),
-          Text('${arNum(index + 1)} / ${arNum(total)}', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12.5)),
+          Text('${uiNum(index + 1)} / ${uiNum(total)}', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12.5)),
           const Spacer(),
           _btn('التالي', Icons.arrow_back_ios, index < total - 1 ? onNext : null, fg, next: true),
         ],

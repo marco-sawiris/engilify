@@ -89,7 +89,7 @@ class _PlanCard extends StatelessWidget {
                   child: Text(plan.title,
                       style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
-                Text('${arNum((v * 100).round())}٪',
+                Text('${uiNum((v * 100).round())}٪',
                     style: TextStyle(color: accentNow(), fontSize: 13, fontWeight: FontWeight.w700)),
               ],
             ),
@@ -106,7 +106,7 @@ class _PlanCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text('خلصت ${arNum(done)} من ${arNum(plan.total)} يوم',
+            Text('خلصت ${uiNum(done)} من ${uiNum(plan.total)} يوم',
                 style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11)),
           ],
         ),
@@ -150,10 +150,10 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                     children: [
                       Row(
                         children: [
-                          Text('${arNum((v * 100).round())}٪',
+                          Text('${uiNum((v * 100).round())}٪',
                               style: TextStyle(color: accentNow(), fontSize: 20, fontWeight: FontWeight.w800)),
                           const SizedBox(width: 10),
-                          Text('خلصت ${arNum(done)} من ${arNum(plan.total)} يوم',
+                          Text('خلصت ${uiNum(done)} من ${uiNum(plan.total)} يوم',
                               style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
                         ],
                       ),
@@ -203,7 +203,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                       : Colors.white.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Text(arNum(d.day),
+                                child: Text(uiNum(d.day),
                                     style: TextStyle(
                                         color: isDone ? accentNow() : fg.withValues(alpha: 0.75),
                                         fontSize: 11.5,
@@ -222,7 +222,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.w600)),
                                     const SizedBox(height: 2),
-                                    Text('اليوم ${arNum(d.day)} من ${arNum(plan.total)}',
+                                    Text('اليوم ${uiNum(d.day)} من ${uiNum(plan.total)}',
                                         style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 10.5)),
                                   ],
                                 ),

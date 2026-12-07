@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import '../app_state.dart' show cyan;
 import '../content/daily_readings.dart';
 import '../feasts.dart';
-import '../reading_plan.dart' show arNum, arDigitsIn;
+import '../reading_plan.dart' show arNum, arDigitsIn, uiNum;
 import '../widgets.dart';
 
 const _bgDark = Color(0xFF030711);
 const _line = Color(0x3D267AFF);
 
 Widget _dayBar(DateTime d, String coptic, VoidCallback prev, VoidCallback next) {
-  final g = '${arNum(d.day)} / ${arNum(d.month)} / ${arNum(d.year)}';
+  final g = '${uiNum(d.day)} / ${uiNum(d.month)} / ${uiNum(d.year)}';
   return Container(
     padding: const EdgeInsets.symmetric(vertical: 4),
     decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
@@ -61,7 +61,7 @@ class _SynaxariumScreenState extends State<SynaxariumScreen> {
   @override
   Widget build(BuildContext context) {
     final c = gregToCoptic(_d);
-    final cop = '${arNum(c.$1)} ${FeastDay.copticMonths[c.$2 - 1]} ${arNum(c.$3)}';
+    final cop = '${uiNum(c.$1)} ${FeastDay.copticMonths[c.$2 - 1]} ${uiNum(c.$3)}';
     final e = _day?.synaxariumEntries ?? const <(String, String)>[];
     final memorials = _day?.synaxariumMemorials ?? const <String>[];
     return Scaffold(
@@ -133,10 +133,10 @@ class CopticCalendarScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(22, 10, 22, 14),
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('${arNum(c.$1)} ${FeastDay.copticMonths[c.$2 - 1]} ${arNum(c.$3)}',
+              Text('${uiNum(c.$1)} ${FeastDay.copticMonths[c.$2 - 1]} ${uiNum(c.$3)}',
                   style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
-              Text('${FeastDay.weekdays[t.weekday % 7]}  •  ${arNum(t.day)} / ${arNum(t.month)} / ${arNum(t.year)}',
+              Text('${FeastDay.weekdays[t.weekday % 7]}  •  ${uiNum(t.day)} / ${uiNum(t.month)} / ${uiNum(t.year)}',
                   style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13)),
             ]),
           ),
@@ -148,7 +148,7 @@ class CopticCalendarScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
                   child: Row(children: [
-                    Text('${arNum(f.g.day)} / ${arNum(f.g.month)}', style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5)),
+                    Text('${uiNum(f.g.day)} / ${uiNum(f.g.month)}', style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5)),
                     const Spacer(),
                     Flexible(
                       flex: 5,

@@ -7,6 +7,7 @@ import 'package:engilify/content/registry.dart';
 import 'package:engilify/screens/agpeya_screen.dart';
 import 'package:engilify/screens/placeholders.dart';
 import 'package:engilify/screens/module_screen.dart';
+import 'package:engilify/screens/bible_screen.dart';
 import 'package:engilify/screens/home_dir_e.dart';
 import 'package:engilify/agpeya_player.dart';
 import 'final_test.dart' show loadCairo, host;
@@ -63,6 +64,7 @@ void main() {
     AgpeyaPlayer.instance.position.value = const Duration(seconds: 754);
     AgpeyaPlayer.instance.duration.value = const Duration(seconds: 3040);
     await shot(EntryScreen(entry: terce), 'agpeya-terce-audio');
+    await shot(const ChaptersScreen(bookIndex: 40), 'chapters-latin');
 
     // نفس الشاشة ولوحة عِش الأجواء مفتوحة (الخط / الأصوات المحيطة / الصور / المشاهد)
     await tester.pumpWidget(const SizedBox());

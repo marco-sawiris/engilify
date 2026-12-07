@@ -328,7 +328,7 @@ class BibleProgressCard extends StatelessWidget {
         final t = otT + ntT, r = otR + ntR;
         if (t == 0) return const SizedBox(height: 60);
         String pct(int a, int b) =>
-            b == 0 ? isoNum('٠٪') : (a > 0 && a * 100 < b ? 'أقل من ${isoNum('١٪')}' : isoNum('${arNum((a * 100 / b).round())}٪'));
+            b == 0 ? isoNum('٠٪') : (a > 0 && a * 100 < b ? 'أقل من ${isoNum('١٪')}' : isoNum('${uiNum((a * 100 / b).round())}٪'));
         return Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
           decoration: BoxDecoration(
@@ -406,7 +406,7 @@ class PlanItem extends StatelessWidget {
         }
         final sub = next == null
             ? 'خلصت الخطة كاملة'
-            : 'الورد الجاي: ${next.label} · خلصت ${isoNum(arNum(done))} من ${isoNum(arNum(plan.total))} يوم';
+            : 'الورد الجاي: ${next.label} · خلصت ${isoNum(uiNum(done))} من ${isoNum(uiNum(plan.total))} يوم';
         return GlossRow(
           icon: Icons.checklist_rtl_rounded,
           label: 'خطة القراءة',

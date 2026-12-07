@@ -73,7 +73,7 @@ class BibleScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         _CovenantCard(
                           title: 'العهد القديم',
-                          subtitle: '${arNum(ot)} سفر',
+                          subtitle: '${uiNum(ot)} سفر',
                           header: 'assets/headers/hdr_moses.webp',
                           onTap: () => _open(
                             context,
@@ -83,7 +83,7 @@ class BibleScreen extends StatelessWidget {
                         const SizedBox(height: 14),
                         _CovenantCard(
                           title: 'العهد الجديد',
-                          subtitle: '${arNum(nt)} سفر',
+                          subtitle: '${uiNum(nt)} سفر',
                           header: 'assets/headers/hdr_john.webp',
                           onTap: () => _open(
                             context,
@@ -634,8 +634,8 @@ class BookListScreen extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   reader == kReaderBarsoum
-                                      ? '${kBarsoumBooks[b.name]} · ${arNum(b.chapterCount)} إصحاح'
-                                      : '${arNum(b.chapterCount)} إصحاح',
+                                      ? '${kBarsoumBooks[b.name]} · ${uiNum(b.chapterCount)} إصحاح'
+                                      : '${uiNum(b.chapterCount)} إصحاح',
                                   style: TextStyle(
                                     color: fg.withValues(alpha: 0.6),
                                     fontSize: 11.5,
@@ -738,7 +738,7 @@ class BookListScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 10),
                                     Text(
-                                      '${arNum(sec.value.length)} سفر',
+                                      '${uiNum(sec.value.length)} سفر',
                                       style: TextStyle(
                                         color: fg.withValues(alpha: 0.6),
                                         fontSize: 12,
@@ -978,7 +978,7 @@ class _ChapterRow extends StatelessWidget {
                     : Border.all(color: fg.withValues(alpha: 0.18)),
               ),
               child: Text(
-                arNum(chapter),
+                uiNum(chapter),
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   color: hasAudio ? Colors.white : fg.withValues(alpha: 0.55),
@@ -1123,7 +1123,7 @@ class _ChapterCircle extends StatelessWidget {
               ),
             ),
             child: Text(
-              arNum(chapter),
+              uiNum(chapter),
               textDirection: TextDirection.rtl,
               style: TextStyle(
                 color: hasAudio ? Colors.white : fg.withValues(alpha: 0.42),
@@ -1338,7 +1338,7 @@ class ChaptersScreen extends StatelessWidget {
                           strength: 0.55,
                           child: Center(
                             child: Text(
-                              arNum(i + 1),
+                              uiNum(i + 1),
                               style: TextStyle(
                                 color: fg,
                                 fontSize: 16,

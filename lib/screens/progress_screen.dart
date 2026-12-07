@@ -44,7 +44,7 @@ class ProgressScreen extends StatelessWidget {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text(read > 0 && v < 0.01 ? 'أقل من ١٪' : '${arNum((v * 100).round())}٪',
+                                  Text(read > 0 && v < 0.01 ? 'أقل من ١٪' : '${uiNum((v * 100).round())}٪',
                                       style: TextStyle(
                                           color: accentNow(), fontSize: 34, fontWeight: FontWeight.w800)),
                                   const SizedBox(width: 10),
@@ -67,7 +67,7 @@ class ProgressScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 10),
-                              Text('${arNum(read)} إصحاح من ${arNum(total)}',
+                              Text('${uiNum(read)} إصحاح من ${uiNum(total)}',
                                   style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12)),
                               const SizedBox(height: 4),
                               Text('بنحسب الإصحاح اللي فتحته وقرأته.',
@@ -114,7 +114,7 @@ class ProgressScreen extends StatelessWidget {
                     child: Text(b.name,
                         style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w600)),
                   ),
-                  Text('${arNum(r)}/${arNum(b.chapterCount)}',
+                  Text('${uiNum(r)}/${uiNum(b.chapterCount)}',
                       style: TextStyle(color: accentNow().withValues(alpha: 0.9), fontSize: 11)),
                 ],
               ),
@@ -136,7 +136,7 @@ class ProgressScreen extends StatelessWidget {
     if (untouched > 0) {
       rows.add(Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Text('وباقي ${arNum(untouched)} سفر لسه ما اتفتحوش',
+        child: Text('وباقي ${uiNum(untouched)} سفر لسه ما اتفتحوش',
             style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 11)),
       ));
     }
