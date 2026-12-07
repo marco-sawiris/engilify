@@ -802,10 +802,9 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
               (widget.readerName == null || t.subtitle == widget.readerName),
         )
         .toList();
-    final onlyAudio = widget.readerName != null && bookTracks.isNotEmpty;
+    // كل إصحاحات السفر بتظهر دايمًا؛ اللي مالهوش صوت عند القارئ المختار بيبان باهت.
     final chapterNums = [
-      for (var c = 1; c <= book.chapterCount; c++)
-        if (!onlyAudio || bookTracks.any((t) => t.chapter == c)) c,
+      for (var c = 1; c <= book.chapterCount; c++) c,
     ];
     // قراء السفر من غير تكرار (كل إصحاح له تراك، فنفس القارئ كان بيتكرر).
     final readerTracks = <Track>[];
@@ -871,12 +870,15 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                       final tr = bookTracks
                           .where((t) => t.chapter == ch)
                           .toList();
-                      final audio = tr.isEmpty
-                          ? null
-                          : tr.firstWhere(
-                              (t) => t.subtitle == selReader,
-                              orElse: () => tr.first,
-                            );
+                      // صوت القارئ المختار بس: لو مالوش تسجيل للإصحاح يبقى null،
+                      // مش بناخد صوت قارئ تاني مكانه.
+                      Track? audio;
+                      for (final t in tr) {
+                        if (selReader == null || t.subtitle == selReader) {
+                          audio = t;
+                          break;
+                        }
+                      }
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
@@ -887,10 +889,14 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                                 bookIndex: widget.bookIndex,
                                 chapter: ch,
                                 track: audio,
+                                missingAudioReader:
+                                    audio == null ? selReader : null,
                               ),
                             ),
                           ),
-                          child: GlassCard(
+                          child: Opacity(
+                            opacity: audio == null ? 0.45 : 1,
+                            child: GlassCard(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
@@ -932,29 +938,35 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
-                                      if (audio != null) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'مسموع · ${audio.subtitle}',
-                                          style: TextStyle(
-                                            color: cyan.withValues(alpha: 0.9),
-                                            fontSize: 10.5,
-                                          ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        audio != null
+                                            ? 'مسموع · ${audio.subtitle}'
+                                            : 'مش متاح',
+                                        style: TextStyle(
+                                          color: audio != null
+                                              ? cyan.withValues(alpha: 0.9)
+                                              : const Color(0xFFE2B84A),
+                                          fontSize: 10.5,
+                                          fontWeight: audio == null
+                                              ? FontWeight.w700
+                                              : FontWeight.w400,
                                         ),
-                                      ],
+                                      ),
                                     ],
                                   ),
                                 ),
                                 Icon(
                                   audio != null
                                       ? Icons.play_circle_fill
-                                      : Icons.chevron_left,
+                                      : Icons.headset_off_rounded,
                                   color: audio != null
                                       ? primary
                                       : fg.withValues(alpha: 0.4),
                                   size: 22,
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),

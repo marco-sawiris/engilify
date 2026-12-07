@@ -370,6 +370,11 @@ class VideoFill extends StatelessWidget {
 class VideoBackdrop extends StatefulWidget {
   final String asset;
   final String? poster;
+
+  /// شريط تشخيص الفيديو بيظهر في وضع التطوير بس. الرندرات بتقفله
+  /// عشان الصورة تطلع زي ما المستخدم شايفها في النسخة اللي بتتبعت.
+  static bool showDiagnostics = true;
+
   const VideoBackdrop({super.key, required this.asset, this.poster});
 
   @override
@@ -495,7 +500,7 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
           ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
-          builder: (context, e, _) => (e == null || !kDebugMode)
+          builder: (context, e, _) => (e == null || !kDebugMode || !VideoBackdrop.showDiagnostics)
               ? const SizedBox.shrink()
               : Align(
                   alignment: Alignment.bottomCenter,

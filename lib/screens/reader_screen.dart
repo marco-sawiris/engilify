@@ -32,6 +32,10 @@ class ReaderScreen extends StatefulWidget {
   final int chapter;
   final Track? track;
 
+  /// اسم القارئ اللي الإصحاح ده مش متسجل بصوته (لما تيجي من قايمة إصحاحات
+  /// لقارئ معيّن). بيفتح النص للقراءة وبيقول للمستخدم يسمع بصوت تاني.
+  final String? missingAudioReader;
+
   /// لرندر المعاينة بس: يظهر التظليل على آية ومجموعة كلمات معيّنة.
   final int previewVerse;
   final int previewGroup;
@@ -52,6 +56,7 @@ class ReaderScreen extends StatefulWidget {
     required this.bookIndex,
     required this.chapter,
     this.track,
+    this.missingAudioReader,
     this.previewVerse = -1,
     this.previewGroup = 0,
     this.previewDetached = false,
@@ -320,7 +325,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'اسمع الكتاب المقدس بصوت',
+                  'اسمع بصوت تاني',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 14),
@@ -1227,6 +1232,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   ),
                                 ),
                               if (widget.track == null &&
+                                  widget.missingAudioReader != null &&
+                                  !_selecting)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    0,
+                                    20,
+                                    8,
+                                  ),
+                                  child: Text(
+                                    'الإصحاح ده مش متسجل بصوت ${widget.missingAudioReader}',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: fg.withValues(alpha: 0.82),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              if (widget.track == null &&
                                   !_selecting &&
                                   _pickerReaders.any(
                                     (r) => _trackFor(r.$1) != null,
@@ -1259,7 +1285,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                         ),
                                         const SizedBox(width: 8),
                                         const Text(
-                                          'اسمع الكتاب المقدس بصوت',
+                                          'اسمع بصوت تاني',
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontSize: 15,
