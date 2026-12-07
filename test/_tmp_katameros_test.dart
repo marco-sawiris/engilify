@@ -14,18 +14,24 @@ void main() {
     await AppState.init();
   });
 
-  testWidgets('katameros', (tester) async {
+  testWidgets('katameros section card options', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(() async {
-      await tester.pumpWidget(host(const KatamerosScreen()));
-      await Future<void>.delayed(const Duration(milliseconds: 1400));
-    });
-    await tester.pump(const Duration(milliseconds: 300));
-    tester.takeException();
-    await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('katameros/katameros.png'));
+
+    Future<void> shot(SectionCardStyle st, String name) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(KatamerosScreen(sectionStyle: st)));
+        await Future<void>.delayed(const Duration(milliseconds: 1400));
+      });
+      await tester.pump(const Duration(milliseconds: 300));
+      tester.takeException();
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('katameros/$name.png'));
+    }
+
+    await shot(SectionCardStyle.whiteFade, 'a-white-fade');
+    await shot(SectionCardStyle.milkFade, 'b-milk-fade');
   });
 }

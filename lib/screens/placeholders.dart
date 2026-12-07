@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -16,7 +18,9 @@ class _PlaceholderScreen extends StatelessWidget {
   final IconData icon;
   final List<_SectionItem> items;
 
-  const _PlaceholderScreen({required this.title, required this.intro, required this.icon, required this.items});
+  final SectionCardStyle sectionStyle;
+
+  const _PlaceholderScreen({required this.title, required this.intro, required this.icon, required this.items, this.sectionStyle = SectionCardStyle.frosted});
 
   @override
   Widget build(BuildContext context) {
@@ -70,32 +74,9 @@ class _PlaceholderScreen extends StatelessWidget {
                     ),
                     ...items.map((it) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: GlassCard(
-                            padding: EdgeInsets.zero,
-                            // إضاءة بيضا نازلة من فوق على الزرار (هايلايت) جوّه
-                            // الكارت بس: الإطار الأبيض وGlassCard زي ما هما.
-                            child: Stack(children: [
-                              Positioned.fill(
-                                child: IgnorePointer(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Colors.white.withValues(alpha: 0.17),
-                                          Colors.white.withValues(alpha: 0.05),
-                                          Colors.white.withValues(alpha: 0.0),
-                                        ],
-                                        stops: const [0.0, 0.34, 1.0],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(15),
-                                child: Row(
+                          child: _SectionCard(
+                            style: sectionStyle,
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
@@ -130,9 +111,7 @@ class _PlaceholderScreen extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                                ),
-                              ),
-                            ]),
+                            ),
                           ),
                         )),
                   ],
@@ -147,15 +126,17 @@ class _PlaceholderScreen extends StatelessWidget {
 }
 
 class KatamerosScreen extends StatelessWidget {
-  const KatamerosScreen({super.key});
+  final SectionCardStyle sectionStyle;
+  const KatamerosScreen({super.key, this.sectionStyle = SectionCardStyle.frosted});
 
   @override
   Widget build(BuildContext context) {
-    return const _PlaceholderScreen(
+    return _PlaceholderScreen(
+      sectionStyle: sectionStyle,
       title: 'القطمارس',
       icon: Icons.calendar_month_rounded,
       intro: 'القطمارس هو ترتيب القراءات اليومية (بولس، كاثوليكون، أعمال، إنجيل) حسب السنة القبطية. الشاشة جاهزة، لكن جدول القراءات نفسه لسه مش محمّل: الجدول الكامل لسه مش متاح.',
-      items: [
+      items: const [
         _SectionItem('قراءات اليوم', 'قيد الإضافة', 'هتظهر هنا لما نضيف جدول قراءات موثّق.'),
         _SectionItem('التقويم القبطي', 'قيد الإضافة', 'حساب الشهر القبطي والمناسبات.'),
         _SectionItem('قراءات الأحد', 'قيد الإضافة', 'حسب الأسبوع من السنة القبطية.'),
@@ -179,6 +160,75 @@ class KhulagyScreen extends StatelessWidget {
         _SectionItem('تماجيد القديسين', 'قيد الإضافة', 'تمجيد العذراء والملائكة والقديسين.'),
         _SectionItem('ألحان الكيهك', 'قيد الإضافة', 'ألحان شهر كيهك.'),
       ],
+    );
+  }
+}
+
+/// شكل كارت القسم: الزجاجي الحالي بإطار أبيض، أو إضاءة من فوق من غير إطار.
+enum SectionCardStyle {
+  /// الحالي: GlassCard بإطار أبيض ولمعة.
+  frosted,
+
+  /// إضاءة بيضا نازلة من فوق والكارت بيخلص على لون الخلفية نفسه، من غير إطار.
+  whiteFade,
+
+  /// نفس الإضاءة بس بلون اللبن (نفس درجة فروستد الكارت العلوي) ومن غير إطار.
+  milkFade,
+}
+
+class _SectionCard extends StatelessWidget {
+  final SectionCardStyle style;
+  final Widget child;
+  const _SectionCard({required this.style, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (style == SectionCardStyle.frosted) {
+      return GlassCard(padding: const EdgeInsets.all(15), child: child);
+    }
+    final r = BorderRadius.circular(28);
+    final milky = style == SectionCardStyle.milkFade;
+    // اللبن = نفس درجة فروستد الكارت العلوي: أبيض مايل للأزرق فوق تمويه الخلفية.
+    final light = milky ? const Color(0xFFCFE0F2) : Colors.white;
+    Widget inner = Stack(children: [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  light.withValues(alpha: milky ? 0.20 : 0.24),
+                  light.withValues(alpha: milky ? 0.07 : 0.08),
+                  light.withValues(alpha: 0.0),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ),
+            ),
+          ),
+        ),
+      ),
+      Padding(padding: const EdgeInsets.all(15), child: child),
+    ]);
+    if (milky) {
+      inner = BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: inner,
+      );
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF06152B).withValues(alpha: 0.38),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(borderRadius: r, child: inner),
     );
   }
 }
