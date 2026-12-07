@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../agpeya_player.dart';
 import '../hosted_audio.dart';
 import '../app_state.dart';
+import '../offline.dart';
 import '../bible.dart';
 import '../reading_plan.dart' show arNum, uiNum;
 import '../content/models.dart';
@@ -288,6 +289,8 @@ class _EntryScreenState extends State<EntryScreen> {
     if (widget.entry.moduleId == 'agpeya') {
       AgpeyaTimings.load();
       AgpeyaPlayer.instance.downloading.addListener(_onDownload);
+      AgpeyaPlayer.instance.downloadError.addListener(_onDownload);
+      AgpeyaPlayer.instance.offlineReady.addListener(_onDownload);
       AgpeyaPlayer.instance.position.addListener(_onAudioPos);
     }
   }
@@ -314,6 +317,8 @@ class _EntryScreenState extends State<EntryScreen> {
     if (widget.entry.moduleId == 'agpeya') {
       AgpeyaPlayer.instance.position.removeListener(_onAudioPos);
       AgpeyaPlayer.instance.downloading.removeListener(_onDownload);
+      AgpeyaPlayer.instance.downloadError.removeListener(_onDownload);
+      AgpeyaPlayer.instance.offlineReady.removeListener(_onDownload);
     }
     super.dispose();
   }
@@ -343,13 +348,25 @@ class _EntryScreenState extends State<EntryScreen> {
             valueListenable: p.duration,
             builder: (_, dur, __) {
               final mine = curUrl == link;
+              final dl = p.downloading.value;
+              final dlErr = p.downloadError.value == link;
+              final ready = p.offlineReady.value && mine;
+              final noteSeen = AppState.prefs.getBool('agpeya_dl_note_seen') ?? false;
+              final pct = dl == null ? 0 : (dl * 100).round().clamp(0, 100);
+              final bytes = OfflineStore.totalOf(link).value;
+              final mbTotal = bytes == null ? null : (bytes / 1048576).round();
+              final mbNow = bytes == null || dl == null
+                  ? null
+                  : ((bytes * dl.clamp(0.0, 1.0)) / 1048576).toStringAsFixed(1);
               final now = _dragMs != null
                   ? Duration(milliseconds: _dragMs!.round())
                   : (mine ? pos : Duration.zero);
               final total = mine ? dur : Duration.zero;
-              final frac = total.inMilliseconds == 0
-                  ? 0.0
-                  : (now.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+              final frac = dl != null
+                  ? dl.clamp(0.0, 1.0)
+                  : total.inMilliseconds == 0
+                      ? 0.0
+                      : (now.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
               final part = AgpeyaTimings.indexAt(e.id, now);
               return Container(
                 padding: EdgeInsets.fromLTRB(14, 6, fabMode ? 78 : 14, 6),
@@ -359,51 +376,125 @@ class _EntryScreenState extends State<EntryScreen> {
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
-                  // نفس معالجة مشغّل قارئ الكتاب: حلقة تقدّم حواليها زرار تشغيل/إيقاف
-                  GestureDetector(
-                    onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
-                    child: SizedBox(
-                      width: 52,
-                      height: 52,
-                      child: CustomPaint(
-                        painter: ProgressRingPainter(frac),
-                        child: Center(
-                          child: Icon(
-                            mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 26,
+                  // نفس معالجة مشغّل قارئ الكتاب: حلقة تقدّم حواليها زرار تشغيل/إيقاف.
+                  // وانت بتنزّل: الحلقة بتتحرك بنسبة التنزيل والزرار معطّل شكله بيقول مستني.
+                  dl != null
+                      ? SizedBox(
+                          width: 52,
+                          height: 52,
+                          child: CustomPaint(
+                            painter: ProgressRingPainter(frac),
+                            child: const Center(
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2.2, color: Colors.white70),
+                              ),
+                            ),
+                          ),
+                        )
+                      : GestureDetector(
+                          onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
+                          child: SizedBox(
+                            width: 52,
+                            height: 52,
+                            child: CustomPaint(
+                              painter: ProgressRingPainter(frac),
+                              child: Center(
+                                child: Icon(
+                                  mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 26,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(
-                          p.downloading.value != null
-                              ? 'بيتحمّل ${((p.downloading.value ?? 0) * 100).round()}% — مرة واحدة عشان التمرير يشتغل'
-                              : part >= 0 && part < secs.length
-                                  ? 'دلوقتي: ${secs[part].title}'
-                                  : 'استماع: ${e.title}',
+                          dl != null
+                              ? (mbTotal == null
+                                  ? 'بيتنزّل $pct٪'
+                                  : 'بيتنزّل $pct٪ · $mbNow من $mbTotal ميجا')
+                              : dlErr
+                                  ? 'التنزيل مكملش'
+                                  : part >= 0 && part < secs.length
+                                      ? 'دلوقتي: ${secs[part].title}'
+                                      : 'استماع: ${e.title}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
-                      Text('${_fmtDur(now)} / ${_fmtDur(total)}',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
+                      dl != null
+                          ? Text(
+                              noteSeen
+                                  ? 'بينزل من النت — استنى يخلص وشغّل عادي'
+                                  : 'الساعة بتتنزّل مرة واحدة وتشتغل بعدها أوفلاين',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11.5))
+                          : dlErr
+                              ? Text('اتأكد من النت وجرّب تاني',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11.5))
+                              : Wrap(
+                                  spacing: 8,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text('${_fmtDur(now)} / ${_fmtDur(total)}',
+                                        textDirection: TextDirection.ltr,
+                                        style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
+                                    if (ready)
+                                      Row(mainAxisSize: MainAxisSize.min, children: [
+                                        const Icon(Icons.offline_pin_outlined,
+                                            color: Color(0xFF6BE3A2), size: 13),
+                                        const SizedBox(width: 3),
+                                        Text(mbTotal == null ? 'جاهز أوفلاين' : 'جاهز أوفلاين · $mbTotal ميجا',
+                                            style: const TextStyle(
+                                                color: Color(0xFF6BE3A2),
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700)),
+                                      ]),
+                                  ],
+                                ),
                     ]),
                   ),
-                  IconButton(
-                    tooltip: 'تغيير القارئ',
-                    icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
-                    onPressed: _showReaderSheet,
-                  ),
+                  dlErr
+                      ? TextButton(
+                          onPressed: () => p.retryDownload(),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 34),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('جرّب تاني',
+                              style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                        )
+                      : IconButton(
+                          tooltip: 'تغيير القارئ',
+                          icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
+                          onPressed: _showReaderSheet,
+                        ),
                   ]),
                   SizedBox(
                     height: 24,
-                    child: SliderTheme(
+                    child: dl != null
+                        ? Center(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: LinearProgressIndicator(
+                                value: dl.clamp(0.0, 1.0),
+                                minHeight: 4,
+                                backgroundColor: Colors.white24,
+                                valueColor: const AlwaysStoppedAnimation(cyan),
+                              ),
+                            ),
+                          )
+                        : SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 3,
                         thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),

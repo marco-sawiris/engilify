@@ -33,6 +33,16 @@ class AgpeyaPlayer {
   /// نسبة تنزيل الساعة قبل التشغيل (null لو مفيش تنزيل شغال).
   final ValueNotifier<double?> downloading = ValueNotifier(null);
 
+  /// رابط التنزيل اللي فشل، عشان الشاشة تعرض رسالة وزرار «جرّب تاني».
+  final ValueNotifier<String?> downloadError = ValueNotifier(null);
+
+  /// الساعة الحالية بقت متخزّنة على الجهاز (جاهز أوفلاين).
+  final ValueNotifier<bool> offlineReady = ValueNotifier(false);
+
+  String? _lastLink;
+  String? _lastEntry;
+  String? _lastName;
+
   /// روابط الساعات للقارئ المختار: entryId -> url (بتتحدّث من قايمة الأجبية).
   Map<String, String> links = {};
   String readerName = '';
@@ -123,26 +133,44 @@ class AgpeyaPlayer {
       }
       return;
     }
+    _lastLink = link;
+    _lastEntry = entry;
+    _lastName = name;
     audio.ready = false;
     position.value = Duration.zero;
     duration.value = Duration.zero;
     url.value = link;
     entryId.value = entry;
     title.value = name;
+    downloadError.value = null;
+    offlineReady.value = false;
     // السيرفر مابيدعمش Range، فالمدة بترجع ٠ والتمرير جوه البث مش ممكن.
     // بننزّل الساعة مرة واحدة (بتتخزن) ونشغّلها من الجهاز، فالمدة والتمرير يشتغلوا.
-    if (link.startsWith('http')) {
+    if (link.startsWith('http') && OfflineStore.allowed(link)) {
       final have = await OfflineStore.existing(link);
+      offlineReady.value = have != null;
+      if (have != null) OfflineStore.totalOf(link).value = await have.length();
       if (have == null) {
         final prog = OfflineStore.progressOf(link);
         void onProg() => downloading.value = prog.value;
         prog.addListener(onProg);
+        downloading.value = 0;
+        var ok = false;
         try {
-          await OfflineStore.download(link);
+          ok = await OfflineStore.download(link);
         } finally {
           prog.removeListener(onProg);
           downloading.value = null;
         }
+        if (!ok) {
+          // مفيش تشغيل من غير الملف: من غير التنزيل مفيش مدة ولا تمرير.
+          downloadError.value = link;
+          url.value = null;
+          return;
+        }
+        offlineReady.value = true;
+        // سطر «بتتنزّل مرة واحدة» يتعرض أول مرة بس.
+        AppState.prefs.setBool('agpeya_dl_note_seen', true);
       }
     }
     await audio.load(link);
@@ -166,6 +194,14 @@ class AgpeyaPlayer {
     _hook();
     await audio.seek(d);
     position.value = d;
+  }
+
+  /// «جرّب تاني» بعد تنزيل فشل: نفس الصلاة ونفس القارئ من الأول.
+  Future<void> retryDownload() async {
+    final l = _lastLink, e = _lastEntry, n = _lastName;
+    if (l == null || e == null || n == null) return;
+    url.value = null;
+    await toggle(link: l, entry: e, name: n);
   }
 
   /// مصدر صوت واحد للتطبيق: أول ما الإنجيل يبدأ، صوت الأجبية يقف فورًا.

@@ -43,6 +43,12 @@ class OfflineStore {
   static ValueNotifier<double?> progressOf(String url) =>
       _progress.putIfAbsent(url, () => ValueNotifier<double?>(null));
 
+  static final Map<String, ValueNotifier<int?>> _total = {};
+
+  /// حجم الملف بالبايت (من السيرفر وقت التنزيل، أو من الملف المتخزّن).
+  static ValueNotifier<int?> totalOf(String url) =>
+      _total.putIfAbsent(url, () => ValueNotifier<int?>(null));
+
   static Future<bool> download(String url) async {
     if (!allowed(url)) return false;
     final p = progressOf(url);
@@ -56,6 +62,7 @@ class OfflineStore {
       final res = await req.close();
       if (res.statusCode != 200) return false;
       final total = res.contentLength;
+      if (total > 0) totalOf(url).value = total;
       var got = 0;
       final sink = tmp.openWrite();
       await for (final chunk in res) {

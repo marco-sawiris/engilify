@@ -10,6 +10,7 @@ import 'package:engilify/screens/module_screen.dart';
 import 'package:engilify/screens/bible_screen.dart';
 import 'package:engilify/screens/home_dir_e.dart';
 import 'package:engilify/agpeya_player.dart';
+import 'package:engilify/offline.dart';
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
 
@@ -104,5 +105,30 @@ void main() {
     // ignore: avoid_print
     print('SHEETS=${find.byType(BottomSheet).evaluate().length} EXC=${tester.takeException()}');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('statenotes/agpeya-terce-options.png'));
+
+    // حالة التنزيل الجاري (٤٢٪) وحالة «جاهز أوفلاين»
+    AgpeyaPlayer.instance.playing.value = false;
+    AgpeyaPlayer.instance.position.value = Duration.zero;
+    AgpeyaPlayer.instance.duration.value = Duration.zero;
+    AgpeyaPlayer.instance.offlineReady.value = false;
+    OfflineStore.totalOf(link).value = 13270009;
+    AgpeyaPlayer.instance.downloading.value = 0.42;
+    await shot(EntryScreen(entry: terce), 'agpeya-downloading');
+
+    AgpeyaPlayer.instance.downloading.value = null;
+    AgpeyaPlayer.instance.offlineReady.value = true;
+    AgpeyaPlayer.instance.playing.value = true;
+    AgpeyaPlayer.instance.position.value = const Duration(seconds: 754);
+    AgpeyaPlayer.instance.duration.value = const Duration(seconds: 3040);
+    await shot(EntryScreen(entry: terce), 'agpeya-offline-ready');
+
+    // حالة فشل التنزيل: رسالة + «جرّب تاني»
+    AgpeyaPlayer.instance.offlineReady.value = false;
+    AgpeyaPlayer.instance.playing.value = false;
+    AgpeyaPlayer.instance.position.value = Duration.zero;
+    AgpeyaPlayer.instance.duration.value = Duration.zero;
+    AgpeyaPlayer.instance.downloadError.value = link;
+    await shot(EntryScreen(entry: terce), 'agpeya-download-failed');
+    AgpeyaPlayer.instance.downloadError.value = null;
   });
 }
