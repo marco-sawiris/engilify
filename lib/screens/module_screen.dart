@@ -400,6 +400,14 @@ class _EntryScreenState extends State<EntryScreen> {
     if (mounted && s != null && s.isNotEmpty) setState(() => _loaded = s);
   }
 
+  /// الضغط على جزء بينقل الصوت لبدايته — بيشتغل بس لما توقيتات الأجزاء تكون موجودة.
+  void _seekToPart(int i) {
+    final starts = AgpeyaTimings.startsFor(widget.entry.id);
+    if (starts == null || i < 0 || i >= starts.length) return;
+    if (!AgpeyaPlayer.instance.isThis(widget.entry.id)) return;
+    AgpeyaPlayer.instance.seekTo(Duration(milliseconds: starts[i]));
+  }
+
   void _go(int i, List<ContentSection> secs) {
     if (i < 0 || i >= secs.length) return;
     setState(() => _cur = i);
@@ -528,6 +536,10 @@ class _EntryScreenState extends State<EntryScreen> {
                           key: _acc,
                           sections: _loaded ?? e.sections,
                           keys: _keys,
+                          playingIndex: e.moduleId == 'agpeya' && AgpeyaPlayer.instance.isThis(e.id)
+                              ? AgpeyaTimings.indexAt(e.id, AgpeyaPlayer.instance.position.value)
+                              : -1,
+                          onPick: e.moduleId == 'agpeya' ? _seekToPart : null,
                           onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
                     else
                       Container(
@@ -566,7 +578,13 @@ class SectionAccordion extends StatefulWidget {
   final List<GlobalKey>? keys;
   final ValueChanged<int>? onOpenChanged;
   final bool emphasize;
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false});
+  /// رقم الجزء اللي الصوت واقف فيه دلوقتي (من توقيتات الأجبية)، أو -1 لو مفيش توقيتات.
+  final int playingIndex;
+
+  /// لما المستخدم يفتح جزء: ننقل الصوت لبدايته لو التوقيتات موجودة.
+  final ValueChanged<int>? onPick;
+
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick});
 
   @override
   State<SectionAccordion> createState() => SectionAccordionState();
@@ -716,6 +734,7 @@ class SectionAccordionState extends State<SectionAccordion> {
             onTap: () {
               setState(() => open = open == i ? -1 : i);
               widget.onOpenChanged?.call(open);
+              if (open == i) widget.onPick?.call(i);
             },
             child: Container(
               constraints: const BoxConstraints(minHeight: 56),
@@ -723,7 +742,12 @@ class SectionAccordionState extends State<SectionAccordion> {
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: open == i ? 0.0 : 0.12)))),
               child: Row(children: [
                 SizedBox(width: 30, child: Text(ar(i + 1), style: const TextStyle(color: cyan, fontSize: 14, fontWeight: FontWeight.w700))),
-                Expanded(child: Text(widget.sections[i].title, style: TextStyle(color: fg, fontSize: 16.5, fontWeight: open == i ? FontWeight.w800 : FontWeight.w600))),
+                Expanded(
+                    child: Text(widget.sections[i].title,
+                        style: TextStyle(
+                            color: i == widget.playingIndex ? cyan : fg,
+                            fontSize: 16.5,
+                            fontWeight: (open == i || i == widget.playingIndex) ? FontWeight.w800 : FontWeight.w600))),
                 AnimatedRotation(turns: open == i ? 0.5 : 0, duration: const Duration(milliseconds: 180), child: const Icon(Icons.keyboard_arrow_down, color: cyan, size: 26)),
               ]),
             ),

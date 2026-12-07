@@ -4,7 +4,9 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'app_state.dart';
 import 'audio.dart';
+import 'hosted_audio.dart';
 import 'media_bridge.dart';
 
 /// مشغّل الأجبية المشترك: قايمة الصلوات وشاشة الصلاة بيتحكموا في نفس المشغّل،
@@ -33,17 +35,33 @@ class AgpeyaPlayer {
 
   bool _hooked = false;
   bool _lastPlaying = false;
+  int _lastSaved = 0;
+
+  /// مفتاح حفظ موضع كل صلاة على حدة.
+  static String _posKey(String entry) => 'agpeya_pos_$entry';
+
+  void _savePos() {
+    final e = entryId.value;
+    if (e.isEmpty) return;
+    _lastSaved = position.value.inMilliseconds;
+    AppState.prefs.setInt(_posKey(e), _lastSaved);
+  }
 
   void _hook() {
     if (_hooked) return;
     _hooked = true;
-    audio.player.onPositionChanged.listen((p) => position.value = p);
+    audio.player.onPositionChanged.listen((p) {
+      position.value = p;
+      // حفظ دوري كل ٥ ثواني عشان الموضع يفضل لو التطبيق اتقفل فجأة.
+      if ((p.inMilliseconds - _lastSaved).abs() >= 5000) _savePos();
+    });
     audio.player.onDurationChanged.listen((d) {
       if (d.inMilliseconds > 0) duration.value = d;
     });
     audio.player.onPlayerStateChanged.listen((s) {
       final on = s == PlayerState.playing;
       playing.value = on;
+      if (!on) _savePos();
       if (on && !_lastPlaying) {
         // أول لحظة تشغيل حقيقية: هنا بس بنطلب من الخدمة تبدأ (وإلا التطبيق بيقفل).
         MediaBridge.start(
@@ -67,6 +85,12 @@ class AgpeyaPlayer {
     audio.player.onPlayerComplete.listen((_) {
       playing.value = false;
       _lastPlaying = false;
+      // خلصت الساعة: المرة الجاية تبدأ من أولها.
+      final e = entryId.value;
+      if (e.isNotEmpty) {
+        _lastSaved = 0;
+        AppState.prefs.setInt(_posKey(e), 0);
+      }
     });
   }
 
@@ -90,6 +114,17 @@ class AgpeyaPlayer {
     await audio.load(link);
     final d = await audio.player.getDuration();
     if (d != null && d.inMilliseconds > 0) duration.value = d;
+    // نرجع لآخر موضع اتوقفنا فيه، أو لبداية الساعة لو الملف فيه أكتر من صلاة.
+    final off = kAgpeyaStartOffsets[link] ?? 0;
+    final saved = AppState.prefs.getInt(_posKey(entry)) ?? 0;
+    final total = d?.inMilliseconds ?? 0;
+    var target = saved > off ? saved : off;
+    if (total > 0 && target >= total - 3000) target = off;
+    if (target > 0) {
+      await audio.seek(Duration(milliseconds: target));
+      position.value = Duration(milliseconds: target);
+      _lastSaved = target;
+    }
     await audio.play();
   }
 

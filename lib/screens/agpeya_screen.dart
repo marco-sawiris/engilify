@@ -51,6 +51,14 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
   }
 
+  /// ملفات فيها أكتر من صلاة في تسجيل واحد: الاسم المعروض والتوضيح.
+  static const _combinedLabel = {
+    'الغروب والنوم': 'الغروب والنوم مع بعض',
+  };
+  static const _combinedNote = {
+    'الغروب والنوم': 'تسجيل واحد بيبدأ بالغروب وبعده النوم',
+  };
+
   static const _titleToEntry = {
     'باكر': 'agpeya-prime', 'الساعة الثالثة': 'agpeya-terce', 'الساعة السادسة': 'agpeya-sext',
     'الساعة التاسعة': 'agpeya-none', 'الغروب': 'agpeya-vespers', 'النوم': 'agpeya-compline',
@@ -202,7 +210,24 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                           child: Row(children: [
                             _audioControls(f.$1, fg, '', f.$2),
                             const Spacer(),
-                            Text(f.$2, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w600)),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(_combinedLabel[f.$2] ?? f.$2,
+                                      textAlign: TextAlign.right,
+                                      style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w600)),
+                                  if (_combinedNote[f.$2] != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(_combinedNote[f.$2]!,
+                                          textAlign: TextAlign.right,
+                                          style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11)),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ]),
                         ),
                       ),
