@@ -71,8 +71,31 @@ class _PlaceholderScreen extends StatelessWidget {
                     ...items.map((it) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: GlassCard(
-                            padding: const EdgeInsets.all(15),
-                            child: Row(
+                            padding: EdgeInsets.zero,
+                            // إضاءة بيضا نازلة من فوق على الزرار (هايلايت) جوّه
+                            // الكارت بس: الإطار الأبيض وGlassCard زي ما هما.
+                            child: Stack(children: [
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.white.withValues(alpha: 0.17),
+                                          Colors.white.withValues(alpha: 0.05),
+                                          Colors.white.withValues(alpha: 0.0),
+                                        ],
+                                        stops: const [0.0, 0.34, 1.0],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(15),
+                                child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
@@ -83,7 +106,7 @@ class _PlaceholderScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(13),
                                     border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                                   ),
-                                  child: Icon(Icons.menu_book_rounded, color: fg.withValues(alpha: 0.8), size: 20),
+                                  child: Icon(Icons.menu_book_rounded, color: accent, size: 20),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -107,7 +130,9 @@ class _PlaceholderScreen extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                            ),
+                                ),
+                              ),
+                            ]),
                           ),
                         )),
                   ],
