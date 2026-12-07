@@ -221,8 +221,8 @@ class _SectionCard extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF1B2C46).withValues(alpha: 0.70),
-                    const Color(0xFF101D32).withValues(alpha: 0.78),
+                    const Color(0xFF0E1A2D).withValues(alpha: 0.80),
+                    const Color(0xFF070E1A).withValues(alpha: 0.88),
                   ],
                 ),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.9),
