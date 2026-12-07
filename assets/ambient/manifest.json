@@ -3,84 +3,140 @@
   "id": "rain",
   "label": "مطر",
   "asset": "assets/ambient/rain.ogg",
-  "credit": "ويكيميديا كومنز — CC0 (Light Rain Distant Thunder)"
+  "credit": "ويكيميديا كومنز — CC0 (Light Rain Distant Thunder)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/rain-1.mp4",
+   "https://engilify-ambience.pages.dev/rain-2.mp4"
+  ]
  },
  {
   "id": "rain_after",
   "label": "بعد المطر",
   "asset": "assets/ambient/rain_after.ogg",
-  "credit": "The Designer's Choice UCS Collection — CC0 (archive.org)"
+  "credit": "The Designer's Choice UCS Collection — CC0 (archive.org)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/rain_after-1.mp4",
+   "https://engilify-ambience.pages.dev/rain_after-2.mp4"
+  ]
  },
  {
   "id": "storm",
   "label": "مطر وريح",
   "asset": "assets/ambient/storm.ogg",
-  "credit": "ويكيميديا كومنز — CC0 (Storm Floris)"
+  "credit": "ويكيميديا كومنز — CC0 (Storm Floris)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/storm-1.mp4",
+   "https://engilify-ambience.pages.dev/storm-2.mp4"
+  ]
  },
  {
   "id": "thunder",
   "label": "رعد بعيد",
   "asset": "assets/ambient/thunder.ogg",
-  "credit": "ويكيميديا كومنز — CC0"
+  "credit": "ويكيميديا كومنز — CC0",
+  "videos": [
+   "https://engilify-ambience.pages.dev/thunder-1.mp4",
+   "https://engilify-ambience.pages.dev/thunder-2.mp4"
+  ]
  },
  {
   "id": "wind",
   "label": "ريح",
   "asset": "assets/ambient/wind.ogg",
-  "credit": "ويكيميديا كومنز — CC0 (Howling wind)"
+  "credit": "ويكيميديا كومنز — CC0 (Howling wind)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/wind-1.mp4",
+   "https://engilify-ambience.pages.dev/wind-2.mp4"
+  ]
  },
  {
   "id": "stream",
   "label": "نهر",
   "asset": "assets/ambient/stream.ogg",
-  "credit": "ويكيميديا كومنز — CC0 (stream-river-water)"
+  "credit": "ويكيميديا كومنز — CC0 (stream-river-water)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/stream-1.mp4",
+   "https://engilify-ambience.pages.dev/stream-2.mp4"
+  ]
  },
  {
   "id": "lake",
   "label": "ماية بحيرة",
   "asset": "assets/ambient/lake.ogg",
-  "credit": "ويكيميديا كومنز — CC0 (Issyk-kul)"
+  "credit": "ويكيميديا كومنز — CC0 (Issyk-kul)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/lake-1.mp4",
+   "https://engilify-ambience.pages.dev/lake-2.mp4"
+  ]
  },
  {
   "id": "birds",
   "label": "عصافير",
   "asset": "assets/ambient/birds.ogg",
-  "credit": "The Designer's Choice UCS Collection — CC0"
+  "credit": "The Designer's Choice UCS Collection — CC0",
+  "videos": [
+   "https://engilify-ambience.pages.dev/birds-1.mp4",
+   "https://engilify-ambience.pages.dev/birds-2.mp4"
+  ]
  },
  {
   "id": "forest",
   "label": "غابة",
   "asset": "assets/ambient/forest.ogg",
-  "credit": "The Designer's Choice UCS Collection — CC0"
+  "credit": "The Designer's Choice UCS Collection — CC0",
+  "videos": [
+   "https://engilify-ambience.pages.dev/forest-1.mp4",
+   "https://engilify-ambience.pages.dev/forest-2.mp4"
+  ]
  },
  {
   "id": "crickets",
   "label": "صراصير الليل",
   "asset": "assets/ambient/crickets.ogg",
-  "credit": "The Designer's Choice UCS Collection — CC0"
+  "credit": "The Designer's Choice UCS Collection — CC0",
+  "videos": [
+   "https://engilify-ambience.pages.dev/crickets-1.mp4",
+   "https://engilify-ambience.pages.dev/crickets-2.mp4"
+  ]
  },
  {
   "id": "night",
   "label": "ليل هادي",
   "asset": "assets/ambient/night.ogg",
-  "credit": "The Designer's Choice UCS Collection — CC0"
+  "credit": "The Designer's Choice UCS Collection — CC0",
+  "videos": [
+   "https://engilify-ambience.pages.dev/night-1.mp4",
+   "https://engilify-ambience.pages.dev/night-2.mp4"
+  ]
  },
  {
   "id": "fire",
   "label": "نار خشب",
   "asset": "assets/ambient/fire.ogg",
-  "credit": "Wikimedia Commons — Public Domain (wood fire crackle)"
+  "credit": "Wikimedia Commons — Public Domain (wood fire crackle)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/fire-1.mp4",
+   "https://engilify-ambience.pages.dev/fire-2.mp4"
+  ]
  },
  {
   "id": "sea",
   "label": "أمواج البحر",
   "asset": "assets/ambient/sea.ogg",
-  "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)"
+  "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/sea-1.mp4",
+   "https://engilify-ambience.pages.dev/sea-2.mp4"
+  ]
  },
  {
   "id": "train",
   "label": "قطار ماشي",
   "asset": "assets/ambient/train.ogg",
-  "credit": "Wikimedia Commons, Ural-66 — CC0 (Knocking wheels of train)"
+  "credit": "Wikimedia Commons, Ural-66 — CC0 (Knocking wheels of train)",
+  "videos": [
+   "https://engilify-ambience.pages.dev/train-1.mp4",
+   "https://engilify-ambience.pages.dev/train-2.mp4"
+  ]
  }
 ]

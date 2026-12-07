@@ -84,14 +84,13 @@
   "id": "v-appglow",
   "label": "وهج أزرق (خلفية التطبيق)",
   "asset": "assets/bg/vp-appglow.jpg",
-  "video": "assets/vid/bg-appglow.mp4",
+  "video": "https://engilify-ambience.pages.dev/bg-glow.mp4",
   "light": false,
-  "credit": "فيديو: من مارك (خاص)",
+  "credit": "فيديو: من مارك — مستضاف على engilify-ambience",
   "ambient": "none",
   "warm": false,
-  "scrim": 0.6,
-  "group": "sky",
-  "preview": "assets/vid/prev/bg-appglow.mp4"
+  "scrim": 0.62,
+  "group": "sky"
  },
  {
   "id": "rv-earth",

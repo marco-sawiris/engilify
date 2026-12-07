@@ -30,6 +30,11 @@ void main() {
     await shoot(tester, 'v-appglow',
         ReaderScreen(bookIndex: 40, chapter: 1, track: tracks.first, previewVerse: 4, previewGroup: 2),
         'appglow-reader');
+    // فيديو مستضاف من مجموعة «مطر» كخلفية قراءة (بوستر + لون احتياطي في الاختبار)
+    debugPrint('DERIVED ' + AppState.backgrounds.where((b) => b.id.startsWith('av-')).length.toString());
+    await shoot(tester, 'av-rain-1',
+        ReaderScreen(bookIndex: 40, chapter: 1, track: tracks.first, previewVerse: 4, previewGroup: 2),
+        'appglow-rain');
     // استنى تيمرات إعادة محاولة الفيديو في الاختبار تخلص
     await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 8)));
   });

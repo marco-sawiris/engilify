@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'offline.dart';
+
 // Marco Sawiris Design System — القيم من صفحة الـ HTML الأصلية
 const Color primary = Color(0xFF267AFF);
 const Color cyan = Color(0xFF20C7E8);
@@ -87,13 +89,22 @@ class Ambient {
   final String label;
   final String asset;
   final String credit;
-  const Ambient({required this.id, required this.label, required this.asset, required this.credit});
+  /// فيديوهات الصوت ده: روابط مستضافة (Cloudflare Pages)، اتنين لكل صوت.
+  final List<String> videos;
+  const Ambient({
+    required this.id,
+    required this.label,
+    required this.asset,
+    required this.credit,
+    this.videos = const [],
+  });
 
   static Ambient fromJson(Map<String, dynamic> m) => Ambient(
         id: m['id'] as String,
         label: m['label'] as String,
         asset: m['asset'] as String,
         credit: (m['credit'] as String?) ?? '',
+        videos: ((m['videos'] as List?) ?? const []).map((e) => '$e').toList(),
       );
 }
 
@@ -185,6 +196,8 @@ class AppState {
     if (backgrounds.isEmpty) {
       backgrounds = const [BgTheme(id: 'c-navy', label: 'كحلي سادة', color: deepNavy, credit: 'لون سادة')];
     }
+    // فيديوهات الأصوات المحيطة: بتتولد من manifest الأصوات نفسه عشان الروابط تتكتب مرة واحدة.
+    backgrounds = [...backgrounds, ..._ambientVideoThemes()];
     try {
       final raw = await rootBundle.loadString('assets/timings.json');
       final map = json.decode(raw) as Map<String, dynamic>;
@@ -226,6 +239,51 @@ class AppState {
   static void setBg(String id) {
     bgId.value = id;
     prefs.setString('bg_v3', id);
+    // الفيديو المستضاف بيتحفظ محليًا بعد الاختيار، فبعد كده بيشتغل من الملف من غير نت.
+    final v = bgById(id).video;
+    if (v != null && v.startsWith('http')) OfflineStore.download(v);
+  }
+
+  /// مجموعة الخلفية في شبكة الاختيار لكل صوت محيط.
+  static const Map<String, String> _ambientGroup = {
+    'rain': 'rain',
+    'rain_after': 'rain',
+    'storm': 'rain',
+    'thunder': 'rain',
+    'wind': 'nature',
+    'stream': 'nature',
+    'lake': 'nature',
+    'birds': 'nature',
+    'forest': 'nature',
+    'crickets': 'nature',
+    'night': 'night',
+    'fire': 'places',
+    'sea': 'sea',
+    'train': 'places',
+  };
+
+  /// خلفية فيديو لكل فيديو من فيديوهات الأصوات المحيطة (اتنين لكل صوت).
+  /// الأرقام لاتينية زي باقي التطبيق لأن الهندي بيتقري غلط في القاهرة.
+  static List<BgTheme> _ambientVideoThemes() {
+    final out = <BgTheme>[];
+    for (final a in ambients) {
+      for (var i = 0; i < a.videos.length; i++) {
+        final n = i + 1;
+        out.add(BgTheme(
+          id: 'av-${a.id}-$n',
+          label: '${a.label} $n',
+          asset: 'assets/bg/av/${a.id}-$n.jpg',
+          video: a.videos[i],
+          light: false,
+          warm: false,
+          scrim: 0.95,
+          credit: 'فيديو: Pexels — مستضاف على engilify-ambience',
+          ambient: a.id,
+          group: _ambientGroup[a.id] ?? 'nature',
+        ));
+      }
+    }
+    return out;
   }
 
   static void setAmbient(String id) {

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 
 import 'app_state.dart';
+import 'offline.dart';
 
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
 /// المثنى بيلغي الرقم خالص: «مقطعان» مش «2 مقطعان».
@@ -230,7 +231,11 @@ class BgBackdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (bg.video != null)
-          VideoBackdrop(asset: bg.video!, poster: bg.asset)
+          VideoBackdrop(
+            asset: bg.video!,
+            poster: bg.asset,
+            fallback: bg.color ?? deepNavy,
+          )
         else if (bg.asset != null)
           ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
@@ -368,14 +373,24 @@ class VideoFill extends StatelessWidget {
 }
 
 class VideoBackdrop extends StatefulWidget {
+  /// مسار أصلي من الحزمة (assets/...) أو رابط https مستضاف.
   final String asset;
   final String? poster;
+
+  /// اللون اللي بيتعرض لو الفيديو ما اشتغلش وأصلًا مفيش بوستر:
+  /// عشان مايبقاش فيه شاشة سودة لو النت قطع أو الرابط وقع.
+  final Color fallback;
 
   /// شريط تشخيص الفيديو بيظهر في وضع التطوير بس. الرندرات بتقفله
   /// عشان الصورة تطلع زي ما المستخدم شايفها في النسخة اللي بتتبعت.
   static bool showDiagnostics = true;
 
-  const VideoBackdrop({super.key, required this.asset, this.poster});
+  const VideoBackdrop({
+    super.key,
+    required this.asset,
+    this.poster,
+    this.fallback = deepNavy,
+  });
 
   @override
   State<VideoBackdrop> createState() => _VideoBackdropState();
@@ -399,7 +414,14 @@ class _SharedVideo {
   static Future<VideoPlayerController?> _open(String asset) async {
     for (var i = 0; i < 3; i++) {
       final opts = VideoPlayerOptions(mixWithOthers: true);
-      final c = VideoPlayerController.asset(asset, videoPlayerOptions: opts);
+      final hosted = asset.startsWith('http');
+      final local = hosted ? await OfflineStore.existing(asset) : null;
+      final c = local != null
+          ? VideoPlayerController.file(local, videoPlayerOptions: opts)
+          : hosted
+              ? VideoPlayerController.networkUrl(Uri.parse(asset),
+                  videoPlayerOptions: opts)
+              : VideoPlayerController.asset(asset, videoPlayerOptions: opts);
       try {
         // مهلة التهيئة: أي تعليق صامت يتحول لخطأ ظاهر بدل صورة ثابتة من غير تفسير.
         await c.initialize().timeout(const Duration(seconds: 8));
@@ -457,7 +479,17 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
     final c = await _SharedVideo.get(widget.asset);
     if (mounted && c != null) {
       if (!c.value.isPlaying) c.play();
+      c.addListener(_onPlayback);
       setState(() => _c = c);
+    }
+  }
+
+  /// لو الفيديو وقع في النص، نرجع للبوستر/اللون بدل صورة واقفة أو سودة.
+  void _onPlayback() {
+    final c = _c;
+    if (c != null && c.value.hasError && mounted) {
+      c.removeListener(_onPlayback);
+      setState(() => _c = null);
     }
   }
 
@@ -491,6 +523,9 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
     return Stack(
       fit: StackFit.expand,
       children: [
+        // لون ثابت تحت كل حاجة: لو الفيديو المستضاف ما نزلش، الشاشة تفضل
+        // بلون الخلفية بدل ما تبقى سودة.
+        ColoredBox(color: widget.fallback),
         // البوستر بنفس تأطير الفيديو (الارتفاع كامل والعرض بيتقص) عشان التبديل
         // بين الصورة والفيديو مايعملش قفزة في التكوين.
         if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.fitHeight),
