@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -149,25 +148,25 @@ class HomeDirE extends StatelessWidget {
             BoxShadow(color: Colors.black.withValues(alpha: 0.20), blurRadius: 16, offset: const Offset(0, 6)),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
-              decoration: BoxDecoration(
-                color: tint,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                    color: Colors.white.withValues(alpha: hot ? 0.45 : 0.30),
-                    width: 1),
-              ),
-              child: Row(children: [
+        // كروت كحلي غامقة شبه معتمة على الفسيفساء: النص الأبيض يتقرا من غير
+        // ما نلغي لون كل كارت (اللمسة اللونية بقت في الأيقونة والهالة حوالين الكارت).
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+          decoration: BoxDecoration(
+            color: hot ? const Color(0xF70C1626) : const Color(0xF7071120),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+                color: hot
+                    ? _accent.withValues(alpha: 0.55)
+                    : Colors.white.withValues(alpha: 0.20),
+                width: 1),
+          ),
+          child: Row(children: [
           Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: Colors.white.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: hot ? _accent : _primary, size: 23),
@@ -176,19 +175,17 @@ class HomeDirE extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
-                  style: TextStyle(
-                      color: hot ? _accent : Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 3),
               Text(sub,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12)),
+                  style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12)),
             ]),
           ),
           const Icon(Icons.chevron_left, color: Color(0x66FFFFFF), size: 22),
-              ]),
-            ),
-          ),
+          ]),
         ),
       ),
     );
