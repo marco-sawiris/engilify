@@ -13,7 +13,8 @@ class SplashScreen extends StatelessWidget {
   /// 0..1 — قيمة التحميل الفعلية.
   final double progress;
 
-  /// تعتيم خفيف فوق وتحت عشان النص يتقرا على الخشب (طبقة خلفية، مش بتزحزح حاجة).
+  /// تعتيم فوق وتحت عشان النص يتقرا. الطبقة السفلية اتقوّت في صورة ماركو الجديدة
+  /// لأن ورق الكتاب الدهبي بيعدي من نص الشاشة لتحت، والاسم كان واقع عليه.
   final bool scrim;
 
   const SplashScreen({super.key, this.progress = 0, this.scrim = true});
@@ -34,14 +35,14 @@ class SplashScreen extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0x4D000000)],
-                stops: [0.0, 0.26, 0.72, 1.0],
+                colors: [Color(0x99000000), Color(0x00000000), Color(0x59000000), Color(0xE6000000)],
+                stops: [0.0, 0.22, 0.50, 0.92],
               ),
             ),
           ),
         SafeArea(
           child: Column(children: [
-            const Spacer(flex: 23),
+            const Spacer(flex: 100),
             const Text('إنجىلى فاى',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: 0)),
@@ -70,7 +71,7 @@ class SplashScreen extends StatelessWidget {
                 ),
               ]),
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 24),
           ]),
         ),
       ]),
