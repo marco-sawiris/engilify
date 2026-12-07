@@ -394,23 +394,37 @@ class _EntryScreenState extends State<EntryScreen> {
                             ),
                           ),
                         )
-                      : GestureDetector(
-                          onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
-                          child: SizedBox(
-                            width: 52,
-                            height: 52,
-                            child: CustomPaint(
-                              painter: ProgressRingPainter(frac),
-                              child: Center(
-                                child: Icon(
-                                  mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                  color: Colors.white,
-                                  size: 26,
+                      : dlErr
+                          ? GestureDetector(
+                              onTap: () => p.retryDownload(),
+                              child: SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: CustomPaint(
+                                  painter: ProgressRingPainter(0),
+                                  child: const Center(
+                                    child: Icon(Icons.refresh_rounded, color: cyan, size: 26),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : GestureDetector(
+                              onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
+                              child: SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: CustomPaint(
+                                  painter: ProgressRingPainter(frac),
+                                  child: Center(
+                                    child: Icon(
+                                      mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                      color: Colors.white,
+                                      size: 26,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -494,7 +508,18 @@ class _EntryScreenState extends State<EntryScreen> {
                               ),
                             ),
                           )
-                        : SliderTheme(
+                        : dlErr
+                            ? SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 3,
+                                  thumbShape: SliderComponentShape.noThumb,
+                                  overlayShape: SliderComponentShape.noOverlay,
+                                  activeTrackColor: Colors.transparent,
+                                  inactiveTrackColor: Colors.white12,
+                                ),
+                                child: const Slider(value: 0, max: 1, onChanged: null),
+                              )
+                            : SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 3,
                         thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
