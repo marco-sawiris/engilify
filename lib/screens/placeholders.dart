@@ -344,19 +344,19 @@ class _SectionCardState extends State<_SectionCard> {
                 end: Alignment.bottomCenter,
                 colors: on
                     ? [
-                        const Color(0xFF0E3140).withValues(alpha: 0.84),
-                        const Color(0xFF04090F).withValues(alpha: 0.94),
+                        const Color(0xFF0E3140).withValues(alpha: 0.70),
+                        const Color(0xFF04090F).withValues(alpha: 0.70),
                       ]
                     : [
-                        const Color(0xFF0A1424).withValues(alpha: 0.86),
-                        const Color(0xFF050A12).withValues(alpha: 0.92),
+                        const Color(0xFF0A1424).withValues(alpha: 0.70),
+                        const Color(0xFF050A12).withValues(alpha: 0.70),
                       ],
               ),
               border: Border.all(
                 color: on
                     ? const Color(0xFF8FD9F2).withValues(alpha: 0.24)
-                    : Colors.white.withValues(alpha: 0.12),
-                width: on ? 1.0 : 0.9,
+                    : Colors.white.withValues(alpha: 0.14),
+                width: 1.0,
               ),
             ),
             child: Stack(children: [

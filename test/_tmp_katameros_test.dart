@@ -50,6 +50,10 @@ void main() {
     await shot2(const KhulagyScreen(sectionStyle: SectionCardStyle.darkGlass), 'd-khulagi-dark-glass');
     await shot(SectionCardStyle.darkGlass, 'f-katameros-normal');
     await shot2(const KatamerosScreen(sectionStyle: SectionCardStyle.darkGlass, selectedSection: 2), 'f-katameros-selected');
+    AppState.baseBgId = 'ph-sea';
+    await shot2(const KatamerosScreen(sectionStyle: SectionCardStyle.darkGlass), 'g-normal-blue');
+    await shot2(const KatamerosScreen(sectionStyle: SectionCardStyle.darkGlass, selectedSection: 2), 'g-selected-blue');
+    AppState.baseBgId = 'v-blue';
   });
 
   testWidgets('pressing a section card turns on the selected look', (tester) async {
