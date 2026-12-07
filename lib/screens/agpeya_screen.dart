@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 
+import '../agpeya_player.dart';
 import '../app_state.dart';
-import '../audio.dart';
 import '../hosted_audio.dart';
 import '../offline.dart';
 import '../content/registry.dart';
@@ -35,32 +35,13 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
   ];
   int _sel = 0;
   final _q = TextEditingController();
-  ReaderAudio? _audio;
-  String? _playingUrl;
-  bool _isPlaying = false;
   final Set<String> _have = {};
+  final _p = AgpeyaPlayer.instance;
 
   String _url(String slug, String n) => '$kAgpeyaBase$slug/$n.opus';
 
-  Future<void> _togglePlay(String url) async {
-    final a = _audio ??= ReaderAudio();
-    if (_playingUrl == url) {
-      if (_isPlaying) {
-        await a.pause();
-        setState(() => _isPlaying = false);
-      } else {
-        await a.play();
-        setState(() => _isPlaying = true);
-      }
-      return;
-    }
-    a.ready = false;
-    await a.load(url);
-    await a.play();
-    a.player.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _isPlaying = false);
-    });
-    if (mounted) setState(() { _playingUrl = url; _isPlaying = true; });
+  Future<void> _togglePlay(String url, String entryId, String title) async {
+    await _p.toggle(link: url, entry: entryId, name: title);
   }
 
   Future<void> _download(String url) async {
@@ -91,11 +72,11 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     return (byEntry, extra);
   }
 
-  Widget _audioControls(String url, Color fg) {
+  Widget _audioControls(String url, Color fg, String entryId, String title) {
     OfflineStore.existing(url).then((x) {
       if (x != null && !_have.contains(url) && mounted) setState(() => _have.add(url));
     });
-    final on = _playingUrl == url && _isPlaying;
+    final on = _p.url.value == url && _p.playing.value;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       ValueListenableBuilder<double?>(
         valueListenable: OfflineStore.progressOf(url),
@@ -112,7 +93,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
       ),
       IconButton(
         icon: Icon(on ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cyan, size: 28),
-        onPressed: () => _togglePlay(url),
+        onPressed: () => _togglePlay(url, entryId, title),
       ),
     ]);
   }
@@ -124,7 +105,6 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
 
   @override
   void dispose() {
-    _audio?.dispose();
     _q.dispose();
     super.dispose();
   }
@@ -138,6 +118,8 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle ?? '').contains(q)).toList();
     final last = ContentStore.lastEntry('agpeya');
     final (byEntry, extra) = _filesFor();
+    _p.links = byEntry;
+    _p.readerName = readers[_sel].name;
     final showExtra = q.isEmpty;
     return Scaffold(
       backgroundColor: const Color(0xFF030711),
@@ -200,7 +182,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                                 if (e.id == last) const Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11)),
                               ]),
                             ),
-                            if (byEntry[e.id] != null) _audioControls(byEntry[e.id]!, fg),
+                            if (byEntry[e.id] != null) _audioControls(byEntry[e.id]!, fg, e.id, e.title),
                           ]),
                         ),
                       ),
@@ -218,7 +200,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Row(children: [
-                            _audioControls(f.$1, fg),
+                            _audioControls(f.$1, fg, '', f.$2),
                             const Spacer(),
                             Text(f.$2, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w600)),
                           ]),

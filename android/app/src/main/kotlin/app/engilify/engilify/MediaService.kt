@@ -62,12 +62,17 @@ class MediaService : Service() {
         super.onCreate()
         active = this
         createChannel()
+        // لازم ندخل الفورجراوند فورًا: النظام بيدي ٥ ثواني من startForegroundService
+        // وبعدها بيقتل العملية. الإشعار ده مؤقت وبيتبدّل أول ما التشغيل يبدأ.
+        goForeground()
         ensureSession()
         pendingUpdate?.let { it(this) }
         pendingUpdate = null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // أي مسار بيوصل هنا لازم يكون في الفورجراوند قبل أي شغل تاني.
+        goForeground()
         val cmd = intent?.getStringExtra(EXTRA_CMD)
         if (cmd != null) emit(cmd)
         return START_NOT_STICKY
@@ -180,16 +185,23 @@ class MediaService : Service() {
         return builder.build()
     }
 
-    private fun pushNotification() {
-        val n = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIF_ID,
-                n,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            )
-        } else {
-            startForeground(NOTIF_ID, n)
+    private fun pushNotification() = goForeground()
+
+    /** بيدخل الخدمة الفورجراوند بإشعار (مؤقت أو حقيقي). آمن يتنادى أكتر من مرة. */
+    private fun goForeground() {
+        try {
+            val n = buildNotification()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIF_ID,
+                    n,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                )
+            } else {
+                startForeground(NOTIF_ID, n)
+            }
+        } catch (_: Exception) {
+            // لو الإشعار نفسه فشل، مش بنسيب استثناء يطلع من الخدمة.
         }
     }
 

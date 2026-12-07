@@ -14,6 +14,9 @@ class MediaBridge {
   /// startForeground في ٥ ثواني بيقفل التطبيق (كراش 0.1.9).
   static bool _started = false;
 
+  /// هل الخدمة شغالة (من ناحية الدارت)؟
+  static bool get started => _started;
+
   /// بيتظبط من شاشة القراءة.
   static void Function(String cmd)? onCommand;
 
@@ -58,6 +61,7 @@ class MediaBridge {
     required bool playing,
     int position = 0,
     int duration = 0,
+    String? art,
   }) async {
     _ensure();
     // مفيش خدمة شغالة ومفيش تشغيل: مبنبعتش حاجة عشان ما نبدأش الخدمة بالغلط.
@@ -69,6 +73,7 @@ class MediaBridge {
         'playing': playing,
         'position': position,
         'duration': duration,
+        if (art != null) 'art': art,
       });
       _started = playing;
     } catch (_) {}

@@ -32,6 +32,13 @@ class MainActivity : FlutterActivity() {
         ch.setMethodCallHandler { call, result ->
             when (call.method) {
                 "start", "update" -> {
+                    val wantsPlaying = call.argument<Boolean>("playing") ?: true
+                    if (call.method == "update" && MediaService.active == null && !wantsPlaying) {
+                        // «update» بحالة إيقاف ممنوع تبدأ الخدمة: startForegroundService من غير
+                        // startForeground في ٥ ثواني بيقفل التطبيق.
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
                     val title = call.argument<String>("title") ?: ""
                     val subtitle = call.argument<String>("subtitle") ?: ""
                     val playing = call.argument<Boolean>("playing") ?: true
@@ -45,7 +52,7 @@ class MainActivity : FlutterActivity() {
                             null
                         }
                     }
-                    if (call.method == "start") startService() else ensureService()
+                    if (call.method == "start" || MediaService.active == null) startService()
                     val svc = MediaService.active
                     if (svc != null) {
                         svc.update(title, subtitle, playing, pos, dur, bmp)
@@ -63,18 +70,22 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        // إذن الإشعارات: من غير ممنوح، إشعار التشغيل وأزراره مايظهروش على أندرويد ١٣+
+        if (Build.VERSION.SDK_INT >= 33) {
+            val granted = checkSelfPermission("android.permission.POST_NOTIFICATIONS") ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 4711)
+        }
+    }
+
     override fun onDestroy() {
         if (MediaService.onCommandOwner === mediaOwner) {
             MediaService.onCommand = null
             MediaService.onCommandOwner = null
         }
         super.onDestroy()
-    }
-
-    private fun ensureService() {
-        if (MediaService.active != null) return
-        val i = Intent(this, MediaService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
     }
 
     private fun startService() {

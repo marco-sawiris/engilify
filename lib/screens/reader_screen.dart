@@ -215,13 +215,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
         AmbientEngine.instance.pause();
       }
       if (mounted) setState(() => _playing = on);
-      MediaBridge.update(
-        title: _mediaTitle,
-        subtitle: widget.track?.subtitle ?? '',
-        playing: on,
-        position: _pos.inMilliseconds,
-        duration: _dur.inMilliseconds,
-      );
+      if (on && !MediaBridge.started) {
+        // أول تشغيل حقيقي: start بالغلاف عشان صورة الغلاف ترجع في الإشعار
+        _headerArt().then((art) => MediaBridge.start(
+              title: _mediaTitle,
+              subtitle: widget.track?.subtitle ?? '',
+              playing: true,
+              position: _pos.inMilliseconds,
+              duration: _dur.inMilliseconds,
+              art: art,
+            ));
+      } else {
+        MediaBridge.update(
+          title: _mediaTitle,
+          subtitle: widget.track?.subtitle ?? '',
+          playing: on,
+          position: _pos.inMilliseconds,
+          duration: _dur.inMilliseconds,
+        );
+      }
     });
     final st = _starts;
     if (widget.resumeVerse >= 0 &&

@@ -1,0 +1,137 @@
+import 'dart:convert';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import 'audio.dart';
+import 'media_bridge.dart';
+
+/// مشغّل الأجبية المشترك: قايمة الصلوات وشاشة الصلاة بيتحكموا في نفس المشغّل،
+/// فالصوت مابيتكررش والموضع اللي في شاشة الصلاة هو نفسه اللي في القايمة.
+class AgpeyaPlayer {
+  AgpeyaPlayer._();
+  static final AgpeyaPlayer instance = AgpeyaPlayer._();
+
+  final ReaderAudio audio = ReaderAudio();
+
+  /// الرابط الشغال حاليًا (أو آخر حاجة اتحمّلت).
+  final ValueNotifier<String?> url = ValueNotifier(null);
+
+  /// صلاة الأجبية المرتبطة بالرابط (agpeya-prime…)، عشان شاشة الصلاة تعرف
+  /// إن الصوت اللي شغال بتاعها هي.
+  final ValueNotifier<String> entryId = ValueNotifier('');
+
+  final ValueNotifier<String> title = ValueNotifier('');
+  final ValueNotifier<bool> playing = ValueNotifier(false);
+  final ValueNotifier<Duration> position = ValueNotifier(Duration.zero);
+  final ValueNotifier<Duration> duration = ValueNotifier(Duration.zero);
+
+  /// روابط الساعات للقارئ المختار: entryId -> url (بتتحدّث من قايمة الأجبية).
+  Map<String, String> links = {};
+  String readerName = '';
+
+  bool _hooked = false;
+  bool _lastPlaying = false;
+
+  void _hook() {
+    if (_hooked) return;
+    _hooked = true;
+    audio.player.onPositionChanged.listen((p) => position.value = p);
+    audio.player.onDurationChanged.listen((d) {
+      if (d.inMilliseconds > 0) duration.value = d;
+    });
+    audio.player.onPlayerStateChanged.listen((s) {
+      final on = s == PlayerState.playing;
+      playing.value = on;
+      if (on && !_lastPlaying) {
+        // أول لحظة تشغيل حقيقية: هنا بس بنطلب من الخدمة تبدأ (وإلا التطبيق بيقفل).
+        MediaBridge.start(
+          title: title.value,
+          subtitle: 'الأجبية',
+          playing: true,
+          position: position.value.inMilliseconds,
+          duration: duration.value.inMilliseconds,
+        );
+      } else {
+        MediaBridge.update(
+          title: title.value,
+          subtitle: 'الأجبية',
+          playing: on,
+          position: position.value.inMilliseconds,
+          duration: duration.value.inMilliseconds,
+        );
+      }
+      _lastPlaying = on;
+    });
+    audio.player.onPlayerComplete.listen((_) {
+      playing.value = false;
+      _lastPlaying = false;
+    });
+  }
+
+  /// يشغّل رابط ساعة معيّنة، أو يوقف/يكمّل لو نفس الرابط شغال.
+  Future<void> toggle({required String link, required String entry, required String name}) async {
+    _hook();
+    if (url.value == link) {
+      if (playing.value) {
+        await audio.pause();
+      } else {
+        await audio.play();
+      }
+      return;
+    }
+    audio.ready = false;
+    position.value = Duration.zero;
+    duration.value = Duration.zero;
+    url.value = link;
+    entryId.value = entry;
+    title.value = name;
+    await audio.load(link);
+    final d = await audio.player.getDuration();
+    if (d != null && d.inMilliseconds > 0) duration.value = d;
+    await audio.play();
+  }
+
+  Future<void> seekTo(Duration d) async {
+    _hook();
+    await audio.seek(d);
+    position.value = d;
+  }
+
+  bool isThis(String entry) => url.value != null && entryId.value == entry;
+}
+
+/// توقيتات أجزاء الأجبية داخل ملف الساعة (بداية كل جزء بالمللي ثانية).
+/// الملف assets/agpeya_timings.json لسه فاضي؛ أول ما تتوفر التوقيتات
+/// (نفس طريقة مزامنة النص مع الصوت) بيتحط هنا والشاشة بتعلّم الجزء الشغال.
+class AgpeyaTimings {
+  AgpeyaTimings._();
+  static Map<String, List<int>>? _cache;
+
+  static Future<void> load() async {
+    if (_cache != null) return;
+    try {
+      final raw = await rootBundle.loadString('assets/agpeya_timings.json');
+      final map = json.decode(raw) as Map<String, dynamic>;
+      _cache = map.map((k, v) => MapEntry(k, (v as List).cast<int>()));
+    } catch (_) {
+      _cache = {};
+    }
+  }
+
+  /// بدايات الأجزاء لصلاة معيّنة، أو null لو لسه مفيش توقيتات.
+  static List<int>? startsFor(String entry) => _cache?[entry];
+
+  /// رقم الجزء اللي الصوت واقف فيه، أو -1 لو مفيش توقيتات.
+  static int indexAt(String entry, Duration pos) {
+    final s = startsFor(entry);
+    if (s == null || s.isEmpty) return -1;
+    final ms = pos.inMilliseconds;
+    var i = 0;
+    for (var k = 0; k < s.length; k++) {
+      if (ms >= s[k]) i = k;
+    }
+    return i;
+  }
+}

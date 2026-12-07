@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../agpeya_player.dart';
 import '../app_state.dart';
 import '../bible.dart';
 import '../reading_plan.dart' show arNum;
@@ -282,6 +283,113 @@ class _EntryScreenState extends State<EntryScreen> {
     super.initState();
     ContentStore.setLast(widget.entry.moduleId, widget.entry.id);
     _load();
+    if (widget.entry.moduleId == 'agpeya') {
+      AgpeyaTimings.load();
+      AgpeyaPlayer.instance.position.addListener(_onAudioPos);
+    }
+  }
+
+  int _audioPart = -1;
+
+  /// المتابعة: الجزء اللي الصوت واقف فيه بيتعلّم والشاشة بتنزل عليه لوحدها،
+  /// والعداد بيبقى على الصوت مش على السكرول. محتاج توقيتات الأجزاء
+  /// (assets/agpeya_timings.json)؛ من غيرها مفيش تعليم ومفيش تخمين.
+  void _onAudioPos() {
+    final e = widget.entry;
+    final p = AgpeyaPlayer.instance;
+    if (!p.isThis(e.id)) return;
+    final secs = _loaded ?? e.sections;
+    final i = AgpeyaTimings.indexAt(e.id, p.position.value);
+    if (i < 0 || i >= secs.length || i == _audioPart) return;
+    _audioPart = i;
+    if (mounted) setState(() => _cur = i);
+    _acc.currentState?.jumpTo(i);
+  }
+
+  @override
+  void dispose() {
+    if (widget.entry.moduleId == 'agpeya') {
+      AgpeyaPlayer.instance.position.removeListener(_onAudioPos);
+    }
+    super.dispose();
+  }
+
+  String _fmtDur(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final h = d.inHours;
+    return h > 0 ? '$h:$m:$s' : '$m:$s';
+  }
+
+  /// شريط الاستماع في صلاة الأجبية: تشغيل/إيقاف، موضع التشغيل، والجزء الشغال.
+  Widget _agpeyaBar(ContentEntry e, List<ContentSection> secs, Color fg, bool fabMode) {
+    final p = AgpeyaPlayer.instance;
+    final link = p.links[e.id];
+    if (link == null) return const SizedBox.shrink();
+    return ValueListenableBuilder<String?>(
+      valueListenable: p.url,
+      builder: (_, curUrl, __) => ValueListenableBuilder<bool>(
+        valueListenable: p.playing,
+        builder: (_, on, __) => ValueListenableBuilder<Duration>(
+          valueListenable: p.position,
+          builder: (_, pos, __) => ValueListenableBuilder<Duration>(
+            valueListenable: p.duration,
+            builder: (_, dur, __) {
+              final mine = curUrl == link;
+              final now = mine ? pos : Duration.zero;
+              final total = mine ? dur : Duration.zero;
+              final frac = total.inMilliseconds == 0
+                  ? 0.0
+                  : (now.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+              final part = AgpeyaTimings.indexAt(e.id, now);
+              return Container(
+                padding: EdgeInsets.fromLTRB(14, 6, fabMode ? 78 : 14, 6),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF07152B),
+                  border: Border(top: BorderSide(color: Colors.white12)),
+                ),
+                child: Row(children: [
+                  // نفس معالجة مشغّل قارئ الكتاب: حلقة تقدّم حواليها زرار تشغيل/إيقاف
+                  GestureDetector(
+                    onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: CustomPaint(
+                        painter: ProgressRingPainter(frac),
+                        child: Center(
+                          child: Icon(
+                            mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 26,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                          part >= 0 && part < secs.length
+                              ? 'دلوقتي: ${secs[part].title}'
+                              : 'استماع: ${e.title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text('${_fmtDur(now)} / ${_fmtDur(total)}',
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
+                    ]),
+                  ),
+                ]),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -431,6 +539,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   ],
                 ),
               ),
+              if (e.moduleId == 'agpeya') _agpeyaBar(e, secs, fg, nav == 'fab'),
               if (secs.length > 1) _pager(secs, fg, nav == 'fab'),
             ],
           ),
