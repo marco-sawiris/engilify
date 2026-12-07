@@ -182,6 +182,24 @@ const Map<String, String> kAgpeyaReaderSlug = {
   'ساتر ميخائيل': 'sater',
 };
 // (رقم الملف، عنوانه) كما في أسماء الملفات الأصلية.
+/// عنوان الملف -> entryId (نفس الخريطة اللي في شاشة الأجبية).
+const Map<String, String> kAgpeyaTitleToEntry = {
+  'باكر': 'agpeya-prime', 'الساعة الثالثة': 'agpeya-terce', 'الساعة السادسة': 'agpeya-sext',
+  'الساعة التاسعة': 'agpeya-none', 'الغروب': 'agpeya-vespers', 'النوم': 'agpeya-compline',
+  'نصف الليل (الخدمة الأولى)': 'agpeya-night1', 'نصف الليل (الخدمة الثانية)': 'agpeya-night2',
+  'نصف الليل (الخدمة الثالثة)': 'agpeya-night3',
+};
+
+/// رابط ساعة معيّنة عند قارئ معيّن، أو null لو القارئ ماعندهوش الملف ده.
+String? agpeyaUrlFor(String reader, String entryId) {
+  final slug = kAgpeyaReaderSlug[reader];
+  if (slug == null) return null;
+  for (final f in kAgpeyaFiles[slug] ?? const <(String, String)>[]) {
+    if (kAgpeyaTitleToEntry[f.$2] == entryId) return '$kAgpeyaBase$slug/${f.$1}.opus';
+  }
+  return null;
+}
+
 /// إزاحة بداية الصلاة جوه ملف التسجيل بالمللي ثانية، للملفات اللي فيها أكتر من صلاة
 /// (زي «الغروب والنوم» عند عادل ماهر وجرجس فلتاؤس). المفتاح رابط الملف كامل.
 /// فاضية لحد ما الأرقام الحقيقية تتوفر — مش بنخمّن.

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'app_state.dart';
 import 'audio.dart';
 import 'hosted_audio.dart';
+import 'offline.dart';
 import 'media_bridge.dart';
 
 /// مشغّل الأجبية المشترك: قايمة الصلوات وشاشة الصلاة بيتحكموا في نفس المشغّل،
@@ -29,6 +30,9 @@ class AgpeyaPlayer {
   final ValueNotifier<Duration> position = ValueNotifier(Duration.zero);
   final ValueNotifier<Duration> duration = ValueNotifier(Duration.zero);
 
+  /// نسبة تنزيل الساعة قبل التشغيل (null لو مفيش تنزيل شغال).
+  final ValueNotifier<double?> downloading = ValueNotifier(null);
+
   /// روابط الساعات للقارئ المختار: entryId -> url (بتتحدّث من قايمة الأجبية).
   Map<String, String> links = {};
   String readerName = '';
@@ -47,9 +51,23 @@ class AgpeyaPlayer {
     AppState.prefs.setInt(_posKey(e), _lastSaved);
   }
 
+  /// أوامر كارت الإشعار/شاشة القفل: بتوصل هنا مهما كانت الشاشة المفتوحة.
+  void _onMediaCmd(String c) {
+    if (url.value == null) return;
+    if (c == 'pause' || c == 'stop') {
+      if (playing.value) audio.pause();
+    } else if (c == 'play') {
+      if (!playing.value) audio.play();
+    } else if (c.startsWith('seek:')) {
+      final ms = int.tryParse(c.substring(5));
+      if (ms != null) seekTo(Duration(milliseconds: ms));
+    }
+  }
+
   void _hook() {
     if (_hooked) return;
     _hooked = true;
+    MediaBridge.addListener(_onMediaCmd);
     audio.player.onPositionChanged.listen((p) {
       position.value = p;
       // حفظ دوري كل ٥ ثواني عشان الموضع يفضل لو التطبيق اتقفل فجأة.
@@ -66,7 +84,7 @@ class AgpeyaPlayer {
         // أول لحظة تشغيل حقيقية: هنا بس بنطلب من الخدمة تبدأ (وإلا التطبيق بيقفل).
         MediaBridge.start(
           title: title.value,
-          subtitle: 'الأجبية',
+          subtitle: readerName.isEmpty ? 'الأجبية' : 'الأجبية · $readerName',
           playing: true,
           position: position.value.inMilliseconds,
           duration: duration.value.inMilliseconds,
@@ -74,7 +92,7 @@ class AgpeyaPlayer {
       } else {
         MediaBridge.update(
           title: title.value,
-          subtitle: 'الأجبية',
+          subtitle: readerName.isEmpty ? 'الأجبية' : 'الأجبية · $readerName',
           playing: on,
           position: position.value.inMilliseconds,
           duration: duration.value.inMilliseconds,
@@ -111,6 +129,22 @@ class AgpeyaPlayer {
     url.value = link;
     entryId.value = entry;
     title.value = name;
+    // السيرفر مابيدعمش Range، فالمدة بترجع ٠ والتمرير جوه البث مش ممكن.
+    // بننزّل الساعة مرة واحدة (بتتخزن) ونشغّلها من الجهاز، فالمدة والتمرير يشتغلوا.
+    if (link.startsWith('http')) {
+      final have = await OfflineStore.existing(link);
+      if (have == null) {
+        final prog = OfflineStore.progressOf(link);
+        void onProg() => downloading.value = prog.value;
+        prog.addListener(onProg);
+        try {
+          await OfflineStore.download(link);
+        } finally {
+          prog.removeListener(onProg);
+          downloading.value = null;
+        }
+      }
+    }
     await audio.load(link);
     final d = await audio.player.getDuration();
     if (d != null && d.inMilliseconds > 0) duration.value = d;
@@ -134,7 +168,26 @@ class AgpeyaPlayer {
     position.value = d;
   }
 
+  /// مصدر صوت واحد للتطبيق: أول ما الإنجيل يبدأ، صوت الأجبية يقف فورًا.
+  Future<void> stopForOther() async {
+    if (playing.value) await audio.pause();
+  }
+
   bool isThis(String entry) => url.value != null && entryId.value == entry;
+
+  /// تبديل القارئ من جوه الصلاة: نفس الصلاة، ونفس الموضع اللي واقف فيه.
+  Future<void> switchReader(String name) async {
+    final entry = entryId.value;
+    if (entry.isEmpty) return;
+    final next = agpeyaUrlFor(name, entry);
+    if (next == null) return;
+    final wasPlaying = playing.value;
+    final keep = position.value;
+    readerName = name;
+    await toggle(link: next, entry: entry, name: title.value);
+    if (keep > Duration.zero) await seekTo(keep);
+    if (!wasPlaying) await audio.pause();
+  }
 }
 
 /// توقيتات أجزاء الأجبية داخل ملف الساعة (بداية كل جزء بالمللي ثانية).

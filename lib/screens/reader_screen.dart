@@ -16,6 +16,7 @@ import '../commentary.dart';
 import '../glass.dart';
 import '../offline.dart';
 import '../media_bridge.dart';
+import '../agpeya_player.dart';
 import 'bible_screen.dart';
 import '../highlights.dart';
 import 'search_screen.dart';
@@ -248,7 +249,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
       // متابعة القراءة: الصوت يقف عند أول الآية المحفوظة (من غير تشغيل) فيتطابق مع النص
       await a.seek(Duration(milliseconds: st[widget.startVerse - 1]));
     }
-    if (widget.autoPlay) await a.play();
+    if (widget.autoPlay) {
+      await AgpeyaPlayer.instance.stopForOther();
+      await a.play();
+    }
     MediaBridge.onCommand = _onMediaCommand;
     // خدمة الميديا بتتبدأ لحظة التشغيل الفعلي، مش مع فتح شاشة القارئ.
     if (a.player.state == PlayerState.playing) {
@@ -806,6 +810,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_playing) {
       await a.pause();
     } else {
+      // مصدر صوت واحد: صوت الأجبية يقف قبل ما الإنجيل يبدأ.
+      await AgpeyaPlayer.instance.stopForOther();
       await a.play();
     }
   }

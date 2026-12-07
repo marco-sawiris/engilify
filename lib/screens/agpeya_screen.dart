@@ -59,12 +59,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     'الغروب والنوم': 'تسجيل واحد بيبدأ بالغروب وبعده النوم',
   };
 
-  static const _titleToEntry = {
-    'باكر': 'agpeya-prime', 'الساعة الثالثة': 'agpeya-terce', 'الساعة السادسة': 'agpeya-sext',
-    'الساعة التاسعة': 'agpeya-none', 'الغروب': 'agpeya-vespers', 'النوم': 'agpeya-compline',
-    'نصف الليل (الخدمة الأولى)': 'agpeya-night1', 'نصف الليل (الخدمة الثانية)': 'agpeya-night2',
-    'نصف الليل (الخدمة الثالثة)': 'agpeya-night3',
-  };
+  static const _titleToEntry = kAgpeyaTitleToEntry;
 
   /// ملفات القارئ المختار: entryId -> (url, عنوان) للي ليه صلاة مطابقة، والباقي (مقدمة، ملف مجمّع) لوحده.
   (Map<String, String>, List<(String, String)>) _filesFor() {

@@ -66,6 +66,25 @@ void main() {
     await shot(EntryScreen(entry: terce), 'agpeya-terce-audio');
     await shot(const ChaptersScreen(bookIndex: 40), 'chapters-latin');
 
+    // قايمة القرّاء من جوه شاشة الصلاة
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(EntryScreen(entry: terce)));
+      await Future<void>.delayed(const Duration(milliseconds: 1400));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    final mic = find.byIcon(Icons.record_voice_over_outlined);
+    // ignore: avoid_print
+    print('READERBTN=${mic.evaluate().length}');
+    if (mic.evaluate().isNotEmpty) {
+      await tester.tap(mic.first, warnIfMissed: false);
+      for (var k = 0; k < 6; k++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('statenotes/agpeya-readers.png'));
+
     // نفس الشاشة ولوحة عِش الأجواء مفتوحة (الخط / الأصوات المحيطة / الصور / المشاهد)
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() async {

@@ -74,6 +74,12 @@ class MediaService : Service() {
         // أي مسار بيوصل هنا لازم يكون في الفورجراوند قبل أي شغل تاني.
         goForeground()
         val cmd = intent?.getStringExtra(EXTRA_CMD)
+        if (cmd == "stop") {
+            // زرار الإيقاف في الكارت: نوقف الصوت في الدارت ونقفل الخدمة والإشعار نهائي.
+            emit("stop")
+            releaseSession()
+            return START_NOT_STICKY
+        }
         if (cmd != null) emit(cmd)
         return START_NOT_STICKY
     }
@@ -173,13 +179,14 @@ class MediaService : Service() {
             .addAction(android.R.drawable.ic_media_previous, "السابق", actionIntent("prev"))
             .addAction(playPauseIcon, playPauseLabel, actionIntent(playPauseCmd))
             .addAction(android.R.drawable.ic_media_next, "التالي", actionIntent("next"))
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف", actionIntent("stop"))
 
         val s = session
         if (s != null) {
             builder.setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle()
                     .setMediaSession(s.sessionToken)
-                    .setShowActionsInCompactView(0, 1, 2)
+                    .setShowActionsInCompactView(1, 2, 3)
             )
         }
         return builder.build()
@@ -221,7 +228,8 @@ class MediaService : Service() {
             PlaybackStateCompat.ACTION_PLAY_PAUSE or
             PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
             PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
-            PlaybackStateCompat.ACTION_SEEK_TO
+            PlaybackStateCompat.ACTION_SEEK_TO or
+            PlaybackStateCompat.ACTION_STOP
         s.setPlaybackState(
             PlaybackStateCompat.Builder()
                 .setActions(actions)

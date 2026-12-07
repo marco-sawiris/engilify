@@ -20,13 +20,25 @@ class MediaBridge {
   /// بيتظبط من شاشة القراءة.
   static void Function(String cmd)? onCommand;
 
+  /// مستمعين دائمين (زي مشغّل الأجبية) بيوصلهم الأمر مهما كانت الشاشة المفتوحة.
+  static final List<void Function(String)> listeners = <void Function(String)>[];
+  static void addListener(void Function(String) f) {
+    if (!listeners.contains(f)) listeners.add(f);
+  }
+  static void removeListener(void Function(String) f) => listeners.remove(f);
+
   static void _ensure() {
     if (_ready) return;
     _ready = true;
     _ch.setMethodCallHandler((call) async {
       if (call.method == 'cmd') {
         final c = (call.arguments as String?) ?? '';
-        if (c.isNotEmpty) onCommand?.call(c);
+        if (c.isNotEmpty) {
+          onCommand?.call(c);
+          for (final f in List.of(listeners)) {
+            f(c);
+          }
+        }
       }
       return null;
     });

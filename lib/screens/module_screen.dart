@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../agpeya_player.dart';
+import '../hosted_audio.dart';
 import '../app_state.dart';
 import '../bible.dart';
 import '../reading_plan.dart' show arNum, uiNum;
@@ -286,6 +287,7 @@ class _EntryScreenState extends State<EntryScreen> {
     _load();
     if (widget.entry.moduleId == 'agpeya') {
       AgpeyaTimings.load();
+      AgpeyaPlayer.instance.downloading.addListener(_onDownload);
       AgpeyaPlayer.instance.position.addListener(_onAudioPos);
     }
   }
@@ -311,6 +313,7 @@ class _EntryScreenState extends State<EntryScreen> {
   void dispose() {
     if (widget.entry.moduleId == 'agpeya') {
       AgpeyaPlayer.instance.position.removeListener(_onAudioPos);
+      AgpeyaPlayer.instance.downloading.removeListener(_onDownload);
     }
     super.dispose();
   }
@@ -378,9 +381,11 @@ class _EntryScreenState extends State<EntryScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(
-                          part >= 0 && part < secs.length
-                              ? 'دلوقتي: ${secs[part].title}'
-                              : 'استماع: ${e.title}',
+                          p.downloading.value != null
+                              ? 'بيتحمّل ${((p.downloading.value ?? 0) * 100).round()}% — مرة واحدة عشان التمرير يشتغل'
+                              : part >= 0 && part < secs.length
+                                  ? 'دلوقتي: ${secs[part].title}'
+                                  : 'استماع: ${e.title}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
@@ -389,6 +394,11 @@ class _EntryScreenState extends State<EntryScreen> {
                           textDirection: TextDirection.ltr,
                           style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
                     ]),
+                  ),
+                  IconButton(
+                    tooltip: 'تغيير القارئ',
+                    icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
+                    onPressed: _showReaderSheet,
                   ),
                   ]),
                   SizedBox(
@@ -433,6 +443,57 @@ class _EntryScreenState extends State<EntryScreen> {
         ? await LocalContent.sections(widget.entry.moduleId, widget.entry.id)
         : await AgpeyaContent.sections(widget.entry.id);
     if (mounted && s != null && s.isNotEmpty) setState(() => _loaded = s);
+  }
+
+  void _onDownload() {
+    if (mounted) setState(() {});
+  }
+
+  /// قايمة القرّاء: التبديل بيحافظ على نفس الصلاة ونفس الموضع.
+  void _showReaderSheet() {
+    final p = AgpeyaPlayer.instance;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (ctx) => GlassSheet(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('قارئ الصلاة',
+                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                const Text('التبديل بيحافظ على نفس الصلاة ونفس الموضع اللي واقف فيه.',
+                    style: TextStyle(color: Colors.white60, fontSize: 12)),
+                const SizedBox(height: 8),
+                for (final name in kAgpeyaReaderSlug.keys)
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    title: Text(name,
+                        style: TextStyle(
+                            color: name == p.readerName ? cyan : Colors.white,
+                            fontSize: 15,
+                            fontWeight: name == p.readerName ? FontWeight.w800 : FontWeight.w500)),
+                    trailing: name == p.readerName
+                        ? const Icon(Icons.check_rounded, color: cyan, size: 18)
+                        : null,
+                    onTap: () async {
+                      Navigator.pop(ctx);
+                      await p.switchReader(name);
+                      if (mounted) setState(() {});
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// الضغط على جزء بينقل الصوت لبدايته — بيشتغل بس لما توقيتات الأجزاء تكون موجودة.
