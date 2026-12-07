@@ -465,16 +465,16 @@ class _EntryScreenState extends State<EntryScreen> {
                       style: TextStyle(color: Color(0xFFFF8A80), fontSize: 11.5));
                 }
                 if (choice) {
-                  return Text('تنزيل مرة واحدة، أو بث من غير تحميل',
-                      maxLines: 1,
+                  return Text('تحميل واستماع أوفلاين، أو بث مباشر',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5));
+                      style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5, height: 1.35));
                 }
                 if (streaming) {
-                  return Text('نزّل الساعة لو عايز تمرير وتشغيل أوفلاين',
-                      maxLines: 1,
+                  return Text('حمّل الساعة واستمع أوفلاين لتجربة أفضل',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11.5));
+                      style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11.5, height: 1.35));
                 }
                 return Wrap(
                   spacing: 8,
@@ -541,7 +541,7 @@ class _EntryScreenState extends State<EntryScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5, fontWeight: FontWeight.w800),
                           ),
-                          child: Text(mbTotal == null ? 'نزّل الساعة' : 'نزّل $mbTotal ميجا'),
+                          child: Text(mbTotal == null ? 'تحميل الساعة' : 'تحميل $mbTotal ميجا'),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -574,8 +574,8 @@ class _EntryScreenState extends State<EntryScreen> {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         icon: const Icon(Icons.download_rounded, size: 16),
-                        label: Text(mbTotal == null ? 'نزّل الساعة' : 'نزّل الساعة ($mbTotal ميجا)',
-                            style: const TextStyle(fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w800)),
+                        label: const Text('تحميل واستماع أوفلاين',
+                            style: TextStyle(fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w800)),
                       ),
                     ]),
                   );
