@@ -42,7 +42,7 @@ class SplashScreen extends StatelessWidget {
         SafeArea(
           child: Column(children: [
             const Spacer(flex: 23),
-            const Text('إنجيلي فاي',
+            const Text('إنجىلى فاى',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: 0)),
             const SizedBox(height: 10),
