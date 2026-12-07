@@ -491,7 +491,9 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
+        // البوستر بنفس تأطير الفيديو (الارتفاع كامل والعرض بيتقص) عشان التبديل
+        // بين الصورة والفيديو مايعملش قفزة في التكوين.
+        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.fitHeight),
         if (c != null && c.value.isInitialized)
           VideoFill(
             width: c.value.size.width,

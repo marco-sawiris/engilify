@@ -3846,14 +3846,11 @@ class _PreviewLoopState extends State<_PreviewLoop> {
   Widget build(BuildContext context) {
     final c = _c;
     if (c == null || !c.value.isInitialized) return const SizedBox.expand();
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: c.value.size.width,
-        height: c.value.size.height,
-        child: VideoPlayer(c),
-      ),
+    // نفس قاعدة الخلفية: الارتفاع قد المربع، والعرض بيتقص من الجنبين، مفيش تمديد.
+    return VideoFill(
+      width: c.value.size.width,
+      height: c.value.size.height,
+      child: VideoPlayer(c),
     );
   }
 }
