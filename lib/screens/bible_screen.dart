@@ -1065,9 +1065,9 @@ class _ChapterGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: chapters.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
+        crossAxisCount: 6,
+        crossAxisSpacing: 6,
+        mainAxisSpacing: 6,
         childAspectRatio: 1,
       ),
       itemBuilder: (context, i) {
@@ -1119,7 +1119,7 @@ class _ChapterCircle extends StatelessWidget {
                 color: hasAudio
                     ? primary.withValues(alpha: 0.55)
                     : fg.withValues(alpha: 0.16),
-                width: 1.2,
+                width: 1,
               ),
             ),
             child: Text(
@@ -1127,7 +1127,7 @@ class _ChapterCircle extends StatelessWidget {
               textDirection: TextDirection.rtl,
               style: TextStyle(
                 color: hasAudio ? Colors.white : fg.withValues(alpha: 0.42),
-                fontSize: 19,
+                fontSize: 15.5,
                 fontWeight: FontWeight.w700,
                 fontFamily: 'Cairo',
               ),
@@ -1139,20 +1139,20 @@ class _ChapterCircle extends StatelessWidget {
             end: 0,
             bottom: 0,
             child: Container(
-              width: 22,
-              height: 22,
+              width: 14,
+              height: 14,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: const Color(0xFF160D22),
                 border: Border.all(
                   color: _amberSoft.withValues(alpha: 0.85),
-                  width: 1.2,
+                  width: 1,
                 ),
               ),
               child: const Icon(
                 Icons.lock_rounded,
-                size: 11,
+                size: 8,
                 color: _amberSoft,
               ),
             ),
