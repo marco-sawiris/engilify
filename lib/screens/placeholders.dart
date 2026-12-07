@@ -344,8 +344,8 @@ class _SectionCardState extends State<_SectionCard> {
                 end: Alignment.bottomCenter,
                 colors: on
                     ? [
-                        const Color(0xFF0C2131).withValues(alpha: 0.86),
-                        const Color(0xFF07121D).withValues(alpha: 0.93),
+                        const Color(0xFF0E3140).withValues(alpha: 0.84),
+                        const Color(0xFF04090F).withValues(alpha: 0.94),
                       ]
                     : [
                         const Color(0xFF0A1424).withValues(alpha: 0.86),
@@ -371,15 +371,15 @@ class _SectionCardState extends State<_SectionCard> {
                         end: Alignment.bottomCenter,
                         colors: on
                             ? [
-                                Colors.white.withValues(alpha: 0.16),
-                                Colors.white.withValues(alpha: 0.035),
-                                Colors.white.withValues(alpha: 0.0),
+                                const Color(0xFFBFEFFF).withValues(alpha: 0.11),
+                                const Color(0xFFBFEFFF).withValues(alpha: 0.035),
+                                const Color(0xFFBFEFFF).withValues(alpha: 0.0),
                               ]
                             : [
                                 Colors.white.withValues(alpha: 0.10),
                                 Colors.white.withValues(alpha: 0.0),
                               ],
-                        stops: on ? const [0.0, 0.35, 0.62] : const [0.0, 0.45],
+                        stops: on ? const [0.0, 0.30, 0.60] : const [0.0, 0.45],
                       ),
                     ),
                   ),
@@ -400,11 +400,11 @@ class _SectionCardState extends State<_SectionCard> {
         top: -14,
         bottom: -14,
         child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 13, sigmaY: 13),
+          imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(30),
-              color: const Color(0xFF29C7E6).withValues(alpha: 0.26),
+              color: const Color(0xFF1E7FD0).withValues(alpha: 0.10),
             ),
           ),
         ),
