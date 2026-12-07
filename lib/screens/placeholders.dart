@@ -20,7 +20,10 @@ class _PlaceholderScreen extends StatelessWidget {
 
   final SectionCardStyle sectionStyle;
 
-  const _PlaceholderScreen({required this.title, required this.intro, required this.icon, required this.items, this.sectionStyle = SectionCardStyle.frosted});
+  /// رقم الكارت المتحَدد (للعرض في الرندر)، أو null.
+  final int? selectedSection;
+
+  const _PlaceholderScreen({required this.title, required this.intro, required this.icon, required this.items, this.sectionStyle = SectionCardStyle.frosted, this.selectedSection});
 
   @override
   Widget build(BuildContext context) {
@@ -72,10 +75,11 @@ class _PlaceholderScreen extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
                       child: Text('الأقسام', style: TextStyle(color: fg.withValues(alpha: 0.9), fontSize: 14, fontWeight: FontWeight.w800)),
                     ),
-                    ...items.map((it) => Padding(
+                    ...items.asMap().entries.map((e) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _SectionCard(
                             style: sectionStyle,
+                            selected: selectedSection == e.key,
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -94,9 +98,9 @@ class _PlaceholderScreen extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(it.title, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
+                                      Text(e.value.title, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
                                       const SizedBox(height: 5),
-                                      Text(it.note, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 12, height: 1.65)),
+                                      Text(e.value.note, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 12, height: 1.65)),
                                       const SizedBox(height: 9),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -105,7 +109,7 @@ class _PlaceholderScreen extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(20),
                                           border: Border.all(color: accent.withValues(alpha: 0.2)),
                                         ),
-                                        child: Text(it.status, style: TextStyle(color: accent.withValues(alpha: 0.95), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                                        child: Text(e.value.status, style: TextStyle(color: accent.withValues(alpha: 0.95), fontSize: 10.5, fontWeight: FontWeight.w700)),
                                       ),
                                     ],
                                   ),
@@ -127,12 +131,14 @@ class _PlaceholderScreen extends StatelessWidget {
 
 class KatamerosScreen extends StatelessWidget {
   final SectionCardStyle sectionStyle;
-  const KatamerosScreen({super.key, this.sectionStyle = SectionCardStyle.frosted});
+  final int? selectedSection;
+  const KatamerosScreen({super.key, this.sectionStyle = SectionCardStyle.frosted, this.selectedSection});
 
   @override
   Widget build(BuildContext context) {
     return _PlaceholderScreen(
       sectionStyle: sectionStyle,
+      selectedSection: selectedSection,
       title: 'القطمارس',
       icon: Icons.calendar_month_rounded,
       intro: 'القطمارس هو ترتيب القراءات اليومية (بولس، كاثوليكون، أعمال، إنجيل) حسب السنة القبطية. الشاشة جاهزة، لكن جدول القراءات نفسه لسه مش محمّل: الجدول الكامل لسه مش متاح.',
@@ -147,12 +153,14 @@ class KatamerosScreen extends StatelessWidget {
 
 class KhulagyScreen extends StatelessWidget {
   final SectionCardStyle sectionStyle;
-  const KhulagyScreen({super.key, this.sectionStyle = SectionCardStyle.frosted});
+  final int? selectedSection;
+  const KhulagyScreen({super.key, this.sectionStyle = SectionCardStyle.frosted, this.selectedSection});
 
   @override
   Widget build(BuildContext context) {
     return _PlaceholderScreen(
       sectionStyle: sectionStyle,
+      selectedSection: selectedSection,
       title: 'الخولاجي',
       icon: Icons.auto_awesome_rounded,
       intro: 'الخولاجي هو كتاب التسبحة والتماجيد القبطية. الشاشة جاهزة، والنصوص واللحن الصوتي لسه مش مضافين لحد ما يتوثقوا.',
@@ -182,73 +190,45 @@ enum SectionCardStyle {
   topGlow,
 
   /// زجاج غامق حقيقي: بلور للخلفية + تعبئة كحلي أفتح من الخلفية + لمعة بيضا من
-  /// فوق + إطار رفيع جدًا ١٢٪.
+  /// فوق + إطار رفيع جدًا ١٢٪. لما الكارت يبقى متحدد/مضغوط بيفتح شوية، الحد
+  /// بيبقى أزرق رفيع، وبتطلع منه هالة زرقا حواليه.
   darkGlass,
 }
 
-class _SectionCard extends StatelessWidget {
+class _SectionCard extends StatefulWidget {
   final SectionCardStyle style;
+
+  /// الحالة المتحَددة: الكارت بيفتح شوية، الحد يبقى أزرق رفيع، وبتطلع منه هالة زرقا.
+  final bool selected;
   final Widget child;
-  const _SectionCard({required this.style, required this.child});
+  const _SectionCard({required this.style, required this.child, this.selected = false});
+
+  @override
+  State<_SectionCard> createState() => _SectionCardState();
+}
+
+class _SectionCardState extends State<_SectionCard> {
+  bool _down = false;
 
   @override
   Widget build(BuildContext context) {
+    final style = widget.style;
+    final child = widget.child;
+    final on = widget.selected || _down;
+
     if (style == SectionCardStyle.frosted) {
       return GlassCard(padding: const EdgeInsets.all(15), child: child);
     }
     if (style == SectionCardStyle.darkGlass) {
-      final rd = BorderRadius.circular(28);
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: rd,
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF02060E).withValues(alpha: 0.45),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: rd,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: rd,
-                // أفتح من الخلفية عشان السطح يبان، وغامق عشان النص يقرأ.
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFF0E1A2D).withValues(alpha: 0.80),
-                    const Color(0xFF070E1A).withValues(alpha: 0.88),
-                  ],
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.9),
-              ),
-              child: Stack(children: [
-                // لمعة بيضا نازلة من فوق وبتدوب في نص الكارت.
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: rd,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.white.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0.0)],
-                          stops: const [0.0, 0.45],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(padding: const EdgeInsets.all(15), child: child),
-              ]),
-            ),
-          ),
-        ),
+      final card = _glassBody(on: on, child: child);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _down = true),
+        onTapUp: (_) => setState(() => _down = false),
+        onTapCancel: () => setState(() => _down = false),
+        child: on
+            ? Stack(clipBehavior: Clip.none, children: [_halo(), card])
+            : card,
       );
     }
     if (style == SectionCardStyle.topGlow) {
@@ -286,6 +266,7 @@ class _SectionCard extends StatelessWidget {
         Padding(padding: const EdgeInsets.all(15), child: child),
       ]);
     }
+
     final r = BorderRadius.circular(28);
     final milky = style == SectionCardStyle.milkFade;
     // اللبن = نفس درجة فروستد الكارت العلوي: أبيض مايل للأزرق فوق تمويه الخلفية.
@@ -331,4 +312,101 @@ class _SectionCard extends StatelessWidget {
       child: ClipRRect(borderRadius: r, child: inner),
     );
   }
+
+  /// جسم الكارت الزجاجي الغامق. العادي أغمق، والمتحَدد بيفتح ويبقى فيه لمسة زرقا.
+  Widget _glassBody({required bool on, required Widget child}) {
+    final rb = BorderRadius.circular(28);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: rb,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF02060E).withValues(alpha: 0.45),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+          if (on)
+            BoxShadow(
+              color: const Color(0xFF29C7E6).withValues(alpha: 0.30),
+              blurRadius: 30,
+            ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: rb,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: rb,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: on
+                    ? [
+                        const Color(0xFF0C2131).withValues(alpha: 0.86),
+                        const Color(0xFF07121D).withValues(alpha: 0.93),
+                      ]
+                    : [
+                        const Color(0xFF0A1424).withValues(alpha: 0.86),
+                        const Color(0xFF050A12).withValues(alpha: 0.92),
+                      ],
+              ),
+              border: Border.all(
+                color: on
+                    ? const Color(0xFF8FD9F2).withValues(alpha: 0.24)
+                    : Colors.white.withValues(alpha: 0.12),
+                width: on ? 1.0 : 0.9,
+              ),
+            ),
+            child: Stack(children: [
+              // لمعة نازلة من فوق وبتدوب.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: rb,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: on
+                            ? [
+                                Colors.white.withValues(alpha: 0.16),
+                                Colors.white.withValues(alpha: 0.035),
+                                Colors.white.withValues(alpha: 0.0),
+                              ]
+                            : [
+                                Colors.white.withValues(alpha: 0.10),
+                                Colors.white.withValues(alpha: 0.0),
+                              ],
+                        stops: on ? const [0.0, 0.35, 0.62] : const [0.0, 0.45],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(padding: const EdgeInsets.all(15), child: child),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// هالة زرقا مموّهة حوالين الكارت في الحالة المتحَددة.
+  Widget _halo() => Positioned(
+        left: -14,
+        right: -14,
+        top: -14,
+        bottom: -14,
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 13, sigmaY: 13),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              color: const Color(0xFF29C7E6).withValues(alpha: 0.26),
+            ),
+          ),
+        ),
+      );
 }

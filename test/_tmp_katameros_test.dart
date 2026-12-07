@@ -48,5 +48,26 @@ void main() {
     await shot(SectionCardStyle.topGlow, 'c-top-glow');
     await shot(SectionCardStyle.darkGlass, 'd-katameros-dark-glass');
     await shot2(const KhulagyScreen(sectionStyle: SectionCardStyle.darkGlass), 'd-khulagi-dark-glass');
+    await shot(SectionCardStyle.darkGlass, 'f-katameros-normal');
+    await shot2(const KatamerosScreen(sectionStyle: SectionCardStyle.darkGlass, selectedSection: 2), 'f-katameros-selected');
+  });
+
+  testWidgets('pressing a section card turns on the selected look', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(const KatamerosScreen(sectionStyle: SectionCardStyle.darkGlass)));
+    await tester.pump(const Duration(milliseconds: 400));
+    final before = tester.widgetList(find.byType(ImageFiltered)).length;
+    final g = await tester.startGesture(tester.getCenter(find.text('قراءات اليوم')));
+    await tester.pump(const Duration(milliseconds: 150));
+    final during = tester.widgetList(find.byType(ImageFiltered)).length;
+    await g.up();
+    await tester.pump();
+    final after = tester.widgetList(find.byType(ImageFiltered)).length;
+    // eslint-disable-next-line avoid_print
+    print('halo layers before=$before during=$during after=$after');
+    expect(during, before + 1);
+    expect(after, before);
   });
 }
