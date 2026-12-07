@@ -31,8 +31,22 @@ void main() {
           find.byType(MaterialApp), matchesGoldenFile('katameros/$name.png'));
     }
 
+    Future<void> shot2(Widget screen, String name) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host(screen));
+        await Future<void>.delayed(const Duration(milliseconds: 1400));
+      });
+      await tester.pump(const Duration(milliseconds: 300));
+      tester.takeException();
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('katameros/$name.png'));
+    }
+
     await shot(SectionCardStyle.whiteFade, 'a-white-fade');
     await shot(SectionCardStyle.milkFade, 'b-milk-fade');
     await shot(SectionCardStyle.topGlow, 'c-top-glow');
+    await shot(SectionCardStyle.darkGlass, 'd-katameros-dark-glass');
+    await shot2(const KhulagyScreen(sectionStyle: SectionCardStyle.darkGlass), 'd-khulagi-dark-glass');
   });
 }

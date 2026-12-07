@@ -146,11 +146,13 @@ class KatamerosScreen extends StatelessWidget {
 }
 
 class KhulagyScreen extends StatelessWidget {
-  const KhulagyScreen({super.key});
+  final SectionCardStyle sectionStyle;
+  const KhulagyScreen({super.key, this.sectionStyle = SectionCardStyle.frosted});
 
   @override
   Widget build(BuildContext context) {
-    return const _PlaceholderScreen(
+    return _PlaceholderScreen(
+      sectionStyle: sectionStyle,
       title: 'الخولاجي',
       icon: Icons.auto_awesome_rounded,
       intro: 'الخولاجي هو كتاب التسبحة والتماجيد القبطية. الشاشة جاهزة، والنصوص واللحن الصوتي لسه مش مضافين لحد ما يتوثقوا.',
@@ -178,6 +180,10 @@ enum SectionCardStyle {
   /// إضاءة من فوق بس: مفيش إطار ولا ظل ولا تعبئة، والقاع والجوانب بيدوبوا في
   /// الخلفية من غير أي حد ظاهر.
   topGlow,
+
+  /// زجاج غامق حقيقي: بلور للخلفية + تعبئة كحلي أفتح من الخلفية + لمعة بيضا من
+  /// فوق + إطار رفيع جدًا ١٢٪.
+  darkGlass,
 }
 
 class _SectionCard extends StatelessWidget {
@@ -189,6 +195,61 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (style == SectionCardStyle.frosted) {
       return GlassCard(padding: const EdgeInsets.all(15), child: child);
+    }
+    if (style == SectionCardStyle.darkGlass) {
+      final rd = BorderRadius.circular(28);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: rd,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF02060E).withValues(alpha: 0.45),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: rd,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: rd,
+                // أفتح من الخلفية عشان السطح يبان، وغامق عشان النص يقرأ.
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFF1B2C46).withValues(alpha: 0.70),
+                    const Color(0xFF101D32).withValues(alpha: 0.78),
+                  ],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.9),
+              ),
+              child: Stack(children: [
+                // لمعة بيضا نازلة من فوق وبتدوب في نص الكارت.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: rd,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.white.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0.0)],
+                          stops: const [0.0, 0.45],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(padding: const EdgeInsets.all(15), child: child),
+              ]),
+            ),
+          ),
+        ),
+      );
     }
     if (style == SectionCardStyle.topGlow) {
       // مفيش أي سطح: إضاءة بيضا من فوق بتخفت لحد ما تخلص قبل آخر الكارت،
