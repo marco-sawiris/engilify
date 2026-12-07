@@ -36,8 +36,14 @@ class AgpeyaPlayer {
   /// رابط التنزيل اللي فشل، عشان الشاشة تعرض رسالة وزرار «جرّب تاني».
   final ValueNotifier<String?> downloadError = ValueNotifier(null);
 
-  /// الساعة الحالية بقت متخزّنة على الجهاز (جاهز أوفلاين).
-  final ValueNotifier<bool> offlineReady = ValueNotifier(false);
+  /// الساعات المتخزّنة على الجهاز (جاهز أوفلاين).
+  final ValueNotifier<Set<String>> localLinks = ValueNotifier(<String>{});
+
+  /// الساعة اللي بتتشغّل بث مباشر دلوقتي (من غير تحميل).
+  final ValueNotifier<String?> streamingLink = ValueNotifier(null);
+
+  /// بيتحرك لما فحص الساعة يخلص، عشان الشاشة تعرض الحجم والاختيار.
+  final ValueNotifier<int> probeTick = ValueNotifier(0);
 
   String? _lastLink;
   String? _lastEntry;
@@ -122,8 +128,14 @@ class AgpeyaPlayer {
     });
   }
 
-  /// يشغّل رابط ساعة معيّنة، أو يوقف/يكمّل لو نفس الرابط شغال.
-  Future<void> toggle({required String link, required String entry, required String name}) async {
+  /// يشغّل ساعة: بتنزيل (مرة واحدة وتشتغل أوفلاين) أو بث مباشر من غير تحميل.
+  /// مفيش تنزيل بيبدأ لوحده: المستخدم هو اللي بيدوس.
+  Future<void> _start({
+    required String link,
+    required String entry,
+    required String name,
+    required bool download,
+  }) async {
     _hook();
     if (url.value == link) {
       if (playing.value) {
@@ -143,13 +155,9 @@ class AgpeyaPlayer {
     entryId.value = entry;
     title.value = name;
     downloadError.value = null;
-    offlineReady.value = false;
-    // السيرفر مابيدعمش Range، فالمدة بترجع ٠ والتمرير جوه البث مش ممكن.
-    // بننزّل الساعة مرة واحدة (بتتخزن) ونشغّلها من الجهاز، فالمدة والتمرير يشتغلوا.
-    if (link.startsWith('http') && OfflineStore.allowed(link)) {
-      final have = await OfflineStore.existing(link);
-      offlineReady.value = have != null;
-      if (have != null) OfflineStore.totalOf(link).value = await have.length();
+    streamingLink.value = null;
+    if (download && link.startsWith('http') && OfflineStore.allowed(link)) {
+      var have = await OfflineStore.existing(link);
       if (have == null) {
         final prog = OfflineStore.progressOf(link);
         void onProg() => downloading.value = prog.value;
@@ -168,10 +176,17 @@ class AgpeyaPlayer {
           url.value = null;
           return;
         }
-        offlineReady.value = true;
-        // سطر «بتتنزّل مرة واحدة» يتعرض أول مرة بس.
+        have = await OfflineStore.existing(link);
+      }
+      if (have != null) {
+        _markLocal(link);
+        OfflineStore.totalOf(link).value = await have.length();
+        // سطر «بتتنزّل مرة واحدة» بيتعرض أول مرة بس.
         AppState.prefs.setBool('agpeya_dl_note_seen', true);
       }
+    } else if (link.startsWith('http')) {
+      // بث مباشر: السيرفر مابيدعمش Range، فمفيش مدة ولا تمرير في البث.
+      streamingLink.value = link;
     }
     await audio.load(link);
     final d = await audio.player.getDuration();
@@ -190,6 +205,39 @@ class AgpeyaPlayer {
     await audio.play();
   }
 
+  void _markLocal(String link) {
+    if (!localLinks.value.contains(link)) {
+      localLinks.value = {...localLinks.value, link};
+    }
+  }
+
+  /// فحص ساعة قبل ما تتشغّل: متخزنة على الجهاز ولا لأ، وحجمها لو معروف.
+  Future<void> probe(String link) async {
+    if (!link.startsWith('http') || !OfflineStore.allowed(link)) return;
+    final have = await OfflineStore.existing(link);
+    if (have != null) {
+      _markLocal(link);
+      if (OfflineStore.totalOf(link).value == null) {
+        OfflineStore.totalOf(link).value = await have.length();
+      }
+    } else {
+      await OfflineStore.probeSize(link);
+    }
+    probeTick.value++;
+  }
+
+  /// زرار التشغيل العادي: الساعة المتخزّنة بتشتغل من الجهاز، وغيرها بث مباشر.
+  Future<void> toggle({required String link, required String entry, required String name}) =>
+      _start(link: link, entry: entry, name: name, download: localLinks.value.contains(link));
+
+  /// «نزّل الساعة»: تنزيل بدوس المستخدم، وبعدين تشغيل من الجهاز.
+  Future<void> downloadAndPlay({required String link, required String entry, required String name}) =>
+      _start(link: link, entry: entry, name: name, download: true);
+
+  /// «اسمع من غير تحميل»: بث مباشر فورًا من غير تنزيل.
+  Future<void> playStreaming({required String link, required String entry, required String name}) =>
+      _start(link: link, entry: entry, name: name, download: false);
+
   Future<void> seekTo(Duration d) async {
     _hook();
     await audio.seek(d);
@@ -201,7 +249,7 @@ class AgpeyaPlayer {
     final l = _lastLink, e = _lastEntry, n = _lastName;
     if (l == null || e == null || n == null) return;
     url.value = null;
-    await toggle(link: l, entry: e, name: n);
+    await downloadAndPlay(link: l, entry: e, name: n);
   }
 
   /// مصدر صوت واحد للتطبيق: أول ما الإنجيل يبدأ، صوت الأجبية يقف فورًا.
@@ -219,8 +267,14 @@ class AgpeyaPlayer {
     if (next == null) return;
     final wasPlaying = playing.value;
     final keep = position.value;
+    final wasStreaming = streamingLink.value != null;
     readerName = name;
-    await toggle(link: next, entry: entry, name: title.value);
+    await _start(
+      link: next,
+      entry: entry,
+      name: title.value,
+      download: !wasStreaming || localLinks.value.contains(next),
+    );
     if (keep > Duration.zero) await seekTo(keep);
     if (!wasPlaying) await audio.pause();
   }

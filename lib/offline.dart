@@ -49,6 +49,24 @@ class OfflineStore {
   static ValueNotifier<int?> totalOf(String url) =>
       _total.putIfAbsent(url, () => ValueNotifier<int?>(null));
 
+  /// حجم الملف من السيرفر من غير تنزيل (عشان زرار «نزّل 13 ميجا»).
+  static Future<void> probeSize(String url) async {
+    if (!allowed(url) || totalOf(url).value != null) return;
+    final client = HttpClient();
+    try {
+      final req = await client.headUrl(Uri.parse(url));
+      final res = await req.close();
+      if (res.statusCode == 200 && res.contentLength > 0) {
+        totalOf(url).value = res.contentLength;
+      }
+      await res.drain<void>();
+    } catch (_) {
+      // من غير حجم معروف الشاشة بتكتب «نزّل الساعة» وخلاص.
+    } finally {
+      client.close();
+    }
+  }
+
   static Future<bool> download(String url) async {
     if (!allowed(url)) return false;
     final p = progressOf(url);

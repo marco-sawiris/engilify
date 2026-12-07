@@ -290,8 +290,15 @@ class _EntryScreenState extends State<EntryScreen> {
       AgpeyaTimings.load();
       AgpeyaPlayer.instance.downloading.addListener(_onDownload);
       AgpeyaPlayer.instance.downloadError.addListener(_onDownload);
-      AgpeyaPlayer.instance.offlineReady.addListener(_onDownload);
+      AgpeyaPlayer.instance.localLinks.addListener(_onDownload);
+      AgpeyaPlayer.instance.streamingLink.addListener(_onDownload);
+      AgpeyaPlayer.instance.probeTick.addListener(_onDownload);
       AgpeyaPlayer.instance.position.addListener(_onAudioPos);
+      // فحص الساعة: متخزنة ولا لأ وحجمها — عشان الاختيار يبان بالحجم الصح.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final l = AgpeyaPlayer.instance.links[widget.entry.id];
+        if (l != null) AgpeyaPlayer.instance.probe(l);
+      });
     }
   }
 
@@ -318,7 +325,9 @@ class _EntryScreenState extends State<EntryScreen> {
       AgpeyaPlayer.instance.position.removeListener(_onAudioPos);
       AgpeyaPlayer.instance.downloading.removeListener(_onDownload);
       AgpeyaPlayer.instance.downloadError.removeListener(_onDownload);
-      AgpeyaPlayer.instance.offlineReady.removeListener(_onDownload);
+      AgpeyaPlayer.instance.localLinks.removeListener(_onDownload);
+      AgpeyaPlayer.instance.streamingLink.removeListener(_onDownload);
+      AgpeyaPlayer.instance.probeTick.removeListener(_onDownload);
     }
     super.dispose();
   }
@@ -350,7 +359,10 @@ class _EntryScreenState extends State<EntryScreen> {
               final mine = curUrl == link;
               final dl = p.downloading.value;
               final dlErr = p.downloadError.value == link;
-              final ready = p.offlineReady.value && mine;
+              final hasLocal = p.localLinks.value.contains(link);
+              final streaming = mine && p.streamingLink.value == link;
+              // قبل أي تشغيل: اختار تنزيل ولا بث. مفيش تنزيل بيبدأ لوحده.
+              final choice = !mine && dl == null && !dlErr && !hasLocal;
               final noteSeen = AppState.prefs.getBool('agpeya_dl_note_seen') ?? false;
               final pct = dl == null ? 0 : (dl * 100).round().clamp(0, 100);
               final bytes = OfflineStore.totalOf(link).value;
@@ -368,6 +380,236 @@ class _EntryScreenState extends State<EntryScreen> {
                       ? 0.0
                       : (now.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
               final part = AgpeyaTimings.indexAt(e.id, now);
+
+              final String headline = dl != null
+                  ? (mbTotal == null ? 'بيتنزّل $pct٪' : 'بيتنزّل $pct٪ · $mbNow من $mbTotal ميجا')
+                  : dlErr
+                      ? 'التنزيل مكملش'
+                      : streaming
+                          ? 'بث مباشر'
+                          : part >= 0 && part < secs.length
+                              ? 'دلوقتي: ${secs[part].title}'
+                              : 'استماع: ${e.title}';
+
+              Widget leading() {
+                if (dl != null) {
+                  return SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: CustomPaint(
+                      painter: ProgressRingPainter(frac),
+                      child: const Center(
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white70),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                if (dlErr) {
+                  return GestureDetector(
+                    onTap: () => p.retryDownload(),
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: CustomPaint(
+                        painter: ProgressRingPainter(0),
+                        child: const Center(child: Icon(Icons.refresh_rounded, color: cyan, size: 26)),
+                      ),
+                    ),
+                  );
+                }
+                if (choice) {
+                  return const SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: Center(child: Icon(Icons.headphones_rounded, color: cyan, size: 26)),
+                  );
+                }
+                return GestureDetector(
+                  onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
+                  child: SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: CustomPaint(
+                      painter: ProgressRingPainter(frac),
+                      child: Center(
+                        child: Icon(
+                          mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 26,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              Widget sub() {
+                if (dl != null) {
+                  return Text(
+                    noteSeen
+                        ? 'بينزل من النت — استنى يخلص وشغّل عادي'
+                        : 'الساعة بتتنزّل مرة واحدة وتشتغل بعدها أوفلاين',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11.5),
+                  );
+                }
+                if (dlErr) {
+                  return const Text('اتأكد من النت وجرّب تاني',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(0xFFFF8A80), fontSize: 11.5));
+                }
+                if (choice) {
+                  return Text('تنزيل مرة واحدة، أو بث من غير تحميل',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5));
+                }
+                if (streaming) {
+                  return Text('نزّل الساعة لو عايز تمرير وتشغيل أوفلاين',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11.5));
+                }
+                return Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('${_fmtDur(now)} / ${_fmtDur(total)}',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
+                    if (hasLocal)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.offline_pin_outlined, color: Color(0xFF6BE3A2), size: 13),
+                        const SizedBox(width: 3),
+                        Text(mbTotal == null ? 'جاهز أوفلاين' : 'جاهز أوفلاين · $mbTotal ميجا',
+                            style: const TextStyle(
+                                color: Color(0xFF6BE3A2), fontSize: 11, fontWeight: FontWeight.w700)),
+                      ]),
+                  ],
+                );
+              }
+
+              Widget bottom() {
+                if (dl != null) {
+                  return SizedBox(
+                    height: 24,
+                    child: Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: dl.clamp(0.0, 1.0),
+                          minHeight: 4,
+                          backgroundColor: Colors.white24,
+                          valueColor: const AlwaysStoppedAnimation(cyan),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                if (dlErr) {
+                  return SizedBox(
+                    height: 24,
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 3,
+                        thumbShape: SliderComponentShape.noThumb,
+                        overlayShape: SliderComponentShape.noOverlay,
+                        activeTrackColor: Colors.transparent,
+                        inactiveTrackColor: Colors.white12,
+                      ),
+                      child: const Slider(value: 0, max: 1, onChanged: null),
+                    ),
+                  );
+                }
+                if (choice) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 2),
+                    child: Row(children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => p.downloadAndPlay(link: link, entry: e.id, name: e.title),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: cyan,
+                            foregroundColor: const Color(0xFF07152B),
+                            minimumSize: const Size(0, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5, fontWeight: FontWeight.w800),
+                          ),
+                          child: Text(mbTotal == null ? 'نزّل الساعة' : 'نزّل $mbTotal ميجا'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => p.playStreaming(link: link, entry: e.id, name: e.title),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white24),
+                            minimumSize: const Size(0, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5, fontWeight: FontWeight.w700),
+                          ),
+                          child: const Text('اسمع من غير تحميل'),
+                        ),
+                      ),
+                    ]),
+                  );
+                }
+                if (streaming) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 2),
+                    child: Row(children: [
+                      TextButton.icon(
+                        onPressed: () => p.downloadAndPlay(link: link, entry: e.id, name: e.title),
+                        style: TextButton.styleFrom(
+                          foregroundColor: cyan,
+                          minimumSize: const Size(0, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.download_rounded, size: 16),
+                        label: Text(mbTotal == null ? 'نزّل الساعة' : 'نزّل الساعة ($mbTotal ميجا)',
+                            style: const TextStyle(fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w800)),
+                      ),
+                    ]),
+                  );
+                }
+                return SizedBox(
+                  height: 24,
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 3,
+                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                      overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                      activeTrackColor: cyan,
+                      inactiveTrackColor: Colors.white24,
+                      thumbColor: Colors.white,
+                    ),
+                    child: Slider(
+                      value: total.inMilliseconds == 0
+                          ? 0
+                          : now.inMilliseconds.toDouble().clamp(0, total.inMilliseconds.toDouble()),
+                      max: total.inMilliseconds == 0 ? 1 : total.inMilliseconds.toDouble(),
+                      onChanged: total.inMilliseconds == 0 || !mine
+                          ? null
+                          : (v) => setState(() => _dragMs = v),
+                      onChangeEnd: total.inMilliseconds == 0 || !mine
+                          ? null
+                          : (v) {
+                              p.seekTo(Duration(milliseconds: v.round()));
+                              setState(() => _dragMs = null);
+                            },
+                    ),
+                  ),
+                );
+              }
+
               return Container(
                 padding: EdgeInsets.fromLTRB(14, 6, fabMode ? 78 : 14, 6),
                 decoration: const BoxDecoration(
@@ -376,175 +618,38 @@ class _EntryScreenState extends State<EntryScreen> {
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
-                  // نفس معالجة مشغّل قارئ الكتاب: حلقة تقدّم حواليها زرار تشغيل/إيقاف.
-                  // وانت بتنزّل: الحلقة بتتحرك بنسبة التنزيل والزرار معطّل شكله بيقول مستني.
-                  dl != null
-                      ? SizedBox(
-                          width: 52,
-                          height: 52,
-                          child: CustomPaint(
-                            painter: ProgressRingPainter(frac),
-                            child: const Center(
-                              child: SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2.2, color: Colors.white70),
-                              ),
-                            ),
-                          ),
-                        )
-                      : dlErr
-                          ? GestureDetector(
-                              onTap: () => p.retryDownload(),
-                              child: SizedBox(
-                                width: 52,
-                                height: 52,
-                                child: CustomPaint(
-                                  painter: ProgressRingPainter(0),
-                                  child: const Center(
-                                    child: Icon(Icons.refresh_rounded, color: cyan, size: 26),
-                                  ),
-                                ),
-                              ),
-                            )
-                          : GestureDetector(
-                              onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
-                              child: SizedBox(
-                                width: 52,
-                                height: 52,
-                                child: CustomPaint(
-                                  painter: ProgressRingPainter(frac),
-                                  child: Center(
-                                    child: Icon(
-                                      mine && on ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                      color: Colors.white,
-                                      size: 26,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(
-                          dl != null
-                              ? (mbTotal == null
-                                  ? 'بيتنزّل $pct٪'
-                                  : 'بيتنزّل $pct٪ · $mbNow من $mbTotal ميجا')
-                              : dlErr
-                                  ? 'التنزيل مكملش'
-                                  : part >= 0 && part < secs.length
-                                      ? 'دلوقتي: ${secs[part].title}'
-                                      : 'استماع: ${e.title}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
-                      dl != null
-                          ? Text(
-                              noteSeen
-                                  ? 'بينزل من النت — استنى يخلص وشغّل عادي'
-                                  : 'الساعة بتتنزّل مرة واحدة وتشتغل بعدها أوفلاين',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11.5))
-                          : dlErr
-                              ? Text('اتأكد من النت وجرّب تاني',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11.5))
-                              : Wrap(
-                                  spacing: 8,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text('${_fmtDur(now)} / ${_fmtDur(total)}',
-                                        textDirection: TextDirection.ltr,
-                                        style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11.5)),
-                                    if (ready)
-                                      Row(mainAxisSize: MainAxisSize.min, children: [
-                                        const Icon(Icons.offline_pin_outlined,
-                                            color: Color(0xFF6BE3A2), size: 13),
-                                        const SizedBox(width: 3),
-                                        Text(mbTotal == null ? 'جاهز أوفلاين' : 'جاهز أوفلاين · $mbTotal ميجا',
-                                            style: const TextStyle(
-                                                color: Color(0xFF6BE3A2),
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700)),
-                                      ]),
-                                  ],
-                                ),
-                    ]),
-                  ),
-                  dlErr
-                      ? TextButton(
-                          onPressed: () => p.retryDownload(),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 34),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: const Text('جرّب تاني',
-                              style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
-                        )
-                      : IconButton(
-                          tooltip: 'تغيير القارئ',
-                          icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
-                          onPressed: _showReaderSheet,
-                        ),
-                  ]),
-                  SizedBox(
-                    height: 24,
-                    child: dl != null
-                        ? Center(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(2),
-                              child: LinearProgressIndicator(
-                                value: dl.clamp(0.0, 1.0),
-                                minHeight: 4,
-                                backgroundColor: Colors.white24,
-                                valueColor: const AlwaysStoppedAnimation(cyan),
-                              ),
-                            ),
-                          )
-                        : dlErr
-                            ? SliderTheme(
-                                data: SliderTheme.of(context).copyWith(
-                                  trackHeight: 3,
-                                  thumbShape: SliderComponentShape.noThumb,
-                                  overlayShape: SliderComponentShape.noOverlay,
-                                  activeTrackColor: Colors.transparent,
-                                  inactiveTrackColor: Colors.white12,
-                                ),
-                                child: const Slider(value: 0, max: 1, onChanged: null),
-                              )
-                            : SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        trackHeight: 3,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                        activeTrackColor: cyan,
-                        inactiveTrackColor: Colors.white24,
-                        thumbColor: Colors.white,
-                      ),
-                      child: Slider(
-                        value: total.inMilliseconds == 0
-                            ? 0
-                            : now.inMilliseconds.toDouble().clamp(0, total.inMilliseconds.toDouble()),
-                        max: total.inMilliseconds == 0 ? 1 : total.inMilliseconds.toDouble(),
-                        onChanged: total.inMilliseconds == 0 || !mine
-                            ? null
-                            : (v) => setState(() => _dragMs = v),
-                        onChangeEnd: total.inMilliseconds == 0 || !mine
-                            ? null
-                            : (v) {
-                                p.seekTo(Duration(milliseconds: v.round()));
-                                setState(() => _dragMs = null);
-                              },
-                      ),
+                    leading(),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(headline,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 4),
+                        sub(),
+                      ]),
                     ),
-                  ),
+                    if (dlErr)
+                      TextButton(
+                        onPressed: () => p.retryDownload(),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 34),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('جرّب تاني',
+                            style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'تغيير القارئ',
+                        icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
+                        onPressed: _showReaderSheet,
+                      ),
+                  ]),
+                  bottom(),
                 ]),
               );
             },

@@ -106,27 +106,42 @@ void main() {
     print('SHEETS=${find.byType(BottomSheet).evaluate().length} EXC=${tester.takeException()}');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('statenotes/agpeya-terce-options.png'));
 
-    // حالة التنزيل الجاري (٤٢٪) وحالة «جاهز أوفلاين»
+    // حالة الاختيار: ساعة جديدة لسه ماتنزّلتش ومفيش تشغيل
+    AgpeyaPlayer.instance.url.value = null;
+    AgpeyaPlayer.instance.entryId.value = '';
     AgpeyaPlayer.instance.playing.value = false;
+    AgpeyaPlayer.instance.streamingLink.value = null;
+    AgpeyaPlayer.instance.localLinks.value = <String>{};
     AgpeyaPlayer.instance.position.value = Duration.zero;
     AgpeyaPlayer.instance.duration.value = Duration.zero;
-    AgpeyaPlayer.instance.offlineReady.value = false;
     OfflineStore.totalOf(link).value = 13270009;
+    await shot(EntryScreen(entry: terce), 'agpeya-choose');
+
+    // حالة التنزيل الجاري (٤٢٪)
     AgpeyaPlayer.instance.downloading.value = 0.42;
     await shot(EntryScreen(entry: terce), 'agpeya-downloading');
 
+    // خلص: جاهز أوفلاين
     AgpeyaPlayer.instance.downloading.value = null;
-    AgpeyaPlayer.instance.offlineReady.value = true;
+    AgpeyaPlayer.instance.localLinks.value = <String>{link};
     AgpeyaPlayer.instance.playing.value = true;
     AgpeyaPlayer.instance.position.value = const Duration(seconds: 754);
     AgpeyaPlayer.instance.duration.value = const Duration(seconds: 3040);
     await shot(EntryScreen(entry: terce), 'agpeya-offline-ready');
 
-    // حالة فشل التنزيل: رسالة + «جرّب تاني»
-    AgpeyaPlayer.instance.offlineReady.value = false;
-    AgpeyaPlayer.instance.playing.value = false;
+    // بث مباشر: شغال من غير تحميل
+    AgpeyaPlayer.instance.localLinks.value = <String>{};
+    AgpeyaPlayer.instance.url.value = link;
+    AgpeyaPlayer.instance.entryId.value = 'agpeya-terce';
+    AgpeyaPlayer.instance.title.value = terce.title;
+    AgpeyaPlayer.instance.streamingLink.value = link;
     AgpeyaPlayer.instance.position.value = Duration.zero;
     AgpeyaPlayer.instance.duration.value = Duration.zero;
+    await shot(EntryScreen(entry: terce), 'agpeya-streaming');
+
+    // حالة فشل التنزيل: رسالة + «جرّب تاني»
+    AgpeyaPlayer.instance.streamingLink.value = null;
+    AgpeyaPlayer.instance.playing.value = false;
     AgpeyaPlayer.instance.downloadError.value = link;
     await shot(EntryScreen(entry: terce), 'agpeya-download-failed');
     AgpeyaPlayer.instance.downloadError.value = null;
