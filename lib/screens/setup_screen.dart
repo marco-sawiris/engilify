@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../audio.dart';
 import '../bible.dart';
+import '../glass.dart';
 import '../tracks.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
@@ -152,7 +153,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+                padding: EdgeInsets.fromLTRB(appScreenGutter, 6, appScreenGutter, appScreenGutter),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
@@ -160,7 +161,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       backgroundColor: accentNow(),
                       foregroundColor: const Color(0xFF0B1220),
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
                     ),
                     onPressed: () {
                       final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
@@ -205,7 +206,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   Widget _chip(String id, String label, Color fg) {
     final on = id == _ambient;
-    return GestureDetector(
+    return PressScale(
       onTap: () {
         setState(() => _ambient = id);
         AppState.setAmbient(id);
@@ -216,6 +217,7 @@ class _SetupScreenState extends State<SetupScreen> {
         }
       },
       child: Container(
+        constraints: const BoxConstraints(minHeight: appButtonHeight),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),

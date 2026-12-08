@@ -1021,15 +1021,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     controller: _scroll,
                                     padding: focus
                                         ? EdgeInsets.fromLTRB(
-                                            22,
+                                            appScreenGutter,
                                             vh * 0.5,
-                                            22,
+                                            appScreenGutter,
                                             vh * 0.5,
                                           )
                                         : const EdgeInsets.fromLTRB(
-                                            22,
+                                            appScreenGutter,
                                             12,
-                                            22,
+                                            appScreenGutter,
                                             16,
                                           ),
                                     itemCount: _verses.length + 1,

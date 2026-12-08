@@ -27,12 +27,38 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               TopBar(title: 'العلامات', color: fg),
               Expanded(
                 child: items.isEmpty
-                    ? Center(
-                        child: Text('مفيش علامات لسه — اضغط أيقونة العلامة وأنت بتقرأ',
-                            style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13)),
+                    ? Padding(
+                        padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
+                        child: Center(
+                          child: GlassCard(
+                            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 54,
+                                  height: 54,
+                                  decoration: BoxDecoration(
+                                    color: accentNow().withValues(alpha: 0.12),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: accentNow().withValues(alpha: 0.24)),
+                                  ),
+                                  child: Icon(Icons.bookmark_outline_rounded, color: accentNow(), size: 25),
+                                ),
+                                const SizedBox(height: 14),
+                                Text('لسه مفيش علامات',
+                                    style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 6),
+                                Text('اضغط أيقونة العلامة أثناء القراءة عشان تحفظ الإصحاح وترجع له بسهولة.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 12.5, height: 1.7)),
+                              ],
+                            ),
+                          ),
+                        ),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
                         itemCount: items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, i) {
