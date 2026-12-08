@@ -430,7 +430,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           height: 48,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: [primary, royal]),
+                            gradient: LinearGradient(colors: [navy, cyan.withValues(alpha: 0.62)]),
                           ),
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 180),
@@ -788,7 +788,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: primary.withValues(alpha: 0.28)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: cyan.withValues(alpha: 0.16)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 AnimatedSwitcher(
                   duration: motion(context, 180),
