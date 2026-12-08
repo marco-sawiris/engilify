@@ -428,7 +428,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         child: Container(
                           width: 48,
                           height: 48,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(colors: [navy, cyan.withValues(alpha: 0.62)]),
                           ),
