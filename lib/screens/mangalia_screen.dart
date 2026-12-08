@@ -82,7 +82,7 @@ class _ModuleRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
               children: [
-                Container(width: 38, height: 38, decoration: BoxDecoration(color: primary.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(13), border: Border.all(color: cyan.withValues(alpha: 0.24))),
+                Container(width: 38, height: 38, decoration: BoxDecoration(color: cyan.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(13), border: Border.all(color: cyan.withValues(alpha: 0.24))),
                   alignment: Alignment.center, child: Text(n, style: const TextStyle(color: cyan, fontSize: 15, fontWeight: FontWeight.w800))),
                 const SizedBox(width: 12),
                 module.id == 'sagda'
