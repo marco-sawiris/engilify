@@ -32,7 +32,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13)),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.all(appScreenGutter),
                         itemCount: items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, i) {
