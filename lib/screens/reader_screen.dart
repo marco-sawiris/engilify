@@ -391,7 +391,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final v = (_pos.inMilliseconds / dur).clamp(0.0, 1.0);
     final last = _verses.length - 1;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: appScreenGutter),
       child: GlassCard(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
         child: Column(
