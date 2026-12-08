@@ -116,16 +116,27 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       _StateNote(module: m),
                     ] else ...[
                       if (m.searchable)
-                        TextField(
-                          controller: _q,
-                          onChanged: (_) => setState(() {}),
-                          style: TextStyle(color: fg),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            hintText: 'بحث',
-                            prefixIcon: Icon(Icons.search, color: fg.withValues(alpha: 0.6), size: 20),
-                            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: fg.withValues(alpha: 0.2))),
-                            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: cyan)),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: GlassCard(
+                            radius: appControlRadius,
+                            strength: 0.55,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                            child: TextField(
+                              controller: _q,
+                              onChanged: (_) => setState(() {}),
+                              style: TextStyle(color: fg, fontSize: 14),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                hintText: 'بحث',
+                                hintStyle: TextStyle(color: fg.withValues(alpha: 0.5)),
+                                prefixIcon: const Icon(Icons.search, color: cyan, size: 20),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                              ),
+                            ),
                           ),
                         ),
                       for (final e in list)
