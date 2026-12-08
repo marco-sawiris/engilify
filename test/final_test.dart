@@ -9,19 +9,10 @@ import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
 import 'package:engilify/tracks.dart';
 import 'package:engilify/screens/home_screen.dart';
-import 'package:engilify/screens/setup_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
 import 'package:engilify/screens/bible_screen.dart';
-import 'package:engilify/screens/about_screen.dart';
-import 'package:engilify/screens/search_screen.dart';
-import 'package:engilify/screens/bookmarks_screen.dart';
-import 'package:engilify/screens/placeholders.dart';
 import 'package:engilify/screens/agpeya_screen.dart';
 import 'package:engilify/screens/mangalia_screen.dart';
-import 'package:engilify/screens/plan_screen.dart';
-import 'package:engilify/screens/progress_screen.dart';
-import 'package:engilify/reading_plan.dart';
-import 'package:engilify/verse_card.dart';
 
 Future<void> loadCairo() async {
   for (final w in [400, 500, 600, 700, 800]) {
