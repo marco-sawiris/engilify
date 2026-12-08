@@ -124,7 +124,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => ReaderScreen(bookIndex: h.book, chapter: h.chapter),
+                          builder: (_) => ReaderScreen(bookIndex: h.book, chapter: h.chapter, startVerse: h.verse),
                         ),
                       ),
                       child: FlatSurface(

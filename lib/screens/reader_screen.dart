@@ -161,6 +161,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
     if (widget.track != null) _initAudio();
     if (widget.startVerse > 1 && widget.startVerse <= _verses.length) {
+      // الآية اللي فتحنا عندها بتتعلّم من أول لحظة (زي ما بيعمل الصوت وهو شغال)،
+      // مش بس بنسكرول لها.
+      _activeVerse = widget.startVerse - 1;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         // العناصر خارج الشاشة لسه ما اتبنتش: نقرّب بنسبة ثم نضبط.
         if (!_scroll.hasClients) return;

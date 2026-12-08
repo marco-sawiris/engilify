@@ -363,7 +363,8 @@ class VideoFill extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRect(
       child: FittedBox(
-        fit: BoxFit.fitHeight,
+        // cover مش fitHeight: الفيديوهات الطولية كانت بتسيب فراغ على الجنبين.
+        fit: BoxFit.cover,
         alignment: Alignment.center,
         clipBehavior: Clip.hardEdge,
         child: SizedBox(width: width, height: height, child: child),
@@ -542,7 +543,7 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
         ColoredBox(color: widget.fallback),
         // البوستر بنفس تأطير الفيديو (الارتفاع كامل والعرض بيتقص) عشان التبديل
         // بين الصورة والفيديو مايعملش قفزة في التكوين.
-        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.fitHeight),
+        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
         if (c != null && c.value.isInitialized)
           VideoFill(
             width: c.value.size.width,
