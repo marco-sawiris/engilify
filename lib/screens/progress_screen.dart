@@ -34,7 +34,7 @@ class ProgressScreen extends StatelessWidget {
                     final read = AppState.readChapters.length;
                     final v = total == 0 ? 0.0 : read / total;
                     return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                       children: [
                         GlassCard(
                           padding: const EdgeInsets.all(18),
