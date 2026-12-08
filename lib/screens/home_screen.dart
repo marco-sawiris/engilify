@@ -189,7 +189,7 @@ class _LedgerRow extends StatelessWidget {
                   height: 52,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(17),
-                    gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [royal, indigo]),
+                    gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [navy, cyan.withValues(alpha: 0.42)]),
                     border: Border.all(color: cyan.withValues(alpha: 0.3)),
                   ),
                   alignment: Alignment.center,
