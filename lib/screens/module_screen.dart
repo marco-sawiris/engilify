@@ -97,7 +97,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
               TopBar(title: m.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 28),
                   children: [
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
                     const SizedBox(height: 14),
@@ -241,7 +241,7 @@ class _EntryScreenState extends State<EntryScreen> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 28),
                   children: [
                     if (e.hasText)
                       SectionAccordion(sections: e.sections)
