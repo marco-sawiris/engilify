@@ -20,7 +20,6 @@ class _SearchScreenState extends State<SearchScreen> {
   List<SearchHit> _hits = const [];
   bool _searching = false;
   String _query = '';
-  int _searchVersion = 0;
 
   @override
   void dispose() {
