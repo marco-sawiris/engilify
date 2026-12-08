@@ -281,8 +281,9 @@ class ReaderCircle extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF0B1B3A),
-                border: Border.all(color: selected ? cyan : const Color(0x3D267AFF), width: selected ? 2 : 1),
+                color: navy,
+                border: Border.all(color: selected ? cyan : Colors.white24, width: selected ? 2.5 : 1.2),
+                boxShadow: selected ? [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 16)] : null,
               ),
               child: ClipOval(
                 child: SizedBox.expand(child: image != null

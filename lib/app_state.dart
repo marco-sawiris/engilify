@@ -19,6 +19,12 @@ const Color midnight = Color(0xFF030711);
 const Color glassEdge = Color(0x66FFFFFF);
 const Color glassTint = Color(0xFF153C72);
 
+// Shared UI geometry: keep interactive controls consistent across screens.
+const double appButtonHeight = 48;
+const double appControlRadius = 16;
+const double appScreenGutter = 18;
+const double appContentGap = 12;
+
 const Color gold = primary;          // الأكسنت الأساسي
 const Color indigoDeep = midnight;   // خلفية
 const Color indigoMid = navy;

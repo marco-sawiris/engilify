@@ -127,7 +127,7 @@ class GlassButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
-    this.height = 46,
+    this.height = appButtonHeight,
     this.width = 172,
   });
 
@@ -163,7 +163,7 @@ class GlassButton extends StatelessWidget {
                   offset: const Offset(0, -2),
                 ),
                 BoxShadow(
-                  color: primary.withValues(alpha: 0.35),
+                  color: cyan.withValues(alpha: 0.24),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -628,7 +628,7 @@ class ReaderPetals extends StatelessWidget {
                         height: 64,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: royal.withValues(alpha: 0.5),
+                          color: navy.withValues(alpha: 0.72),
                           border: Border.all(color: on ? cyan : const Color(0xFFE2B84A), width: on ? 3 : 2),
                         ),
                         child: ClipOval(
@@ -720,10 +720,10 @@ class ProgressRingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round
-      ..shader = const SweepGradient(
+      ..shader = SweepGradient(
         startAngle: -1.5708,
         endAngle: 4.7124,
-        colors: [primary, cyan],
+        colors: [cyan.withValues(alpha: 0.55), cyan],
       ).createShader(Rect.fromCircle(center: c, radius: r));
     canvas.drawArc(Rect.fromCircle(center: c, radius: r), -1.5708, 6.2832 * value.clamp(0.0, 1.0), false, arc);
   }

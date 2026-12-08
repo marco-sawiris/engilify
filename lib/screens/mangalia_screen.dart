@@ -36,7 +36,7 @@ class MangaliaScreen extends StatelessWidget {
               TopBar(title: 'المنجلية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                   children: [
                     const _MangaliaHeader(),
                     const SizedBox(height: 14),

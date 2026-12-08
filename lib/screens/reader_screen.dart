@@ -1458,7 +1458,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _miniPlayerBar(double v) {
     return Padding(
       key: const ValueKey('mini'),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
       child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Row(
@@ -1474,9 +1474,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     child: Container(
                       width: 32,
                       height: 32,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: LinearGradient(colors: [primary, royal]),
+                        gradient: LinearGradient(colors: [navy, cyan.withValues(alpha: 0.62)]),
                       ),
                       child: Icon(
                         _playing
@@ -2286,7 +2286,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  color: primary.withValues(alpha: 0.28),
+                  color: cyan.withValues(alpha: 0.16),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

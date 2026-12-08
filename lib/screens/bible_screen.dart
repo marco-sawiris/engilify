@@ -60,7 +60,7 @@ class BibleScreen extends StatelessWidget {
                       b.ot ? ot++ : nt++;
                     }
                     return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                       children: [
                         Text(
                           'اختَر العهد',
@@ -857,7 +857,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
               TopBar(title: book.name, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                   children: [
                     _ReaderHero(
                       book: book,
@@ -1179,14 +1179,8 @@ class _ReaderHero extends StatelessWidget {
       height: 230,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: violet.withValues(alpha: 0.75), width: 1.6),
-        boxShadow: [
-          BoxShadow(
-            color: violet.withValues(alpha: 0.35),
-            blurRadius: 26,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(color: cyan.withValues(alpha: 0.48), width: 1.2),
+        boxShadow: [BoxShadow(color: cyan.withValues(alpha: 0.16), blurRadius: 22, offset: const Offset(0, 10))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -1221,8 +1215,8 @@ class _ReaderHero extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    indigo.withValues(alpha: 0.10),
-                    const Color(0xFF05010F).withValues(alpha: 0.92),
+                    navy.withValues(alpha: 0.10),
+                    deepNavy.withValues(alpha: 0.92),
                   ],
                 ),
               ),

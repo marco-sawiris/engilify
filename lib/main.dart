@@ -25,7 +25,58 @@ class EngilifyApp extends StatelessWidget {
       theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo').copyWith(
         primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
-        colorScheme: const ColorScheme.dark(primary: primary, secondary: cyan),
+        colorScheme: const ColorScheme.dark(
+          primary: cyan,
+          secondary: cyan,
+          surface: navy,
+          onSurface: lbni,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, appButtonHeight),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
+            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, appButtonHeight),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            foregroundColor: lbni,
+            side: BorderSide(color: glassBorderHi),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
+            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, appButtonHeight),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            foregroundColor: cyan,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
+            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            foregroundColor: cyan,
+            minimumSize: const Size(appButtonHeight, appButtonHeight),
+            tapTargetSize: MaterialTapTargetSize.padded,
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          hintStyle: TextStyle(color: lbni.withValues(alpha: 0.48)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(appControlRadius),
+            borderSide: BorderSide(color: glassBorder),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(appControlRadius),
+            borderSide: const BorderSide(color: cyan, width: 1.4),
+          ),
+        ),
         pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: QuietTransition(), TargetPlatform.iOS: QuietTransition(), TargetPlatform.windows: QuietTransition(), TargetPlatform.macOS: QuietTransition(), TargetPlatform.linux: QuietTransition()}),
         splashFactory: InkSparkle.splashFactory,
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
