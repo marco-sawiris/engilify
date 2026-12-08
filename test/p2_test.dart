@@ -7,7 +7,7 @@ import 'package:engilify/highlights.dart';
 import 'package:engilify/content/registry.dart';
 import 'package:engilify/screens/module_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
-import 'player_test.dart' show loadCairo, host, shoot;
+import 'player_test.dart' show loadCairo, host;
 
 Future<void> open(WidgetTester tester, Widget w) async {
   AppState.bgId.value = 'v-fire';
