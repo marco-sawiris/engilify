@@ -601,7 +601,7 @@ class ProgressRingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round
-      ..shader = const SweepGradient(
+      ..shader = SweepGradient(
         startAngle: -1.5708,
         endAngle: 4.7124,
         colors: [cyan.withValues(alpha: 0.55), cyan],
