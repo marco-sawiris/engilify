@@ -147,7 +147,7 @@ class GlassButton extends StatelessWidget {
                   offset: const Offset(0, -2),
                 ),
                 BoxShadow(
-                  color: primary.withValues(alpha: 0.35),
+                  color: cyan.withValues(alpha: 0.24),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -501,7 +501,7 @@ class ReaderPetals extends StatelessWidget {
             width: 98,
             padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
             decoration: BoxDecoration(
-              color: on ? primary.withValues(alpha: 0.28) : glassFill,
+              color: on ? cyan.withValues(alpha: 0.14) : glassFill,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(34),
                 bottomRight: Radius.circular(34),
@@ -510,7 +510,7 @@ class ReaderPetals extends StatelessWidget {
               ),
               border: Border.all(color: on ? cyan : glassBorder, width: on ? 1.6 : 1),
               boxShadow: on
-                  ? [BoxShadow(color: primary.withValues(alpha: 0.45), blurRadius: 16)]
+                  ? [BoxShadow(color: cyan.withValues(alpha: 0.22), blurRadius: 16)]
                   : null,
             ),
             child: Column(
@@ -521,8 +521,8 @@ class ReaderPetals extends StatelessWidget {
                   height: 46,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: royal.withValues(alpha: 0.5),
-                    border: Border.all(color: violet.withValues(alpha: 0.9), width: 2),
+                    color: navy.withValues(alpha: 0.72),
+                    border: Border.all(color: cyan.withValues(alpha: 0.55), width: 1.4),
                   ),
                   child: ClipOval(
                     child: img == null
@@ -604,7 +604,7 @@ class ProgressRingPainter extends CustomPainter {
       ..shader = const SweepGradient(
         startAngle: -1.5708,
         endAngle: 4.7124,
-        colors: [primary, cyan],
+        colors: [cyan.withValues(alpha: 0.55), cyan],
       ).createShader(Rect.fromCircle(center: c, radius: r));
     canvas.drawArc(Rect.fromCircle(center: c, radius: r), -1.5708, 6.2832 * value.clamp(0.0, 1.0), false, arc);
   }
