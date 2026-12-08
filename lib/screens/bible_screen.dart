@@ -54,7 +54,7 @@ class BibleScreen extends StatelessWidget {
                       b.ot ? ot++ : nt++;
                     }
                     return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                       children: [
                         Text('اختَر العهد',
                             style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
