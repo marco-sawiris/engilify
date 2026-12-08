@@ -55,7 +55,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
               TopBar(title: 'الأجبية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 28),
                   children: [
                     Text('اختر القارئ', style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 12),
@@ -145,7 +145,7 @@ class ReaderCircle extends StatelessWidget {
               height: 72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF0B1B3A),
+                color: navy,
                 border: Border.all(color: selected ? cyan : Colors.white24, width: selected ? 2.5 : 1.2),
                 boxShadow: selected ? [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 16)] : null,
               ),
