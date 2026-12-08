@@ -158,7 +158,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       backgroundColor: accentNow(),
                       foregroundColor: const Color(0xFF0B1220),
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
                     ),
                     onPressed: () {
                       final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
@@ -214,7 +214,7 @@ class _SetupScreenState extends State<SetupScreen> {
         }
       },
       child: Container(
-        constraints: const BoxConstraints(minHeight: 42),
+        constraints: const BoxConstraints(minHeight: appButtonHeight),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
