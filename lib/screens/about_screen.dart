@@ -42,7 +42,7 @@ class AboutScreen extends StatelessWidget {
                         'ترجمة فان دايك (Smith–Van Dyck, 1865) — المصدر المرجعي: ebible.org (arb-vd) عبر مستودع bible-data. '
                         'لكن ملفّي البيانات اللذين يطلبهما التطبيق حاليًا (assets/bible.json وassets/deutero.json) غير موجودين في المستودع؛ لذلك لا نعتبر النص الكامل مدمجًا أو متاحًا في هذه النسخة بعد.'),
                     _item(fg, 'الخط',
-                        'خط Amiri — مشروع aliftype/Amiri — رخصة SIL Open Font License (OFL). ملف الرخصة موجود في assets/fonts/OFL.txt.'),
+                        'خط Cairo — مستخدم في واجهات التطبيق لتوحيد الهوية الطباعية — رخصة SIL Open Font License (OFL). ملف الرخصة موجود في assets/fonts/OFL.txt.'),
                     _item(fg, 'الخلفيات',
                         'تختلف الرخص حسب الأصل: بعض الخلفيات من Pexels، وأخرى من Wikimedia Commons برخص CC BY 2.0 أو CC BY 3.0، مع خلفيات بألوان سادة. يجب الاحتفاظ باسم المصور ورابط الأصل ونص الرخصة لكل صورة؛ راجع assets/bg/manifest.json وCREDITS.md.'),
                     _item(fg, 'الأصوات المحيطة',
