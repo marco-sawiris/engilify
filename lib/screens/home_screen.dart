@@ -51,7 +51,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SafeArea(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 34),
+                    padding: EdgeInsets.fromLTRB(appScreenGutter, 20, appScreenGutter, 34),
                     children: [
                       Text('Engilify',
                           style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.12).clamp(38.0, 54.0), fontWeight: FontWeight.w800, height: 1.16, letterSpacing: .2)),
