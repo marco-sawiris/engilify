@@ -32,7 +32,7 @@ class PlanScreen extends StatelessWidget {
                     }
                     Plans.build();
                     return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                       children: [
                         GlassCard(
                           child: Text(
