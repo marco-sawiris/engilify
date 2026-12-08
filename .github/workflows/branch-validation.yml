@@ -32,7 +32,6 @@ jobs:
         run: |
           flutter --version
           flutter doctor -v
-          sdkmanager --list_installed || true
 
       - name: Resolve dependencies
         run: flutter pub get
