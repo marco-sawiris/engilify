@@ -21,7 +21,7 @@ class EngilifyApp extends StatelessWidget {
         primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
         colorScheme: const ColorScheme.dark(
-          primary: primary,
+          primary: cyan,
           secondary: cyan,
           surface: navy,
           onSurface: lbni,
