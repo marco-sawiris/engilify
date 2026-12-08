@@ -67,7 +67,7 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               TopBar(title: 'بحث في الكتاب المقدس', color: fg),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: appScreenGutter),
                 child: GlassCard(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: TextField(
@@ -107,7 +107,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 6, appScreenGutter, 24),
                   itemCount: _hits.isEmpty ? (_query.length < 2 ? 1 : 1) : _hits.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
