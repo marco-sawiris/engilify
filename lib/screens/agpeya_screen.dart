@@ -61,18 +61,30 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
 
   static const _titleToEntry = kAgpeyaTitleToEntry;
 
-  /// ملفات القارئ المختار: entryId -> (url, عنوان) للي ليه صلاة مطابقة، والباقي (مقدمة، ملف مجمّع) لوحده.
-  (Map<String, String>, List<(String, String)>) _filesFor() {
+  /// ملفات القارئ المختار: entryId -> (url, عنوان) للي ليه صلاة مطابقة، والباقي (مقدمة، ملف مجمّع) لوحده،
+  /// ومجموعة العناصر اللي بتشتغل من تسجيل واحد طويل (نصف الليل عند برسوم مثلاً).
+  (Map<String, String>, List<(String, String)>, Set<String>) _filesFor() {
     final slug = kAgpeyaReaderSlug[readers[_sel].name];
     final files = slug == null ? const <(String, String)>[] : kAgpeyaFiles[slug]!;
     final byEntry = <String, String>{};
     final extra = <(String, String)>[];
+    final combined = <String>{};
     for (final f in files) {
       final id = _titleToEntry[f.$2];
       final url = _url(slug!, f.$1);
-      if (id != null) { byEntry[id] = url; } else { extra.add((url, f.$2)); }
+      if (id != null) {
+        byEntry[id] = url;
+        final rest = kAgpeyaCombinedEntries[f.$2];
+        if (rest != null) {
+          combined.add(id);
+          // نفس التسجيل بيفتح باقي الخدمات، بدل ما تفضل من غير صوت.
+          for (final r in rest) { byEntry.putIfAbsent(r, () => url); combined.add(r); }
+        }
+      } else {
+        extra.add((url, f.$2));
+      }
     }
-    return (byEntry, extra);
+    return (byEntry, extra, combined);
   }
 
   Widget _audioControls(String url, Color fg, String entryId, String title) {
@@ -120,7 +132,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     final q = _q.text.trim();
     final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle ?? '').contains(q)).toList();
     final last = ContentStore.lastEntry('agpeya');
-    final (byEntry, extra) = _filesFor();
+    final (byEntry, extra, combined) = _filesFor();
     _p.links = byEntry;
     _p.readerName = readers[_sel].name;
     final showExtra = q.isEmpty;
@@ -182,6 +194,9 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(e.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
                                 if (e.subtitle != null) Text(e.subtitle!, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
+                                if (combined.contains(e.id) && kAgpeyaCombinedNote[e.id] != null)
+                                  Text(kAgpeyaCombinedNote[e.id]!,
+                                      style: TextStyle(color: cyan.withValues(alpha: 0.8), fontSize: 11)),
                                 if (e.id == last) const Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11)),
                               ]),
                             ),

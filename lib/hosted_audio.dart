@@ -188,6 +188,20 @@ const Map<String, String> kAgpeyaTitleToEntry = {
   'الساعة التاسعة': 'agpeya-none', 'الغروب': 'agpeya-vespers', 'النوم': 'agpeya-compline',
   'نصف الليل (الخدمة الأولى)': 'agpeya-night1', 'نصف الليل (الخدمة الثانية)': 'agpeya-night2',
   'نصف الليل (الخدمة الثالثة)': 'agpeya-night3',
+  // بعض القرّاء عندهم نصف الليل كتسجيل واحد طويل (برسوم: ملف 74 دقيقة) مش تلات خدمات منفصلة.
+  'نصف الليل': 'agpeya-night1',
+};
+
+/// تسجيل واحد بيغطي أكتر من صلاة: العنوان -> باقي العناصر اللي بتفتح نفس الملف.
+const Map<String, List<String>> kAgpeyaCombinedEntries = {
+  'نصف الليل': ['agpeya-night2', 'agpeya-night3'],
+};
+
+/// توضيح صغير تحت صفوف الصلوات اللي بتشتغل من تسجيل واحد مش مقسّم.
+const Map<String, String> kAgpeyaCombinedNote = {
+  'agpeya-night1': 'تسجيل واحد للنصف كله',
+  'agpeya-night2': 'تسجيل واحد للنصف كله',
+  'agpeya-night3': 'تسجيل واحد للنصف كله',
 };
 
 /// رابط ساعة معيّنة عند قارئ معيّن، أو null لو القارئ ماعندهوش الملف ده.

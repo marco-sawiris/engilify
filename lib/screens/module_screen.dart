@@ -296,8 +296,10 @@ class _EntryScreenState extends State<EntryScreen> {
       AgpeyaPlayer.instance.position.addListener(_onAudioPos);
       // فحص الساعة: متخزنة ولا لأ وحجمها — عشان الاختيار يبان بالحجم الصح.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final l = AgpeyaPlayer.instance.links[widget.entry.id];
-        if (l != null) AgpeyaPlayer.instance.probe(l);
+        final pl = AgpeyaPlayer.instance;
+        final l = pl.links[widget.entry.id] ??
+            (pl.readerName.isEmpty ? null : agpeyaUrlFor(pl.readerName, widget.entry.id));
+        if (l != null) pl.probe(l);
       });
     }
   }
@@ -345,7 +347,8 @@ class _EntryScreenState extends State<EntryScreen> {
   /// شريط الاستماع في صلاة الأجبية: تشغيل/إيقاف، موضع التشغيل، والجزء الشغال.
   Widget _agpeyaBar(ContentEntry e, List<ContentSection> secs, Color fg, bool fabMode) {
     final p = AgpeyaPlayer.instance;
-    final link = p.links[e.id];
+    // الرابط بييجي من شاشة الأجبية، ولو الشاشة دي اتفتحت من مكان تاني بيتحسب من القارئ المختار.
+    final link = p.links[e.id] ?? (p.readerName.isEmpty ? null : agpeyaUrlFor(p.readerName, e.id));
     // القارئ المختار مالوش تسجيل للساعة: سطر واضح وزرار يغيّر القارئ، مش اختفاء صامت.
     if (link == null) {
       return Container(
