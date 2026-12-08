@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 
-const Color _midnight = Color(0xFF030711);
-const Color _navy = Color(0xFF071B3B);
 
 /// خامة زجاج انجيلفاي: بلور حقيقي + طبقة Midnight/Navy شفافة + حد رفيع + إضاءة حافة علوية.
 class GlassPanel extends StatelessWidget {
@@ -39,11 +37,11 @@ class GlassPanel extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(_navy, _midnight, 0.25)!.withValues(alpha: opacity),
-                _midnight.withValues(alpha: opacity + 0.12),
+                Color.lerp(navy, deepNavy, 0.25)!.withValues(alpha: opacity),
+                deepNavy.withValues(alpha: opacity + 0.12),
               ],
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 0.8),
+            border: Border.all(color: glassEdge.withValues(alpha: 0.55), width: 0.8),
             boxShadow: [
               if (glow != null) BoxShadow(color: glow!.withValues(alpha: 0.18), blurRadius: 24, spreadRadius: -6),
             ],

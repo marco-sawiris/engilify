@@ -14,6 +14,12 @@ const Color violet = Color(0xFF6548F5);
 const Color indigo = Color(0xFF3020A0);
 const Color navy = Color(0xFF071B3B);
 const Color midnight = Color(0xFF030711);
+
+// Shared UI geometry: keep interactive controls consistent across screens.
+const double appButtonHeight = 48;
+const double appControlRadius = 16;
+const double appScreenGutter = 18;
+const double appContentGap = 12;
 const Color glassEdge = Color(0x66FFFFFF);
 const Color glassTint = Color(0xFF153C72);
 

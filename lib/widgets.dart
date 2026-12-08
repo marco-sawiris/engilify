@@ -111,7 +111,7 @@ class GlassButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
-    this.height = 46,
+    this.height = appButtonHeight,
     this.width = 172,
   });
 
