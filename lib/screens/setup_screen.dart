@@ -45,7 +45,7 @@ class _SetupScreenState extends State<SetupScreen> {
               TopBar(title: widget.track.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 20),
                   children: [
                     _sectionHeading(fg, '١', 'اختر الخلفية'),
                     const SizedBox(height: 10),
