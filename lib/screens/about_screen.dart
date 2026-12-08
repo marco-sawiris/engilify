@@ -20,7 +20,7 @@ class AboutScreen extends StatelessWidget {
               TopBar(title: 'عن التطبيق والمصادر', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 28),
                   children: [
                     GlassCard(
                       child: Column(
