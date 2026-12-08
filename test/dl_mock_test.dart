@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:engilify/widgets.dart';
 import 'player_test.dart' show loadCairo;
 
 Widget row(int n, String state, {double p = 0}) {
