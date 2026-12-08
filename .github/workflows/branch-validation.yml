@@ -28,8 +28,11 @@ jobs:
           flutter-version: '3.35.7'
           cache: true
 
-      - name: Flutter version
-        run: flutter --version
+      - name: Flutter version and Android SDK
+        run: |
+          flutter --version
+          flutter doctor -v
+          sdkmanager --list_installed || true
 
       - name: Resolve dependencies
         run: flutter pub get
@@ -42,7 +45,7 @@ jobs:
       - name: Build installable release APK
         id: build
         continue-on-error: true
-        run: flutter build apk --release
+        run: flutter build apk --release --stacktrace
 
       - name: Calculate APK checksum
         if: steps.build.outcome == 'success'
