@@ -3,9 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
-import 'package:engilify/commentary.dart';
 import 'package:engilify/screens/home_screen.dart';
-import 'player_test.dart' show loadCairo, host, shoot;
+import 'player_test.dart' show loadCairo, host;
 
 Future<void> open(WidgetTester tester, Widget w) async {
   AppState.bgId.value = 'v-fire';
