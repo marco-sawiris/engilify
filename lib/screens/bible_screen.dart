@@ -239,7 +239,7 @@ class ReaderChoiceScreen extends StatelessWidget {
               TopBar(title: ot ? 'العهد القديم' : 'العهد الجديد', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 24),
                   children: [
                     Container(
                       alignment: Alignment.center,
@@ -462,7 +462,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
               TopBar(title: book.name, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                   children: [
                     _ReaderHero(
                       book: book,
@@ -611,7 +611,7 @@ class _ReaderHero extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: [
                     indigo.withValues(alpha: 0.10),
-                    const Color(0xFF05010F).withValues(alpha: 0.92),
+                    deepNavy.withValues(alpha: 0.92),
                   ],
                 ),
               ),
