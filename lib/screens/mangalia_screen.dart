@@ -24,7 +24,7 @@ class MangaliaScreen extends StatelessWidget {
               TopBar(title: 'المنجلية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                   children: [
                     GlassCard(
                       child: Text(
