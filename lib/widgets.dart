@@ -1171,3 +1171,62 @@ class GlassLens extends StatelessWidget {
     );
   }
 }
+
+/// خلفية صورة لشاشات الأقسام: تغطية كاملة بالطول (نسبة الصورة محفوظة، القص من
+/// الجنبين بس، مفيش مط)، وفوقها تغميق قوي عشان القوايم والنصوص تتقرا.
+const String kAgpeyaSectionBg = 'assets/bg/section_agpeya.jpg';
+const String kBibleSectionBg = 'assets/bg/section_bible.jpg';
+
+class SectionBackdrop extends StatelessWidget {
+  final String asset;
+  final Alignment align;
+  /// بلور خفيف للصورة لما تكون واضحة أوي ورا قايمة نص.
+  final double blur;
+  /// طبقة تغميق زيادة فوق التدرّج (شفافة افتراضيًا).
+  final Color veil;
+  /// تدرّج التغميق؛ الافتراضي هو القوي بتاع شاشات القوايم.
+  final List<Color>? scrim;
+  final Widget child;
+  const SectionBackdrop(
+      {super.key,
+      required this.asset,
+      this.align = Alignment.center,
+      this.blur = 0,
+      this.veil = const Color(0x00000000),
+      this.scrim,
+      required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    // الصورة بتتكبّر لتغطية الطول، فبنفكّها بعرض أكبر من الشاشة.
+    final px = (MediaQuery.sizeOf(context).width *
+            MediaQuery.devicePixelRatioOf(context) *
+            1.5)
+        .round();
+    Widget img = Image.asset(asset,
+        fit: BoxFit.cover,
+        alignment: align,
+        cacheWidth: px,
+        filterQuality: FilterQuality.high);
+    if (blur > 0) {
+      img = ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: TileMode.clamp),
+          child: img);
+    }
+    return Stack(fit: StackFit.expand, children: [
+      img,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: scrim ?? [Color(0xF0030711), Color(0xD9030711), Color(0xE0030711), Color(0xF5030711)],
+            stops: [0.0, 0.10, 0.62, 1.0],
+          ),
+        ),
+      ),
+      ColoredBox(color: veil),
+      child,
+    ]);
+  }
+}

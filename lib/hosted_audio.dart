@@ -3,7 +3,10 @@
 class HostedBook {
   final String base, sub, id, ext, chapters; // chapters: مدى مثل '1-5,7'
   final int? bookIndex; final String? bookName;
-  const HostedBook(this.base, this.sub, this.id, this.ext, this.chapters, {this.bookIndex, this.bookName});
+  /// ملف واحد فيه السفر كله (زي يهوديت): نفس الرابط لكل إصحاح.
+  final bool whole;
+  const HostedBook(this.base, this.sub, this.id, this.ext, this.chapters,
+      {this.bookIndex, this.bookName, this.whole = false});
 }
 const kHostedMissing = <String>[];
 
@@ -26,6 +29,7 @@ const List<HostedBook> kHostedNosshy = [
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'NEH', 'opus', '1-13', bookIndex: 15),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'EST', 'opus', '1-10', bookIndex: 16),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'JOB', 'opus', '1-42', bookIndex: 17),
+  HostedBook('https://engilify-nosshy.pages.dev/', '', 'PSA', 'opus', '1-150', bookIndex: 18),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'PRO', 'opus', '1-31', bookIndex: 19),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'ECC', 'opus', '1-12', bookIndex: 20),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'SNG', 'opus', '1-8', bookIndex: 21),
@@ -68,6 +72,7 @@ const List<HostedBook> kHostedNosshy = [
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'JAS', 'opus', '1-5', bookIndex: 58),
   HostedBook('https://engilify-nosshy.pages.dev/', '', '1PE', 'opus', '1-5', bookIndex: 59),
   HostedBook('https://engilify-nosshy.pages.dev/', '', '2PE', 'opus', '1-3', bookIndex: 60),
+  HostedBook('https://engilify-nosshy.pages.dev/', '', '1JN', 'opus', '1-5', bookIndex: 61),
   HostedBook('https://engilify-nosshy.pages.dev/', '', '2JN', 'opus', '1', bookIndex: 62),
   HostedBook('https://engilify-nosshy.pages.dev/', '', '3JN', 'opus', '1', bookIndex: 63),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'JUD', 'opus', '1', bookIndex: 64),
@@ -86,18 +91,30 @@ const List<HostedBook> kHostedBarsoum = [
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'ACT', 'opus', '1-28', bookIndex: 43),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'GAL', 'opus', '1-6', bookIndex: 47),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'EPH', 'opus', '1-6', bookIndex: 48),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'ROM', 'opus', '1-16', bookIndex: 44),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', '1CO', 'opus', '1-16', bookIndex: 45),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', '2CO', 'opus', '1-13', bookIndex: 46),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'PHP', 'opus', '1-4', bookIndex: 49),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'COL', 'opus', '1-4', bookIndex: 50),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '1TH', 'opus', '1-5', bookIndex: 51),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', '2TH', 'opus', '1-3', bookIndex: 52),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', '2TI', 'opus', '1-4', bookIndex: 54),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'TIT', 'opus', '1-3', bookIndex: 55),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'PHM', 'opus', '1', bookIndex: 56),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '1TI', 'opus', '1-6', bookIndex: 53),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'HEB', 'opus', '1-13', bookIndex: 57),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'JAS', 'opus', '1-5', bookIndex: 58),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '1PE', 'opus', '1-5', bookIndex: 59),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', '2PE', 'opus', '1-3', bookIndex: 60),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '1JN', 'opus', '1-5', bookIndex: 61),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '2JN', 'opus', '1', bookIndex: 62),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '3JN', 'opus', '1', bookIndex: 63),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'JUD', 'opus', '1', bookIndex: 64),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'REV', 'opus', '1-22', bookIndex: 65),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', '1MA', 'opus', '1-16', bookName: 'المكابيين الأول'),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'SIR', 'opus', '1-21,23-51', bookName: 'يشوع بن سيراخ'),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'SIR', 'opus', '1-51', bookName: 'يشوع بن سيراخ'),
+  // يهوديت: السفر كله في ملف واحد (JDT_001)، فبيشتغل مع أي إصحاح.
+  HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'JDT', 'opus', '1-16', bookName: 'يهوديت', whole: true),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'TOB', 'opus', '1-14', bookName: 'طوبيا'),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'WIS', 'opus', '1-19', bookName: 'الحكمة'),
 ];

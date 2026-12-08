@@ -138,7 +138,14 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     final showExtra = q.isEmpty;
     return Scaffold(
       backgroundColor: const Color(0xFF030711),
-      body: SafeArea(
+      body: SectionBackdrop(
+          asset: kAgpeyaSectionBg,
+          // الأيقونة واضحة أوي ورا القايمة، فبنخفّفها ببلور خفيف وتغميق أهدى من
+          // شاشة الكتاب المقدس — تفضل باينة كخلفية والقوايم هي الواضحة.
+          blur: 4,
+          veil: const Color(0x1F030711),
+          scrim: const [Color(0xC4030711), Color(0x99030711), Color(0xAD030711), Color(0xE6030711)],
+          child: SafeArea(
         child: Column(
           children: [
             TopBar(title: 'الأجبية', color: fg),
@@ -247,7 +254,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

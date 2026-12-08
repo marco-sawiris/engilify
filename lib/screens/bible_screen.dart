@@ -38,8 +38,8 @@ class BibleScreen extends StatelessWidget {
     final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: SectionBackdrop(
+        asset: kBibleSectionBg,
         child: SafeArea(
           child: Column(
             children: [

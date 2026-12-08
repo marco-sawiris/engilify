@@ -75,7 +75,7 @@ class _BootState extends State<_Boot> {
     // العداد بيمشي مع الزمن عشان يوصل ١٠٠٪ مع نهاية المقطع + ثانية.
     final ticker = Timer.periodic(const Duration(milliseconds: 60), (_) {
       final t = DateTime.now().difference(started).inMilliseconds / _splashMs;
-      _progress.value = t.clamp(0.0, 0.99);
+      _progress.value = t.clamp(0.0, 1.0); // خطي بالكامل، ومن غير حبس عند ٩٩٪
     });
     try {
       await AppState.init();

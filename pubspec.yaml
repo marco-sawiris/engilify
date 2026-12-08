@@ -32,6 +32,9 @@ flutter:
     - assets/img/
     - assets/icon/
     - assets/splash/splash_main.jpg
+    - assets/splash/splash_main_v4.jpg
+    - assets/bg/section_agpeya.jpg
+    - assets/bg/section_bible.jpg
     - assets/fonts/
     - assets/vd_text.json
     - assets/bible.json.gz
