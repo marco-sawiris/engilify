@@ -603,14 +603,14 @@ class _ReaderHero extends StatelessWidget {
                   errorBuilder: (_, __, ___) => Container(color: navy))
             else
               Container(color: navy),
-            // تدرج غامق من تحت ولون بنفسجي زي كارت الـ CodePen
+            // تدرج كحلي هادي يحافظ على وضوح النص فوق الصورة
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    indigo.withValues(alpha: 0.10),
+                    navy.withValues(alpha: 0.10),
                     deepNavy.withValues(alpha: 0.92),
                   ],
                 ),
