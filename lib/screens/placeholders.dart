@@ -33,7 +33,7 @@ class _PlaceholderScreen extends StatelessWidget {
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 28),
                   children: [
                     GlassCard(
                       padding: const EdgeInsets.all(18),
