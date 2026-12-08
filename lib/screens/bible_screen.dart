@@ -63,7 +63,7 @@ class BibleScreen extends StatelessWidget {
                           title: 'العهد القديم',
                           subtitle: '${arNum(ot)} سفر',
                           icon: Icons.auto_stories,
-                          colors: const [royal, indigo],
+                          colors: [navy, cyan.withValues(alpha: 0.48)],
                           onTap: () => _open(context, const ReaderChoiceScreen(ot: true)),
                         ),
                         const SizedBox(height: 14),
@@ -71,7 +71,7 @@ class BibleScreen extends StatelessWidget {
                           title: 'العهد الجديد',
                           subtitle: '${arNum(nt)} سفر',
                           icon: Icons.menu_book,
-                          colors: const [primary, violet],
+                          colors: [navy, cyan.withValues(alpha: 0.58)],
                           onTap: () => _open(context, const ReaderChoiceScreen(ot: false)),
                         ),
                         const SizedBox(height: 14),
@@ -245,7 +245,7 @@ class ReaderChoiceScreen extends StatelessWidget {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: ot ? [indigo, violet] : [royal, cyan]),
+                        gradient: LinearGradient(colors: [navy, cyan.withValues(alpha: 0.48)]),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(ot ? 'أنت في: العهد القديم' : 'أنت في: العهد الجديد',
@@ -392,7 +392,7 @@ class BookListScreen extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
-                                        colors: sec.key == 2 ? [violet, royal] : sec.key == 1 ? [indigo, violet] : [royal, cyan]),
+                                        colors: [navy, cyan.withValues(alpha: sec.key == 2 ? 0.38 : 0.52)]),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(sec.key == 2 ? 'الأسفار القانونية الثانية' : sec.key == 1 ? 'العهد القديم' : 'العهد الجديد',
@@ -522,7 +522,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                                   height: 34,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: primary.withValues(alpha: audio != null ? 0.22 : 0.10),
+                                    color: cyan.withValues(alpha: audio != null ? 0.18 : 0.08),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(arNum(ch),
@@ -555,7 +555,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
                                 ),
                                 Icon(
                                   audio != null ? Icons.play_circle_fill : Icons.chevron_left,
-                                  color: audio != null ? primary : fg.withValues(alpha: 0.4),
+                                  color: audio != null ? cyan : fg.withValues(alpha: 0.4),
                                   size: 22,
                                 ),
                               ],
@@ -588,8 +588,8 @@ class _ReaderHero extends StatelessWidget {
       height: 230,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: violet.withValues(alpha: 0.75), width: 1.6),
-        boxShadow: [BoxShadow(color: violet.withValues(alpha: 0.35), blurRadius: 26, offset: const Offset(0, 10))],
+        border: Border.all(color: cyan.withValues(alpha: 0.48), width: 1.2),
+        boxShadow: [BoxShadow(color: cyan.withValues(alpha: 0.16), blurRadius: 22, offset: const Offset(0, 10))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -600,9 +600,9 @@ class _ReaderHero extends StatelessWidget {
               Image.asset(t!.image!,
                   fit: BoxFit.cover,
                   alignment: const Alignment(0, -0.4),
-                  errorBuilder: (_, __, ___) => Container(color: royal))
+                  errorBuilder: (_, __, ___) => Container(color: navy))
             else
-              Container(color: royal),
+              Container(color: navy),
             // تدرج غامق من تحت ولون بنفسجي زي كارت الـ CodePen
             DecoratedBox(
               decoration: BoxDecoration(
