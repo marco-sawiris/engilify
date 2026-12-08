@@ -357,16 +357,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             padding: EdgeInsets.symmetric(horizontal: size * 1.26, vertical: size * 0.55),
             decoration: BoxDecoration(
-              color: bg.light ? const Color(0xFFB4D6F7) : const Color(0xFFCFE4FB),
+              color: cyan.withValues(alpha: bg.light ? 0.30 : 0.20),
               borderRadius: BorderRadius.circular(26),
               boxShadow: [
-                BoxShadow(color: const Color(0xFF267AFF).withValues(alpha: 0.35), blurRadius: 12, spreadRadius: 1),
+                BoxShadow(color: cyan.withValues(alpha: 0.22), blurRadius: 12, spreadRadius: 1),
               ],
             ),
             child: Text(
               phrase,
               style: base.copyWith(
-                color: const Color(0xFF0B1220),
+                color: deepNavy,
                 height: 1.28,
                 fontWeight: FontWeight.w700,
               ),
@@ -703,7 +703,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final hc = hk == null ? null : kHighlightColors[hk];
     if (_sel.contains(i)) {
       return BoxDecoration(
-        color: const Color(0xFF123FCE).withValues(alpha: 0.18),
+        color: cyan.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: cyan.withValues(alpha: 0.42)),
       );
@@ -972,7 +972,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(29),
-                    gradient: LinearGradient(colors: [primary.withValues(alpha: 0.38), const Color(0xFF123FCE).withValues(alpha: 0.30)]),
+                    gradient: LinearGradient(colors: [cyan.withValues(alpha: 0.28), navy.withValues(alpha: 0.82)]),
                     border: Border.all(color: cyan.withValues(alpha: 0.45), width: 0.9),
                     boxShadow: [BoxShadow(color: cyan.withValues(alpha: 0.16), blurRadius: 22, spreadRadius: -8)],
                   ),
