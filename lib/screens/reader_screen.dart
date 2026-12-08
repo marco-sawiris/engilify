@@ -257,7 +257,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         final size = 21.0 * scale;
                         return ListView.builder(
                           controller: _scroll,
-                          padding: EdgeInsets.fromLTRB(22, 12, 22, widget.track != null ? 230 : 40),
+                          padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, widget.track != null ? 230 : 40),
                           itemCount: _verses.length,
                           itemBuilder: (context, i) {
                             final key = _keys.putIfAbsent(i, () => GlobalKey());
