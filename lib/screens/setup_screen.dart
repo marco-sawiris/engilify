@@ -151,37 +151,30 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(appScreenGutter, 6, appScreenGutter, appScreenGutter),
-                child: SizedBox(
+                child: GlassButton(
+                  label: 'ابدأ القراءة الآن',
+                  icon: Icons.play_arrow_rounded,
                   width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accentNow(),
-                      foregroundColor: const Color(0xFF0B1220),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
-                    ),
-                    onPressed: () {
-                      final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
-                      if (i < 0) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('النص لهذا التسجيل لسه مش مضاف')),
-                        );
-                        return;
-                      }
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ReaderScreen(
-                            bookIndex: i,
-                            chapter: widget.track.chapter ?? 1,
-                            track: widget.track,
-                          ),
-                        ),
+                  height: 54,
+                  onTap: () {
+                    final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
+                    if (i < 0) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('النص لهذا التسجيل لسه مش مضاف')),
                       );
-                    },
-                    child: const Text('ابدأ القراءة الآن',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                  ),
+                      return;
+                    }
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ReaderScreen(
+                          bookIndex: i,
+                          chapter: widget.track.chapter ?? 1,
+                          track: widget.track,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
