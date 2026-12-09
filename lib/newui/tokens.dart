@@ -70,4 +70,8 @@ class Nx {
       n.toString().codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? c + 0x0630 : c));
 
   static String arPad(int n, int width) => ar(n).padLeft(width, '٠');
+
+  /// بيحوّل الأرقام اللاتينية اللي جوه نص جاهز (زي «16:13-19») لأرقام عربية.
+  static String arDigits(String s) => s.replaceAllMapped(
+      RegExp(r'[0-9]'), (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) + 0x0630));
 }
