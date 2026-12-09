@@ -33,7 +33,7 @@ const Color deepNavy = midnight;
 // زجاج النظام: تعبئة + حدود + ظل
 Color get glassFill => const Color(0xFF071B3B).withValues(alpha: 0.62);
 Color get glassFill2 => const Color(0xFF071B3B).withValues(alpha: 0.82);
-Color get glassBorder => primary.withValues(alpha: 0.24);
+Color get glassBorder => cyan.withValues(alpha: 0.20);
 Color get glassBorderHi => cyan.withValues(alpha: 0.42);
 Color get glassInset => cyan.withValues(alpha: 0.30);
 
@@ -436,3 +436,4 @@ class AppState {
     return bookmarks.where((b) => b.contains(q)).toList();
   }
 }
+

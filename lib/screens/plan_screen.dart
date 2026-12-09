@@ -28,7 +28,7 @@ class PlanScreen extends StatelessWidget {
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: accentNow()));
+                      return const Center(child: SplashLoader(size: 54));
                     }
                     Plans.build();
                     return ListView(
@@ -96,15 +96,7 @@ class _PlanCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(plan.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 11.5)),
             const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: v,
-                minHeight: 5,
-                backgroundColor: fg.withValues(alpha: 0.16),
-                valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
-              ),
-            ),
+            GlassProgressBar(value: v, height: 5, color: accentNow()),
             const SizedBox(height: 8),
             Text('خلصت ${uiNum(done)} من ${uiNum(plan.total)} يوم',
                 style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11)),
@@ -158,15 +150,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: v,
-                          minHeight: 5,
-                          backgroundColor: fg.withValues(alpha: 0.16),
-                          valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
-                        ),
-                      ),
+                      GlassProgressBar(value: v, height: 5, color: accentNow()),
                     ],
                   ),
                 ),
@@ -227,13 +211,15 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                icon: Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-                                    color: isDone ? accentNow() : fg.withValues(alpha: 0.45), size: 20),
-                                onPressed: () {
+                              GlassIconButton(
+                                icon: isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                                onTap: () {
                                   AppState.togglePlanDay(plan.id, d.day);
                                   setState(() {});
                                 },
+                                size: 40,
+                                iconSize: 19,
+                                tooltip: isDone ? 'إلغاء إتمام اليوم' : 'تحديد اليوم كمكتمل',
                               ),
                             ],
                           ),
@@ -250,3 +236,4 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
     );
   }
 }
+

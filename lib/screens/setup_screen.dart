@@ -72,24 +72,23 @@ class _SetupScreenState extends State<SetupScreen> {
                             },
                             child: Column(
                               children: [
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
+                                GlassImageFrame(
                                   width: 78,
                                   height: 104,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: b.id == _bg ? accentNow() : Colors.white24, width: b.id == _bg ? 2.4 : 1),
-                                    boxShadow: b.id == _bg
-                                        ? [BoxShadow(color: accentNow().withValues(alpha: 0.22), blurRadius: 12, spreadRadius: 1)]
-                                        : null,
-                                    image: b.asset != null
-                                        ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
-                                        : null,
-                                    color: b.color,
-                                  ),
-                                  child: Stack(
-                                    children: [
+                                  radius: 14,
+                                  selected: b.id == _bg,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    curve: Curves.easeOutCubic,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      image: b.asset != null
+                                          ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
+                                          : null,
+                                      color: b.color,
+                                    ),
+                                    child: Stack(
+                                      children: [
                                       if (b.id == _bg)
                                         PositionedDirectional(
                                           top: 7,
@@ -105,7 +104,8 @@ class _SetupScreenState extends State<SetupScreen> {
                                             child: const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06111F)),
                                           ),
                                         ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -154,37 +154,30 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(appScreenGutter, 6, appScreenGutter, appScreenGutter),
-                child: SizedBox(
+                child: GlassButton(
+                  label: 'ابدأ القراءة الآن',
+                  icon: Icons.play_arrow_rounded,
                   width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accentNow(),
-                      foregroundColor: const Color(0xFF0B1220),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
-                    ),
-                    onPressed: () {
-                      final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
-                      if (i < 0) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('النص لهذا التسجيل لسه مش مضاف')),
-                        );
-                        return;
-                      }
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ReaderScreen(
-                            bookIndex: i,
-                            chapter: widget.track.chapter ?? 1,
-                            track: widget.track,
-                          ),
-                        ),
+                  height: 54,
+                  onTap: () {
+                    final i = widget.track.bookName == null ? -1 : Bible.indexOfBook(widget.track.bookName!);
+                    if (i < 0) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('النص لهذا التسجيل لسه مش مضاف')),
                       );
-                    },
-                    child: const Text('ابدأ القراءة الآن',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                  ),
+                      return;
+                    }
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ReaderScreen(
+                          bookIndex: i,
+                          chapter: widget.track.chapter ?? 1,
+                          track: widget.track,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -229,3 +222,4 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 }
+

@@ -81,13 +81,18 @@ class _SearchScreenState extends State<SearchScreen> {
                       hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
                       icon: Icon(Icons.search, color: accentNow(), size: 20),
                       suffixIcon: _ctl.text.isNotEmpty
-                          ? IconButton(
-                              tooltip: 'مسح البحث',
-                              icon: Icon(Icons.close, color: fg.withValues(alpha: 0.65)),
-                              onPressed: () {
-                                _ctl.clear();
-                                _onChanged('');
-                              },
+                          ? Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 5),
+                              child: GlassIconButton(
+                                icon: Icons.close_rounded,
+                                onTap: () {
+                                  _ctl.clear();
+                                  _onChanged('');
+                                },
+                                size: 36,
+                                iconSize: 17,
+                                tooltip: 'مسح البحث',
+                              ),
                             )
                           : null,
                     ),
@@ -95,7 +100,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              if (_searching) Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator(color: accentNow())),
+              if (_searching) const Padding(padding: EdgeInsets.all(20), child: SplashLoader(size: 42)),
               if (!_searching && _query.length >= 2)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -154,3 +159,4 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 }
+

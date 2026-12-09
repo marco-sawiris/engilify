@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -1228,5 +1229,277 @@ class SectionBackdrop extends StatelessWidget {
       ColoredBox(color: veil),
       child,
     ]);
+  }
+}
+
+/// Image surface shared by portraits, thumbnails and artwork throughout the app.
+class GlassImageFrame extends StatelessWidget {
+  final Widget child;
+  final double? width;
+  final double? height;
+  final double radius;
+  final bool circular;
+  final bool selected;
+
+  const GlassImageFrame({
+    super.key,
+    required this.child,
+    this.width,
+    this.height,
+    this.radius = 20,
+    this.circular = false,
+    this.selected = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BoxShape.rectangle;
+    final decoration = BoxDecoration(
+      shape: circular ? BoxShape.circle : shape,
+      borderRadius: circular ? null : BorderRadius.circular(radius),
+      border: Border.all(
+        color: selected ? cyan.withValues(alpha: 0.88) : glassEdge.withValues(alpha: 0.48),
+        width: selected ? 1.8 : 1,
+      ),
+      gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          Colors.white.withValues(alpha: 0.10),
+          Colors.white.withValues(alpha: 0.015),
+          cyan.withValues(alpha: selected ? 0.07 : 0.025),
+        ],
+      ),
+      boxShadow: selected
+          ? [BoxShadow(color: cyan.withValues(alpha: 0.18), blurRadius: 16, spreadRadius: 1)]
+          : null,
+    );
+
+    final surface = Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: circular ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: circular ? null : BorderRadius.circular(radius),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.center,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.13),
+                    Colors.white.withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(child: DecoratedBox(decoration: decoration)),
+        ),
+      ],
+    );
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: circular
+          ? ClipOval(child: surface)
+          : ClipRRect(borderRadius: BorderRadius.circular(radius), child: surface),
+    );
+  }
+}
+
+/// Compact glass icon control with a fine highlight and restrained cyan edge.
+class GlassIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double size;
+  final double iconSize;
+  final String? tooltip;
+
+  const GlassIconButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.size = 44,
+    this.iconSize = 20,
+    this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(size * 0.34);
+    final control = ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: onTap == null ? 0.045 : 0.14),
+                    navy.withValues(alpha: 0.48),
+                    Colors.white.withValues(alpha: 0.035),
+                  ],
+                ),
+                border: Border.all(
+                  color: onTap == null ? glassBorder : glassBorderHi,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: cyan.withValues(alpha: onTap == null ? 0.0 : 0.055),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Icon(
+                icon,
+                size: iconSize,
+                color: onTap == null ? Colors.white38 : Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? control : Tooltip(message: tooltip!, child: control);
+  }
+}
+
+/// Animated Coptic-reading mark used while the local library is prepared.
+class SplashLoader extends StatefulWidget {
+  final double size;
+  const SplashLoader({super.key, this.size = 76});
+
+  @override
+  State<SplashLoader> createState() => _SplashLoaderState();
+}
+
+class _SplashLoaderState extends State<SplashLoader> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1850),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => Transform.rotate(
+        angle: _controller.value * math.pi * 2,
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: CustomPaint(
+            painter: _SplashRingPainter(_controller.value),
+            child: Center(
+              child: Transform.rotate(
+                angle: -_controller.value * math.pi * 2,
+                child: Icon(Icons.auto_stories_rounded, size: widget.size * 0.42, color: cyan),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SplashRingPainter extends CustomPainter {
+  final double progress;
+  const _SplashRingPainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - 3;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = Colors.white.withValues(alpha: 0.13);
+    canvas.drawCircle(center, radius, track);
+
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..color = cyan.withValues(alpha: 0.92);
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 1.22, false, arc);
+
+    final inner = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: 0.22);
+    canvas.drawCircle(center, radius - 7, inner);
+  }
+
+  @override
+  bool shouldRepaint(_SplashRingPainter oldDelegate) => oldDelegate.progress != progress;
+}
+
+/// Progress track shared by reading plans and reading statistics.
+class GlassProgressBar extends StatelessWidget {
+  final double value;
+  final double height;
+  final Color color;
+
+  const GlassProgressBar({
+    super.key,
+    required this.value,
+    this.height = 6,
+    this.color = cyan,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: Colors.white.withValues(alpha: 0.12)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: value.clamp(0.0, 1.0).toDouble(),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(height),
+                    boxShadow: [
+                      BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 8),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

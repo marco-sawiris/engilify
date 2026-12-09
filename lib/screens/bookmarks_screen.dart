@@ -88,10 +88,12 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                     child: Text('${parts.first} $chapter',
                                         style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w600)),
                                   ),
-                                  IconButton(
+                                  GlassIconButton(
+                                    icon: Icons.close_rounded,
+                                    onTap: () => setState(() => AppState.toggleBookmark(ref)),
+                                    size: 34,
+                                    iconSize: 15,
                                     tooltip: 'إزالة العلامة',
-                                    onPressed: () => setState(() => AppState.toggleBookmark(ref)),
-                                    icon: Icon(Icons.close, size: 16, color: fg.withValues(alpha: 0.5)),
                                   ),
                                 ],
                               ),
@@ -108,3 +110,4 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     );
   }
 }
+

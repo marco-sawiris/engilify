@@ -50,9 +50,7 @@ class BibleScreen extends StatelessWidget {
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return Center(
-                        child: CircularProgressIndicator(color: accentNow()),
-                      );
+                      return const Center(child: SplashLoader(size: 54));
                     }
                     var ot = 0;
                     var nt = 0;
@@ -657,9 +655,7 @@ class BookListScreen extends StatelessWidget {
                     future: Bible.load(),
                     builder: (context, snap) {
                       if (snap.connectionState != ConnectionState.done) {
-                        return Center(
-                          child: CircularProgressIndicator(color: accentNow()),
-                        );
+                        return const Center(child: SplashLoader(size: 54));
                       }
                       final grid = layout == 'grid';
                       final sections = <MapEntry<int, List<int>>>[];

@@ -25,7 +25,7 @@ class ProgressScreen extends StatelessWidget {
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: accentNow()));
+                      return const Center(child: SplashLoader(size: 46));
                     }
                     var total = 0;
                     for (final b in Bible.books) {
@@ -57,15 +57,7 @@ class ProgressScreen extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(5),
-                                child: LinearProgressIndicator(
-                                  value: v,
-                                  minHeight: 7,
-                                  backgroundColor: fg.withValues(alpha: 0.16),
-                                  valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
-                                ),
-                              ),
+                              GlassProgressBar(value: v, height: 7, color: accentNow()),
                               const SizedBox(height: 10),
                               Text('${uiNum(read)} إصحاح من ${uiNum(total)}',
                                   style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12)),
@@ -119,15 +111,7 @@ class ProgressScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 7),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: bv,
-                  minHeight: 5,
-                  backgroundColor: fg.withValues(alpha: 0.12),
-                  valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
-                ),
-              ),
+              GlassProgressBar(value: bv, height: 5, color: accentNow()),
             ],
           ),
         ),
@@ -147,3 +131,4 @@ class ProgressScreen extends StatelessWidget {
     return rows;
   }
 }
+
