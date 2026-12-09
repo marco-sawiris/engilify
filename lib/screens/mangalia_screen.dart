@@ -27,10 +27,40 @@ class MangaliaScreen extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                   children: [
                     GlassCard(
-                      child: Text(
-                        'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة. '
-                        'هنا تجد كتب الكنيسة في مكان واحد.',
-                        style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13, height: 1.7),
+                      radius: 26,
+                      strength: 0.85,
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: cyan.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: cyan.withValues(alpha: 0.25)),
+                            ),
+                            child: const Icon(Icons.library_books_rounded, color: cyan, size: 24),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'مكتبة الكنيسة',
+                                  style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة. هنا تجد كتب الكنيسة في مكان واحد.',
+                                  style: TextStyle(color: fg.withValues(alpha: 0.70), fontSize: 12.5, height: 1.7),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 14),
