@@ -68,6 +68,27 @@ class _SearchScreenState extends State<SearchScreen> {
               Padding(
                 padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 0),
                 child: GlassCard(
+                  radius: 19,
+                  strength: 0.42,
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  child: Row(children: [
+                    Container(
+                      width: 38, height: 38,
+                      decoration: BoxDecoration(color: cyan.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: cyan.withValues(alpha: 0.22))),
+                      child: const Icon(Icons.manage_search_rounded, color: cyan, size: 21),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('ابحث في الآيات', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 2),
+                      Text('اكتب كلمتين على الأقل للعثور على النصوص المطابقة', style: TextStyle(color: fg.withValues(alpha: 0.56), fontFamily: 'Cairo', fontSize: 10.5)),
+                    ])),
+                  ]),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(appScreenGutter, 10, appScreenGutter, 0),
+                child: GlassCard(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                   child: TextField(
                     controller: _ctl,
@@ -78,7 +99,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       border: InputBorder.none,
                       hintText: 'اكتب كلمة أو جزء من آية',
                       hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
-                      icon: Icon(Icons.search, color: accentNow(), size: 20),
+                      icon: const Icon(Icons.search, color: cyan, size: 20),
                       suffixIcon: _ctl.text.isNotEmpty
                           ? Padding(
                               padding: const EdgeInsetsDirectional.only(end: 5),
@@ -106,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Text('${_hits.length} نتيجة',
-                        style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
+                        style: TextStyle(color: fg.withValues(alpha: 0.6), fontFamily: 'Cairo', fontSize: 12)),
                   ),
                 ),
               Expanded(
@@ -137,10 +158,11 @@ class _SearchScreenState extends State<SearchScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${book.name} ${h.chapter}:${h.verse}',
-                                style: TextStyle(color: accentNow(), fontSize: 12, fontWeight: FontWeight.w700)),
+                                style: TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             Text(h.text,
-                                style: TextStyle(color: fg, fontSize: 15, height: 1.85),
+                                textAlign: TextAlign.right,
+                                style: TextStyle(color: fg, fontFamily: 'Van Dyck', fontSize: 17, height: 1.95),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis),
                           ],
