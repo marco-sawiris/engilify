@@ -117,9 +117,15 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              m.subtitle,
-                              style: TextStyle(color: fg.withValues(alpha: 0.78), fontSize: 13, height: 1.55),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(m.title, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 4),
+                                Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.72), fontFamily: 'Cairo', fontSize: 12, height: 1.5)),
+                                const SizedBox(height: 7),
+                                Text('${m.categories.length} أقسام • ${m.entries.length} عناصر', style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 10.5, fontWeight: FontWeight.w700)),
+                              ],
                             ),
                           ),
                         ],
@@ -164,21 +170,33 @@ class _ModuleScreenState extends State<ModuleScreen> {
                             ),
                           ),
                         ),
-                      for (final e in list)
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          child: EntryRow(
-                            key: ValueKey(e.id),
-                          entry: e,
-                          last: e.id == ContentStore.lastEntry(m.id),
-                          onTap: () async {
-                              await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
-                              if (mounted) setState(() {});
-                            },
+                      for (final category in m.categories)
+                        if (list.any((e) => e.category == category.id)) ...[
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 2, end: 2, top: 8, bottom: 9),
+                            child: Row(children: [
+                              Container(width: 3, height: 17, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
+                              const SizedBox(width: 9),
+                              Expanded(child: Text(category.title, style: TextStyle(color: fg.withValues(alpha: 0.88), fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800))),
+                              Text('${list.where((e) => e.category == category.id).length}', style: TextStyle(color: fg.withValues(alpha: 0.42), fontFamily: 'Cairo', fontSize: 11)),
+                            ]),
                           ),
-                        ),
+                          for (final e in list.where((entry) => entry.category == category.id))
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              child: EntryRow(
+                                key: ValueKey(e.id),
+                                entry: e,
+                                last: e.id == ContentStore.lastEntry(m.id),
+                                onTap: () async {
+                                  await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
+                                  if (mounted) setState(() {});
+                                },
+                              ),
+                            ),
+                        ],
                     ],
                   ],
                 ),
