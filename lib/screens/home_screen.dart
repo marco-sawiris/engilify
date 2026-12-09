@@ -166,15 +166,15 @@ class _LedgerRow extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(17),
-                    gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [navy, cyan.withValues(alpha: 0.42)]),
-                    border: Border.all(color: cyan.withValues(alpha: 0.3)),
+                    borderRadius: BorderRadius.circular(15),
+                    color: midnight.withValues(alpha: 0.48),
+                    border: Border.all(color: cyan.withValues(alpha: 0.24)),
                   ),
                   alignment: Alignment.center,
-                  child: Text(no, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
+                  child: Text(no, style: const TextStyle(color: cyan, fontSize: 22, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -208,16 +208,34 @@ class _ContinueRow extends StatelessWidget {
               MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: i, chapter: AppState.lastChapter, startVerse: AppState.savedVerseFor(AppState.lastBook, AppState.lastChapter))));
         }
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+      child: GlassCard(
+        radius: 20,
+        strength: 0.55,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(children: [
-          const Icon(Icons.play_circle_outline, color: cyan, size: 30),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text('${AppState.lastBook} ${AppState.lastChapter}',
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: cyan.withValues(alpha: 0.09),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: cyan.withValues(alpha: 0.22)),
+            ),
+            child: const Icon(Icons.play_arrow_rounded, color: cyan, size: 24),
           ),
-          const Icon(Icons.chevron_left, color: cyan, size: 24),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${AppState.lastBook} ${AppState.lastChapter}',
+                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text('آخر موضع قراءة', style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded, color: cyan, size: 23),
         ]),
       ),
     );
