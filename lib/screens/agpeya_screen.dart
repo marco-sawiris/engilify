@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../agpeya_player.dart';
 import '../app_state.dart';
 import '../hosted_audio.dart';
@@ -92,24 +91,41 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     OfflineStore.existing(url).then((x) {
       if (x != null && !_have.contains(url) && mounted) setState(() => _have.add(url));
     });
-    final on = _p.url.value == url && _p.playing.value;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       ValueListenableBuilder<double?>(
         valueListenable: OfflineStore.progressOf(url),
         builder: (_, p, __) => p != null
-            ? Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('${(p * 100).round()}%', style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12)))
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text('${(p * 100).round()}%',
+                    style: TextStyle(color: cyan, fontSize: 12, fontWeight: FontWeight.w700)))
             : _have.contains(url)
                 ? IconButton(
-                    icon: Icon(Icons.download_done_rounded, color: fg.withValues(alpha: 0.7), size: 22),
+                    tooltip: 'متشال من الجهاز',
+                    icon: Icon(Icons.download_done_rounded, color: cyan.withValues(alpha: 0.85), size: 22),
                     onPressed: () async {
                       await OfflineStore.delete(url);
                       if (mounted) setState(() => _have.remove(url));
                     })
-                : IconButton(icon: Icon(Icons.download_rounded, color: fg.withValues(alpha: 0.7), size: 22), onPressed: () => _download(url)),
+                : IconButton(
+                    tooltip: 'تحميل للاستماع أوفلاين',
+                    icon: Icon(Icons.download_rounded, color: fg.withValues(alpha: 0.7), size: 22),
+                    onPressed: () => _download(url)),
       ),
-      IconButton(
-        icon: Icon(on ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cyan, size: 28),
-        onPressed: () => _togglePlay(url, entryId, title),
+      // الزرار بيسمع للمشغّل المشترك، عشان يقلب تشغيل/إيقاف أول ما الصوت يبدأ.
+      ValueListenableBuilder<String?>(
+        valueListenable: _p.url,
+        builder: (_, curUrl, __) => ValueListenableBuilder<bool>(
+          valueListenable: _p.playing,
+          builder: (_, isOn, __) {
+            final live = curUrl == url && isOn;
+            return IconButton(
+              tooltip: live ? 'إيقاف مؤقت' : 'تشغيل',
+              icon: Icon(live ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cyan, size: 28),
+              onPressed: () => _togglePlay(url, entryId, title),
+            );
+          },
+        ),
       ),
     ]);
   }
@@ -197,35 +213,53 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
             _header(fg, nowTitle),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 2, 18, 30),
+                padding: const EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 30),
                 children: [
+                  _heroCard(fg, list.length),
+                  const SizedBox(height: 22),
+                  _readersHeader(fg),
+                  const SizedBox(height: 12),
                   _readersRow(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   GlassCard(
-                    radius: appControlRadius,
-                    strength: 0.5,
+                    radius: 17,
+                    strength: 0.48,
                     fill: 0.65,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
                     child: TextField(
                       controller: _q,
                       onChanged: (_) => setState(() {}),
-                      style: TextStyle(color: fg, fontSize: 14),
+                      textInputAction: TextInputAction.search,
+                      style: TextStyle(color: fg, fontSize: 13.5),
                       decoration: InputDecoration(
                         isDense: true,
-                        hintText: 'ابحث في الصلوات',
-                        hintStyle: TextStyle(color: fg.withValues(alpha: 0.5)),
-                        prefixIcon: const Icon(Icons.search, color: cyan, size: 20),
+                        hintText: 'ابحث في صلوات الأجبية',
+                        hintStyle: TextStyle(color: fg.withValues(alpha: 0.43), fontSize: 12.5),
+                        prefixIcon: const Icon(Icons.search_rounded, color: cyan, size: 20),
+                        suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                        suffixIcon: _q.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'مسح البحث',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                                onPressed: () { _q.clear(); setState(() {}); },
+                                icon: Icon(Icons.close_rounded, color: fg.withValues(alpha: 0.6), size: 18),
+                              ),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 22),
+                  _listHeader(fg, list.length),
+                  const SizedBox(height: 15),
                   for (final cid in order)
                     if ((grouped[cid] ?? const <ContentEntry>[]).isNotEmpty) ...[
-                      _sectionLabel(catTitle[cid] ?? ''),
+                      _categoryHeader(fg, catTitle[cid] ?? '', grouped[cid]!.length),
+                      const SizedBox(height: 10),
                       for (final e in grouped[cid]!)
                         _prayerCard(
                           e,
@@ -238,55 +272,24 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                     ],
                   if (list.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 28),
+                      padding: const EdgeInsets.symmetric(vertical: 34),
                       child: Column(children: [
                         Icon(Icons.search_off_rounded, color: fg.withValues(alpha: 0.35), size: 34),
                         const SizedBox(height: 10),
-                        Text('مفيش نتيجة', style: TextStyle(color: fg.withValues(alpha: 0.6))),
+                        Text('مفيش نتيجة للبحث ده',
+                            style: TextStyle(color: fg.withValues(alpha: 0.65), fontSize: 13)),
                       ]),
                     ),
                   if (showExtra && extra.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    _sectionLabel('تسجيلات أخرى'),
-                    for (final f in extra)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: GlassCard(
-                          radius: appControlRadius,
-                          strength: 0.45,
-                          fill: 0.6,
-                          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-                          child: Row(children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: navy,
-                                border: Border.all(color: Colors.white24, width: 1.2),
-                              ),
-                              child: const Icon(Icons.graphic_eq_rounded, color: cyan, size: 20),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(_combinedLabel[f.$2] ?? f.$2,
-                                      style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w700)),
-                                  if (_combinedNote[f.$2] != null)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 3),
-                                      child: Text(_combinedNote[f.$2]!,
-                                          style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11.5)),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            _audioControls(f.$1, fg, '', f.$2),
-                          ]),
-                        ),
-                      ),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      const Icon(Icons.library_music_rounded, color: cyan, size: 18),
+                      const SizedBox(width: 8),
+                      Text('تسجيلات أخرى',
+                          style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w800)),
+                    ]),
+                    const SizedBox(height: 10),
+                    for (final f in extra) _extraCard(fg, f),
                   ],
                 ],
               ),
@@ -297,8 +300,9 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     );
   }
 
+  // ===== الهيدر: رجوع + الاسم + الصلاة اللي وقتها دلوقتي =====
   Widget _header(Color fg, String nowTitle) => Padding(
-        padding: const EdgeInsets.fromLTRB(6, 2, 18, 6),
+        padding: const EdgeInsets.fromLTRB(6, 2, appScreenGutter, 6),
         child: Row(children: [
           IconButton(
             icon: Icon(Icons.arrow_back_ios_new, color: fg, size: 20),
@@ -328,11 +332,69 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
         ]),
       );
 
+  // ===== كارت التعريف: أيقونة + وصف + عدد الصلوات =====
+  Widget _heroCard(Color fg, int count) => GlassCard(
+        radius: 24,
+        strength: 0.62,
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
+        child: Row(children: [
+          Container(
+            width: 54,
+            height: 62,
+            decoration: BoxDecoration(
+              color: cyan.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: cyan.withValues(alpha: 0.24)),
+            ),
+            child: const Icon(Icons.menu_book_rounded, color: cyan, size: 27),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('صلوات السواعي',
+                    style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 5),
+                Text('صلوات الكنيسة اليومية من باكر حتى صلاة النوم',
+                    style: TextStyle(color: fg.withValues(alpha: 0.65), fontSize: 11.5, height: 1.55)),
+                const SizedBox(height: 9),
+                Row(children: [
+                  const Icon(Icons.schedule_rounded, color: cyan, size: 14),
+                  const SizedBox(width: 5),
+                  Text('$count صلاة في القائمة',
+                      style: const TextStyle(
+                          color: cyan, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                ]),
+              ],
+            ),
+          ),
+        ]),
+      );
+
+  // ===== عنوان اختيار الراوي + عدّاد القرّاء =====
+  Widget _readersHeader(Color fg) => Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('اختار الراوي',
+                  style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 3),
+              Text('استمع للصلوات بصوتك المفضل',
+                  style: TextStyle(color: fg.withValues(alpha: 0.52), fontSize: 11)),
+            ]),
+          ),
+          Text('${readers.length} قرّاء',
+              style: TextStyle(color: fg.withValues(alpha: 0.48), fontSize: 10.5)),
+        ],
+      );
+
   Widget _readersRow() => SizedBox(
         height: 96,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsetsDirectional.only(end: 2, bottom: 4),
           itemCount: readers.length,
           separatorBuilder: (_, __) => const SizedBox(width: 12),
           itemBuilder: (_, i) => ReaderCircle(
@@ -344,16 +406,40 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
         ),
       );
 
-  Widget _sectionLabel(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 10, top: 2),
+  // ===== عنوان قايمة الصلوات: الاسم + العدد + صوت مين =====
+  Widget _listHeader(Color fg, int count) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text('صلوات الأجبية',
+                  style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
+            ),
+            Text('$count صلاة',
+                style: const TextStyle(color: cyan, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ]),
+          const SizedBox(height: 5),
+          Text('التسجيلات بصوت ${readers[_sel].name}',
+              style: TextStyle(color: fg.withValues(alpha: 0.56), fontSize: 12)),
+        ],
+      );
+
+  Widget _categoryHeader(Color fg, String title, int count) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 2, end: 2, top: 3),
         child: Row(children: [
           Container(
             width: 3,
-            height: 14,
-            decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2)),
+            height: 17,
+            decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4)),
           ),
-          const SizedBox(width: 8),
-          Text(text, style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(title,
+                style: TextStyle(
+                    color: fg.withValues(alpha: 0.88), fontSize: 13, fontWeight: FontWeight.w800)),
+          ),
+          Text('$count',
+              style: TextStyle(color: fg.withValues(alpha: 0.42), fontSize: 11)),
         ]),
       );
 
@@ -368,10 +454,10 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     final img = entryHeaderImage(e);
     final hour = _hourLabel[e.id];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 9),
       child: GlassCard(
-        radius: appControlRadius,
-        strength: isNow ? 1.0 : 0.45,
+        radius: 18,
+        strength: isNow ? 1.0 : 0.55,
         fill: isNow ? 1.0 : 0.6,
         padding: EdgeInsets.zero,
         child: Stack(children: [
@@ -382,116 +468,146 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
               start: 0,
               child: Container(
                 width: 3,
-                decoration: BoxDecoration(
-                  color: cyan,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2)),
               ),
             ),
           Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(appControlRadius),
-            onTap: () async {
-              await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
-              if (mounted) setState(() {});
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-              child: Row(children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: navy,
-                    border: Border.all(color: isNow ? cyan : Colors.white24, width: isNow ? 1.8 : 1.1),
-                    boxShadow: isNow
-                        ? [BoxShadow(color: cyan.withValues(alpha: 0.28), blurRadius: 14)]
-                        : null,
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
+                if (mounted) setState(() {});
+              },
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 9, 8, 9),
+                child: Row(children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: navy,
+                      border: Border.all(
+                          color: isNow ? cyan : Colors.white24,
+                          width: isNow ? 1.8 : 1.1),
+                      boxShadow: isNow
+                          ? [BoxShadow(color: cyan.withValues(alpha: 0.28), blurRadius: 14)]
+                          : null,
+                    ),
+                    child: ClipOval(
+                      child: img == null
+                          ? Center(
+                              child: Text(
+                                e.title.characters.first,
+                                style: TextStyle(
+                                    color: isNow ? cyan : Colors.white70,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800),
+                              ),
+                            )
+                          : Image.asset(img,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.auto_stories_rounded,
+                                  color: Colors.white70, size: 21)),
+                    ),
                   ),
-                  child: ClipOval(
-                    child: img == null
-                        ? Center(
-                            child: Text(
-                              e.title.characters.first,
-                              style: TextStyle(
-                                  color: isNow ? cyan : Colors.white70,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(e.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: fg, fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.25)),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        if (isNow) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: cyan.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(100),
+                              border: Border.all(color: cyan.withValues(alpha: 0.5)),
                             ),
-                          )
-                        : Image.asset(img,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.auto_stories_rounded, color: Colors.white70, size: 22)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: fg, fontSize: 15.5, fontWeight: FontWeight.w800, height: 1.25)),
-                    const SizedBox(height: 5),
-                    Row(children: [
-                      if (isNow) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: cyan.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(100),
-                            border: Border.all(color: cyan.withValues(alpha: 0.5)),
+                            child: const Text('دلوقتي',
+                                style: TextStyle(
+                                    color: cyan, fontSize: 9.5, fontWeight: FontWeight.w800)),
                           ),
-                          child: const Text('دلوقتي',
-                              style: TextStyle(color: cyan, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                          const SizedBox(width: 8),
+                        ],
+                        if (hour != null) ...[
+                          Text(hour,
+                              style: TextStyle(
+                                  color: cyan.withValues(alpha: isNow ? 1 : 0.8),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 3,
+                            height: 3,
+                            decoration: BoxDecoration(
+                                color: fg.withValues(alpha: 0.35), shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        if (e.subtitle != null)
+                          Flexible(
+                            child: Text(e.subtitle!,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 11.5)),
+                          ),
+                      ]),
+                      if (combined && kAgpeyaCombinedNote[e.id] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(kAgpeyaCombinedNote[e.id]!,
+                              style: TextStyle(color: cyan.withValues(alpha: 0.8), fontSize: 11)),
                         ),
-                        const SizedBox(width: 8),
-                      ],
-                      if (hour != null) ...[
-                        Text(hour,
-                            style: TextStyle(
-                                color: cyan.withValues(alpha: isNow ? 1 : 0.8),
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700)),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 3,
-                          height: 3,
-                          decoration: BoxDecoration(
-                              color: fg.withValues(alpha: 0.35), shape: BoxShape.circle),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      if (e.subtitle != null)
-                        Flexible(
-                          child: Text(e.subtitle!,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 12)),
+                      if (isLast)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text('آخر ما فتحت',
+                              style: TextStyle(color: cyan.withValues(alpha: 0.85), fontSize: 11)),
                         ),
                     ]),
-                    if (combined && kAgpeyaCombinedNote[e.id] != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(kAgpeyaCombinedNote[e.id]!,
-                            style: TextStyle(color: cyan.withValues(alpha: 0.8), fontSize: 11)),
-                      ),
-                    if (isLast)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text('آخر ما فتحت',
-                            style: TextStyle(color: cyan.withValues(alpha: 0.85), fontSize: 11)),
-                      ),
-                  ]),
-                ),
-                if (url != null) _audioControls(url, fg, e.id, e.title),
-                Icon(Icons.chevron_left, color: cyan.withValues(alpha: 0.8), size: 20),
-              ]),
+                  ),
+                  if (url != null) _audioControls(url, fg, e.id, e.title),
+                  Icon(Icons.chevron_left_rounded, color: cyan.withValues(alpha: 0.8), size: 20),
+                ]),
+              ),
             ),
           ),
-        ),
+        ]),
+      ),
+    );
+  }
+
+  /// تسجيل مش تابع لصلاة معيّنة (مقدمة، ملف مجمّع): أزرار الصوت الأول وبعدها الاسم.
+  Widget _extraCard(Color fg, (String, String) f) {
+    final note = _combinedNote[f.$2];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassCard(
+        radius: 16,
+        strength: 0.42,
+        fill: 0.6,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_combinedLabel[f.$2] ?? f.$2,
+                  style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w600)),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(note,
+                      style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 10.5)),
+                ),
+            ]),
+          ),
+          const SizedBox(width: 6),
+          _audioControls(f.$1, fg, '', f.$2),
         ]),
       ),
     );
