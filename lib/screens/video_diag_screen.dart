@@ -83,13 +83,13 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black, title: const Text('Video diagnostic', style: TextStyle(fontSize: 16))),
+        backgroundColor: const Color(0xFF030711),
+        appBar: AppBar(backgroundColor: const Color(0xFF071B3B), title: const Text('Video diagnostic', style: TextStyle(fontSize: 16))),
         body: ListView(padding: const EdgeInsets.all(12), children: [
           AspectRatio(
             aspectRatio: 9 / 16,
             child: Container(
-              color: const Color(0xFF222222),
+              color: const Color(0xFF071B3B),
               child: (c != null && v!.isInitialized) ? VideoPlayer(c!) : const Center(child: Text('no video', style: mono)),
             ),
           ),
@@ -119,7 +119,7 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            Container(width: 16, height: 16, color: ticks == 0 ? Colors.grey : (dot ? Colors.greenAccent : Colors.green.shade900)),
+            Container(width: 16, height: 16, color: ticks == 0 ? Colors.grey : (dot ? const Color(0xFF20C7E8) : const Color(0xFF0B5266))),
             const SizedBox(width: 8),
             Text(ticks == 0 ? 'frames NOT advancing' : 'frames advancing ($ticks)', style: mono),
           ]),
@@ -133,7 +133,7 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
             'looping: ${v?.isLooping}',
             style: mono,
           ),
-          if (err != null) Text('\nERROR: $err', style: mono.copyWith(color: Colors.redAccent)),
+          if (err != null) Text('\nERROR: $err', style: mono.copyWith(color: const Color(0xFF20C7E8))),
         ]),
       ),
     );
