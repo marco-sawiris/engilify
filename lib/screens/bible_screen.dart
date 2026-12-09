@@ -293,18 +293,15 @@ class ReaderChoiceScreen extends StatelessWidget {
                             radius: 30,
                             child: Row(
                               children: [
-                                Container(
+                                GlassImageFrame(
                                   width: 64,
                                   height: 64,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: cyan.withValues(alpha: 0.7), width: 2),
-                                  ),
-                                  child: ClipOval(
-                                    child: Image.asset(imgs[i]!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
-                                            const Icon(Icons.person, color: Colors.white70)),
+                                  circular: true,
+                                  child: Image.asset(
+                                    imgs[i]!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        const Icon(Icons.person, color: Colors.white70),
                                   ),
                                 ),
                                 const SizedBox(width: 14),
@@ -621,10 +618,15 @@ class _ReaderHero extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (t?.image != null)
-              Image.asset(t!.image!,
+              GlassImageFrame(
+                radius: 24,
+                child: Image.asset(
+                  t!.image!,
                   fit: BoxFit.cover,
                   alignment: const Alignment(0, -0.4),
-                  errorBuilder: (_, __, ___) => Container(color: navy))
+                  errorBuilder: (_, __, ___) => Container(color: navy),
+                ),
+              )
             else
               Container(color: navy),
             // تدرج كحلي هادي يحافظ على وضوح النص فوق الصورة
