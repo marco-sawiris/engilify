@@ -267,7 +267,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         final size = 21.0 * scale;
                         return ListView.builder(
                           controller: _scroll,
-                          padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, widget.track != null ? 230 : 40),
+                          padding: EdgeInsets.fromLTRB(appScreenGutter, 18, appScreenGutter, widget.track != null ? 236 : 48),
                           itemCount: _verses.length,
                           itemBuilder: (context, i) {
                             final key = _keys.putIfAbsent(i, () => GlobalKey());
@@ -281,20 +281,36 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 key: key,
                                 duration: motion(context, 180),
                                 curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
                                 decoration: _verseDecoration(i),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     SizedBox(
-                                      width: 34,
+                                      width: 36,
                                       child: Padding(
-                                        padding: const EdgeInsets.only(top: 9),
-                                        child: Text(arNum(i + 1),
-                                            style: TextStyle(
-                                                color: isActive ? cyan : cyan.withValues(alpha: 0.6),
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w700)),
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Align(
+                                          alignment: Alignment.topRight,
+                                          child: AnimatedContainer(
+                                            duration: motion(context, 180),
+                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: cyan.withValues(alpha: isActive ? 0.20 : 0.07),
+                                              borderRadius: BorderRadius.circular(9),
+                                              border: Border.all(
+                                                color: cyan.withValues(alpha: isActive ? 0.55 : 0.12),
+                                              ),
+                                            ),
+                                            child: Text(arNum(i + 1),
+                                              style: TextStyle(
+                                                color: isActive ? cyan : fg.withValues(alpha: 0.62),
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                     Expanded(
@@ -345,7 +361,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       color: fg,
       fontSize: size,
       fontWeight: FontWeight.w500,
-      height: 1.95,
+      fontFamily: 'Van Dyck',
+      height: 2.0,
     );
     final spans = <InlineSpan>[];
     final shown = AppState.tashkeel.value ? _verses[i] : AppState.stripTashkeel(_verses[i]);
@@ -369,15 +386,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
             decoration: BoxDecoration(
               color: cyan.withValues(alpha: bg.light ? 0.30 : 0.20),
               borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(color: cyan.withValues(alpha: 0.22), blurRadius: 12, spreadRadius: 1),
-              ],
+              border: Border.all(color: cyan.withValues(alpha: 0.42), width: 0.8),
             ),
             child: Text(
               phrase,
               style: base.copyWith(
                 color: deepNavy,
-                height: 1.28,
+                height: 1.35,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -403,7 +418,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: appScreenGutter),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(
           children: [
             Row(
@@ -489,9 +504,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          color: Colors.white.withValues(alpha: 0.07),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          borderRadius: BorderRadius.circular(16),
+          color: glassFill,
+          border: Border.all(color: glassBorder),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 17, color: cyan),
