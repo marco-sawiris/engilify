@@ -32,7 +32,7 @@ class PlanScreen extends StatelessWidget {
                     }
                     Plans.build();
                     return ListView(
-                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                       children: [
                         GlassCard(
                           child: Text(
@@ -77,7 +77,7 @@ class _PlanCard extends StatelessWidget {
     return PressScale(
       onTap: onTap,
       child: GlassCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -96,7 +96,7 @@ class _PlanCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(plan.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 11.5)),
             const SizedBox(height: 12),
-            GlassProgressBar(value: v, height: 5, color: accentNow()),
+            GlassProgressBar(value: v, height: 6, color: cyan),
             const SizedBox(height: 8),
             Text('خلصت ${arNum(done)} من ${arNum(plan.total)} يوم',
                 style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11)),
