@@ -69,17 +69,25 @@ class _SearchScreenState extends State<SearchScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  radius: appControlRadius,
+                  strength: 0.5,
+                  fill: 0.65,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                   child: TextField(
                     controller: _ctl,
                     autofocus: true,
                     onChanged: _onChanged,
-                    style: TextStyle(color: fg, fontSize: 15),
+                    style: TextStyle(color: fg, fontSize: 14),
                     decoration: InputDecoration(
+                      isDense: true,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       hintText: 'اكتب كلمة أو جزء من آية',
-                      hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
-                      icon: Icon(Icons.search, color: accentNow(), size: 20),
+                      hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 13.5),
+                      prefixIcon: const Icon(Icons.search, color: cyan, size: 20),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       suffixIcon: _ctl.text.isNotEmpty
                           ? Padding(
                               padding: const EdgeInsetsDirectional.only(end: 5),

@@ -124,7 +124,7 @@ int splashBgMode = 4;
 /// تكبير ومزحزحة رأسية لصورة الخلفية في الوضع ٤ (بالبكسل المنطقي).
 /// ماركو: صورة الموبايل طالعة لفوق وأولها مقطوع — بنزحزح المشهد لتحت.
 double splashBgScale = 1.10;
-double splashBgShift = 0;
+double splashBgShift = 30;
 
 class SplashBackdrop extends StatelessWidget {
   final String image;
