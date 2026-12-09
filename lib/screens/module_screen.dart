@@ -27,16 +27,16 @@ class EntryRow extends StatelessWidget {
           highlightColor: Colors.white.withValues(alpha: 0.035),
           onTap: onTap,
           child: GlassCard(
-            radius: 18,
-            strength: 0.55,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            radius: 20,
+            strength: 0.62,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
             child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(entry.title, style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w600)),
+                  Text(entry.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
                   if (entry.subtitle != null)
                     Text(entry.subtitle!, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
                   if (last)
@@ -97,7 +97,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
               TopBar(title: m.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 30),
                   children: [
                     GlassCard(
                       radius: 20,
