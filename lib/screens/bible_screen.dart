@@ -62,57 +62,33 @@ class BibleScreen extends StatelessWidget {
                     return ListView(
                       padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                       children: [
-                        Text(
-                          'اختَر العهد',
-                          style: TextStyle(
-                            color: fg,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _CovenantCard(
-                          title: 'العهد القديم',
-                          subtitle: '${uiNum(ot)} سفر',
-                          header: 'assets/headers/hdr_moses.webp',
-                          onTap: () => _open(
+                        // ١) هيرو: صورة الكتاب المقدس.
+                        const _BibleHero(),
+                        const SizedBox(height: _gap),
+                        // ٢) كارت واحد للعهدين.
+                        _TestamentsCard(
+                          ot: ot,
+                          nt: nt,
+                          fg: fg,
+                          onOt: () => _open(
                             context,
                             const ReaderChoiceScreen(ot: true),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        _CovenantCard(
-                          title: 'العهد الجديد',
-                          subtitle: '${uiNum(nt)} سفر',
-                          header: 'assets/headers/hdr_john.webp',
-                          onTap: () => _open(
+                          onNt: () => _open(
                             context,
                             const ReaderChoiceScreen(ot: false),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: _gap),
+                        // ٣) تلات صفوف: تقدمك في الكتاب، خطة القراءة، البحث.
                         const BibleProgressCard(),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: _gap),
                         const PlanItem(),
-                        LastReadItem(
-                          onTap: () {
-                            final i = Bible.indexOfBook(AppState.lastBook);
-                            if (i >= 0)
-                              _open(
-                                context,
-                                ReaderScreen(
-                                  bookIndex: i,
-                                  chapter: AppState.lastChapter,
-                                  startVerse: AppState.savedVerseFor(AppState.lastBook, AppState.lastChapter),
-                                ),
-                              );
-                          },
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: _gap),
                         _SearchEntry(
                           onTap: () => _open(context, const SearchScreen()),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: _gap),
                         // ترتيب بصري: العلامات أقصى اليمين، إحصائيات في النص،
                         // عن التطبيق أقصى الشمال (طلب ماركو باللفظ: «اعكس مكان
                         // العلامات وعن التطبيق»). التلاتة بنفس العرض والارتفاع
@@ -127,7 +103,7 @@ class BibleScreen extends StatelessWidget {
                                     _open(context, const LibraryScreen()),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: _gap),
                             Expanded(
                               child: _TextAction(
                                 icon: Icons.insights_outlined,
@@ -136,7 +112,7 @@ class BibleScreen extends StatelessWidget {
                                     context, const LibraryScreen(initialTab: 1)),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: _gap),
                             Expanded(
                               child: _TextAction(
                                 icon: Icons.info_outline,
@@ -164,12 +140,115 @@ class BibleScreen extends StatelessWidget {
   }
 }
 
-class _CovenantCard extends StatelessWidget {
+// اتساق الشاشة: نفس نصف القطر ونفس التعبية ونفس المسافة بين كل عنصر.
+const double _r = 16;
+const double _gap = appContentGap;
+
+/// ١) هيرو: كارت كبير بصورة الكتاب المقدس.
+class _BibleHero extends StatelessWidget {
+  const _BibleHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_r),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/headers/hdr_bible.jpg',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, 0.1),
+            ),
+            const IgnorePointer(child: _GlassGloss()),
+            // نفس حد الكروت التانية عشان الشكل يبقى واحد.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(_r),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.10),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ٢) كارت العهدين: العهد القديم والجديد جوه بطاقة واحدة بنفس ستايل باقي الكروت.
+class _TestamentsCard extends StatelessWidget {
+  final int ot;
+  final int nt;
+  final Color fg;
+  final VoidCallback onOt;
+  final VoidCallback onNt;
+  const _TestamentsCard({
+    required this.ot,
+    required this.nt,
+    required this.fg,
+    required this.onOt,
+    required this.onNt,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(_r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'اختَر العهد',
+            style: TextStyle(
+              color: fg,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _TestamentRow(
+            title: 'العهد القديم',
+            subtitle: '${uiNum(ot)} سفر',
+            header: 'assets/headers/hdr_moses.webp',
+            onTap: onOt,
+          ),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: Colors.white.withValues(alpha: 0.10),
+          ),
+          _TestamentRow(
+            title: 'العهد الجديد',
+            subtitle: '${uiNum(nt)} سفر',
+            header: 'assets/headers/hdr_john.webp',
+            onTap: onNt,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// صف عهد واحد: صورة السفر + الاسم + عدد الأسفار.
+class _TestamentRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final String header;
   final VoidCallback onTap;
-  const _CovenantCard({
+  const _TestamentRow({
     required this.title,
     required this.subtitle,
     required this.header,
@@ -178,61 +257,52 @@ class _CovenantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const shadows = [
-      Shadow(color: Color(0xE6000000), blurRadius: 10, offset: Offset(0, 2)),
-      Shadow(color: Color(0xB3000000), blurRadius: 3),
-    ];
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: lbni,
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            shadows: shadows,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(_r),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Image.asset(header, fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: lbni,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: lbni.withValues(alpha: 0.70),
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_left, color: accentNow(), size: 24),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          subtitle,
-          style: TextStyle(
-            color: lbni.withValues(alpha: 0.85),
-            fontSize: 12.5,
-            shadows: shadows,
-          ),
-        ),
-      ],
-    );
-    // الصورة فقط: الاسم وعدد الأسفار فوق الصورة، من غير شريط.
-    final body = Stack(
-      children: [
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Image.asset(header, fit: BoxFit.cover),
-        ),
-        const Positioned.fill(child: IgnorePointer(child: _GlassGloss())),
-        Positioned(
-          right: 20,
-          left: 20,
-          bottom: 14,
-          child: text,
-        ),
-      ],
-    );
-    // بطاقة العهد: صورة لاجقة في إطار زجاجي واحد — من غير كاوستك ولا إطار
-    /// داخلي ولا مسحة ولا لمعات، عشان ميبقاش فيه إطارين فوق بعض.
-    return GlassLens(
-      radius: BorderRadius.circular(28),
-      padding: EdgeInsets.zero,
-      onTap: onTap,
-      caustic: false,
-      innerRim: false,
-      sheen: false,
-      highlights: false,
-      rimAlpha: 0.38,
-      child: body,
+      ),
     );
   }
 }
@@ -1362,25 +1432,33 @@ class _SearchEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassLens(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      onTap: onTap,
-      caustic: false,
-      innerRim: false,
-      sheen: false,
-      child: Row(
-        children: [
-          Icon(Icons.search, color: accentNow(), size: 20),
-          const SizedBox(width: 10),
-          Text(
-            'ابحث داخل الكتاب المقدس',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.55),
-              fontSize: 13,
-            ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(_r),
+        onTap: onTap,
+        child: Container(
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(_r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
           ),
-        ],
+          child: Row(
+            children: [
+              Icon(Icons.search, color: accentNow(), size: 20),
+              const SizedBox(width: 10),
+              Text(
+                'ابحث داخل الكتاب المقدس',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.55),
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1402,29 +1480,34 @@ class _TextAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassLens(
-      height: 40,
-      // بدون حشوة جانبية: المحتوى متوسط أصلاً، والحشوة كانت بتضيّق المكان
-      // فأطول كلمة («عن التطبيق») بتعمل overflow بشريط أحمر في الديباج.
-      padding: EdgeInsets.zero,
-      onTap: onTap,
-      caustic: false,
-      innerRim: false,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          Icon(icon, color: accentNow(), size: 17),
-          const SizedBox(width: 7),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(_r),
+        onTap: onTap,
+        child: Container(
+          height: 76,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(_r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
           ),
-        ],
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: accentNow(), size: 20),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
