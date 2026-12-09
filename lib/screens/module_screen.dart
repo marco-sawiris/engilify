@@ -397,6 +397,15 @@ class _EntryScreenState extends State<EntryScreen> {
     if (durMs <= 0) return null;
     final secs = _loaded ?? widget.entry.sections;
     if (secs.isEmpty) return null;
+    // توقيتات مقاسة من الصوت نفسه (أولوية) — مفيش تقدير لو موجودة.
+    final measured = agpeyaMeasuredStarts(p.url.value ?? "");
+    if (measured != null && measured.length == secs.length) {
+      final key0 = durMs * 31 + secs.length + 999331;
+      if (_estStarts != null && _estKey == key0) return _estStarts;
+      _estStarts = measured;
+      _estKey = key0;
+      return measured;
+    }
     final first = _audioFirst(secs);
     final head = agpeyaSpeechStartMs(p.url.value ?? "").clamp(0, durMs ~/ 2);
     final key = durMs * 31 + secs.length + first * 7919 + head;
