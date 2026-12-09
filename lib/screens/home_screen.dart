@@ -51,13 +51,13 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SafeArea(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(appScreenGutter, 20, appScreenGutter, 34),
+                    padding: EdgeInsets.fromLTRB(appScreenGutter, 24, appScreenGutter, 38),
                     children: [
                       _HomeHero(
                         onBibleTap: () => _open(context, const BibleScreen()),
                         onMangaliaTap: () => _open(context, const MangaliaScreen()),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
                       _verseOfDay(),
                       GestureDetector(
                         behavior: HitTestBehavior.translucent,
@@ -65,7 +65,7 @@ class HomeScreen extends StatelessWidget {
                         child: const SizedBox(height: 18, width: double.infinity),
                       ),
                       if (AppState.lastBook.isNotEmpty) ...[
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 28),
                         const _LedgerLabel('كمّل من حيث وقفت'),
                         _ContinueRow(),
                       ],
