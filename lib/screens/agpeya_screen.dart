@@ -386,7 +386,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                 Row(children: [
                   const Icon(Icons.schedule_rounded, color: cyan, size: 14),
                   const SizedBox(width: 5),
-                  Text('$count صلاة في القائمة',
+                  Text('${_prayerCount(count)} في القائمة',
                       style: const TextStyle(
                           color: cyan, fontSize: 10.5, fontWeight: FontWeight.w700)),
                 ]),
@@ -439,7 +439,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
               child: Text('صلوات الأجبية',
                   style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
             ),
-            Text('$count صلاة',
+            Text(_prayerCount(count),
                 style: const TextStyle(color: cyan, fontSize: 11.5, fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 5),
