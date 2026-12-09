@@ -227,13 +227,15 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                icon: Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-                                    color: isDone ? accentNow() : fg.withValues(alpha: 0.45), size: 20),
-                                onPressed: () {
+                              GlassIconButton(
+                                icon: isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                                onTap: () {
                                   AppState.togglePlanDay(plan.id, d.day);
                                   setState(() {});
                                 },
+                                size: 40,
+                                iconSize: 19,
+                                tooltip: isDone ? 'إلغاء إتمام اليوم' : 'تحديد اليوم كمكتمل',
                               ),
                             ],
                           ),
