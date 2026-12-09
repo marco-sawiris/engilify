@@ -223,3 +223,40 @@ class NxBottomBar extends StatelessWidget {
     );
   }
 }
+
+/// شريط التنقل السفلي الموحّد لكل الشاشات.
+class NxNavBar extends StatelessWidget {
+  final int active;
+  final ValueChanged<int>? onTap;
+  const NxNavBar({super.key, this.active = 0, this.onTap});
+
+  static const items = [
+    (Icons.home_rounded, 'الرئيسية'),
+    (Icons.menu_book_rounded, 'الكتاب'),
+    (Icons.schedule_rounded, 'الأجبية'),
+    (Icons.grid_view_rounded, 'المزيد'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return NxBottomBar(
+      children: [
+        for (var i = 0; i < items.length; i++)
+          Expanded(
+            child: InkResponse(
+              onTap: () => onTap?.call(i),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(items[i].$1, size: 22, color: i == active ? Nx.cyan : Nx.ink45),
+                  const SizedBox(height: 3),
+                  Text(items[i].$2,
+                      style: Nx.uiSmall.copyWith(fontSize: 10, color: i == active ? Nx.cyan : Nx.ink45)),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

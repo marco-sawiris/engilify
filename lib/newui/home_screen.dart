@@ -27,7 +27,7 @@ class HomeNxScreen extends StatelessWidget {
       title: 'Engilify',
       subtitle: 'الكتاب المقدس والأجبية',
       actions: const [NxIconButton(icon: Icons.search_rounded)],
-      bottomBar: const _Nav(),
+      bottomBar: const NxNavBar(active: 0),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(Nx.gutter, 16, Nx.gutter, 24),
         children: [
@@ -197,38 +197,6 @@ class _Continue extends StatelessWidget {
           const Icon(Icons.chevron_left_rounded, size: 22, color: Nx.ink45),
         ],
       ),
-    );
-  }
-}
-
-class _Nav extends StatelessWidget {
-  const _Nav();
-
-  @override
-  Widget build(BuildContext context) {
-    const items = [
-      (Icons.home_rounded, 'الرئيسية'),
-      (Icons.menu_book_rounded, 'الكتاب'),
-      (Icons.schedule_rounded, 'الأجبية'),
-      (Icons.grid_view_rounded, 'المزيد'),
-    ];
-    return NxBottomBar(
-      children: [
-        for (var i = 0; i < items.length; i++)
-          Expanded(
-            child: InkResponse(
-              onTap: () {},
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(items[i].$1, size: 22, color: i == 0 ? Nx.cyan : Nx.ink45),
-                  const SizedBox(height: 3),
-                  Text(items[i].$2, style: Nx.uiSmall.copyWith(fontSize: 10, color: i == 0 ? Nx.cyan : Nx.ink45)),
-                ],
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

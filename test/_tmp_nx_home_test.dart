@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
+import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/newui/home_screen.dart';
 
 import 'final_test.dart' show loadCairo, host;
@@ -35,5 +36,20 @@ void main() {
     final err = t.takeException();
     if (err != null) debugPrint('EXC $err');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('nx/nx1-home.png'));
+  });
+
+  testWidgets('bible', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() async {
+      await t.pumpWidget(host(const BibleNxScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    await t.pump(const Duration(milliseconds: 200));
+    final err = t.takeException();
+    if (err != null) debugPrint('EXC $err');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('nx/nx2-bible.png'));
   });
 }
