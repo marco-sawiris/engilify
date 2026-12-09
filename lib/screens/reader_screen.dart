@@ -1258,14 +1258,15 @@ class _BgPickerState extends State<_BgPicker> {
                 },
                 child: Column(children: [
                   Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 2 : 1),
-                        image: b.asset != null ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover) : null,
-                        color: b.color,
-                      ),
-                      child: Stack(children: [
+                    child: GlassImageFrame(
+                      radius: 14,
+                      selected: on,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          image: b.asset != null ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover) : null,
+                          color: b.color,
+                        ),
+                        child: Stack(children: [
                         if (b.video != null)
                           Center(
                             child: Container(
@@ -1284,7 +1285,8 @@ class _BgPickerState extends State<_BgPicker> {
                               child: const Icon(Icons.check, size: 14, color: Colors.black),
                             ),
                           ),
-                      ]),
+                        ]),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
