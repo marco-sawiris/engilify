@@ -757,22 +757,19 @@ class ReaderPetals extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
+                GlassImageFrame(
                   width: 46,
                   height: 46,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: navy.withValues(alpha: 0.72),
-                    border: Border.all(color: cyan.withValues(alpha: 0.55), width: 1.4),
-                  ),
-                  child: ClipOval(
-                    child: img == null
-                        ? const Icon(Icons.record_voice_over, color: Colors.white70, size: 22)
-                        : Image.asset(img,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.person, color: Colors.white70, size: 22)),
-                  ),
+                  circular: true,
+                  selected: on,
+                  child: img == null
+                      ? const Icon(Icons.record_voice_over, color: Colors.white70, size: 22)
+                      : Image.asset(
+                          img,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.person, color: Colors.white70, size: 22),
+                        ),
                 ),
                 const SizedBox(height: 6),
                 Text(names[i],
