@@ -112,7 +112,7 @@ class GlassIconButton extends StatelessWidget {
     final control = ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -133,12 +133,12 @@ class GlassIconButton extends StatelessWidget {
                   ],
                 ),
                 border: Border.all(
-                  color: cyan.withValues(alpha: onTap == null ? 0.12 : 0.32),
+                  color: onTap == null ? glassBorder : glassBorderHi,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: cyan.withValues(alpha: onTap == null ? 0.0 : 0.08),
-                    blurRadius: 12,
+                    color: cyan.withValues(alpha: onTap == null ? 0.0 : 0.055),
+                    blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
                 ],
@@ -250,69 +250,69 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = strength.clamp(0.0, 2.0);
+    final t = strength.clamp(0.0, 1.5);
     final r = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF06152B).withValues(alpha: 0.38),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
+            color: midnight.withValues(alpha: 0.34),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12 * t, sigmaY: 12 * t),
+          filter: ImageFilter.blur(sigmaX: 9 * t, sigmaY: 9 * t),
           child: Stack(
             children: [
-              // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: r,
-                    color: const Color(0xFF000000).withValues(alpha: 0.28),
+                    color: glassFill,
                     gradient: LinearGradient(
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                       colors: [
-                        Colors.white.withValues(alpha: 0.17),
-                        glassTint.withValues(alpha: 0.12),
-                        Colors.white.withValues(alpha: 0.035),
+                        Colors.white.withValues(alpha: 0.075),
+                        glassFill.withValues(alpha: 0.72),
+                        midnight.withValues(alpha: 0.34),
                       ],
                     ),
                   ),
                 ),
               ),
-              // لمعة علوية
               Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: radius * 1.6,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.16),
-                        Colors.white.withValues(alpha: 0.0),
-                      ],
+                left: 1,
+                right: 1,
+                top: 1,
+                height: radius * 0.9,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.085),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-              // الحد اللامع
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: r,
-                      border: Border.all(color: glassEdge.withValues(alpha: 0.55), width: 1.0),
+                      border: Border.all(color: glassBorder, width: 1),
                     ),
                   ),
                 ),
@@ -355,7 +355,7 @@ class GlassButton extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -371,16 +371,16 @@ class GlassButton extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: 0.19),
-                      navy.withValues(alpha: 0.58),
-                      Colors.white.withValues(alpha: 0.055),
+                      Colors.white.withValues(alpha: 0.11),
+                      glassFill.withValues(alpha: 0.92),
+                      midnight.withValues(alpha: 0.24),
                     ],
                   ),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
+                  border: Border.all(color: glassBorderHi),
                   boxShadow: [
                     BoxShadow(
-                      color: cyan.withValues(alpha: 0.13),
-                      blurRadius: 18,
+                      color: cyan.withValues(alpha: 0.075),
+                      blurRadius: 14,
                       offset: const Offset(0, 6),
                     ),
                   ],
