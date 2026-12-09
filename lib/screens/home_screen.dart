@@ -34,7 +34,7 @@ class HomeScreen extends StatelessWidget {
             bg: bg,
             child: Stack(
               children: [
-                const CyanGlow(alignment: Alignment.topRight, size: 420, opacity: 0.20),
+                const CyanGlow(alignment: Alignment.topRight, size: 380, opacity: 0.13),
                 Positioned(
                   top: -70,
                   left: -90,
@@ -53,35 +53,16 @@ class HomeScreen extends StatelessWidget {
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(appScreenGutter, 20, appScreenGutter, 34),
                     children: [
-                      Text('Engilify',
-                          style: TextStyle(color: Colors.white, fontSize: (MediaQuery.sizeOf(context).width * 0.12).clamp(38.0, 54.0), fontWeight: FontWeight.w800, height: 1.16, letterSpacing: .2)),
-                      const SizedBox(height: 10),
-                      Row(children: [
-                        Container(width: 44, height: 3, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text('كلمة ربنا.. في كل وقت',
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13.5)),
-                        ),
-                      ]),
-                      const SizedBox(height: 26),
+                      _HomeHero(
+                        onBibleTap: () => _open(context, const BibleScreen()),
+                        onMangaliaTap: () => _open(context, const MangaliaScreen()),
+                      ),
+                      const SizedBox(height: 22),
                       _verseOfDay(),
                       GestureDetector(
                         behavior: HitTestBehavior.translucent,
                         onLongPress: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoDiagScreen())),
-                        child: const SizedBox(height: 30, width: double.infinity),
-                      ),
-                      _LedgerRow(
-                        no: '١',
-                        title: 'الكتاب المقدس',
-                        subtitle: 'العهد القديم · العهد الجديد · الأسفار القانونية كاملة',
-                        onTap: () => _open(context, const BibleScreen()),
-                      ),
-                      _LedgerRow(
-                        no: '٢',
-                        title: 'المنجلية',
-                        subtitle: 'الأجبية والقطمارس والخولاجي',
-                        onTap: () => _open(context, const MangaliaScreen()),
+                        child: const SizedBox(height: 18, width: double.infinity),
                       ),
                       if (AppState.lastBook.isNotEmpty) ...[
                         const SizedBox(height: 24),
@@ -238,6 +219,103 @@ class _ContinueRow extends StatelessWidget {
           ),
           const Icon(Icons.chevron_left, color: cyan, size: 24),
         ]),
+      ),
+    );
+  }
+}
+
+
+/// Editorial hero: one clear entry point into the two main areas of the app.
+class _HomeHero extends StatelessWidget {
+  final VoidCallback onBibleTap;
+  final VoidCallback onMangaliaTap;
+
+  const _HomeHero({required this.onBibleTap, required this.onMangaliaTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      radius: 30,
+      strength: 0.9,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            end: -8,
+            top: 8,
+            child: IgnorePointer(
+              child: Icon(
+                Icons.auto_stories_rounded,
+                size: 128,
+                color: cyan.withValues(alpha: 0.055),
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(color: cyan, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 9),
+                  Text(
+                    'ENGILIFY  ·  كلمة ربنا في كل وقت',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'كلمة الله\nقريبة منك.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 31,
+                  height: 1.28,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 9),
+              Text(
+                'اقرأ الكتاب المقدس، واسمع الصلوات والتسابيح في مكان واحد.',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.68),
+                  fontSize: 13,
+                  height: 1.7,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 9,
+                runSpacing: 9,
+                children: [
+                  GlassButton(
+                    label: 'الكتاب المقدس',
+                    icon: Icons.menu_book_rounded,
+                    onTap: onBibleTap,
+                    width: 172,
+                  ),
+                  GlassButton(
+                    label: 'المنجلية',
+                    icon: Icons.church_rounded,
+                    onTap: onMangaliaTap,
+                    width: 126,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
