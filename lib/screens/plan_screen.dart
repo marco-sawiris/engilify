@@ -35,9 +35,35 @@ class PlanScreen extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                       children: [
                         GlassCard(
+                          radius: 23,
+                          strength: 0.58,
+                          padding: const EdgeInsets.fromLTRB(17, 16, 17, 16),
+                          child: Row(children: [
+                            Container(
+                              width: 48, height: 50,
+                              decoration: BoxDecoration(color: cyan.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(15), border: Border.all(color: cyan.withValues(alpha: 0.23))),
+                              child: const Icon(Icons.calendar_month_rounded, color: cyan, size: 24),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('رحلتك في القراءة', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 3),
+                              Text('${Plans.all.length} خطط متاحة للمتابعة', style: TextStyle(color: fg.withValues(alpha: 0.58), fontFamily: 'Cairo', fontSize: 11)),
+                            ])),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                              decoration: BoxDecoration(color: cyan.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(11)),
+                              child: Text('${Plans.all.fold<int>(0, (sum, p) => sum + p.total)} يوم', style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w800)),
+                            ),
+                          ]),
+                        ),
+                        const SizedBox(height: 10),
+                        GlassCard(
+                          radius: 17,
+                          strength: 0.38,
                           child: Text(
                             'خطة بسيطة تتابع بيها نفسك. التقدم بيتحسب على الجهاز، من غير حساب ولا إنترنت.',
-                            style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12.5, height: 1.7),
+                            style: TextStyle(color: fg.withValues(alpha: 0.85), fontFamily: 'Cairo', fontSize: 12.5, height: 1.7),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -83,7 +109,7 @@ class _PlanCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.event_available, color: accentNow(), size: 20),
+                Icon(Icons.event_available, color: cyan, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(plan.title,
@@ -183,7 +209,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: isDone
-                                      ? accentNow().withValues(alpha: 0.22)
+                                      ? cyan.withValues(alpha: 0.22)
                                       : Colors.white.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
