@@ -171,6 +171,14 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     return best;
   }
 
+  /// صيغة عدد الصلوات: ١ صلاة واحدة، ٢ صلاتين، ٣-١٠ صلوات، وأكتر من كده صلاة.
+  String _prayerCount(int n) {
+    if (n == 1) return 'صلاة واحدة';
+    if (n == 2) return 'صلاتين';
+    if (n <= 10) return '$n صلوات';
+    return '$n صلاة';
+  }
+
   @override
   Widget build(BuildContext context) {
     final bg = AppState.baseBg();
@@ -255,6 +263,22 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                   ),
                   const SizedBox(height: 22),
                   _listHeader(fg, list.length),
+                  // القارئ اللي عنده تسجيلات كاملة بس (مش تسجيل لكل صلاة): سطر واضح بدل قايمة من غير أزرار صوت.
+                  if (byEntry.isEmpty && extra.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Row(children: [
+                        const Icon(Icons.info_outline_rounded, color: cyan, size: 14),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                              extra.length == 1
+                                  ? 'القارئ ده عنده تسجيل واحد كامل بس، مش تسجيل لكل صلاة — موجود تحت في «تسجيلات أخرى»'
+                                  : 'القارئ ده عنده تسجيلين كاملين بس، مش تسجيل لكل صلاة — موجودين تحت في «تسجيلات أخرى»',
+                              style: TextStyle(color: cyan.withValues(alpha: 0.75), fontSize: 11, height: 1.5)),
+                        ),
+                      ]),
+                    ),
                   const SizedBox(height: 15),
                   for (final cid in order)
                     if ((grouped[cid] ?? const <ContentEntry>[]).isNotEmpty) ...[
@@ -438,7 +462,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                 style: TextStyle(
                     color: fg.withValues(alpha: 0.88), fontSize: 13, fontWeight: FontWeight.w800)),
           ),
-          Text('$count',
+          Text(_prayerCount(count),
               style: TextStyle(color: fg.withValues(alpha: 0.42), fontSize: 11)),
         ]),
       );
