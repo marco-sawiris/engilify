@@ -121,6 +121,10 @@ class SplashScreen extends StatelessWidget {
 /// 1 = الصورة بعرض الشاشة من فوق، وتدرّج غامق بنفس لون آخر سطر فيها بيكمّل لتحت
 /// 2 = الصورة بعرض الشاشة من فوق، ونسخة مبلورة غامقة من آخرها بتكمّل لتحت
 int splashBgMode = 4;
+/// تكبير ومزحزحة رأسية لصورة الخلفية في الوضع ٤ (بالبكسل المنطقي).
+/// ماركو: صورة الموبايل طالعة لفوق وأولها مقطوع — بنزحزح المشهد لتحت.
+double splashBgScale = 1.10;
+double splashBgShift = 0;
 
 class SplashBackdrop extends StatelessWidget {
   final String image;
@@ -141,12 +145,15 @@ class SplashBackdrop extends StatelessWidget {
       // خلفية ماركو الجديدة ١٠٨٠×٢٣٤٠ بالظبط (نفس مقاس الشاشة)، فـcover من غير
       // أي تكبير أو زحزحة: الصورة مالية الشاشة من أولها لآخرها زي ما هي.
       // ماركو: كبّر الصور ١٠٪ — cover + تكبير ١.١ من النص (من غير زحزحة).
-      return Transform.scale(
-        scale: 1.10,
-        child: Image.asset(image,
-            fit: BoxFit.cover,
-            cacheWidth: (px * 1.15).round(),
-            filterQuality: FilterQuality.high),
+      return Transform.translate(
+        offset: Offset(0, splashBgShift),
+        child: Transform.scale(
+          scale: splashBgScale,
+          child: Image.asset(image,
+              fit: BoxFit.cover,
+              cacheWidth: (px * splashBgScale).round(),
+              filterQuality: FilterQuality.high),
+        ),
       );
     }
     if (splashBgMode == 3) {
