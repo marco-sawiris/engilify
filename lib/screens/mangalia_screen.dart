@@ -63,20 +63,42 @@ class MangaliaScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 22),
+                    _LibrarySectionHeading(
+                      title: 'جاهز للقراءة',
+                      detail: '${ContentRegistry.modules.where((m) => m.status == ModuleStatus.listReady).length} قسم',
+                    ),
+                    const SizedBox(height: 10),
                     for (var i = 0; i < ContentRegistry.modules.length; i++)
-                      _ModuleRow(
-                        no: i + 1,
-                        module: ContentRegistry.modules[i],
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ContentRegistry.modules[i].id == 'agpeya'
-                                ? const AgpeyaScreen()
-                                : ModuleScreen(module: ContentRegistry.modules[i]),
+                      if (ContentRegistry.modules[i].status == ModuleStatus.listReady)
+                        _ModuleRow(
+                          no: i + 1,
+                          module: ContentRegistry.modules[i],
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ContentRegistry.modules[i].id == 'agpeya'
+                                  ? const AgpeyaScreen()
+                                  : ModuleScreen(module: ContentRegistry.modules[i]),
+                            ),
                           ),
                         ),
-                      ),
+                    const SizedBox(height: 12),
+                    _LibrarySectionHeading(
+                      title: 'أقسام المكتبة',
+                      detail: '${ContentRegistry.modules.where((m) => m.status != ModuleStatus.listReady).length} أقسام',
+                    ),
+                    const SizedBox(height: 10),
+                    for (var i = 0; i < ContentRegistry.modules.length; i++)
+                      if (ContentRegistry.modules[i].status != ModuleStatus.listReady)
+                        _ModuleRow(
+                          no: i + 1,
+                          module: ContentRegistry.modules[i],
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => ModuleScreen(module: ContentRegistry.modules[i])),
+                          ),
+                        ),
                   ],
                 ),
               ),
@@ -85,6 +107,22 @@ class MangaliaScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _LibrarySectionHeading extends StatelessWidget {
+  final String title;
+  final String detail;
+  const _LibrarySectionHeading({required this.title, required this.detail});
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.bgById(AppState.bgId.value));
+    return Row(children: [
+      Container(width: 3, height: 19, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
+      const SizedBox(width: 9),
+      Expanded(child: Text(title, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800))),
+      Text(detail, style: TextStyle(color: fg.withValues(alpha: 0.48), fontFamily: 'Cairo', fontSize: 11)),
+    ]);
   }
 }
 
@@ -111,26 +149,54 @@ class _ModuleRow extends StatelessWidget {
             strength: 0.65,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(width: 38, height: 38, decoration: BoxDecoration(color: cyan.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(13), border: Border.all(color: cyan.withValues(alpha: 0.24))),
-                  alignment: Alignment.center, child: Text(n, style: const TextStyle(color: cyan, fontSize: 15, fontWeight: FontWeight.w800))),
+                Container(
+                  width: 32, height: 32,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: cyan.withValues(alpha: 0.09), border: Border.all(color: cyan.withValues(alpha: 0.20))),
+                  alignment: Alignment.center,
+                  child: Text(n, style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w800)),
+                ),
                 const SizedBox(width: 12),
-                module.id == 'sagda'
-                    ? SagdaIcon(color: fg.withValues(alpha: 0.7), size: 24)
-                    : Icon(module.icon, color: fg.withValues(alpha: 0.7), size: 22),
-                const SizedBox(width: 12),
+                Container(
+                  width: 48, height: 52,
+                  decoration: BoxDecoration(
+                    color: cyan.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: cyan.withValues(alpha: 0.22)),
+                  ),
+                  alignment: Alignment.center,
+                  child: module.id == 'sagda'
+                      ? SagdaIcon(color: cyan, size: 26)
+                      : Icon(module.icon, color: cyan, size: 25),
+                ),
+                const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(module.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text(module.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
+                      Text(module.title, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 15.5, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 3),
+                      Text(module.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.58), fontFamily: 'Cairo', fontSize: 11.5, height: 1.4)),
+                      const SizedBox(height: 7),
+                      Row(children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: cyan.withValues(alpha: module.status == ModuleStatus.listReady ? 0.15 : 0.06),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: cyan.withValues(alpha: module.status == ModuleStatus.listReady ? 0.32 : 0.12)),
+                          ),
+                          child: Text(module.status == ModuleStatus.listReady ? 'جاهز' : 'قيد التوثيق',
+                            style: TextStyle(color: module.status == ModuleStatus.listReady ? cyan : fg.withValues(alpha: 0.5), fontFamily: 'Cairo', fontSize: 9.5, fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(width: 7),
+                        Text('${module.categories.length} أقسام', style: TextStyle(color: fg.withValues(alpha: 0.42), fontFamily: 'Cairo', fontSize: 10)),
+                      ]),
                     ],
                   ),
                 ),
-                Text(module.status == ModuleStatus.listReady ? 'جاهز' : 'قيد التوثيق',
-                    style: TextStyle(color: module.status == ModuleStatus.listReady ? cyan : fg.withValues(alpha: 0.45), fontSize: 10)),
-                const Icon(Icons.chevron_left, color: cyan, size: 22),
+                const Icon(Icons.chevron_left_rounded, color: cyan, size: 22),
               ],
             ),
           ),
