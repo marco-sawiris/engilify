@@ -207,7 +207,8 @@ class _CovenantCard extends StatelessWidget {
           ),
         ),
       ),
-    );  }
+    );
+  }
 }
 
 /// أسفار العهد المختار.
