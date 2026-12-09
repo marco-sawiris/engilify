@@ -107,9 +107,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   List<String> get _verses => (_en && _enVerses != null)
       ? _enVerses!
       : Bible.books[widget.bookIndex].chapters[widget.chapter - 1];
-  List<int>? get _realStarts => widget.track?.syncKey == null
-      ? null
-      : AppState.timings[widget.track!.syncKey!];
+  List<int>? get _realStarts {
+    final key = widget.track?.syncKey;
+    if (key == null) return null;
+    final r = AppState.timings[key];
+    // -1 في التوقيتات معناها آية من غير توقيت: بنسيب المزامنة للتقدير
+    // بدل ما نعمل seek لوقت سالب أو نعلّم آية غلط.
+    if (r == null || r.any((v) => v < 0)) return null;
+    return r;
+  }
 
   /// بداية كل آية: التوقيتات الحقيقية لو موجودة، وإلا تقدير بنسبة طول نص الآية
   /// على مدة الملف (تقريبي، بيخلّي النص يمشي مع الصوت في أي إصحاح).

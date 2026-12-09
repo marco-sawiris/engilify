@@ -763,6 +763,8 @@ class _EntryScreenState extends State<EntryScreen> {
   void _seekToPart(int i) {
     final starts = AgpeyaTimings.startsFor(widget.entry.id);
     if (starts == null || i < 0 || i >= starts.length) return;
+    // -1 معناها الجزء ملوش توقيت: مفيش نقل، والجزء بيتقرأ عادي.
+    if (starts[i] < 0) return;
     if (!AgpeyaPlayer.instance.isThis(widget.entry.id)) return;
     AgpeyaPlayer.instance.seekTo(Duration(milliseconds: starts[i]));
   }

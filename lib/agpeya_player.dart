@@ -302,12 +302,15 @@ class AgpeyaTimings {
   static List<int>? startsFor(String entry) => _cache?[entry];
 
   /// رقم الجزء اللي الصوت واقف فيه، أو -1 لو مفيش توقيتات.
+  /// القيمة -1 في الملف معناها «الجزء ده ملوش توقيت» — بنتخطاها خالص،
+  /// عشان منعلّمش جزء غلط ومنقفزش عليه.
   static int indexAt(String entry, Duration pos) {
     final s = startsFor(entry);
     if (s == null || s.isEmpty) return -1;
     final ms = pos.inMilliseconds;
-    var i = 0;
+    var i = -1;
     for (var k = 0; k < s.length; k++) {
+      if (s[k] < 0) continue;
       if (ms >= s[k]) i = k;
     }
     return i;
