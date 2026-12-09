@@ -146,25 +146,18 @@ class ReaderCircle extends StatelessWidget {
         width: 96,
         child: Column(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+            GlassImageFrame(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: navy,
-                border: Border.all(color: selected ? cyan : Colors.white24, width: selected ? 2.5 : 1.2),
-                boxShadow: selected ? [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 16)] : null,
-              ),
-              child: ClipOval(
-                child: AnimatedScale(
-                  scale: selected ? 1.035 : 1.0,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  child: image != null
-                      ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
-                      : _initial(),
-                ),
+              circular: true,
+              selected: selected,
+              child: AnimatedScale(
+                scale: selected ? 1.035 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: image != null
+                    ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
+                    : _initial(),
               ),
             ),
             const SizedBox(height: 8),
