@@ -36,17 +36,56 @@ class MangaliaScreen extends StatelessWidget {
               TopBar(title: 'المنجلية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                   children: [
-                    const _MangaliaHeader(),
-                    const SizedBox(height: 14),
+                    GlassCard(
+                      radius: 24,
+                      strength: 0.72,
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: cyan.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: cyan.withValues(alpha: 0.25)),
+                            ),
+                            child: const Icon(Icons.library_books_rounded, color: cyan, size: 24),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('مكتبة الكنيسة',
+                                    style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة. هنا تجد كتب الكنيسة في مكان واحد.',
+                                  style: TextStyle(color: fg.withValues(alpha: 0.70), fontSize: 12.5, height: 1.7),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
                     const TodaysVerseCard(),
+                    const SizedBox(height: 14),
                     const ReadingsGlossRow(),
-                    const SizedBox(height: 4),
-                    GlossRow(
+                    const SizedBox(height: 18),
+                    const _LibrarySectionHeading(title: 'أقسام المكتبة', detail: '٧ أقسام'),
+                    const SizedBox(height: 10),
+                    _LibRow(
+                      no: 1,
                       icon: Icons.menu_book_rounded,
-                      label: 'الخولاجي',
+                      title: 'الخولاجي',
                       sub: 'رفع البخور · المردات · اللقانات · القنديل',
+                      ready: true,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -64,34 +103,49 @@ class MangaliaScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    GlossRow(
+                    _LibRow(
+                      no: 2,
                       icon: Icons.event_note_rounded,
-                      label: 'القطمارس',
+                      title: 'القطمارس',
                       sub: 'قراءات كل يوم مربوطة بالتقويم',
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyReadingsScreen())),
+                      ready: true,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const DailyReadingsScreen())),
                     ),
-                    GlossRow(
+                    _LibRow(
+                      no: 3,
                       icon: Icons.auto_stories_rounded,
-                      label: 'السنكسار',
+                      title: 'السنكسار',
                       sub: 'سير القديسين والشهداء حسب اليوم القبطي',
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SynaxariumScreen())),
+                      ready: true,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const SynaxariumScreen())),
                     ),
-                    GlossRow(
+                    _LibRow(
+                      no: 4,
                       icon: Icons.music_note_rounded,
-                      label: 'الإبصلمودية',
-                      sub: 'التسبحة السنوية والكيهكية · ${pluralCount(psalmody.entries.length, one: 'لحن', two: 'لحنان', few: 'ألحان', many: 'لحنًا')}',
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PsalmodyScreen(module: psalmody))),
+                      title: 'الإبصلمودية',
+                      sub:
+                          'التسبحة السنوية والكيهكية · ${pluralCount(psalmody.entries.length, one: 'لحن', two: 'لحنان', few: 'ألحان', many: 'لحنًا')}',
+                      ready: true,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => PsalmodyScreen(module: psalmody))),
                     ),
-                    GlossRow(
+                    _LibRow(
+                      no: 5,
                       icon: Icons.dark_mode_rounded,
-                      label: 'دلل أسبوع الآلام',
+                      title: 'دلل أسبوع الآلام',
                       sub: 'البصخة المقدسة يوم بيوم، من سبت لعازر لعيد القيامة',
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DallalScreen())),
+                      ready: true,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const DallalScreen())),
                     ),
-                    GlossRow(
+                    _LibRow(
+                      no: 6,
                       icon: Icons.water_drop_rounded,
-                      label: 'صلوات أخرى',
+                      title: 'صلوات أخرى',
                       sub: 'صلاة السجدة',
+                      ready: true,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -102,11 +156,14 @@ class MangaliaScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    GlossRow(
+                    _LibRow(
+                      no: 7,
                       icon: Icons.church_rounded,
-                      label: 'صلوات القداس',
+                      title: 'صلوات القداس',
                       sub: 'الباسيلي · الغريغوري · الكيرلسي · القسمة',
-                      onTap: () => _open(context, 'صلوات القداس', pick(['kh-basil', 'kh-gregory', 'kh-cyril', 'sv-kesma'])),
+                      ready: true,
+                      onTap: () => _open(context,
+                          'صلوات القداس', pick(['kh-basil', 'kh-gregory', 'kh-cyril', 'sv-kesma'])),
                     ),
                   ],
                 ),
@@ -123,45 +180,100 @@ class MangaliaScreen extends StatelessWidget {
   }
 }
 
-/// هيدر كبير للشاشة.
-class _MangaliaHeader extends StatelessWidget {
-  const _MangaliaHeader();
+class _LibrarySectionHeading extends StatelessWidget {
+  final String title;
+  final String detail;
+  const _LibrarySectionHeading({required this.title, required this.detail});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 132,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('assets/headers/hdr_mark.webp', fit: BoxFit.cover, alignment: const Alignment(-0.5, -0.35)),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x3305010F), Color(0xE605010F)],
-              ),
-            ),
-          ),
-          Positioned(
-            right: 16,
-            left: 16,
-            bottom: 14,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final fg = textOn(AppState.baseBg());
+    return Row(children: [
+      Container(width: 3, height: 19, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
+      const SizedBox(width: 9),
+      Expanded(
+          child: Text(title,
+              style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w800))),
+      Text(detail, style: TextStyle(color: fg.withValues(alpha: 0.48), fontSize: 11)),
+    ]);
+  }
+}
+
+/// صف قسم في المنجلية بنفس لغة كارت المكتبة: رقم، أيقونة، عنوان، وصف، وشيفرون.
+class _LibRow extends StatelessWidget {
+  final int no;
+  final IconData icon;
+  final String title;
+  final String sub;
+  final bool ready;
+  final VoidCallback onTap;
+  const _LibRow({
+    required this.no,
+    required this.icon,
+    required this.title,
+    required this.sub,
+    required this.onTap,
+    this.ready = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: GlassCard(
+            radius: 20,
+            strength: 0.65,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
               children: [
-                const Text('المنجلية',
-                    style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.1)),
-                const SizedBox(height: 4),
-                Text('مكتبة الكنيسة القبطية — الخولاجي والقطمارس والسنكسار والإبصلمودية',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 11.5, height: 1.4)),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cyan.withValues(alpha: 0.09),
+                      border: Border.all(color: cyan.withValues(alpha: 0.20))),
+                  alignment: Alignment.center,
+                  child: Text('$no',
+                      style: const TextStyle(color: cyan, fontSize: 12, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 48,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: cyan.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: cyan.withValues(alpha: 0.22)),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, color: cyan, size: 25),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 3),
+                      Text(sub,
+                          style: TextStyle(
+                              color: fg.withValues(alpha: 0.58), fontSize: 11.5, height: 1.4)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_left_rounded, color: cyan, size: 22),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -186,14 +298,17 @@ class _GroupScreen extends StatelessWidget {
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
                   children: [
                     for (final e in entries)
-                      GlossRow(
+                      _LibRow(
+                        no: entries.indexOf(e) + 1,
                         icon: Icons.article_rounded,
-                        label: e.title,
-                        sub: e.subtitle,
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e))),
+                        title: e.title,
+                        sub: e.subtitle ?? '',
+                        ready: true,
+                        onTap: () => Navigator.push(context,
+                            MaterialPageRoute(builder: (_) => EntryScreen(entry: e))),
                       ),
                   ],
                 ),

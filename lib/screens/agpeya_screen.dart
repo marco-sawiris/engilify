@@ -648,7 +648,7 @@ class ReaderCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = textOn(AppState.baseBg());
+    final fg = textOn(AppState.bgById(AppState.bgId.value));
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
