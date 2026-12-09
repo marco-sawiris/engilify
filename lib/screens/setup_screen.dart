@@ -48,7 +48,58 @@ class _SetupScreenState extends State<SetupScreen> {
                   padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
                   children: [
                     _sectionHeading(fg, '١', 'اختر الخلفية'),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    Builder(builder: (context) {
+                      final selected = AppState.backgrounds.firstWhere((b) => b.id == _bg);
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: SizedBox(
+                          height: 154,
+                          child: Stack(fit: StackFit.expand, children: [
+                            if (selected.asset != null)
+                              Image.asset(selected.asset!, fit: BoxFit.cover)
+                            else
+                              ColoredBox(color: selected.color),
+                            const DecoratedBox(decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0x18030B1C), Color(0xE8071B3B)],
+                              ),
+                            )),
+                            PositionedDirectional(
+                              top: 12, end: 12,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xCC071B3B),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: cyan.withValues(alpha: 0.55)),
+                                ),
+                                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Icon(Icons.check_circle_rounded, color: cyan, size: 14),
+                                  SizedBox(width: 5),
+                                  Text('الخلفية المختارة', style: TextStyle(color: Colors.white, fontFamily: 'Cairo', fontSize: 10, fontWeight: FontWeight.w700)),
+                                ]),
+                              ),
+                            ),
+                            PositionedDirectional(
+                              start: 15, end: 15, bottom: 13,
+                              child: Row(children: [
+                                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                  Text(selected.label.replaceAll(' (فيديو)', ''), style: const TextStyle(color: Colors.white, fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w800)),
+                                  const SizedBox(height: 3),
+                                  Text(selected.video != null ? 'خلفية مرئية متحركة' : 'خلفية القراءة الحالية', style: const TextStyle(color: Colors.white70, fontFamily: 'Cairo', fontSize: 11)),
+                                ])),
+                                if (selected.video != null)
+                                  const Icon(Icons.play_circle_outline_rounded, color: cyan, size: 28),
+                              ]),
+                            ),
+                          ]),
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 12),
                     SizedBox(
                       height: 142,
                       child: ListView.separated(
@@ -94,9 +145,9 @@ class _SetupScreenState extends State<SetupScreen> {
                                             width: 23,
                                             height: 23,
                                             decoration: BoxDecoration(
-                                              color: accentNow(),
+                                              color: cyan,
                                               shape: BoxShape.circle,
-                                              boxShadow: [BoxShadow(color: accentNow().withValues(alpha: 0.35), blurRadius: 8)],
+                                              boxShadow: [BoxShadow(color: cyan.withValues(alpha: 0.35), blurRadius: 8)],
                                             ),
                                             child: const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06111F)),
                                           ),
@@ -135,7 +186,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       GlassCard(
                         child: Row(
                           children: [
-                            Icon(Icons.menu_book, color: accentNow(), size: 20),
+                            Icon(Icons.menu_book, color: cyan, size: 20),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
