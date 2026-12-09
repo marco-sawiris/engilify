@@ -56,9 +56,41 @@ class BibleScreen extends StatelessWidget {
                     return ListView(
                       padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                       children: [
+                        GlassCard(
+                          radius: 24,
+                          strength: 0.58,
+                          padding: const EdgeInsets.fromLTRB(18, 17, 18, 17),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Container(
+                                width: 44, height: 46,
+                                decoration: BoxDecoration(
+                                  color: cyan.withValues(alpha: 0.11),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: cyan.withValues(alpha: 0.23)),
+                                ),
+                                child: const Icon(Icons.menu_book_rounded, color: cyan, size: 23),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text('الكتاب المقدس', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 3),
+                                Text('اختَر العهد وابدأ رحلتك في القراءة', style: TextStyle(color: fg.withValues(alpha: 0.58), fontFamily: 'Cairo', fontSize: 11)),
+                              ])),
+                              const Icon(Icons.auto_stories_rounded, color: cyan, size: 22),
+                            ]),
+                            const SizedBox(height: 14),
+                            Row(children: [
+                              Expanded(child: _BibleStat(label: 'العهد القديم', value: arNum(ot))),
+                              const SizedBox(width: 8),
+                              Expanded(child: _BibleStat(label: 'العهد الجديد', value: arNum(nt))),
+                            ]),
+                          ]),
+                        ),
+                        const SizedBox(height: 18),
                         Text('اختَر العهد',
-                            style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 16),
+                            style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 12),
                         _CovenantCard(
                           title: 'العهد القديم',
                           subtitle: '${arNum(ot)} سفر',
@@ -110,6 +142,26 @@ class BibleScreen extends StatelessWidget {
   void _open(BuildContext context, Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
+}
+
+class _BibleStat extends StatelessWidget {
+  final String label;
+  final String value;
+  const _BibleStat({required this.label, required this.value});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+    decoration: BoxDecoration(
+      color: cyan.withValues(alpha: 0.07),
+      borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: cyan.withValues(alpha: 0.16)),
+    ),
+    child: Row(children: [
+      Text(value, style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
+      const SizedBox(width: 7),
+      Expanded(child: Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.68), fontFamily: 'Cairo', fontSize: 10.5))),
+    ]),
+  );
 }
 
 class _CovenantCard extends StatelessWidget {
