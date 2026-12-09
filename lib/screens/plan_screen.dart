@@ -28,7 +28,7 @@ class PlanScreen extends StatelessWidget {
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: accentNow()));
+                      return const Center(child: SplashLoader(size: 54));
                     }
                     Plans.build();
                     return ListView(
