@@ -4,7 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
+import 'package:engilify/bible.dart';
+import 'package:engilify/reading_plan.dart';
+import 'package:engilify/newui/about_screen.dart';
 import 'package:engilify/newui/bible_screen.dart';
+import 'package:engilify/newui/bookmarks_screen.dart';
+import 'package:engilify/newui/plan_screen.dart';
+import 'package:engilify/newui/progress_screen.dart';
+import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/home_screen.dart';
 import 'package:engilify/newui/katameros_screen.dart';
 import 'package:engilify/newui/khulagy_screen.dart';
@@ -76,4 +83,37 @@ void main() {
   testWidgets('khulagy', (t) => shot(t, 'nx4-khulagy', const KhulagyNxScreen()));
   testWidgets('katameros', (t) => shot(t, 'nx5-katameros', const KatamerosNxScreen()));
   testWidgets('search', (t) => shot(t, 'nx6-search', const SearchNxScreen(initialQuery: 'المحبة')));
+
+  Future<void> seed() async {
+    await Bible.load();
+    for (final b in ['المزامير', 'يوحنا', 'متى']) {
+      final i = Bible.indexOfBook(b);
+      for (var c = 1; c <= 8; c++) {
+        AppState.markRead(i, c);
+      }
+    }
+    for (final r in ['المزامير:23', 'يوحنا:3', 'متى:5']) {
+      if (!AppState.isBookmarked(r)) AppState.toggleBookmark(r);
+    }
+    Plans.build();
+    final p = Plans.all.first;
+    for (final d in p.days.take(6)) {
+      if (!AppState.isPlanDayDone(p.id, d.day)) AppState.togglePlanDay(p.id, d.day);
+    }
+  }
+
+  testWidgets('bookmarks', (t) async {
+    await seed();
+    await shot(t, 'nx7-bookmarks', const BookmarksNxScreen());
+  });
+  testWidgets('plan', (t) async {
+    await seed();
+    await shot(t, 'nx8-plan', const PlanNxScreen());
+  });
+  testWidgets('progress', (t) async {
+    await seed();
+    await shot(t, 'nx9-progress', const ProgressNxScreen());
+  });
+  testWidgets('settings', (t) => shot(t, 'nx10-settings', const SettingsNxScreen()));
+  testWidgets('about', (t) => shot(t, 'nx11-about', const AboutNxScreen()));
 }

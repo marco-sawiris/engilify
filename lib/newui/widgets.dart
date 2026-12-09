@@ -194,8 +194,14 @@ class NxNumber extends StatelessWidget {
           Nx.digits(value,
               style: TextStyle(fontFamily: 'Cairo', fontSize: size, fontWeight: FontWeight.w800, height: 1.0), color: color),
           if (unit != null) ...[
-            const SizedBox(width: 4),
-            Text(unit!, style: Nx.uiSmall.copyWith(color: color.withValues(alpha: 0.6))),
+            const SizedBox(width: 3),
+            Text(unit!,
+                style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: size * 0.52,
+                    fontWeight: FontWeight.w700,
+                    height: 1.0,
+                    color: color.withValues(alpha: 0.7))),
           ],
         ],
       );
