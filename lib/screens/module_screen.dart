@@ -99,7 +99,32 @@ class _ModuleScreenState extends State<ModuleScreen> {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 28),
                   children: [
-                    Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
+                    GlassCard(
+                      radius: 20,
+                      strength: 0.65,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: cyan.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(color: cyan.withValues(alpha: 0.22)),
+                            ),
+                            child: Icon(m.icon, color: cyan, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              m.subtitle,
+                              style: TextStyle(color: fg.withValues(alpha: 0.78), fontSize: 13, height: 1.55),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 14),
                     if (m.entries.isEmpty) ...[
                       const _Label('الأقسام'),
@@ -182,16 +207,21 @@ class _StateNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.bgById(AppState.bgId.value));
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        border: Border(right: BorderSide(color: cyan.withValues(alpha: 0.8), width: 2.5)),
-      ),
-      child: Text(
+    return GlassCard(
+      radius: 18,
+      strength: 0.6,
+      padding: EdgeInsets.zero,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          border: Border(right: BorderSide(color: cyan.withValues(alpha: 0.8), width: 2.5)),
+        ),
+        child: Text(
         'الهيكل والأقسام جاهزة. المحتوى: غير متوفر حاليًا، لأن كل نص لازم يتضاف بمصدر موثّق وترخيص واضح.\n'
         'البحث: ${module.searchable ? 'هيشتغل أول ما تتضاف النصوص' : 'مش مطلوب في هذا القسم'}.\n'
         'الصوت: لسه مفيش تسجيلات مضافة لهذا القسم.',
-        style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12.5, height: 1.8),
+          style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12.5, height: 1.8),
+        ),
       ),
     );
   }
