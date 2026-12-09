@@ -45,12 +45,12 @@ class _SetupScreenState extends State<SetupScreen> {
               TopBar(title: widget.track.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 20),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
                   children: [
                     _sectionHeading(fg, '١', 'اختر الخلفية'),
                     const SizedBox(height: 10),
                     SizedBox(
-                      height: 132,
+                      height: 142,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: AppState.backgrounds.length,
@@ -70,15 +70,15 @@ class _SetupScreenState extends State<SetupScreen> {
                             child: Column(
                               children: [
                                 GlassImageFrame(
-                                  width: 78,
-                                  height: 104,
-                                  radius: 14,
+                                  width: 84,
+                                  height: 110,
+                                  radius: 16,
                                   selected: b.id == _bg,
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 220),
                                     curve: Curves.easeOutCubic,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(14),
+                                      borderRadius: BorderRadius.circular(16),
                                       image: b.asset != null
                                           ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
                                           : null,
