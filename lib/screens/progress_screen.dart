@@ -34,10 +34,10 @@ class ProgressScreen extends StatelessWidget {
                     final read = AppState.readChapters.length;
                     final v = total == 0 ? 0.0 : read / total;
                     return ListView(
-                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                       children: [
                         GlassCard(
-                          padding: const EdgeInsets.all(18),
+                          padding: const EdgeInsets.all(20),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -57,7 +57,7 @@ class ProgressScreen extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              GlassProgressBar(value: v, height: 7, color: accentNow()),
+                              GlassProgressBar(value: v, height: 8, color: cyan),
                               const SizedBox(height: 10),
                               Text('${arNum(read)} إصحاح من ${arNum(total)}',
                                   style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12)),
@@ -111,7 +111,7 @@ class ProgressScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 7),
-              GlassProgressBar(value: bv, height: 5, color: accentNow()),
+              GlassProgressBar(value: bv, height: 6, color: cyan),
             ],
           ),
         ),
