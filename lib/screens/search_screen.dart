@@ -99,7 +99,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              if (_searching) Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator(color: accentNow())),
+              if (_searching) const Padding(padding: EdgeInsets.all(20), child: SplashLoader(size: 42)),
               if (!_searching && _query.length >= 2)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
