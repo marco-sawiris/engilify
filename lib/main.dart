@@ -67,12 +67,14 @@ class EngilifyApp extends StatelessWidget {
         iconButtonTheme: IconButtonThemeData(
           style: IconButton.styleFrom(
             foregroundColor: lbni,
-            backgroundColor: navy.withValues(alpha: 0.48),
-            side: BorderSide(color: glassBorderHi.withValues(alpha: 0.75)),
+            backgroundColor: navy.withValues(alpha: 0.52),
+            side: BorderSide(color: glassBorderHi.withValues(alpha: 0.78)),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            shadowColor: cyan.withValues(alpha: 0.12),
+            shadowColor: cyan.withValues(alpha: 0.10),
             elevation: 1,
-            minimumSize: const Size(appButtonHeight, appButtonHeight),
+            minimumSize: const Size(42, 42),
+            maximumSize: const Size(48, 48),
+            padding: const EdgeInsets.all(10),
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
         ),
