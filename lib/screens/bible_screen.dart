@@ -54,11 +54,11 @@ class BibleScreen extends StatelessWidget {
                       b.ot ? ot++ : nt++;
                     }
                     return ListView(
-                      padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                       children: [
                         Text('اختَر العهد',
                             style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         _CovenantCard(
                           title: 'العهد القديم',
                           subtitle: '${arNum(ot)} سفر',
@@ -66,7 +66,7 @@ class BibleScreen extends StatelessWidget {
                           colors: [navy, cyan.withValues(alpha: 0.48)],
                           onTap: () => _open(context, const ReaderChoiceScreen(ot: true)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         _CovenantCard(
                           title: 'العهد الجديد',
                           subtitle: '${arNum(nt)} سفر',
