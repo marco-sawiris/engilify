@@ -31,6 +31,11 @@ class EngilifyApp extends StatelessWidget {
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, appButtonHeight),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            foregroundColor: lbni,
+            backgroundColor: navy.withValues(alpha: 0.72),
+            side: BorderSide(color: glassBorderHi),
+            shadowColor: cyan.withValues(alpha: 0.12),
+            elevation: 1,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
             textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
           ),
