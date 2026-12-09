@@ -69,24 +69,23 @@ class _SetupScreenState extends State<SetupScreen> {
                             },
                             child: Column(
                               children: [
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
+                                GlassImageFrame(
                                   width: 78,
                                   height: 104,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: b.id == _bg ? accentNow() : Colors.white24, width: b.id == _bg ? 2.4 : 1),
-                                    boxShadow: b.id == _bg
-                                        ? [BoxShadow(color: accentNow().withValues(alpha: 0.22), blurRadius: 12, spreadRadius: 1)]
-                                        : null,
-                                    image: b.asset != null
-                                        ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
-                                        : null,
-                                    color: b.color,
-                                  ),
-                                  child: Stack(
-                                    children: [
+                                  radius: 14,
+                                  selected: b.id == _bg,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    curve: Curves.easeOutCubic,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      image: b.asset != null
+                                          ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
+                                          : null,
+                                      color: b.color,
+                                    ),
+                                    child: Stack(
+                                      children: [
                                       if (b.id == _bg)
                                         PositionedDirectional(
                                           top: 7,
@@ -102,7 +101,8 @@ class _SetupScreenState extends State<SetupScreen> {
                                             child: const Icon(Icons.check_rounded, size: 15, color: Color(0xFF06111F)),
                                           ),
                                         ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
