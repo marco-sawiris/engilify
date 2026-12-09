@@ -28,16 +28,16 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               Expanded(
                 child: items.isEmpty
                     ? Padding(
-                        padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
+                        padding: EdgeInsets.fromLTRB(appScreenGutter, 18, appScreenGutter, 28),
                         child: Center(
                           child: GlassCard(
-                            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Container(
-                                  width: 54,
-                                  height: 54,
+                                  width: 58,
+                                  height: 58,
                                   decoration: BoxDecoration(
                                     color: accentNow().withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
@@ -45,7 +45,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                   ),
                                   child: Icon(Icons.bookmark_outline_rounded, color: accentNow(), size: 25),
                                 ),
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 16),
                                 Text('لسه مفيش علامات',
                                     style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
                                 const SizedBox(height: 6),
