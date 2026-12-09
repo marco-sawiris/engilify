@@ -235,6 +235,51 @@ class _SplashRingPainter extends CustomPainter {
   bool shouldRepaint(_SplashRingPainter oldDelegate) => oldDelegate.progress != progress;
 }
 
+/// Progress track shared by reading plans and reading statistics.
+class GlassProgressBar extends StatelessWidget {
+  final double value;
+  final double height;
+  final Color color;
+
+  const GlassProgressBar({
+    super.key,
+    required this.value,
+    this.height = 6,
+    this.color = cyan,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: Colors.white.withValues(alpha: 0.12)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: value.clamp(0.0, 1.0),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(height),
+                    boxShadow: [
+                      BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 8),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
