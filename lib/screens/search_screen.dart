@@ -80,13 +80,18 @@ class _SearchScreenState extends State<SearchScreen> {
                       hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
                       icon: Icon(Icons.search, color: accentNow(), size: 20),
                       suffixIcon: _ctl.text.isNotEmpty
-                          ? IconButton(
-                              tooltip: 'مسح البحث',
-                              icon: Icon(Icons.close, color: fg.withValues(alpha: 0.65)),
-                              onPressed: () {
-                                _ctl.clear();
-                                _onChanged('');
-                              },
+                          ? Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 5),
+                              child: GlassIconButton(
+                                icon: Icons.close_rounded,
+                                onTap: () {
+                                  _ctl.clear();
+                                  _onChanged('');
+                                },
+                                size: 36,
+                                iconSize: 17,
+                                tooltip: 'مسح البحث',
+                              ),
                             )
                           : null,
                     ),
