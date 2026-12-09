@@ -94,7 +94,7 @@ class ProgressScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(child: _ProgressMetric(label: 'إصحاحات مقروءة', value: arNum(read), icon: Icons.check_circle_outline_rounded)),
                           const SizedBox(width: 8),
-                          Expanded(child: _ProgressMetric(label: 'متبقي', value: arNum((total - read).clamp(0, total)), icon: Icons.bookmark_border_rounded)),
+                          Expanded(child: _ProgressMetric(label: 'متبقي', value: arNum(total - read), icon: Icons.bookmark_border_rounded)),
                         ]),
                         const SizedBox(height: 20),
                         Row(children: [
