@@ -261,7 +261,7 @@ class GlassProgressBar extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
-                widthFactor: value.clamp(0.0, 1.0),
+                widthFactor: value.clamp(0.0, 1.0).toDouble(),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: color,
