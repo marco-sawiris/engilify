@@ -130,51 +130,75 @@ class _CovenantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
+      child: GlassCard(
+        radius: 28,
+        strength: 1.0,
+        padding: EdgeInsets.zero,
+        child: SizedBox(
           height: 168,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [colors.first.withValues(alpha: 0.85), colors.last.withValues(alpha: 0.95)],
-            ),
-            border: Border.all(color: glassBorderHi, width: 1.1),
-            boxShadow: [
-              BoxShadow(
-                color: colors.first.withValues(alpha: 0.35),
-                blurRadius: 26,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
           child: Stack(
             children: [
-              Positioned(
-                left: -18,
-                bottom: -18,
-                child: Icon(icon, size: 150, color: Colors.white.withValues(alpha: 0.10)),
+              PositionedDirectional(
+                end: -16,
+                bottom: -22,
+                child: Icon(
+                  icon,
+                  size: 154,
+                  color: colors.last.withValues(alpha: 0.075),
+                ),
+              ),
+              PositionedDirectional(
+                top: 0,
+                start: 0,
+                end: 0,
+                child: Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.12),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: cyan.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(13),
+                            border: Border.all(color: cyan.withValues(alpha: 0.24)),
+                          ),
+                          child: Icon(icon, color: cyan, size: 21),
+                        ),
+                        const Spacer(),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: lbni.withValues(alpha: 0.62),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                     const Spacer(),
-                    Text(title,
-                        style: const TextStyle(
-                            color: lbni, fontSize: 24, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(subtitle,
-                        style: TextStyle(
-                            color: lbni.withValues(alpha: 0.8), fontSize: 12.5)),
-                    const SizedBox(height: 14),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: lbni,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     GlassButton(
                       label: 'اختَر',
                       icon: Icons.arrow_back_ios_new,
                       onTap: onTap,
+                      width: 132,
                     ),
                   ],
                 ),
@@ -183,8 +207,7 @@ class _CovenantCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    );  }
 }
 
 /// أسفار العهد المختار.
