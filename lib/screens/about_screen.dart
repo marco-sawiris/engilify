@@ -39,18 +39,45 @@ class AboutScreen extends StatelessWidget {
 /// شاشة «مكتبتي». includeStats=false لما الإحصائيات معروضة في تاب لوحدها.
 List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
       GlassCard(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Engilify', style: TextStyle(color: fg, fontSize: 22, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text('بدل ما تسمع سبوتفاي اسمع الانجيل',
-                style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 13.5)),
-            const SizedBox(height: 14),
-            aboutP(fg, 'تطبيق مجاني بدون إعلانات، تقرأ فيه الكتاب المقدس وتسمعه وتصلي الأجبية، بهدوء وفي أي وقت.'),
-          ],
-        ),
+        radius: 24,
+        strength: 0.62,
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: 52,
+              height: 56,
+              decoration: BoxDecoration(
+                color: cyan.withValues(alpha: 0.11),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: cyan.withValues(alpha: 0.25)),
+              ),
+              child: const Icon(Icons.auto_stories_rounded, color: cyan, size: 27),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Engilify', style: TextStyle(color: fg, fontSize: 23, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 3),
+                Text('بدل ما تسمع سبوتفاي اسمع الانجيل',
+                    style: TextStyle(color: fg.withValues(alpha: 0.68), fontSize: 11.5)),
+              ]),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+              decoration: BoxDecoration(
+                  color: cyan.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: cyan.withValues(alpha: 0.22))),
+              child: const Text('نسخة تجريبية',
+                  style: TextStyle(color: cyan, fontSize: 9.5, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+          const SizedBox(height: 15),
+          Container(height: 1, color: cyan.withValues(alpha: 0.16)),
+          const SizedBox(height: 13),
+          aboutP(fg, 'تطبيق مجاني بدون إعلانات، تقرأ فيه الكتاب المقدس وتسمعه وتصلي الأجبية، بهدوء وفي أي وقت.'),
+        ]),
       ),
       if (includeStats) ...[
         const SizedBox(height: 12),
@@ -135,13 +162,38 @@ Widget aboutP(Color fg, String t) =>
     Text(t, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13.5, height: 1.8));
 
 Widget aboutSection(Color fg, String title, List<String> items) => GlassCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
+          Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: cyan.withValues(alpha: 0.11),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: cyan.withValues(alpha: 0.22)),
+              ),
+              child: Icon(aboutIconFor(title), color: cyan, size: 18),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(title,
+                  style: const TextStyle(color: cyan, fontSize: 13, fontWeight: FontWeight.w800)),
+            ),
+          ]),
           const SizedBox(height: 10),
           for (final t in items) Padding(padding: const EdgeInsets.only(bottom: 8), child: aboutP(fg, t)),
         ],
       ),
     );
+
+/// أيقونة كل قسم في «عن التطبيق» (نفس لغة تصميم شاشة المكتبة).
+IconData aboutIconFor(String title) {
+  if (title.contains('يقدّم')) return Icons.auto_stories_rounded;
+  if (title.contains('المصادر')) return Icons.library_books_rounded;
+  if (title.contains('الأجواء')) return Icons.graphic_eq_rounded;
+  if (title.contains('سماع')) return Icons.headphones_rounded;
+  return Icons.info_outline_rounded;
+}

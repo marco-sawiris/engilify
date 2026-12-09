@@ -20,7 +20,6 @@ class _SearchScreenState extends State<SearchScreen> {
   List<SearchHit> _hits = const [];
   bool _searching = false;
   String _query = '';
-  int _searchVersion = 0;
 
   @override
   void dispose() {
@@ -67,53 +66,55 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               TopBar(title: 'بحث في الكتاب المقدس', color: fg),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 0),
                 child: GlassCard(
-                  radius: appControlRadius,
-                  strength: 0.5,
-                  fill: 0.65,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                  radius: 19,
+                  strength: 0.42,
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  child: Row(children: [
+                    Container(
+                      width: 38, height: 38,
+                      decoration: BoxDecoration(color: cyan.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: cyan.withValues(alpha: 0.22))),
+                      child: const Icon(Icons.manage_search_rounded, color: cyan, size: 21),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('ابحث في الآيات', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 2),
+                      Text('اكتب كلمتين على الأقل للعثور على النصوص المطابقة', style: TextStyle(color: fg.withValues(alpha: 0.56), fontFamily: 'Cairo', fontSize: 10.5)),
+                    ])),
+                  ]),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(appScreenGutter, 10, appScreenGutter, 0),
+                child: GlassCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                   child: TextField(
                     controller: _ctl,
                     autofocus: true,
                     onChanged: _onChanged,
-                    style: TextStyle(color: fg, fontSize: 14),
+                    style: TextStyle(color: fg, fontSize: 15),
                     decoration: InputDecoration(
-                      isDense: true,
                       border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
                       hintText: 'اكتب كلمة أو جزء من آية',
-                      hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 13.5),
-                      prefixIcon: const Icon(Icons.search, color: cyan, size: 20),
-                      prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
+                      icon: const Icon(Icons.search, color: cyan, size: 20),
                       suffixIcon: _ctl.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                              color: fg.withValues(alpha: 0.65),
-                              tooltip: 'مسح البحث',
-                              onPressed: () {
-                                _ctl.clear();
-                                _onChanged('');
-                              },
-                              padding: EdgeInsets.zero,
-                              visualDensity: VisualDensity.compact,
-                              splashRadius: 16,
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                foregroundColor: fg.withValues(alpha: 0.65),
-                                side: BorderSide.none,
-                                elevation: 0,
-                                shadowColor: Colors.transparent,
-                                padding: EdgeInsets.zero,
-                                minimumSize: const Size(30, 30),
-                                maximumSize: const Size(30, 30),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ? Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 5),
+                              child: GlassIconButton(
+                                icon: Icons.close_rounded,
+                                onTap: () {
+                                  _ctl.clear();
+                                  _onChanged('');
+                                },
+                                size: 36,
+                                iconSize: 17,
+                                tooltip: 'مسح البحث',
                               ),
                             )
                           : null,
-                      suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                     ),
                   ),
                 ),
@@ -126,12 +127,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Text('${_hits.length} نتيجة',
-                        style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12)),
+                        style: TextStyle(color: fg.withValues(alpha: 0.6), fontFamily: 'Cairo', fontSize: 12)),
                   ),
                 ),
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 6, appScreenGutter, 24),
                   itemCount: _hits.isEmpty ? (_query.length < 2 ? 1 : 1) : _hits.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
@@ -151,16 +152,17 @@ class _SearchScreenState extends State<SearchScreen> {
                           builder: (_) => ReaderScreen(bookIndex: h.book, chapter: h.chapter, startVerse: h.verse),
                         ),
                       ),
-                      child: FlatSurface(
+                      child: GlassCard(
                         padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${book.name} ${h.chapter}:${h.verse}',
-                                style: TextStyle(color: accentNow(), fontSize: 12, fontWeight: FontWeight.w700)),
+                                style: TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             Text(h.text,
-                                style: TextStyle(color: fg, fontSize: 14.5, height: 1.7),
+                                textAlign: TextAlign.right,
+                                style: TextStyle(color: fg, fontFamily: 'Van Dyck', fontSize: 17, height: 1.95),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis),
                           ],
@@ -178,4 +180,3 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 }
-
