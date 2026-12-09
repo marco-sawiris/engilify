@@ -93,28 +93,46 @@ class HomeScreen extends StatelessWidget {
         final ch = Bible.books[i].chapters[(ref[1] as int) - 1];
         final text = ch[(ref[2] as int) - 1];
         return GlassCard(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          padding: const EdgeInsets.fromLTRB(18, 17, 18, 17),
           radius: 24,
           strength: 0.65,
-          child: Container(
-          padding: const EdgeInsets.fromLTRB(0, 4, 18, 4),
-          decoration: const BoxDecoration(
-            border: Border(right: BorderSide(color: cyan, width: 2.5)),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('آية اليوم',
-                  style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-              const SizedBox(height: 5),
+              Row(children: [
+                Container(
+                  width: 38, height: 38,
+                  decoration: BoxDecoration(
+                    color: cyan.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: cyan.withValues(alpha: 0.22)),
+                  ),
+                  child: const Icon(Icons.auto_awesome_rounded, color: cyan, size: 19),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('آية اليوم', style: TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text('وقفة قصيرة مع كلمة الله', style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontFamily: 'Cairo', fontSize: 10.5)),
+                ])),
+                const Icon(Icons.format_quote_rounded, color: cyan, size: 24),
+              ]),
+              const SizedBox(height: 15),
+              Container(height: 1, color: cyan.withValues(alpha: 0.16)),
+              const SizedBox(height: 14),
               Text(text,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 14, height: 1.8, fontWeight: FontWeight.w500)),
-              const SizedBox(height: 4),
-              Text('${ref[0]} ${ref[1]}:${ref[2]}',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+                textAlign: TextAlign.right,
+                style: const TextStyle(color: Colors.white, fontFamily: 'Van Dyck', fontSize: 18, height: 2.0, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 13),
+              Row(children: [
+                const Icon(Icons.book_outlined, color: cyan, size: 15),
+                const SizedBox(width: 6),
+                Text('${ref[0]} ${ref[1]}:${ref[2]}',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.68), fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w700)),
+                const Spacer(),
+                Text('نص كتابي', style: TextStyle(color: Colors.white.withValues(alpha: 0.42), fontFamily: 'Cairo', fontSize: 10)),
+              ]),
             ],
-          ),
           ),
         );
       },
