@@ -96,15 +96,7 @@ class _PlanCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(plan.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 11.5)),
             const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: v,
-                minHeight: 5,
-                backgroundColor: fg.withValues(alpha: 0.16),
-                valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
-              ),
-            ),
+            GlassProgressBar(value: v, height: 5, color: accentNow()),
             const SizedBox(height: 8),
             Text('خلصت ${arNum(done)} من ${arNum(plan.total)} يوم',
                 style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 11)),
@@ -158,15 +150,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: v,
-                          minHeight: 5,
-                          backgroundColor: fg.withValues(alpha: 0.16),
-                          valueColor: AlwaysStoppedAnimation<Color>(accentNow()),
-                        ),
-                      ),
+                      GlassProgressBar(value: v, height: 5, color: accentNow()),
                     ],
                   ),
                 ),
