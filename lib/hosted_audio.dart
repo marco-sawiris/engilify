@@ -244,6 +244,20 @@ const Set<String> kAgpeyaStartsAtFirstPsalm = {
   'barsoum/03', // الساعة السادسة بصوت برسوم القمص إسحق — ماركو أكد إنها بتبدأ من المزامير
 };
 
+/// مدة الموسيقى/السكوت في أول الملف قبل ما الكلام يبدأ، بالمللي ثانية.
+/// مقاسة بـ ffmpeg silencedetect على الملف نفسه (مش تخمين): barsoum/03 أول 0.695 ث سكوت.
+const Map<String, int> kAgpeyaSpeechStartMs = {
+  'barsoum/03': 700,
+};
+
+/// أول مللي ثانية فيها كلام في الملف ده (0 لو مش مقاسة).
+int agpeyaSpeechStartMs(String url) {
+  final seg = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+  if (seg.length < 2) return 0;
+  final file = seg[seg.length - 1].split('.').first;
+  return kAgpeyaSpeechStartMs['${seg[seg.length - 2]}/$file'] ?? 0;
+}
+
 /// هل الملف ده بيبدأ من المزمور الأول؟ (بيتحدد من الرابط نفسه)
 bool agpeyaStartsAtFirstPsalm(String url) {
   final seg = Uri.tryParse(url)?.pathSegments ?? const <String>[];

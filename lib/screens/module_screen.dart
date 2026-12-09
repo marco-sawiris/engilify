@@ -370,6 +370,26 @@ class _EntryScreenState extends State<EntryScreen> {
   /// حدود الأجزاء: التقدير من نص كل جزء على مدة الملف.
   /// توقيتات assets/agpeya_timings.json مش لكل قارئ وطلعت غلط على التسجيلات،
   /// فمش بنستخدمها هنا — أول ما تيجي توقيتات متقاسة لكل قارئ تبقى هي الأساس.
+  /// أول جزء موجود فعلاً في التسجيل. للملفات اللي بتبدأ من أول مزمور،
+  /// الأجزاء اللي قبل أول مزمور (مقدمة كل ساعة، الصلاة الربانية، صلاة الشكر،
+  /// المزمور الخمسون، بدء الصلاة) مش في التسجيل خالص.
+  int _audioFirst(List<ContentSection> secs) {
+    final p = AgpeyaPlayer.instance;
+    if (!agpeyaStartsAtFirstPsalm(p.url.value ?? "")) return 0;
+    final first = RegExp(r'^\(\s*1\s*\)');
+    for (var i = 0; i < secs.length; i++) {
+      final t = secs[i].title.trim();
+      if (t.contains('المزمور') && first.hasMatch(t)) return i;
+    }
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].title.contains('المزمور')) return i;
+    }
+    return 0;
+  }
+
+  /// بدايات الأجزاء بالمللي ثانية. الأجزاء اللي مش في التسجيل بتبقى -1.
+  /// الحساب: طول نص كل جزء موجود ÷ مجموع أطوالهم × (مدة الملف − مدة المقدمة الصوتية)،
+  /// والأول بيبدأ من أول ثانية كلام.
   List<int>? get _partStarts {
     final p = AgpeyaPlayer.instance;
     if (!p.isThis(widget.entry.id)) return null;
@@ -377,15 +397,25 @@ class _EntryScreenState extends State<EntryScreen> {
     if (durMs <= 0) return null;
     final secs = _loaded ?? widget.entry.sections;
     if (secs.isEmpty) return null;
-    final key = durMs * 31 + secs.length;
+    final first = _audioFirst(secs);
+    final head = agpeyaSpeechStartMs(p.url.value ?? "").clamp(0, durMs ~/ 2);
+    final key = durMs * 31 + secs.length + first * 7919 + head;
     if (_estStarts != null && _estKey == key) return _estStarts;
     final weights = <int>[
-      for (final s in secs) s.paragraphs.fold<int>(0, (a, t) => a + t.length).clamp(1, 1 << 30)
+      for (var i = first; i < secs.length; i++)
+        secs[i].paragraphs.fold<int>(0, (a, t) => a + t.length).clamp(1, 1 << 30)
     ];
-    final st = AgpeyaTimings.estimateStarts(weights, durMs);
-    _estStarts = st;
+    final span = durMs - head;
+    final est = AgpeyaTimings.estimateStarts(weights, span);
+    final out = List<int>.filled(secs.length, -1);
+    if (est != null) {
+      for (var i = 0; i < est.length; i++) {
+        out[first + i] = head + est[i];
+      }
+    }
+    _estStarts = out;
     _estKey = key;
-    return st;
+    return out;
   }
 
   int _partAt(Duration pos) {
@@ -394,7 +424,7 @@ class _EntryScreenState extends State<EntryScreen> {
     var i = -1;
     final ms = pos.inMilliseconds;
     for (var k = 0; k < st.length; k++) {
-      if (ms >= st[k]) i = k;
+      if (st[k] >= 0 && ms >= st[k]) i = k;
     }
     return i;
   }
