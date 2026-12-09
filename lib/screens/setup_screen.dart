@@ -238,7 +238,7 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget _sectionHeading(Color fg, String number, String label) => Padding(
     padding: const EdgeInsetsDirectional.only(start: 2),
     child: Row(children: [
-      Container(width: 27, height: 27, decoration: BoxDecoration(color: accentNow().withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9), border: Border.all(color: accentNow().withValues(alpha: 0.3))), child: Center(child: Text(number, style: TextStyle(color: accentNow(), fontWeight: FontWeight.w800, fontSize: 12))),
+      Container(width: 27, height: 27, decoration: BoxDecoration(color: cyan.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9), border: Border.all(color: cyan.withValues(alpha: 0.3))), child: Center(child: Text(number, style: TextStyle(color: cyan, fontWeight: FontWeight.w800, fontSize: 12))),
       ),
       const SizedBox(width: 9),
       Text(label, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w800)),
@@ -261,11 +261,11 @@ class _SetupScreenState extends State<SetupScreen> {
         constraints: const BoxConstraints(minHeight: appButtonHeight),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
+          color: on ? cyan.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: on ? accentNow() : Colors.white24),
+          border: Border.all(color: on ? cyan : Colors.white24),
         ),
-        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? accentNow() : fg)),
+        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? cyan : fg)),
       ),
     );
   }

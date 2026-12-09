@@ -44,7 +44,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                     shape: BoxShape.circle,
                                     border: Border.all(color: cyan.withValues(alpha: 0.24)),
                                   ),
-                                  child: Icon(Icons.bookmark_outline_rounded, color: accentNow(), size: 25),
+                                  child: Icon(Icons.bookmark_outline_rounded, color: cyan, size: 25),
                                 ),
                                 const SizedBox(height: 16),
                                 Text('لسه مفيش علامات',

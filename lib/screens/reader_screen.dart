@@ -718,7 +718,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         min: 0.8,
                         max: 1.8,
                         divisions: 10,
-                        activeColor: accentNow(),
+                        activeColor: cyan,
                         onChanged: AppState.setFontScale,
                       ),
                     ),
@@ -752,7 +752,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ),
                       Switch(
                         value: on,
-                        activeThumbColor: accentNow(),
+                        activeThumbColor: cyan,
                         onChanged: AppState.setTashkeel,
                       ),
                     ],
@@ -1225,7 +1225,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       valueListenable: AppState.ambientVolume,
                       builder: (context, v, _) => Slider(
                         value: v,
-                        activeColor: accentNow(),
+                        activeColor: cyan,
                         onChanged: (nv) {
                           AppState.setVolume(nv);
                           AmbientEngine.instance.setVolume(nv);
@@ -1257,11 +1257,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: on ? accentNow().withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
+          color: on ? cyan.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: on ? accentNow() : Colors.white24),
+          border: Border.all(color: on ? cyan : Colors.white24),
         ),
-        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? accentNow() : Colors.white)),
+        child: Text(label, style: TextStyle(fontSize: 12.5, color: on ? cyan : Colors.white)),
       ),
     );
   }
@@ -1288,11 +1288,11 @@ class _BgPickerState extends State<_BgPicker> {
           height: 44,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
-            border: Border.all(color: on ? accentNow() : Colors.white24, width: on ? 1.5 : 1),
+            color: on ? cyan.withValues(alpha: 0.22) : Colors.transparent,
+            border: Border.all(color: on ? cyan : Colors.white24, width: on ? 1.5 : 1),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 18, color: on ? accentNow() : Colors.white70),
+            Icon(icon, size: 18, color: on ? cyan : Colors.white70),
             const SizedBox(width: 6),
             Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Colors.white70)),
           ]),
@@ -1344,7 +1344,7 @@ class _BgPickerState extends State<_BgPicker> {
                               width: 34, height: 34,
                               decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: 0.55),
                                   border: Border.all(color: Colors.white70)),
-                              child: Icon(on ? Icons.check : Icons.play_arrow_rounded, size: 20, color: on ? accentNow() : Colors.white),
+                              child: Icon(on ? Icons.check : Icons.play_arrow_rounded, size: 20, color: on ? cyan : Colors.white),
                             ),
                           )
                         else if (on)
@@ -1352,7 +1352,7 @@ class _BgPickerState extends State<_BgPicker> {
                             top: 6, right: 6,
                             child: Container(
                               width: 20, height: 20,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: accentNow()),
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: cyan),
                               child: const Icon(Icons.check, size: 14, color: Colors.black),
                             ),
                           ),
