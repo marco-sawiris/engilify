@@ -44,10 +44,15 @@ void main() {
     return ch.take(14).toList();
   }
 
-  testWidgets('normal', (t) => shoot(t, 'r1-normal',
-      ReaderV2Screen(bookName: 'إنجيل يوحنا', chapter: 3, verses: verses())));
-  testWidgets('selection', (t) => shoot(t, 'r2-selection',
-      ReaderV2Screen(bookName: 'إنجيل يوحنا', chapter: 3, verses: verses(), selectionMode: true)));
-  testWidgets('playing + font', (t) => shoot(t, 'r3-playing-font',
-      ReaderV2Screen(bookName: 'إنجيل يوحنا', chapter: 3, verses: verses(), playerOn: true, fontSheet: true)));
+  Widget screen({bool sel = false, bool play = false, ReaderSheet sheet = ReaderSheet.none}) =>
+      ReaderV2Screen(bookName: 'إنجيل يوحنا', chapter: 3, verses: verses(),
+          selectionMode: sel, playerOn: play, sheet: sheet);
+
+  testWidgets('normal', (t) => shoot(t, 'r1-normal', screen()));
+  testWidgets('selection', (t) => shoot(t, 'r2-selection', screen(sel: true)));
+  testWidgets('player', (t) => shoot(t, 'r3-player', screen(play: true)));
+  testWidgets('sheet font', (t) => shoot(t, 'r4-sheet-font', screen(sheet: ReaderSheet.font)));
+  testWidgets('sheet bg', (t) => shoot(t, 'r5-sheet-bg', screen(sheet: ReaderSheet.background)));
+  testWidgets('sheet ambient', (t) => shoot(t, 'r6-sheet-ambient', screen(sheet: ReaderSheet.ambient)));
+  testWidgets('sheet tools', (t) => shoot(t, 'r7-sheet-tools', screen(sheet: ReaderSheet.tools)));
 }
