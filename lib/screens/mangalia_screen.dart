@@ -24,18 +24,18 @@ class MangaliaScreen extends StatelessWidget {
               TopBar(title: 'المنجلية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
                   children: [
                     GlassCard(
-                      radius: 26,
-                      strength: 0.85,
+                      radius: 24,
+                      strength: 0.72,
                       padding: const EdgeInsets.all(18),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 48,
-                            height: 48,
+                            width: 46,
+                            height: 46,
                             decoration: BoxDecoration(
                               color: cyan.withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(16),
@@ -100,7 +100,7 @@ class _ModuleRow extends StatelessWidget {
     const digits = '٠١٢٣٤٥٦٧٨٩';
     final n = '$no'.split('').map((c) => digits[int.parse(c)]).join();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
