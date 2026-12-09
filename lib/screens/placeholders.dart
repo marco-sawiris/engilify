@@ -22,7 +22,7 @@ class _PlaceholderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = AppState.bgById(AppState.bgId.value);
     final fg = textOn(bg);
-    final accent = accentNow();
+    const accent = cyan;
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
@@ -51,9 +51,9 @@ class _PlaceholderScreen extends StatelessWidget {
                             child: Icon(icon, color: accent, size: 25),
                           ),
                           const SizedBox(height: 14),
-                          Text(title, style: TextStyle(color: fg, fontSize: 19, fontWeight: FontWeight.w800)),
+                          Text(title, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 19, fontWeight: FontWeight.w800)),
                           const SizedBox(height: 8),
-                          Text(intro, style: TextStyle(color: fg.withValues(alpha: 0.78), fontSize: 13, height: 1.8)),
+                          Text(intro, style: TextStyle(color: fg.withValues(alpha: 0.78), fontFamily: 'Cairo', fontSize: 13, height: 1.8)),
                           const SizedBox(height: 12),
                           Row(children: [
                             Icon(Icons.info_outline_rounded, color: accent, size: 15),
@@ -65,34 +65,55 @@ class _PlaceholderScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
-                      child: Text('الأقسام', style: TextStyle(color: fg.withValues(alpha: 0.9), fontSize: 14, fontWeight: FontWeight.w800)),
+                      padding: const EdgeInsetsDirectional.only(start: 3, end: 3, bottom: 11),
+                      child: Row(children: [
+                        Container(width: 3, height: 18, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
+                        const SizedBox(width: 9),
+                        Expanded(child: Text('الأقسام', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800))),
+                        Text('${items.length} عناصر', style: TextStyle(color: fg.withValues(alpha: 0.48), fontFamily: 'Cairo', fontSize: 10.5)),
+                      ]),
                     ),
-                    ...items.map((it) => Padding(
+                    for (var index = 0; index < items.length; index++)
+                      Builder(builder: (context) {
+                        final it = items[index];
+                        return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: GlassCard(
-                            padding: const EdgeInsets.all(15),
+                            radius: 19,
+                            strength: 0.52,
+                            padding: const EdgeInsetsDirectional.fromSTEB(13, 14, 13, 14),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.055),
-                                    borderRadius: BorderRadius.circular(13),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                Column(children: [
+                                  Container(
+                                    width: 34, height: 34,
+                                    decoration: BoxDecoration(color: cyan.withValues(alpha: 0.10), shape: BoxShape.circle, border: Border.all(color: cyan.withValues(alpha: 0.22))),
+                                    alignment: Alignment.center,
+                                    child: Text('${index + 1}', style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w800)),
                                   ),
-                                  child: Icon(Icons.menu_book_rounded, color: fg.withValues(alpha: 0.8), size: 20),
+                                  const SizedBox(height: 7),
+                                  Container(width: 2, height: 30, decoration: BoxDecoration(color: cyan.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(3))),
+                                ]),
+                                const SizedBox(width: 12),
+                                Container(
+                                  width: 42,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: cyan.withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(13),
+                                    border: Border.all(color: cyan.withValues(alpha: 0.18)),
+                                  ),
+                                  child: Icon(Icons.menu_book_rounded, color: cyan.withValues(alpha: 0.9), size: 20),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(it.title, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
+                                      Text(it.title, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700)),
                                       const SizedBox(height: 5),
-                                      Text(it.note, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 12, height: 1.65)),
+                                      Text(it.note, style: TextStyle(color: fg.withValues(alpha: 0.62), fontFamily: 'Cairo', fontSize: 12, height: 1.65)),
                                       const SizedBox(height: 9),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
