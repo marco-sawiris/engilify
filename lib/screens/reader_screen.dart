@@ -227,24 +227,34 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     title: '${book.name} ${widget.chapter}',
                     color: fg,
                     actions: [
-                      IconButton(
-                        icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: accentNow(), size: 22),
-                        onPressed: () {
-                          setState(() => AppState.toggleBookmark(ref));
-                        },
+                      GlassIconButton(
+                        icon: marked ? Icons.bookmark : Icons.bookmark_border,
+                        onTap: () => setState(() => AppState.toggleBookmark(ref)),
+                        size: 40,
+                        iconSize: 19,
+                        tooltip: marked ? 'إزالة العلامة' : 'إضافة علامة',
                       ),
-                      IconButton(
+                      GlassIconButton(
                         key: _toolsBtnKey,
-                        icon: Icon(Icons.apps_rounded, color: fg, size: 22),
-                        onPressed: _showToolsSheet,
+                        icon: Icons.apps_rounded,
+                        onTap: _showToolsSheet,
+                        size: 40,
+                        iconSize: 19,
+                        tooltip: 'أدوات القراءة',
                       ),
-                      IconButton(
-                        icon: Icon(Icons.text_fields, color: fg, size: 22),
-                        onPressed: _showFontSheet,
+                      GlassIconButton(
+                        icon: Icons.text_fields,
+                        onTap: _showFontSheet,
+                        size: 40,
+                        iconSize: 19,
+                        tooltip: 'حجم الخط',
                       ),
-                      IconButton(
-                        icon: Icon(Icons.tune, color: fg, size: 22),
-                        onPressed: _showThemeSheet,
+                      GlassIconButton(
+                        icon: Icons.tune,
+                        onTap: _showThemeSheet,
+                        size: 40,
+                        iconSize: 19,
+                        tooltip: 'إعدادات القراءة',
                       ),
                     ],
                   ),
@@ -411,10 +421,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
-                  iconSize: 30,
-                  icon: const Icon(Icons.skip_next_rounded, color: Colors.white),
-                  onPressed: () => _seekToVerse((_activeVerse < 0 ? 0 : _activeVerse - 1).clamp(0, last)),
+                GlassIconButton(
+                  icon: Icons.skip_next_rounded,
+                  onTap: () => _seekToVerse((_activeVerse < 0 ? 0 : _activeVerse - 1).clamp(0, last)),
+                  size: 46,
+                  iconSize: 26,
+                  tooltip: 'السابق',
                 ),
                 const SizedBox(width: 10),
                 GestureDetector(
@@ -443,10 +455,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                IconButton(
-                  iconSize: 30,
-                  icon: const Icon(Icons.skip_previous_rounded, color: Colors.white),
-                  onPressed: () => _seekToVerse((_activeVerse + 1).clamp(0, last)),
+                GlassIconButton(
+                  icon: Icons.skip_previous_rounded,
+                  onTap: () => _seekToVerse((_activeVerse + 1).clamp(0, last)),
+                  size: 46,
+                  iconSize: 26,
+                  tooltip: 'التالي',
                 ),
               ],
             ),
@@ -640,9 +654,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    IconButton(
-                      icon: Icon(Icons.remove_circle_outline, color: accentNow()),
-                      onPressed: () => AppState.setFontScale((scale - 0.1).clamp(0.8, 1.8)),
+                    GlassIconButton(
+                      icon: Icons.remove_circle_outline,
+                      onTap: () => AppState.setFontScale((scale - 0.1).clamp(0.8, 1.8)),
+                      size: 42,
+                      iconSize: 19,
+                      tooltip: 'تصغير الخط',
                     ),
                     Expanded(
                       child: Slider(
@@ -654,9 +671,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         onChanged: AppState.setFontScale,
                       ),
                     ),
-                    IconButton(
-                      icon: Icon(Icons.add_circle_outline, color: accentNow()),
-                      onPressed: () => AppState.setFontScale((scale + 0.1).clamp(0.8, 1.8)),
+                    GlassIconButton(
+                      icon: Icons.add_circle_outline,
+                      onTap: () => AppState.setFontScale((scale + 0.1).clamp(0.8, 1.8)),
+                      size: 42,
+                      iconSize: 19,
+                      tooltip: 'تكبير الخط',
                     ),
                   ],
                 ),
