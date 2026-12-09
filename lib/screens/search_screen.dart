@@ -66,9 +66,9 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               TopBar(title: 'بحث في الكتاب المقدس', color: fg),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: appScreenGutter),
+                padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 0),
                 child: GlassCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                   child: TextField(
                     controller: _ctl,
                     autofocus: true,
@@ -140,7 +140,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 style: TextStyle(color: accentNow(), fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             Text(h.text,
-                                style: TextStyle(color: fg, fontSize: 14.5, height: 1.7),
+                                style: TextStyle(color: fg, fontSize: 15, height: 1.85),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis),
                           ],
