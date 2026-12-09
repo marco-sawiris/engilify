@@ -1,0 +1,225 @@
+import 'package:flutter/material.dart';
+
+import 'tokens.dart';
+
+/// خلفية الشاشة الكحلية.
+class NxBackdrop extends StatelessWidget {
+  final Widget child;
+  const NxBackdrop({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(decoration: Nx.screen, child: child);
+}
+
+/// هيكل الشاشة: شريط علوي ثابت، المحتوى، وشريط سفلي معتم تحته في Column
+/// (مش Stack تحت المحتوى) عشان المحتوى مايتغطاش.
+class NxScaffold extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final Widget child;
+  final Widget? bottomBar;
+  final bool showBack;
+
+  const NxScaffold({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+    required this.child,
+    this.bottomBar,
+    this.showBack = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Nx.navy,
+      body: NxBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              NxTopBar(title: title, subtitle: subtitle, actions: actions, showBack: showBack),
+              Expanded(child: child),
+              if (bottomBar != null) bottomBar!,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NxTopBar extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final bool showBack;
+  const NxTopBar({super.key, required this.title, this.subtitle, this.actions = const [], this.showBack = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: Nx.gutter),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Nx.hair))),
+      child: Row(
+        children: [
+          if (showBack) NxIconButton(icon: Icons.arrow_forward_rounded, onTap: () => Navigator.of(context).maybePop()),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Nx.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (subtitle != null) Text(subtitle!, style: Nx.uiSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          ...actions,
+        ],
+      ),
+    );
+  }
+}
+
+/// أيقونة من غير بوكس: الأيقونة نفسها هي الزرار (ممنوع إطار في إطار).
+class NxIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool active;
+  final double size;
+  const NxIconButton({super.key, required this.icon, this.onTap, this.active = false, this.size = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkResponse(
+      onTap: onTap,
+      radius: 26,
+      child: SizedBox(
+        width: Nx.btn,
+        height: Nx.btn,
+        child: Icon(icon, size: size, color: active ? Nx.cyan : Nx.ink70),
+      ),
+    );
+  }
+}
+
+class NxGlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+  final VoidCallback? onTap;
+  const NxGlassCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = Nx.rCard,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final card = Container(
+      padding: padding,
+      decoration: Nx.glass(radius: radius),
+      child: child,
+    );
+    if (onTap == null) return card;
+    return InkWell(borderRadius: BorderRadius.circular(radius), onTap: onTap, child: card);
+  }
+}
+
+class NxPrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool tonal;
+  const NxPrimaryButton({super.key, required this.label, this.icon, this.onTap, this.tonal = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: Nx.btn,
+      child: FilledButton(
+        onPressed: onTap ?? () {},
+        style: FilledButton.styleFrom(
+          backgroundColor: tonal ? Nx.cyan.withValues(alpha: 0.14) : Nx.cyan,
+          foregroundColor: tonal ? Nx.cyan : Nx.navy,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Nx.rBtn)),
+          textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5, fontWeight: FontWeight.w800),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
+            Text(label),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// عنوان قسم: كلمة صغيرة سماوية وخط رفيع يمتد.
+class NxSectionLabel extends StatelessWidget {
+  final String text;
+  const NxSectionLabel(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Text(text, style: Nx.label),
+          const SizedBox(width: 10),
+          Expanded(child: Container(height: 1, color: Nx.hair)),
+        ],
+      );
+}
+
+/// رقم/نسبة: الرقم لوحده باتجاه ltr عشان مايتقلبش.
+class NxNumber extends StatelessWidget {
+  final String value;
+  final String? unit;
+  final double size;
+  final Color color;
+  const NxNumber({super.key, required this.value, this.unit, this.size = 26, this.color = Nx.ink});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Nx.digits(value,
+              style: TextStyle(fontFamily: 'Cairo', fontSize: size, fontWeight: FontWeight.w800, height: 1.0), color: color),
+          if (unit != null) ...[
+            const SizedBox(width: 4),
+            Text(unit!, style: Nx.uiSmall.copyWith(color: color.withValues(alpha: 0.6))),
+          ],
+        ],
+      );
+}
+
+/// شريط سفلي معتم ثابت.
+class NxBottomBar extends StatelessWidget {
+  final List<Widget> children;
+  const NxBottomBar({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF06152F),
+        border: Border(top: BorderSide(color: Nx.hair)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Nx.gutter, vertical: 10),
+          child: Row(children: children),
+        ),
+      ),
+    );
+  }
+}
