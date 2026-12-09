@@ -25,7 +25,7 @@ class ProgressScreen extends StatelessWidget {
                   future: Bible.load(),
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: accentNow()));
+                      return const Center(child: SplashLoader(size: 46));
                     }
                     var total = 0;
                     for (final b in Bible.books) {
