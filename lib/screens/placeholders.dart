@@ -33,7 +33,7 @@ class _PlaceholderScreen extends StatelessWidget {
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 14, appScreenGutter, 32),
                   children: [
                     GlassCard(
                       padding: const EdgeInsets.all(18),
@@ -41,17 +41,17 @@ class _PlaceholderScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 48,
-                            height: 48,
+                            width: 52,
+                            height: 52,
                             decoration: BoxDecoration(
                               color: accent.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(17),
                               border: Border.all(color: accent.withValues(alpha: 0.28)),
                             ),
                             child: Icon(icon, color: accent, size: 25),
                           ),
                           const SizedBox(height: 14),
-                          Text(title, style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
+                          Text(title, style: TextStyle(color: fg, fontSize: 19, fontWeight: FontWeight.w800)),
                           const SizedBox(height: 8),
                           Text(intro, style: TextStyle(color: fg.withValues(alpha: 0.78), fontSize: 13, height: 1.8)),
                           const SizedBox(height: 12),
