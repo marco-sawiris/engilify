@@ -281,11 +281,30 @@ class AgpeyaPlayer {
 }
 
 /// توقيتات أجزاء الأجبية داخل ملف الساعة (بداية كل جزء بالمللي ثانية).
-/// الملف assets/agpeya_timings.json لسه فاضي؛ أول ما تتوفر التوقيتات
-/// (نفس طريقة مزامنة النص مع الصوت) بيتحط هنا والشاشة بتعلّم الجزء الشغال.
+/// الملف assets/agpeya_timings.json فيه أرقام لبعض الساعات، لكنها مش متقاسة
+/// لكل قارئ وطلعت مش مطابقة للتسجيلات، فالشاشة مش بتعتمد عليها دلوقتي
+/// وبتستخدم التقدير من طول نص كل جزء (زي وضع التقدير في شاشة القراءة).
 class AgpeyaTimings {
   AgpeyaTimings._();
   static Map<String, List<int>>? _cache;
+
+  /// تقدير بداية كل جزء من غير توقيتات متقاسة: كل جزء بياخد من مدة الملف
+  /// بنسبة طول نصه. بيرجع null لو المدة مش معروفة (بث مباشر من غير مدة).
+  static List<int>? estimateStarts(List<int> weights, int totalMs) {
+    if (totalMs <= 0 || weights.isEmpty) return null;
+    var total = 0;
+    for (final w in weights) {
+      total += w > 0 ? w : 1;
+    }
+    if (total <= 0) return null;
+    final out = <int>[];
+    var acc = 0;
+    for (final w in weights) {
+      out.add((acc / total * totalMs).round());
+      acc += w > 0 ? w : 1;
+    }
+    return out;
+  }
 
   static Future<void> load() async {
     if (_cache != null) return;

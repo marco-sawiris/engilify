@@ -304,6 +304,8 @@ class _EntryScreenState extends State<EntryScreen> {
       AgpeyaPlayer.instance.localLinks.addListener(_onDownload);
       AgpeyaPlayer.instance.streamingLink.addListener(_onDownload);
       AgpeyaPlayer.instance.probeTick.addListener(_onDownload);
+      // المدة بتيجي بعد التحميل/التهيئة، والتقدير بيعتمد عليها.
+      AgpeyaPlayer.instance.duration.addListener(_onDownload);
       AgpeyaPlayer.instance.position.addListener(_onAudioPos);
       // فحص الساعة: متخزنة ولا لأ وحجمها — عشان الاختيار يبان بالحجم الصح.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -317,19 +319,51 @@ class _EntryScreenState extends State<EntryScreen> {
 
   int _audioPart = -1;
 
-  /// المتابعة: الجزء اللي الصوت واقف فيه بيتعلّم والشاشة بتنزل عليه لوحدها،
-  /// والعداد بيبقى على الصوت مش على السكرول. محتاج توقيتات الأجزاء
-  /// (assets/agpeya_timings.json)؛ من غيرها مفيش تعليم ومفيش تخمين.
+  // حدود الأجزاء التقديرية (من طول النص على مدة الملف) وكاش على المفتاح.
+  List<int>? _estStarts;
+  int _estKey = 0;
+
+  /// حدود الأجزاء: التقدير من نص كل جزء على مدة الملف.
+  /// توقيتات assets/agpeya_timings.json مش لكل قارئ وطلعت غلط على التسجيلات،
+  /// فمش بنستخدمها هنا — أول ما تيجي توقيتات متقاسة لكل قارئ تبقى هي الأساس.
+  List<int>? get _partStarts {
+    final p = AgpeyaPlayer.instance;
+    if (!p.isThis(widget.entry.id)) return null;
+    final durMs = p.duration.value.inMilliseconds;
+    if (durMs <= 0) return null;
+    final secs = _loaded ?? widget.entry.sections;
+    if (secs.isEmpty) return null;
+    final key = durMs * 31 + secs.length;
+    if (_estStarts != null && _estKey == key) return _estStarts;
+    final weights = <int>[
+      for (final s in secs) s.paragraphs.fold<int>(0, (a, t) => a + t.length).clamp(1, 1 << 30)
+    ];
+    final st = AgpeyaTimings.estimateStarts(weights, durMs);
+    _estStarts = st;
+    _estKey = key;
+    return st;
+  }
+
+  int _partAt(Duration pos) {
+    final st = _partStarts;
+    if (st == null) return -1;
+    var i = -1;
+    final ms = pos.inMilliseconds;
+    for (var k = 0; k < st.length; k++) {
+      if (ms >= st[k]) i = k;
+    }
+    return i;
+  }
+
+  /// تلوين الجزء اللي الصوت واقف فيه — من غير أي قفز أو تمرير تلقائي.
   void _onAudioPos() {
     final e = widget.entry;
     final p = AgpeyaPlayer.instance;
     if (!p.isThis(e.id)) return;
-    final secs = _loaded ?? e.sections;
-    final i = AgpeyaTimings.indexAt(e.id, p.position.value);
-    if (i < 0 || i >= secs.length || i == _audioPart) return;
+    final i = _partAt(p.position.value);
+    if (i < 0 || i == _audioPart) return;
     _audioPart = i;
     if (mounted) setState(() => _cur = i);
-    _acc.currentState?.jumpTo(i);
   }
 
   @override
@@ -341,6 +375,7 @@ class _EntryScreenState extends State<EntryScreen> {
       AgpeyaPlayer.instance.localLinks.removeListener(_onDownload);
       AgpeyaPlayer.instance.streamingLink.removeListener(_onDownload);
       AgpeyaPlayer.instance.probeTick.removeListener(_onDownload);
+      AgpeyaPlayer.instance.duration.removeListener(_onDownload);
     }
     super.dispose();
   }
@@ -421,7 +456,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   : total.inMilliseconds == 0
                       ? 0.0
                       : (now.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
-              final part = AgpeyaTimings.indexAt(e.id, now);
+              final part = _partAt(now);
 
               final String headline = dl != null
                   ? (mbTotal == null ? 'بيتنزّل $pct٪' : 'بيتنزّل $pct٪ · $mbNow من $mbTotal ميجا')
@@ -471,7 +506,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   );
                 }
                 return GestureDetector(
-                  onTap: () => p.toggle(link: link, entry: e.id, name: e.title),
+                  onTap: () => _playAgpeya(e, link),
                   child: SizedBox(
                     width: 52,
                     height: 52,
@@ -575,7 +610,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     child: Row(children: [
                       Expanded(
                         child: FilledButton(
-                          onPressed: () => p.downloadAndPlay(link: link, entry: e.id, name: e.title),
+                          onPressed: () => _playAgpeya(e, link, mode: 'download'),
                           style: FilledButton.styleFrom(
                             backgroundColor: cyan,
                             foregroundColor: const Color(0xFF07152B),
@@ -589,7 +624,7 @@ class _EntryScreenState extends State<EntryScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => p.playStreaming(link: link, entry: e.id, name: e.title),
+                          onPressed: () => _playAgpeya(e, link, mode: 'stream'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
                             side: const BorderSide(color: Colors.white24),
@@ -608,7 +643,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     padding: const EdgeInsets.only(top: 2, bottom: 2),
                     child: Row(children: [
                       TextButton.icon(
-                        onPressed: () => p.downloadAndPlay(link: link, entry: e.id, name: e.title),
+                        onPressed: () => _playAgpeya(e, link, mode: 'download'),
                         style: TextButton.styleFrom(
                           foregroundColor: cyan,
                           minimumSize: const Size(0, 32),
@@ -759,14 +794,73 @@ class _EntryScreenState extends State<EntryScreen> {
     );
   }
 
-  /// الضغط على جزء بينقل الصوت لبدايته — بيشتغل بس لما توقيتات الأجزاء تكون موجودة.
+  /// الضغط على جزء بينقل الصوت لبدايته — على التقدير من نص الجزء.
   void _seekToPart(int i) {
-    final starts = AgpeyaTimings.startsFor(widget.entry.id);
-    if (starts == null || i < 0 || i >= starts.length) return;
-    // -1 معناها الجزء ملوش توقيت: مفيش نقل، والجزء بيتقرأ عادي.
-    if (starts[i] < 0) return;
+    final st = _partStarts;
+    if (st == null || i < 0 || i >= st.length) return;
     if (!AgpeyaPlayer.instance.isThis(widget.entry.id)) return;
-    AgpeyaPlayer.instance.seekTo(Duration(milliseconds: starts[i]));
+    AgpeyaPlayer.instance.seekTo(Duration(milliseconds: st[i]));
+  }
+
+  final Set<String> _psalmNoticeOk = {};
+
+  /// رسالة قبل التشغيل للتسجيلات اللي بتبدأ من المزمور الأول (مرة واحدة لكل ملف).
+  Future<bool> _confirmPsalmStart(String link) async {
+    if (!agpeyaStartsAtFirstPsalm(link) || _psalmNoticeOk.contains(link)) return true;
+    if (!mounted) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => Dialog(
+        backgroundColor: const Color(0xFF0B1B33),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.info_outline_rounded, color: cyan, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('الصلاة تبدأ من المزمور الأول',
+                    style: TextStyle(
+                        color: textOn(AppState.baseBg()), fontSize: 15.5, fontWeight: FontWeight.w800)),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: cyan,
+                  foregroundColor: const Color(0xFF07152B),
+                  minimumSize: const Size(96, 40),
+                  textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5, fontWeight: FontWeight.w800),
+                ),
+                child: const Text('تمام'),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (ok != true) return false;
+    _psalmNoticeOk.add(link);
+    return true;
+  }
+
+  /// تشغيل صوت الأجبية من شاشة الصلاة: رسالة الأول لو الملف بيبدأ من المزامير،
+  /// وبعدين التشغيل يبدأ من أول الملف (التسجيل نفسه بيبدأ بالمزمور الأول).
+  Future<void> _playAgpeya(ContentEntry e, String link, {String mode = 'toggle'}) async {
+    final p = AgpeyaPlayer.instance;
+    if (!await _confirmPsalmStart(link)) return;
+    if (mode == 'download') {
+      await p.downloadAndPlay(link: link, entry: e.id, name: e.title);
+    } else if (mode == 'stream') {
+      await p.playStreaming(link: link, entry: e.id, name: e.title);
+    } else {
+      await p.toggle(link: link, entry: e.id, name: e.title);
+    }
   }
 
   void _go(int i, List<ContentSection> secs) {
@@ -899,8 +993,8 @@ class _EntryScreenState extends State<EntryScreen> {
                           key: _acc,
                           sections: _loaded ?? e.sections,
                           keys: _keys,
-                          playingIndex: e.moduleId == 'agpeya' && AgpeyaPlayer.instance.isThis(e.id)
-                              ? AgpeyaTimings.indexAt(e.id, AgpeyaPlayer.instance.position.value)
+                          playingIndex: e.moduleId == 'agpeya'
+                              ? _partAt(AgpeyaPlayer.instance.position.value)
                               : -1,
                           onPick: e.moduleId == 'agpeya' ? _seekToPart : null,
                           onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
@@ -1097,27 +1191,50 @@ class SectionAccordionState extends State<SectionAccordion> {
               widget.onOpenChanged?.call(open);
               if (open == i) widget.onPick?.call(i);
             },
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: open == i ? 0.0 : 0.12)))),
-              child: Row(children: [
-                SizedBox(width: 30, child: Text(ar(i + 1), style: const TextStyle(color: cyan, fontSize: 14, fontWeight: FontWeight.w700))),
-                Expanded(
-                    child: Text(widget.sections[i].title,
-                        style: TextStyle(
-                            color: i == widget.playingIndex ? cyan : fg,
-                            fontSize: 16.5,
-                            fontWeight: (open == i || i == widget.playingIndex) ? FontWeight.w800 : FontWeight.w600))),
-                AnimatedRotation(turns: open == i ? 0.5 : 0, duration: const Duration(milliseconds: 180), child: const Icon(Icons.keyboard_arrow_down, color: cyan, size: 26)),
-              ]),
-            ),
+            child: Stack(children: [
+              // الجزء اللي الصوت واقف فيه: خلفية هادية + شريط سماوي على الحرف،
+              // من غير أي زيادة في الحجم فالنص مابيتزحزحش.
+              if (i == widget.playingIndex)
+                PositionedDirectional(
+                  start: 0,
+                  top: 8,
+                  bottom: 8,
+                  child: Container(
+                    width: 3,
+                    decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+              Container(
+                constraints: const BoxConstraints(minHeight: 56),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: i == widget.playingIndex ? cyan.withValues(alpha: 0.09) : null,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border(
+                      bottom: BorderSide(
+                          color: Colors.white.withValues(alpha: open == i ? 0.0 : 0.12))),
+                ),
+                child: Row(children: [
+                  SizedBox(width: 30, child: Text(ar(i + 1), style: const TextStyle(color: cyan, fontSize: 14, fontWeight: FontWeight.w700))),
+                  Expanded(
+                      child: Text(widget.sections[i].title,
+                          style: TextStyle(
+                              color: i == widget.playingIndex ? cyan : fg,
+                              fontSize: 16.5,
+                              fontWeight: (open == i || i == widget.playingIndex) ? FontWeight.w800 : FontWeight.w600))),
+                  AnimatedRotation(turns: open == i ? 0.5 : 0, duration: const Duration(milliseconds: 180), child: const Icon(Icons.keyboard_arrow_down, color: cyan, size: 26)),
+                ]),
+              ),
+            ]),
           ),
           if (open == i)
             AnimatedSize(duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic, child: Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.fromLTRB(0, 4, 14, 8),
-              decoration: const BoxDecoration(border: Border(right: BorderSide(color: cyan, width: 2.5))),
+              decoration: BoxDecoration(
+                color: i == widget.playingIndex ? cyan.withValues(alpha: 0.05) : null,
+                border: const Border(right: BorderSide(color: cyan, width: 2.5)),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: _body(widget.sections[i], fg, emphasize: widget.emphasize),

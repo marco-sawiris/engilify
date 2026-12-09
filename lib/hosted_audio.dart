@@ -238,6 +238,20 @@ String? agpeyaUrlFor(String reader, String entryId) {
 /// فاضية لحد ما الأرقام الحقيقية تتوفر — مش بنخمّن.
 const Map<String, int> kAgpeyaStartOffsets = {};
 
+/// تسجيلات بتبدأ من المزمور الأول مش من أول الصلاة (اتأكدت بالسمع).
+/// المفتاح `slug/رقم الملف` — ملف بعينه عند قارئ بعينه.
+const Set<String> kAgpeyaStartsAtFirstPsalm = {
+  'barsoum/03', // الساعة السادسة بصوت برسوم القمص إسحق — ماركو أكد إنها بتبدأ من المزامير
+};
+
+/// هل الملف ده بيبدأ من المزمور الأول؟ (بيتحدد من الرابط نفسه)
+bool agpeyaStartsAtFirstPsalm(String url) {
+  final seg = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+  if (seg.length < 2) return false;
+  final file = seg[seg.length - 1].split('.').first;
+  return kAgpeyaStartsAtFirstPsalm.contains('${seg[seg.length - 2]}/$file');
+}
+
 const Map<String, List<(String, String)>> kAgpeyaFiles = {
   'barsoum': [('01', 'باكر'), ('02', 'الساعة الثالثة'), ('03', 'الساعة السادسة'), ('04', 'الساعة التاسعة'), ('05', 'الغروب'), ('06', 'النوم'), ('07', 'نصف الليل')],
   'boles': [('01', 'مقدمة كل ساعة'), ('02', 'باكر'), ('03', 'الساعة الثالثة'), ('04', 'الساعة السادسة'), ('05', 'الساعة التاسعة'), ('06', 'الغروب'), ('07', 'النوم'), ('08', 'نصف الليل (الخدمة الأولى)'), ('09', 'نصف الليل (الخدمة الثانية)'), ('10', 'نصف الليل (الخدمة الثالثة)')],
