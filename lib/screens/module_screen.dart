@@ -271,12 +271,15 @@ class _EntryScreenState extends State<EntryScreen> {
                 title: e.title,
                 color: fg,
                 actions: [
-                  IconButton(
-                    icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: marked ? cyan : fg),
-                    onPressed: () async {
+                  GlassIconButton(
+                    icon: marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    onTap: () async {
                       await ContentStore.toggleMark(e.id);
                       if (mounted) setState(() {});
                     },
+                    size: 40,
+                    iconSize: 19,
+                    tooltip: marked ? 'إزالة العلامة' : 'إضافة علامة',
                   ),
                 ],
               ),
