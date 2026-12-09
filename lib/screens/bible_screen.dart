@@ -9,6 +9,7 @@ import '../widgets.dart';
 import '../widgets/library_items.dart';
 import 'reader_screen.dart';
 import 'search_screen.dart';
+import 'plan_screen.dart';
 import 'bookmarks_screen.dart';
 import 'library_screen.dart';
 import 'about_screen.dart';
@@ -62,10 +63,10 @@ class BibleScreen extends StatelessWidget {
                     return ListView(
                       padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                       children: [
-                        // ١) هيرو: صورة الكتاب المقدس.
+                        // ١) هيرو: كارت كبير بصورة الكتاب المقدس.
                         const _BibleHero(),
                         const SizedBox(height: _gap),
-                        // ٢) كارت واحد للعهدين.
+                        // ٢) كارت العهدين — بنفس ارتفاع الهيرو بالظبط.
                         _TestamentsCard(
                           ot: ot,
                           nt: nt,
@@ -80,12 +81,12 @@ class BibleScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: _gap),
-                        // ٣) تلات صفوف: تقدمك في الكتاب، خطة القراءة، البحث.
-                        const BibleProgressCard(),
+                        // ٣) تلات صفوف بنفس الارتفاع: تقدمك، الخطة، البحث.
+                        const _ProgressRow(),
                         const SizedBox(height: _gap),
-                        const PlanItem(),
+                        const _PlanRow(),
                         const SizedBox(height: _gap),
-                        _SearchEntry(
+                        _SearchRow(
                           onTap: () => _open(context, const SearchScreen()),
                         ),
                         const SizedBox(height: _gap),
@@ -140,9 +141,12 @@ class BibleScreen extends StatelessWidget {
   }
 }
 
-// اتساق الشاشة: نفس نصف القطر ونفس التعبية ونفس المسافة بين كل عنصر.
+// اتساق الشاشة: نفس نصف القطر ونفس التعبية ونفس المسافة، وارتفاعات ثابتة
+// عشان الكارتين الكبار يبقوا بنفس الارتفاع بالظبط والصفوف والمربعات كمان.
 const double _r = 16;
 const double _gap = appContentGap;
+const double _bigH = 190; // الكارتين الكبار
+const double _rowH = 76; // الصفوف والمربعات
 
 /// ١) هيرو: كارت كبير بصورة الكتاب المقدس.
 class _BibleHero extends StatelessWidget {
@@ -150,10 +154,10 @@ class _BibleHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_r),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
+    return SizedBox(
+      height: _bigH,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_r),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -200,43 +204,50 @@ class _TestamentsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(_r),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-      ),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'اختَر العهد',
-            style: TextStyle(
-              color: fg,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+    return SizedBox(
+      height: _bigH,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(_r),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'اختَر العهد',
+              style: TextStyle(
+                color: fg,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          _TestamentRow(
-            title: 'العهد القديم',
-            subtitle: '${uiNum(ot)} سفر',
-            header: 'assets/headers/hdr_moses.webp',
-            onTap: onOt,
-          ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: Colors.white.withValues(alpha: 0.10),
-          ),
-          _TestamentRow(
-            title: 'العهد الجديد',
-            subtitle: '${uiNum(nt)} سفر',
-            header: 'assets/headers/hdr_john.webp',
-            onTap: onNt,
-          ),
-        ],
+            const SizedBox(height: 4),
+            Expanded(
+              child: _TestamentRow(
+                title: 'العهد القديم',
+                subtitle: '${uiNum(ot)} سفر',
+                header: 'assets/headers/hdr_moses.webp',
+                onTap: onOt,
+              ),
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: Colors.white.withValues(alpha: 0.10),
+            ),
+            Expanded(
+              child: _TestamentRow(
+                title: 'العهد الجديد',
+                subtitle: '${uiNum(nt)} سفر',
+                header: 'assets/headers/hdr_john.webp',
+                onTap: onNt,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -263,14 +274,14 @@ class _TestamentRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
-                  width: 56,
-                  height: 56,
+                  width: 44,
+                  height: 44,
                   child: Image.asset(header, fit: BoxFit.cover),
                 ),
               ),
@@ -1426,39 +1437,193 @@ class ChaptersScreen extends StatelessWidget {
 
 /// حقل البحث بعدسة الزجاج السائل (ماركو 3 ديسمبر): بنفس عرض كروت العهد،
 /// بيفتح شاشة البحث. النص والأيقونة حادّين فوق الزجاج.
-class _SearchEntry extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SearchEntry({required this.onTap});
+/// صف واحد بنفس الارتفاع ونفس الستايل لكل الصفوف التلاتة.
+class _RowCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  const _RowCard({required this.child, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(_r),
-        onTap: onTap,
-        child: Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(_r),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.search, color: accentNow(), size: 20),
-              const SizedBox(width: 10),
-              Text(
-                'ابحث داخل الكتاب المقدس',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  fontSize: 13,
-                ),
-              ),
-            ],
+    return SizedBox(
+      height: _rowH,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(_r),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(_r),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            ),
+            child: Center(child: child),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «تقدمك في الكتاب»: النسبة والشريط والتفصيل، في نفس ارتفاع باقي الصفوف.
+class _ProgressRow extends StatelessWidget {
+  const _ProgressRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    var otT = 0, ntT = 0, otR = 0, ntR = 0;
+    for (var i = 0; i < Bible.books.length; i++) {
+      final b = Bible.books[i];
+      if (b.ot) {
+        otT += b.chapterCount;
+      } else {
+        ntT += b.chapterCount;
+      }
+      for (var c = 1; c <= b.chapterCount; c++) {
+        if (AppState.readChapters.contains('$i:$c')) {
+          if (b.ot) {
+            otR++;
+          } else {
+            ntR++;
+          }
+        }
+      }
+    }
+    final t = otT + ntT, r = otR + ntR;
+    String pct(int a, int b) => b == 0
+        ? isoNum('٠٪')
+        : (a > 0 && a * 100 < b
+            ? 'أقل من ${isoNum('١٪')}'
+            : isoNum('${uiNum((a * 100 / b).round())}٪'));
+    return _RowCard(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.insights_rounded,
+                  color: cyan.withValues(alpha: 0.85), size: 16),
+              const SizedBox(width: 7),
+              Text('تقدمك في الكتاب',
+                  style: TextStyle(
+                      color: fg.withValues(alpha: 0.92),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700)),
+              const Spacer(),
+              Text(t == 0 ? pct(0, 1) : pct(r, t),
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                      color: cyan.withValues(alpha: 0.9),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: t == 0 ? 0 : r / t,
+              minHeight: 5,
+              backgroundColor: Colors.white.withValues(alpha: 0.10),
+              valueColor: const AlwaysStoppedAnimation(cyan),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            r == 0
+                ? 'العهد القديم ${pct(otR, otT)} · العهد الجديد ${pct(ntR, ntT)} · لسه ما بدأتش من ${isoNum(arNum(t))} إصحاح'
+                : 'العهد القديم ${pct(otR, otT)} · العهد الجديد ${pct(ntR, ntT)} · اقرأت ${isoNum(arNum(r))} من ${isoNum(arNum(t))} إصحاح',
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «خطة القراءة»: نفس ارتفاع باقي الصفوف.
+class _PlanRow extends StatelessWidget {
+  const _PlanRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = textOn(AppState.baseBg());
+    Plans.build();
+    if (Plans.all.isEmpty) return const SizedBox(height: _rowH);
+    final plan = Plans.all.first;
+    var done = 0;
+    PlanDay? next;
+    for (final d in plan.days) {
+      if (AppState.isPlanDayDone(plan.id, d.day)) {
+        done++;
+      } else {
+        next ??= d;
+      }
+    }
+    final sub = next == null
+        ? 'خلصت الخطة كاملة'
+        : 'الورد الجاي: ${next.label} · خلصت ${isoNum(uiNum(done))} من ${isoNum(uiNum(plan.total))} يوم';
+    return _RowCard(
+      onTap: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const PlanScreen())),
+      child: Row(
+        children: [
+          Icon(Icons.checklist_rtl_rounded, color: accentNow(), size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('خطة القراءة',
+                    style: TextStyle(
+                        color: fg,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(sub,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: fg.withValues(alpha: 0.60), fontSize: 11.5)),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_left, color: accentNow(), size: 22),
+        ],
+      ),
+    );
+  }
+}
+
+/// «البحث»: نفس ارتفاع باقي الصفوف.
+class _SearchRow extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SearchRow({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return _RowCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(Icons.search, color: accentNow(), size: 20),
+          const SizedBox(width: 10),
+          Text(
+            'ابحث داخل الكتاب المقدس',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.55),
+              fontSize: 13,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1486,7 +1651,7 @@ class _TextAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
         child: Container(
-          height: 76,
+          height: _rowH,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(_r),
