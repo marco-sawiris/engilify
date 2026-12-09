@@ -267,22 +267,61 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         final size = 21.0 * scale;
                         return ListView.builder(
                           controller: _scroll,
-                          padding: EdgeInsets.fromLTRB(appScreenGutter, 18, appScreenGutter, widget.track != null ? 236 : 48),
-                          itemCount: _verses.length,
+                          padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, widget.track != null ? 236 : 48),
+                          itemCount: _verses.length + 1,
                           itemBuilder: (context, i) {
-                            final key = _keys.putIfAbsent(i, () => GlobalKey());
-                            final isActive = i == _activeVerse;
+                            if (i == 0) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: GlassCard(
+                                  radius: 22,
+                                  strength: 0.48,
+                                  padding: const EdgeInsets.fromLTRB(17, 16, 17, 15),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 46,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: cyan.withValues(alpha: 0.10),
+                                          borderRadius: BorderRadius.circular(15),
+                                          border: Border.all(color: cyan.withValues(alpha: 0.22)),
+                                        ),
+                                        child: const Icon(Icons.menu_book_rounded, color: cyan, size: 23),
+                                      ),
+                                      const SizedBox(width: 13),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(book.name, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800)),
+                                            const SizedBox(height: 4),
+                                            Text('الإصحاح ${arNum(widget.chapter)}', style: TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w700)),
+                                            const SizedBox(height: 3),
+                                            Text('${_verses.length} آية', style: TextStyle(color: fg.withValues(alpha: 0.52), fontFamily: 'Cairo', fontSize: 10.5)),
+                                          ],
+                                        ),
+                                      ),
+                                      const Icon(Icons.chrome_reader_mode_outlined, color: cyan, size: 21),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+                            final verseIndex = i - 1;
+                            final key = _keys.putIfAbsent(verseIndex, () => GlobalKey());
+                            final isActive = verseIndex == _activeVerse;
                             return GestureDetector(
                               onTap: _selecting
-                                  ? () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i))
-                                  : (widget.track != null ? () => _seekToVerse(i) : null),
-                              onLongPress: () => setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i)),
+                                  ? () => setState(() => _sel.contains(verseIndex) ? _sel.remove(verseIndex) : _sel.add(verseIndex))
+                                  : (widget.track != null ? () => _seekToVerse(verseIndex) : null),
+                              onLongPress: () => setState(() => _sel.contains(verseIndex) ? _sel.remove(verseIndex) : _sel.add(verseIndex)),
                               child: AnimatedContainer(
                                 key: key,
                                 duration: motion(context, 180),
                                 curve: Curves.easeOutCubic,
                                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-                                decoration: _verseDecoration(i),
+                                decoration: _verseDecoration(verseIndex),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -298,24 +337,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                             decoration: BoxDecoration(
                                               color: cyan.withValues(alpha: isActive ? 0.20 : 0.07),
                                               borderRadius: BorderRadius.circular(9),
-                                              border: Border.all(
-                                                color: cyan.withValues(alpha: isActive ? 0.55 : 0.12),
-                                              ),
+                                              border: Border.all(color: cyan.withValues(alpha: isActive ? 0.55 : 0.12)),
                                             ),
-                                            child: Text(arNum(i + 1),
-                                              style: TextStyle(
-                                                color: isActive ? cyan : fg.withValues(alpha: 0.62),
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
+                                            child: Text(arNum(verseIndex + 1), style: TextStyle(
+                                              color: isActive ? cyan : fg.withValues(alpha: 0.62),
+                                              fontFamily: 'Cairo',
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            )),
                                           ),
                                         ),
                                       ),
                                     ),
                                     Expanded(
                                       child: Text.rich(
-                                        TextSpan(children: _spans(i, size, fg, bg, isActive)),
+                                        TextSpan(children: _spans(verseIndex, size, fg, bg, isActive)),
                                         textAlign: TextAlign.right,
                                       ),
                                     ),
