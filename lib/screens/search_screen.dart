@@ -89,20 +89,31 @@ class _SearchScreenState extends State<SearchScreen> {
                       prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       suffixIcon: _ctl.text.isNotEmpty
-                          ? Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 5),
-                              child: GlassIconButton(
-                                icon: Icons.close_rounded,
-                                onTap: () {
-                                  _ctl.clear();
-                                  _onChanged('');
-                                },
-                                size: 36,
-                                iconSize: 17,
-                                tooltip: 'مسح البحث',
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              color: fg.withValues(alpha: 0.65),
+                              tooltip: 'مسح البحث',
+                              onPressed: () {
+                                _ctl.clear();
+                                _onChanged('');
+                              },
+                              padding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                              splashRadius: 16,
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: fg.withValues(alpha: 0.65),
+                                side: BorderSide.none,
+                                elevation: 0,
+                                shadowColor: Colors.transparent,
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(30, 30),
+                                maximumSize: const Size(30, 30),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                             )
                           : null,
+                      suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                     ),
                   ),
                 ),
