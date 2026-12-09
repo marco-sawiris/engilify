@@ -20,14 +20,14 @@ class AboutScreen extends StatelessWidget {
               TopBar(title: 'عن التطبيق والمصادر', color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 14, appScreenGutter, 32),
                   children: [
                     GlassCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Engilify',
-                              style: TextStyle(color: fg, fontSize: 20, fontWeight: FontWeight.w800)),
+                              style: TextStyle(color: fg, fontSize: 22, fontWeight: FontWeight.w800)),
                           const SizedBox(height: 4),
                           Text('بدل ما تسمع سبوتفاي اسمع الانجيل',
                               style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 12.5)),
@@ -37,7 +37,7 @@ class AboutScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     _item(fg, 'نص الكتاب المقدس',
                         'ترجمة فان دايك (Smith–Van Dyck, 1865) — المصدر المرجعي: ebible.org (arb-vd) عبر مستودع bible-data. '
                         'ملفا البيانات (assets/bible.json وassets/deutero.json) مدمجان محليًا داخل التطبيق، ويُستخدمان لتوفير نص الأسفار دون اتصال بالإنترنت.'),
