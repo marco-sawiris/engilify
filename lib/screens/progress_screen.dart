@@ -6,6 +6,27 @@ import '../reading_plan.dart';
 import '../widgets.dart';
 
 /// "تقدمي": نسبة اللي اتقرأ في كل سفر.
+class _ProgressMetric extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  const _ProgressMetric({required this.label, required this.value, required this.icon});
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    radius: 17,
+    strength: 0.42,
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: cyan, size: 18),
+      const SizedBox(height: 9),
+      Text(value, style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 2),
+      Text(label, maxLines: 2, style: TextStyle(color: Colors.white.withValues(alpha: 0.58), fontFamily: 'Cairo', fontSize: 9.5, height: 1.3)),
+    ]),
+  );
+}
+
+
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
 
@@ -46,7 +67,7 @@ class ProgressScreen extends StatelessWidget {
                                 children: [
                                   Text(read > 0 && v < 0.01 ? 'أقل من ١٪' : '${arNum((v * 100).round())}٪',
                                       style: TextStyle(
-                                          color: accentNow(), fontSize: 34, fontWeight: FontWeight.w800)),
+                                          color: cyan, fontSize: 34, fontWeight: FontWeight.w800)),
                                   const SizedBox(width: 10),
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 6),
@@ -67,7 +88,21 @@ class ProgressScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
+                        Row(children: [
+                          Expanded(child: _ProgressMetric(label: 'الأسفار', value: arNum(Bible.books.length), icon: Icons.menu_book_rounded)),
+                          const SizedBox(width: 8),
+                          Expanded(child: _ProgressMetric(label: 'إصحاحات مقروءة', value: arNum(read), icon: Icons.check_circle_outline_rounded)),
+                          const SizedBox(width: 8),
+                          Expanded(child: _ProgressMetric(label: 'متبقي', value: arNum((total - read).clamp(0, total)), icon: Icons.bookmark_border_rounded)),
+                        ]),
+                        const SizedBox(height: 20),
+                        Row(children: [
+                          Container(width: 3, height: 18, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
+                          const SizedBox(width: 9),
+                          Text('تفصيل القراءة حسب السفر', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800)),
+                        ]),
+                        const SizedBox(height: 10),
                         ..._bookRows(fg),
                       ],
                     );
@@ -107,7 +142,7 @@ class ProgressScreen extends StatelessWidget {
                         style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w600)),
                   ),
                   Text('${arNum(r)}/${arNum(b.chapterCount)}',
-                      style: TextStyle(color: accentNow().withValues(alpha: 0.9), fontSize: 11)),
+                      style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 11)),
                 ],
               ),
               const SizedBox(height: 7),
