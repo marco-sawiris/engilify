@@ -13,6 +13,8 @@ class NxAgpeyaPrayer {
   final String description;
   final IconData icon;
   final bool night;
+  /// بانر الساعة (985×400) — من صور ماركو المصمّمة.
+  final String? banner;
   const NxAgpeyaPrayer({
     required this.id,
     required this.title,
@@ -20,6 +22,7 @@ class NxAgpeyaPrayer {
     required this.description,
     required this.icon,
     required this.night,
+    this.banner,
   });
 }
 
@@ -36,6 +39,21 @@ const Map<String, (String, IconData, bool)> _nxAgpeyaMeta = {
   'midnight': ('12 ص', Icons.nights_stay_rounded, true),
   'midnight2': ('1 ص', Icons.bedtime_rounded, true),
   'midnight3': ('2 ص', Icons.dark_mode_rounded, true),
+};
+
+/// بانر كل ساعة: صور ماركو المصمّمة (985×400) اللي فيها اسم الصلاة والنص،
+/// مستخدمة في القايمة وفي جوه الصلاة. نفس الملفات اللي في `module_screen.dart`.
+const Map<String, String> nxAgpeyaBanner = {
+  'prime': 'assets/img/hdr_prime_full.jpg',
+  'terce': 'assets/img/hdr_terce_full.jpg',
+  'sext': 'assets/img/hdr_sext_full.jpg',
+  'none': 'assets/img/hdr_none_full.jpg',
+  'vespers': 'assets/img/hdr_vespers_full.jpg',
+  'compline': 'assets/img/hdr_compline_full.jpg',
+  'veil': 'assets/img/hdr_veil_full.jpg',
+  'midnight': 'assets/img/hdr_night1_full.jpg',
+  'midnight2': 'assets/img/hdr_night2_full.jpg',
+  'midnight3': 'assets/img/hdr_night3_full.jpg',
 };
 
 /// ترتيب السواعي زي ما هو في الملف، والقايمة بتتبني منه مباشرة.
@@ -81,6 +99,7 @@ List<NxAgpeyaPrayer> nxAgpeyaPrayers(Map<String, dynamic> hours) {
       description: desc,
       icon: meta.$2,
       night: meta.$3,
+      banner: nxAgpeyaBanner[id],
     ));
   }
   return out;
@@ -201,122 +220,92 @@ class NxAgpeyaScreen extends StatelessWidget {
             style: const TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 11.5)),
       ]);
 
+  Widget _banner(NxAgpeyaPrayer p, {required double radius}) => ClipRRect(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+        child: AspectRatio(
+          aspectRatio: 985 / 400,
+          child: p.banner == null
+              ? const SizedBox.expand()
+              : Image.asset(p.banner!, fit: BoxFit.fill, width: double.infinity),
+        ),
+      );
+
   Widget _hero(NxAgpeyaPrayer p) => NxGlassCard(
         radius: Nx.rCardBig,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: EdgeInsets.zero,
         onTap: onOpen == null ? null : () => onOpen!(p),
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                    color: Nx.cyan.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(8)),
-                child: const Text('الصلاة الحالية',
-                    style: TextStyle(
-                        fontFamily: 'Cairo',
-                        color: Nx.cyan,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: 8),
-              Text(p.time,
-                  style: const TextStyle(
-                      fontFamily: 'Cairo',
-                      color: Nx.cyan,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700)),
-              const Spacer(),
-              const Icon(Icons.chevron_right_rounded, size: 20, color: Nx.ink45),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              _tile(p.icon, active: true, size: 46),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Text(p.title,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              child: Row(children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                      color: Nx.cyan.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: const Text('الصلاة الحالية',
+                      style: TextStyle(
+                          fontFamily: 'Cairo',
+                          color: Nx.cyan,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 8),
+                Text(p.time,
                     style: const TextStyle(
                         fontFamily: 'Cairo',
-                        color: Nx.ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800)),
-              ),
-            ]),
-            const SizedBox(height: 10),
-            Text(p.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: 'Cairo', color: Nx.ink70, fontSize: 12.5, height: 1.7)),
+                        color: Nx.cyan,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700)),
+                const Spacer(),
+                const Icon(Icons.chevron_right_rounded, size: 20, color: Nx.ink45),
+              ]),
+            ),
+            _banner(p, radius: 0),
           ]),
         ),
       );
 
   Widget _row(NxAgpeyaPrayer p, bool on) => NxGlassCard(
-        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+        radius: 20,
+        padding: EdgeInsets.zero,
         onTap: onOpen == null ? null : () => onOpen!(p),
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: Row(children: [
-            _tile(p.icon, active: on),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(
-                    child: Text(p.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontFamily: 'Cairo',
-                            color: on ? Nx.cyan : Nx.ink,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _banner(p, radius: 20),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 12, 10),
+              child: Row(children: [
+                if (on)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(left: 6),
+                    decoration: const BoxDecoration(color: Nx.cyan, shape: BoxShape.circle),
                   ),
-                  const SizedBox(width: 8),
-                  if (on)
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(color: Nx.cyan, shape: BoxShape.circle),
-                    ),
-                ]),
-                const SizedBox(height: 3),
-                Text(p.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontFamily: 'Cairo', color: Nx.ink45, fontSize: 11, height: 1.4)),
-                const SizedBox(height: 3),
                 Text(p.time,
                     style: const TextStyle(
                         fontFamily: 'Cairo',
                         color: Nx.cyan,
-                        fontSize: 11,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w700)),
+                const Spacer(),
+                NxIconButton(
+                    icon: Icons.play_arrow_rounded,
+                    size: 20,
+                    onTap: onPlay == null ? null : () => onPlay!(p)),
+                NxIconButton(
+                    icon: Icons.download_rounded,
+                    size: 18,
+                    color: Nx.ink45,
+                    onTap: onDownload == null ? null : () => onDownload!(p)),
+                const Icon(Icons.chevron_right_rounded, size: 20, color: Nx.ink45),
               ]),
             ),
-            const SizedBox(width: 6),
-            NxIconButton(icon: Icons.play_arrow_rounded, size: 20, onTap: onPlay == null ? null : () => onPlay!(p)),
-            NxIconButton(
-                icon: Icons.download_rounded,
-                size: 18,
-                color: Nx.ink45,
-                onTap: onDownload == null ? null : () => onDownload!(p)),
-            const Icon(Icons.chevron_right_rounded, size: 20, color: Nx.ink45),
           ]),
         ),
-      );
-
-  Widget _tile(IconData icon, {bool active = false, double size = 42}) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Nx.cyan.withValues(alpha: active ? 0.16 : 0.08),
-        ),
-        child: Icon(icon, size: size * 0.46, color: active ? Nx.cyan : Nx.ink70),
       );
 }
