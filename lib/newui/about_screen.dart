@@ -16,6 +16,8 @@ class AboutNxScreen extends StatelessWidget {
     'أدوات القراءة: سرعة الصوت، مؤقت النوم، وضع التركيز، حجم الخط وسُمكه، التشكيل، تلوين الآيات ونسخها ومشاركتها، البحث، والعلامات.',
   ];
 
+  // المصادر بقت في CREDITS.md بس (قرار ماركو)، النص سايبه هنا كمرجع ومش بيتعرض.
+  // ignore: unused_field
   static const _sources = [
     ('الكتاب المقدس: ترجمة سميث فان دايك، والترجمة الإنجليزية KJV — ملك عام.', ''),
     ('نصوص الخولاجي والإبصلمودية: موقع الأنبا تكلا هيمانوت.', 'st-takla.org'),
@@ -74,8 +76,6 @@ class AboutNxScreen extends StatelessWidget {
           const SizedBox(height: 22),
           _Block(title: 'ماذا يقدّم التطبيق', items: _offers),
           const SizedBox(height: 18),
-          _Block(title: 'المصادر', sources: _sources),
-          const SizedBox(height: 18),
           _Block(title: 'عِش الأجواء', items: _ambience),
         ],
       ),
@@ -87,7 +87,7 @@ class _Block extends StatelessWidget {
   final String title;
   final List<String> items;
   final List<(String, String)> sources;
-  const _Block({required this.title, this.items = const [], this.sources = const []});
+  const _Block({required this.title, this.items = const [], this.sources = const []}); // ignore: unused_element_parameter
 
   @override
   Widget build(BuildContext context) {
