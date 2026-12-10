@@ -528,7 +528,8 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-/// مربّع الأيقونة الزجاجي: تعبئة سماوية خفيفة وحد رفيع.
+/// مربّع الأيقونة: تعبئة سماوية خفيفة من غير حد (ماركو: «شيل التحديد
+/// الابيض اللي حولين الزر»).
 class _IconTile extends StatelessWidget {
   final IconData icon;
   final double size;
@@ -542,7 +543,6 @@ class _IconTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: Nx.cyan.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: Nx.cyan.withValues(alpha: 0.22), width: 0.9),
     ),
     alignment: Alignment.center,
     child: Icon(icon, size: size * 0.48, color: Nx.cyan),
