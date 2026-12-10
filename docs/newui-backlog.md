@@ -94,3 +94,17 @@ should reuse strings the app already has (`library_screen.dart`, `highlights.dar
 - Statistics data gap (above).
 - Narrator names for the setup screen: Marco's exact names, or placeholder data marked as temporary.
 - Go-ahead to clean out-of-palette colours on the older screens.
+
+## Real reciter / voice data (never invent these)
+All names below already exist in the code, so use the constants, not retyped strings:
+- `lib/tracks.dart`: `kReaderBarsoumName = 'برسوم القمص إسحق'`, `kReaderNosshyName = 'د. عادل نصحي'`,
+  `kReaderDramaName = 'الكتاب المقدس الدرامي'`, `kReaderOnav = 'الترجمة العربية الجديدة'`.
+- `lib/hosted_audio.dart` reciter map keys, exactly: `'برسوم القمص إسحق'`, `'بولس ملاك'`,
+  `'فريق الشهيد العظيم أبو فام'`, `'ساتر ميخائيل'`, `'جرجس فلتاؤس'`, `'عادل ماهر'`.
+
+Naming rules Marco stressed:
+- The full name on one line, never wrapped onto two lines.
+- Never «أبونا» anywhere, and never «القمص برسوم» on its own.
+- Reciter circles: transparent circles with space between them, app colours only, no numbers, all of
+  them fit the screen without scrolling.
+- The selected circle's state is navy.
