@@ -44,15 +44,15 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Container(
-              width: 52,
-              height: 56,
-              decoration: BoxDecoration(
-                color: cyan.withValues(alpha: 0.11),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: cyan.withValues(alpha: 0.25)),
+            // أيقونة التطبيق الحقيقية (نفس أيقونة اللانشر) مش أيقونة كتاب.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.asset(
+                'assets/icon/app_icon.png',
+                width: 54,
+                height: 54,
+                fit: BoxFit.cover,
               ),
-              child: const Icon(Icons.auto_stories_rounded, color: cyan, size: 27),
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -167,16 +167,27 @@ Widget aboutSection(Color fg, String title, List<String> items) => GlassCard(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: cyan.withValues(alpha: 0.11),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: cyan.withValues(alpha: 0.22)),
+            if (title.contains('يقدّم'))
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: Image.asset(
+                  'assets/icon/app_icon.png',
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: cyan.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: cyan.withValues(alpha: 0.22)),
+                ),
+                child: Icon(aboutIconFor(title), color: cyan, size: 18),
               ),
-              child: Icon(aboutIconFor(title), color: cyan, size: 18),
-            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(title,
