@@ -254,6 +254,99 @@ class NxGlassText extends StatelessWidget {
   );
 }
 
+/// زر أيقونة زجاجي (بديل IconButton) بنفس المادة والـrim بتاعة NxIconButton،
+/// ومع الحفاظ على سلوك IconButton: onPressed، والـtooltip، والـiconSize،
+/// والـpadding. الضغط بيصغّر الزر بـ[RefGlass.pressScale] زي NxButton.
+class NxGlassIconButton extends StatefulWidget {
+  const NxGlassIconButton({
+    super.key,
+    required this.icon,
+    this.onPressed,
+    this.tooltip,
+    this.iconSize,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final Widget icon;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final double? iconSize;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  State<NxGlassIconButton> createState() => _NxGlassIconButtonState();
+}
+
+class _NxGlassIconButtonState extends State<NxGlassIconButton> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (widget.onPressed == null) return;
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = widget.onPressed != null;
+    final d = Nx.btn;
+    final core = AnimatedScale(
+      scale: _down ? RefGlass.pressScale : 1.0,
+      duration: RefGlass.pressDuration,
+      curve: RefGlass.pressCurve,
+      child: SizedBox(
+        width: d,
+        height: d,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: ClipOval(
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: RefGlass.blurSigma,
+                    sigmaY: RefGlass.blurSigma,
+                  ),
+                  child: const ColoredBox(color: Colors.transparent),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: CustomPaint(painter: NxGlassRim(radius: d / 2)),
+            ),
+            Padding(
+              padding: widget.padding,
+              child: IconTheme(
+                data: IconThemeData(
+                  size: widget.iconSize ?? 22,
+                  color: on ? null : Colors.white24,
+                ),
+                child: widget.icon,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    Widget child = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: on ? (_) => _set(true) : null,
+      onTapUp: on ? (_) => _set(false) : null,
+      onTapCancel: on ? () => _set(false) : null,
+      onTap: widget.onPressed,
+      child: core,
+    );
+    if (widget.tooltip != null) {
+      child = Tooltip(message: widget.tooltip!, child: child);
+    }
+    return Semantics(
+      button: true,
+      enabled: on,
+      tooltip: widget.tooltip,
+      child: child,
+    );
+  }
+}
+
 class NxGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;

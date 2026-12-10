@@ -5,6 +5,7 @@ import '../content/daily_readings.dart';
 import '../feasts.dart';
 import '../reading_plan.dart' show arNum, arDigitsIn, uiNum;
 import '../widgets.dart';
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 const _bgDark = Color(0xFF030711);
 const _line = Color(0x3D267AFF);
@@ -15,14 +16,14 @@ Widget _dayBar(DateTime d, String coptic, VoidCallback prev, VoidCallback next) 
     padding: const EdgeInsets.symmetric(vertical: 4),
     decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
     child: Row(children: [
-      IconButton(onPressed: next, icon: const Icon(Icons.chevron_left, color: cyan)),
+      NxGlassIconButton(onPressed: next, icon: const Icon(Icons.chevron_left, color: cyan)),
       Expanded(
         child: Column(children: [
           Text(coptic, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
           Text(g, style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 12)),
         ]),
       ),
-      IconButton(onPressed: prev, icon: const Icon(Icons.chevron_right, color: cyan)),
+      NxGlassIconButton(onPressed: prev, icon: const Icon(Icons.chevron_right, color: cyan)),
     ]),
   );
 }
