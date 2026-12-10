@@ -73,3 +73,23 @@ flutter:
           weight: 700
         - asset: assets/fonts/Almarai-ExtraBold.ttf
           weight: 800
+    - family: Alexandria
+      fonts:
+        - asset: assets/fonts/Alexandria-300.ttf
+          weight: 300
+        - asset: assets/fonts/Alexandria-400.ttf
+          weight: 400
+        - asset: assets/fonts/Alexandria-500.ttf
+          weight: 500
+        - asset: assets/fonts/Alexandria-800.ttf
+          weight: 800
+    - family: ReadexPro
+      fonts:
+        - asset: assets/fonts/ReadexPro-200.ttf
+          weight: 200
+        - asset: assets/fonts/ReadexPro-400.ttf
+          weight: 400
+        - asset: assets/fonts/ReadexPro-500.ttf
+          weight: 500
+        - asset: assets/fonts/ReadexPro-700.ttf
+          weight: 700
