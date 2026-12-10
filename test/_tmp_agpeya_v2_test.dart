@@ -20,6 +20,7 @@ import 'package:engilify/newui/empty.dart';
 import 'package:engilify/newui/bookmarks.dart';
 import 'package:engilify/newui/about.dart';
 import 'package:engilify/newui/agpeya.dart';
+import 'package:engilify/newui/setup.dart';
 import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
 
@@ -381,6 +382,31 @@ void main() {
   });
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
+
+  for (final st in [0, 1, 2]) {
+    testWidgets('setup step $st', (t) async {
+      await shoot(
+          t,
+          'ag6${4 + st}-setup-${st + 1}',
+          NxSetupScreen(
+            trackTitle: 'مزمور 23 — بصوت بولس ملاك',
+            readerName: 'بولس ملاك',
+            bookName: 'المزامير',
+            chapter: 23,
+            backgrounds: AppState.backgrounds,
+            ambients: AppState.ambients,
+            bgId: AppState.backgrounds.length > 1
+                ? AppState.backgrounds[1].id
+                : AppState.backgrounds.first.id,
+            ambientId: AppState.ambients.isNotEmpty ? AppState.ambients.first.id : 'none',
+            initialStep: st,
+            onBack: () {},
+            onBg: (_) {},
+            onAmbient: (_) {},
+            onStart: () {},
+          ));
+    });
+  }
 
   testWidgets('reader new design', (t) async {
     await t.runAsync(() => Bible.load());

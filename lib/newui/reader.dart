@@ -323,7 +323,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
         child: SizedBox(
           height: 40,
           child: Row(children: [
-            _navBtn(Icons.chevron_right_rounded, widget.onPrevChapter, 'السابق'),
+            _navBtn(Icons.chevron_left_rounded, widget.onPrevChapter, 'السابق'),
             Expanded(
               child: Center(
                 child: Text('الإصحاح ${widget.chapter}',
@@ -335,7 +335,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
                         fontWeight: FontWeight.w700)),
               ),
             ),
-            _navBtn(Icons.chevron_left_rounded, widget.onNextChapter, 'التالي'),
+            _navBtn(Icons.chevron_right_rounded, widget.onNextChapter, 'التالي'),
           ]),
         ),
       );
@@ -465,7 +465,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
             Expanded(
               child: NxGlassButton(
                 label: 'الإصحاح ${widget.chapter > 1 ? widget.chapter - 1 : 1}',
-                icon: Icons.chevron_right_rounded,
+                icon: Icons.chevron_left_rounded,
                 enabled: widget.onPrevChapter != null && widget.chapter > 1,
                 onTap: widget.onPrevChapter,
               ),
@@ -474,7 +474,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
             Expanded(
               child: NxGlassButton(
                 label: 'الإصحاح ${widget.chapter + 1}',
-                icon: Icons.chevron_left_rounded,
+                icon: Icons.chevron_right_rounded,
                 enabled: widget.onNextChapter != null,
                 onTap: widget.onNextChapter,
               ),
