@@ -13,7 +13,18 @@ import 'widgets.dart';
 /// ترتيب الأقسام حسب الأهمية: «كمّل من حيث وقفت» الأول (هو اللي المستخدم
 /// بيفتح التطبيق عشانه)، بعده الاختصارات، وبعدهم آية اليوم.
 class NxHomeScreen extends StatelessWidget {
-  const NxHomeScreen({super.key});
+  const NxHomeScreen({
+    super.key,
+    this.bgAsset = 'assets/bg/ph-deesis.jpg',
+    this.bgScrim = true,
+  });
+
+  /// صورة الخلفية. الافتراضي فسيفساء الشفاعة؛ الخلفيتين المتفق عليهما
+  /// (الهيكل والبني) بيتبعتوا من هنا.
+  final String bgAsset;
+
+  /// تغميق تحت الكروت. بيتقفل لو الصورة نفسها غامقة أصلاً.
+  final bool bgScrim;
 
   static const _verses = [
     ['يوحنا', 3, 16],
@@ -85,12 +96,12 @@ class NxHomeScreen extends StatelessWidget {
       children: [
         Image(
           image: ResizeImage(
-            const AssetImage('assets/bg/ph-deesis.jpg'),
+            AssetImage(bgAsset),
             width: px,
           ),
           fit: BoxFit.cover,
         ),
-        const DecoratedBox(
+        if (bgScrim) const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,

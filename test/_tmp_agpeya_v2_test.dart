@@ -1030,6 +1030,42 @@ void main() {
     await shoot(t, 'ag150-home', const NxHomeScreen(), before: settleImages);
   });
 
+  testWidgets('ag160 home sanctuary', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.lastBook = 'يوحنا';
+    AppState.lastChapter = 5;
+    await shoot(
+        t,
+        'ag160-home-sanctuary',
+        const NxHomeScreen(bgAsset: 'assets/bg/section_agpeya.jpg'),
+        before: settleImages);
+  });
+
+  testWidgets('ag161 home brown', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.lastBook = 'يوحنا';
+    AppState.lastChapter = 5;
+    await shoot(
+        t,
+        'ag161-home-brown',
+        const NxHomeScreen(bgAsset: 'assets/bg/section_bible.jpg'),
+        before: settleImages);
+  });
+
+  testWidgets('ag162 home brown wooden', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.lastBook = 'يوحنا';
+    AppState.lastChapter = 5;
+    await shoot(
+        t,
+        'ag162-home-brown-wood',
+        const NxHomeScreen(bgAsset: 'assets/bg/ph-sanctuary.jpg'),
+        before: settleImages);
+  });
+
   testWidgets('ag151 settings rim', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);
