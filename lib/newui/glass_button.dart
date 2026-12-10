@@ -877,3 +877,207 @@ class NxGlassBothBoard extends StatelessWidget {
     ),
   );
 }
+
+/// زجاج من غير تعبئة خالص: بلور بس، واختياري حافة 1px خفيفة جدًا.
+class NxGlassBare extends StatelessWidget {
+  const NxGlassBare({
+    super.key,
+    required this.label,
+    this.em = 16,
+    this.rim = false,
+    this.pressed = false,
+    this.disabled = false,
+  });
+
+  final String label;
+  final double em;
+  final bool rim;
+  final bool pressed;
+  final bool disabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(100);
+    final rimColor = Colors.white.withValues(
+      alpha: disabled ? 0.06 : (pressed && rim ? 0.16 : 0.10),
+    );
+    return Transform.scale(
+      scale: pressed ? 0.98 : 1.0,
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 1.5 * em,
+              vertical: 0.875 * em,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: r,
+              border: rim ? Border.all(color: rimColor, width: 1) : null,
+            ),
+            child: Text(
+              label,
+              textDirection: TextDirection.rtl,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: em,
+                height: 1.25,
+                fontWeight: FontWeight.w600,
+                color: Colors.white.withValues(alpha: disabled ? 0.35 : 1.0),
+                decoration: TextDecoration.none,
+                shadows: const [
+                  Shadow(color: Color(0x66000000), blurRadius: 8),
+                  Shadow(color: Color(0x4D000000), blurRadius: 2),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// لوحة الزجاج من غير تعبئة: نسختين × تلات حالات × كحلي وصورة.
+class NxGlassBareBoard extends StatelessWidget {
+  const NxGlassBareBoard({super.key});
+
+  static const _photo = 'assets/bg/ph-sea.jpg';
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Nx.navyDeep,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('زجاج من غير أبيض', size: 15, w: FontWeight.w800),
+              const SizedBox(height: 2),
+              _t(
+                'بلور 4px بس · النص أبيض بظل ناعم · نفس المقاس ونفس الحالات',
+                size: 10,
+                color: Nx.ink70,
+              ),
+            ],
+          ),
+        ),
+        _panel(const ColoredBox(color: Nx.navy)),
+        const SizedBox(height: 8),
+        _panel(Image.asset(_photo, fit: BoxFit.cover)),
+        const Spacer(),
+        Container(
+          margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFF030711).withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('١: بلور بس — من غير تعبئة ومن غير حافة خالص', size: 9.5),
+              _t(
+                '٢: بلور + حافة 1px أبيض 0.10 (مضغوط 0.16 · معطّل 0.06)',
+                size: 9.5,
+              ),
+              _t(
+                'مضغوط في الاتنين: scale 0.98 · معطّل: النص أبيض 0.35',
+                size: 9.5,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _panel(Widget background) => SizedBox(
+    height: 330,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(child: background),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _row('١ — بلور بس', rim: false),
+            const SizedBox(height: 26),
+            _row('٢ — بلور + حافة 1px أبيض 0.10', rim: true),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _row(String caption, {required bool rim}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(
+          right: Nx.gutter,
+          left: Nx.gutter,
+          bottom: 6,
+        ),
+        child: _t(caption, size: 9.5, color: Nx.ink70),
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _cell('عادي', rim: rim),
+          _cell('مضغوط', rim: rim, pressed: true),
+          _cell('معطّل', rim: rim, disabled: true),
+        ],
+      ),
+    ],
+  );
+
+  Widget _cell(
+    String caption, {
+    required bool rim,
+    bool pressed = false,
+    bool disabled = false,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox(
+        height: 52,
+        child: Center(
+          child: NxGlassBare(
+            label: 'ابدأ القراءة',
+            em: 16,
+            rim: rim,
+            pressed: pressed,
+            disabled: disabled,
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      _t(caption, size: 9, color: Nx.ink70),
+    ],
+  );
+
+  static Widget _t(
+    String s, {
+    double size = 11,
+    FontWeight w = FontWeight.w600,
+    Color color = Nx.ink,
+  }) => Text(
+    s,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: size,
+      height: 1.5,
+      fontWeight: w,
+      color: color,
+      decoration: TextDecoration.none,
+    ),
+  );
+}
