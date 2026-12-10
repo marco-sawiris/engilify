@@ -544,13 +544,24 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
         ColoredBox(color: widget.fallback),
         // البوستر بنفس تأطير الفيديو (الارتفاع كامل والعرض بيتقص) عشان التبديل
         // بين الصورة والفيديو مايعملش قفزة في التكوين.
-        if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
-        if (c != null && c.value.isInitialized)
-          VideoFill(
-            width: c.value.size.width,
-            height: c.value.size.height,
-            child: VideoPlayer(c),
+        // تكبير كادر الفيديو (قرار ماركو): الوهج في الفيديو تحت، فالتكبير حوالين
+        // الحرف السفلي بيطلّعه ورا الكروت اللي في أعلى الشاشة كمان. البوستر
+        // بيتكبّر بنفس المقدار عشان التبديل بينهم مايعملش قفزة.
+        ClipRect(
+          child: Transform.scale(
+            scale: kBgVideoZoom,
+            alignment: Alignment.bottomCenter,
+            child: Stack(fit: StackFit.expand, children: [
+              if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
+              if (c != null && c.value.isInitialized)
+                VideoFill(
+                  width: c.value.size.width,
+                  height: c.value.size.height,
+                  child: VideoPlayer(c),
+                ),
+            ]),
           ),
+        ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
           builder: (context, e, _) => (e == null || !kDebugMode || !VideoBackdrop.showDiagnostics)
@@ -1175,6 +1186,9 @@ class GlassLens extends StatelessWidget {
 
 /// خلفية صورة لشاشات الأقسام: تغطية كاملة بالطول (نسبة الصورة محفوظة، القص من
 /// الجنبين بس، مفيش مط)، وفوقها تغميق قوي عشان القوايم والنصوص تتقرا.
+/// تكبير كادر فيديو الخلفية (معتمد من ماركو على كل التطبيق).
+const double kBgVideoZoom = 2.0;
+
 const String kAgpeyaSectionBg = 'assets/bg/section_agpeya.jpg';
 const String kBibleSectionBg = 'assets/bg/section_bible.jpg';
 
