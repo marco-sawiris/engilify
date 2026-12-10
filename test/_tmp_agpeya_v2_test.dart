@@ -59,7 +59,8 @@ void main() {
     debugPrint('SECTIONS ${secs.length}');
   });
 
-  Future<void> shoot(WidgetTester t, String name, Widget w) async {
+  Future<void> shoot(WidgetTester t, String name, Widget w,
+      {Future<void> Function(WidgetTester)? before}) async {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 2.625;
     addTearDown(t.view.reset);
@@ -69,6 +70,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 800));
     });
     await t.pump(const Duration(milliseconds: 300));
+    if (before != null) await before(t);
     final err = t.takeException();
     if (err != null) debugPrint('EXC $name: $err');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('agpeyav2/$name.png'));
@@ -515,7 +517,58 @@ void main() {
           onSeek: (_) {},
           onSpeed: () {},
           onSleep: () {},
+          onPrevVerse: () {},
+          onNextVerse: () {},
+          onAmbient: () {},
         ));
+  });
+
+  Widget playerReader() {
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    return NxReaderScreen(
+      bookName: book.name,
+      chapter: 23,
+      chapterCount: book.chapters.length,
+      verses: book.chapters[22],
+      chapterRead: true,
+      activeVerse: 1,
+      audio: const NxReaderAudio(
+        readerName: 'بولس ملاك',
+        position: '12:34 / 45:00',
+        playing: true,
+        progress: 0.28,
+        speed: '1.25×',
+      ),
+      onBack: () {},
+      onBookmark: () {},
+      onSearch: () {},
+      onTools: () {},
+      onFont: () {},
+      onSettings: () {},
+      onPrevChapter: () {},
+      onNextChapter: () {},
+      onPlayPause: () {},
+      onSeek: (_) {},
+      onSpeed: () {},
+      onSleep: () {},
+      onPrevVerse: () {},
+      onNextVerse: () {},
+      onAmbient: () {},
+    );
+  }
+
+  testWidgets('reader player collapsed', (t) async {
+    await t.runAsync(() => Bible.load());
+    await shoot(t, 'ag78-player-collapsed', playerReader());
+  });
+
+  testWidgets('reader player open', (t) async {
+    await t.runAsync(() => Bible.load());
+    await shoot(t, 'ag79-player-open', playerReader(), before: (t) async {
+      await t.tap(find.byIcon(Icons.expand_less_rounded).last);
+      await t.pump(const Duration(milliseconds: 250));
+    });
   });
 
   for (final v in [('A', 0.45), ('B', 0.80)]) {
