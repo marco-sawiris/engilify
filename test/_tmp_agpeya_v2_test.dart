@@ -32,6 +32,7 @@ import 'package:engilify/newui/button_board.dart';
 import 'package:engilify/newui/glass_button.dart';
 import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/newui/bible_books.dart';
+import 'package:engilify/newui/agpeya_blocks.dart';
 import 'package:engilify/newui/home.dart';
 import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/statistics.dart';
@@ -1160,6 +1161,27 @@ void main() {
     AppState.booksLayout.value = 'list';
     AppState.bookNameStyle.value = 'full';
     await shoot(t, 'ag175-bible-list', const NxBibleBooksScreen(),
+        before: settleImages);
+  });
+
+  testWidgets('ag180 agpeya sixth hour blocks', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.baseBgId = 'photo-mist-mountains';
+    await shoot(t, 'ag180-agpeya-sext-blocks',
+        const NxAgpeyaBlocksScreen(entryId: 'agpeya-sext', title: 'الساعة السادسة'),
+        before: settleImages);
+  });
+
+  testWidgets('ag181 agpeya sext block highlight preview', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.baseBgId = 'photo-mist-mountains';
+    await shoot(
+        t,
+        'ag181-agpeya-sext-block-highlight',
+        const NxAgpeyaBlocksScreen(
+            entryId: 'agpeya-sext', title: 'الساعة السادسة', previewActive: 6),
         before: settleImages);
   });
 
