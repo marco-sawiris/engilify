@@ -32,6 +32,8 @@ import 'package:engilify/newui/button_board.dart';
 import 'package:engilify/newui/glass_button.dart';
 import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/newui/bible_books.dart';
+import 'package:engilify/newui/home.dart';
+import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/screens/setup_screen.dart';
 import 'package:engilify/screens/about_screen.dart';
 import 'package:engilify/screens/library_screen.dart';
@@ -1018,6 +1020,39 @@ void main() {
     });
     await shoot(t, 'ag144-bible-books-list', const NxBibleBooksScreen(),
         before: settleImages);
+  });
+
+  testWidgets('ag150 home', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.lastBook = 'يوحنا';
+    AppState.lastChapter = 5;
+    await shoot(t, 'ag150-home', const NxHomeScreen(), before: settleImages);
+  });
+
+  testWidgets('ag151 settings rim', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.baseBgId = 'photo-mist-mountains';
+    await shoot(t, 'ag151-settings-rim', const SettingsNxScreen());
+  });
+
+  testWidgets('ag155 bible books grid multiply', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag155-bible-grid-multiply',
+        const NxBibleBooksScreen(artMultiply: true), before: settleImages);
+  });
+
+  testWidgets('ag156 bible books list multiply', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'list';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag156-bible-list-multiply',
+        const NxBibleBooksScreen(artMultiply: true), before: settleImages);
   });
 
   testWidgets('ag112 four panels',

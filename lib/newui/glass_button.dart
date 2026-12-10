@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../liquid_glass.dart';
 import 'tokens.dart';
 
 /// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
@@ -46,6 +47,9 @@ class NxGlassPill extends StatelessWidget {
     this.pressTilt = true,
     this.showRim = true,
     this.showGloss = true,
+    this.showSoftShadow = true,
+    this.blurSigma,
+    this.whiteBlend = BlendMode.srcOver,
     this.insetEdge = 0.0,
     this.insetEdgeBlur = 7,
   });
@@ -66,6 +70,16 @@ class NxGlassPill extends StatelessWidget {
   /// الحافة واللمعة — بيتشالوا في نسخة «من غير الخط الأبيض».
   final bool showRim;
   final bool showGloss;
+
+  /// ظل الزر الخارجي. بيتقفل في زر التطبيق عشان ما يبانش هالة حول الزر.
+  final bool showSoftShadow;
+
+  /// بلور الخلفية بالـ sigma. فاضي = حساب المصدر (0.125em).
+  final double? blurSigma;
+
+  /// مزج الطبقات البيضاء (التعبئة والحافة) مع اللي ورا الزر. multiply
+  /// بيخلّي الأبيض يختفي تمامًا فيبقى زجاج صافي من غير أي لبَن.
+  final BlendMode whiteBlend;
 
   /// ضل غامق ناعم جوّه الحرف — بديل الخط الأبيض. صفر = مقفول.
   final double insetEdge;
@@ -112,7 +126,8 @@ class NxGlassPill extends StatelessWidget {
       ),
     );
 
-    final blur = (hover ? 0.01 * em : (0.125 * em).clamp(1.0, 4.0)) / 2;
+    final blur =
+        (blurSigma ?? (hover ? 0.01 * em : (0.125 * em).clamp(1.0, 4.0))) / 2;
     final core = Stack(
       clipBehavior: Clip.none,
       children: [
@@ -134,6 +149,7 @@ class NxGlassPill extends StatelessWidget {
               pressed: pressed,
               mode: mode,
               whiteShadow: showRim,
+              blend: whiteBlend,
             ),
           ),
         ),
@@ -143,6 +159,7 @@ class NxGlassPill extends StatelessWidget {
               painter: _RimPainter(
                 border: b,
                 angle: hover && !pressed ? -125 : -75,
+                blend: whiteBlend,
               ),
             ),
           ),
@@ -188,11 +205,12 @@ class NxGlassPill extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _SoftShadowPainter(em: em, pressed: pressed),
+          if (showSoftShadow)
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _SoftShadowPainter(em: em, pressed: pressed),
+              ),
             ),
-          ),
           core,
         ],
       ),
@@ -277,6 +295,7 @@ class _GlassSurfacePainter extends CustomPainter {
     required this.pressed,
     required this.mode,
     required this.whiteShadow,
+    this.blend = BlendMode.srcOver,
   });
 
   final double border;
@@ -288,8 +307,25 @@ class _GlassSurfacePainter extends CustomPainter {
   /// ظل أبيض تحت الزر وقت الضغط — بيتشال لما الحافة تتشال.
   final bool whiteShadow;
 
+  /// مزج الطبقات البيضاء مع اللي ورا الزر (multiply = الأبيض يختفي).
+  final BlendMode blend;
+
   @override
   void paint(Canvas canvas, Size size) {
+    final multiply = blend != BlendMode.srcOver;
+    if (!multiply) {
+      _paintBody(canvas, size);
+      return;
+    }
+    canvas.saveLayer(
+      (Offset.zero & size).inflate(4 * em),
+      Paint()..blendMode = blend,
+    );
+    _paintBody(canvas, size);
+    canvas.restore();
+  }
+
+  void _paintBody(Canvas canvas, Size size) {
     final pill = Rect.fromLTWH(
       border,
       border,
@@ -476,13 +512,24 @@ class _GlassSurfacePainter extends CustomPainter {
 }
 
 class _RimPainter extends CustomPainter {
-  _RimPainter({required this.border, required this.angle});
+  _RimPainter({
+    required this.border,
+    required this.angle,
+    this.blend = BlendMode.srcOver,
+  });
 
   final double border;
   final double angle;
+  final BlendMode blend;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (blend != BlendMode.srcOver) {
+      canvas.saveLayer(
+        (Offset.zero & size).inflate(border * 4),
+        Paint()..blendMode = blend,
+      );
+    }
     final pill = Rect.fromLTWH(
       border,
       border,
@@ -530,6 +577,7 @@ class _RimPainter extends CustomPainter {
         ..strokeWidth = border / 2
         ..color = const Color(0x80FFFFFF),
     );
+    if (blend != BlendMode.srcOver) canvas.restore();
   }
 
   @override
@@ -1920,6 +1968,76 @@ class NxFourPanelBoard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// زر التطبيق الوحيد. المرجع: ag97 خيار ٢ (١٠ ديسمبر ٢:٢٦ م) + ملاحظات
+/// ماركو بعدها: جسم شفاف من غير أي تعبئة بيضاء في أي حالة، بلور 4 CSS
+/// (sigma 2) زي مرجع الزجاج، من غير حافة بيضاء ومن غير هالة خارج الزر،
+/// واللمعة محصورة في حرف الـ 3px.
+///
+/// أي زر في التطبيق بيتبني من هنا؛ الشاشات ما تعملش ستايل زر بنفسها.
+class NxButton extends StatefulWidget {
+  const NxButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.enabled = true,
+    this.em = 16,
+    this.ink,
+    this.selected = false,
+  });
+
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final double em;
+  final Color? ink;
+
+  /// المختار في مجموعة أزرار: لون النص سماوي. مفيش تعبئة في أي حالة.
+  final bool selected;
+
+  @override
+  State<NxButton> createState() => _NxButtonState();
+}
+
+class _NxButtonState extends State<NxButton> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = widget.enabled && widget.onTap != null;
+    final color = widget.ink ?? (widget.selected ? Nx.cyan : Colors.white);
+    return Semantics(
+      button: true,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: on ? (_) => setState(() => _down = true) : null,
+        onTapUp: on ? (_) => setState(() => _down = false) : null,
+        onTapCancel: on ? () => setState(() => _down = false) : null,
+        onTap: on ? widget.onTap : null,
+        child: NxGlassPill(
+          label: widget.label,
+          icon: widget.icon,
+          em: widget.em,
+          mode: NxGlassMode.bare,
+          gloss: NxGloss.rim,
+          showRim: true,
+          showSoftShadow: false,
+          blurSigma: RefGlass.blurSigma,
+          whiteBlend: BlendMode.multiply,
+          pressed: _down,
+          labelColor: color.withValues(alpha: on ? 1.0 : 0.35),
+          labelShadows: const [
+            Shadow(color: Color(0x73000000), blurRadius: 9),
+            Shadow(color: Color(0x4D000000), blurRadius: 2),
+          ],
+        ),
+      ),
     );
   }
 }

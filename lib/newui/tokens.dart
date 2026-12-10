@@ -208,25 +208,14 @@ class Nx {
   static String arDigits(String s) => s;
 }
 
-/// rim الزجاج: حد 2px أبيض 0.20 — نفس مرجع liquid-glass-apple اللي ماركو
-/// بعته بالكود.
+/// rim الزجاج: شريطين 1px بتدرّج قطري (مرجع ١٠ ديسمبر) بدل الحد المسطّح.
 class NxGlassRim extends CustomPainter {
   const NxGlassRim({this.radius = Nx.rCard});
   final double radius;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(1.0),
-      Radius.circular(radius),
-    );
-    final rim = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = RefGlass.borderWidth
-      ..color = RefGlass.border;
-    canvas.drawRRect(rrect, rim);
-  }
+  void paint(Canvas canvas, Size size) =>
+      RefGlassRimPainter(radius: radius).paint(canvas, size);
 
   @override
   bool shouldRepaint(NxGlassRim old) => old.radius != radius;

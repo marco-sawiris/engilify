@@ -25,7 +25,136 @@ class RefGlass {
   /// border-radius: 25px
   static const double radius = 25;
 
+  /// مرجع ١٠ ديسمبر (CodePen: Frosted Glass Card / Jon Kantner، MIT):
+  /// الحافة مش خط أبيض مسطّح، لكن شريطين 1px فوق بعض، كل واحد مقصوص
+  /// بتدرّج قطري: الأول أبيض بيلمع عند أعلى اليسار وبيتلاشى عند 50%،
+  /// والتاني ملوّن وبيبدأ من 50% لحد أسفل اليمين. التعبئة نفسها تدرّج قطري
+  /// من 0.10 لـ 0.05 بدل لون مسطّح.
+  static const double rimWidth = 1;
+  static const double rimLightAlpha = 0.55;
+  static const double rimTintAlpha = 0.22;
+
+  /// لون الشريط التاني. نفس سيان التطبيق (Nx.cyan) — مكرر هنا عشان
+  /// الملف ده ما يعتمدش على tokens (tokens هو اللي بيعتمد عليه).
+  static const Color rimTint = Color(0xFF20C7E8);
+
+  static const double fillAlphaEnd = 0.05;
+
+  /// سكرم صور الأسفار: بنضرب الصورة في كحلي (multiply) عشان تغمق،
+  /// بدل طبقة كحلي شفافة كانت بتعمل إحساس ضباب فاتح فوق الرسم.
+  static const Color scrimMultiply = Color(0xFF7C8DB0);
+  static const Color scrimMultiplyStrong = Color(0xFF54658A);
+
   static Color get fill => Colors.white.withValues(alpha: fillAlpha);
   static Color get border => Colors.white.withValues(alpha: borderAlpha);
   static BorderRadius get borderRadius => BorderRadius.circular(radius);
+
+  /// تعبئة الكارت: تدرّج قطري أبيض 0.10 → 0.05.
+  static LinearGradient fillGradient({double scale = 1}) => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Colors.white.withValues(alpha: fillAlpha * scale),
+      Colors.white.withValues(alpha: fillAlphaEnd * scale),
+    ],
+  );
+
+  static BoxDecoration fillDecoration(double radius, {double scale = 1}) =>
+      BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: fillGradient(scale: scale),
+      );
+}
+
+/// حافة الزجاج: شريطين 1px، كل واحد بتدرّج قطري معاكس للتاني.
+class RefGlassRimPainter extends CustomPainter {
+  const RefGlassRimPainter({
+    required this.radius,
+    this.tint = RefGlass.rimTint,
+  });
+
+  final double radius;
+  final Color tint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final w = RefGlass.rimWidth;
+    final outer = RRect.fromRectAndRadius(
+      rect.deflate(w / 2),
+      Radius.circular(radius),
+    );
+    final inner = RRect.fromRectAndRadius(
+      rect.deflate(w * 1.5),
+      Radius.circular((radius - w).clamp(0.0, radius)),
+    );
+
+    final light = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withValues(alpha: RefGlass.rimLightAlpha),
+        Colors.white.withValues(alpha: 0),
+      ],
+      stops: const [0.0, 0.5],
+    ).createShader(rect);
+    final tinted = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        tint.withValues(alpha: 0),
+        tint.withValues(alpha: RefGlass.rimTintAlpha),
+      ],
+      stops: const [0.5, 1.0],
+    ).createShader(rect);
+
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..shader = light,
+    );
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..shader = tinted,
+    );
+  }
+
+  @override
+  bool shouldRepaint(RefGlassRimPainter old) =>
+      old.radius != radius || old.tint != tint;
+}
+
+/// سكرم فوق صورة: تدرّج من لون كحلي عند ناحية الكتابة لحد أبيض (مالوش تأثير
+/// في multiply) عند الناحية التانية. النتيجة إن الصورة تغمق مش تبيّض.
+class RefGlassScrimPainter extends CustomPainter {
+  const RefGlassScrimPainter({
+    this.color = RefGlass.scrimMultiply,
+    this.stop = 0.68,
+  });
+
+  final Color color;
+  final double stop;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..blendMode = BlendMode.multiply
+      ..shader = LinearGradient(
+        begin: Alignment.centerRight,
+        end: Alignment.centerLeft,
+        colors: [color, Colors.white],
+        stops: [0.0, stop],
+      ).createShader(rect);
+    canvas.drawRect(rect, paint);
+  }
+
+  @override
+  bool shouldRepaint(RefGlassScrimPainter old) =>
+      old.color != color || old.stop != stop;
 }

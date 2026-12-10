@@ -74,11 +74,8 @@ class GlassCard extends StatelessWidget {
               // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
               Positioned.fill(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: r,
-                    // المرجع: rgba(255,255,255,0.10).
-                    color: Colors.white.withValues(alpha: RefGlass.fillAlpha * f),
-                  ),
+                  // المرجع: تدرّج أبيض 0.10 → 0.05 (قطري).
+                  decoration: RefGlass.fillDecoration(radius, scale: f),
                 ),
               ),
               // لمعة علوية
@@ -101,20 +98,13 @@ class GlassCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              // الحد: 2px أبيض 0.20 (مرجع liquid glass). بنزيحه 1px لجوه
-              // عشان الكليب ما يقصّش نص الحد.
+              // الحافة: شريطين 1px بتدرّج قطري (مرجع ١٠ ديسمبر).
               Positioned.fill(
                 child: IgnorePointer(
-                  child: Padding(
-                    padding: const EdgeInsets.all(1),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(radius - 1),
-                        border: Border.all(
-                          color: edge ?? RefGlass.border,
-                          width: RefGlass.borderWidth,
-                        ),
-                      ),
+                  child: CustomPaint(
+                    painter: RefGlassRimPainter(
+                      radius: radius,
+                      tint: edge ?? RefGlass.rimTint,
                     ),
                   ),
                 ),

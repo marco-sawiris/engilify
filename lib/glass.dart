@@ -41,9 +41,8 @@ class GlassPanel extends StatelessWidget {
           margin: liquid ? const EdgeInsets.all(1) : null,
           decoration: BoxDecoration(
             borderRadius: radius,
-            color: liquid ? RefGlass.fill : null,
             gradient: liquid
-                ? null
+                ? RefGlass.fillGradient()
                 : LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
@@ -53,10 +52,9 @@ class GlassPanel extends StatelessWidget {
                       deepNavy.withValues(alpha: opacity + 0.12),
                     ],
                   ),
-            border: Border.all(
-              color: liquid ? RefGlass.border : cyan.withValues(alpha: 0.45),
-              width: liquid ? RefGlass.borderWidth : 0.8,
-            ),
+            border: liquid
+                ? null
+                : Border.all(color: cyan.withValues(alpha: 0.45), width: 0.8),
             boxShadow: [
               if (glow != null)
                 BoxShadow(

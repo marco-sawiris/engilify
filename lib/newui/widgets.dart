@@ -236,7 +236,7 @@ class NxGlassCard extends StatelessWidget {
     final surface = Container(
       decoration: BoxDecoration(
         borderRadius: br,
-        color: RefGlass.fill,
+        gradient: RefGlass.fillGradient(),
       ),
       child: Stack(
         children: [
@@ -310,45 +310,14 @@ class NxPrimaryButton extends StatefulWidget {
 }
 
 class _NxPrimaryButtonState extends State<NxPrimaryButton> {
-  bool _down = false;
-
   @override
-  Widget build(BuildContext context) {
-    final on = widget.enabled && widget.onTap != null;
-    return Semantics(
-      button: true,
-      label: widget.label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: on ? (_) => setState(() => _down = true) : null,
-        onTapUp: on ? (_) => setState(() => _down = false) : null,
-        onTapCancel: on ? () => setState(() => _down = false) : null,
-        onTap: on ? widget.onTap : null,
-        child: Center(
-          child: NxGlassPill(
-            label: widget.label,
-            icon: widget.icon,
-            em: 16,
-            mode: NxGlassMode.bare,
-            gloss: NxGloss.rim,
-            pressTilt: false,
-            showRim: false,
-            showGloss: false,
-            insetEdge: NxPrimaryButton.edgeAlpha,
-            insetEdgeBlur: 7,
-            pressed: _down,
-            labelColor: (widget.ink ?? Colors.white).withValues(
-              alpha: on ? 1.0 : 0.35,
-            ),
-            labelShadows: const [
-              Shadow(color: Color(0x73000000), blurRadius: 9),
-              Shadow(color: Color(0x4D000000), blurRadius: 2),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NxButton(
+    label: widget.label,
+    icon: widget.icon,
+    onTap: widget.onTap,
+    enabled: widget.enabled,
+    ink: widget.ink,
+  );
 }
 
 /// زر زجاجي: نفس مادة الكروت، النص سماوي، ارتفاع موحّد.
@@ -489,10 +458,24 @@ class NxNavBar extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    items[i].$1,
-                    size: 22,
-                    color: i == active ? Nx.cyan : Nx.ink45,
+                  // العنصر النشط جوه كبسولة سماوية خفيفة، عشان مكانه يبان
+                  // من غير ما نغيّر شكل الشريط.
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: i == active
+                          ? Nx.cyan.withValues(alpha: 0.14)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      items[i].$1,
+                      size: 22,
+                      color: i == active ? Nx.cyan : Nx.ink45,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
