@@ -22,6 +22,8 @@ import 'package:engilify/newui/about.dart';
 import 'package:engilify/newui/agpeya.dart';
 import 'package:engilify/newui/setup.dart';
 import 'package:engilify/newui/mangalia_screen.dart';
+import 'package:engilify/newui/module_screen.dart';
+import 'package:engilify/content/registry.dart';
 import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
 
@@ -383,6 +385,40 @@ void main() {
   });
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
+
+  testWidgets('module agpeya', (t) => shoot(t, 'ag70-module-agpeya',
+      NxModuleScreen(
+        module: ContentRegistry.byId('agpeya'),
+        lastEntryId: 'agpeya-sext',
+        bookmarked: {'agpeya-veil'},
+        progress: {'agpeya-none': 0.45},
+      )));
+  testWidgets('module agpeya bottom', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() async {
+      await t.pumpWidget(host(NxModuleScreen(
+        module: ContentRegistry.byId('agpeya'),
+        lastEntryId: 'agpeya-sext',
+        bookmarked: {'agpeya-veil'},
+        progress: {'agpeya-none': 0.45},
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    await t.drag(find.byType(ListView).last, const Offset(0, -620));
+    await t.pump(const Duration(milliseconds: 500));
+    final err = t.takeException();
+    if (err != null) debugPrint('EXC modbottom: $err');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('agpeyav2/ag73-module-bottom.png'));
+  });
+
+  testWidgets('module khulagy', (t) => shoot(t, 'ag71-module-khulagy',
+      NxModuleScreen(module: ContentRegistry.byId('khulagy'), lastEntryId: 'kh-basil')));
+  testWidgets('module empty', (t) => shoot(t, 'ag72-module-empty',
+      NxModuleScreen(module: ContentRegistry.byId('calendar'))));
 
   testWidgets('mangalia new design', (t) => shoot(t, 'ag67-mangalia', const NxMangaliaScreen()));
   testWidgets('mangalia bottom', (t) async {
