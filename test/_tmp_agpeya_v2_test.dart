@@ -897,94 +897,54 @@ void main() {
     await shoot(t, 'ag129-settings-list', const SettingsScreen());
   });
 
-  testWidgets('ag130 settings font sheet', (t) async {
+  testWidgets('ag136 settings inline font', (t) async {
     VideoBackdrop.showDiagnostics = false;
-    await t.runAsync(() async {
-      await AppState.init();
-      await Bible.load();
-    });
-    await shoot(t, 'ag130-settings-font', const SettingsScreen(), before: (t) async {
-      await t.tap(find.text('الخط'));
-      await t.pump(const Duration(milliseconds: 500));
-      await t.pump(const Duration(milliseconds: 300));
-    });
-  });
-
-  testWidgets('ag131 settings font sheet real bg', (t) async {
-    VideoBackdrop.showDiagnostics = false;
-    await t.runAsync(() async {
-      await AppState.init();
-      await Bible.load();
-    });
-    await shoot(t, 'ag131-settings-sheet', const SettingsScreen(), before: (t) async {
-      await t.tap(find.text('الخط'));
-      await t.pump(const Duration(milliseconds: 500));
-      await t.pump(const Duration(milliseconds: 300));
-    });
-  });
-
-  testWidgets('ag132 settings font sheet photo bg', (t) async {
-    VideoBackdrop.showDiagnostics = false;
-    final oldBg = AppState.bgId.value;
+    final oldBase = AppState.baseBgId;
     await t.runAsync(() async {
       await AppState.init();
       await Bible.load();
       // خلفية التطبيق الحقيقية: الفيديو مابيشتغلش في التست، فبنستخدم صورة
-      // من نفس نظام الخلفيات عشان الشيت يتشاف فوق خلفية حقيقية.
+      // من نفس نظام الخلفيات عشان الزجاج يتشاف فوق خلفية حقيقية.
       AppState.baseBgId = 'ph-sea';
     });
+    addTearDown(() => AppState.baseBgId = oldBase);
+    await shoot(t, 'ag136-settings-inline-font', const SettingsScreen(),
+        before: (t) async {
+      await t.tap(find.text('الخط'));
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pump(const Duration(milliseconds: 300));
+    });
+  });
+
+  testWidgets('ag137 settings inline font default bg', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+    await shoot(t, 'ag137-settings-inline-font-default',
+        const SettingsScreen(), before: (t) async {
+      await t.tap(find.text('الخط'));
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pump(const Duration(milliseconds: 300));
+    });
+  });
+
+  testWidgets('ag138 settings inline bg', (t) async {
+    VideoBackdrop.showDiagnostics = false;
     final oldBase = AppState.baseBgId;
-    addTearDown(() {
-      AppState.setBg(oldBg);
-      AppState.baseBgId = oldBase;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      AppState.baseBgId = 'ph-sea';
     });
-    await shoot(t, 'ag132-settings-sheet-photo', const SettingsScreen(),
+    addTearDown(() => AppState.baseBgId = oldBase);
+    await shoot(t, 'ag138-settings-inline-bg', const SettingsScreen(),
         before: (t) async {
-      await t.tap(find.text('الخط'));
-      await t.pump(const Duration(milliseconds: 500));
+      await t.tap(find.text('الفيديو والخلفية'));
+      await t.pump(const Duration(milliseconds: 400));
       await t.pump(const Duration(milliseconds: 300));
     });
-  });
-
-  testWidgets('ag133 settings sheet flat navy', (t) async {
-    VideoBackdrop.showDiagnostics = false;
-    final oldBg = AppState.bgId.value;
-    await t.runAsync(() async {
-      await AppState.init();
-      await Bible.load();
-      AppState.setBg('c-navy');
-    });
-    addTearDown(() => AppState.setBg(oldBg));
-    await shoot(t, 'ag133-sheet-flat', const SettingsScreen(),
-        before: (t) async {
-      await t.tap(find.text('الخط'));
-      await t.pump(const Duration(milliseconds: 500));
-      await t.pump(const Duration(milliseconds: 300));
-    });
-  });
-
-  testWidgets('ag134 settings flat navy no sheet', (t) async {
-    VideoBackdrop.showDiagnostics = false;
-    final oldBg = AppState.bgId.value;
-    await t.runAsync(() async {
-      await AppState.init();
-      await Bible.load();
-      AppState.setBg('c-navy');
-    });
-    addTearDown(() => AppState.setBg(oldBg));
-    await shoot(t, 'ag134-flat-no-sheet', const SettingsScreen());
-  });
-
-  testWidgets('ag135 settings sea bg', (t) async {
-    VideoBackdrop.showDiagnostics = false;
-    final oldBg = AppState.bgId.value;
-    await t.runAsync(() async {
-      await AppState.init();
-      await Bible.load();
-      AppState.setBg('ph-sea');
-    });
-    addTearDown(() => AppState.setBg(oldBg));
-    await shoot(t, 'ag135-settings-sea', const SettingsScreen());
   });
 
   testWidgets('ag112 four panels',

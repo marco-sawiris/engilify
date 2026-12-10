@@ -8,8 +8,8 @@ import 'settings_panels.dart';
 import 'setup_screen.dart';
 
 /// الإعدادات — قائمة واحدة فيها كل حاجة (طلب ماركو: «اعملهم كلهم تاني جوة
-/// الاعدادات»). كل صف بيفتح الشيت بتاعه، و«عن التطبيق» صفحة لوحدها.
-/// الصفحة دي هي نقطة الدخول من صفحة القراءة ومن «مكتبتي».
+/// الاعدادات»). الصف بيفتح خياراته جوّه الكارت تحته على طول، مفيش شيتات.
+/// «إعدادات القراءة» بتفتح صفحة الإعداد المعتمدة، و«عن التطبيق» آخر صف.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -18,7 +18,12 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  /// الصف المفتوح: theme / font / bg / sound. null = كله مقفول.
+  String? _open;
+
   void _refresh() => setState(() {});
+
+  void _toggle(String id) => setState(() => _open = _open == id ? null : id);
 
   @override
   Widget build(BuildContext context) {
@@ -49,38 +54,70 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Icons.palette_rounded,
                             'الثيمات',
                             current.light ? 'فاتح' : 'غامق',
-                            onTap: () => showThemeSheet(context,
-                                onChanged: _refresh),
+                            open: _open == 'theme',
+                            onTap: () => _toggle('theme'),
                           ),
                           _divider(),
+                          if (_open == 'theme') ...[
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 12, bottom: 8),
+                              child: ThemeOptions(onChanged: _refresh),
+                            ),
+                            _divider(),
+                          ],
                           _row(
                             fg,
                             Icons.text_fields_rounded,
                             'الخط',
                             '${fontLabelOf(font.id)} · '
                                 '\u2066${(AppState.fontScale.value * 100).round()}٪\u2069',
-                            onTap: () =>
-                                showFontSheet(context, onChanged: _refresh),
+                            open: _open == 'font',
+                            onTap: () => _toggle('font'),
                           ),
                           _divider(),
+                          if (_open == 'font') ...[
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 12, bottom: 8),
+                              child: FontOptions(onChanged: _refresh),
+                            ),
+                            _divider(),
+                          ],
                           _row(
                             fg,
                             Icons.wallpaper_rounded,
                             'الفيديو والخلفية',
                             current.label.replaceAll(' (فيديو)', ''),
-                            onTap: () =>
-                                showBgSheet(context, onChanged: _refresh),
+                            open: _open == 'bg',
+                            onTap: () => _toggle('bg'),
                           ),
                           _divider(),
+                          if (_open == 'bg') ...[
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 12, bottom: 8),
+                              child: BgOptions(onChanged: _refresh),
+                            ),
+                            _divider(),
+                          ],
                           _row(
                             fg,
                             Icons.graphic_eq_rounded,
                             'الصوت',
                             ambientLabelOf(AppState.ambientId.value),
-                            onTap: () =>
-                                showSoundSheet(context, onChanged: _refresh),
+                            open: _open == 'sound',
+                            onTap: () => _toggle('sound'),
                           ),
                           _divider(),
+                          if (_open == 'sound') ...[
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 12, bottom: 8),
+                              child: SoundOptions(onChanged: _refresh),
+                            ),
+                            _divider(),
+                          ],
                           _row(
                             fg,
                             Icons.menu_book_rounded,
@@ -94,8 +131,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           _divider(),
-                          // «عن التطبيق» آخر صف في نفس الكارت (طلب ماركو:
-                          // مفيش كارت لوحده ولا فراغ في النص).
+                          // «عن التطبيق» آخر صف في نفس الكارت.
                           _row(
                             fg,
                             Icons.info_outline_rounded,
@@ -133,6 +169,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     String label,
     String value, {
     bool chevron = false,
+    bool open = false,
     VoidCallback? onTap,
   }) {
     final row = Padding(
@@ -165,6 +202,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
           ),
+          if (onTap != null && !chevron) ...[
+            const SizedBox(width: 6),
+            Icon(
+              open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              size: 20,
+              color: fg.withValues(alpha: 0.45),
+            ),
+          ],
         ],
       ),
     );
