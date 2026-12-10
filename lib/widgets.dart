@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'app_state.dart';
 import 'liquid_glass.dart';
 import 'offline.dart';
-import 'newui/widgets.dart' show NxGlassIconButton;
+import 'newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
 
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
 /// المثنى بيلغي الرقم خالص: «مقطعان» مش «2 مقطعان».
@@ -22,18 +22,16 @@ String pluralCount(int n, {required String one, required String two, required St
   return '$n $many';
 }
 
+/// كارت زجاجي موحّد: بيفوّض لـNxGlassCard (مرجع CodePen: زجاج + حد Cyan/Blue).
+/// الباراميترات strength/fill/edge/gloss محفوظة للتوافق مع الاستدعاءات الحالية
+/// بس مش بتغيّر الشكل بعد التوحيد.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   final double radius;
   final double strength;
-  // شدة لون التعبئة: 0 = من غير لون خالص (حدود ولمعة وتمويه بس)، 1 = الافتراضي.
   final double fill;
-  // لون الحافة. الافتراضي أبيض شفاف؛ الشاشات اللي ماركو طلب فيها «مفيش تحديد
-  // أبيض» بتبعت سيان خفيف بدله.
-  /// لون الحافة: سيان خفيف (ماركو: «شيل التحديد الأبيض» — مفيش أبيض في أي كارت).
   final Color? edge;
-  // اللمعة البيضاء أعلى الكارت: مقفولة افتراضياً.
   final bool gloss;
   const GlassCard({
     super.key,
@@ -47,80 +45,13 @@ class GlassCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final t = strength.clamp(0.0, 2.0);
-    final f = fill.clamp(0.0, 1.0);
-    final r = BorderRadius.circular(radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF06152B).withValues(alpha: 0.38),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          // المرجع: blur(4px) → sigma 2.
-          filter: ImageFilter.blur(
-            sigmaX: RefGlass.blurSigma * t,
-            sigmaY: RefGlass.blurSigma * t,
-          ),
-          child: Stack(
-            children: [
-              // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
-              Positioned.fill(
-                child: DecoratedBox(
-                  // المرجع: تدرّج أبيض 0.10 → 0.05 (قطري).
-                  decoration: RefGlass.fillDecoration(radius, scale: f),
-                ),
-              ),
-              // لمعة علوية
-              if (gloss)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: radius * 1.6,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.16),
-                          Colors.white.withValues(alpha: 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              // الحافة: شريطين 1px بتدرّج قطري (مرجع ١٠ ديسمبر).
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: RefGlassRimPainter(
-                      radius: radius,
-                      tint: edge ?? RefGlass.rimTint,
-                    ),
-                  ),
-                ),
-              ),
-              Container(padding: padding, child: child),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NxGlassCard(
+    padding: padding,
+    radius: radius,
+    child: child,
+  );
 }
 
-
-/// زرار "عدسة زجاج سائلة": تعبئة شفافة + لمعة علوية + حلقة قوية + بادج دائري.
 class GlassButton extends StatelessWidget {
   final String label;
   final IconData icon;

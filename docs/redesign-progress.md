@@ -7,6 +7,7 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
+| lib/screens/bible_screen.dart | منفّذة (هيكلياً، بدون تحقق بصري) | 11 تفاعلي→NxPressable، 3 أسطح→glassSurface، الكارت القديم GlassCard مربوط بـNxGlassCard |
 | الشاشة | الحالة | ملاحظات |
 |---|---|---|
 | lib/screens/reader_screen.dart | شبه مكتمل (راجع قسم reader) | 12 من 15 عنصر تفاعلي اتحولوا لـNxPressable (commit 63cfa4e)؛ 3 مبقوش (سحب، ضغط طويل، حاجز)؛ BoxDecoration (27) لسه؛ كروت (3) لسه |
@@ -52,3 +53,12 @@
 - BackdropFilter (1186): الزر العائم، وده زجاج شغال بالفعل بـSigma 14 ومعاه سطح glassSurface.
 - التحويلات الـ12 لـNxPressable: مراجعة الخصائص (onTap وchild وbehavior فقط). GestureDetector للسحب (1419) والضغط الطويل (649) والحاجز (3847) فضلت كما هي.
 - الكروت الفعلية: NxGlassCard (CodePen: فيل زجاجي + حد Cyan/Blue). التدرّج على النص (textEffect) لسه مقفول، لأن الشريطين دول مش فيهم نص مستقل.
+
+## توحيد GlassCard (مشترك لكل الشاشات)
+- `GlassCard` في lib/widgets.dart اتحول لـwrapper على `NxGlassCard` بنفس الـconstructor، فـ42 استخدام في 15 ملف بقوا يستخدموا تصميم CodePen.
+- التأثير: كل الكروت اللي كانت GlassCard بتتغير شكلها مرة واحدة (حد Cyan/Blue بدل الأبيض، وblur frosted). لازم مراجعة بصرية على الجهاز.
+- strength / fill / edge / gloss ما بقوش بيأثروا على الشكل.
+
+## bible_screen.dart — الباقي والاستثناءات
+- BoxDecoration متبقي بقصد: تدرجات هوية لكروت الأسفار (violet/indigo/royal/cyan)، حلقات الفصول بحالة صوت (بتدرج)، تمييز الفصل المختار، خطوط فاصلة، زوايا شفافة بحدود فقط (L173، L394)، ألوان حالة (amber للصوت، cyan للتحديد).
+- استثناء الإصدار: الأيقونات الدائرية والحلقات لا يناسبها سطح زجاجي شفاف بدون فقدان الوضوح.

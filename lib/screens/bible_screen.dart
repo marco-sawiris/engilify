@@ -14,6 +14,8 @@ import 'bookmarks_screen.dart';
 import 'library_screen.dart';
 import 'about_screen.dart';
 import '../newui/statistics.dart';
+import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import '../liquid_glass.dart' show RefGlass;
 
 const List<String> _ordinals = [
   'الأول',
@@ -206,11 +208,7 @@ class _TestamentsCard extends StatelessWidget {
     return SizedBox(
       height: _bigH,
       child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(_r),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-        ),
+        decoration: RefGlass.glassSurface(_r),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -269,8 +267,7 @@ class _TestamentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(_r),
+      child: NxPressable(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -582,7 +579,7 @@ class ReaderChoiceScreen extends StatelessWidget {
                               for (var i = 0; i < names.length; i++)
                                 SizedBox(
                                   width: w,
-                                  child: GestureDetector(
+                                  child: NxPressable(
                                     onTap: () => Navigator.push(
                                             context,
                                             MaterialPageRoute(
@@ -681,7 +678,7 @@ class BookListScreen extends StatelessWidget {
                       }
                       Widget card(int i) {
                         final b = Bible.books[i];
-                        return GestureDetector(
+                        return NxPressable(
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -727,7 +724,7 @@ class BookListScreen extends StatelessWidget {
 
                       Widget gridCard(int i) {
                         final b = Bible.books[i];
-                        return GestureDetector(
+                        return NxPressable(
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -1038,7 +1035,7 @@ class _ChapterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return NxPressable(
       onTap: onTap,
       child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1150,7 +1147,7 @@ class _ChapterGrid extends StatelessWidget {
       ),
       itemBuilder: (context, i) {
         final ch = chapters[i];
-        return GestureDetector(
+        return NxPressable(
           onTap: () => onTap(ch),
           child: _ChapterCircle(
             chapter: ch,
@@ -1328,7 +1325,7 @@ class _ReaderHero extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   if (onListen != null)
-                    GestureDetector(
+                    NxPressable(
                       onTap: onListen,
                       child: GlassCard(
                         radius: 16,
@@ -1393,8 +1390,7 @@ class ChaptersScreen extends StatelessWidget {
                   itemBuilder: (context, i) {
                     return Material(
                       color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
+                      child: NxPressable(
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -1446,16 +1442,11 @@ class _RowCard extends StatelessWidget {
       height: _rowH,
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(_r),
+        child: NxPressable(
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(_r),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-            ),
+            decoration: RefGlass.glassSurface(_r),
             child: Center(child: child),
           ),
         ),
@@ -1644,16 +1635,11 @@ class _TextAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(_r),
+      child: NxPressable(
         onTap: onTap,
         child: Container(
           height: _rowH,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(_r),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-          ),
+          decoration: RefGlass.glassSurface(_r),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1790,7 +1776,7 @@ class _LayoutToggle extends StatelessWidget {
       builder: (context, v, _) {
         Widget opt(String id, String label, IconData ic) {
           final on = v == id;
-          return GestureDetector(
+          return NxPressable(
             onTap: () => onChange(id),
             child: Container(
               padding: dense
