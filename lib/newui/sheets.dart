@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import 'tokens.dart';
 
 /// شيت زجاجي موحّد لكل شيتات القراءة (حجم الخط، الخلفية، غيرها).
@@ -262,4 +263,270 @@ class _NxFontSheetState extends State<NxFontSheet> {
       ),
     ]);
   }
+}
+
+/// شيت الخلفيات: شبكة ٣ أعمدة من خلفيات التطبيق الموجودة نفسها، والخلفية النشطة
+/// عليها حد سماوي واضح، وتحتها سويتش ألوان مخصصة وشرائح الخط.
+class NxBackgroundSheet extends StatelessWidget {
+  final String activeId;
+  final bool customColors;
+  final String family;
+  final ValueChanged<String>? onPick;
+  final ValueChanged<bool>? onCustomColors;
+  final ValueChanged<String>? onFamily;
+  const NxBackgroundSheet({
+    super.key,
+    this.activeId = 'c-navy',
+    this.customColors = false,
+    this.family = 'amiri',
+    this.onPick,
+    this.onCustomColors,
+    this.onFamily,
+  });
+
+  static const _familyNames = {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'};
+
+  @override
+  Widget build(BuildContext context) {
+    final list = AppState.backgrounds.where((b) => b.id.startsWith('c-') || b.asset != null).toList();
+    return NxGlassSheet(
+      title: 'إعدادات القراءة والخلفية',
+      maxHeightFactor: 0.82,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, Nx.gutter),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('الخلفيات',
+              style: TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 11, height: 1.0)),
+          const SizedBox(height: 10),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: list.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.0,
+            ),
+            itemBuilder: (context, i) {
+              final b = list[i];
+              final on = b.id == activeId;
+              return GestureDetector(
+                onTap: () => onPick?.call(b.id),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(Nx.rBtn),
+                    border: Border.all(
+                        color: on ? Nx.cyan : Colors.white.withValues(alpha: 0.10),
+                        width: on ? 2 : 0.8),
+                  ),
+                  padding: const EdgeInsets.all(3),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Nx.rBtn - 4),
+                    child: Stack(fit: StackFit.expand, children: [
+                      if (b.asset != null)
+                        Image.asset(b.asset!, fit: BoxFit.cover)
+                      else
+                        ColoredBox(color: b.color ?? Nx.navyCard),
+                      if (b.asset != null)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0.10),
+                                Colors.black.withValues(alpha: 0.62),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (b.video != null)
+                        const Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Icon(Icons.play_circle_fill_rounded, size: 15, color: Colors.white70),
+                        ),
+                      Positioned(
+                        left: 6,
+                        right: 6,
+                        bottom: 6,
+                        child: Text(b.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontFamily: 'Cairo',
+                                color: b.light
+                                    ? const Color(0xFF0B1220)
+                                    : (on ? Colors.white : Colors.white.withValues(alpha: 0.85)),
+                                fontSize: 9.5,
+                                height: 1.2,
+                                fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+                      ),
+                    ]),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Nx.rBtn),
+              color: Colors.white.withValues(alpha: 0.04),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
+            ),
+            child: Row(children: [
+              const Expanded(
+                child: Text('استخدام ألوان مخصصة',
+                    style: TextStyle(fontFamily: 'Cairo', color: Nx.ink, fontSize: 12.5)),
+              ),
+              Switch(
+                value: customColors,
+                onChanged: onCustomColors,
+                activeThumbColor: Nx.cyan,
+                activeTrackColor: Nx.cyan.withValues(alpha: 0.35),
+                inactiveThumbColor: Colors.white70,
+                inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          const Text('الخط',
+              style: TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 11, height: 1.0)),
+          const SizedBox(height: 8),
+          Row(children: [
+            for (final f in _familyNames.keys) ...[
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => onFamily?.call(f),
+                  child: Container(
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: family == f ? Nx.cyan.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.04),
+                      border: Border.all(
+                          color: family == f
+                              ? Nx.cyan.withValues(alpha: 0.55)
+                              : Colors.white.withValues(alpha: 0.10),
+                          width: 0.9),
+                    ),
+                    child: Text(_familyNames[f]!,
+                        style: TextStyle(
+                            fontFamily: _familyNames[f],
+                            color: family == f ? Nx.cyan : Nx.ink70,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
+              if (f != _familyNames.keys.last) const SizedBox(width: 8),
+            ],
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// شيت الأصوات المحيطة: شبكة عمودين، اختيار صوت واحد بس، والنشط واضح.
+class NxAmbientSheet extends StatelessWidget {
+  final String activeId;
+  final List<(String, String, Color)> items; // (id, label, tint)
+  final ValueChanged<String>? onPick;
+  const NxAmbientSheet({
+    super.key,
+    this.activeId = 'none',
+    this.items = const [
+      ('rain', 'مطر', Color(0xFF1B3B5A)),
+      ('storm', 'رعد', Color(0xFF243B63)),
+      ('sea', 'بحر', Color(0xFF15455C)),
+      ('forest', 'غابة', Color(0xFF173B3F)),
+      ('birds', 'عصافير', Color(0xFF1D3B4F)),
+      ('night', 'ليل', Color(0xFF101C36)),
+      ('fire', 'نار', Color(0xFF3A2A2A)),
+      ('train', 'قطر', Color(0xFF22303F)),
+    ],
+    this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return NxGlassSheet(
+      title: 'الأصوات المحيطة',
+      maxHeightFactor: 0.74,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, Nx.gutter),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('صوت واحد بس في المرة',
+              style: TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 11, height: 1.0)),
+          const SizedBox(height: 10),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: items.length + 1,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.35,
+            ),
+            itemBuilder: (context, i) {
+              if (i == 0) {
+                final on = activeId == 'none';
+                return GestureDetector(
+                  onTap: () => onPick?.call('none'),
+                  child: _tile('بدون صوت', Nx.navyCard, on, Icons.volume_off_rounded),
+                );
+              }
+              final it = items[i - 1];
+              final on = activeId == it.$1;
+              return GestureDetector(
+                onTap: () => onPick?.call(it.$1),
+                child: _tile(it.$2, it.$3, on, Icons.graphic_eq_rounded),
+              );
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _tile(String label, Color tint, bool on, IconData icon) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Nx.rBtn),
+          border: Border.all(color: on ? Nx.cyan : Colors.white.withValues(alpha: 0.10), width: on ? 2 : 0.8),
+        ),
+        padding: const EdgeInsets.all(3),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Nx.rBtn - 4),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [tint, tint.withValues(alpha: 0.55)],
+            ),
+          ),
+          padding: const EdgeInsets.all(10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Icon(icon, size: 16, color: on ? Nx.cyan : Colors.white70),
+            Row(children: [
+              Expanded(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: 'Cairo',
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+              ),
+              if (on) const Icon(Icons.check_circle_rounded, size: 14, color: Nx.cyan),
+            ]),
+          ]),
+        ),
+      );
 }

@@ -63,6 +63,19 @@ void main() {
       AgpeyaV2Screen(mode: AgpeyaV2Mode.reading, audio: AgpeyaV2Audio.playing, sections: secs)));
   testWidgets('reading playing before', (t) => shoot(t, 'ag6-playing-before',
       AgpeyaBeforeScreen(mode: AgpeyaV2Mode.reading, audio: AgpeyaV2Audio.playing, sections: secs)));
+  Widget overReader(Widget sheet) => Stack(children: [
+        AgpeyaV2Screen(
+            mode: AgpeyaV2Mode.reading,
+            audio: AgpeyaV2Audio.playing,
+            sections: secs,
+            bg: AppState.bgById('photo-mist-mountains')),
+        Positioned.fill(child: Container(color: const Color(0x59000000))),
+        sheet,
+      ]);
+  testWidgets('bg sheet', (t) => shoot(t, 'ag8-bg-sheet',
+      overReader(const NxBackgroundSheet(activeId: 'photo-mist-mountains', family: 'amiri'))));
+  testWidgets('ambient sheet', (t) => shoot(t, 'ag9-ambient-sheet',
+      overReader(const NxAmbientSheet(activeId: 'rain'))));
   testWidgets('font sheet', (t) => shoot(t, 'ag7-font-sheet', Stack(children: [
         AgpeyaV2Screen(
             mode: AgpeyaV2Mode.reading,
