@@ -22,6 +22,8 @@ class NxReaderScreen extends StatelessWidget {
   final bool lightBackground;
   /// سكريم قوي تحت منطقة النص بس، والصورة تفضل باينة فوق وتحت.
   final bool strongScrim;
+  /// تعميق الخلفية كلها (0 = زي ما هي، 1 = كحلي كامل). الصورة تفضل باينة كشكل.
+  final double bgDim;
   final int activeVerse; // -1 = مفيش تحديد تلقائي
   final int? wordVerse; // الآية اللي فيها كلمة مميزة
   final int? wordIndex;
@@ -45,6 +47,7 @@ class NxReaderScreen extends StatelessWidget {
     this.tashkeel = true,
     this.lightBackground = false,
     this.strongScrim = false,
+    this.bgDim = 0,
     this.activeVerse = -1,
     this.wordVerse,
     this.wordIndex,
@@ -71,6 +74,12 @@ class NxReaderScreen extends StatelessWidget {
         child: Stack(children: [
           // طبقة قراءة: تغميق هادي تحت النص عشان يفضل هو العنصر البصري الأول،
           // حتى على خلفية فاتحة زي الضباب. مش تغميق كامل: 0.58 فوق و0.34 في النص.
+          if (bgDim > 0)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(color: Nx.navy.withValues(alpha: bgDim)),
+              ),
+            ),
           if (bg != null && !lightBackground && !strongScrim)
             Positioned.fill(
               child: IgnorePointer(

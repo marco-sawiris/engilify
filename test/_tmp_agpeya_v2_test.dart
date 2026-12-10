@@ -308,4 +308,31 @@ void main() {
           wordIndex: 2,
         ));
   });
+
+
+  for (final (nm, lvl) in [('ag26-dim-light', 0.25), ('ag27-dim-medium', 0.40), ('ag28-dim-strong', 0.55)]) {
+    testWidgets('reader dim $nm', (t) => shoot(t, nm, Stack(children: [
+          Positioned.fill(child: Image.asset('assets/bg/photo-mist-mountains.jpg', fit: BoxFit.cover)),
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: NxReaderScreen(
+                bookName: 'المزامير',
+                chapter: 1,
+                verses: const [
+                  'طُوبَى لِلرَّجُلِ الَّذِي لَمْ يَسْلُكْ فِي مَشُورَةِ الْأَشْرَارِ، وَفِي طَرِيقِ الْخُطَاةِ لَمْ يَقِفْ، وَفِي مَجْلِسِ الْمُسْتَهْزِئِينَ لَمْ يَجْلِسْ.',
+                  'لَكِنْ فِي نَامُوسِ الرَّبِّ مَسَرَّتُهُ، وَفِي نَامُوسِهِ يَلْهَجُ نَهَارًا وَلَيْلًا.',
+                  'فَيَكُونُ كَشَجَرَةٍ مَغْرُوسَةٍ عِنْدَ مَجَارِي الْمِيَاهِ، الَّتِي تُعْطِي ثَمَرَهَا فِي أَوَانِهِ، وَوَرَقُهَا لَا يَذْبُلُ. وَكُلُّ مَا يَصْنَعُهُ يَنْجَحُ.',
+                  'لَيْسَ كَذَلِكَ الْأَشْرَارُ، لَكِنَّهُمْ كَالْعُصَافَةِ الَّتِي تُذَرِّيهَا الرِّيحُ.',
+                ],
+                activeVerse: 1,
+                wordVerse: 1,
+                wordIndex: 2,
+                bg: AppState.bgById('photo-mist-mountains'),
+                bgDim: lvl,
+              ),
+            ),
+          ),
+        ])));
+  }
 }
