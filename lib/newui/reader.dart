@@ -1,16 +1,46 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import 'selection.dart';
 import 'tokens.dart';
 import 'tools.dart';
 import 'widgets.dart';
 
-/// شاشة القراءة بالشكل الجديد.
-/// الشريط العلوي ثابت أثناء التمرير: العنوان (سفر + إصحاح) على اليمين،
-/// وبعده من اليمين للشمال: علامة مرجعية، أدوات القراءة، حجم الخط،
-/// إعدادات القراءة، والرجوع آخر حاجة على الشمال.
-/// كل زرار ليه وظيفة — مفيش زرار بلا وظيفة.
-class NxReaderScreen extends StatelessWidget {
+/// بيانات مشغل الصوت اللي بيظهر تحت في شاشة القراءة.
+class NxReaderAudio {
+  final String readerName;
+  /// الموضع الحالي، زي «12:34 / 45:00».
+  final String position;
+  final bool playing;
+  /// نسبة التقدم 0..1.
+  final double progress;
+  /// سرعة التشغيل زي «1.0×».
+  final String speed;
+  /// مؤقت النوم شغّال ولا لأ.
+  final bool sleep;
+  const NxReaderAudio({
+    required this.readerName,
+    required this.position,
+    this.playing = false,
+    this.progress = 0,
+    this.speed = '1.0×',
+    this.sleep = false,
+  });
+}
+
+/// شاشة القراءة — تصميم جديد على بند 2 في المواصفة.
+///
+/// النص الكتابي هو محور الشاشة: مساحة قراءة واسعة، محاذاة يمين، تباعد أسطر
+/// مريح، ورقم كل آية بالسماوي في مربع صغير هادي في أول السطر. فوق: شريط اسم
+/// السفر والإصحاح مع تنقّل الإصحاحات، وتحت: مشغل الصوت (لو فيه تسجيل) وشريط
+/// الأدوات الزجاجي. الشريطين بيختفوا بهدوء وانت بتنزل في القراءة ويرجعوا أول
+/// ما تطلع فوق، عشان ميزحمش النص.
+///
+/// الوظائف كلها موجودة كـ callbacks من الشاشة الأم: حفظ الموضع وفتح الإصحاح
+/// عند الآية المحفوظة، تسجيل الإصحاح كمقروء، العلامات، البحث، التشكيل وحجم
+/// الخط، تحديد الآيات ونسخها ومشاركتها وتظليلها، الصوت ومزامنة الآية والكلمة،
+/// السرعة، الأصوات المحيطة، مؤقت النوم، وإعدادات الخلفية.
+class NxReaderScreen extends StatefulWidget {
   final String bookName;
   final int chapter;
   final List<String> verses;
@@ -18,15 +48,28 @@ class NxReaderScreen extends StatelessWidget {
 
   final bool bookmarked;
   final bool tashkeel;
-  /// خلفية فاتحة: النص يبقى كحلي غامق بدل الأبيض (حل «النص بيتلوّن حسب سطوع الخلفية»).
+  /// عدد إصحاحات السفر (للتنقّل ومن «الإصحاح 3 من 150»).
+  final int? chapterCount;
+  /// حجم خط النص (افتراضي 21).
+  final double fontSize;
+  /// الإصحاح اتسجل كمقروء.
+  final bool chapterRead;
+
+  /// خلفية فاتحة: النص يبقى كحلي غامق بدل الأبيض.
   final bool lightBackground;
   /// سكريم قوي تحت منطقة النص بس، والصورة تفضل باينة فوق وتحت.
   final bool strongScrim;
-  /// تعميق الخلفية كلها (0 = زي ما هي، 1 = كحلي كامل). الصورة تفضل باينة كشكل.
+  /// تعميق الخلفية كلها (0 = زي ما هي، 1 = كحلي كامل).
   final double bgDim;
+
   final int activeVerse; // -1 = مفيش تحديد تلقائي
   final int? wordVerse; // الآية اللي فيها كلمة مميزة
   final int? wordIndex;
+
+  /// الآيات المحددة (التحديد المتعدد). فاضية = مفيش تحديد.
+  final Set<int> selected;
+  /// مشغل الصوت، أو null لو الإصحاح مالوش تسجيل.
+  final NxReaderAudio? audio;
 
   final VoidCallback? onBack;
   final VoidCallback? onBookmark;
@@ -34,8 +77,19 @@ class NxReaderScreen extends StatelessWidget {
   final VoidCallback? onFont;
   final VoidCallback? onSettings;
   final VoidCallback? onSearch;
+  final VoidCallback? onPrevChapter;
+  final VoidCallback? onNextChapter;
   final void Function(int verse)? onLongPressVerse;
   final void Function(int verse)? onTapVerse;
+  final VoidCallback? onPlayPause;
+  final void Function(double value)? onSeek;
+  final VoidCallback? onSpeed;
+  final VoidCallback? onSleep;
+  final VoidCallback? onCopy;
+  final VoidCallback? onShare;
+  final VoidCallback? onHighlight;
+  final VoidCallback? onClearSelection;
+  final bool highlighted;
 
   const NxReaderScreen({
     super.key,
@@ -45,207 +99,547 @@ class NxReaderScreen extends StatelessWidget {
     this.bg,
     this.bookmarked = false,
     this.tashkeel = true,
+    this.chapterCount,
+    this.fontSize = 21,
+    this.chapterRead = false,
     this.lightBackground = false,
     this.strongScrim = false,
     this.bgDim = 0,
     this.activeVerse = -1,
     this.wordVerse,
     this.wordIndex,
+    this.selected = const {},
+    this.audio,
     this.onBack,
     this.onBookmark,
     this.onTools,
     this.onFont,
     this.onSettings,
     this.onSearch,
+    this.onPrevChapter,
+    this.onNextChapter,
     this.onLongPressVerse,
     this.onTapVerse,
+    this.onPlayPause,
+    this.onSeek,
+    this.onSpeed,
+    this.onSleep,
+    this.onCopy,
+    this.onShare,
+    this.onHighlight,
+    this.onClearSelection,
+    this.highlighted = false,
   });
 
+  @override
+  State<NxReaderScreen> createState() => _NxReaderScreenState();
+}
+
+class _NxReaderScreenState extends State<NxReaderScreen> {
   static final _tashkeelRe = RegExp('[\u0617-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]');
+
+  final _scroll = ScrollController();
+  final _keys = <int, GlobalKey>{};
+  bool _barsHidden = false;
+  double _lastOffset = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_onScroll);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant NxReaderScreen old) {
+    super.didUpdateWidget(old);
+    // الآية اللي بتتقرأ صوتيًا: الشاشة تروحلها لوحدها.
+    if (widget.activeVerse != old.activeVerse && widget.activeVerse >= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealActive());
+    }
+  }
+
+  void _revealActive() {
+    final ctx = _keys[widget.activeVerse]?.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(ctx,
+        duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic, alignment: 0.3);
+  }
+
+  /// الشريطين يختفوا بهدوء وانت بتنزل، ويرجعوا أول ما تطلع.
+  void _onScroll() {
+    final o = _scroll.offset;
+    final d = o - _lastOffset;
+    _lastOffset = o;
+    if (d > 6 && o > 60 && !_barsHidden) setState(() => _barsHidden = true);
+    if (d < -6 && _barsHidden) setState(() => _barsHidden = false);
+  }
 
   String _strip(String s) => s.replaceAll(_tashkeelRe, '');
 
   @override
   Widget build(BuildContext context) {
+    final selecting = widget.selected.isNotEmpty;
     return Scaffold(
       backgroundColor: Nx.navy,
       body: NxBackdrop(
-        bg: bg,
+        bg: widget.bg,
         child: Stack(children: [
-          // طبقة قراءة: تغميق هادي تحت النص عشان يفضل هو العنصر البصري الأول،
-          // حتى على خلفية فاتحة زي الضباب. مش تغميق كامل: 0.58 فوق و0.34 في النص.
-          if (bgDim > 0)
+          if (widget.bgDim > 0)
             Positioned.fill(
               child: IgnorePointer(
-                child: ColoredBox(color: Nx.navy.withValues(alpha: bgDim)),
+                child: ColoredBox(color: Nx.navy.withValues(alpha: widget.bgDim)),
               ),
             ),
-          if (bg != null && !lightBackground && !strongScrim)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Nx.navy.withValues(alpha: 0.58),
-                        Nx.navyDeep.withValues(alpha: 0.34),
-                        Nx.navyDeep.withValues(alpha: 0.46),
-                      ],
-                      stops: const [0.0, 0.45, 1.0],
-                    ),
+          // تغميق القراءة: النص هو العنصر البصري الأول.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: widget.strongScrim
+                        ? [
+                            Nx.navy.withValues(alpha: 0.10),
+                            Nx.navy.withValues(alpha: 0.86),
+                            Nx.navy.withValues(alpha: 0.86),
+                            Nx.navy.withValues(alpha: 0.20),
+                          ]
+                        : [
+                            Nx.navy.withValues(alpha: 0.62),
+                            Nx.navyDeep.withValues(alpha: 0.40),
+                            Nx.navyDeep.withValues(alpha: 0.52),
+                          ],
+                    stops: widget.strongScrim
+                        ? const [0.0, 0.06, 0.94, 1.0]
+                        : const [0.0, 0.45, 1.0],
                   ),
                 ),
               ),
             ),
-          if (strongScrim)
-            Positioned(
-              top: 64,
-              bottom: 92,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Nx.navy.withValues(alpha: 0.0),
-                        Nx.navy.withValues(alpha: 0.82),
-                        Nx.navy.withValues(alpha: 0.82),
-                        Nx.navy.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.05, 0.95, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          ),
           SafeArea(
-          bottom: false,
-          child: Column(children: [
-            _topBar(),
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 120),
-                itemCount: verses.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => _verse(i),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Center(
-                child: NxToolsCapsule(
-                  bookmarked: bookmarked,
-                  onSearch: onSearch,
-                  onBookmark: onBookmark,
-                  onFont: onFont,
-                  onSettings: onSettings,
-                  onMore: onTools,
+            bottom: false,
+            child: Column(children: [
+              AnimatedSlide(
+                offset: _barsHidden ? const Offset(0, -1.05) : Offset.zero,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                child: AnimatedOpacity(
+                  opacity: _barsHidden ? 0 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  child: _header(),
                 ),
               ),
-            ),
-          ]),
+              Expanded(child: _list()),
+              AnimatedSlide(
+                offset: _barsHidden && !selecting ? const Offset(0, 1.05) : Offset.zero,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                child: AnimatedOpacity(
+                  opacity: _barsHidden && !selecting ? 0 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  child: _bottom(selecting),
+                ),
+              ),
+            ]),
           ),
         ]),
       ),
     );
   }
 
-  Widget _topBar() => Container(
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: Nx.gutter),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Nx.hair))),
-        child: Row(children: [
-          Expanded(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(bookName,
-                  style: lightBackground ? Nx.h2.copyWith(color: Nx.navy) : Nx.h2,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
-              Text('الإصحاح ${Nx.arDigits('$chapter')}',
-                  style: lightBackground ? Nx.uiSmall.copyWith(color: Nx.navy.withValues(alpha: 0.75)) : Nx.uiSmall,
-                  maxLines: 1),
+  // --------------------------------------------------------------- الهيدر
+
+  Widget _header() {
+    final total = widget.chapterCount;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Nx.gutter, 4, Nx.gutter, 4),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: 46,
+            child: Row(children: [
+              NxIconButton(
+                  icon: Icons.arrow_forward_rounded, onTap: widget.onBack),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.bookName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontFamily: 'Cairo',
+                            color: Nx.ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2)),
+                    Text('الإصحاح ${widget.chapter}${total == null ? '' : ' من $total'}',
+                        maxLines: 1,
+                        style: const TextStyle(
+                            fontFamily: 'Cairo', color: Nx.ink45, fontSize: 10.5)),
+                  ],
+                ),
+              ),
+              if (widget.chapterRead)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.check_circle_rounded, size: 13, color: Nx.cyan),
+                    const SizedBox(width: 4),
+                    Text('مقروء',
+                        style: TextStyle(
+                            fontFamily: 'Cairo',
+                            color: Nx.cyan.withValues(alpha: 0.9),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700)),
+                  ]),
+                ),
             ]),
           ),
-          NxIconButton(
-              icon: bookmarked ? Icons.bookmark : Icons.bookmark_border,
-              active: bookmarked,
-              color: lightBackground ? Nx.navy : null,
-              onTap: onBookmark),
-          NxIconButton(icon: Icons.apps_rounded, color: lightBackground ? Nx.navy : null, onTap: onTools),
-          NxIconButton(icon: Icons.text_fields, color: lightBackground ? Nx.navy : null, onTap: onFont),
-          NxIconButton(icon: Icons.tune, color: lightBackground ? Nx.navy : null, onTap: onSettings),
-          NxIconButton(icon: Icons.arrow_forward_rounded, color: lightBackground ? Nx.navy : null, onTap: onBack),
+          const SizedBox(height: 2),
+          _chapterStrip(),
+          const SizedBox(height: 4),
         ]),
+      ),
+    );
+  }
+
+  /// شريط تنقّل الإصحاحات: إصحاح قبل، الحالي في النص، إصحاح بعد.
+  Widget _chapterStrip() => NxGlassCard(
+        radius: Nx.rBtn,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: SizedBox(
+          height: 40,
+          child: Row(children: [
+            _navBtn(Icons.chevron_right_rounded, widget.onPrevChapter, 'السابق'),
+            Expanded(
+              child: Center(
+                child: Text('الإصحاح ${widget.chapter}',
+                    maxLines: 1,
+                    style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        color: Nx.ink,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ),
+            _navBtn(Icons.chevron_left_rounded, widget.onNextChapter, 'التالي'),
+          ]),
+        ),
+      );
+
+  Widget _navBtn(IconData icon, VoidCallback? onTap, String tooltip) => Tooltip(
+        message: tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: SizedBox(
+            width: 44,
+            height: 36,
+            child: Icon(icon, size: 20, color: onTap == null ? Nx.ink25 : Nx.ink70),
+          ),
+        ),
+      );
+
+  // --------------------------------------------------------------- النص
+
+  Widget _list() => ListView.builder(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 24),
+        itemCount: widget.verses.length + 1,
+        itemBuilder: (_, i) {
+          if (i == widget.verses.length) return _chapterEnd();
+          return _verse(i);
+        },
       );
 
   Widget _verse(int i) {
-    final active = i == activeVerse;
-    final raw = verses[i];
-    final text = tashkeel ? raw : _strip(raw);
+    final active = i == widget.activeVerse;
+    final picked = widget.selected.contains(i);
+    final raw = widget.verses[i];
+    final text = widget.tashkeel ? raw : _strip(raw);
     final words = text.split(' ');
-    final ink = lightBackground ? Nx.navy : Nx.ink;
-    return GestureDetector(
-      onTap: onTapVerse == null ? null : () => onTapVerse!(i),
-      onLongPress: onLongPressVerse == null ? null : () => onLongPressVerse!(i),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Nx.rBtn),
-          color: active ? Nx.cyan.withValues(alpha: 0.10) : Colors.transparent,
-          border: Border.all(
-              color: active ? Nx.cyan.withValues(alpha: 0.28) : Colors.transparent, width: 0.9),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8, left: 6),
-              child: Text(Nx.arDigits('${i + 1}'),
-                  style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 12,
-                      height: 1.0,
-                      color: lightBackground ? Nx.navy : Nx.cyan,
-                      fontWeight: FontWeight.w700)),
-            ),
-            Expanded(
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: Text.rich(
-                  TextSpan(children: [
-                    for (var w = 0; w < words.length; w++)
-                      TextSpan(
-                        text: words[w] + (w == words.length - 1 ? '' : ' '),
-                        style: (wordVerse == i && wordIndex == w)
-                            ? TextStyle(backgroundColor: Nx.cyan.withValues(alpha: 0.22))
-                            : null,
-                      ),
-                  ]),
+    final ink = widget.lightBackground ? Nx.navy : Nx.ink;
+    final key = _keys.putIfAbsent(i, () => GlobalKey());
+
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.only(bottom: 2),
+      child: GestureDetector(
+        onTap: widget.onTapVerse == null ? null : () => widget.onTapVerse!(i),
+        onLongPress:
+            widget.onLongPressVerse == null ? null : () => widget.onLongPressVerse!(i),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: picked
+                ? Nx.cyan.withValues(alpha: 0.16)
+                : active
+                    ? Nx.cyan.withValues(alpha: 0.08)
+                    : Colors.transparent,
+            border: Border.all(
+                color: picked ? Nx.cyan.withValues(alpha: 0.45) : Colors.transparent,
+                width: 0.9),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // رقم الآية: سماوي هادي في أول السطر.
+              Padding(
+                padding: const EdgeInsets.only(top: 7, left: 8),
+                child: Container(
+                  width: 21,
+                  height: 21,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    color: Nx.cyan.withValues(alpha: active || picked ? 0.18 : 0.10),
+                  ),
+                  child: Text('${i + 1}',
+                      style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 10,
+                          height: 1.0,
+                          color: active || picked ? Nx.cyan : Nx.cyan.withValues(alpha: 0.85),
+                          fontWeight: FontWeight.w700)),
+                ),
+              ),
+              Expanded(
+                child: Directionality(
                   textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  style: Nx.scripture(size: 21, height: 2.0).copyWith(
-                    color: ink,
-                    shadows: lightBackground
-                        ? const []
-                        : [
-                            Shadow(
-                                color: const Color(0xFF02091A).withValues(alpha: 0.80),
-                                blurRadius: 7,
-                                offset: const Offset(0, 1)),
-                          ],
+                  child: Text.rich(
+                    TextSpan(children: [
+                      for (var w = 0; w < words.length; w++)
+                        TextSpan(
+                          text: words[w] + (w == words.length - 1 ? '' : ' '),
+                          style: (widget.wordVerse == i && widget.wordIndex == w)
+                              ? TextStyle(
+                                  backgroundColor: Nx.cyan.withValues(alpha: 0.22),
+                                  color: ink)
+                              : null,
+                        ),
+                    ]),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: Nx.scripture(size: widget.fontSize, height: 2.0).copyWith(
+                      color: ink,
+                      shadows: widget.lightBackground
+                          ? const []
+                          : [
+                              Shadow(
+                                  color: const Color(0xFF02091A).withValues(alpha: 0.80),
+                                  blurRadius: 7,
+                                  offset: const Offset(0, 1)),
+                            ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// آخر الإصحاح: تنقّل للإصحاح اللي بعده أو اللي قبله.
+  Widget _chapterEnd() => Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Row(children: [
+            Expanded(
+              child: NxGlassButton(
+                label: 'الإصحاح ${widget.chapter > 1 ? widget.chapter - 1 : 1}',
+                icon: Icons.chevron_right_rounded,
+                enabled: widget.onPrevChapter != null && widget.chapter > 1,
+                onTap: widget.onPrevChapter,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: NxGlassButton(
+                label: 'الإصحاح ${widget.chapter + 1}',
+                icon: Icons.chevron_left_rounded,
+                enabled: widget.onNextChapter != null,
+                onTap: widget.onNextChapter,
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  // -------------------------------------------------------------- الأسفل
+
+  Widget _bottom(bool selecting) => Padding(
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 6, Nx.gutter, 14),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (widget.audio != null) ...[
+              _player(widget.audio!),
+              const SizedBox(height: 10),
+            ],
+            if (selecting)
+              NxSelectionToolbar(
+                onCopy: widget.onCopy,
+                onShare: widget.onShare,
+                onHighlight: widget.onHighlight,
+                onBookmark: widget.onBookmark,
+                onClear: widget.onClearSelection,
+                bookmarked: widget.bookmarked,
+                highlighted: widget.highlighted,
+              )
+            else
+              NxToolsCapsule(
+                bookmarked: widget.bookmarked,
+                onSearch: widget.onSearch,
+                onBookmark: widget.onBookmark,
+                onFont: widget.onFont,
+                onSettings: widget.onSettings,
+                onMore: widget.onTools,
+              ),
+          ]),
+        ),
+      );
+
+  /// مشغل الصوت: القارئ، الموضع، تشغيل/إيقاف، سرعة، مؤقت نوم، وشريط تقدم.
+  Widget _player(NxReaderAudio a) => NxGlassCard(
+        radius: Nx.rCard,
+        padding: EdgeInsets.zero,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(
+            height: 56,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: widget.onPlayPause,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Nx.cyan.withValues(alpha: 0.16),
+                      border: Border.all(color: Nx.cyan.withValues(alpha: 0.40), width: 0.9),
+                    ),
+                    child: Icon(
+                        a.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        size: 22,
+                        color: Nx.cyan),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(a.readerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              color: Nx.ink,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700)),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(a.position,
+                            maxLines: 1,
+                            style: const TextStyle(
+                                fontFamily: 'Cairo', color: Nx.ink45, fontSize: 9.5)),
+                      ),
+                    ],
+                  ),
+                ),
+                _pill(a.speed, widget.onSpeed, active: a.speed != '1.0×'),
+                const SizedBox(width: 6),
+                _pill(null, widget.onSleep, icon: Icons.bedtime_outlined, active: a.sleep),
+              ]),
+            ),
+          ),
+          // شريط التقدم: بيتسحب للتنقل في الصوت.
+          LayoutBuilder(builder: (context, c) {
+            return GestureDetector(
+              onTapDown: widget.onSeek == null
+                  ? null
+                  : (d) => widget.onSeek!(
+                      (d.localPosition.dx / c.maxWidth).clamp(0.0, 1.0)),
+              onHorizontalDragUpdate: widget.onSeek == null
+                  ? null
+                  : (d) => widget.onSeek!(
+                      (d.localPosition.dx / c.maxWidth).clamp(0.0, 1.0)),
+              child: Container(
+                height: 14,
+                margin: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+                alignment: Alignment.center,
+                child: Stack(children: [
+                  Container(height: 3, color: Colors.white.withValues(alpha: 0.12)),
+                  FractionallySizedBox(
+                    widthFactor: a.progress.clamp(0.0, 1.0),
+                    child: Container(
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: Nx.cyan,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            );
+          }),
+        ]),
+      );
+
+  Widget _pill(String? label,
+          VoidCallback? onTap,
+          {IconData? icon, bool active = false}) =>
+      InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 9),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: active
+                ? Nx.cyan.withValues(alpha: 0.16)
+                : Colors.white.withValues(alpha: 0.07),
+            border: Border.all(
+                color: active
+                    ? Nx.cyan.withValues(alpha: 0.40)
+                    : Colors.white.withValues(alpha: 0.14),
+                width: 0.9),
+          ),
+          child: icon != null
+              ? Icon(icon, size: 14, color: active ? Nx.cyan : Nx.ink70)
+              : Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(label ?? '',
+                      style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: active ? Nx.cyan : Nx.ink70)),
+                ),
+        ),
+      );
 }

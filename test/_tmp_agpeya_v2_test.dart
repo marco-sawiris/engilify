@@ -382,6 +382,85 @@ void main() {
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
 
+  testWidgets('reader new design', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag62-reader-new',
+        NxReaderScreen(
+          bookName: book.name,
+          chapter: 23,
+          chapterCount: book.chapters.length,
+          verses: book.chapters[22],
+          chapterRead: true,
+          bookmarked: true,
+          activeVerse: 2,
+          wordVerse: 2,
+          wordIndex: 4,
+          audio: const NxReaderAudio(
+            readerName: 'بولس ملاك',
+            position: '12:34 / 45:00',
+            playing: true,
+            progress: 0.28,
+            speed: '1.25×',
+            sleep: true,
+          ),
+          onBack: () {},
+          onBookmark: () {},
+          onSearch: () {},
+          onTools: () {},
+          onFont: () {},
+          onSettings: () {},
+          onPrevChapter: () {},
+          onNextChapter: () {},
+          onPlayPause: () {},
+          onSeek: (_) {},
+          onSpeed: () {},
+          onSleep: () {},
+        ));
+  });
+
+  testWidgets('reader selection', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag63-reader-selection',
+        NxReaderScreen(
+          bookName: book.name,
+          chapter: 23,
+          chapterCount: book.chapters.length,
+          verses: book.chapters[22],
+          selected: const {0, 1},
+          activeVerse: 2,
+          audio: const NxReaderAudio(
+            readerName: 'بولس ملاك',
+            position: '12:34 / 45:00',
+            playing: false,
+            progress: 0.28,
+          ),
+          onBack: () {},
+          onBookmark: () {},
+          onSearch: () {},
+          onTools: () {},
+          onFont: () {},
+          onSettings: () {},
+          onPrevChapter: () {},
+          onNextChapter: () {},
+          onPlayPause: () {},
+          onSeek: (_) {},
+          onSpeed: () {},
+          onSleep: () {},
+          onCopy: () {},
+          onShare: () {},
+          onHighlight: () {},
+          onClearSelection: () {},
+        ));
+  });
+
   testWidgets('reader auto ink', (t) async {
     await t.runAsync(() => Bible.load());
     final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
