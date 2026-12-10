@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
 
 import 'about_content.dart';
+import 'ambient.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
 /// شاشة «عن التطبيق» بالشكل الجديد. كل النصوص جاية من `about_content.dart`
 /// وهي منقولة حرفيًا من الشاشة القديمة — مفيش نص جديد ومفيش نص اتغير.
 class NxAboutScreen extends StatelessWidget {
-  const NxAboutScreen({super.key, this.showBack = true});
+  const NxAboutScreen({super.key, this.showBack = true, this.ambient = false});
 
   final bool showBack;
+  /// إضاءة خلفية هادية ورا الكروت عشان الزجاج يبان على الكحلي السادة.
+  final bool ambient;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Nx.navy,
-      body: SafeArea(
+      body: Stack(children: [
+        if (ambient) const Positioned.fill(child: NxAmbient()),
+        SafeArea(
         bottom: false,
         child: Column(children: [
           NxTopBar(title: 'عن التطبيق', showBack: showBack),
@@ -34,7 +39,8 @@ class NxAboutScreen extends StatelessWidget {
             ),
           ),
         ]),
-      ),
+        ),
+      ]),
     );
   }
 

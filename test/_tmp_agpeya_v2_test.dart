@@ -342,4 +342,7 @@ void main() {
   testWidgets('glass compare', (t) => shoot(t, 'ag30-glass-compare', const NxGlassCompare()));
 
   testWidgets('glass triptych', (t) => shoot(t, 'ag31-glass-triptych', const NxGlassTriptych()));
+
+  testWidgets('about before', (t) => shoot(t, 'ag32-about-before', const NxAboutScreen()));
+  testWidgets('about ambient', (t) => shoot(t, 'ag33-about-ambient', const NxAboutScreen(ambient: true)));
 }
