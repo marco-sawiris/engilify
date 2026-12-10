@@ -5,10 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
+import 'package:engilify/bible.dart';
 import 'package:engilify/screens/agpeya_v2_screen.dart';
 import 'package:engilify/screens/_agpeya_before_tmp.dart' show AgpeyaBeforeScreen;
 import 'package:engilify/newui/sheets.dart';
 import 'package:engilify/newui/tools.dart';
+import 'package:engilify/newui/reader.dart';
+import 'package:engilify/newui/audio_player_old_tmp.dart';
+import 'package:engilify/newui/audio_player.dart';
 import 'package:engilify/newui/selection.dart';
 import 'package:engilify/newui/tokens.dart';
 
@@ -121,6 +125,67 @@ void main() {
         Positioned.fill(child: Container(color: const Color(0x59000000))),
         const NxToolsSheet(),
       ])));
+  testWidgets('reader layout', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag13-reader-layout',
+        NxReaderScreen(
+          bookName: book.name,
+          chapter: 1,
+          verses: book.chapters[0],
+          bg: AppState.bgById('photo-mist-mountains'),
+          bookmarked: true,
+          tashkeel: true,
+          activeVerse: 1,
+          wordVerse: 1,
+          wordIndex: 2,
+        ));
+  });
+  for (final (nm, asset) in [
+    ('ag14-glass-new-mist', 'assets/bg/photo-mist-mountains.jpg'),
+    ('ag15-glass-new-sea', 'assets/bg/ph-sea.jpg')
+  ]) {
+    testWidgets(nm, (t) => shoot(t, nm, Stack(children: [
+          Positioned.fill(child: Image.asset(asset, fit: BoxFit.cover)),
+          Positioned(
+              left: 0,
+              right: 0,
+              bottom: 60,
+              child: Material(
+                type: MaterialType.transparency,
+                child: const NxAudioPlayer(
+                    title: 'المزمور الحادي والعشرون',
+                    position: '01:20',
+                    duration: '04:41',
+                    progress: 0.29,
+                    playing: true),
+              )),
+        ])));
+  }
+  for (final (nm, asset) in [
+    ('ag16-glass-old-mist', 'assets/bg/photo-mist-mountains.jpg'),
+    ('ag17-glass-old-sea', 'assets/bg/ph-sea.jpg')
+  ]) {
+    testWidgets(nm, (t) => shoot(t, nm, Stack(children: [
+          Positioned.fill(child: Image.asset(asset, fit: BoxFit.cover)),
+          Positioned(
+              left: 0,
+              right: 0,
+              bottom: 60,
+              child: Material(
+                type: MaterialType.transparency,
+                child: const NxAudioPlayerOld(
+                    title: 'المزمور الحادي والعشرون',
+                    position: '01:20',
+                    duration: '04:41',
+                    progress: 0.29,
+                    playing: true),
+              )),
+        ])));
+  }
   testWidgets('bg sheet', (t) => shoot(t, 'ag8-bg-sheet',
       overReader(const NxBackgroundSheet(activeId: 'photo-mist-mountains', family: 'amiri'))));
   testWidgets('ambient sheet', (t) => shoot(t, 'ag9-ambient-sheet',

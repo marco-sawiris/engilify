@@ -37,7 +37,7 @@ class NxGlassSheet extends StatelessWidget {
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(Nx.rCardBig)),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            filter: ImageFilter.blur(sigmaX: 38, sigmaY: 38),
             child: Material(
               type: MaterialType.transparency,
               child: Container(
@@ -47,13 +47,13 @@ class NxGlassSheet extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.16),
-                    const Color(0xFF0A1F42).withValues(alpha: 0.72),
-                    const Color(0xFF061733).withValues(alpha: 0.82),
+                    Colors.white.withValues(alpha: 0.13),
+                    const Color(0xFF20C7E8).withValues(alpha: 0.05),
+                    const Color(0xFF071B3B).withValues(alpha: 0.28),
                   ],
                   stops: const [0.0, 0.4, 1.0],
                 ),
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.22), width: 0.9)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.32), width: 0.9),
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const SizedBox(height: 10),

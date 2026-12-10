@@ -30,7 +30,7 @@ class NxToolsCapsule extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
@@ -39,17 +39,17 @@ class NxToolsCapsule extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.14),
-                  const Color(0xFF0A1F42).withValues(alpha: 0.58),
-                  const Color(0xFF061733).withValues(alpha: 0.64),
+                  Colors.white.withValues(alpha: 0.13),
+                  const Color(0xFF20C7E8).withValues(alpha: 0.05),
+                  const Color(0xFF071B3B).withValues(alpha: 0.20),
                 ],
                 stops: const [0.0, 0.42, 1.0],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.8),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.34), width: 0.8),
               boxShadow: [
                 BoxShadow(
-                    color: const Color(0xFF02091A).withValues(alpha: 0.42),
-                    blurRadius: 22,
+                    color: const Color(0xFF02091A).withValues(alpha: 0.24),
+                    blurRadius: 24,
                     offset: const Offset(0, 6)),
               ],
             ),

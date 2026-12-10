@@ -199,15 +199,15 @@ class NxAudioPlayer extends StatelessWidget {
           borderRadius: BorderRadius.circular(Nx.rCard),
           boxShadow: [
             BoxShadow(
-                color: const Color(0xFF02091A).withValues(alpha: 0.45),
-                blurRadius: 24,
+                color: const Color(0xFF02091A).withValues(alpha: 0.26),
+                blurRadius: 28,
                 offset: const Offset(0, 10)),
           ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(Nx.rCard),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+            filter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Nx.rCard),
@@ -215,13 +215,13 @@ class NxAudioPlayer extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.14),
-                    const Color(0xFF0A1F42).withValues(alpha: 0.58),
-                    const Color(0xFF061733).withValues(alpha: 0.64),
+                    Colors.white.withValues(alpha: 0.13),
+                    const Color(0xFF20C7E8).withValues(alpha: 0.05),
+                    const Color(0xFF071B3B).withValues(alpha: 0.20),
                   ],
                   stops: const [0.0, 0.45, 1.0],
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.8),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.34), width: 0.8),
               ),
               child: Stack(children: [
                 // حافة فاتحة رفيعة من فوق بس

@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import 'tokens.dart';
+import 'tools.dart';
+import 'widgets.dart';
+
+/// شاشة القراءة بالشكل الجديد.
+/// الشريط العلوي ثابت أثناء التمرير: العنوان (سفر + إصحاح) على اليمين،
+/// وبعده من اليمين للشمال: علامة مرجعية، أدوات القراءة، حجم الخط،
+/// إعدادات القراءة، والرجوع آخر حاجة على الشمال.
+/// كل زرار ليه وظيفة — مفيش زرار بلا وظيفة.
+class NxReaderScreen extends StatelessWidget {
+  final String bookName;
+  final int chapter;
+  final List<String> verses;
+  final BgTheme? bg;
+
+  final bool bookmarked;
+  final bool tashkeel;
+  final int activeVerse; // -1 = مفيش تحديد تلقائي
+  final int? wordVerse; // الآية اللي فيها كلمة مميزة
+  final int? wordIndex;
+
+  final VoidCallback? onBack;
+  final VoidCallback? onBookmark;
+  final VoidCallback? onTools;
+  final VoidCallback? onFont;
+  final VoidCallback? onSettings;
+  final VoidCallback? onSearch;
+  final void Function(int verse)? onLongPressVerse;
+  final void Function(int verse)? onTapVerse;
+
+  const NxReaderScreen({
+    super.key,
+    required this.bookName,
+    required this.chapter,
+    required this.verses,
+    this.bg,
+    this.bookmarked = false,
+    this.tashkeel = true,
+    this.activeVerse = -1,
+    this.wordVerse,
+    this.wordIndex,
+    this.onBack,
+    this.onBookmark,
+    this.onTools,
+    this.onFont,
+    this.onSettings,
+    this.onSearch,
+    this.onLongPressVerse,
+    this.onTapVerse,
+  });
+
+  static final _tashkeelRe = RegExp('[\u0617-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]');
+
+  String _strip(String s) => s.replaceAll(_tashkeelRe, '');
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Nx.navy,
+      body: NxBackdrop(
+        bg: bg,
+        child: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            _topBar(),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 120),
+                itemCount: verses.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (_, i) => _verse(i),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Center(
+                child: NxToolsCapsule(
+                  bookmarked: bookmarked,
+                  onSearch: onSearch,
+                  onBookmark: onBookmark,
+                  onFont: onFont,
+                  onSettings: onSettings,
+                  onMore: onTools,
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar() => Container(
+        height: 64,
+        padding: const EdgeInsets.symmetric(horizontal: Nx.gutter),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Nx.hair))),
+        child: Row(children: [
+          Expanded(
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(bookName, style: Nx.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text('الإصحاح ${Nx.arDigits('$chapter')}', style: Nx.uiSmall, maxLines: 1),
+            ]),
+          ),
+          NxIconButton(
+              icon: bookmarked ? Icons.bookmark : Icons.bookmark_border,
+              active: bookmarked,
+              onTap: onBookmark),
+          NxIconButton(icon: Icons.apps_rounded, onTap: onTools),
+          NxIconButton(icon: Icons.text_fields, onTap: onFont),
+          NxIconButton(icon: Icons.tune, onTap: onSettings),
+          NxIconButton(icon: Icons.arrow_forward_rounded, onTap: onBack),
+        ]),
+      );
+
+  Widget _verse(int i) {
+    final active = i == activeVerse;
+    final raw = verses[i];
+    final text = tashkeel ? raw : _strip(raw);
+    final words = text.split(' ');
+    return GestureDetector(
+      onTap: onTapVerse == null ? null : () => onTapVerse!(i),
+      onLongPress: onLongPressVerse == null ? null : () => onLongPressVerse!(i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Nx.rBtn),
+          color: active ? Nx.cyan.withValues(alpha: 0.10) : Colors.transparent,
+          border: Border.all(
+              color: active ? Nx.cyan.withValues(alpha: 0.28) : Colors.transparent, width: 0.9),
+        ),
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(
+                text: '${Nx.arDigits('${i + 1}')} ',
+                style: const TextStyle(
+                    fontFamily: 'Cairo', fontSize: 12, color: Nx.cyan, fontWeight: FontWeight.w700)),
+            for (var w = 0; w < words.length; w++)
+              TextSpan(
+                text: words[w] + (w == words.length - 1 ? '' : ' '),
+                style: (wordVerse == i && wordIndex == w)
+                    ? TextStyle(backgroundColor: Nx.cyan.withValues(alpha: 0.22))
+                    : null,
+              ),
+          ]),
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right,
+          style: Nx.scripture(size: 21, height: 2.0),
+        ),
+      ),
+    );
+  }
+}
