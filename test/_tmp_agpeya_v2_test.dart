@@ -978,6 +978,8 @@ void main() {
   testWidgets('ag141 bible books', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
     await shoot(t, 'ag141-bible-books', const NxBibleBooksScreen(),
         before: settleImages);
   });
@@ -985,6 +987,8 @@ void main() {
   testWidgets('ag142 bible books scrolled', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
     await shoot(t, 'ag142-bible-books-2', const NxBibleBooksScreen(),
         before: (t) async {
       await settleImages(t);
@@ -997,7 +1001,22 @@ void main() {
   testWidgets('ag143 bible books nt', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
     await shoot(t, 'ag143-bible-books-nt', const NxBibleBooksScreen(ot: false),
+        before: settleImages);
+  });
+
+  testWidgets('ag144 bible books list short', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'list';
+    AppState.bookNameStyle.value = 'short';
+    addTearDown(() {
+      AppState.booksLayout.value = 'grid';
+      AppState.bookNameStyle.value = 'full';
+    });
+    await shoot(t, 'ag144-bible-books-list', const NxBibleBooksScreen(),
         before: settleImages);
   });
 

@@ -227,6 +227,10 @@ class AppState {
   static final partNav = ValueNotifier<String>('fab');
   static final booksLayout = ValueNotifier<String>('list');
 
+  /// شكل اسم السفر على كروت الكتاب المقدس: 'full' الاسم الكامل
+  /// («سفر صموئيل الأول»)، 'short' الاسم المختصر («صموئيل الأول»).
+  static final bookNameStyle = ValueNotifier<String>('full');
+
   /// عرض إصحاحات السفر: قائمة أو شبكة دواير. الاختيار بيتحفظ.
   static final chapterLayout = ValueNotifier<String>('list');
 
@@ -277,6 +281,7 @@ class AppState {
     fontFamily.value = prefs.getString('font_family') ?? 'amiri';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
+    bookNameStyle.value = prefs.getString('book_name_style') ?? 'full';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
     lastBook = prefs.getString('lastBook') ?? '';
@@ -417,6 +422,11 @@ class AppState {
   static void setBooksLayout(String v) {
     booksLayout.value = v;
     prefs.setString('books_layout', v);
+  }
+
+  static void setBookNameStyle(String v) {
+    bookNameStyle.value = v;
+    prefs.setString('book_name_style', v);
   }
 
   static void setChapterLayout(String v) {

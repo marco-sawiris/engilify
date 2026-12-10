@@ -7,6 +7,7 @@ import '../glass.dart' show PressScale;
 import '../liquid_glass.dart' show RefGlass;
 import '../reading_plan.dart' show uiNum;
 import '../screens/bible_screen.dart' show bookHeaderAsset;
+import '../screens/nx_port_button.dart';
 import '../screens/reader_screen.dart';
 import '../screens/search_screen.dart';
 import 'tokens.dart';
@@ -150,48 +151,64 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     return NxScaffold(
       title: 'الكتاب المقدس',
       showBack: true,
-      child: FutureBuilder<void>(
-        future: Bible.load(),
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(color: Nx.cyan, strokeWidth: 2),
-            );
-          }
-          final books = Bible.books;
-          final recent = _recentChapters;
-          final otCount = books.where((b) => b.ot).length;
-          final ntCount = books.where((b) => !b.ot).length;
-          final shown = books.where((b) => b.ot == _ot).toList();
-          final chapters = shown.fold<int>(0, (a, b) => a + b.chapterCount);
-          final cats = _ot ? _otCategories : _ntCategories;
+      child: ValueListenableBuilder<String>(
+        valueListenable: AppState.booksLayout,
+        builder: (context, layout, _) => ValueListenableBuilder<String>(
+          valueListenable: AppState.bookNameStyle,
+          builder: (context, nameStyle, __) => FutureBuilder<void>(
+            future: Bible.load(),
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: Nx.cyan,
+                    strokeWidth: 2,
+                  ),
+                );
+              }
+              final books = Bible.books;
+              final recent = _recentChapters;
+              final otCount = books.where((b) => b.ot).length;
+              final ntCount = books.where((b) => !b.ot).length;
+              final shown = books.where((b) => b.ot == _ot).toList();
+              final chapters = shown.fold<int>(0, (a, b) => a + b.chapterCount);
+              final cats = _ot ? _otCategories : _ntCategories;
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 28),
-            children: [
-              _testaments(otCount, ntCount),
-              const SizedBox(height: 12),
-              _searchRow(),
-              if (recent.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                const NxSectionLabel('آخر قراءاتك'),
-                const SizedBox(height: 10),
-                _recentStrip(recent),
-              ],
-              const SizedBox(height: 16),
-              for (final cat in cats) ...[
-                _category(cat.$1, cat.$2, books, recent),
-                const SizedBox(height: 14),
-              ],
-              Center(
-                child: Text(
-                  '${uiNum(shown.length)} سفر · ${uiNum(chapters)} إصحاح',
-                  style: Nx.uiSmall.copyWith(color: Nx.ink45),
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  Nx.gutter,
+                  10,
+                  Nx.gutter,
+                  28,
                 ),
-              ),
-            ],
-          );
-        },
+                children: [
+                  _testaments(otCount, ntCount),
+                  const SizedBox(height: 12),
+                  _searchRow(),
+                  const SizedBox(height: 10),
+                  _viewControls(),
+                  if (recent.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    const NxSectionLabel('آخر قراءاتك'),
+                    const SizedBox(height: 10),
+                    _recentStrip(recent),
+                  ],
+                  const SizedBox(height: 16),
+                  for (final cat in cats) ...[
+                    _category(cat.$1, cat.$2, books, recent),
+                    const SizedBox(height: 14),
+                  ],
+                  Center(
+                    child: Text(
+                      '${uiNum(shown.length)} سفر · ${uiNum(chapters)} إصحاح',
+                      style: Nx.uiSmall.copyWith(color: Nx.ink45),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -273,84 +290,110 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     ),
   );
 
-  // ------------------------------------------------------- آخر قراءاتك
+  // --------------------------------------------------- شكل العرض والأسماء
 
-  Widget _recentStrip(Map<int, int> recent) {
-    final entries = recent.entries.take(3).toList();
-    // شريط صغير: أصغر من كروت الأسفار بكتير، ومربوط على ناحية البداية.
-    return LayoutBuilder(
-      builder: (context, c) {
-        const gap = 8.0;
-        final w = ((c.maxWidth - gap * 2) / 3).clamp(0.0, 108.0);
-        return Row(
-          children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) const SizedBox(width: gap),
-              SizedBox(
-                width: w,
-                child: _recentCard(entries[i].key, entries[i].value),
-              ),
-            ],
+  /// اختيار المستخدم: شبكة أو قايمة، واسم كامل أو مختصر. الاتنين بيتحفظوا
+  /// في AppState ويفضلوا زي ما هما لما يفتح التطبيق تاني.
+  Widget _viewControls() {
+    Widget seg(
+      List<(String, String, IconData?)> opts,
+      String value,
+      ValueChanged<String> onPick,
+    ) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final o in opts) ...[
+            if (o != opts.first) const SizedBox(width: 4),
+            Builder(
+              builder: (_) {
+                final on = o.$1 == value;
+                return PressScale(
+                  onTap: () => onPick(o.$1),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: o.$3 == null ? 9 : 7,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: on
+                          ? Nx.cyan.withValues(alpha: 0.16)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (o.$3 != null)
+                          Icon(o.$3, size: 16, color: on ? Nx.cyan : Nx.ink70),
+                        if (o.$3 != null && o.$2.isNotEmpty)
+                          const SizedBox(width: 4),
+                        if (o.$2.isNotEmpty)
+                          Text(
+                            o.$2,
+                            style: Nx.uiSmall.copyWith(
+                              fontSize: 11,
+                              fontWeight: on
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: on ? Nx.cyan : Nx.ink70,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ],
-        );
-      },
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        NxGlassCard(
+          padding: const EdgeInsets.all(4),
+          child: seg(
+            const [
+              ('grid', '', Icons.grid_view_rounded),
+              ('list', '', Icons.view_list_rounded),
+            ],
+            AppState.booksLayout.value,
+            AppState.setBooksLayout,
+          ),
+        ),
+        const SizedBox(width: 8),
+        NxGlassCard(
+          padding: const EdgeInsets.all(4),
+          child: seg(
+            const [('full', 'نص كامل', null), ('short', 'اختصار', null)],
+            AppState.bookNameStyle.value,
+            AppState.setBookNameStyle,
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _recentCard(int index, int chapter) {
-    if (index < 0 || index >= Bible.books.length) return const SizedBox();
-    final b = Bible.books[index];
-    return PressScale(
-      onTap: () => _openBook(index, chapter),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: RefGlass.fill,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: RefGlass.borderAlpha),
-            width: RefGlass.borderWidth,
+  // ------------------------------------------------------- آخر قراءاتك
+
+  /// «آخر قراءاتك»: أزرار زجاج نصّية بس، بنفس زر التطبيق (NxPortButton)،
+  /// من غير صور، وكل زر بيفتح آخر إصحاح وقفت عنده.
+  Widget _recentStrip(Map<int, int> recent) {
+    final entries = recent.entries.take(3).toList();
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.start,
+      children: [
+        for (final e in entries)
+          NxPortButton(
+            label: '${Bible.books[e.key].name} ${uiNum(e.value)}',
+            em: 12.5,
+            onTap: () => _openBook(e.key, e.value),
           ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Image.asset(
-                bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg',
-                height: 36,
-                fit: BoxFit.cover,
-                alignment: Alignment.centerLeft,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(7, 5, 7, 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      b.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Nx.uiSmall.copyWith(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: Nx.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      'الإصحاح ${uiNum(chapter)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Nx.uiSmall.copyWith(fontSize: 8.5, color: Nx.cyan),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -368,62 +411,67 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
       if (i >= 0) items.add(i);
     }
     if (items.isEmpty) return const SizedBox.shrink();
+    final grid = AppState.booksLayout.value == 'grid';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NxSectionLabel('$title · ${uiNum(items.length)}'),
         const SizedBox(height: 10),
-        LayoutBuilder(
-          builder: (context, c) {
-            const gap = 10.0;
-            final w = (c.maxWidth - gap) / 2;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final i in items)
-                  SizedBox(
-                    width: w,
-                    child: _bookCard(i, books[i], recent[i] ?? 0),
-                  ),
+        if (grid)
+          LayoutBuilder(
+            builder: (context, c) {
+              const gap = 10.0;
+              final w = (c.maxWidth - gap) / 2;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final i in items)
+                    SizedBox(
+                      width: w,
+                      child: _bookCard(i, books[i], recent[i] ?? 0, grid: true),
+                    ),
+                ],
+              );
+            },
+          )
+        else
+          Column(
+            children: [
+              for (var k = 0; k < items.length; k++) ...[
+                if (k > 0) const SizedBox(height: 8),
+                _bookCard(
+                  items[k],
+                  books[items[k]],
+                  recent[items[k]] ?? 0,
+                  grid: false,
+                ),
               ],
-            );
-          },
-        ),
+            ],
+          ),
       ],
     );
   }
 
-  /// اسم السفر على الكارت: الاسم الكامل لو بيمشي في سطرين، والأسماء الطويلة
-  /// (رسائل بولس) بتتكتب «رسالة + الاسم + الترتيب» عشان ما تتقطعش بنقط.
-  static const _ordinals = [
-    'الأول',
-    'الثاني',
-    'الثالث',
-    'الأولى',
-    'الثانية',
-    'الثالثة',
-  ];
-
+  /// اسم السفر على الكارت حسب اختيار المستخدم: الاسم الكامل زي ما هو في
+  /// بيانات التطبيق، أو الاسم المختصر.
   String _cardName(Book b) {
-    final ls = kBookNameLines[b.name] ?? [b.name];
-    final full = ls.join(' ');
-    if (full.length <= 23) return full;
-    var last = ls.last;
-    for (final p in ['إلى أهل ', 'إلى ']) {
-      if (last.startsWith(p)) {
-        last = last.substring(p.length);
-        break;
-      }
-    }
-    final kind = ls.first.split(' ').first;
-    final ord = ls.length >= 3 ? ls[ls.length - 2] : '';
-    return _ordinals.contains(ord) ? '$kind $last $ord' : '$kind $last';
+    if (AppState.bookNameStyle.value == 'short') return b.name;
+    return (kBookNameLines[b.name] ?? [b.name]).join(' ');
   }
 
-  Widget _bookCard(int index, Book b, int recentChapter) {
+  /// صور فيها هالة أو أدوات فاتحة جنب الكتابة، فبتحتاج تظليل أقوى شوية
+  /// عشان الاسم يفضل واضح.
+  static const _strongScrim = {
+    'hdr_samuel1.webp',
+    'hdr_chron1.webp',
+    'hdr_kings2.webp',
+  };
+
+  Widget _bookCard(int index, Book b, int recentChapter, {required bool grid}) {
     final name = _cardName(b);
     final asset = bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg';
+    final strongScrim = _strongScrim.any(asset.endsWith);
     // الصورة مالية الكارت، والشخصية دايمًا على شمال الصورة، فبناخد الجزء
     // الشمال منها والكتابة بتقعد على الفاضي اللي على اليمين.
     return PressScale(
@@ -439,7 +487,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(Nx.rCard),
           child: AspectRatio(
-            aspectRatio: 16 / 9,
+            aspectRatio: grid ? 16 / 9 : 16 / 5,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -448,14 +496,19 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                   fit: BoxFit.cover,
                   alignment: Alignment.centerLeft,
                 ),
-                // سكرم خفيف من ناحية الكتابة بس، عشان الاسم يبان على أي صورة.
-                const DecoratedBox(
+                // تظليل من ناحية الكتابة بس، عشان الاسم يبان على أي صورة.
+                DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.centerRight,
                       end: Alignment.centerLeft,
-                      colors: [Color(0xD90A1526), Color(0x000A1526)],
-                      stops: [0.0, 0.68],
+                      colors: [
+                        strongScrim
+                            ? const Color(0xF20A1526)
+                            : const Color(0xD90A1526),
+                        const Color(0x000A1526),
+                      ],
+                      stops: [0.0, strongScrim ? 0.80 : 0.68],
                     ),
                   ),
                 ),
@@ -466,7 +519,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: FractionallySizedBox(
-                      widthFactor: 0.54,
+                      widthFactor: grid ? 0.54 : 0.58,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
