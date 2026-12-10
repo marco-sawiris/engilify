@@ -518,6 +518,69 @@ void main() {
         ));
   });
 
+  for (final fam in ['Amiri', 'Cairo', 'Almarai']) {
+    testWidgets('font sheet $fam', (t) async {
+      await t.runAsync(() => Bible.load());
+      final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+      final book = Bible.books[bi];
+      await shoot(
+          t,
+          'ag74-font-sheet-$fam',
+          Stack(children: [
+            Positioned.fill(
+              child: NxReaderScreen(
+                bookName: book.name,
+                chapter: 23,
+                chapterCount: book.chapters.length,
+                verses: book.chapters[22],
+                fontFamily: fam,
+                onBack: () {},
+                onBookmark: () {},
+                onSearch: () {},
+                onTools: () {},
+                onFont: () {},
+                onSettings: () {},
+                onPrevChapter: () {},
+                onNextChapter: () {},
+              ),
+            ),
+            Positioned.fill(child: Container(color: const Color(0x59000000))),
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: NxFontSheet(family: fam.toLowerCase()),
+              ),
+            ),
+          ]));
+    });
+  }
+
+  testWidgets('reader font family follows the pick', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    for (final fam in ['Amiri', 'Cairo', 'Almarai']) {
+      await shoot(
+          t,
+          'ag75-reader-${fam.toLowerCase()}',
+          NxReaderScreen(
+            bookName: book.name,
+            chapter: 23,
+            chapterCount: book.chapters.length,
+            verses: book.chapters[22],
+            fontFamily: fam,
+            onBack: () {},
+            onBookmark: () {},
+            onSearch: () {},
+            onTools: () {},
+            onFont: () {},
+            onSettings: () {},
+            onPrevChapter: () {},
+            onNextChapter: () {},
+          ));
+    }
+  });
+
   testWidgets('reader selection', (t) async {
     await t.runAsync(() => Bible.load());
     final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));

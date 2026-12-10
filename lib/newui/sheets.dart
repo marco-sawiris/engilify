@@ -118,7 +118,10 @@ class _NxFontSheetState extends State<NxFontSheet> {
   late double _weight = widget.weight;
   late String _family = widget.family;
 
-  static const _familyNames = {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'};
+  /// العائلة الحقيقية اللي بتترسم بيها المعاينة، والاسم اللي بيتكتب على الشريحة
+  /// (نفس أسامي الشاشة القديمة: القاهرة / أميري / المراعي، وكل اسم مكتوب بخطه).
+  static const _familyFont = {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'};
+  static const _familyLabel = {'cairo': 'القاهرة', 'amiri': 'أميري', 'almarai': 'المراعي'};
 
   String get _sizeLabel {
     final v = (_size - 14) / 16; // 14..30
@@ -128,16 +131,14 @@ class _NxFontSheetState extends State<NxFontSheet> {
     return 'كبير جدًا';
   }
 
-  String get _weightLabel {
-    if (_weight < 0.25) return 'خفيف';
-    if (_weight < 0.5) return 'عادي';
-    if (_weight < 0.75) return 'عريض';
-    return 'عريض جدًا';
-  }
+  /// وزن النص في التطبيق 3 درجات بس (خفيف/عادي/عريض)، فالليبل بيتحدد بالدرجة
+  /// اللي السلايدر واقف عليها مش بنص الكلمة.
+  String get _weightLabel =>
+      const ['خفيف', 'عادي', 'عريض'][(_weight * 2).round().clamp(0, 2)];
 
   @override
   Widget build(BuildContext context) {
-    final family = _familyNames[_family] ?? 'Amiri';
+    final family = _familyFont[_family] ?? 'Amiri';
     return NxGlassSheet(
       title: 'حجم ووزن الخط',
       child: Padding(
@@ -160,7 +161,11 @@ class _NxFontSheetState extends State<NxFontSheet> {
                   fontFamily: family,
                   fontSize: _size,
                   height: 1.9,
-                  fontWeight: FontWeight.values[(_weight * 6).round().clamp(0, 6) * 1],
+                  fontWeight: const [
+                    FontWeight.w400,
+                    FontWeight.w500,
+                    FontWeight.w700,
+                  ][(_weight * 2).round().clamp(0, 2)],
                   color: Nx.ink,
                 )),
           ),
@@ -196,9 +201,9 @@ class _NxFontSheetState extends State<NxFontSheet> {
                           color: _family == f ? Nx.cyan.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.10),
                           width: 0.9),
                     ),
-                    child: Text(_familyNames[f] ?? f,
+                    child: Text(_familyLabel[f] ?? f,
                         style: TextStyle(
-                            fontFamily: _familyNames[f] ?? f,
+                            fontFamily: _familyFont[f] ?? f,
                             color: _family == f ? Nx.cyan : Nx.ink70,
                             fontSize: 13,
                             fontWeight: FontWeight.w700)),
@@ -284,7 +289,10 @@ class NxBackgroundSheet extends StatelessWidget {
     this.onFamily,
   });
 
-  static const _familyNames = {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'};
+  /// العائلة الحقيقية اللي بتترسم بيها المعاينة، والاسم اللي بيتكتب على الشريحة
+  /// (نفس أسامي الشاشة القديمة: القاهرة / أميري / المراعي، وكل اسم مكتوب بخطه).
+  static const _familyFont = {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'};
+  static const _familyLabel = {'cairo': 'القاهرة', 'amiri': 'أميري', 'almarai': 'المراعي'};
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +406,7 @@ class NxBackgroundSheet extends StatelessWidget {
               style: TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 11, height: 1.0)),
           const SizedBox(height: 8),
           Row(children: [
-            for (final f in _familyNames.keys) ...[
+            for (final f in _familyFont.keys) ...[
               Expanded(
                 child: GestureDetector(
                   onTap: () => onFamily?.call(f),
@@ -414,16 +422,16 @@ class NxBackgroundSheet extends StatelessWidget {
                               : Colors.white.withValues(alpha: 0.10),
                           width: 0.9),
                     ),
-                    child: Text(_familyNames[f]!,
+                    child: Text(_familyLabel[f]!,
                         style: TextStyle(
-                            fontFamily: _familyNames[f],
+                            fontFamily: _familyFont[f],
                             color: family == f ? Nx.cyan : Nx.ink70,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700)),
                   ),
                 ),
               ),
-              if (f != _familyNames.keys.last) const SizedBox(width: 8),
+              if (f != _familyFont.keys.last) const SizedBox(width: 8),
             ],
           ]),
         ]),
@@ -529,4 +537,24 @@ class NxAmbientSheet extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// يفتح شيت الخط مربوط بإعدادات التطبيق نفسها: الحجم والوزن وعائلة الخط.
+/// الاختيار بيتحفظ في AppState (`font_family`)، فالخط المختار بيفضل بعد قفل التطبيق.
+/// الافتراضي Amiri، والمستخدم بيختار من التلاتة اللي في التطبيق (Cairo / Amiri / Almarai).
+Future<void> nxShowFontSheet(BuildContext context, {double baseSize = 21}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: const Color(0x8A02091A),
+    builder: (_) => NxFontSheet(
+      size: (baseSize * AppState.fontScale.value).clamp(14.0, 30.0),
+      weight: AppState.fontWeightStep.value / 2,
+      family: AppState.fontFamily.value,
+      onSize: (v) => AppState.setFontScale(v / baseSize),
+      onWeight: (w) => AppState.setFontWeightStep((w * 2).round()),
+      onFamily: AppState.setFontFamily,
+    ),
+  );
 }

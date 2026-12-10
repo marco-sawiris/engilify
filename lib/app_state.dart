@@ -135,10 +135,11 @@ class AppState {
   /// وزن خط الآيات: 0 رفيع، 1 عادي، 2 سميك
   static final fontWeightStep = ValueNotifier<int>(1);
 
-  /// خط نص الآيات: cairo (الافتراضي)، amiri، almarai. واجهة التطبيق تفضل Cairo دائماً.
-  static final fontFamily = ValueNotifier<String>('cairo');
+  /// خط نص الآيات: amiri (الافتراضي، قرار ماركو)، cairo، almarai.
+  /// واجهة التطبيق تفضل Cairo دايماً — التغيير على نص الآيات بس.
+  static final fontFamily = ValueNotifier<String>('amiri');
   static String get verseFontFamily =>
-      const {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'}[fontFamily.value] ?? 'Cairo';
+      const {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'}[fontFamily.value] ?? 'Amiri';
   static FontWeight get verseWeight => const [FontWeight.w400, FontWeight.w500, FontWeight.w700][fontWeightStep.value.clamp(0, 2)];
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
@@ -187,7 +188,7 @@ class AppState {
     bgDim.value = (prefs.getInt('bg_dim') ?? 0).clamp(0, 3);
     bgTint.value = (prefs.getInt('bg_tint') ?? 0).clamp(0, 1);
     fontWeightStep.value = (prefs.getInt('font_weight_step') ?? 1).clamp(0, 2);
-    fontFamily.value = prefs.getString('font_family') ?? 'cairo';
+    fontFamily.value = prefs.getString('font_family') ?? 'amiri';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';

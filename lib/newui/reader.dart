@@ -52,6 +52,12 @@ class NxReaderScreen extends StatefulWidget {
   final int? chapterCount;
   /// حجم خط النص (افتراضي 21).
   final double fontSize;
+
+  /// عائلة خط الآيات (Cairo / Amiri / Almarai). null = اختيار المستخدم المحفوظ.
+  final String? fontFamily;
+
+  /// وزن خط الآيات. null = زي التصميم المعتمد من غير وزن صريح.
+  final FontWeight? verseWeight;
   /// الإصحاح اتسجل كمقروء.
   final bool chapterRead;
 
@@ -101,6 +107,8 @@ class NxReaderScreen extends StatefulWidget {
     this.tashkeel = true,
     this.chapterCount,
     this.fontSize = 21,
+    this.fontFamily,
+    this.verseWeight,
     this.chapterRead = false,
     this.lightBackground = false,
     this.strongScrim = false,
@@ -436,6 +444,8 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.right,
                     style: Nx.scripture(size: widget.fontSize, height: 2.0).copyWith(
+                      fontFamily: widget.fontFamily ?? AppState.verseFontFamily,
+                      fontWeight: widget.verseWeight,
                       color: ink,
                       shadows: widget.lightBackground
                           ? const []
