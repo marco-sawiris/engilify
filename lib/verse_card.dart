@@ -37,7 +37,8 @@ class VerseCard extends StatelessWidget {
           colors: [Color(0xFF1A2456), Color(0xFF0B1030)],
         ),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: cyan.withValues(alpha: 0.28)),
+        border: Border.all(
+            color: Colors.white.withValues(alpha: 0.20), width: 2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

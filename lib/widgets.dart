@@ -37,7 +37,7 @@ class GlassCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 28,
+    this.radius = 25,
     this.strength = 1,
     this.fill = 1.0,
     this.edge,
@@ -63,7 +63,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12 * t, sigmaY: 12 * t),
+          filter: ImageFilter.blur(sigmaX: 2 * t, sigmaY: 2 * t),
           child: Stack(
             children: [
               // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
@@ -71,16 +71,8 @@ class GlassCard extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: r,
-                    color: const Color(0xFF000000).withValues(alpha: 0.28 * f),
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.17 * f),
-                        glassTint.withValues(alpha: 0.12 * f),
-                        Colors.white.withValues(alpha: 0.035 * f),
-                      ],
-                    ),
+                    // مرجع ماركو (liquid glass): rgba(255,255,255,0.1) مسطّح.
+                    color: Colors.white.withValues(alpha: 0.10 * f),
                   ),
                 ),
               ),
@@ -104,15 +96,21 @@ class GlassCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              // الحد اللامع
+              // الحد: 2px أبيض 0.20 (مرجع liquid glass). بنزيحه 1px لجوه
+              // عشان الكليب ما يقصّش نص الحد.
               Positioned.fill(
                 child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: r,
-                      border: Border.all(
-                          color: (edge ?? cyan).withValues(alpha: 0.55),
-                          width: 1.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(1),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(radius - 1),
+                        border: Border.all(
+                          color:
+                              edge ?? Colors.white.withValues(alpha: 0.20),
+                          width: 2,
+                        ),
+                      ),
                     ),
                   ),
                 ),

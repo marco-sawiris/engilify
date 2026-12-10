@@ -233,7 +233,10 @@ class NxGlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final br = BorderRadius.circular(radius);
     final surface = Container(
-      decoration: BoxDecoration(borderRadius: br, gradient: Nx.glassFill),
+      decoration: BoxDecoration(
+        borderRadius: br,
+        color: Colors.white.withValues(alpha: 0.10),
+      ),
       child: Stack(
         children: [
           Positioned.fill(
@@ -255,10 +258,7 @@ class NxGlassCard extends StatelessWidget {
           child: BackdropFilter(
             filter: ui.ImageFilter.compose(
               outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
-              inner: ui.ImageFilter.blur(
-                sigmaX: Nx.glassBlur,
-                sigmaY: Nx.glassBlur,
-              ),
+              inner: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
             ),
             child: surface,
           ),

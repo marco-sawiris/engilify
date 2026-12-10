@@ -206,8 +206,8 @@ class Nx {
   static String arDigits(String s) => s;
 }
 
-/// rim الزجاج: خط 1px #4EA8FF خفيف بيتلاشى. اتشال منه الخط الأبيض واللمعة
-/// البيضاء (ماركو: «شيل التحديد الأبيض»).
+/// rim الزجاج: حد 2px أبيض 0.20 — نفس مرجع liquid-glass-apple اللي ماركو
+/// بعته بالكود.
 class NxGlassRim extends CustomPainter {
   const NxGlassRim({this.radius = Nx.rCard});
   final double radius;
@@ -216,22 +216,14 @@ class NxGlassRim extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.5),
+      rect.deflate(1.0),
       Radius.circular(radius),
     );
-    final cool = Paint()
+    final rim = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.bottomRight,
-        end: Alignment.topLeft,
-        colors: [
-          Nx.glassRimCool.withValues(alpha: 0.42),
-          Nx.glassRimCool.withValues(alpha: 0),
-        ],
-        stops: const [0.0, 0.5],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, cool);
+      ..strokeWidth = 2
+      ..color = Colors.white.withValues(alpha: 0.20);
+    canvas.drawRRect(rrect, rim);
   }
 
   @override
