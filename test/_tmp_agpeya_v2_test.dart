@@ -681,6 +681,10 @@ void main() {
     await shoot(t, 'ag88-glass-button', const NxGlassButtonBoard());
   });
 
+  testWidgets('glass button navy only', (t) async {
+    await shoot(t, 'ag89-glass-navy', const NxGlassButtonBoard());
+  });
+
   for (final v in [('A', 0.45), ('B', 0.80)]) {
     testWidgets('font sheet darker ${v.$1}', (t) async {
       await t.runAsync(() => Bible.load());

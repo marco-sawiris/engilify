@@ -689,24 +689,25 @@ class NxButtonsOverPhoto extends StatelessWidget {
   }
 }
 
-/// لوحة الزجاج: الزر كزجاج حقيقي (شفافية + بلور + حافة فاتحة) على صورة
-/// حقيقية وعلى الكحلي السادة، وتحتها أرقام الوصفة بالظبط.
+/// لوحة الزجاج: زر زجاجي من غير أي أبيض — أربع ألوان بس (#071B3B،
+/// #030711، #20C7E8، #123FCE). شفافية وبلور على صورة حقيقية وعلى الكحلي.
 class NxGlassButtonBoard extends StatelessWidget {
   const NxGlassButtonBoard({super.key});
 
   static const _photo = 'assets/bg/photo-mist-mountains.jpg';
   static const _states = ['عادي', 'مضغوط', 'معطّل'];
 
+  static const _navy = Color(0xFF071B3B);
+  static const _deep = Color(0xFF030711);
+  static const _cyan = Color(0xFF20C7E8);
+
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      // فوق: على الصورة الحقيقية (الجزء الفاتح منها عمدًا)
       Expanded(
         flex: 46,
         child: Stack(
           children: [
-            // تكبير الكادر على الجزء الفاتح من الصورة، عشان الصفين
-            // يتحطّوا على نفس درجة الإضاءة والمقارنة تبقى عادلة.
             Positioned.fill(
               child: ClipRect(
                 child: Transform.scale(
@@ -722,16 +723,16 @@ class NxGlassButtonBoard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _caption('على صورة حقيقية — زي ما هو', onPhoto: true),
+                    _caption('على صورة حقيقية — كحلي شفاف', onPhoto: true),
                     const SizedBox(height: 6),
                     _row(onPhoto: true),
                     const SizedBox(height: 10),
                     _caption(
-                      'نفس الزر + سكريم داخلي 0.18 تحت التعبئة',
+                      'نفس الزر + سكريم كحلي #030711 بشفافية 0.18',
                       onPhoto: true,
                     ),
                     const SizedBox(height: 6),
-                    _row(onPhoto: true, inner: 0.18),
+                    _row(onPhoto: true, scrim: 0.18),
                   ],
                 ),
               ),
@@ -739,7 +740,6 @@ class NxGlassButtonBoard extends StatelessWidget {
           ],
         ),
       ),
-      // تحت: على كحلي التطبيق السادة
       Expanded(
         flex: 24,
         child: Container(
@@ -756,23 +756,22 @@ class NxGlassButtonBoard extends StatelessWidget {
           ),
         ),
       ),
-      // الأرقام
       Container(
         width: double.infinity,
-        color: const Color(0xFF061426),
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 16),
+        color: _deep,
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _num('بلور الخلفية: 14'),
-            _num('التعبئة (تدرّج أبيض→أسود): 0.16 → 0.06 → 0.02 → 0.06'),
-            _num('مضغوط: 0.22 → 0.10 → 0.04 → 0.10'),
-            _num('معطّل: 0.05 → 0.02 → 0.01 → 0.02'),
+            _num('بلور الخلفية: 14 — مفيش أي أبيض في الزر'),
+            _num('التعبئة (كحلي #071B3B → #030711): 0.45→0.30 عادي'),
+            _num('مضغوط: 0.55→0.40 | معطّل: 0.30→0.18'),
             _num(
-              'الحافة الفاتحة: أبيض 0.34 (مضغوط 0.45 / معطّل 0.14)، سماكة 0.9',
+              'الحافة: #20C7E8 بشفافية 0.22 (مضغوط 0.38 / معطّل 0.10)، سماكة 0.9',
             ),
-            _num('لمعة داخلية: أبيض 0.22 من فوق، 1'),
-            _num('النص: سماوي #20C7E8 + ظل أسود 0.45 بلور 4 (عشان الفاتح)'),
+            _num('لمعة داخلية: #20C7E8 بشفافية 0.18 (معطّل 0.06)، خط 1'),
+            _num('النص: #20C7E8 (معطّل 0.40) + ظل #030711 0.45 بلور 4'),
+            _num('سكريم الصورة: #030711 بشفافية 0.18 تحت التعبئة'),
           ],
         ),
       ),
@@ -809,14 +808,14 @@ class NxGlassButtonBoard extends StatelessWidget {
     ),
   );
 
-  Widget _row({required bool onPhoto, double inner = 0}) => Row(
+  Widget _row({required bool onPhoto, double scrim = 0}) => Row(
     children: [
       for (var i = 0; i < 3; i++) ...[
         if (i > 0) const SizedBox(width: 8),
         Expanded(
           child: Column(
             children: [
-              _glass(i, inner: inner),
+              _glass(i, scrim: scrim),
               const SizedBox(height: 4),
               Text(
                 _states[i],
@@ -838,17 +837,18 @@ class NxGlassButtonBoard extends StatelessWidget {
     ],
   );
 
-  /// الزر الزجاجي: بلور حقيقي للخلفية + تدرّج شفاف + حافة فاتحة + لمعة.
-  Widget _glass(int state, {double inner = 0}) {
+  /// الزجاج: بلور + تدرّج كحلي شفاف + حافة سماوية + لمعة سماوية.
+  Widget _glass(int state, {double scrim = 0}) {
     final pressed = state == 1;
     final off = state == 2;
-    final stops = switch (state) {
-      1 => const [0.22, 0.10, 0.04, 0.10],
-      2 => const [0.05, 0.02, 0.01, 0.02],
-      _ => const [0.16, 0.06, 0.02, 0.06],
+    final (a1, a2) = switch (state) {
+      1 => (0.55, 0.40),
+      2 => (0.30, 0.18),
+      _ => (0.45, 0.30),
     };
-    final rim = pressed ? 0.45 : (off ? 0.14 : 0.34);
-    final fg = off ? Nx.cyan.withValues(alpha: 0.42) : Nx.cyan;
+    final rim = pressed ? 0.38 : (off ? 0.10 : 0.22);
+    final glow = off ? 0.06 : (pressed ? 0.28 : 0.18);
+    final fg = off ? _cyan.withValues(alpha: 0.40) : _cyan;
     const r = Nx.rBtn;
     return ClipRRect(
       borderRadius: BorderRadius.circular(r),
@@ -862,34 +862,28 @@ class NxGlassButtonBoard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.white.withValues(alpha: stops[0]),
-                Colors.white.withValues(alpha: stops[1]),
-                Colors.white.withValues(alpha: stops[2]),
-                Colors.black.withValues(alpha: stops[3]),
+                _navy.withValues(alpha: a1),
+                _navy.withValues(alpha: a2),
+                _deep.withValues(alpha: a2),
+                _deep.withValues(alpha: a1),
               ],
-              stops: const [0.0, 0.42, 0.72, 1.0],
+              stops: const [0.0, 0.40, 0.72, 1.0],
             ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: rim),
-              width: 0.9,
-            ),
+            border: Border.all(color: _cyan.withValues(alpha: rim), width: 0.9),
           ),
           child: Stack(
             children: [
-              if (inner > 0)
+              if (scrim > 0)
                 Positioned.fill(
-                  child: ColoredBox(
-                    color: Colors.black.withValues(alpha: inner),
-                  ),
+                  child: ColoredBox(color: _deep.withValues(alpha: scrim)),
                 ),
-              // لمعة داخلية رفيعة من فوق
               Positioned(
                 top: 0.9,
                 left: 12,
                 right: 12,
                 child: Container(
                   height: 1,
-                  color: Colors.white.withValues(alpha: off ? 0.08 : 0.22),
+                  color: _cyan.withValues(alpha: glow),
                 ),
               ),
               Center(
@@ -908,8 +902,11 @@ class NxGlassButtonBoard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                           color: fg,
                           decoration: TextDecoration.none,
-                          shadows: const [
-                            Shadow(color: Colors.black45, blurRadius: 4),
+                          shadows: [
+                            Shadow(
+                              color: _deep.withValues(alpha: 0.45),
+                              blurRadius: 4,
+                            ),
                           ],
                         ),
                       ),
