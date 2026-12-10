@@ -67,16 +67,7 @@ class NxBookmarksScreen extends StatelessWidget {
                         child: Directionality(
                           textDirection: TextDirection.rtl,
                           child: Row(children: [
-                            Container(
-                              width: 46,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: Nx.cyan.withValues(alpha: 0.11),
-                                borderRadius: BorderRadius.circular(15),
-                                border: Border.all(color: Nx.cyan.withValues(alpha: 0.24), width: 0.9),
-                              ),
-                              child: const Icon(Icons.bookmarks_rounded, color: Nx.cyan, size: 23),
-                            ),
+                            const Icon(Icons.bookmarks_rounded, color: Nx.cyan, size: 25),
                             const SizedBox(width: 13),
                             Expanded(
                               child: Column(
@@ -129,16 +120,7 @@ class NxBookmarksScreen extends StatelessWidget {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Row(children: [
-          Container(
-            width: 43,
-            height: 47,
-            decoration: BoxDecoration(
-              color: Nx.cyan.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: Nx.cyan.withValues(alpha: 0.22), width: 0.9),
-            ),
-            child: const Icon(Icons.menu_book_rounded, color: Nx.cyan, size: 22),
-          ),
+          const Icon(Icons.menu_book_rounded, color: Nx.cyan, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

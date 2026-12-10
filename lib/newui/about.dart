@@ -57,16 +57,7 @@ class NxAboutScreen extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Container(
-                width: 52,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Nx.cyan.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Nx.cyan.withValues(alpha: 0.25), width: 0.9),
-                ),
-                child: const Icon(Icons.auto_stories_rounded, color: Nx.cyan, size: 27),
-              ),
+              const Icon(Icons.auto_stories_rounded, color: Nx.cyan, size: 29),
               const SizedBox(width: 13),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

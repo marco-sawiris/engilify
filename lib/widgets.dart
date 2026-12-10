@@ -1197,12 +1197,16 @@ class SectionBackdrop extends StatelessWidget {
       this.scrim,
       required this.child});
 
+  /// مضاعف دقة فكّ الصورة. الافتراضي زي ما هو؛ الرندرات بتنزّله عشان
+  /// الصور الكبيرة + البلور ما يعلّقوش في بيئة الاختبار.
+  static double cacheFactor = 1.5;
+
   @override
   Widget build(BuildContext context) {
     // الصورة بتتكبّر لتغطية الطول، فبنفكّها بعرض أكبر من الشاشة.
     final px = (MediaQuery.sizeOf(context).width *
             MediaQuery.devicePixelRatioOf(context) *
-            1.5)
+            SectionBackdrop.cacheFactor)
         .round();
     Widget img = Image.asset(asset,
         fit: BoxFit.cover,

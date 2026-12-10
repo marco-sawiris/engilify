@@ -19,6 +19,8 @@ import 'package:engilify/newui/widgets.dart';
 import 'package:engilify/newui/empty.dart';
 import 'package:engilify/newui/bookmarks.dart';
 import 'package:engilify/newui/about.dart';
+import 'package:engilify/newui/agpeya.dart';
+import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
 
 import 'final_test.dart' show loadCairo, host;
@@ -28,6 +30,7 @@ void main() {
   late List<(String, String)> secs;
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
+    SectionBackdrop.cacheFactor = 0.45;
     installAudioVideoMocks();
     await loadCairo();
     for (final f in ['Almarai-Regular.ttf', 'Almarai-Bold.ttf']) {
@@ -309,6 +312,23 @@ void main() {
       const NxCompareLabel(label: 'الحالية', hex: 'zoom 1.0')));
   testWidgets('label zoom2', (t) => shoot(t, 'ag52-label-zoom2',
       const NxCompareLabel(label: 'مكبّر 2×', hex: 'zoom 2.0')));
+
+  testWidgets('new agpeya', (t) async {
+    late Map<String, dynamic> hours;
+    await t.runAsync(() async {
+      final raw = await rootBundle.loadString('assets/local_content/agpeya_hours.json');
+      hours = (jsonDecode(raw) as Map)['hours'] as Map<String, dynamic>;
+    });
+    await shoot(
+        t,
+        'ag55-agpeya',
+        NxAgpeyaScreen(
+          prayers: nxAgpeyaPrayers(hours),
+          currentId: nxAgpeyaCurrentId(13),
+          bgBlur: 4,
+          bgAsset: 'assets/bg/section_agpeya_render.jpg',
+        ));
+  });
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
 
