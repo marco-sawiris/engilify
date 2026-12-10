@@ -5,6 +5,8 @@ import '../bible.dart';
 import '../reading_plan.dart' show arNum;
 import '../widgets.dart';
 import 'reader_screen.dart';
+import '../liquid_glass.dart' show RefGlass;
+import '../newui/widgets.dart' show NxPressable;
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -39,11 +41,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                 Container(
                                   width: 58,
                                   height: 58,
-                                  decoration: BoxDecoration(
-                                    color: cyan.withValues(alpha: 0.12),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: cyan.withValues(alpha: 0.24)),
-                                  ),
+                                  decoration: RefGlass.glassCircle(edge: cyan.withValues(alpha: 0.24)),
                                   child: Icon(Icons.bookmark_outline_rounded, color: cyan, size: 25),
                                 ),
                                 const SizedBox(height: 16),
@@ -68,11 +66,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             child: Row(children: [
                               Container(
                                 width: 46, height: 48,
-                                decoration: BoxDecoration(
-                                  color: cyan.withValues(alpha: 0.11),
-                                  borderRadius: BorderRadius.circular(15),
-                                  border: Border.all(color: cyan.withValues(alpha: 0.24)),
-                                ),
+                                decoration: RefGlass.glassSurface(15, edge: cyan.withValues(alpha: 0.24)),
                                 child: const Icon(Icons.bookmarks_rounded, color: cyan, size: 23),
                               ),
                               const SizedBox(width: 13),
@@ -100,7 +94,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                 padding: const EdgeInsets.only(bottom: 9),
                                 child: Material(
                                   color: Colors.transparent,
-                                  child: InkWell(
+                                  child: NxPressable(
                                     borderRadius: BorderRadius.circular(19),
                                     onTap: bookIndex < 0 ? null : () => Navigator.push(
                                       context,
@@ -113,11 +107,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                       child: Row(children: [
                                         Container(
                                           width: 43, height: 47,
-                                          decoration: BoxDecoration(
-                                            color: cyan.withValues(alpha: 0.10),
-                                            borderRadius: BorderRadius.circular(13),
-                                            border: Border.all(color: cyan.withValues(alpha: 0.22)),
-                                          ),
+                                          decoration: RefGlass.glassSurface(13, edge: cyan.withValues(alpha: 0.22)),
                                           child: const Icon(Icons.menu_book_rounded, color: cyan, size: 22),
                                         ),
                                         const SizedBox(width: 12),
@@ -128,7 +118,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                         ])),
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                                          decoration: BoxDecoration(color: cyan.withValues(alpha: 0.09), borderRadius: BorderRadius.circular(10)),
+                                          decoration: RefGlass.glassSurface(10, edge: cyan.withValues(alpha: 0.3)),
                                           child: const Text('فتح', style: TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 10.5, fontWeight: FontWeight.w700)),
                                         ),
                                         const SizedBox(width: 7),

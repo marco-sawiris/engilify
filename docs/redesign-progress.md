@@ -7,6 +7,7 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
+| lib/screens/bookmarks_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | InkWell (radius 19)→NxPressable؛ 4 أسطح سماوية → glassSurface/glassCircle بحد سماوي؛ 3 GlassCard عبر الـwrapper؛ شريط العنوان (89) مستثنى (accent bar) |
 | lib/screens/search_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | GestureDetector (نتيجة البحث)→NxPressable؛ بادج سماوي (radius 12)→glassSurface بحد سماوي؛ 3 GlassCard عبر الـwrapper |
 | lib/screens/about_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 3 GlassCard عبر الـwrapper (CodePen)؛ شارتين سماويتين (radius 10 و12) → glassSurface بحد سماوي محفوظ (التعبئة السماوية اتشالت، والأيقونة سماوية زي الأصل) |
 | lib/screens/settings_screen.dart | مغطّاة بالمكونات المشتركة (تحقق بصري مطلوب) | كارت GlassCard واحد عبر الـwrapper؛ عناصر الإعدادات الداخلية (Switch/ListTile من Material) مش ضمن نطاق InkWell/GestureDetector ولم تُعدّل |
@@ -143,4 +144,10 @@
 ## search_screen.dart
 - **تعديل مباشر:** نتيجة البحث GestureDetector→NxPressable (ينقل إلى ReaderScreen، نفس onTap)؛ البادج السماوي (radius 12) → glassSurface مع حد سماوي 0.22.
 - **تغطية بالمكونات المشتركة:** 3 GlassCard (strength 0.42 وغيره محفوظ) وNxGlassIconButton لزر المسح.
+- **مراجعة فعلية:** لم تتم بعد.
+
+## bookmarks_screen.dart
+- **تعديل مباشر:** InkWell→NxPressable (نفس borderRadius 19 وonTap)؛ الأسطح السماوية (دائرة، radius 15، 13، 10) → glassCircle / glassSurface بحد سماوي محفوظ.
+- **ملاحظة:** شارة "فتح" (radius 10) كانت تعبئة سماوية بدون حد؛ اتحولت لزجاج بحد سماوي 0.3 (أوضح من الأصل). الشكل الأساسي محفوظ، التعبئة السماوية اتشالت.
+- **تغطية بالمكونات المشتركة:** 3 GlassCard عبر الـwrapper.
 - **مراجعة فعلية:** لم تتم بعد.

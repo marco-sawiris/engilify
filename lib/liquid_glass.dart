@@ -74,6 +74,13 @@ class RefGlass {
 
   /// تعبئة الكارت: تدرّج قطري أبيض 0.10 → 0.05.
   /// سطح زجاجي لأي كارت محتوى: نفس تعبئة RefGlass وحد أبيض خفيف.
+  /// نفس سطح glassSurface لكن دائري (أيقونات).
+  static BoxDecoration glassCircle({Color? edge}) => BoxDecoration(
+    shape: BoxShape.circle,
+    gradient: fillGradient(),
+    border: Border.all(color: edge ?? border, width: 1),
+  );
+
   static BoxDecoration glassSurface(double radius, {Color? edge}) =>
       BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
