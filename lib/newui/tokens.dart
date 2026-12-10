@@ -206,9 +206,8 @@ class Nx {
   static String arDigits(String s) => s;
 }
 
-/// rim الزجاج (وصفة codepen jkantner): خط 1px أبيض 0.55 بيتلاشى عند 50% من
-/// أعلى الشمال، وخط 1px #4EA8FF 0.35 بيتلاشى من تحت اليمين، ولمعة inset
-/// 1px أبيض 0.22 على الحرف العلوي.
+/// rim الزجاج: خط 1px #4EA8FF خفيف بيتلاشى. اتشال منه الخط الأبيض واللمعة
+/// البيضاء (ماركو: «شيل التحديد الأبيض»).
 class NxGlassRim extends CustomPainter {
   const NxGlassRim({this.radius = Nx.rCard});
   final double radius;
@@ -220,19 +219,6 @@ class NxGlassRim extends CustomPainter {
       rect.deflate(0.5),
       Radius.circular(radius),
     );
-    final white = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.white.withValues(alpha: 0.55),
-          Colors.white.withValues(alpha: 0),
-        ],
-        stops: const [0.0, 0.5],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, white);
     final cool = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -240,20 +226,12 @@ class NxGlassRim extends CustomPainter {
         begin: Alignment.bottomRight,
         end: Alignment.topLeft,
         colors: [
-          Nx.glassRimCool.withValues(alpha: 0.35),
+          Nx.glassRimCool.withValues(alpha: 0.42),
           Nx.glassRimCool.withValues(alpha: 0),
         ],
         stops: const [0.0, 0.5],
       ).createShader(rect);
     canvas.drawRRect(rrect, cool);
-    final inset = Paint()
-      ..color = Colors.white.withValues(alpha: 0.22)
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(radius * 0.55, 0.5),
-      Offset(size.width - radius * 0.55, 0.5),
-      inset,
-    );
   }
 
   @override

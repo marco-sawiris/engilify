@@ -29,8 +29,9 @@ class GlassCard extends StatelessWidget {
   final double fill;
   // لون الحافة. الافتراضي أبيض شفاف؛ الشاشات اللي ماركو طلب فيها «مفيش تحديد
   // أبيض» بتبعت سيان خفيف بدله.
+  /// لون الحافة: سيان خفيف (ماركو: «شيل التحديد الأبيض» — مفيش أبيض في أي كارت).
   final Color? edge;
-  // اللمعة البيضاء أعلى الكارت (بتتقفل لما نمنع الأبيض خالص).
+  // اللمعة البيضاء أعلى الكارت: مقفولة افتراضياً.
   final bool gloss;
   const GlassCard({
     super.key,
@@ -40,7 +41,7 @@ class GlassCard extends StatelessWidget {
     this.strength = 1,
     this.fill = 1.0,
     this.edge,
-    this.gloss = true,
+    this.gloss = false,
   });
 
   @override
@@ -110,7 +111,7 @@ class GlassCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: r,
                       border: Border.all(
-                          color: (edge ?? glassEdge).withValues(alpha: 0.55),
+                          color: (edge ?? cyan).withValues(alpha: 0.55),
                           width: 1.0),
                     ),
                   ),

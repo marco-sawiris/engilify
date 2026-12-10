@@ -41,20 +41,13 @@ class GlassPanel extends StatelessWidget {
                 deepNavy.withValues(alpha: opacity + 0.12),
               ],
             ),
-            border: Border.all(color: glassEdge.withValues(alpha: 0.55), width: 0.8),
+            // حافة سيان خفيفة بس — مفيش أبيض (ماركو).
+            border: Border.all(color: cyan.withValues(alpha: 0.45), width: 0.8),
             boxShadow: [
               if (glow != null) BoxShadow(color: glow!.withValues(alpha: 0.18), blurRadius: 24, spreadRadius: -6),
             ],
           ),
-          foregroundDecoration: BoxDecoration(
-            borderRadius: radius,
-            // إضاءة حافة علوية خفيفة
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.center,
-              colors: [Colors.white.withValues(alpha: 0.07), Colors.white.withValues(alpha: 0)],
-            ),
-          ),
+
           child: child,
         ),
       ),
