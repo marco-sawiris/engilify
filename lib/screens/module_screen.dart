@@ -8,6 +8,7 @@ import '../bible.dart';
 import '../reading_plan.dart' show arNum, uiNum;
 import '../content/models.dart';
 import '../content/agpeya_content.dart';
+import '../content/agpeya_sentences.dart';
 import '../content/local_content.dart';
 import '../content/store.dart';
 import '../widgets.dart';
@@ -372,7 +373,7 @@ class _EntryScreenState extends State<EntryScreen> {
   List<int>? get _blockStarts {
     final secs = _loaded ?? widget.entry.sections;
     if (secs.isEmpty) return null;
-    final count = secs.fold<int>(0, (a, s) => a + s.paragraphs.length);
+    final count = AgpeyaSentenceBlocks.of(secs).length;
     if (count == 0) return null;
     return agpeyaBlockStarts(
       paragraphCount: count,
@@ -386,12 +387,12 @@ class _EntryScreenState extends State<EntryScreen> {
   /// الجزء اللي فيه البلوك ده (عشان تظليل الجزء يفضل متسق مع البلوك).
   int _sectionOfBlock(int block) {
     final secs = _loaded ?? widget.entry.sections;
-    var acc = 0;
-    for (var i = 0; i < secs.length; i++) {
-      acc += secs[i].paragraphs.length;
-      if (block < acc) return i;
+    if (secs.isEmpty) return -1;
+    final b = AgpeyaSentenceBlocks.of(secs);
+    for (var i = 0; i < b.sectionOffsets.length; i++) {
+      if (block < b.sectionOffsets[i] + b.sectionCounts[i]) return i;
     }
-    return secs.isEmpty ? -1 : secs.length - 1;
+    return secs.length - 1;
   }
 
   /// الدوس على بلوك = نقل الصوت لبدايته. البلوك اللي مالوش توقيت (-1)
@@ -1255,45 +1256,79 @@ List<Widget> _body(
   if (lines.isEmpty) {
     return [Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
   }
-  // كل فقرة بلوك بحالها: بيتظلل لوحده مع الصوت، والدوس عليه بينقل الصوت
-  // لبدايته (زي قارئ الإنجيل). الفقرات اللي بعدها (آيات مرجع كتابي أو نص
-  // قيد التوثيق) مش بلوكات متوقتة.
+  // البلوك = جملة: بتتظلل لوحدها مع الصوت، والدوس عليها بينقل الصوت
+  // لبدايتها (زي الآية في قارئ الإنجيل). الفقرات اللي بعدها (آيات مرجع كتابي
+  // أو نص قيد التوثيق) مش بلوكات متوقتة.
   final paras = sec.paragraphs.length;
   var j = -1;
+  var block = blockOffset - 1;
   return [
     for (final p in lines) ...[
       () {
         final isPara = ++j < paras;
-        final global = blockOffset + j;
-        final on = isPara && activeBlock >= 0 && global == activeBlock;
-        final text = Text(
-          p,
-          textDirection: TextDirection.rtl,
-          style: emphasize && _isDoxology(p)
-              ? TextStyle(color: on ? Colors.white : cyan, fontSize: 19 * fs, height: 2, fontWeight: FontWeight.w800, fontFamily: ff)
-              : TextStyle(color: on ? Colors.white : fg, fontSize: 19 * fs, height: 2, fontFamily: ff),
-        );
         if (!isPara) {
-          return Padding(padding: const EdgeInsets.only(bottom: 10), child: text);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              p,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(color: fg, fontSize: 19 * fs, height: 2, fontFamily: ff),
+            ),
+          );
         }
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTapBlock == null ? null : () => onTapBlock(global),
-          child: Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-            decoration: BoxDecoration(
-              color: on ? cyan.withValues(alpha: 0.14) : null,
-              borderRadius: BorderRadius.circular(10),
-              border: Border(
-                right: BorderSide(
-                  color: on ? cyan : Colors.transparent,
-                  width: 3,
+        final parts = agpeyaSentences(p);
+        final first = block + 1;
+        block += parts.length;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var k = 0; k < parts.length; k++) ...[
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTapBlock == null ? null : () => onTapBlock(first + k),
+                child: Container(
+                  margin: EdgeInsets.zero,
+                  padding: const EdgeInsets.fromLTRB(8, 1, 8, 1),
+                  decoration: BoxDecoration(
+                    color: first + k == activeBlock
+                        ? cyan.withValues(alpha: 0.14)
+                        : null,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border(
+                      right: BorderSide(
+                        color: first + k == activeBlock
+                            ? cyan
+                            : Colors.transparent,
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    parts[k],
+                    textDirection: TextDirection.rtl,
+                    style: emphasize && _isDoxology(parts[k])
+                        ? TextStyle(
+                            color: first + k == activeBlock
+                                ? Colors.white
+                                : cyan,
+                            fontSize: 19 * fs,
+                            height: 2,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: ff,
+                          )
+                        : TextStyle(
+                            color: first + k == activeBlock
+                                ? Colors.white
+                                : fg,
+                            fontSize: 19 * fs,
+                            height: 2,
+                            fontFamily: ff,
+                          ),
+                  ),
                 ),
               ),
-            ),
-            child: text,
-          ),
+            ],
+          ],
         );
       }(),
     ],
@@ -1398,16 +1433,8 @@ class SectionAccordionState extends State<SectionAccordion> {
     });
   }
 
-  /// أول بلوك (فقرة) لكل جزء على مستوى الساعة كلها.
-  List<int> get _offsets {
-    final out = <int>[];
-    var acc = 0;
-    for (final s in widget.sections) {
-      out.add(acc);
-      acc += s.paragraphs.length;
-    }
-    return out;
-  }
+  /// أول بلوك (جملة) لكل جزء على مستوى الساعة كلها.
+  List<int> get _offsets => AgpeyaSentenceBlocks.of(widget.sections).sectionOffsets;
 
   @override
   Widget build(BuildContext context) {

@@ -1185,6 +1185,20 @@ void main() {
         before: settleImages);
   });
 
+  testWidgets('ag182 agpeya sext sentence blocks', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.baseBgId = 'photo-mist-mountains';
+    await shoot(
+        t,
+        'ag182-agpeya-sext-sentences',
+        const NxAgpeyaBlocksScreen(
+            entryId: 'agpeya-sext',
+            title: 'الساعة السادسة',
+            previewActive: 11),
+        before: settleImages);
+  });
+
   testWidgets('ag151 settings rim', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);

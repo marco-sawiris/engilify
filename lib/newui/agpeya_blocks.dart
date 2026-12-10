@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../agpeya_player.dart';
 import '../app_state.dart';
 import '../content/agpeya_content.dart';
+import '../content/agpeya_sentences.dart';
 import '../content/models.dart';
 import 'tokens.dart';
 import 'widgets.dart';
@@ -57,7 +58,7 @@ class _NxAgpeyaBlocksScreenState extends State<NxAgpeyaBlocksScreen> {
     final secs = await AgpeyaContent.sections(widget.entryId) ?? const [];
     await AgpeyaTimings.load();
     final starts = AgpeyaTimings.startsFor(widget.entryId);
-    final count = secs.fold<int>(0, (a, s) => a + s.paragraphs.length);
+    final count = AgpeyaSentenceBlocks.of(secs).length;
     if (!mounted) return;
     setState(() {
       _sections = secs;
@@ -125,8 +126,10 @@ class _NxAgpeyaBlocksScreenState extends State<NxAgpeyaBlocksScreen> {
         ]),
       ));
       for (final p in s.paragraphs) {
-        block++;
-        rows.add(_block(block, p));
+        for (final sentence in agpeyaSentences(p)) {
+          block++;
+          rows.add(_block(block, sentence));
+        }
       }
     }
 
@@ -142,8 +145,8 @@ class _NxAgpeyaBlocksScreenState extends State<NxAgpeyaBlocksScreen> {
               children: [
                 Text(
                   _starts == null
-                      ? 'البلوكات جاهزة · ${Nx.ar(block + 1)} فقرة · التوقيتات لسه مش متقاسة'
-                      : 'البلوكات جاهزة · ${Nx.ar(block + 1)} فقرة · التوقيتات متقاسة',
+                      ? 'البلوكات جاهزة · ${Nx.ar(block + 1)} جملة · التوقيتات لسه مش متقاسة'
+                      : 'البلوكات جاهزة · ${Nx.ar(block + 1)} جملة · التوقيتات متقاسة',
                   style: Nx.uiSmall.copyWith(color: Nx.ink45, fontSize: 11.5),
                 ),
                 const SizedBox(height: 6),
@@ -159,8 +162,8 @@ class _NxAgpeyaBlocksScreenState extends State<NxAgpeyaBlocksScreen> {
       behavior: HitTestBehavior.opaque,
       onTap: () => _tapBlock(index),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
         decoration: BoxDecoration(
           color: on ? Nx.cyan.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
