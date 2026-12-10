@@ -6,6 +6,8 @@ import '../content/local_content.dart';
 import '../reading_plan.dart' show arNum, uiNum;
 import '../liturgical_day.dart';
 import '../widgets.dart';
+import '../liquid_glass.dart' show RefGlass;
+import '../newui/widgets.dart' show NxPressable;
 
 /// صور الهيدر لكل قسم من أقسام الإبصلمودية.
 /// مؤقتًا من صور التطبيق الموجودة (صور الهيدر بتاعة الكتاب المقدس) لحد ما يبقى
@@ -334,9 +336,9 @@ class _MainRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
@@ -449,9 +451,9 @@ class _DayRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
@@ -492,9 +494,9 @@ class _NumberedRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
@@ -594,9 +596,9 @@ class _PsalmodyRow extends StatelessWidget {
     final n = sections ?? _PsalmodyCard._sectionCount(entry.subtitle);
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
@@ -649,17 +651,13 @@ class _PsalmodyCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: NxPressable(
           borderRadius: BorderRadius.circular(18),
           splashColor: cyan.withValues(alpha: 0.08),
           onTap: onTap,
           child: Container(
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: const Color(0xFF0B1226).withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-            ),
+            decoration: RefGlass.glassSurface(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -935,7 +933,7 @@ class _NavBar extends StatelessWidget {
     final c = on ? fg : fg.withValues(alpha: 0.3);
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
@@ -990,9 +988,9 @@ class _HitRow extends StatelessWidget {
     final isEntry = hit.index == null;
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),

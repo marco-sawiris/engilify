@@ -7,6 +7,7 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
+| lib/screens/psalmody_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 7 InkWell→NxPressable (5 بـnoSplash + highlight محفوظ، 1 بـborderRadius/splashColor، 1 بـborderRadius)؛ سطح كارت شبه شفاف واحد→glassSurface(18)؛ باقي BoxDecoration مستثنى بسبب الحالة/الورق/الهوية |
 | lib/screens/module_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 9 تفاعلي→NxPressable (ripple وsplashColor وhighlightColor محفوظين)؛ BoxDecoration مستثنى بسبب الحالة/الهوية؛ GlassCard (2) عبر الـwrapper |
 | lib/screens/bible_screen.dart | منفّذة (هيكلياً، بدون تحقق بصري) | 11 تفاعلي→NxPressable، 3 أسطح→glassSurface، الكارت القديم GlassCard مربوط بـNxGlassCard |
 | الشاشة | الحالة | ملاحظات |
@@ -104,3 +105,16 @@
   - أشرطة الأدوات السفلية (555، 832، 1030): خلفية داكنة صلبة عشان أزرار التشغيل تفضل واضحة فوق المحتوى. (1030 كان شفاف 0.94؛ لو عايز يتحول لزجاج لازم نقرر على الجهاز.)
 - **الأداء:** NxPressable بيستخدم InkWell فقط لو فيه borderRadius، وده نفس اللي كان على الـInkWell الأصلي، فمفيش تكلفة إضافية غير اللي موجودة.
 - **الخطوة التالية:** `psalmody_screen.dart` (7 تفاعلي و11 BoxDecoration و5 كروت).
+
+## psalmody_screen.dart — تفصيل
+- **InkWell→NxPressable (7):** 337، 452، 495، 597، 993 (صفوف الترانيم بـNoSplash + highlight 0.03 محفوظ)؛ 652 (كارت مع borderRadius 18 وsplashColor)؛ 938 (زر بـborderRadius 14).
+- **NxPressable اتوسّع:** `noSplash` (بيستخدم InkWell بـNoSplash)، و`_useInk` بيشتغل لو فيه أي خاصية InkWell (radius/splash/highlight/noSplash)، فالـripple والـhighlight الأصليين محفوظين.
+- **سطح كارت زجاجي (1):** 658 (navy .55 + حد أبيض .10 + radius 18) → glassSurface(18).
+- **BoxDecoration مستثنى (وأسباب):**
+  - 884: navy .62 + حد سماوي .35: الحد السماوي دلالة تمييز مش سطح محايد.
+  - 943: حالة on/off (.62 / .3): الشفافية هي الحالة نفسها، والزجاج يطمسها.
+  - 795: سطح الورق (_paper) للنص: هوية القراءة الورقية وقابلية القراءة.
+  - 677: تدرج تعتيم فوق الصورة (scrim): لازم يفضل معتم.
+  - 342/457/500/602/998: حدود سفلية للصفوف، و428: شريط تمييز: تفاصيل مش أسطح.
+- **ملاحظة:** الأسطح شبه الشفافة (884، 943) اتراجعت بوعي؛ لو عايز الـ884 يبقى زجاج، لازم نحدد هل الحد السماوي يفضل (يمكن بـglassSurface مع edge مخصص).
+- **الخطوة التالية:** باقي الشاشات بالترتيب: `about_screen` و`settings_screen` و`home_screen` (newui/home.dart) و`search_screen` و`bookmarks_screen` و`agpeya_screen` ثم الباقي.
