@@ -84,7 +84,7 @@ class _Section extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Row(children: [
-        Nx.digits(Nx.ar(no).padLeft(2, '٠'), style: Nx.uiSmall.copyWith(color: Nx.cyan, fontSize: 11.5, fontWeight: FontWeight.w800)),
+        Nx.digits(Nx.ar(no).padLeft(2, '0'), style: Nx.uiSmall.copyWith(color: Nx.cyan, fontSize: 11.5, fontWeight: FontWeight.w800)),
         const SizedBox(width: 12),
         Icon(icon, size: 21, color: Nx.ink70),
         const SizedBox(width: 12),

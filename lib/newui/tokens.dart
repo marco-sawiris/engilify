@@ -66,12 +66,11 @@ class Nx {
         child: Text(text, style: (style ?? uiSmall).copyWith(color: color)),
       );
 
-  static String ar(int n) => String.fromCharCodes(
-      n.toString().codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? c + 0x0630 : c));
+  /// أرقام الواجهة كلها لاتينية (23 مش ٢٣) — قاعدة ماركو: «١» كان بيتبان زي «٦».
+  /// الأرقام العربية بتفضل بس جوه نص الآيات نفسه، والنص جاي جاهز من البيانات.
+  static String ar(int n) => '$n';
 
-  static String arPad(int n, int width) => ar(n).padLeft(width, '٠');
+  static String arPad(int n, int width) => '$n'.padLeft(width, '0');
 
-  /// بيحوّل الأرقام اللاتينية اللي جوه نص جاهز (زي «16:13-19») لأرقام عربية.
-  static String arDigits(String s) => s.replaceAllMapped(
-      RegExp(r'[0-9]'), (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) + 0x0630));
+  static String arDigits(String s) => s;
 }

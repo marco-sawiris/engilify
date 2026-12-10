@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../reading_plan.dart' show arNum;
 import 'empty.dart';
 import 'tokens.dart';
 import 'widgets.dart';
@@ -137,7 +136,7 @@ class NxBookmarksScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       decoration: TextDecoration.none)),
               const SizedBox(height: 3),
-              Text('الإصحاح ${arNum(chapter)}',
+              Text('الإصحاح $chapter',
                   style: TextStyle(
                       color: Nx.ink.withValues(alpha: 0.60),
                       fontFamily: 'Cairo',
