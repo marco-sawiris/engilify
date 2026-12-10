@@ -27,6 +27,11 @@ class GlassCard extends StatelessWidget {
   final double strength;
   // شدة لون التعبئة: 0 = من غير لون خالص (حدود ولمعة وتمويه بس)، 1 = الافتراضي.
   final double fill;
+  // لون الحافة. الافتراضي أبيض شفاف؛ الشاشات اللي ماركو طلب فيها «مفيش تحديد
+  // أبيض» بتبعت سيان خفيف بدله.
+  final Color? edge;
+  // اللمعة البيضاء أعلى الكارت (بتتقفل لما نمنع الأبيض خالص).
+  final bool gloss;
   const GlassCard({
     super.key,
     required this.child,
@@ -34,6 +39,8 @@ class GlassCard extends StatelessWidget {
     this.radius = 28,
     this.strength = 1,
     this.fill = 1.0,
+    this.edge,
+    this.gloss = true,
   });
 
   @override
@@ -77,31 +84,34 @@ class GlassCard extends StatelessWidget {
                 ),
               ),
               // لمعة علوية
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: radius * 1.6,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.16),
-                        Colors.white.withValues(alpha: 0.0),
-                      ],
+              if (gloss)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: radius * 1.6,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.16),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               // الحد اللامع
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: r,
-                      border: Border.all(color: glassEdge.withValues(alpha: 0.55), width: 1.0),
+                      border: Border.all(
+                          color: (edge ?? glassEdge).withValues(alpha: 0.55),
+                          width: 1.0),
                     ),
                   ),
                 ),

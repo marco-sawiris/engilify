@@ -41,6 +41,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     GlassCard(
                       radius: 22,
+                      // ماركو: «شيل التحديد الأبيض» — حافة سيان خفيفة بس،
+                      // مفيش حدود بيضاء ولا لمعة بيضاء.
+                      edge: cyan.withValues(alpha: 0.35),
+                      gloss: false,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 2),
                       child: Column(
