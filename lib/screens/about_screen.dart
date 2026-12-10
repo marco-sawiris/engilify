@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../widgets.dart';
 import '../listen_stats.dart';
 import '../reading_plan.dart';
+import '../liquid_glass.dart' show RefGlass;
 
 /// شاشة "عن التطبيق" مختصرة. التفاصيل الكاملة للمصادر والتراخيص في CREDITS.md بالمستودع.
 class AboutScreen extends StatelessWidget {
@@ -65,10 +66,7 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-              decoration: BoxDecoration(
-                  color: cyan.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: cyan.withValues(alpha: 0.22))),
+              decoration: RefGlass.glassSurface(10, edge: cyan.withValues(alpha: 0.22)),
               child: const Text('نسخة تجريبية',
                   style: TextStyle(color: cyan, fontSize: 9.5, fontWeight: FontWeight.w700)),
             ),
@@ -175,11 +173,7 @@ Widget aboutSection(Color fg, String title, List<String> items, {bool numbered =
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
-                  color: cyan.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: cyan.withValues(alpha: 0.22)),
-                ),
+                decoration: RefGlass.glassSurface(12, edge: cyan.withValues(alpha: 0.22)),
                 child: Icon(aboutIconFor(title), color: cyan, size: 18),
               ),
             const SizedBox(width: 10),

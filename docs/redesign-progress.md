@@ -7,6 +7,9 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
+| lib/screens/about_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 3 GlassCard عبر الـwrapper (CodePen)؛ شارتين سماويتين (radius 10 و12) → glassSurface بحد سماوي محفوظ (التعبئة السماوية اتشالت، والأيقونة سماوية زي الأصل) |
+| lib/screens/settings_screen.dart | مغطّاة بالمكونات المشتركة (تحقق بصري مطلوب) | كارت GlassCard واحد عبر الـwrapper؛ عناصر الإعدادات الداخلية (Switch/ListTile من Material) مش ضمن نطاق InkWell/GestureDetector ولم تُعدّل |
+| lib/newui/home.dart | مغطّاة بالمكونات المشتركة (تحقق بصري مطلوب) | كل الكروت الفعلية NxGlassCard؛ الخلفية المتدرجة (111) وغلاف الكتاب بالصورة (199) مستثناة: خلفية ومحتوى صورة |
 | lib/screens/psalmody_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 7 InkWell→NxPressable (5 بـnoSplash + highlight محفوظ، 1 بـborderRadius/splashColor، 1 بـborderRadius)؛ سطح كارت شبه شفاف واحد→glassSurface(18)؛ باقي BoxDecoration مستثنى بسبب الحالة/الورق/الهوية |
 | lib/screens/module_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 9 تفاعلي→NxPressable (ripple وsplashColor وhighlightColor محفوظين)؛ BoxDecoration مستثنى بسبب الحالة/الهوية؛ GlassCard (2) عبر الـwrapper |
 | lib/screens/bible_screen.dart | منفّذة (هيكلياً، بدون تحقق بصري) | 11 تفاعلي→NxPressable، 3 أسطح→glassSurface، الكارت القديم GlassCard مربوط بـNxGlassCard |
@@ -118,3 +121,12 @@
   - 342/457/500/602/998: حدود سفلية للصفوف، و428: شريط تمييز: تفاصيل مش أسطح.
 - **ملاحظة:** الأسطح شبه الشفافة (884، 943) اتراجعت بوعي؛ لو عايز الـ884 يبقى زجاج، لازم نحدد هل الحد السماوي يفضل (يمكن بـglassSurface مع edge مخصص).
 - **الخطوة التالية:** باقي الشاشات بالترتيب: `about_screen` و`settings_screen` و`home_screen` (newui/home.dart) و`search_screen` و`bookmarks_screen` و`agpeya_screen` ثم الباقي.
+
+## about_screen.dart و settings_screen.dart و newui/home.dart
+- **about:** كل الكروت GlassCard (41 استخدام المشترك)، والشارتين السماويتين اتحولوا لـglassSurface مع الاحتفاظ بالحد السماوي. ده تطبيق عملي للملاحظة: الحد السماوي مش سبب لاستثناء السطح.
+- **settings:** كارت واحد عبر الـwrapper. أي عنصر تفاعلي هنا من نوع Material (Switch / ListTile) ما اتعدّلش لأنه مش ضمن الأنماط المستهدفة (GestureDetector / InkWell / IconButton / Material buttons). ده نقطة لازم تتحقق منها قبل الاعتماد.
+- **home:** الكروت كلها NxGlassCard بالفعل؛ الخلفية المتدرجة والصورة لا تنطبق عليها الزجاجية (بتشكّل الخلفية وغلاف الكتاب).
+- **تحذير:** مفيش تحقق بصري لأي من الثلاث شاشات.
+
+## الخطوة التالية
+- `search_screen.dart` (1 تفاعلي، 1 BoxDecoration، 1 كارت)، ثم `bookmarks_screen.dart`، ثم `agpeya_screen.dart`، وبعدين باقي الشاشات حسب الترتيب في الـbacklog.

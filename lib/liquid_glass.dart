@@ -74,11 +74,12 @@ class RefGlass {
 
   /// تعبئة الكارت: تدرّج قطري أبيض 0.10 → 0.05.
   /// سطح زجاجي لأي كارت محتوى: نفس تعبئة RefGlass وحد أبيض خفيف.
-  static BoxDecoration glassSurface(double radius) => BoxDecoration(
-    borderRadius: BorderRadius.circular(radius),
-    gradient: fillGradient(),
-    border: Border.all(color: border, width: 1),
-  );
+  static BoxDecoration glassSurface(double radius, {Color? edge}) =>
+      BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: fillGradient(),
+        border: Border.all(color: edge ?? border, width: 1),
+      );
 
   static LinearGradient fillGradient({double scale = 1}) => LinearGradient(
     begin: Alignment.topLeft,
