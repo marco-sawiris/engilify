@@ -333,7 +333,7 @@ class NxAgpeyaScreen extends StatelessWidget {
           child: NxGlassCard(
             radius: Nx.rCard,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            onTap: onOpen == null ? null : () => onOpen!(p),
+            onTap: () => _tapPrayer(context, p),
             child: Row(children: [
               _thumb(p, 50),
               const SizedBox(width: 10),
@@ -422,7 +422,7 @@ class NxAgpeyaScreen extends StatelessWidget {
             ),
             padding: const EdgeInsets.fromLTRB(10, 2, 8, 2),
             child: InkWell(
-              onTap: onOpen == null ? null : () => onOpen!(p),
+              onTap: () => _tapPrayer(context, p),
               child: Row(children: [
                 _thumb(p, thumb),
                 const SizedBox(width: 9),
@@ -478,6 +478,17 @@ class NxAgpeyaScreen extends StatelessWidget {
 
   // ------------------------------------------------------------ عناصر صغيرة
 
+  /// اختيار الصلاة نفسها بيسأل «تحب تسمعها بصوت مين؟» زي زرار التشغيل
+  /// بالظبط. الصلاة اللي مفيش لها أي تسجيل بتتفتح على طول من غير شيت.
+  void _tapPrayer(BuildContext context, NxAgpeyaPrayer p) {
+    final readers = nxAgpeyaReadersFor(p.id);
+    if (readers.isEmpty) {
+      onOpen?.call(p);
+      return;
+    }
+    _pickVoice(context, p, readers);
+  }
+
   /// زرار التشغيل: بيفتح شيت اختيار القارئ. لو مفيش قارئ عنده تسجيل للساعة
   /// دي، الزرار بيفضل ظاهر بس مطفّي (مفيش شيت فاضي).
   Widget _playButton(BuildContext context, NxAgpeyaPrayer p, double size) {
@@ -504,6 +515,7 @@ class NxAgpeyaScreen extends StatelessWidget {
     final url = nxAgpeyaUrlFor(pick, p.id);
     if (url == null) return;
     onPlay?.call(p, pick, url);
+    onOpen?.call(p);
   }
 
   /// صورة الساعة: قص مربّع بـ cover من ناحية الأيقونة (شمال الصورة)،
