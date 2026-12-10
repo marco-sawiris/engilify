@@ -94,25 +94,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   builder: (_) => const SetupScreen()),
                             ),
                           ),
+                          _divider(),
+                          // «عن التطبيق» آخر صف في نفس الكارت (طلب ماركو:
+                          // مفيش كارت لوحده ولا فراغ في النص).
+                          _row(
+                            fg,
+                            Icons.info_outline_rounded,
+                            'عن التطبيق',
+                            '',
+                            chevron: true,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const AboutScreen()),
+                            ),
+                          ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    GlassCard(
-                      radius: 22,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      child: _row(
-                        fg,
-                        Icons.info_outline_rounded,
-                        'عن التطبيق',
-                        '',
-                        chevron: true,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const AboutScreen()),
-                        ),
                       ),
                     ),
                   ],
