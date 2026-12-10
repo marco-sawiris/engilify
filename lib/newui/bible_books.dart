@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../bible.dart';
 import '../book_names.dart';
 import '../glass.dart' show PressScale;
+import '../liquid_glass.dart' show RefGlass;
 import '../reading_plan.dart' show uiNum;
 import '../screens/bible_screen.dart' show bookHeaderAsset;
 import '../screens/reader_screen.dart';
@@ -14,92 +15,97 @@ import 'widgets.dart';
 /// تصنيفات الأسفار بالترتيب الكنسي. الأسماء هنا هي نفس أسماء Bible.books
 /// بالحرف؛ أي اسم مش موجود في البيانات بيتشال تلقائيًا ومش بيظهر.
 const List<(String, List<String>)> _otCategories = [
-  ('أسفار موسى الخمسة', [
-    'التكوين',
-    'الخروج',
-    'اللاويين',
-    'العدد',
-    'التثنية',
-  ]),
-  ('الأسفار التاريخية', [
-    'يشوع',
-    'القضاة',
-    'راعوث',
-    'صموئيل الأول',
-    'صموئيل الثاني',
-    'الملوك الأول',
-    'الملوك الثاني',
-    'أخبار الأيام الأول',
-    'أخبار الأيام الثاني',
-    'عزرا',
-    'نحميا',
-    'طوبيا',
-    'يهوديت',
-    'أستير',
-    'المكابيين الأول',
-    'المكابيين الثاني',
-  ]),
-  ('أسفار الحكمة والشعر', [
-    'أيوب',
-    'المزامير',
-    'الأمثال',
-    'الجامعة',
-    'نشيد الأنشاد',
-    'الحكمة',
-    'يشوع بن سيراخ',
-  ]),
-  ('الأنبياء الكبار', [
-    'إشعياء',
-    'إرميا',
-    'مراثي إرميا',
-    'باروخ',
-    'حزقيال',
-    'دانيال',
-  ]),
-  ('الأنبياء الصغار', [
-    'هوشع',
-    'يوئيل',
-    'عاموس',
-    'عوبديا',
-    'يونان',
-    'ميخا',
-    'ناحوم',
-    'حبقوق',
-    'صفنيا',
-    'حجي',
-    'زكريا',
-    'ملاخي',
-  ]),
+  ('أسفار موسى الخمسة', ['التكوين', 'الخروج', 'اللاويين', 'العدد', 'التثنية']),
+  (
+    'الأسفار التاريخية',
+    [
+      'يشوع',
+      'القضاة',
+      'راعوث',
+      'صموئيل الأول',
+      'صموئيل الثاني',
+      'الملوك الأول',
+      'الملوك الثاني',
+      'أخبار الأيام الأول',
+      'أخبار الأيام الثاني',
+      'عزرا',
+      'نحميا',
+      'طوبيا',
+      'يهوديت',
+      'أستير',
+      'المكابيين الأول',
+      'المكابيين الثاني',
+    ],
+  ),
+  (
+    'أسفار الحكمة والشعر',
+    [
+      'أيوب',
+      'المزامير',
+      'الأمثال',
+      'الجامعة',
+      'نشيد الأنشاد',
+      'الحكمة',
+      'يشوع بن سيراخ',
+    ],
+  ),
+  (
+    'الأنبياء الكبار',
+    ['إشعياء', 'إرميا', 'مراثي إرميا', 'باروخ', 'حزقيال', 'دانيال'],
+  ),
+  (
+    'الأنبياء الصغار',
+    [
+      'هوشع',
+      'يوئيل',
+      'عاموس',
+      'عوبديا',
+      'يونان',
+      'ميخا',
+      'ناحوم',
+      'حبقوق',
+      'صفنيا',
+      'حجي',
+      'زكريا',
+      'ملاخي',
+    ],
+  ),
 ];
 
 const List<(String, List<String>)> _ntCategories = [
   ('الأناجيل الأربعة', ['متى', 'مرقس', 'لوقا', 'يوحنا']),
   ('أعمال الرسل', ['أعمال الرسل']),
-  ('رسائل بولس', [
-    'رومية',
-    'كورنثوس الأولى',
-    'كورنثوس الثانية',
-    'غلاطية',
-    'أفسس',
-    'فيلبي',
-    'كولوسي',
-    'تسالونيكي الأولى',
-    'تسالونيكي الثانية',
-    'تيموثاوس الأولى',
-    'تيموثاوس الثانية',
-    'تيطس',
-    'فليمون',
-    'العبرانيين',
-  ]),
-  ('الرسائل الجامعة', [
-    'يعقوب',
-    'بطرس الأولى',
-    'بطرس الثانية',
-    'يوحنا الأولى',
-    'يوحنا الثانية',
-    'يوحنا الثالثة',
-    'يهوذا',
-  ]),
+  (
+    'رسائل بولس',
+    [
+      'رومية',
+      'كورنثوس الأولى',
+      'كورنثوس الثانية',
+      'غلاطية',
+      'أفسس',
+      'فيلبي',
+      'كولوسي',
+      'تسالونيكي الأولى',
+      'تسالونيكي الثانية',
+      'تيموثاوس الأولى',
+      'تيموثاوس الثانية',
+      'تيطس',
+      'فليمون',
+      'العبرانيين',
+    ],
+  ),
+  (
+    'الرسائل الجامعة',
+    [
+      'يعقوب',
+      'بطرس الأولى',
+      'بطرس الثانية',
+      'يوحنا الأولى',
+      'يوحنا الثانية',
+      'يوحنا الثالثة',
+      'يهوذا',
+    ],
+  ),
   ('الرؤيا', ['رؤيا يوحنا']),
 ];
 
@@ -237,86 +243,113 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
 
     return NxGlassCard(
       padding: const EdgeInsets.all(6),
-      child: Row(children: [
-        seg('العهد القديم', '${uiNum(otCount)} سفر', true),
-        const SizedBox(width: 6),
-        seg('العهد الجديد', '${uiNum(ntCount)} سفر', false),
-      ]),
+      child: Row(
+        children: [
+          seg('العهد القديم', '${uiNum(otCount)} سفر', true),
+          const SizedBox(width: 6),
+          seg('العهد الجديد', '${uiNum(ntCount)} سفر', false),
+        ],
+      ),
     );
   }
 
   Widget _searchRow() => NxGlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const SearchScreen()),
-        ),
-        child: Row(children: [
-          const Icon(Icons.search_rounded, color: Nx.cyan, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'ابحث في الكتاب المقدس',
-              style: Nx.ui.copyWith(color: Nx.ink45, fontSize: 13),
-            ),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+    onTap: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SearchScreen()),
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.search_rounded, color: Nx.cyan, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'ابحث في الكتاب المقدس',
+            style: Nx.ui.copyWith(color: Nx.ink45, fontSize: 13),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
   // ------------------------------------------------------- آخر قراءاتك
 
   Widget _recentStrip(Map<int, int> recent) {
     final entries = recent.entries.take(3).toList();
-    return Row(
-      children: [
-        for (var i = 0; i < entries.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: _recentCard(entries[i].key, entries[i].value)),
-        ],
-        // بيملأ الفراغ لو أقل من 3 عشان الكروت تفضل بنفس العرض.
-        for (var i = entries.length; i < 3; i++) ...[
-          const SizedBox(width: 8),
-          const Expanded(child: SizedBox()),
-        ],
-      ],
+    // شريط صغير: أصغر من كروت الأسفار بكتير، ومربوط على ناحية البداية.
+    return LayoutBuilder(
+      builder: (context, c) {
+        const gap = 8.0;
+        final w = ((c.maxWidth - gap * 2) / 3).clamp(0.0, 108.0);
+        return Row(
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              SizedBox(
+                width: w,
+                child: _recentCard(entries[i].key, entries[i].value),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 
   Widget _recentCard(int index, int chapter) {
     if (index < 0 || index >= Bible.books.length) return const SizedBox();
     final b = Bible.books[index];
-    return NxGlassCard(
-      padding: const EdgeInsets.all(8),
+    return PressScale(
       onTap: () => _openBook(index, chapter),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset(
-              bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg',
-              height: 54,
-              fit: BoxFit.cover,
-            ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: RefGlass.fill,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: RefGlass.borderAlpha),
+            width: RefGlass.borderWidth,
           ),
-          const SizedBox(height: 6),
-          Text(
-            b.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Nx.uiSmall.copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: Nx.ink,
-            ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Image.asset(
+                bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg',
+                height: 36,
+                fit: BoxFit.cover,
+                alignment: Alignment.centerLeft,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(7, 5, 7, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      b.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Nx.uiSmall.copyWith(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: Nx.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      'الإصحاح ${uiNum(chapter)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Nx.uiSmall.copyWith(fontSize: 8.5, color: Nx.cyan),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          Text(
-            'الإصحاح ${uiNum(chapter)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Nx.uiSmall.copyWith(fontSize: 10, color: Nx.cyan),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -385,69 +418,109 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     }
     final kind = ls.first.split(' ').first;
     final ord = ls.length >= 3 ? ls[ls.length - 2] : '';
-    return _ordinals.contains(ord)
-        ? '$kind $last $ord'
-        : '$kind $last';
+    return _ordinals.contains(ord) ? '$kind $last $ord' : '$kind $last';
   }
 
   Widget _bookCard(int index, Book b, int recentChapter) {
     final name = _cardName(b);
-    return NxGlassCard(
-      padding: const EdgeInsets.all(10),
+    final asset = bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg';
+    // الصورة مالية الكارت، والشخصية دايمًا على شمال الصورة، فبناخد الجزء
+    // الشمال منها والكتابة بتقعد على الفاضي اللي على اليمين.
+    return PressScale(
       onTap: () => _openBook(index, recentChapter > 0 ? recentChapter : 1),
-      child: Row(children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(13),
-          child: Image.asset(
-            bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg',
-            width: 52,
-            height: 52,
-            fit: BoxFit.cover,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Nx.rCard),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: RefGlass.borderAlpha),
+            width: RefGlass.borderWidth,
           ),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Nx.uiSmall.copyWith(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: Nx.ink,
-                  height: 1.35,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Nx.rCard),
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  asset,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.centerLeft,
                 ),
-              ),
-              const SizedBox(height: 3),
-              Row(children: [
-                if (recentChapter > 0) ...[
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: Nx.cyan,
-                      shape: BoxShape.circle,
+                // سكرم خفيف من ناحية الكتابة بس، عشان الاسم يبان على أي صورة.
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerRight,
+                      end: Alignment.centerLeft,
+                      colors: [Color(0xD90A1526), Color(0x000A1526)],
+                      stops: [0.0, 0.68],
                     ),
                   ),
-                  const SizedBox(width: 5),
-                ],
-                Flexible(
-                  child: Text(
-                    '${uiNum(b.chapterCount)} إصحاح',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Nx.uiSmall.copyWith(fontSize: 10.5, color: Nx.ink45),
+                ),
+                // الكتابة في نص الكارت اليمين بس، عشان تفضل على الفاضي من
+                // الصورة وما تركزش على وش القديس.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FractionallySizedBox(
+                      widthFactor: 0.54,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: Nx.uiSmall.copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              height: 1.25,
+                              shadows: const [
+                                Shadow(color: Color(0x88000000), blurRadius: 7),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (recentChapter > 0) ...[
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    color: Nx.cyan,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              Text(
+                                '${uiNum(b.chapterCount)} إصحاح',
+                                maxLines: 1,
+                                style: Nx.uiSmall.copyWith(
+                                  fontSize: 10.5,
+                                  color: Colors.white.withValues(alpha: 0.78),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ]),
-            ],
+              ],
+            ),
           ),
         ),
-      ]),
+      ),
     );
   }
 }
