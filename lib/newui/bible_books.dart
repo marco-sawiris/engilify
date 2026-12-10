@@ -114,14 +114,13 @@ const List<(String, List<String>)> _ntCategories = [
 class NxBibleBooksScreen extends StatefulWidget {
   final bool ot;
 
-  /// صورة السفر × multiply مع كحلي الكارت (المعتمد في ١٠ ديسمبر): الصورة
-  /// بتبقى جزء من سطح الكارت بدل مستطيل فاتح فوقه. الفلاج موجود للمقارنة
-  /// القديمة بس، والافتراضي مطبّق على كل الكروت في الشبكة والقايمة.
+  /// صورة السفر × multiply مع كحلي الكارت. ماركو رفضها (١٠ ديسمبر) فرجعنا
+  /// للدمج العادي، والفلاج باقي مقفول للعرض والمقارنة بس.
   final bool artMultiply;
   const NxBibleBooksScreen({
     super.key,
     this.ot = true,
-    this.artMultiply = true,
+    this.artMultiply = false,
   });
 
   @override
@@ -229,16 +228,10 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
       return Expanded(
         child: PressScale(
           onTap: () => setState(() => _ot = ot),
-          child: Container(
+          // المختار بيبان بلون النص بس — مفيش تعبئة ولا حافة في أي حالة،
+          // زي باقي مجموعات الأزرار في التطبيق.
+          child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: on ? Nx.cyan.withValues(alpha: 0.16) : Colors.transparent,
-              borderRadius: BorderRadius.circular(Nx.rBtn),
-              border: Border.all(
-                color: on ? Nx.cyan : Colors.transparent,
-                width: 1.2,
-              ),
-            ),
             child: Column(
               children: [
                 Text(

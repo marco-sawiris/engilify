@@ -1127,6 +1127,42 @@ void main() {
         const NxBibleBooksScreen(), before: settleImages);
   });
 
+  testWidgets('ag172 bible grid seg fixed', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag172-bible-grid', const NxBibleBooksScreen(),
+        before: settleImages);
+  });
+
+  testWidgets('ag173 bible list seg fixed', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'list';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag173-bible-list', const NxBibleBooksScreen(),
+        before: settleImages);
+  });
+
+  testWidgets('ag174 bible grid final', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag174-bible-grid', const NxBibleBooksScreen(),
+        before: settleImages);
+  });
+
+  testWidgets('ag175 bible list final', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'list';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag175-bible-list', const NxBibleBooksScreen(),
+        before: settleImages);
+  });
+
   testWidgets('ag151 settings rim', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);
