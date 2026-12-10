@@ -109,10 +109,9 @@ class GlassSheetPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
       child: GlassPanel(
-        radius: const BorderRadius.all(Radius.circular(28)),
+        radius: const BorderRadius.all(Radius.circular(25)),
         sigma: 22,
         opacity: 0.62,
-        glow: primary,
         liquid: true,
         child: SafeArea(
           top: false,

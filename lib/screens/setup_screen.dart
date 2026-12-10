@@ -333,6 +333,9 @@ class _SetupScreenState extends State<SetupScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
@@ -455,6 +458,9 @@ class _SetupScreenState extends State<SetupScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(
@@ -495,6 +501,9 @@ class _SetupScreenState extends State<SetupScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(

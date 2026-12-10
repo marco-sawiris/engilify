@@ -1,39 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
-import 'package:engilify/reading_plan.dart';
+import 'package:engilify/screens/agpeya_screen.dart';
 import 'package:engilify/screens/bible_screen.dart';
-
-import 'player_test.dart' show loadCairo, host;
+import 'final_test.dart' show loadCairo, host;
+import 'support/plugin_mocks.dart';
 
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
+    installAudioVideoMocks();
     await loadCairo();
-    await AppState.init();
-    await Bible.load();
   });
 
   testWidgets('diag', (tester) async {
-    tester.view.physicalSize = const Size(824, 1830);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
-    AppState.baseBgId = 'c-navy';
-    AppState.lastBook = 'إنجيل يوحنا';
-    AppState.lastChapter = 3;
-    Plans.build();
-    print('PLANS: ${Plans.all.length}');
-    print('lastBook=${AppState.lastBook} ch=${AppState.lastChapter}');
-    await tester.runAsync(() async {
-      await tester.pumpWidget(host(const BibleScreen()));
-      await Future<void>.delayed(const Duration(milliseconds: 1200));
-    });
-    await tester.pump(const Duration(milliseconds: 300));
-    print('progress found: ${find.text('تقدمك في الكتاب').evaluate().length}');
-    print('plan found: ${find.text('خطة القراءة').evaluate().length}');
-    print('last found: ${find.text('متابعة آخر قراءة').evaluate().length}');
+    for (final pair in [['bible', const BibleScreen()], ['agpeya', const AgpeyaScreen()]]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(() async {
+        await Bible.load();
+        await tester.pumpWidget(host(pair[1] as Widget));
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+      });
+      await tester.pump(const Duration(milliseconds: 300));
+      final e = tester.takeException();
+      final texts = find.byType(Text).evaluate().length;
+      final s = find.byType(Scaffold).evaluate().length;
+      // ignore: avoid_print
+      print('DIAG ${pair[0]} exc=$e texts=$texts scaffolds=$s');
+    }
   });
 }

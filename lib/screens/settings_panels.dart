@@ -32,6 +32,9 @@ Future<void> showThemeSheet(
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) {
         final light = AppState.bgById(AppState.bgId.value).light;
@@ -110,6 +113,9 @@ Future<void> showFontSheet(
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
     isScrollControlled: true,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) {
@@ -283,6 +289,9 @@ Future<void> showBgSheet(
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
     isScrollControlled: true,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) => GlassSheetPanel(
@@ -372,6 +381,9 @@ Future<void> showSoundSheet(
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
+    // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
+    barrierColor: Colors.transparent,
+    elevation: 0,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) => GlassSheetPanel(
         child: Padding(
