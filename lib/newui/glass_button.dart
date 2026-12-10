@@ -45,6 +45,8 @@ class NxGlassPill extends StatelessWidget {
     this.pressTilt = true,
     this.showRim = true,
     this.showGloss = true,
+    this.insetEdge = 0.0,
+    this.insetEdgeBlur = 7,
   });
 
   final String label;
@@ -63,6 +65,10 @@ class NxGlassPill extends StatelessWidget {
   /// الحافة واللمعة — بيتشالوا في نسخة «من غير الخط الأبيض».
   final bool showRim;
   final bool showGloss;
+
+  /// ضل غامق ناعم جوّه الحرف — بديل الخط الأبيض. صفر = مقفول.
+  final double insetEdge;
+  final double insetEdgeBlur;
 
   double get border => (0.0625 * em).clamp(1.0, 4.0);
 
@@ -154,6 +160,16 @@ class NxGlassPill extends StatelessWidget {
               ),
             ),
           ),
+        if (insetEdge > 0)
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _InsetEdgePainter(
+                border: b,
+                alpha: insetEdge,
+                blur: insetEdgeBlur,
+              ),
+            ),
+          ),
         Padding(padding: EdgeInsets.all(b), child: content),
       ],
     );
@@ -181,6 +197,45 @@ class NxGlassPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// حافة بالظل: بلور جوّه الحرف من غير أي أبيض.
+class _InsetEdgePainter extends CustomPainter {
+  _InsetEdgePainter({
+    required this.border,
+    required this.alpha,
+    required this.blur,
+  });
+
+  final double border;
+  final double alpha;
+  final double blur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pill = Rect.fromLTWH(
+      border,
+      border,
+      size.width - 2 * border,
+      size.height - 2 * border,
+    );
+    final rr = _pillOf(pill);
+    canvas.save();
+    canvas.clipRRect(rr);
+    canvas.drawRRect(
+      rr,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = blur * 2
+        ..color = Colors.black.withValues(alpha: alpha)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_InsetEdgePainter old) =>
+      old.border != border || old.alpha != alpha || old.blur != blur;
 }
 
 class _PillClipper extends CustomClipper<Path> {
@@ -1570,6 +1625,175 @@ class NxGlassNoRimBoard extends StatelessWidget {
         showGloss: false,
         pressTilt: false,
         pressed: pressed,
+        labelColor: Colors.white,
+        labelShadows: const [
+          Shadow(color: Color(0x73000000), blurRadius: 9),
+          Shadow(color: Color(0x4D000000), blurRadius: 2),
+        ],
+      ),
+      const SizedBox(height: 14),
+      Text(
+        caption,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 10,
+          color: Color(0xB3FFFFFF),
+          decoration: TextDecoration.none,
+          shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+        ),
+      ),
+    ],
+  );
+}
+
+/// قوة الحافة الغامقة: 0.10 / 0.14 / 0.18 على صورة البحر.
+class NxInsetEdgeBoard extends StatelessWidget {
+  const NxInsetEdgeBoard({super.key});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset('assets/bg/ph-sea.jpg', fit: BoxFit.cover),
+      Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'قوة الحافة الغامقة',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'ضل جوّه الحرف، أسود ببلور 7، من غير أي أبيض · نفس الطول ونصف القطر، النص قصير عشان التلاتة يبانوا',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 10,
+                color: Color(0xB3FFFFFF),
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 34),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _cell('0.10', 0.10),
+                _cell('0.14', 0.14),
+                _cell('0.18', 0.18),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _cell(String caption, double alpha) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NxGlassPill(
+        label: 'ابدأ',
+        em: 16,
+        mode: NxGlassMode.bare,
+        showRim: false,
+        showGloss: false,
+        pressTilt: false,
+        insetEdge: alpha,
+        labelColor: Colors.white,
+        labelShadows: const [
+          Shadow(color: Color(0x73000000), blurRadius: 9),
+          Shadow(color: Color(0x4D000000), blurRadius: 2),
+        ],
+      ),
+      const SizedBox(height: 14),
+      Text(
+        caption,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 10,
+          color: Color(0xB3FFFFFF),
+          decoration: TextDecoration.none,
+          shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+        ),
+      ),
+    ],
+  );
+}
+
+/// عادي ومضغوط على صورة البحر بالحافة الغامقة.
+class NxInsetEdgeStatesBoard extends StatelessWidget {
+  const NxInsetEdgeStatesBoard({super.key});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset('assets/bg/ph-sea.jpg', fit: BoxFit.cover),
+      Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'الحافة الغامقة: عادي ومضغوط',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'أسود 0.12 ببلور 7 · ضغط scale 0.98 · من غير أي أبيض',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 10,
+                color: Color(0xB3FFFFFF),
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 40),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [_cell('عادي', false), _cell('مضغوط', true)],
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _cell(String caption, bool pressed) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NxGlassPill(
+        label: 'ابدأ القراءة',
+        em: 16,
+        mode: NxGlassMode.bare,
+        showRim: false,
+        showGloss: false,
+        pressTilt: false,
+        pressed: pressed,
+        insetEdge: 0.12,
         labelColor: Colors.white,
         labelShadows: const [
           Shadow(color: Color(0x73000000), blurRadius: 9),

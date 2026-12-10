@@ -280,8 +280,8 @@ class NxPrimaryButton extends StatefulWidget {
   final bool tonal;
   final bool enabled;
 
-  /// سويتش للرندر بس: نسخة من غير الحافة الأبيض واللمعة للمقارنة.
-  static bool rimless = false;
+  /// قوة الحافة الغامقة (ضل جوّه الحرف). صفر = من غير حافة.
+  static double edgeAlpha = 0.12;
 
   const NxPrimaryButton({
     super.key,
@@ -319,8 +319,10 @@ class _NxPrimaryButtonState extends State<NxPrimaryButton> {
             mode: NxGlassMode.bare,
             gloss: NxGloss.rim,
             pressTilt: false,
-            showRim: !NxPrimaryButton.rimless,
-            showGloss: !NxPrimaryButton.rimless,
+            showRim: false,
+            showGloss: false,
+            insetEdge: NxPrimaryButton.edgeAlpha,
+            insetEdgeBlur: 7,
             pressed: _down,
             labelColor: Colors.white.withValues(alpha: on ? 1.0 : 0.35),
             labelShadows: const [

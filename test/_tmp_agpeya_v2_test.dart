@@ -712,11 +712,9 @@ void main() {
   });
 
   testWidgets('ag105 setup rimless', (t) async {
-    NxPrimaryButton.rimless = true;
-    addTearDown(() => NxPrimaryButton.rimless = false);
     await shoot(
         t,
-        'ag105-setup-rimless',
+        'ag108-setup-inset',
         NxSetupScreen(
           trackTitle: 'مزمور 23 — بصوت بولس ملاك',
           readerName: 'بولس ملاك',
@@ -737,13 +735,17 @@ void main() {
   });
 
   testWidgets('ag106 bible rimless', (t) async {
-    NxPrimaryButton.rimless = true;
-    addTearDown(() => NxPrimaryButton.rimless = false);
-    await shoot(t, 'ag106-bible-rimless', const BibleNxScreen());
+    await shoot(t, 'ag109-bible-inset', const BibleNxScreen());
   });
 
   testWidgets('ag107 no rim board',
       (t) => shoot(t, 'ag107-no-rim', const NxGlassNoRimBoard()));
+
+  testWidgets('ag110 inset states',
+      (t) => shoot(t, 'ag110-inset-states', const NxInsetEdgeStatesBoard()));
+
+  testWidgets('ag111 inset strength',
+      (t) => shoot(t, 'ag111-inset-strength', const NxInsetEdgeBoard()));
 
   testWidgets('ag104 reader chapter end', (t) async {
     await t.runAsync(() => Bible.load());
