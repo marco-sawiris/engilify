@@ -108,3 +108,24 @@ Naming rules Marco stressed:
 - Reciter circles: transparent circles with space between them, app colours only, no numbers, all of
   them fit the screen without scrolling.
 - The selected circle's state is navy.
+
+## Glass values taken from Marco's references (measured, not guessed)
+
+Card — codepen `jkantner/GgRagRY` ("Frosted Glass Card"), `.card--glass`:
+- `backdrop-filter: blur(12px)`
+- fill `linear-gradient(90deg, rgba(255,255,255,0.20), rgba(255,255,255,0.05))`
+- `::before` 1px solid white masked with `linear-gradient(135deg, white, transparent 50%)` (top highlight)
+- `::after` 1px solid tint masked with `linear-gradient(135deg, transparent 50%, white)` (bottom edge)
+- shadow `rgba(0,0,0,0.10) 0 4px 6px`; radius 1em; RTL mirrors the gradient with `-90deg`.
+
+Button — freefrontend "Liquid Glass Conic Refraction Action Button":
+- fill `linear-gradient(-75deg, rgba(255,255,255,0.05), rgba(255,255,255,0.20), rgba(255,255,255,0.05))`
+- `border-radius: 999vw` (pill); border width clamp(1px, 0.0625em, 4px)
+- shadows `inset 0 2px 2px rgba(0,0,0,0.05)`, `inset 0 -2px 2px rgba(255,255,255,0.5)`,
+  `0 4px 2px -2px rgba(0,0,0,0.2)`, `inset 0 0 1.6px 4px rgba(255,255,255,0.2)`
+- `backdrop-filter: blur(4px)`; active: `scale(0.975)` and blur drops to `0.01em`, and the wrapper
+  tilts `rotate3d(1,0,0,25deg)`.
+
+Implemented in `lib/newui/glass_demo.dart` (`NxGlass.card` / `NxGlass.button`), rendered as the
+phase-0 component sheet `ag29-glass-system`. Flutter has no inset `BoxShadow`, so the inner specular
+is a white shadow at `offset(0,-2)` alpha 0.35 over a black shadow at `offset(0,4)`.
