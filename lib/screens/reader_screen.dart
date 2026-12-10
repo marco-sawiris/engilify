@@ -15,6 +15,7 @@ import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
 import 'nx_port_button.dart';
+import 'setup_screen.dart';
 import '../offline.dart';
 import '../media_bridge.dart';
 import '../agpeya_player.dart';
@@ -2606,6 +2607,79 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // إعدادات القراءة: نفس صفحة الإعداد (خلفية/صوت/حجم خط).
+                  Rise(
+                    index: 9,
+                    child: _press(
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SetupScreen(
+                              track: widget.track ??
+                                  Track(
+                                    id: 'reader-${widget.bookIndex}-${widget.chapter}',
+                                    title: '${book.name} ${arNum(widget.chapter)}',
+                                    subtitle: '—',
+                                    audio: '',
+                                    bookName: book.name,
+                                    chapter: widget.chapter,
+                                    bookIndex: widget.bookIndex,
+                                  ),
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          color: Colors.white.withValues(alpha: 0.06),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.10),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: cyan.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.tune_rounded,
+                                color: cyan,
+                                size: 17,
+                              ),
+                            ),
+                            const SizedBox(width: 11),
+                            const Expanded(
+                              child: Text(
+                                'إعدادات القراءة',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_left_rounded,
+                              size: 18,
+                              color: Colors.white38,
                             ),
                           ],
                         ),

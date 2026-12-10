@@ -31,6 +31,7 @@ import 'package:engilify/newui/button_board.dart';
 import 'package:engilify/newui/glass_button.dart';
 import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/screens/setup_screen.dart';
+import 'package:engilify/screens/about_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
 import 'package:engilify/tracks.dart';
 
@@ -773,6 +774,24 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('agpeyav2/ag114-ship-reader.png'));
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('ag119 settings one page', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await t.runAsync(() async {
+      await Bible.load();
+    });
+    await shoot(
+        t,
+        'ag119-settings-page',
+        SetupScreen(
+            track: tracks.firstWhere((x) => x.bookName != null,
+                orElse: () => tracks.first)));
+  });
+
+  testWidgets('ag120 about copy', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await shoot(t, 'ag120-about', const AboutScreen());
   });
 
   testWidgets('ag112 four panels',

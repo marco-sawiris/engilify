@@ -310,7 +310,7 @@ class AgpeyaV2Screen extends StatelessWidget {
         Text(body,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.justify,
-            style: const TextStyle(fontFamily: 'Amiri', color: readerInk, fontSize: 20, height: 2.0)),
+            style: TextStyle(fontFamily: AppState.verseFontFamily, fontWeight: AppState.verseWeight, color: readerInk, fontSize: 20, height: 2.0)),
       ],
     );
   }

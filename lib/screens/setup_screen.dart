@@ -9,6 +9,8 @@ import '../widgets.dart';
 import 'nx_port_button.dart';
 import 'reader_screen.dart';
 
+/// إعداد القراءة — صفحة واحدة بالطول (تنسيق ag66): كارت «كل حاجة جاهزة»،
+/// صفوف الإعدادات، صف حجم الخط، والزر تحت. الصفوف بتفتح الشيت بتاعها.
 class SetupScreen extends StatefulWidget {
   final Track track;
   const SetupScreen({super.key, required this.track});
@@ -28,15 +30,25 @@ class _SetupScreenState extends State<SetupScreen> {
     _ambient = AppState.ambientId.value;
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  String get _ambientLabel {
+    if (_ambient == 'none') return 'بدون صوت';
+    for (final a in AppState.ambients) {
+      if (a.id == _ambient) return a.label;
+    }
+    return 'بدون صوت';
+  }
+
+  String get _willRead {
+    final b = widget.track.bookName;
+    if (b == null) return '—';
+    return '$b ${widget.track.chapter ?? 1}';
   }
 
   @override
   Widget build(BuildContext context) {
     final bg = AppState.bgById(_bg);
     final fg = textOn(bg);
+    final selected = AppState.backgrounds.firstWhere((b) => b.id == _bg);
     return Scaffold(
       body: BgBackdrop(
         bg: bg,
@@ -44,263 +56,85 @@ class _SetupScreenState extends State<SetupScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(title: widget.track.title, color: fg),
+              TopBar(title: 'إعداد القراءة', color: fg),
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
                     appScreenGutter,
-                    12,
+                    10,
                     appScreenGutter,
-                    24,
+                    22,
                   ),
                   children: [
-                    _sectionHeading(fg, '١', 'اختر الخلفية'),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 2),
+                      child: Text(
+                        'كل حاجة جاهزة',
+                        style: TextStyle(
+                          color: fg,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 12),
-                    Builder(
-                      builder: (context) {
-                        final selected = AppState.backgrounds.firstWhere(
-                          (b) => b.id == _bg,
-                        );
-                        return ClipRRect(
-                          borderRadius: BorderRadius.circular(22),
-                          child: SizedBox(
-                            height: 154,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                if (selected.asset != null)
-                                  Image.asset(
-                                    selected.asset!,
-                                    fit: BoxFit.cover,
-                                  )
-                                else
-                                  ColoredBox(
-                                    color:
-                                        selected.color ??
-                                        const Color(0xFF071B3B),
-                                  ),
-                                const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Color(0x18030B1C),
-                                        Color(0xE8071B3B),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                PositionedDirectional(
-                                  top: 12,
-                                  end: 12,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xCC071B3B),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: cyan.withValues(alpha: 0.55),
-                                      ),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.check_circle_rounded,
-                                          color: cyan,
-                                          size: 14,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Text(
-                                          'الخلفية المختارة',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontFamily: 'Cairo',
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                PositionedDirectional(
-                                  start: 15,
-                                  end: 15,
-                                  bottom: 13,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              selected.label.replaceAll(
-                                                ' (فيديو)',
-                                                '',
-                                              ),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontFamily: 'Cairo',
-                                                fontSize: 17,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 3),
-                                            Text(
-                                              selected.video != null
-                                                  ? 'خلفية مرئية متحركة'
-                                                  : 'خلفية القراءة الحالية',
-                                              style: const TextStyle(
-                                                color: Colors.white70,
-                                                fontFamily: 'Cairo',
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      if (selected.video != null)
-                                        const Icon(
-                                          Icons.play_circle_outline_rounded,
-                                          color: cyan,
-                                          size: 28,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                    _previewCard(selected),
+                    const SizedBox(height: 14),
+                    GlassCard(
+                      radius: 22,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: Column(
+                        children: [
+                          _row(
+                            fg,
+                            Icons.wallpaper_rounded,
+                            'الخلفية',
+                            selected.label.replaceAll(' (فيديو)', ''),
+                            onTap: _showBgSheet,
                           ),
-                        );
-                      },
+                          _divider(),
+                          _row(
+                            fg,
+                            Icons.graphic_eq_rounded,
+                            'الصوت المحيط',
+                            _ambientLabel,
+                            onTap: _showAmbientSheet,
+                          ),
+                          _divider(),
+                          _row(
+                            fg,
+                            Icons.record_voice_over_rounded,
+                            'القارئ',
+                            widget.track.subtitle,
+                          ),
+                          _divider(),
+                          _row(
+                            fg,
+                            Icons.menu_book_rounded,
+                            'هيقرأ',
+                            _willRead,
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      height: 142,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: AppState.backgrounds.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, i) {
-                          final b = AppState.backgrounds[i];
-                          return GestureDetector(
-                            onTap: () {
-                              setState(() => _bg = b.id);
-                              AppState.setBg(b.id);
-                              if (b.ambient != 'none' && _ambient == 'none') {
-                                setState(() => _ambient = b.ambient);
-                                AppState.setAmbient(b.ambient);
-                                AmbientEngine.instance.play(b.ambient);
-                              }
-                            },
-                            child: Column(
-                              children: [
-                                GlassImageFrame(
-                                  width: 84,
-                                  height: 110,
-                                  radius: 16,
-                                  selected: b.id == _bg,
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 220),
-                                    curve: Curves.easeOutCubic,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(16),
-                                      image: b.asset != null
-                                          ? DecorationImage(
-                                              image: AssetImage(b.asset!),
-                                              fit: BoxFit.cover,
-                                            )
-                                          : null,
-                                      color: b.color,
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        if (b.id == _bg)
-                                          PositionedDirectional(
-                                            top: 7,
-                                            end: 7,
-                                            child: Container(
-                                              width: 23,
-                                              height: 23,
-                                              decoration: BoxDecoration(
-                                                color: cyan,
-                                                shape: BoxShape.circle,
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: cyan.withValues(
-                                                      alpha: 0.35,
-                                                    ),
-                                                    blurRadius: 8,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: const Icon(
-                                                Icons.check_rounded,
-                                                size: 15,
-                                                color: Color(0xFF06111F),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                SizedBox(
-                                  width: 78,
-                                  child: Text(
-                                    b.label,
-                                    style: TextStyle(color: fg, fontSize: 10),
-                                    textAlign: TextAlign.center,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                    GlassCard(
+                      radius: 22,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: _row(
+                        fg,
+                        Icons.text_fields_rounded,
+                        'حجم الخط',
+                        '${(AppState.fontScale.value * 100).round()}٪',
+                        onTap: _showFontSheet,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    _sectionHeading(fg, '٢', 'اختر الصوت المحيط'),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _chip('none', 'بدون صوت', fg),
-                        ...AppState.ambients.map(
-                          (a) => _chip(a.id, a.label, fg),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    if (widget.track.bookName != null)
-                      GlassCard(
-                        child: Row(
-                          children: [
-                            Icon(Icons.menu_book, color: cyan, size: 20),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'هيقرأ: ${widget.track.bookName} ${widget.track.chapter} — النص كامل مع تظليل الكلمات أثناء القراءة.',
-                                style: TextStyle(
-                                  color: fg,
-                                  fontSize: 12.5,
-                                  height: 1.6,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                   ],
                 ),
               ),
@@ -349,46 +183,377 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  Widget _sectionHeading(Color fg, String number, String label) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: 2),
-    child: Row(
-      children: [
-        Container(
-          width: 27,
-          height: 27,
-          decoration: BoxDecoration(
-            color: cyan.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: cyan.withValues(alpha: 0.3)),
-          ),
-          child: Center(
-            child: Text(
-              number,
-              style: TextStyle(
-                color: cyan,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
+  // ------------------------------------------------------------- كارت المعاينة
+
+  Widget _previewCard(BgTheme selected) => ClipRRect(
+    borderRadius: BorderRadius.circular(22),
+    child: SizedBox(
+      height: 148,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (selected.asset != null)
+            Image.asset(selected.asset!, fit: BoxFit.cover)
+          else
+            ColoredBox(color: selected.color ?? const Color(0xFF071B3B)),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x18030B1C), Color(0xE8071B3B)],
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 9),
-        Text(
-          label,
-          style: TextStyle(
-            color: fg,
-            fontSize: 15.5,
-            fontWeight: FontWeight.w800,
+          PositionedDirectional(
+            top: 12,
+            end: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xCC071B3B),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: cyan.withValues(alpha: 0.55)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.check_circle_rounded, color: cyan, size: 14),
+                  SizedBox(width: 5),
+                  Text(
+                    'الخلفية المختارة',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'Cairo',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+          PositionedDirectional(
+            start: 15,
+            end: 15,
+            bottom: 13,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        selected.label.replaceAll(' (فيديو)', ''),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontFamily: 'Cairo',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        selected.video != null
+                            ? 'خلفية مرئية متحركة'
+                            : 'خلفية القراءة الحالية',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontFamily: 'Cairo',
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (selected.video != null)
+                  const Icon(
+                    Icons.play_circle_outline_rounded,
+                    color: cyan,
+                    size: 28,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
-  Widget _chip(String id, String label, Color fg) {
+  // ------------------------------------------------------------- صفوف الإعدادات
+
+  Widget _divider() => Container(
+    height: 1,
+    color: Colors.white.withValues(alpha: 0.06),
+  );
+
+  Widget _row(
+    Color fg,
+    IconData icon,
+    String label,
+    String value, {
+    VoidCallback? onTap,
+  }) {
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        children: [
+          Icon(icon, color: cyan, size: 20),
+          const SizedBox(width: 10),
+          Text(
+            label,
+            style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12.5),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: fg,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return row;
+    return PressScale(onTap: onTap, child: row);
+  }
+
+  // ------------------------------------------------------------- الشيتات
+
+  void _showBgSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => GlassSheetPanel(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'الخلفية',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 142,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: AppState.backgrounds.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, i) {
+                      final b = AppState.backgrounds[i];
+                      return GestureDetector(
+                        onTap: () {
+                          setSheet(() => _bg = b.id);
+                          setState(() => _bg = b.id);
+                          AppState.setBg(b.id);
+                          if (b.ambient != 'none' && _ambient == 'none') {
+                            setSheet(() => _ambient = b.ambient);
+                            setState(() => _ambient = b.ambient);
+                            AppState.setAmbient(b.ambient);
+                            AmbientEngine.instance.play(b.ambient);
+                          }
+                        },
+                        child: Column(
+                          children: [
+                            GlassImageFrame(
+                              width: 84,
+                              height: 110,
+                              radius: 16,
+                              selected: b.id == _bg,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  image: b.asset != null
+                                      ? DecorationImage(
+                                          image: AssetImage(b.asset!),
+                                          fit: BoxFit.cover,
+                                        )
+                                      : null,
+                                  color: b.color,
+                                ),
+                                child: Stack(
+                                  children: [
+                                    if (b.id == _bg)
+                                      PositionedDirectional(
+                                        top: 7,
+                                        end: 7,
+                                        child: Container(
+                                          width: 23,
+                                          height: 23,
+                                          decoration: BoxDecoration(
+                                            color: cyan,
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: cyan.withValues(
+                                                  alpha: 0.35,
+                                                ),
+                                                blurRadius: 8,
+                                              ),
+                                            ],
+                                          ),
+                                          child: const Icon(
+                                            Icons.check_rounded,
+                                            size: 15,
+                                            color: Color(0xFF06111F),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              width: 78,
+                              child: Text(
+                                b.label,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showAmbientSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => GlassSheetPanel(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'الصوت المحيط',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _chip('none', 'بدون صوت', setSheet),
+                    ...AppState.ambients.map(
+                      (a) => _chip(a.id, a.label, setSheet),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showFontSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => GlassSheetPanel(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      'حجم الخط',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${(AppState.fontScale.value * 100).round()}٪',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: AppState.fontScale.value.clamp(0.8, 1.6),
+                  min: 0.8,
+                  max: 1.6,
+                  divisions: 16,
+                  onChanged: (v) {
+                    AppState.setFontScale(v);
+                    setSheet(() {});
+                    setState(() {});
+                  },
+                ),
+                const Text(
+                  'سَبِّحُوا الرَّبَّ يَا كُلَّ الأُمَمِ. جَمِّدُوهُ يَا كُلَّ الشُّعُوبِ.',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(fontFamily: 'Cairo', height: 1.9),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(String id, String label, StateSetter setSheet) {
     final on = id == _ambient;
     return PressScale(
       onTap: () {
+        setSheet(() => _ambient = id);
         setState(() => _ambient = id);
         AppState.setAmbient(id);
         if (id == 'none') {
@@ -409,7 +574,11 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
         child: Text(
           label,
-          style: TextStyle(fontSize: 12.5, color: on ? cyan : fg),
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 12.5,
+            color: on ? cyan : Colors.white,
+          ),
         ),
       ),
     );

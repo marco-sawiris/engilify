@@ -59,7 +59,7 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Engilify', style: TextStyle(color: fg, fontSize: 23, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 3),
-                Text('بدل ما تسمع سبوتفاي اسمع الانجيل',
+                Text('بدل ما تسمع سبوتفاي…',
                     style: TextStyle(color: fg.withValues(alpha: 0.68), fontSize: 11.5)),
               ]),
             ),

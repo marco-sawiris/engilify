@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_state.dart';
 
 /// One paragraph of a psalmody section, with its معرّب line when we have one.
 ///
@@ -198,7 +199,7 @@ class _Pair extends StatelessWidget {
             line.ma3rab!,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontFamily: 'Cairo', color: _ma3rabInk, fontSize: 14.5, height: 1.9),
+            style: TextStyle(fontFamily: AppState.verseFontFamily, fontWeight: AppState.verseWeight, color: _ma3rabInk, fontSize: 14.5, height: 1.9),
           ),
         ),
         Container(
@@ -212,7 +213,7 @@ class _Pair extends StatelessWidget {
             line.arabic,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontFamily: 'Cairo', color: _paperInk, fontSize: 15, height: 1.85),
+            style: TextStyle(fontFamily: AppState.verseFontFamily, fontWeight: AppState.verseWeight, color: _paperInk, fontSize: 15, height: 1.85),
           ),
         ),
       ],
@@ -230,7 +231,7 @@ class _MaOnly extends StatelessWidget {
       line.ma3rab!,
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
-      style: const TextStyle(fontFamily: 'Cairo', color: _ma3rabInk, fontSize: 15, height: 1.9),
+      style: TextStyle(fontFamily: AppState.verseFontFamily, fontWeight: AppState.verseWeight, color: _ma3rabInk, fontSize: 15, height: 1.9),
     );
   }
 }
@@ -246,7 +247,7 @@ class _ArabicOnly extends StatelessWidget {
       line.arabic,
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
-      style: const TextStyle(fontFamily: 'Cairo', color: _paperInk, fontSize: 15, height: 1.85),
+      style: TextStyle(fontFamily: AppState.verseFontFamily, fontWeight: AppState.verseWeight, color: _paperInk, fontSize: 15, height: 1.85),
     );
   }
 }
