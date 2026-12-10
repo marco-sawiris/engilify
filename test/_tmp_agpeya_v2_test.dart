@@ -330,6 +330,36 @@ void main() {
         ));
   });
 
+  testWidgets('agpeya voice sheet', (t) async {
+    late Map<String, dynamic> hours;
+    await t.runAsync(() async {
+      final raw = await rootBundle.loadString('assets/local_content/agpeya_hours.json');
+      hours = (jsonDecode(raw) as Map)['hours'] as Map<String, dynamic>;
+    });
+    final ps = nxAgpeyaPrayers(hours);
+    for (final p in ps) {
+      debugPrint('READERS ${p.id}: ${nxAgpeyaReadersFor(p.id).map((r) => r.name).join(' | ')}');
+    }
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    await t.pumpWidget(host(NxAgpeyaScreen(
+      prayers: ps,
+      currentId: nxAgpeyaCurrentId(13),
+      bgBlur: 4,
+      onPlay: (p, r, u) {},
+      bgAsset: 'assets/bg/section_agpeya_render.jpg',
+    )));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    await t.pump();
+    await t.tap(find.byIcon(Icons.play_arrow_rounded).first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
+    await t.pump(const Duration(milliseconds: 200));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('agpeyav2/ag61-agpeya-voice.png'));
+  });
+
   testWidgets('new agpeya small screen', (t) async {
     late Map<String, dynamic> hours;
     await t.runAsync(() async {

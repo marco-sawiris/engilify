@@ -1,5 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
+import '../hosted_audio.dart'
+    show agpeyaUrlFor, kAgpeyaCombinedEntries, kAgpeyaTitleToEntry;
 import '../widgets.dart' show SectionBackdrop, kAgpeyaSectionBg;
 import 'tokens.dart';
 import 'widgets.dart';
@@ -131,6 +135,60 @@ String nxAgpeyaCurrentId(int hour) {
   return 'midnight';
 }
 
+/// قارئ في الأجبية: الاسم زي ما هو في الكود بالكامل، وصورته.
+class NxAgpeyaReader {
+  final String name;
+  final String? photo;
+  const NxAgpeyaReader(this.name, this.photo);
+}
+
+/// نفس قايمة قرّاء الأجبية اللي في الكود (`agpeya_screen.dart`)، بنفس الأسماء
+/// بالحرف ومن غير أي إضافة زي «أبونا».
+const List<NxAgpeyaReader> nxAgpeyaReaders = [
+  NxAgpeyaReader('برسوم القمص إسحق', 'assets/img/reader_barsoum.jpg'),
+  NxAgpeyaReader('بولس ملاك', 'assets/img/reader_boles.jpg'),
+  NxAgpeyaReader('عادل ماهر', 'assets/img/reader_adel.jpg'),
+  NxAgpeyaReader('فريق الشهيد العظيم أبو فام', 'assets/img/reader_abofam.jpg'),
+  NxAgpeyaReader('جرجس فلتاؤس', 'assets/img/reader_gergis.jpg'),
+  NxAgpeyaReader('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
+];
+
+/// رقم العنصر في بيانات الصوت (`agpeya-*`) لكل ساعة في الشاشة.
+const Map<String, String> nxAgpeyaEntryId = {
+  'prime': 'agpeya-prime',
+  'terce': 'agpeya-terce',
+  'sext': 'agpeya-sext',
+  'none': 'agpeya-none',
+  'vespers': 'agpeya-vespers',
+  'compline': 'agpeya-compline',
+  'veil': 'agpeya-veil',
+  'midnight': 'agpeya-night1',
+  'midnight2': 'agpeya-night2',
+  'midnight3': 'agpeya-night3',
+};
+
+/// رابط تسجيل الساعة عند قارئ معيّن، أو null لو مفيش تسجيل. البيانات من
+/// `hosted_audio.dart` نفسها، ومعاها التسجيلات اللي بتغطي أكتر من صلاة
+/// (`kAgpeyaCombinedEntries`، زي «نصف الليل» عند برسوم).
+String? nxAgpeyaUrlFor(String reader, String prayerId) {
+  final entry = nxAgpeyaEntryId[prayerId];
+  if (entry == null) return null;
+  final direct = agpeyaUrlFor(reader, entry);
+  if (direct != null) return direct;
+  for (final c in kAgpeyaCombinedEntries.entries) {
+    if (!c.value.contains(entry)) continue;
+    final base = kAgpeyaTitleToEntry[c.key];
+    if (base == null) continue;
+    final url = agpeyaUrlFor(reader, base);
+    if (url != null) return url;
+  }
+  return null;
+}
+
+/// القرّاء اللي ليهم تسجيل فعلي للساعة دي — اللي مالوش تسجيل مبيظهرش خالص.
+List<NxAgpeyaReader> nxAgpeyaReadersFor(String prayerId) =>
+    [for (final r in nxAgpeyaReaders) if (nxAgpeyaUrlFor(r.name, prayerId) != null) r];
+
 /// شاشة الأجبية — تصميم جديد مبني على بند 1 في المواصفة، وكل الصلوات العشرة
 /// ظاهرة في شاشة واحدة من غير أي سكرول.
 ///
@@ -162,7 +220,8 @@ class NxAgpeyaScreen extends StatelessWidget {
   final String? currentId;
   final bool showBack;
   final void Function(NxAgpeyaPrayer p)? onOpen;
-  final void Function(NxAgpeyaPrayer p)? onPlay;
+  /// بيتنادى بعد ما المستخدم يختار القارئ من شيت الصوت.
+  final void Function(NxAgpeyaPrayer p, String reader, String url)? onPlay;
   final void Function(NxAgpeyaPrayer p)? onDownload;
   final VoidCallback? onSearch;
   final VoidCallback? onMore;
@@ -197,16 +256,16 @@ class NxAgpeyaScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(context),
-                if (current != null) _hero(current),
+                if (current != null) _hero(context, current),
                 const SizedBox(height: 10),
                 Expanded(
                   child: _panel([
                     _section('صلوات النهار', day.length),
                     for (var i = 0; i < day.length; i++)
-                      _row(day[i], last: i == day.length - 1),
+                      _row(context, day[i], last: i == day.length - 1),
                     _section('صلوات الليل', night.length),
                     for (var i = 0; i < night.length; i++)
-                      _row(night[i], last: i == night.length - 1),
+                      _row(context, night[i], last: i == night.length - 1),
                   ]),
                 ),
                 const SizedBox(height: 10),
@@ -267,7 +326,7 @@ class NxAgpeyaScreen extends StatelessWidget {
 
   // ------------------------------------------------- الصلاة الحالية (مضغوط)
 
-  Widget _hero(NxAgpeyaPrayer p) => Padding(
+  Widget _hero(BuildContext context, NxAgpeyaPrayer p) => Padding(
         padding: const EdgeInsets.fromLTRB(Nx.gutter, 2, Nx.gutter, 0),
         child: SizedBox(
           height: 64,
@@ -310,11 +369,7 @@ class NxAgpeyaScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              _circle(
-                  icon: Icons.play_arrow_rounded,
-                  size: 34,
-                  tint: Nx.cyan,
-                  onTap: onPlay == null ? null : () => onPlay!(p)),
+              _playButton(context, p, 34),
             ]),
           ),
         ),
@@ -351,7 +406,7 @@ class NxAgpeyaScreen extends StatelessWidget {
 
   /// صف صلاة: صورة الساعة مربعة + الاسم والوقت والوصف + تشغيل وتحميل.
   /// الارتفاع بياخده من المساحة الفاضلة (Expanded) فمفيش overflow.
-  Widget _row(NxAgpeyaPrayer p, {required bool last}) => Expanded(
+  Widget _row(BuildContext context, NxAgpeyaPrayer p, {required bool last}) => Expanded(
         child: LayoutBuilder(builder: (context, c) {
           final h = c.maxHeight;
           final on = p.id == currentId;
@@ -409,11 +464,7 @@ class NxAgpeyaScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                _circle(
-                    icon: Icons.play_arrow_rounded,
-                    size: btn,
-                    tint: Nx.cyan,
-                    onTap: onPlay == null ? null : () => onPlay!(p)),
+                _playButton(context, p, btn),
                 _circle(
                     icon: Icons.download_rounded,
                     size: btn - 4,
@@ -426,6 +477,34 @@ class NxAgpeyaScreen extends StatelessWidget {
       );
 
   // ------------------------------------------------------------ عناصر صغيرة
+
+  /// زرار التشغيل: بيفتح شيت اختيار القارئ. لو مفيش قارئ عنده تسجيل للساعة
+  /// دي، الزرار بيفضل ظاهر بس مطفّي (مفيش شيت فاضي).
+  Widget _playButton(BuildContext context, NxAgpeyaPrayer p, double size) {
+    final readers = nxAgpeyaReadersFor(p.id);
+    final enabled = readers.isNotEmpty && onPlay != null;
+    return _circle(
+      icon: Icons.play_arrow_rounded,
+      size: size,
+      tint: enabled ? Nx.cyan : Nx.ink25,
+      onTap: enabled ? () => _pickVoice(context, p, readers) : null,
+    );
+  }
+
+  Future<void> _pickVoice(
+      BuildContext context, NxAgpeyaPrayer p, List<NxAgpeyaReader> readers) async {
+    final pick = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      barrierColor: const Color(0xB3030711),
+      builder: (_) => NxAgpeyaVoiceSheet(prayer: p, readers: readers),
+    );
+    if (pick == null) return;
+    final url = nxAgpeyaUrlFor(pick, p.id);
+    if (url == null) return;
+    onPlay?.call(p, pick, url);
+  }
 
   /// صورة الساعة: قص مربّع بـ cover من ناحية الأيقونة (شمال الصورة)،
   /// فالوش والهالة بيبانوا كاملين ومفيش تمديد للصورة.
@@ -471,6 +550,120 @@ class NxAgpeyaScreen extends StatelessWidget {
             border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.9),
           ),
           child: Icon(icon, size: size * 0.58, color: tint),
+        ),
+      ),
+    );
+  }
+}
+
+/// شيت اختيار الصوت: «تحب تسمعها بصوت مين؟» — بيظهر فيه بس القرّاء اللي ليهم
+/// تسجيل فعلي للساعة دي. بيرجّع اسم القارئ المختار لصاحب الشاشة.
+class NxAgpeyaVoiceSheet extends StatelessWidget {
+  const NxAgpeyaVoiceSheet({super.key, required this.prayer, required this.readers});
+
+  final NxAgpeyaPrayer prayer;
+  final List<NxAgpeyaReader> readers;
+
+  @override
+  Widget build(BuildContext context) {
+    final br = BorderRadius.circular(Nx.rCardBig);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: ClipRRect(
+          borderRadius: br,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.compose(
+              outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
+              inner: ui.ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
+            ),
+            child: Container(
+              decoration: BoxDecoration(borderRadius: br, gradient: Nx.glassFill),
+              child: Stack(children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                      child: CustomPaint(painter: NxGlassRim(radius: Nx.rCardBig))),
+                ),
+                Column(mainAxisSize: MainAxisSize.min, children: [
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.20),
+                        borderRadius: BorderRadius.circular(2)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(prayer.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              color: Nx.cyan,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      const Text('تحب تسمعها بصوت مين؟',
+                          style: TextStyle(
+                              fontFamily: 'Cairo',
+                              color: Nx.ink,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800)),
+                    ]),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final r in readers)
+                    InkWell(
+                      onTap: () => Navigator.of(context).pop(r.name),
+                      child: Container(
+                        height: 54,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: const BoxDecoration(
+                            border: Border(top: BorderSide(color: Nx.hair, width: 0.7))),
+                        child: Row(children: [
+                          ClipOval(
+                            child: SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: r.photo == null
+                                  ? const ColoredBox(color: Nx.navyCard)
+                                  : Image.asset(r.photo!, fit: BoxFit.cover),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(r.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontFamily: 'Cairo',
+                                    color: Nx.ink,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.09),
+                              border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.16), width: 0.9),
+                            ),
+                            child: const Icon(Icons.play_arrow_rounded,
+                                size: 18, color: Nx.cyan),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  const SizedBox(height: 10),
+                ]),
+              ]),
+            ),
+          ),
         ),
       ),
     );
