@@ -7,7 +7,7 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
-| lib/screens/agpeya_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | InkWell (500)→NxPressable، GestureDetector (652: زر تشغيل)→NxPressable؛ سطحين سماويين (radius 17 و100) → glassSurface بحد سماوي؛ دائرتين navy للحالة (ال"الآن" والمختار) → تعبئة زجاجية مع الحفاظ على الحد السماوي والظل؛ نقط/أشرطة cyan الصلبة مستثناة (accent) |
+| lib/screens/agpeya_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | InkWell (500)→NxPressable، GestureDetector (652: زر تشغيل)→NxPressable؛ سطحين سماويين (radius 17 و100) → glassSurface بحد سماوي؛ دائرتين navy للحالة: **رجعوا navy صلب** (تراجع بعد المراجعة: التعبئة الشفافة كانت بتقلل تباين مؤشر الآن/المختار)؛ نقط/أشرطة cyan الصلبة مستثناة (accent) |
 | lib/screens/bookmarks_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | InkWell (radius 19)→NxPressable؛ 4 أسطح سماوية → glassSurface/glassCircle بحد سماوي؛ 3 GlassCard عبر الـwrapper؛ شريط العنوان (89) مستثنى (accent bar) |
 | lib/screens/search_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | GestureDetector (نتيجة البحث)→NxPressable؛ بادج سماوي (radius 12)→glassSurface بحد سماوي؛ 3 GlassCard عبر الـwrapper |
 | lib/screens/about_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 3 GlassCard عبر الـwrapper (CodePen)؛ شارتين سماويتين (radius 10 و12) → glassSurface بحد سماوي محفوظ (التعبئة السماوية اتشالت، والأيقونة سماوية زي الأصل) |
@@ -158,3 +158,24 @@
 - **تغطية بالمكونات المشتركة:** GlassCard (5 استخدامات بقيم strength و fill، بتمر من الـwrapper)، NxGlassIconButton (التحميل/التشغيل/الرجوع/مسح البحث).
 - **مستثنى:** نقط وأشرطة cyan صلبة (حدث/مؤشر/accent) وتبديل النقطة الرمادية (fg .35) — عناصر دلالية صغيرة، الزجاج عليها ما بيضيفش.
 - **مراجعة فعلية:** لم تتم بعد. الدائرتين الـnavy محتاجين تحقق بصري لأن التعبئة الزجاجية بتتغير ممكن تقلل تباين مؤشر "الآن".
+
+
+## مراجعة اتساق المكونات المشتركة (Liquid Glass)
+| المكون | الطبقات | الاستخدام الصحيح |
+|---|---|---|
+| NxGlassCard (و GlassCard عبره) | blur (sigma × strength) + تعبئة متدرجة + حد مزدوج Cyan/Blue + ظل | كل الكروت والألواح الكبيرة |
+| NxButton / NxGlassIconButton / NxPressable pill | شكل pill + rim + gloss + ظل ناعم + حركة ضغط | الأزرار (scale 0.975، tilt 25° للـpill) |
+| NxPressable (غلاف تفاعل) | حركة ضغط فقط، بدون طبقة بصرية | أي عنصر تفاعلي مخصص يحتاج حركة بدون تغيير شكله |
+| glassSurface / glassCircle | تعبئة متدرجة + حد 1px، **بدون blur وبدون الحد المزدوج** | شارات صغيرة وشرائح ودوائر أيقونات فقط |
+
+**الفجوة المكتشفة:** glassSurface/glassCircle أخف من NxGlassCard، فهم مش نفس نظام Liquid Glass بالكامل. استخدامهم على أسطح كبيرة (زي أشرطة الأدوات في القارئ وأسطح الأجبية شبه الشفافة) بيخليها تفقد العمق والـblur. ده مش مشكلة في الشارات الصغيرة (28-36px)، لكن على الأسطح الكبيرة لازم تتحول لـNxGlassCard أو يتضاف لها طبقة blur بغلاف.
+
+**مواقع محتاجة متابعة بسبب الفجوة (أسطح كبيرة نسبياً بـglassSurface):**
+- reader_screen: زرّ الخيارات العائم (1196)، وأشرطة التحديد والألوان (2635، 2702، 2858: الأولين اتحولوا لـNxGlassCard، والتالت glassSurface).
+- bible_screen: 209، 1454، 1652 (صفوف الكتب بتعبئة شفافة).
+- psalmody_screen: 658 (كارت شبه شفاف).
+
+**الخطوة:** قبل أي استخدام جديد لـglassSurface على سطح بعرض أكبر من ~120px، لازم نقرر: NxGlassCard، ولا نضيف blur.
+
+## تحقق بصري وتشغيلي
+- لم يتم أي تحقق بصري أو تشغيلي على الجهاز لأي شاشة. Flutter SDK غير متاح.

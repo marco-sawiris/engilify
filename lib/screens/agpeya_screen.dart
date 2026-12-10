@@ -508,7 +508,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                     height: 44,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RefGlass.fillGradient(),
+                      color: navy,
                       border: Border.all(
                           color: isNow ? cyan : Colors.white24,
                           width: isNow ? 1.8 : 1.1),
@@ -656,7 +656,7 @@ class ReaderCircle extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RefGlass.fillGradient(),
+                color: navy,
                 border: Border.all(
                     color: selected ? cyan : Colors.white.withValues(alpha: 0.22),
                     width: selected ? 2.2 : 1.1),
