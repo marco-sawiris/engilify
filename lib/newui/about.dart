@@ -45,6 +45,7 @@ class NxAboutScreen extends StatelessWidget {
   }
 
   Widget _identity() => NxGlassCard(
+        frosted: ambient,
         radius: Nx.rCardBig,
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
         child: Directionality(
@@ -111,6 +112,7 @@ class NxAboutScreen extends StatelessWidget {
       );
 
   Widget _section(String title, List<String> lines) => NxGlassCard(
+        frosted: ambient,
         radius: Nx.rCardBig,
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         child: Directionality(
@@ -161,6 +163,7 @@ class NxAboutScreen extends StatelessWidget {
       );
 
   Widget _rights() => NxGlassCard(
+        frosted: ambient,
         radius: Nx.rCardBig,
         padding: const EdgeInsets.all(20),
         child: Directionality(
@@ -188,4 +191,53 @@ class NxAboutScreen extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// مقارنة قبل/بعد لشاشة «عن التطبيق» في لقطة واحدة جنب بعض.
+class NxAboutCompare extends StatelessWidget {
+  const NxAboutCompare({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Nx.navyDeep,
+      body: Row(children: [
+        Expanded(child: _panel(false)),
+        Container(width: 2, color: Colors.white24),
+        Expanded(child: _panel(true)),
+      ]),
+    );
+  }
+
+  Widget _panel(bool ambient) => Stack(children: [
+        Positioned.fill(
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: SizedBox(
+              width: 1080,
+              height: 2340,
+              child: NxAboutScreen(showBack: false, ambient: ambient),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 8,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                  color: Nx.navy.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(8)),
+              child: Text(ambient ? 'بعد' : 'قبل',
+                  style: const TextStyle(
+                      color: Nx.ink,
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      decoration: TextDecoration.none)),
+            ),
+          ),
+        ),
+      ]);
 }

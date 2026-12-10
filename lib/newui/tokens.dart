@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 /// كحلي وسماوي بس، Cairo للواجهة، Amiri للنص، هوامش 18، أزرار 48،
 /// radius 16 للأزرار و18-24 للكروت، زجاج هادي، والأرقام دايمًا LTR.
 class Nx {
+  /// قيمة الزجاج الوحيدة المعتمدة من ماركو: بلور 12، بدون تشبّع.
+  static const double glassBlur = 12;
   const Nx._();
 
   // ألوان

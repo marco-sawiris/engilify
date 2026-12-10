@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -122,21 +124,44 @@ class NxGlassCard extends StatelessWidget {
   final EdgeInsets padding;
   final double radius;
   final VoidCallback? onTap;
+  /// زجاج حقيقي: بلور 26 + تشبّع 1.8 على اللي ورا الكارت.
+  final bool frosted;
   const NxGlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.radius = Nx.rCard,
     this.onTap,
+    this.frosted = false,
   });
+
+  static List<double> _sat(double s) {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final sr = (1 - s) * lr, sg = (1 - s) * lg, sb = (1 - s) * lb;
+    return <double>[
+      sr + s, sg, sb, 0, 0,
+      sr, sg + s, sb, 0, 0,
+      sr, sg, sb + s, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
+    Widget card = Container(
       padding: padding,
       decoration: Nx.glass(radius: radius),
       child: child,
     );
+    if (frosted) {
+      card = ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
+          child: card,
+        ),
+      );
+    }
     if (onTap == null) return card;
     return InkWell(borderRadius: BorderRadius.circular(radius), onTap: onTap, child: card);
   }

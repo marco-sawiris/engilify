@@ -13,19 +13,19 @@ class NxAmbient extends StatelessWidget {
     return IgnorePointer(
       child: Stack(children: [
         Positioned(
-          top: -120,
-          right: -100,
-          child: _blob(360, Nx.cyan.withValues(alpha: 0.10)),
+          top: -180,
+          right: -140,
+          child: _blob(620, Nx.cyan.withValues(alpha: 0.22)),
         ),
         Positioned(
-          top: 420,
+          top: 300,
+          left: -200,
+          child: _blob(560, const Color(0xFF123FCE).withValues(alpha: 0.18)),
+        ),
+        Positioned(
+          bottom: -260,
           left: -120,
-          child: _blob(320, const Color(0xFF123FCE).withValues(alpha: 0.08)),
-        ),
-        Positioned(
-          bottom: -140,
-          right: 40,
-          child: _blob(300, Nx.cyan.withValues(alpha: 0.06)),
+          child: _blob(600, Nx.cyan.withValues(alpha: 0.18)),
         ),
       ]),
     );
