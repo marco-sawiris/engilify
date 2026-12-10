@@ -270,6 +270,11 @@ class NxGlassCard extends StatelessWidget {
   }
 }
 
+/// لون نص زر الزجاج حسب الخلفية اللي وراه: أبيض على الغامق، غامق على الفاتح.
+/// بياخده من BgTheme.light — نفس اللي بيستعمله باقي التطبيق.
+Color nxButtonInk(BgTheme? bg) =>
+    (bg?.light ?? false) ? const Color(0xFF0E1218) : Colors.white;
+
 /// زر التطبيق الأساسي: نفس شكل زر ag92 بالظبط، بجسم شفاف بالكامل
 /// (بلور بس، من غير أي أبيض)، واللمعة على 3px من الحرف.
 /// الضغط: scale 0.98 + لمعة الحرف · معطّل: النص أبيض 0.35.
@@ -279,6 +284,9 @@ class NxPrimaryButton extends StatefulWidget {
   final VoidCallback? onTap;
   final bool tonal;
   final bool enabled;
+
+  /// لون النص حسب الخلفية (nxButtonInk). فاضي = أبيض.
+  final Color? ink;
 
   /// قوة الحافة الغامقة (ضل جوّه الحرف). صفر = من غير حافة.
   static double edgeAlpha = 0.12;
@@ -290,6 +298,7 @@ class NxPrimaryButton extends StatefulWidget {
     this.onTap,
     this.tonal = false,
     this.enabled = true,
+    this.ink,
   });
 
   @override
@@ -324,7 +333,9 @@ class _NxPrimaryButtonState extends State<NxPrimaryButton> {
             insetEdge: NxPrimaryButton.edgeAlpha,
             insetEdgeBlur: 7,
             pressed: _down,
-            labelColor: Colors.white.withValues(alpha: on ? 1.0 : 0.35),
+            labelColor: (widget.ink ?? Colors.white).withValues(
+              alpha: on ? 1.0 : 0.35,
+            ),
             labelShadows: const [
               Shadow(color: Color(0x73000000), blurRadius: 9),
               Shadow(color: Color(0x4D000000), blurRadius: 2),
@@ -342,17 +353,24 @@ class NxGlassButton extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onTap;
   final bool enabled;
+  final Color? ink;
   const NxGlassButton({
     super.key,
     required this.label,
     this.icon,
     this.onTap,
     this.enabled = true,
+    this.ink,
   });
 
   @override
-  Widget build(BuildContext context) =>
-      NxPrimaryButton(label: label, icon: icon, onTap: onTap, enabled: enabled);
+  Widget build(BuildContext context) => NxPrimaryButton(
+    label: label,
+    icon: icon,
+    onTap: onTap,
+    enabled: enabled,
+    ink: ink,
+  );
 }
 
 /// عنوان قسم: كلمة صغيرة سماوية وخط رفيع يمتد.

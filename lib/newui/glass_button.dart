@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import 'tokens.dart';
 
 /// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
@@ -1814,4 +1815,111 @@ class NxInsetEdgeStatesBoard extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// أربع لوحات زي ملف المرجع: لون فاتح، لون غامق، صورة فاتحة، صورة غامقة.
+/// في الفاتح بنقارن: نص أبيض (المشكلة) / نص غامق (الحل) / حافة المرجع.
+class NxFourPanelBoard extends StatelessWidget {
+  const NxFourPanelBoard({super.key});
+
+  static const _label = 'ابدأ القراءة';
+
+  /// نفس ليبل المرجع بالظبط.
+  static const _refInk = Color(0xFF323232);
+
+  static const _refShadows = [
+    Shadow(color: Color(0x1A000000), blurRadius: 0.8, offset: Offset(0, 4)),
+  ];
+  static const _whiteShadows = [
+    Shadow(color: Color(0x1A000000), blurRadius: 0.8, offset: Offset(0, 4)),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Column(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              Expanded(
+                child: _panel(
+                  const ColoredBox(color: Color(0xFFD7D7D7)),
+                  AppState.bgById('c-white'),
+                  'لون فاتح · D7D7D7',
+                ),
+              ),
+              Expanded(
+                child: _panel(
+                  const ColoredBox(color: Color(0xFF141417)),
+                  AppState.bgById('c-black'),
+                  'لون غامق · 141417',
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Row(
+            children: [
+              Expanded(
+                child: _panel(
+                  Image.asset(
+                    'assets/bg/photo-mist-mountains.jpg',
+                    fit: BoxFit.cover,
+                  ),
+                  AppState.bgById('photo-mist-mountains'),
+                  'صورة فاتحة',
+                ),
+              ),
+              Expanded(
+                child: _panel(
+                  Image.asset('assets/bg/ph-sea.jpg', fit: BoxFit.cover),
+                  AppState.bgById('ph-sea'),
+                  'صورة غامقة',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _panel(Widget background, BgTheme bg, String caption) {
+    final light = bg.light;
+    final ink = light ? _refInk : Colors.white;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(child: background),
+        Center(
+          child: NxGlassPill(
+            label: _label,
+            em: 16,
+            labelColor: ink,
+            labelShadows: light ? _refShadows : _whiteShadows,
+          ),
+        ),
+        Positioned(
+          left: 6,
+          right: 6,
+          bottom: 8,
+          child: Text(
+            caption,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+              color: (light ? Colors.black : Colors.white).withValues(
+                alpha: 0.55,
+              ),
+              decoration: TextDecoration.none,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

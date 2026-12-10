@@ -744,6 +744,9 @@ void main() {
   testWidgets('ag110 inset states',
       (t) => shoot(t, 'ag110-inset-states', const NxInsetEdgeStatesBoard()));
 
+  testWidgets('ag112 four panels',
+      (t) => shoot(t, 'ag112-four-panels', const NxFourPanelBoard()));
+
   testWidgets('ag111 inset strength',
       (t) => shoot(t, 'ag111-inset-strength', const NxInsetEdgeBoard()));
 

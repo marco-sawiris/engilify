@@ -563,6 +563,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
         children: [
           Expanded(
             child: NxGlassButton(
+              ink: nxButtonInk(widget.bg),
               label: 'الإصحاح ${widget.chapter > 1 ? widget.chapter - 1 : 1}',
               icon: Icons.chevron_left_rounded,
               enabled: widget.onPrevChapter != null && widget.chapter > 1,
@@ -572,6 +573,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: NxGlassButton(
+              ink: nxButtonInk(widget.bg),
               label: 'الإصحاح ${widget.chapter + 1}',
               icon: Icons.chevron_right_rounded,
               enabled: widget.onNextChapter != null,
