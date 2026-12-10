@@ -11,17 +11,45 @@ import 'offline.dart';
 class ScriptureFont {
   final String id;
   final String family;
-  final List<int> weights;
-  const ScriptureFont(this.id, this.family, this.weights);
+
+  /// درجات الوزن اللي الشيت بيعرضها، من الأخف للأتقل: الوزن الحقيقي اللي
+  /// ملفه موجود في assets + اسمه. مفيش وزن مصطنع ومفيش وزن ملفه مش موجود.
+  final List<(int, String)> grades;
+  const ScriptureFont(this.id, this.family, this.grades);
+
+  int get gradeCount => grades.length;
+  (int, String) gradeAt(int i) => grades[i.clamp(0, gradeCount - 1)];
+  List<int> get weights => [for (final g in grades) g.$1];
 }
 
 /// الترتيب هو ترتيب الشرائح في شيت الخط: الأول Cairo، التاني Amiri،
 /// التالت Almarai (قرار ماركو). الليبلات موضعية: النمط الأول/الثاني/…،
 /// فإضافة عيلة رابعة بتاخد «النمط الرابع» لوحدها.
 const List<ScriptureFont> _scriptureFonts = [
-  ScriptureFont('cairo', 'Cairo', [400, 500, 600, 700, 800]),
-  ScriptureFont('amiri', 'Amiri', [400, 700]),
-  ScriptureFont('almarai', 'Almarai', [400, 700, 800]),
+  ScriptureFont('cairo', 'Cairo', [
+    (400, 'عادي'),
+    (500, 'متوسط'),
+    (700, 'عريض'),
+    (800, 'عريض جدًا'),
+  ]),
+  ScriptureFont('amiri', 'Amiri', [(400, 'عادي'), (700, 'عريض')]),
+  ScriptureFont('almarai', 'Almarai', [
+    (400, 'عادي'),
+    (700, 'عريض'),
+    (800, 'عريض جدًا'),
+  ]),
+  ScriptureFont('alexandria', 'Alexandria', [
+    (300, 'خفيف'),
+    (400, 'عادي'),
+    (500, 'متوسط'),
+    (800, 'عريض جدًا'),
+  ]),
+  ScriptureFont('readex', 'ReadexPro', [
+    (200, 'خفيف'),
+    (400, 'عادي'),
+    (500, 'متوسط'),
+    (700, 'عريض جدًا'),
+  ]),
 ];
 
 // Marco Sawiris Design System — القيم من صفحة الـ HTML الأصلية
@@ -161,8 +189,9 @@ class AppState {
   static final bgTint = ValueNotifier<int>(0);
   static const dimAlpha = [0.0, 0.15, 0.30, 0.50];
 
-  /// وزن خط الآيات: 0 رفيع، 1 عادي، 2 سميك
-  static final fontWeightStep = ValueNotifier<int>(1);
+  /// درجة وزن خط الآيات: رقم الدرجة في عيلة الخط المختارة (شوف
+  /// [ScriptureFont.grades]). الافتراضي 0 = أخف درجة حقيقية في العيلة.
+  static final fontWeightStep = ValueNotifier<int>(0);
 
   /// خط نص الآيات: amiri (الافتراضي، قرار ماركو)، cairo، almarai.
   /// واجهة التطبيق تفضل Cairo دايماً — التغيير على نص الآيات بس.
@@ -174,24 +203,22 @@ class AppState {
   /// عيلة خط للنص الكتابي: المعرّف اللي بيتحفظ، اسم العيلة في pubspec،
   /// والأوزان الحقيقية اللي ملفاتها موجودة في assets/fonts.
   /// مفيش وزن هنا معناها إن الملف مش موجود، ومابنخترعش وزن بداله.
-  static ScriptureFont get scriptureFont => scriptureFonts.firstWhere(
-    (f) => f.id == fontFamily.value,
-    orElse: () => scriptureFonts[1],
-  );
+  static ScriptureFont scriptureFontById(String id) => scriptureFonts
+      .firstWhere((f) => f.id == id, orElse: () => scriptureFonts[1]);
+
+  static ScriptureFont get scriptureFont => scriptureFontById(fontFamily.value);
 
   static String get verseFontFamily => scriptureFont.family;
 
-  /// أقرب وزن حقيقي في العيلة المختارة لدرجة الوزن المحفوظة (0/1/2).
+  /// وزن الدرجة المختارة: الوزن الحقيقي بس، مفيش تقريب ولا وزن مصطنع.
   static FontWeight weightForStep(int step, {ScriptureFont? font}) {
-    const grades = [400, 500, 700];
-    final want = grades[step.clamp(0, 2)];
-    final ws = (font ?? scriptureFont).weights;
-    var best = ws.first;
-    for (final w in ws) {
-      if ((w - want).abs() < (best - want).abs()) best = w;
-    }
-    return FontWeight.values[(best ~/ 100) - 1];
+    final w = (font ?? scriptureFont).gradeAt(step).$1;
+    return FontWeight.values[(w ~/ 100) - 1];
   }
+
+  /// اسم الدرجة اللي بتتكتب في الشيت.
+  static String gradeLabel(int step, {ScriptureFont? font}) =>
+      (font ?? scriptureFont).gradeAt(step).$2;
 
   static FontWeight get verseWeight => weightForStep(fontWeightStep.value);
 
@@ -246,7 +273,7 @@ class AppState {
     paraMode.value = prefs.getBool('para_mode') ?? false;
     bgDim.value = (prefs.getInt('bg_dim') ?? 0).clamp(0, 3);
     bgTint.value = (prefs.getInt('bg_tint') ?? 0).clamp(0, 1);
-    fontWeightStep.value = (prefs.getInt('font_weight_step') ?? 1).clamp(0, 2);
+    fontWeightStep.value = prefs.getInt('font_weight_grade') ?? 0;
     fontFamily.value = prefs.getString('font_family') ?? 'amiri';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'list';
@@ -398,8 +425,9 @@ class AppState {
   }
 
   static void setFontWeightStep(int v) {
-    fontWeightStep.value = v;
-    prefs.setInt('font_weight_step', v);
+    final step = v.clamp(0, scriptureFont.gradeCount - 1);
+    fontWeightStep.value = step;
+    prefs.setInt('font_weight_grade', step);
   }
 
   static void setBgDim(int v) {
