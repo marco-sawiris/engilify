@@ -29,6 +29,7 @@ import '../widgets.dart';
 import '../widgets/bg_picker.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
 import '../newui/widgets.dart' show NxPressable;
+import '../liquid_glass.dart' show RefGlass;
 
 /// للرندر بس: يفرض مجموعة قراء متاحين.
 Set<String>? debugReaderAvailable;
@@ -1193,17 +1194,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 18,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.12,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              22,
-                                            ),
-                                            border: Border.all(
-                                              color: Colors.white24,
-                                            ),
-                                          ),
+                                          decoration: RefGlass.glassSurface(22),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
@@ -2237,12 +2228,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
           opacity: t,
           child: Transform.translate(offset: Offset(0, (1 - t) * 18), child: c),
         ),
-        child: GlassPanel(
-          radius: BorderRadius.circular(34),
-          sigma: 20,
-          opacity: 0.66,
-          glow: cyan,
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        child: NxGlassCard(
+          radius: 34,
+                                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -2278,8 +2266,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     AnimatedSwitcher(
                       duration: motion(context, 180),
                       transitionBuilder: (w, a) => FadeTransition(
-                        opacity: a,
-                        child: ScaleTransition(
+                                                child: ScaleTransition(
                           scale: Tween(begin: 0.8, end: 1.0).animate(a),
                           child: w,
                         ),
@@ -2378,11 +2365,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
             return Padding(
               padding: const EdgeInsets.fromLTRB(28, 0, 28, 18),
-              child: GlassPanel(
-                radius: BorderRadius.circular(34),
-                sigma: 24,
-                opacity: 0.66,
-                padding: const EdgeInsets.symmetric(
+              child: NxGlassCard(
+                radius: 34,
+                                                padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
@@ -2417,8 +2402,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               ),
                               child: AnimatedOpacity(
                                 duration: motion(ctx, 180),
-                                opacity: picked == e.key ? 1 : 0,
-                                child: const Icon(
+                                                                child: const Icon(
                                   Icons.check_rounded,
                                   size: 18,
                                   color: Colors.white,
@@ -2632,14 +2616,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           horizontal: 14,
                           vertical: 11,
                         ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: Colors.white.withValues(alpha: 0.06),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.10),
-                            width: 0.8,
-                          ),
-                        ),
+                        decoration: RefGlass.glassSurface(16),
                         child: Row(
                           children: [
                             Container(
@@ -2699,14 +2676,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           horizontal: 14,
                           vertical: 11,
                         ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: Colors.white.withValues(alpha: 0.06),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.10),
-                            width: 0.8,
-                          ),
-                        ),
+                        decoration: RefGlass.glassSurface(16),
                         child: Row(
                           children: [
                             Container(
@@ -2855,14 +2825,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 vertical: 11,
                                 horizontal: 6,
                               ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                color: Colors.white.withValues(alpha: 0.025),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.07),
-                                  width: 0.8,
-                                ),
-                              ),
+                              decoration: RefGlass.glassSurface(16),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
