@@ -16,6 +16,7 @@ import 'package:engilify/newui/audio_player.dart';
 import 'package:engilify/newui/selection.dart';
 import 'package:engilify/newui/tokens.dart';
 import 'package:engilify/newui/empty.dart';
+import 'package:engilify/newui/bookmarks.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -254,4 +255,15 @@ void main() {
           wordIndex: 2,
         ));
   });
+
+  testWidgets('bookmarks empty', (t) => shoot(t, 'ag20-bookmarks-empty',
+      const NxBookmarksScreen(items: [])));
+  testWidgets('bookmarks full', (t) => shoot(t, 'ag21-bookmarks-full',
+      const NxBookmarksScreen(items: [
+        'مزامير:23',
+        'يوحنا:3',
+        'إشعياء:53',
+        'أمثال:3',
+        'رومية:8',
+      ])));
 }
