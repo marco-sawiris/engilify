@@ -330,6 +330,31 @@ void main() {
         ));
   });
 
+  testWidgets('new agpeya scrolled', (t) async {
+    late Map<String, dynamic> hours;
+    await t.runAsync(() async {
+      final raw = await rootBundle.loadString('assets/local_content/agpeya_hours.json');
+      hours = (jsonDecode(raw) as Map)['hours'] as Map<String, dynamic>;
+    });
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    await t.pumpWidget(host(NxAgpeyaScreen(
+      prayers: nxAgpeyaPrayers(hours),
+      currentId: nxAgpeyaCurrentId(13),
+      bgBlur: 4,
+      bgAsset: 'assets/bg/section_agpeya_render.jpg',
+    )));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await t.pump();
+    await t.drag(find.byType(ListView), const Offset(0, -880));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    await t.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('agpeyav2/ag58-agpeya-current.png'));
+  });
+
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
 
   testWidgets('reader auto ink', (t) async {
