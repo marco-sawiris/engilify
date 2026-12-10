@@ -13,6 +13,7 @@ import 'plan_screen.dart';
 import 'bookmarks_screen.dart';
 import 'library_screen.dart';
 import 'about_screen.dart';
+import '../newui/statistics.dart';
 
 const List<String> _ordinals = [
   'الأول',
@@ -107,8 +108,8 @@ class BibleScreen extends StatelessWidget {
                               child: _TextAction(
                                 icon: Icons.insights_outlined,
                                 title: 'إحصائيات',
-                                onTap: () => _open(
-                                    context, const LibraryScreen(initialTab: 1)),
+                                onTap: () =>
+                                    _open(context, const NxStatisticsScreen()),
                               ),
                             ),
                             const SizedBox(width: _gap),

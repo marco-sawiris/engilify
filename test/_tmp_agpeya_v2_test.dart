@@ -33,6 +33,7 @@ import 'package:engilify/newui/glass_button.dart';
 import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/screens/setup_screen.dart';
 import 'package:engilify/screens/about_screen.dart';
+import 'package:engilify/screens/library_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
 import 'package:engilify/tracks.dart';
 
@@ -875,6 +876,15 @@ void main() {
       await t.drag(find.byType(ListView).first, const Offset(0, -640));
       await t.pump(const Duration(milliseconds: 300));
     });
+  });
+
+  testWidgets('ag128 library stats tab', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+    await shoot(t, 'ag128-library-stats', const LibraryScreen(initialTab: 1));
   });
 
   testWidgets('ag112 four panels',

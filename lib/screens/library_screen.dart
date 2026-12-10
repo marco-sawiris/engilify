@@ -5,6 +5,7 @@ import '../bible.dart';
 import '../reading_plan.dart';
 import '../widgets.dart';
 import 'about_screen.dart';
+import '../newui/statistics.dart';
 import 'reader_screen.dart';
 
 /// «مكتبتي»: العلامات + إحصائيات السمع + آخر قراءاتك في تابات فوق بعضها،
@@ -86,7 +87,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 children: [
                   if (_tab == 0) ..._bookmarks(fg),
-                  if (_tab == 1) listenStatsCard(fg),
+                  if (_tab == 1) ...[
+                    listenStatsCard(fg),
+                    const SizedBox(height: 12),
+                    _row(
+                      fg,
+                      icon: Icons.insights_rounded,
+                      title: 'الإحصائيات الكاملة',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const NxStatisticsScreen()),
+                      ),
+                    ),
+                  ],
                   if (_tab == 2) ..._recent(fg),
                   const SizedBox(height: 18),
                   Padding(
