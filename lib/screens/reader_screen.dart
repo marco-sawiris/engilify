@@ -28,6 +28,7 @@ import '../verse_card.dart';
 import '../widgets.dart';
 import '../widgets/bg_picker.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxPressable;
 
 /// للرندر بس: يفرض مجموعة قراء متاحين.
 Set<String>? debugReaderAvailable;
@@ -396,7 +397,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       width: 80,
       child: Opacity(
         opacity: ok ? 1 : 0.4,
-        child: GestureDetector(
+        child: NxPressable(
           behavior: HitTestBehavior.opaque,
           onTap: !ok
               ? null
@@ -1106,12 +1107,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 if (_playing &&
                                     !_following &&
                                     _activeVerse >= 0)
-                                  InkWell(
+                                  NxPressable(
                                     onTap: () {
                                       setState(() => _following = true);
                                       _scrollTo(_activeVerse);
                                     },
-                                    splashFactory: NoSplash.splashFactory,
                                     child: Container(
                                       width: double.infinity,
                                       color: const Color(0xFF071B3B),
@@ -1179,7 +1179,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               if (!_selecting && widget.track == null)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
-                                  child: GestureDetector(
+                                  child: NxPressable(
                                     onTap: _showReadingOptions,
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(22),
@@ -1445,7 +1445,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Row(
           children: [
-            GestureDetector(
+            NxPressable(
               onTap: _toggle,
               child: SizedBox(
                 width: 44,
@@ -1520,8 +1520,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                    child: NxPressable(
                       onTap: _showReaderPicker,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1586,7 +1585,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ),
                   ),
                   const SizedBox(width: 28),
-                  GestureDetector(
+                  NxPressable(
                     onTap: _toggle,
                     child: SizedBox(
                       width: 66,
@@ -1826,7 +1825,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final cur = id == sel;
     return SizedBox(
       width: 68,
-      child: GestureDetector(
+      child: NxPressable(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
@@ -1915,7 +1914,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               for (var fi = 0; fi < fonts.length; fi++) ...[
                 if (fi > 0) const SizedBox(width: 8),
                 Expanded(
-                  child: GestureDetector(
+                  child: NxPressable(
                     onTap: () {
                       AppState.setFontFamily(fonts[fi].$1);
                       refresh();
@@ -2979,7 +2978,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Widget _sheetTab(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
-      child: GestureDetector(
+      child: NxPressable(
         onTap: tap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -3242,7 +3241,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return Expanded(
       child: Opacity(
         opacity: enabled ? 1 : 0.55,
-        child: GestureDetector(
+        child: NxPressable(
           onTap: enabled ? tap : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -3360,7 +3359,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   ) {
     return Opacity(
       opacity: tap == null ? 0.5 : 1,
-      child: GestureDetector(
+      child: NxPressable(
         onTap: tap,
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
@@ -3627,7 +3626,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                           width: 8,
                                                         ),
                                                       Expanded(
-                                                        child: GestureDetector(
+                                                        child: NxPressable(
                                                           onTap: () =>
                                                               AppState.setFontWeightStep(
                                                                 e.$1,

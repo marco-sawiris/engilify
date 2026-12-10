@@ -351,6 +351,79 @@ class _NxGlassIconButtonState extends State<NxGlassIconButton> {
   }
 }
 
+/// أي عنصر تفاعلي بشكل مخصص (chip، صف اختيار، حلقة تشغيل) يحصل على نفس حركة
+/// الضغط بتاعة الزر الزجاجي: scale بـ[RefGlass.pressScale] بنفس منحنى NxButton.
+/// لا يغيّر الـonTap ولا شكل العنصر ولا منطق الاختيار. فاضي = غير تفاعلي وبدون حركة.
+class NxPressable extends StatefulWidget {
+  const NxPressable({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.behavior = HitTestBehavior.opaque,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final HitTestBehavior behavior;
+
+  @override
+  State<NxPressable> createState() => _NxPressableState();
+}
+
+class _NxPressableState extends State<NxPressable>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 140),
+    reverseDuration: const Duration(milliseconds: 280),
+  );
+  late final Animation<double> _a = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeOutCubic,
+  );
+
+  bool get _on => widget.onTap != null;
+
+  @override
+  void didUpdateWidget(covariant NxPressable old) {
+    super.didUpdateWidget(old);
+    if (!_on && _c.value > 0) _c.reverse();
+  }
+
+  void _set(bool down) {
+    if (!_on) return;
+    if (down) {
+      _c.forward();
+    } else {
+      _c.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: widget.behavior,
+    onTapDown: _on ? (_) => _set(true) : null,
+    onTapUp: _on ? (_) => _set(false) : null,
+    onTapCancel: _on ? () => _set(false) : null,
+    onTap: widget.onTap,
+    child: AnimatedBuilder(
+      animation: _a,
+      builder: (context, child) => Transform.scale(
+        scale: 1 - (1 - RefGlass.pressScale) * _a.value,
+        child: child,
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
 class NxGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
