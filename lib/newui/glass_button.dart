@@ -1,0 +1,697 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import 'tokens.dart';
+
+/// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
+/// كل المقاسات مبنية على em زي المصدر: em = حجم خط النص.
+/// الزجاج أبيض زي المصدر، ولون النص بس من بالِت التطبيق.
+class NxGlassPill extends StatelessWidget {
+  const NxGlassPill({
+    super.key,
+    required this.label,
+    this.em = 16,
+    this.hover = false,
+    this.pressed = false,
+    this.labelColor = Nx.navy,
+  });
+
+  final String label;
+  final double em;
+  final bool hover;
+  final bool pressed;
+  final Color labelColor;
+
+  double get border => (0.0625 * em).clamp(1.0, 4.0);
+
+  @override
+  Widget build(BuildContext context) {
+    final b = border;
+    final content = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 1.5 * em, vertical: 0.875 * em),
+      child: Text(
+        label,
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+        style: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: em,
+          height: 1.25,
+          fontWeight: FontWeight.w600,
+          color: labelColor,
+          decoration: TextDecoration.none,
+          shadows: [
+            Shadow(
+              color: const Color(0x1A000000),
+              blurRadius: pressed ? 0.05 * em : 0.05 * em,
+              offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final blur = (hover ? 0.01 * em : (0.125 * em).clamp(1.0, 4.0)) / 2;
+    final core = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: ClipPath(
+            clipper: _PillClipper(b),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _GlassSurfacePainter(
+              border: b,
+              em: em,
+              hover: hover,
+              pressed: pressed,
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _RimPainter(
+              border: b,
+              angle: hover && !pressed ? -125 : -75,
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _GlossPainter(
+              border: b,
+              angle: pressed ? -15 : -45,
+              posX: pressed ? 0.50 : (hover ? 0.25 : 0.0),
+              posY: pressed ? 0.15 : 0.50,
+            ),
+          ),
+        ),
+        Padding(padding: EdgeInsets.all(b), child: content),
+      ],
+    );
+
+    final tilt = pressed ? 25 * math.pi / 180 : 0.0;
+    final scale = hover && !pressed ? 0.975 : 1.0;
+    return Transform(
+      alignment: Alignment.center,
+      // المصدر مفيهوش perspective، فالميل بيقصّر الزر عموديًا من غير تشويه
+      transform: Matrix4.identity()
+        ..scaleByDouble(scale, scale, scale, 1)
+        ..rotateX(tilt),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _SoftShadowPainter(em: em, pressed: pressed),
+            ),
+          ),
+          core,
+        ],
+      ),
+    );
+  }
+}
+
+class _PillClipper extends CustomClipper<Path> {
+  _PillClipper(this.border);
+
+  final double border;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..addRRect(
+      _pillOf(
+        Rect.fromLTWH(
+          border,
+          border,
+          size.width - 2 * border,
+          size.height - 2 * border,
+        ),
+      ),
+    );
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+RRect _pillOf(Rect r) =>
+    RRect.fromRectAndRadius(r, Radius.circular(r.height / 2));
+
+Alignment _cssAngle(double deg) {
+  final t = deg * math.pi / 180;
+  return Alignment(-math.sin(t), math.cos(t));
+}
+
+class _GlassSurfacePainter extends CustomPainter {
+  _GlassSurfacePainter({
+    required this.border,
+    required this.em,
+    required this.hover,
+    required this.pressed,
+  });
+
+  final double border;
+  final double em;
+  final bool hover;
+  final bool pressed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pill = Rect.fromLTWH(
+      border,
+      border,
+      size.width - 2 * border,
+      size.height - 2 * border,
+    );
+    final rr = _pillOf(pill);
+
+    // 0 0.25em 0.125em -0.125em rgba(0,0,0,0.2)  (وهو اللي بيتغير مع الهوفر والضغط)
+    if (pressed) {
+      _outer(
+        canvas,
+        rr,
+        0.125 * em,
+        0.125 * em,
+        -0.125 * em,
+        const Color(0x33000000),
+      );
+      _outer(canvas, rr, 0.225 * em, 0.05 * em, 0, const Color(0x0D000000));
+      _outer(canvas, rr, 0.25 * em, 0, 0, const Color(0xBFFFFFFF));
+    } else if (hover) {
+      _outer(
+        canvas,
+        rr,
+        0.15 * em,
+        0.05 * em,
+        -0.1 * em,
+        const Color(0x40000000),
+      );
+    } else {
+      _outer(
+        canvas,
+        rr,
+        0.25 * em,
+        0.125 * em,
+        -0.125 * em,
+        const Color(0x33000000),
+      );
+    }
+
+    // سطح: linear-gradient(-75deg, white .05, white .20, white .05)
+    final fill = LinearGradient(
+      begin: _cssAngle(-75),
+      end: _cssAngle(105),
+      colors: const [Color(0x0DFFFFFF), Color(0x33FFFFFF), Color(0x0DFFFFFF)],
+      stops: const [0.0, 0.5, 1.0],
+    ).createShader(pill);
+    canvas.drawRRect(rr, Paint()..shader = fill);
+
+    // inset 0 0.125em 0.125em rgba(0,0,0,0.05) — ضل جوه من فوق
+    _inset(
+      canvas,
+      rr,
+      Offset(0, 0.125 * em),
+      0.125 * em,
+      const Color(0x0D000000),
+    );
+    // inset 0 -0.125em 0.125em rgba(255,255,255,0.5) — لمعة جوه من تحت
+    _inset(
+      canvas,
+      rr,
+      Offset(0, -0.125 * em),
+      0.125 * em,
+      const Color(0x80FFFFFF),
+    );
+    // inset 0 0 0.1em 0.25em rgba(255,255,255,0.2) — هالة بيضاء جوه الحرف
+    _insetGlow(
+      canvas,
+      rr,
+      0.25 * em,
+      hover ? 0.1 * em : 0.1 * em,
+      hover ? const Color(0x80FFFFFF) : const Color(0x33FFFFFF),
+    );
+    // inset 0 0.25em 0.05em 0 rgba(0,0,0,0.15) — ضغط بس
+    if (pressed) {
+      _inset(
+        canvas,
+        rr,
+        Offset(0, 0.25 * em),
+        0.05 * em,
+        const Color(0x26000000),
+      );
+    }
+  }
+
+  void _outer(
+    Canvas c,
+    RRect rr,
+    double dy,
+    double blur,
+    double spread,
+    Color color,
+  ) {
+    final r = rr.inflate(spread).shift(Offset(0, dy));
+    final p = Paint()..color = color;
+    if (blur > 0) p.maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
+    c.drawRRect(r, p);
+  }
+
+  void _inset(Canvas c, RRect rr, Offset off, double blur, Color color) {
+    c.save();
+    c.clipRRect(rr);
+    c.translate(off.dx, off.dy);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(blur * 2, 1)
+      ..color = color;
+    if (blur > 0) p.maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
+    c.drawRRect(rr, p);
+    c.restore();
+  }
+
+  void _insetGlow(Canvas c, RRect rr, double spread, double blur, Color color) {
+    c.save();
+    c.clipRRect(rr);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = spread * 2
+      ..color = color
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
+    c.drawRRect(rr.deflate(spread), p);
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlassSurfacePainter old) =>
+      old.border != border ||
+      old.hover != hover ||
+      old.pressed != pressed ||
+      old.em != em;
+}
+
+class _RimPainter extends CustomPainter {
+  _RimPainter({required this.border, required this.angle});
+
+  final double border;
+  final double angle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pill = Rect.fromLTWH(
+      border,
+      border,
+      size.width - 2 * border,
+      size.height - 2 * border,
+    );
+    final ring = _pillOf(pill.inflate(border / 2));
+    // linear-gradient(180deg, white .5, white .5) تحت الكونيك
+    canvas.drawRRect(
+      ring,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = border
+        ..color = const Color(0x80FFFFFF),
+    );
+    // conic-gradient(from --angle-1 ...)
+    final start = (angle - 90) * math.pi / 180;
+    final sweep = SweepGradient(
+      center: Alignment.center,
+      startAngle: start,
+      endAngle: start + 2 * math.pi,
+      colors: const [
+        Color(0x80000000),
+        Color(0x00000000),
+        Color(0x00000000),
+        Color(0x80000000),
+        Color(0x00000000),
+        Color(0x00000000),
+        Color(0x80000000),
+      ],
+      stops: const [0.0, 0.05, 0.40, 0.50, 0.60, 0.95, 1.0],
+    ).createShader(Rect.fromCircle(center: pill.center, radius: pill.width));
+    canvas.drawRRect(
+      ring,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = border
+        ..shader = sweep,
+    );
+    // box-shadow: inset 0 0 0 (border/2) rgba(255,255,255,0.5)
+    canvas.drawRRect(
+      _pillOf(pill),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = border / 2
+        ..color = const Color(0x80FFFFFF),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RimPainter old) =>
+      old.border != border || old.angle != angle;
+}
+
+class _GlossPainter extends CustomPainter {
+  _GlossPainter({
+    required this.border,
+    required this.angle,
+    required this.posX,
+    required this.posY,
+  });
+
+  final double border;
+  final double angle;
+  final double posX;
+  final double posY;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inner = Rect.fromLTWH(
+      border / 2,
+      border / 2,
+      size.width - border,
+      size.height - border,
+    );
+    final rr = _pillOf(inner);
+    canvas.save();
+    canvas.clipRRect(rr);
+    canvas.saveLayer(inner, Paint()..blendMode = BlendMode.screen);
+    final w = inner.width;
+    final h = inner.height;
+    // background-size: 200% 200% + background-position
+    final box = Rect.fromLTWH(
+      inner.left - posX * w,
+      inner.top - posY * h,
+      2 * w,
+      2 * h,
+    );
+    final shader = LinearGradient(
+      begin: _cssAngle(angle),
+      end: _cssAngle(angle + 180),
+      colors: const [
+        Color(0x00FFFFFF),
+        Color(0x80FFFFFF),
+        Color(0x80FFFFFF),
+        Color(0x00FFFFFF),
+        Color(0x00FFFFFF),
+      ],
+      stops: const [0.0, 0.40, 0.50, 0.55, 1.0],
+    ).createShader(box);
+    canvas.drawRect(box, Paint()..shader = shader);
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GlossPainter old) =>
+      old.border != border ||
+      old.angle != angle ||
+      old.posX != posX ||
+      old.posY != posY;
+}
+
+/// .button-shadow: حلقة رقيقة متبلمة تحت الزر
+class _SoftShadowPainter extends CustomPainter {
+  _SoftShadowPainter({required this.em, required this.pressed});
+
+  final double em;
+  final bool pressed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Rect.fromLTWH(
+      0.125 * em,
+      0.5 * em,
+      size.width - 0.25 * em,
+      size.height - 0.25 * em,
+    );
+    final rr = _pillOf(r);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.125 * em
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2)
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x33000000), Color(0x1A000000)],
+      ).createShader(r);
+    if (pressed) {
+      canvas.saveLayer(
+        r.inflate(2 * em),
+        Paint()..color = const Color(0xBF000000),
+      );
+    }
+    canvas.drawRRect(rr, p);
+    if (pressed) canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SoftShadowPainter old) =>
+      old.em != em || old.pressed != pressed;
+}
+
+/// لوحة المقارنة: الزر بمقاسه الحقيقي على الكحلي وعلى صورة، وضغط، وتكبير للفحص.
+class NxGlassButtonPortBoard extends StatelessWidget {
+  const NxGlassButtonPortBoard({super.key});
+
+  static const _photo = 'assets/bg/ph-sea.jpg';
+  static const _label = 'ابدأ القراءة';
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Nx.navyDeep,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 30, Nx.gutter, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('زر الزجاج من المصدر', size: 15, w: FontWeight.w800),
+              const SizedBox(height: 2),
+              _t(
+                'بورت من style.css بتاع freefrontend — مقاس حقيقي em=16',
+                size: 10,
+                color: Nx.ink70,
+              ),
+            ],
+          ),
+        ),
+        _panel(
+          background: const ColoredBox(color: Nx.navy),
+          height: 132,
+          children: [
+            _state(_label, 'عادي'),
+            _state(_label, 'هوفر', hover: true),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _panel(
+          background: Image.asset(_photo, fit: BoxFit.cover),
+          height: 132,
+          children: [
+            _state(_label, 'عادي'),
+            _state(_label, 'هوفر', hover: true),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 168,
+          child: Row(
+            children: [
+              Expanded(
+                child: _panel(
+                  background: const ColoredBox(color: Nx.navy),
+                  height: 168,
+                  children: [_state(_label, 'مضغوط على كحلي', pressed: true)],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _panel(
+                  background: Image.asset(_photo, fit: BoxFit.cover),
+                  height: 168,
+                  children: [_state(_label, 'مضغوط على صورة', pressed: true)],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Spacer(),
+        Container(
+          margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFF030711).withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t(
+                'السطح: تدرّج أبيض 0.05 → 0.20 → 0.05 بزاوية -75° · حواف دائرية كاملة',
+                size: 9.5,
+              ),
+              _t('بلور الخلفية 1.875px (هوفر 0.15px) · الحافة 1px', size: 9.5),
+              _t(
+                'الحافة: كونيك أسود 0.5 فوق أبيض 0.5، مقصوصة على عرض الحافة، بتلف -75° ← -125°',
+                size: 9.5,
+              ),
+              _t(
+                'اللمعة: أبيض 0.5 من 40% لـ 50% بمزج screen، بتزحف 0% ← 25% ← 50%/15%',
+                size: 9.5,
+              ),
+              _t(
+                'هوفر scale 0.975 · ضغط rotateX 25° والظل ينزل · ظل ناعم منفصل تحت الزر',
+                size: 9.5,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _panel({
+    required Widget background,
+    required double height,
+    required List<Widget> children,
+  }) => SizedBox(
+    height: height,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(child: background),
+        Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: children,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _state(
+    String label,
+    String caption, {
+    bool hover = false,
+    bool pressed = false,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox(
+        height: 56,
+        child: Center(
+          child: NxGlassPill(
+            label: label,
+            em: 16,
+            hover: hover,
+            pressed: pressed,
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      _t(caption, size: 9.5, color: Nx.ink70),
+    ],
+  );
+
+  static Widget _t(
+    String s, {
+    double size = 11,
+    FontWeight w = FontWeight.w600,
+    Color color = Nx.ink,
+  }) => Text(
+    s,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: size,
+      height: 1.5,
+      fontWeight: w,
+      color: color,
+      decoration: TextDecoration.none,
+    ),
+  );
+}
+
+/// تكبير للفحص: الحافة واللمعة والظل.
+class NxGlassButtonZoomBoard extends StatelessWidget {
+  const NxGlassButtonZoomBoard({super.key});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset('assets/bg/ph-sea.jpg', fit: BoxFit.cover),
+      Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'تكبير 2.5× للفحص',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 30),
+            Transform.scale(
+              scale: 2.5,
+              child: const Center(
+                child: NxGlassPill(label: 'ابدأ القراءة', em: 16),
+              ),
+            ),
+            const SizedBox(height: 70),
+            Transform.scale(
+              scale: 2.5,
+              child: const Center(
+                child: NxGlassPill(label: 'ابدأ القراءة', em: 16, hover: true),
+              ),
+            ),
+            const SizedBox(height: 70),
+            Transform.scale(
+              scale: 2.5,
+              child: const Center(
+                child: NxGlassPill(
+                  label: 'ابدأ القراءة',
+                  em: 16,
+                  pressed: true,
+                ),
+              ),
+            ),
+            const Spacer(),
+            Text(
+              'عادي · هوفر · مضغوط',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}

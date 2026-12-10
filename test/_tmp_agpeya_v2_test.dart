@@ -27,6 +27,7 @@ import 'package:engilify/content/registry.dart';
 import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
 import 'package:engilify/newui/button_board.dart';
+import 'package:engilify/newui/glass_button.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -687,6 +688,14 @@ void main() {
 
   testWidgets('glass navy vs blue', (t) async {
     await shoot(t, 'ag90-glass-navy-vs-blue', const NxGlassCompareBoard());
+  });
+
+  testWidgets('glass button port', (t) async {
+    await shoot(t, 'ag92-glass-button-port', const NxGlassButtonPortBoard());
+  });
+
+  testWidgets('glass button zoom', (t) async {
+    await shoot(t, 'ag93-glass-button-zoom', const NxGlassButtonZoomBoard());
   });
 
   testWidgets('circle glass board', (t) async {
