@@ -62,3 +62,32 @@
 ## bible_screen.dart — الباقي والاستثناءات
 - BoxDecoration متبقي بقصد: تدرجات هوية لكروت الأسفار (violet/indigo/royal/cyan)، حلقات الفصول بحالة صوت (بتدرج)، تمييز الفصل المختار، خطوط فاصلة، زوايا شفافة بحدود فقط (L173، L394)، ألوان حالة (amber للصوت، cyan للتحديد).
 - استثناء الإصدار: الأيقونات الدائرية والحلقات لا يناسبها سطح زجاجي شفاف بدون فقدان الوضوح.
+
+## مراجعة التغيير العام لـGlassCard (كيف تأثرت الاستخدامات)
+- **العدد الفعلي:** 41 استدعاء حقيقي في 15 ملف (السابق كان 42 لأنه كان بيحسب تعريف الـconstructor كمان).
+- **padding:** 40 استدعاء بقيمة صريحة، و1 بالافتراضي (16) — NxGlassCard بيستخدم نفس الافتراضي.
+- **radius:** 25 استدعاء بقيمة صريحة (Nx.rCard/rCardBig/24/22/20/18/...)، والباقي بالافتراضي (RefGlass.radius = 25) — نفس القيمة.
+- **strength:** 22 استدعاء بقيم بين 0.42 و0.65. الكلاس القديم كان بيستخدمه كمضاعف للتمويه. **تم إصلاحه**: NxGlassCard بقى بيدعم strength في sigmaX وsigmaY معاً، والـwrapper بيمرره.
+- **fill:** 3 استدعاءات (agpeya_screen). **تم إصلاحه**: NxGlassCard بقى يمرر fill للتدرج (fillGradient(scale)).
+- **edge / gloss:** ما فيش أي استدعاء بيبعتهم، فمفيش أثر.
+- **constraints:** ما فيش أي استدعاء بيحدد حجم أو constraints مباشرة؛ الحجم بيجي من الـparent (Expanded/Column/Row) وده ما اتغيرش.
+- **Layout وClipping:** الهيكل القديم: DecoratedBox → ClipRRect → BackdropFilter → Stack → Padding. الهيكل الجديد: Container(shadow) → ClipRRect → BackdropFilter → Stack → Padding. الحجم = حجم الـchild في الحالتين.
+- **الفروق المتبقية (مقصودة):** الحافة بتدرج Cyan+Blue بدل Cyan بس؛ الظل Nx.glassShadow (0.35 / blur 30 / offset 10) بدل (0.38 / blur 28 / offset 12)؛ الـBackdropFilter بيتعمل في كل كارت، وده ممكن يكون ثقيل داخل القوائم الطويلة — يحتاج اختبار أداء على الجهاز.
+
+## مراجعة NxPressable (إزالة borderRadius / splashFactory)
+- **الخطر:** التحويل من InkWell لـNxPressable كان بيفقد الـripple.
+- **الإصلاح:** NxPressable بقى بيقبل `borderRadius`؛ لو متحدد بيستخدم InkWell داخلياً (نفس الـsplash ونفس الـradius).
+- **التطبيق:** bible_screen: 4 مواقع (كانت InkWell) رجعت لها الـradius. reader_screen: موقع واحد (شريط المشغل 1523) رجع له الـradius (10).
+- **الموقع اللي كان NoSplash (reader 1109):** ما اتغيّرش، لأنه أصلاً بدون ripple.
+- **ملحوظة:** مواقع الـInkWell بتحتاج Material ancestor، وده كان موجود أصلاً في نفس المكان.
+
+## حصر bible_screen.dart النهائي
+- تفاعلي: 11 عنصر → NxPressable (4 منهم بـripple بالـradius الأصلي، 7 بدون ripple كانوا GestureDetector في الأصل).
+- GestureDetector / InkWell متبقي: 0.
+- BoxDecoration: 3 أسطح زجاجية (glassSurface)، والباقي (19 - 3) مستثنى بقصد: تدرجات هوية الأسفار، حلقات الفصول بحالة الصوت، تمييز الفصل المختار، خطوط فاصلة، حدود بدون تعبئة، ألوان حالة (amber/cyan).
+- GlassCard: 41 استدعاء كلها بتمر من NxGlassCard (مع strength وfill).
+
+## الحالة الحالية
+- الشاشات المنتهية هيكلياً: reader_screen، bible_screen.
+- الشاشات المتبقية: module_screen وباقي الـ37 شاشة.
+- **لم يتم أي تحقق بصري أو تشغيلي.** Flutter SDK غير متاح؛ التحقق كان فحص أقواس وفحص أسماء ومراجعة الكود.

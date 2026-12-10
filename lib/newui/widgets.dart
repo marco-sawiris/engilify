@@ -360,11 +360,16 @@ class NxPressable extends StatefulWidget {
     required this.child,
     this.onTap,
     this.behavior = HitTestBehavior.opaque,
+    this.borderRadius,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final HitTestBehavior behavior;
+
+  /// لو متحدد: التقاط اللمس بيتم بـInkWell فيظهر الـsplash (تموج) بنفس الـradius
+  /// اللي كان على الـInkWell الأصلي. فاضي = GestureDetector بدون تموج.
+  final BorderRadius? borderRadius;
 
   @override
   State<NxPressable> createState() => _NxPressableState();
@@ -407,21 +412,34 @@ class _NxPressableState extends State<NxPressable>
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: widget.behavior,
-    onTapDown: _on ? (_) => _set(true) : null,
-    onTapUp: _on ? (_) => _set(false) : null,
-    onTapCancel: _on ? () => _set(false) : null,
-    onTap: widget.onTap,
-    child: AnimatedBuilder(
+  Widget build(BuildContext context) {
+    final scaled = AnimatedBuilder(
       animation: _a,
       builder: (context, child) => Transform.scale(
         scale: 1 - (1 - RefGlass.pressScale) * _a.value,
         child: child,
       ),
       child: widget.child,
-    ),
-  );
+    );
+    if (widget.borderRadius != null) {
+      return InkWell(
+        borderRadius: widget.borderRadius,
+        onTapDown: _on ? (_) => _set(true) : null,
+        onTapUp: _on ? (_) => _set(false) : null,
+        onTapCancel: _on ? () => _set(false) : null,
+        onTap: widget.onTap,
+        child: scaled,
+      );
+    }
+    return GestureDetector(
+      behavior: widget.behavior,
+      onTapDown: _on ? (_) => _set(true) : null,
+      onTapUp: _on ? (_) => _set(false) : null,
+      onTapCancel: _on ? () => _set(false) : null,
+      onTap: widget.onTap,
+      child: scaled,
+    );
+  }
 }
 
 class NxGlassCard extends StatelessWidget {
@@ -436,6 +454,13 @@ class NxGlassCard extends StatelessWidget {
   /// تدرّج على النص (مرجع CodePen). افتراضي مقفول: الكارت ممكن يحتوي صور
   /// أو عناصر ملونة. فعّله لكروت النص بس.
   final bool textEffect;
+
+  /// مضاعف التمويه (0..2). الافتراضي 1 = blur كامل. الكروت القديمة كانت بتبعت
+  /// قيم بين 0.42 و0.65 عشان تبقى أخف، فالقيمة دي بتحفظ الشكل ده.
+  final double strength;
+
+  /// شدة التعبئة الزجاجية (0..1). 1 = التدرج الافتراضي.
+  final double fill;
   const NxGlassCard({
     super.key,
     required this.child,
@@ -444,15 +469,19 @@ class NxGlassCard extends StatelessWidget {
     this.onTap,
     this.frosted = true,
     this.textEffect = false,
+    this.strength = 1,
+    this.fill = 1,
   });
 
   @override
   Widget build(BuildContext context) {
     final br = BorderRadius.circular(radius);
+    final t = strength.clamp(0.0, 2.0);
+    final f = fill.clamp(0.0, 1.0);
     final surface = Container(
       decoration: BoxDecoration(
         borderRadius: br,
-        gradient: RefGlass.fillGradient(),
+        gradient: RefGlass.fillGradient(scale: f),
       ),
       child: Stack(
         children: [
@@ -479,8 +508,8 @@ class NxGlassCard extends StatelessWidget {
             filter: ui.ImageFilter.compose(
               outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
               inner: ui.ImageFilter.blur(
-                sigmaX: RefGlass.blurSigma,
-                sigmaY: RefGlass.blurSigma,
+                sigmaX: RefGlass.blurSigma * t,
+                sigmaY: RefGlass.blurSigma * t,
               ),
             ),
             child: surface,

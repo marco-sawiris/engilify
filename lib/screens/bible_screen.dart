@@ -268,6 +268,7 @@ class _TestamentRow extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: NxPressable(
+borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1391,6 +1392,7 @@ class ChaptersScreen extends StatelessWidget {
                     return Material(
                       color: Colors.transparent,
                       child: NxPressable(
+borderRadius: BorderRadius.circular(16),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -1443,6 +1445,7 @@ class _RowCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: NxPressable(
+          borderRadius: BorderRadius.circular(_r),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1636,6 +1639,7 @@ class _TextAction extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: NxPressable(
+        borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
         child: Container(
           height: _rowH,

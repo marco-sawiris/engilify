@@ -48,6 +48,8 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) => NxGlassCard(
     padding: padding,
     radius: radius,
+    strength: strength,
+    fill: fill,
     child: child,
   );
 }

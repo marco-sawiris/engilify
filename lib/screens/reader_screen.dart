@@ -1512,6 +1512,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 children: [
                   Expanded(
                     child: NxPressable(
+ borderRadius: BorderRadius.circular(10),
                       onTap: _showReaderPicker,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
