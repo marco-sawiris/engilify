@@ -13,6 +13,10 @@ class GlassPanel extends StatelessWidget {
   final double opacity;
   final EdgeInsetsGeometry? padding;
   final Color? glow;
+
+  /// مرجع liquid-glass-apple (ماركو): تعبئة أبيض 0.10، بلور 4، حد 2px أبيض
+  /// 0.20. بيتفعّل للشيتات بس.
+  final bool liquid;
   const GlassPanel({
     super.key,
     required this.child,
@@ -21,30 +25,47 @@ class GlassPanel extends StatelessWidget {
     this.opacity = 0.58,
     this.padding,
     this.glow,
+    this.liquid = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final blur = liquid ? 2.0 : sigma;
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: Container(
           padding: padding,
+          margin: liquid ? const EdgeInsets.all(1) : null,
           decoration: BoxDecoration(
             borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.lerp(navy, deepNavy, 0.25)!.withValues(alpha: opacity),
-                deepNavy.withValues(alpha: opacity + 0.12),
-              ],
+            color: liquid
+                ? Colors.white.withValues(alpha: 0.10)
+                : null,
+            gradient: liquid
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.lerp(navy, deepNavy, 0.25)!
+                          .withValues(alpha: opacity),
+                      deepNavy.withValues(alpha: opacity + 0.12),
+                    ],
+                  ),
+            border: Border.all(
+              color: liquid
+                  ? Colors.white.withValues(alpha: 0.20)
+                  : cyan.withValues(alpha: 0.45),
+              width: liquid ? 2 : 0.8,
             ),
-            // حافة سيان خفيفة بس — مفيش أبيض (ماركو).
-            border: Border.all(color: cyan.withValues(alpha: 0.45), width: 0.8),
             boxShadow: [
-              if (glow != null) BoxShadow(color: glow!.withValues(alpha: 0.18), blurRadius: 24, spreadRadius: -6),
+              if (glow != null)
+                BoxShadow(
+                    color: glow!.withValues(alpha: 0.18),
+                    blurRadius: 24,
+                    spreadRadius: -6),
             ],
           ),
 
@@ -92,6 +113,7 @@ class GlassSheetPanel extends StatelessWidget {
         sigma: 22,
         opacity: 0.62,
         glow: primary,
+        liquid: true,
         child: SafeArea(
           top: false,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
