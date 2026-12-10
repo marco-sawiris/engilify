@@ -132,23 +132,39 @@ class NxReaderScreen extends StatelessWidget {
           border: Border.all(
               color: active ? Nx.cyan.withValues(alpha: 0.28) : Colors.transparent, width: 0.9),
         ),
-        child: Text.rich(
-          TextSpan(children: [
-            TextSpan(
-                text: '${Nx.arDigits('${i + 1}')} ',
-                style: const TextStyle(
-                    fontFamily: 'Cairo', fontSize: 12, color: Nx.cyan, fontWeight: FontWeight.w700)),
-            for (var w = 0; w < words.length; w++)
-              TextSpan(
-                text: words[w] + (w == words.length - 1 ? '' : ' '),
-                style: (wordVerse == i && wordIndex == w)
-                    ? TextStyle(backgroundColor: Nx.cyan.withValues(alpha: 0.22))
-                    : null,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8, left: 6),
+              child: Text(Nx.arDigits('${i + 1}'),
+                  style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      height: 1.0,
+                      color: Nx.cyan,
+                      fontWeight: FontWeight.w700)),
+            ),
+            Expanded(
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Text.rich(
+                  TextSpan(children: [
+                    for (var w = 0; w < words.length; w++)
+                      TextSpan(
+                        text: words[w] + (w == words.length - 1 ? '' : ' '),
+                        style: (wordVerse == i && wordIndex == w)
+                            ? TextStyle(backgroundColor: Nx.cyan.withValues(alpha: 0.22))
+                            : null,
+                      ),
+                  ]),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                  style: Nx.scripture(size: 21, height: 2.0),
+                ),
               ),
-          ]),
-          textDirection: TextDirection.rtl,
-          textAlign: TextAlign.right,
-          style: Nx.scripture(size: 21, height: 2.0),
+            ),
+          ],
         ),
       ),
     );
