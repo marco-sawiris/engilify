@@ -11,11 +11,17 @@ class NxGlassSheet extends StatelessWidget {
   final String title;
   final Widget child;
   final double maxHeightFactor;
+
+  /// تغميق التعبئة بس: طبقة من لون المواصفة الغامق #030711 فوق نفس مادة الزجاج
+  /// (البلور والحافة والخط الفاتح زي ما هما). 0 = المادة الحالية زي ما هي.
+  final double fillTint;
+
   const NxGlassSheet({
     super.key,
     required this.title,
     required this.child,
     this.maxHeightFactor = 0.72,
+    this.fillTint = 0,
   });
 
   @override
@@ -65,39 +71,53 @@ class NxGlassSheet extends StatelessWidget {
                     width: 0.9,
                   ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                child: Stack(
                   children: [
-                    const SizedBox(height: 10),
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.28),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Nx.gutter,
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              fontFamily: 'Cairo',
-                              color: Nx.ink,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
+                    if (fillTint > 0)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ColoredBox(
+                            color: const Color(
+                              0xFF030711,
+                            ).withValues(alpha: fillTint),
                           ),
-                        ],
+                        ),
                       ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 10),
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.28),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Nx.gutter,
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                title,
+                                style: const TextStyle(
+                                  fontFamily: 'Cairo',
+                                  color: Nx.ink,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Flexible(child: SingleChildScrollView(child: child)),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    Flexible(child: SingleChildScrollView(child: child)),
                   ],
                 ),
               ),
@@ -120,11 +140,15 @@ class NxFontSheet extends StatefulWidget {
   final ValueChanged<double>? onSize;
   final ValueChanged<double>? onWeight;
   final ValueChanged<String>? onFamily;
+
+  /// تغميق تعبئة الشيت (بس) — بيتنقل لـ[NxGlassSheet.fillTint].
+  final double fillTint;
   const NxFontSheet({
     super.key,
     this.size = 20,
     this.weight = 0.5,
     this.family = 'amiri',
+    this.fillTint = 0,
     this.families = const ['cairo', 'amiri', 'almarai'],
     this.preview =
         'طُوبَى لِلأَبْرَارِ الَّذِينَ هُمْ فِي وَصَايَاهُ سَالِكُونَ.',
@@ -175,6 +199,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
     final family = _familyFont[_family] ?? 'Amiri';
     return NxGlassSheet(
       title: 'حجم ووزن الخط',
+      fillTint: widget.fillTint,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, Nx.gutter),
         child: Column(

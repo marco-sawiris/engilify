@@ -518,6 +518,42 @@ void main() {
         ));
   });
 
+  for (final v in [('A', 0.45), ('B', 0.80)]) {
+    testWidgets('font sheet darker ${v.$1}', (t) async {
+      await t.runAsync(() => Bible.load());
+      final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+      final book = Bible.books[bi];
+      await shoot(
+          t,
+          'ag77-font-sheet-dark${v.$1}',
+          Stack(children: [
+            Positioned.fill(
+              child: NxReaderScreen(
+                bookName: book.name,
+                chapter: 23,
+                chapterCount: book.chapters.length,
+                verses: book.chapters[22],
+                onBack: () {},
+                onBookmark: () {},
+                onSearch: () {},
+                onTools: () {},
+                onFont: () {},
+                onSettings: () {},
+                onPrevChapter: () {},
+                onNextChapter: () {},
+              ),
+            ),
+            Positioned.fill(child: Container(color: const Color(0x59000000))),
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: NxFontSheet(family: 'amiri', fillTint: v.$2),
+              ),
+            ),
+          ]));
+    });
+  }
+
   for (final fam in ['Amiri', 'Cairo', 'Almarai']) {
     testWidgets('font sheet $fam', (t) async {
       await t.runAsync(() => Bible.load());
