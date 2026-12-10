@@ -50,6 +50,9 @@ class ListenStats {
   /// دقايق النهاردة.
   static int todayMinutes() => (_daySecs(DateTime.now()) / 60).floor();
 
+  /// دقايق السمع في يوم معيّن (لرسم آخر ٧ أيام).
+  static int minutesOn(DateTime d) => (_daySecs(d) / 60).floor();
+
   /// جملة السمع بالساعات، رقم عشري واحد.
   static double totalHours() => ((AppState.prefs.getDouble('listen_total') ?? 0) / 3600 * 10).round() / 10;
 

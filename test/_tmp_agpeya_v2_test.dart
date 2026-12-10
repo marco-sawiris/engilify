@@ -18,6 +18,7 @@ import 'package:engilify/newui/selection.dart';
 import 'package:engilify/newui/tokens.dart';
 import 'package:engilify/newui/widgets.dart';
 import 'package:engilify/newui/empty.dart';
+import 'package:engilify/newui/statistics.dart';
 import 'package:engilify/newui/bookmarks.dart';
 import 'package:engilify/newui/about.dart';
 import 'package:engilify/newui/agpeya.dart';
@@ -798,6 +799,80 @@ void main() {
     VideoBackdrop.showDiagnostics = false;
     await shoot(t, 'ag123-about-list', const AboutScreen(), before: (t) async {
       await t.drag(find.byType(ListView).first, const Offset(0, -560));
+      await t.pump(const Duration(milliseconds: 300));
+    });
+  });
+
+  testWidgets('ag126 statistics', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    final now = DateTime.now();
+    String dayKey(int back) {
+      final d = now.subtract(Duration(days: back));
+      return 'listen_${d.year.toString().padLeft(4, '0')}-'
+          '${d.month.toString().padLeft(2, '0')}-'
+          '${d.day.toString().padLeft(2, '0')}';
+    }
+
+    final mins = [12, 25, 15, 40, 0, 10, 30];
+    final nowMin = now.millisecondsSinceEpoch ~/ 60000;
+    SharedPreferences.setMockInitialValues({
+      'readChapters': <String>[
+        '18:1', '18:2', '18:3', '18:4', '18:5',
+        '42:1', '42:2', '42:3', '42:4', '42:5', '42:6', '42:7',
+        '0:1', '0:2', '0:3',
+      ],
+      'recentReads': <String>[
+        '18|5|${nowMin - 20}',
+        '42|7|${nowMin - 300}',
+        '0|3|${nowMin - 1500}',
+        '18|2|${nowMin - 3200}',
+        '42|1|${nowMin - 5000}',
+      ],
+      'listen_total': 36000.0,
+      for (var i = 0; i < 7; i++) dayKey(i): mins[i] * 60.0,
+    });
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+    await shoot(t, 'ag126-statistics', const NxStatisticsScreen());
+  });
+
+  testWidgets('ag127 statistics scrolled', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    final now = DateTime.now();
+    String dayKey(int back) {
+      final d = now.subtract(Duration(days: back));
+      return 'listen_${d.year.toString().padLeft(4, '0')}-'
+          '${d.month.toString().padLeft(2, '0')}-'
+          '${d.day.toString().padLeft(2, '0')}';
+    }
+
+    final mins = [12, 25, 15, 40, 0, 10, 30];
+    final nowMin = now.millisecondsSinceEpoch ~/ 60000;
+    SharedPreferences.setMockInitialValues({
+      'readChapters': <String>[
+        '18:1', '18:2', '18:3', '18:4', '18:5',
+        '42:1', '42:2', '42:3', '42:4', '42:5', '42:6', '42:7',
+        '0:1', '0:2', '0:3',
+      ],
+      'recentReads': <String>[
+        '18|5|${nowMin - 20}',
+        '42|7|${nowMin - 300}',
+        '0|3|${nowMin - 1500}',
+        '18|2|${nowMin - 3200}',
+        '42|1|${nowMin - 5000}',
+      ],
+      'listen_total': 36000.0,
+      for (var i = 0; i < 7; i++) dayKey(i): mins[i] * 60.0,
+    });
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+    await shoot(t, 'ag127-statistics-2', const NxStatisticsScreen(),
+        before: (t) async {
+      await t.drag(find.byType(ListView).first, const Offset(0, -640));
       await t.pump(const Duration(milliseconds: 300));
     });
   });
