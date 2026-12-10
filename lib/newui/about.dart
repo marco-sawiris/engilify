@@ -8,7 +8,7 @@ import 'widgets.dart';
 /// شاشة «عن التطبيق» بالشكل الجديد. كل النصوص جاية من `about_content.dart`
 /// وهي منقولة حرفيًا من الشاشة القديمة — مفيش نص جديد ومفيش نص اتغير.
 class NxAboutScreen extends StatelessWidget {
-  const NxAboutScreen({super.key, this.showBack = true, this.ambient = false});
+  const NxAboutScreen({super.key, this.showBack = true, this.ambient = true});
 
   final bool showBack;
   /// إضاءة خلفية هادية ورا الكروت عشان الزجاج يبان على الكحلي السادة.
@@ -45,7 +45,7 @@ class NxAboutScreen extends StatelessWidget {
   }
 
   Widget _identity() => NxGlassCard(
-        frosted: ambient,
+        frosted: true,
         radius: Nx.rCardBig,
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
         child: Directionality(
@@ -112,7 +112,7 @@ class NxAboutScreen extends StatelessWidget {
       );
 
   Widget _section(String title, List<String> lines) => NxGlassCard(
-        frosted: ambient,
+        frosted: true,
         radius: Nx.rCardBig,
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         child: Directionality(
@@ -163,7 +163,7 @@ class NxAboutScreen extends StatelessWidget {
       );
 
   Widget _rights() => NxGlassCard(
-        frosted: ambient,
+        frosted: true,
         radius: Nx.rCardBig,
         padding: const EdgeInsets.all(20),
         child: Directionality(

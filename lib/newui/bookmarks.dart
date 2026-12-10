@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'empty.dart';
+import 'ambient.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -27,7 +28,10 @@ class NxBookmarksScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Nx.navy,
-      body: SafeArea(
+      body: Stack(children: [
+        const Positioned.fill(child: DecoratedBox(decoration: Nx.screen)),
+        const Positioned.fill(child: NxAmbient()),
+        SafeArea(
         bottom: false,
         child: Column(children: [
           NxTopBar(title: 'العلامات', showBack: true),
@@ -101,6 +105,7 @@ class NxBookmarksScreen extends StatelessWidget {
           ),
         ]),
       ),
+      ]),
     );
   }
 

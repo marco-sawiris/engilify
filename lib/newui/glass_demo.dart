@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
+import 'ambient.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -382,7 +383,8 @@ class NxGlassAlphaTriptych extends StatelessWidget {
 
 /// مادة الزجاج الجديدة (وصفة البحث) على خلفية فيها نور ونَصّ — نفس خلفية ag31.
 class NxGlassRecipe extends StatelessWidget {
-  const NxGlassRecipe({super.key});
+  const NxGlassRecipe({super.key, this.ambient = true});
+  final bool ambient;
 
   @override
   Widget build(BuildContext context) {
@@ -391,6 +393,7 @@ class NxGlassRecipe extends StatelessWidget {
       body: Stack(children: [
         Positioned.fill(child: Image.asset('assets/bg/ph-bokeh.jpg', fit: BoxFit.cover)),
         Positioned.fill(child: ColoredBox(color: Nx.navy.withValues(alpha: 0.30))),
+        if (ambient) const Positioned.fill(child: NxAmbient()),
         SafeArea(
           child: Directionality(
             textDirection: TextDirection.rtl,
@@ -431,8 +434,8 @@ class NxGlassRecipe extends StatelessWidget {
                     ]),
                     const SizedBox(height: 12),
                     Text(
-                        'الزجاج بقى بلور 20 وتشبّع 1.5 وإضاءة 0.9، مع rim أبيض من فوق '
-                        'وأزرق من تحت وظل أعمق.',
+                        'بلور 20 وتشبّع 1.5 من غير تغمييق، وتعبئة أخف عشان الخلفية '
+                        'تعدي، مع rim أبيض من فوق وأزرق من تحت.',
                         style: TextStyle(
                             color: Nx.ink.withValues(alpha: 0.85),
                             fontFamily: 'Cairo',

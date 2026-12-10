@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 /// radius 16 للأزرار و18-24 للكروت، زجاج هادي، والأرقام دايمًا LTR.
 class Nx {
   /// مادة الزجاج المعتمدة من وصفة البحث (ماركو: «شوف في الويب سات وارجعلي باوبشن»):
-  /// backdrop blur 20px + saturate 1.5 + brightness 0.9، تعبئة أربع محطات
-  /// (أبيض 0.14 → 0.05 → 0.03 → 0.08)، rim من طبقتين، لمعة inset 1px 0.22،
+  /// backdrop blur 20px + saturate 1.5 (إضاءة 1.0، من غير تغمييق)، تعبئة أربع محطات
+  /// (أبيض 0.10 → 0.035 → 0.015 → 0.05)، rim من طبقتين، لمعة inset 1px 0.22،
   /// وظل 0 10 30 أسود 0.35. البلور لوحده مش بيبان على الكحلي السادة — التدرّج
   /// والـrim والإضاءة الأقل من 1 هما اللي بيعملوا إحساس الزجاج.
   static const double glassBlur = 20;
   static const double glassSat = 1.5;
-  static const double glassBright = 0.9;
+  static const double glassBright = 1.0;
   static const Color glassRimCool = Color(0xFF4EA8FF);
 
   const Nx._();
@@ -59,7 +59,7 @@ class Nx {
   static const LinearGradient glassFill = LinearGradient(
     begin: Alignment(0.36, -1),
     end: Alignment(-0.36, 1),
-    colors: [Color(0x24FFFFFF), Color(0x0DFFFFFF), Color(0x08FFFFFF), Color(0x14FFFFFF)],
+    colors: [Color(0x1AFFFFFF), Color(0x09FFFFFF), Color(0x04FFFFFF), Color(0x0DFFFFFF)],
     stops: [0.0, 0.45, 0.75, 1.0],
   );
 

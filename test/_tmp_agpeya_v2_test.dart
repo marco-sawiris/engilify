@@ -340,7 +340,7 @@ void main() {
 
 
 
-  testWidgets('about before', (t) => shoot(t, 'ag32-about-before', const NxAboutScreen()));
+  testWidgets('about before', (t) => shoot(t, 'ag32-about-before', const NxAboutScreen(ambient: false)));
   testWidgets('about ambient', (t) => shoot(t, 'ag33-about-ambient', const NxAboutScreen(ambient: true)));
 
   testWidgets('about compare', (t) => shoot(t, 'ag34-about-compare', const NxAboutCompare()));

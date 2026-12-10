@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../widgets.dart' show BgBackdrop;
+import 'ambient.dart';
 import 'tokens.dart';
 
 /// خلفية الشاشة الكحلية.
@@ -16,7 +17,14 @@ class NxBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => bg == null
-      ? DecoratedBox(decoration: Nx.screen, child: child)
+      // الإضاءة المحيطة جزء من نظام الزجاج (قرار ماركو): الكحلي لوحده مفيش
+      // وراه حاجة يتعوّم عليها، فالبقع بتنوّر ورا الكروت. لو فيه خلفية صورة
+      // الصورة نفسها بتعمل الشغل، فمفيش إضاءة فوقها.
+      ? Stack(children: [
+          const Positioned.fill(child: DecoratedBox(decoration: Nx.screen)),
+          const Positioned.fill(child: NxAmbient()),
+          Positioned.fill(child: child),
+        ])
       : BgBackdrop(bg: bg!, child: child);
 }
 
