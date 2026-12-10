@@ -269,4 +269,43 @@ void main() {
       ])));
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
+
+  testWidgets('reader auto ink', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag24-reader-autoink',
+        NxReaderScreen(lightBackground: true, 
+          bookName: book.name,
+          chapter: 1,
+          verses: book.chapters[0],
+          bg: AppState.bgById('photo-mist-mountains'),
+          bookmarked: true,
+          tashkeel: true,
+          activeVerse: 1,
+          wordVerse: 1,
+          wordIndex: 2,
+        ));
+  });
+  testWidgets('reader strong scrim', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag25-reader-strongscrim',
+        NxReaderScreen(strongScrim: true, 
+          bookName: book.name,
+          chapter: 1,
+          verses: book.chapters[0],
+          bg: AppState.bgById('photo-mist-mountains'),
+          bookmarked: true,
+          tashkeel: true,
+          activeVerse: 1,
+          wordVerse: 1,
+          wordIndex: 2,
+        ));
+  });
 }

@@ -18,6 +18,10 @@ class NxReaderScreen extends StatelessWidget {
 
   final bool bookmarked;
   final bool tashkeel;
+  /// خلفية فاتحة: النص يبقى كحلي غامق بدل الأبيض (حل «النص بيتلوّن حسب سطوع الخلفية»).
+  final bool lightBackground;
+  /// سكريم قوي تحت منطقة النص بس، والصورة تفضل باينة فوق وتحت.
+  final bool strongScrim;
   final int activeVerse; // -1 = مفيش تحديد تلقائي
   final int? wordVerse; // الآية اللي فيها كلمة مميزة
   final int? wordIndex;
@@ -39,6 +43,8 @@ class NxReaderScreen extends StatelessWidget {
     this.bg,
     this.bookmarked = false,
     this.tashkeel = true,
+    this.lightBackground = false,
+    this.strongScrim = false,
     this.activeVerse = -1,
     this.wordVerse,
     this.wordIndex,
@@ -65,7 +71,7 @@ class NxReaderScreen extends StatelessWidget {
         child: Stack(children: [
           // طبقة قراءة: تغميق هادي تحت النص عشان يفضل هو العنصر البصري الأول،
           // حتى على خلفية فاتحة زي الضباب. مش تغميق كامل: 0.58 فوق و0.34 في النص.
-          if (bg != null)
+          if (bg != null && !lightBackground && !strongScrim)
             Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(
@@ -79,6 +85,30 @@ class NxReaderScreen extends StatelessWidget {
                         Nx.navyDeep.withValues(alpha: 0.46),
                       ],
                       stops: const [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (strongScrim)
+            Positioned(
+              top: 64,
+              bottom: 92,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Nx.navy.withValues(alpha: 0.0),
+                        Nx.navy.withValues(alpha: 0.82),
+                        Nx.navy.withValues(alpha: 0.82),
+                        Nx.navy.withValues(alpha: 0.0),
+                      ],
+                      stops: const [0.0, 0.05, 0.95, 1.0],
                     ),
                   ),
                 ),
@@ -123,18 +153,24 @@ class NxReaderScreen extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(bookName, style: Nx.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text('الإصحاح ${Nx.arDigits('$chapter')}', style: Nx.uiSmall, maxLines: 1),
+              Text(bookName,
+                  style: lightBackground ? Nx.h2.copyWith(color: Nx.navy) : Nx.h2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+              Text('الإصحاح ${Nx.arDigits('$chapter')}',
+                  style: lightBackground ? Nx.uiSmall.copyWith(color: Nx.navy.withValues(alpha: 0.75)) : Nx.uiSmall,
+                  maxLines: 1),
             ]),
           ),
           NxIconButton(
               icon: bookmarked ? Icons.bookmark : Icons.bookmark_border,
               active: bookmarked,
+              color: lightBackground ? Nx.navy : null,
               onTap: onBookmark),
-          NxIconButton(icon: Icons.apps_rounded, onTap: onTools),
-          NxIconButton(icon: Icons.text_fields, onTap: onFont),
-          NxIconButton(icon: Icons.tune, onTap: onSettings),
-          NxIconButton(icon: Icons.arrow_forward_rounded, onTap: onBack),
+          NxIconButton(icon: Icons.apps_rounded, color: lightBackground ? Nx.navy : null, onTap: onTools),
+          NxIconButton(icon: Icons.text_fields, color: lightBackground ? Nx.navy : null, onTap: onFont),
+          NxIconButton(icon: Icons.tune, color: lightBackground ? Nx.navy : null, onTap: onSettings),
+          NxIconButton(icon: Icons.arrow_forward_rounded, color: lightBackground ? Nx.navy : null, onTap: onBack),
         ]),
       );
 
@@ -143,6 +179,7 @@ class NxReaderScreen extends StatelessWidget {
     final raw = verses[i];
     final text = tashkeel ? raw : _strip(raw);
     final words = text.split(' ');
+    final ink = lightBackground ? Nx.navy : Nx.ink;
     return GestureDetector(
       onTap: onTapVerse == null ? null : () => onTapVerse!(i),
       onLongPress: onLongPressVerse == null ? null : () => onLongPressVerse!(i),
@@ -161,11 +198,11 @@ class NxReaderScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8, left: 6),
               child: Text(Nx.arDigits('${i + 1}'),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Cairo',
                       fontSize: 12,
                       height: 1.0,
-                      color: Nx.cyan,
+                      color: lightBackground ? Nx.navy : Nx.cyan,
                       fontWeight: FontWeight.w700)),
             ),
             Expanded(
@@ -183,12 +220,17 @@ class NxReaderScreen extends StatelessWidget {
                   ]),
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
-                  style: Nx.scripture(size: 21, height: 2.0).copyWith(shadows: [
-                    Shadow(
-                        color: const Color(0xFF02091A).withValues(alpha: 0.80),
-                        blurRadius: 7,
-                        offset: const Offset(0, 1)),
-                  ]),
+                  style: Nx.scripture(size: 21, height: 2.0).copyWith(
+                    color: ink,
+                    shadows: lightBackground
+                        ? const []
+                        : [
+                            Shadow(
+                                color: const Color(0xFF02091A).withValues(alpha: 0.80),
+                                blurRadius: 7,
+                                offset: const Offset(0, 1)),
+                          ],
+                  ),
                 ),
               ),
             ),

@@ -100,7 +100,8 @@ class NxIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool active;
   final double size;
-  const NxIconButton({super.key, required this.icon, this.onTap, this.active = false, this.size = 22});
+  final Color? color;
+  const NxIconButton({super.key, required this.icon, this.onTap, this.active = false, this.size = 22, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +111,7 @@ class NxIconButton extends StatelessWidget {
       child: SizedBox(
         width: Nx.btn,
         height: Nx.btn,
-        child: Icon(icon, size: size, color: active ? Nx.cyan : Nx.ink70),
+        child: Icon(icon, size: size, color: color ?? (active ? Nx.cyan : Nx.ink70)),
       ),
     );
   }
