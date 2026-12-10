@@ -8,6 +8,7 @@ import 'package:engilify/app_state.dart';
 import 'package:engilify/screens/agpeya_v2_screen.dart';
 import 'package:engilify/screens/_agpeya_before_tmp.dart' show AgpeyaBeforeScreen;
 import 'package:engilify/newui/sheets.dart';
+import 'package:engilify/newui/tools.dart';
 import 'package:engilify/newui/selection.dart';
 import 'package:engilify/newui/tokens.dart';
 
@@ -101,6 +102,24 @@ void main() {
             ),
           ]),
         ),
+      ])));
+  testWidgets('tools capsule', (t) => shoot(t, 'ag11-tools-capsule', Stack(children: [
+        AgpeyaV2Screen(
+            mode: AgpeyaV2Mode.reading,
+            audio: AgpeyaV2Audio.none,
+            sections: secs,
+            bg: AppState.bgById('photo-mist-mountains')),
+        const Positioned(
+            left: 60, right: 60, bottom: 150, child: Center(child: NxToolsCapsule(bookmarked: true))),
+      ])));
+  testWidgets('tools sheet', (t) => shoot(t, 'ag12-tools-sheet', Stack(children: [
+        AgpeyaV2Screen(
+            mode: AgpeyaV2Mode.reading,
+            audio: AgpeyaV2Audio.none,
+            sections: secs,
+            bg: AppState.bgById('photo-mist-mountains')),
+        Positioned.fill(child: Container(color: const Color(0x59000000))),
+        const NxToolsSheet(),
       ])));
   testWidgets('bg sheet', (t) => shoot(t, 'ag8-bg-sheet',
       overReader(const NxBackgroundSheet(activeId: 'photo-mist-mountains', family: 'amiri'))));
