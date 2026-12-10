@@ -34,6 +34,8 @@ import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/newui/bible_books.dart';
 import 'package:engilify/newui/home.dart';
 import 'package:engilify/newui/settings_screen.dart';
+import 'package:engilify/newui/statistics.dart';
+import 'package:engilify/screens/bookmarks_screen.dart';
 import 'package:engilify/screens/setup_screen.dart';
 import 'package:engilify/screens/about_screen.dart';
 import 'package:engilify/screens/library_screen.dart';
@@ -1064,6 +1066,47 @@ void main() {
         'ag162-home-brown-wood',
         const NxHomeScreen(bgAsset: 'assets/bg/ph-sanctuary.jpg'),
         before: settleImages);
+  });
+
+  testWidgets('ag163 home nav wiring', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.lastBook = 'يوحنا';
+    AppState.lastChapter = 5;
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark().copyWith(
+        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
+      ),
+      builder: (c, w) => Directionality(
+          textDirection: TextDirection.rtl, child: w ?? const SizedBox()),
+      home: const NxHomeScreen(bgAsset: 'assets/bg/section_agpeya.jpg'),
+    ));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+
+    Future<void> tapAndCheck(String label, Type screen) async {
+      await t.tap(find.text(label).first, warnIfMissed: false);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byType(screen), findsWidgets, reason: '$label -> $screen');
+      t.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    await tapAndCheck('الكتاب المقدس', NxBibleBooksScreen);
+    await tapAndCheck('المحفوظات', BookmarksScreen);
+    await tapAndCheck('المزيد', SettingsNxScreen);
+    await tapAndCheck('الكتاب', NxBibleBooksScreen);
+    // الإعدادات: صفوف بتفتح
+    await t.tap(find.text('المزيد').first, warnIfMissed: false);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await tapAndCheck('تقدّمي', NxStatisticsScreen);
   });
 
   testWidgets('ag151 settings rim', (t) async {
