@@ -345,5 +345,8 @@ void main() {
 
   testWidgets('about compare', (t) => shoot(t, 'ag34-about-compare', const NxAboutCompare()));
 
+  testWidgets('glass recipe', (t) => shoot(t, 'ag38-glass-recipe', const NxGlassRecipe()));
+  testWidgets('about recipe', (t) => shoot(t, 'ag39-about-recipe', const NxAboutScreen()));
+  testWidgets('about recipe ambient', (t) => shoot(t, 'ag40-about-recipe-ambient', const NxAboutScreen(ambient: true)));
   testWidgets('glass alpha', (t) => shoot(t, 'ag35-glass-alpha', const NxGlassAlphaTriptych()));
 }

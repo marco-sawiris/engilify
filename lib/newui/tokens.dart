@@ -4,8 +4,16 @@ import 'package:flutter/material.dart';
 /// كحلي وسماوي بس، Cairo للواجهة، Amiri للنص، هوامش 18، أزرار 48،
 /// radius 16 للأزرار و18-24 للكروت، زجاج هادي، والأرقام دايمًا LTR.
 class Nx {
-  /// قيمة الزجاج الوحيدة المعتمدة من ماركو: بلور 12، بدون تشبّع.
-  static const double glassBlur = 12;
+  /// مادة الزجاج المعتمدة من وصفة البحث (ماركو: «شوف في الويب سات وارجعلي باوبشن»):
+  /// backdrop blur 20px + saturate 1.5 + brightness 0.9، تعبئة أربع محطات
+  /// (أبيض 0.14 → 0.05 → 0.03 → 0.08)، rim من طبقتين، لمعة inset 1px 0.22،
+  /// وظل 0 10 30 أسود 0.35. البلور لوحده مش بيبان على الكحلي السادة — التدرّج
+  /// والـrim والإضاءة الأقل من 1 هما اللي بيعملوا إحساس الزجاج.
+  static const double glassBlur = 20;
+  static const double glassSat = 1.5;
+  static const double glassBright = 0.9;
+  static const Color glassRimCool = Color(0xFF4EA8FF);
+
   const Nx._();
 
   // ألوان
@@ -47,24 +55,49 @@ class Nx {
     ),
   );
 
-  /// زجاج هادي: تدرّج شفاف + حد رفيع واحد. الكارت هو الإطار، فممنوع إطار جواه.
-  /// مادة الزجاج المعتمدة من ماركو: تعبئة أبيض 0.20 → 0.05، حد 1px أبيض 0.42،
-  /// وظل 0.10 — مع بلور [glassBlur] في السطح الزجاجي نفسه. مفيش تشبّع.
-  static BoxDecoration glass({double radius = rCard, double alpha = 0.20, double alphaEnd = 0.05}) => BoxDecoration(
+  /// اتجاه CSS 160deg: من فوق شوية يمين لتحت شوية شمال.
+  static const LinearGradient glassFill = LinearGradient(
+    begin: Alignment(0.36, -1),
+    end: Alignment(-0.36, 1),
+    colors: [Color(0x24FFFFFF), Color(0x0DFFFFFF), Color(0x08FFFFFF), Color(0x14FFFFFF)],
+    stops: [0.0, 0.45, 0.75, 1.0],
+  );
+
+  static List<BoxShadow> get glassShadow => [
+        BoxShadow(
+            color: const Color(0xFF000000).withValues(alpha: 0.35),
+            blurRadius: 30,
+            offset: const Offset(0, 10)),
+      ];
+
+  /// الزجاج = تعبئة + ظل. الحد بيتـرسم بـ[NxGlassRim] عشان يتلاشى.
+  /// [alpha]/[alphaEnd] للتعبئة الخفيفة اللي جوه الحقول بس.
+  static BoxDecoration glass({double radius = rCard, double? alpha, double? alphaEnd}) => BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.white.withValues(alpha: alpha), Colors.white.withValues(alpha: alphaEnd)],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.42), width: 1),
-        boxShadow: [
-          BoxShadow(
-              color: const Color(0xFF000000).withValues(alpha: 0.10),
-              blurRadius: 6,
-              offset: const Offset(0, 4)),
-        ],
+        gradient: alpha == null
+            ? glassFill
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: alpha),
+                  Colors.white.withValues(alpha: alphaEnd ?? alpha / 2),
+                ],
+              ),
+        boxShadow: glassShadow,
       );
+
+  /// مصفوفة saturate × brightness لـBackdropFilter — Flutter مفيهوش saturate.
+  static List<double> glassColorMatrix([double sat = glassSat, double bright = glassBright]) {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final sr = (1 - sat) * lr, sg = (1 - sat) * lg, sb = (1 - sat) * lb;
+    return <double>[
+      (sr + sat) * bright, sg * bright, sb * bright, 0, 0,
+      sr * bright, (sg + sat) * bright, sb * bright, 0, 0,
+      sr * bright, sg * bright, (sb + sat) * bright, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+  }
 
   static BoxDecoration solid({double radius = rCard, Color color = navyCard}) =>
       BoxDecoration(borderRadius: BorderRadius.circular(radius), color: color);
@@ -83,4 +116,46 @@ class Nx {
   static String arPad(int n, int width) => '$n'.padLeft(width, '0');
 
   static String arDigits(String s) => s;
+}
+
+/// rim الزجاج (وصفة codepen jkantner): خط 1px أبيض 0.55 بيتلاشى عند 50% من
+/// أعلى الشمال، وخط 1px #4EA8FF 0.35 بيتلاشى من تحت اليمين، ولمعة inset
+/// 1px أبيض 0.22 على الحرف العلوي.
+class NxGlassRim extends CustomPainter {
+  const NxGlassRim({this.radius = Nx.rCard});
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(0.5), Radius.circular(radius));
+    final white = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0)],
+        stops: const [0.0, 0.5],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, white);
+    final cool = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.bottomRight,
+        end: Alignment.topLeft,
+        colors: [Nx.glassRimCool.withValues(alpha: 0.35), Nx.glassRimCool.withValues(alpha: 0)],
+        stops: const [0.0, 0.5],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, cool);
+    final inset = Paint()
+      ..color = Colors.white.withValues(alpha: 0.22)
+      ..strokeWidth = 1;
+    canvas.drawLine(
+        Offset(radius * 0.55, 0.5), Offset(size.width - radius * 0.55, 0.5), inset);
+  }
+
+  @override
+  bool shouldRepaint(NxGlassRim old) => old.radius != radius;
 }

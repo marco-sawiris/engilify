@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
+import 'widgets.dart';
 
 /// مادة الزجاج المشتركة، مأخوذة من أكواد المراجع (مش تخمين):
 /// - كارت (codepen GgRagRY): backdrop-filter blur 12px، تعبئة linear-gradient
@@ -376,5 +377,75 @@ class NxGlassAlphaTriptych extends StatelessWidget {
         ]),
       ),
     ]);
+  }
+}
+
+/// مادة الزجاج الجديدة (وصفة البحث) على خلفية فيها نور ونَصّ — نفس خلفية ag31.
+class NxGlassRecipe extends StatelessWidget {
+  const NxGlassRecipe({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Nx.navyDeep,
+      body: Stack(children: [
+        Positioned.fill(child: Image.asset('assets/bg/ph-bokeh.jpg', fit: BoxFit.cover)),
+        Positioned.fill(child: ColoredBox(color: Nx.navy.withValues(alpha: 0.30))),
+        SafeArea(
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: NxGlassCard(
+                  radius: 22,
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Row(children: [
+                      const Icon(Icons.auto_stories_rounded, color: Nx.cyan, size: 22),
+                      const SizedBox(width: 10),
+                      const Text('كارت زجاج',
+                          style: TextStyle(
+                              color: Nx.ink,
+                              fontFamily: 'Cairo',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              decoration: TextDecoration.none)),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                            color: Nx.cyan.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(9)),
+                        child: const Text('بلور 20',
+                            style: TextStyle(
+                                color: Nx.cyan,
+                                fontFamily: 'Cairo',
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                decoration: TextDecoration.none)),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    Text(
+                        'الزجاج بقى بلور 20 وتشبّع 1.5 وإضاءة 0.9، مع rim أبيض من فوق '
+                        'وأزرق من تحت وظل أعمق.',
+                        style: TextStyle(
+                            color: Nx.ink.withValues(alpha: 0.85),
+                            fontFamily: 'Cairo',
+                            fontSize: 12.5,
+                            height: 1.75,
+                            decoration: TextDecoration.none)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
   }
 }

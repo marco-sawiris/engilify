@@ -124,7 +124,7 @@ class NxGlassCard extends StatelessWidget {
   final EdgeInsets padding;
   final double radius;
   final VoidCallback? onTap;
-  /// زجاج حقيقي: بلور [Nx.glassBlur] على اللي ورا الكارت، من غير تشبّع.
+  /// زجاج حقيقي: بلور [Nx.glassBlur] + تشبّع/إضاءة على اللي ورا الكارت.
   final bool frosted;
   const NxGlassCard({
     super.key,
@@ -135,35 +135,37 @@ class NxGlassCard extends StatelessWidget {
     this.frosted = true,
   });
 
-  static List<double> _sat(double s) {
-    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
-    final sr = (1 - s) * lr, sg = (1 - s) * lg, sb = (1 - s) * lb;
-    return <double>[
-      sr + s, sg, sb, 0, 0,
-      sr, sg + s, sb, 0, 0,
-      sr, sg, sb + s, 0, 0,
-      0, 0, 0, 1, 0,
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
-    Widget card = Container(
-      padding: padding,
-      decoration: Nx.glass(radius: radius),
-      child: child,
+    final br = BorderRadius.circular(radius);
+    final surface = Container(
+      decoration: BoxDecoration(borderRadius: br, gradient: Nx.glassFill),
+      child: Stack(children: [
+        Positioned.fill(
+          child: IgnorePointer(child: CustomPaint(painter: NxGlassRim(radius: radius))),
+        ),
+        Padding(padding: padding, child: child),
+      ]),
     );
+    final shadow = BoxDecoration(borderRadius: br, boxShadow: Nx.glassShadow);
+    Widget card = Container(decoration: shadow, child: surface);
     if (frosted) {
-      card = ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
-          child: card,
+      card = Container(
+        decoration: shadow,
+        child: ClipRRect(
+          borderRadius: br,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.compose(
+              outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
+              inner: ui.ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
+            ),
+            child: surface,
+          ),
         ),
       );
     }
     if (onTap == null) return card;
-    return InkWell(borderRadius: BorderRadius.circular(radius), onTap: onTap, child: card);
+    return InkWell(borderRadius: br, onTap: onTap, child: card);
   }
 }
 
