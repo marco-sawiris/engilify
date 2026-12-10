@@ -31,13 +31,22 @@ class NxBackdrop extends StatelessWidget {
 /// إطار ثابت من فيديو خلفية التطبيق (bg-glow) مع نفس التعتيم اللي
 /// `BgBackdrop` بيحطه فوق الفيديو (scrim 0.62)، للعرض والمراجعة.
 class NxVideoFrame extends StatelessWidget {
-  const NxVideoFrame({super.key, required this.asset, this.scrim = 0.62});
+  const NxVideoFrame({super.key, required this.asset, this.scrim = 0.62, this.zoom = 1.0});
   final String asset;
   final double scrim;
+  /// تكبير الكادر حوالين حرفه السفلي: الوهج في الفيديو تحت، فالتكبير بيطلّعه
+  /// لفوق ورا الكروت. [zoom] 1 = زي التطبيق حاليًا.
+  final double zoom;
 
   @override
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-        Image.asset(asset, fit: BoxFit.cover),
+        ClipRect(
+          child: Transform.scale(
+            scale: zoom,
+            alignment: Alignment.bottomCenter,
+            child: Image.asset(asset, fit: BoxFit.cover),
+          ),
+        ),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

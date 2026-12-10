@@ -294,6 +294,22 @@ void main() {
         'رومية:8',
       ], background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg'))));
 
+  testWidgets('about video z16', (t) => shoot(t, 'ag47-about-video-z16',
+      const NxAboutScreen(ambient: false, background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg', zoom: 1.6))));
+  testWidgets('about video z20', (t) => shoot(t, 'ag48-about-video-z20',
+      const NxAboutScreen(ambient: false, background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg', zoom: 2.0))));
+  testWidgets('bookmarks video z16', (t) => shoot(t, 'ag49-bookmarks-video-z16',
+      const NxBookmarksScreen(items: ['مزامير:23','يوحنا:3','إشعياء:53','أمثال:3','رومية:8'],
+          background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg', zoom: 1.6))));
+  testWidgets('bookmarks video z20', (t) => shoot(t, 'ag50-bookmarks-video-z20',
+      const NxBookmarksScreen(items: ['مزامير:23','يوحنا:3','إشعياء:53','أمثال:3','رومية:8'],
+          background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg', zoom: 2.0))));
+
+  testWidgets('label zoom1', (t) => shoot(t, 'ag51-label-zoom1',
+      const NxCompareLabel(label: 'الحالية', hex: 'zoom 1.0')));
+  testWidgets('label zoom2', (t) => shoot(t, 'ag52-label-zoom2',
+      const NxCompareLabel(label: 'مكبّر 2×', hex: 'zoom 2.0')));
+
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
 
   testWidgets('reader auto ink', (t) async {
