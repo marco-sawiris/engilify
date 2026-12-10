@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'app_state.dart';
 import 'liquid_glass.dart';
 import 'offline.dart';
+import 'newui/widgets.dart' show NxGlassIconButton;
 
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
 /// المثنى بيلغي الرقم خالص: «مقطعان» مش «2 مقطعان».
@@ -305,7 +306,7 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(
+        NxGlassIconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: color, size: 20),
           onPressed: () => Navigator.pop(context),
         ),

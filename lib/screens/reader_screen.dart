@@ -27,6 +27,7 @@ import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
 import '../widgets/bg_picker.dart';
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 /// للرندر بس: يفرض مجموعة قراء متاحين.
 Set<String>? debugReaderAvailable;
@@ -932,7 +933,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     color: fg,
                     actions: [
                       if (_enVerses != null)
-                        IconButton(
+                        NxGlassIconButton(
                           icon: Text(
                             _en ? 'ع' : 'EN',
                             style: TextStyle(
@@ -947,7 +948,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             AppState.prefs.setBool('bible_lang_en', _en);
                           }),
                         ),
-                      IconButton(
+                      NxGlassIconButton(
                         icon: Icon(
                           marked ? Icons.bookmark : Icons.bookmark_border,
                           color: accentNow(),
@@ -957,16 +958,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           setState(() => AppState.toggleBookmark(ref));
                         },
                       ),
-                      IconButton(
+                      NxGlassIconButton(
                         key: _toolsBtnKey,
                         icon: Icon(Icons.apps_rounded, color: fg, size: 22),
                         onPressed: _showToolsSheet,
                       ),
-                      IconButton(
+                      NxGlassIconButton(
                         icon: Icon(Icons.text_fields, color: fg, size: 22),
                         onPressed: _showFontSheet,
                       ),
-                      IconButton(
+                      NxGlassIconButton(
                         icon: Icon(Icons.tune, color: fg, size: 22),
                         onPressed: _showThemeSheet,
                       ),
@@ -1492,7 +1493,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 fontSize: 11.5,
               ),
             ),
-            IconButton(
+            NxGlassIconButton(
               icon: const Icon(Icons.expand_less_rounded, color: cyan),
               tooltip: 'فتح المشغل',
               onPressed: () => _setCollapsed(false),
@@ -1560,7 +1561,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       fontSize: 11.5,
                     ),
                   ),
-                  IconButton(
+                  NxGlassIconButton(
                     icon: const Icon(
                       Icons.keyboard_arrow_down_rounded,
                       color: cyan,
@@ -1574,7 +1575,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(
+                  NxGlassIconButton(
                     iconSize: 30,
                     icon: const Icon(
                       Icons.skip_next_rounded,
@@ -1613,7 +1614,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ),
                   ),
                   const SizedBox(width: 28),
-                  IconButton(
+                  NxGlassIconButton(
                     iconSize: 30,
                     icon: const Icon(
                       Icons.skip_previous_rounded,
@@ -1992,7 +1993,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          IconButton(
+                          NxGlassIconButton(
                             icon: Icon(
                               Icons.remove_circle_outline,
                               color: accentNow(),
@@ -2011,7 +2012,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               onChanged: AppState.setFontScale,
                             ),
                           ),
-                          IconButton(
+                          NxGlassIconButton(
                             icon: Icon(
                               Icons.add_circle_outline,
                               color: accentNow(),
@@ -3543,7 +3544,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                         ),
                                         Row(
                                           children: [
-                                            IconButton(
+                                            NxGlassIconButton(
                                               icon: Icon(
                                                 Icons.remove_circle_outline,
                                                 color: accentNow(),
@@ -3567,7 +3568,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                     AppState.setFontScale,
                                               ),
                                             ),
-                                            IconButton(
+                                            NxGlassIconButton(
                                               icon: Icon(
                                                 Icons.add_circle_outline,
                                                 color: accentNow(),

@@ -6,6 +6,7 @@ import '../content/registry.dart';
 import '../widgets.dart';
 import '../widgets/library_items.dart';
 import 'module_screen.dart' show EntryScreen;
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 /// مراجع الآيات في النصوص الجاهزة (أر 8: 17-22، يو 13: 33-38؛ 14: 25-1) بتتقلب
 /// لو سبناها في السطر العربي، فبنلفّ الأرقام في عزل LTR (U+2066 … U+2069).
@@ -407,7 +408,7 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
     );
   }
 
-  Widget _navBtn(IconData icon, VoidCallback? onTap, Color fg) => IconButton(
+  Widget _navBtn(IconData icon, VoidCallback? onTap, Color fg) => NxGlassIconButton(
         onPressed: onTap,
         icon: Icon(icon, color: onTap == null ? fg.withValues(alpha: 0.25) : fg, size: 22),
       );

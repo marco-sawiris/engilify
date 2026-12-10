@@ -265,6 +265,7 @@ class NxGlassIconButton extends StatefulWidget {
     this.tooltip,
     this.iconSize,
     this.padding = EdgeInsets.zero,
+    this.size = Nx.btn,
   });
 
   final Widget icon;
@@ -272,6 +273,9 @@ class NxGlassIconButton extends StatefulWidget {
   final String? tooltip;
   final double? iconSize;
   final EdgeInsetsGeometry padding;
+
+  /// قطر الزر. الافتراضي [Nx.btn]، ويتغيّر لحقول البحث الصغيرة (34).
+  final double size;
 
   @override
   State<NxGlassIconButton> createState() => _NxGlassIconButtonState();
@@ -288,7 +292,7 @@ class _NxGlassIconButtonState extends State<NxGlassIconButton> {
   @override
   Widget build(BuildContext context) {
     final on = widget.onPressed != null;
-    final d = Nx.btn;
+    final d = widget.size;
     final core = AnimatedScale(
       scale: _down ? RefGlass.pressScale : 1.0,
       duration: RefGlass.pressDuration,

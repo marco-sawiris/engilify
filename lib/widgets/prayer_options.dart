@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../audio.dart';
 import '../widgets.dart';
 import 'bg_picker.dart';
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 /// لوحة «عِش الأجواء» في شاشة الصلاة: الخط، الأصوات المحيطة، الصور، المشاهد المرئية.
 /// نفس تبويبات قارئ الكتاب، وتفتح من غير ما تقاطع صوت الصلاة الشغال.
@@ -171,7 +172,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  IconButton(
+                  NxGlassIconButton(
                     icon: Icon(Icons.remove_circle_outline, color: accentNow()),
                     onPressed: () =>
                         AppState.setFontScale((scale - 0.1).clamp(0.8, 1.8)),
@@ -186,7 +187,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
                       onChanged: AppState.setFontScale,
                     ),
                   ),
-                  IconButton(
+                  NxGlassIconButton(
                     icon: Icon(Icons.add_circle_outline, color: accentNow()),
                     onPressed: () =>
                         AppState.setFontScale((scale + 0.1).clamp(0.8, 1.8)),

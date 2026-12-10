@@ -16,6 +16,7 @@ import 'daily_readings_screen.dart';
 import 'psalmody_screen.dart';
 import '../widgets/prayer_options.dart';
 import '../newui/glass_button.dart';
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
@@ -854,7 +855,7 @@ class _EntryScreenState extends State<EntryScreen> {
                         onTap: () => p.retryDownload(),
                       )
                     else
-                      IconButton(
+                      NxGlassIconButton(
                         tooltip: 'تغيير القارئ',
                         icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
                         onPressed: _showReaderSheet,
@@ -1111,18 +1112,18 @@ class _EntryScreenState extends State<EntryScreen> {
                 color: fg,
                 actions: [
                   if (secs.length > 1)
-                    IconButton(
+                    NxGlassIconButton(
                       tooltip: 'طريقة التنقل بين الأجزاء',
                       icon: Icon(nav == 'fab' ? Icons.view_list_outlined : Icons.linear_scale, color: fg),
                       onPressed: () => setState(() => AppState.setPartNav(nav == 'fab' ? 'chips' : 'fab')),
                     ),
                   if (e.moduleId == 'agpeya')
-                    IconButton(
+                    NxGlassIconButton(
                       tooltip: 'عِش الأجواء: الخط والخلفية والأصوات',
                       icon: Icon(Icons.spa_outlined, color: fg),
                       onPressed: () => showPrayerOptionsSheet(context),
                     ),
-                  IconButton(
+                  NxGlassIconButton(
                     icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: marked ? cyan : fg),
                     onPressed: () async {
                       await ContentStore.toggleMark(e.id);

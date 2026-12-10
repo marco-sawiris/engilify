@@ -9,6 +9,7 @@ import '../content/registry.dart';
 import '../content/store.dart';
 import '../widgets.dart';
 import 'module_screen.dart';
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 class _Reader {
   final String name;
@@ -100,14 +101,14 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                 child: Text('${(p * 100).round()}%',
                     style: TextStyle(color: cyan, fontSize: 12, fontWeight: FontWeight.w700)))
             : _have.contains(url)
-                ? IconButton(
+                ? NxGlassIconButton(
                     tooltip: 'متشال من الجهاز',
                     icon: Icon(Icons.download_done_rounded, color: cyan.withValues(alpha: 0.85), size: 22),
                     onPressed: () async {
                       await OfflineStore.delete(url);
                       if (mounted) setState(() => _have.remove(url));
                     })
-                : IconButton(
+                : NxGlassIconButton(
                     tooltip: 'تحميل للاستماع أوفلاين',
                     icon: Icon(Icons.download_rounded, color: fg.withValues(alpha: 0.7), size: 22),
                     onPressed: () => _download(url)),
@@ -119,7 +120,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
           valueListenable: _p.playing,
           builder: (_, isOn, __) {
             final live = curUrl == url && isOn;
-            return IconButton(
+            return NxGlassIconButton(
               tooltip: live ? 'إيقاف مؤقت' : 'تشغيل',
               icon: Icon(live ? Icons.pause_rounded : Icons.play_arrow_rounded, color: cyan, size: 28),
               onPressed: () => _togglePlay(url, entryId, title),
@@ -247,10 +248,9 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                         suffixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                         suffixIcon: _q.text.isEmpty
                             ? null
-                            : IconButton(
+                            : NxGlassIconButton(
                                 tooltip: 'مسح البحث',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                                size: 34,
                                 onPressed: () { _q.clear(); setState(() {}); },
                                 icon: Icon(Icons.close_rounded, color: fg.withValues(alpha: 0.6), size: 18),
                               ),
@@ -328,7 +328,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
   Widget _header(Color fg, String nowTitle) => Padding(
         padding: const EdgeInsets.fromLTRB(6, 2, appScreenGutter, 6),
         child: Row(children: [
-          IconButton(
+          NxGlassIconButton(
             icon: Icon(Icons.arrow_back_ios_new, color: fg, size: 20),
             onPressed: () => Navigator.pop(context),
           ),

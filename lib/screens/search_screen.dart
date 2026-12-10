@@ -6,6 +6,7 @@ import '../app_state.dart';
 import '../bible.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
+import '../newui/widgets.dart' show NxGlassIconButton;
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -112,16 +113,14 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                     if (_ctl.text.isNotEmpty)
-                      IconButton(
+                      NxGlassIconButton(
                         onPressed: () {
                           _ctl.clear();
                           _onChanged('');
                         },
                         icon: Icon(Icons.close_rounded, color: fg.withValues(alpha: 0.62), size: 18),
                         tooltip: 'مسح البحث',
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                        size: 34,
                       ),
                     const SizedBox(width: 4),
                   ]),
