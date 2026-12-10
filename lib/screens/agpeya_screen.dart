@@ -10,6 +10,7 @@ import '../content/store.dart';
 import '../widgets.dart';
 import 'module_screen.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
+import '../liquid_glass.dart' show RefGlass;
 
 class _Reader {
   final String name;
@@ -365,11 +366,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
           Container(
             width: 54,
             height: 62,
-            decoration: BoxDecoration(
-              color: cyan.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: cyan.withValues(alpha: 0.24)),
-            ),
+            decoration: RefGlass.glassSurface(17, edge: cyan.withValues(alpha: 0.24)),
             child: const Icon(Icons.menu_book_rounded, color: cyan, size: 27),
           ),
           const SizedBox(width: 15),
@@ -497,7 +494,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
             ),
           Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: NxPressable(
               borderRadius: BorderRadius.circular(18),
               onTap: () async {
                 await Navigator.push(context, MaterialPageRoute(builder: (_) => EntryScreen(entry: e)));
@@ -511,7 +508,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                     height: 44,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: navy,
+                      gradient: RefGlass.fillGradient(),
                       border: Border.all(
                           color: isNow ? cyan : Colors.white24,
                           width: isNow ? 1.8 : 1.1),
@@ -549,11 +546,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                         if (isNow) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: cyan.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(100),
-                              border: Border.all(color: cyan.withValues(alpha: 0.5)),
-                            ),
+                            decoration: RefGlass.glassSurface(100, edge: cyan.withValues(alpha: 0.5)),
                             child: const Text('دلوقتي',
                                 style: TextStyle(
                                     color: cyan, fontSize: 9.5, fontWeight: FontWeight.w800)),
@@ -649,7 +642,7 @@ class ReaderCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.bgById(AppState.bgId.value));
-    return GestureDetector(
+    return NxPressable(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
@@ -663,7 +656,7 @@ class ReaderCircle extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: navy,
+                gradient: RefGlass.fillGradient(),
                 border: Border.all(
                     color: selected ? cyan : Colors.white.withValues(alpha: 0.22),
                     width: selected ? 2.2 : 1.1),

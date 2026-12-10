@@ -7,6 +7,7 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
+| lib/screens/agpeya_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | InkWell (500)→NxPressable، GestureDetector (652: زر تشغيل)→NxPressable؛ سطحين سماويين (radius 17 و100) → glassSurface بحد سماوي؛ دائرتين navy للحالة (ال"الآن" والمختار) → تعبئة زجاجية مع الحفاظ على الحد السماوي والظل؛ نقط/أشرطة cyan الصلبة مستثناة (accent) |
 | lib/screens/bookmarks_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | InkWell (radius 19)→NxPressable؛ 4 أسطح سماوية → glassSurface/glassCircle بحد سماوي؛ 3 GlassCard عبر الـwrapper؛ شريط العنوان (89) مستثنى (accent bar) |
 | lib/screens/search_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | GestureDetector (نتيجة البحث)→NxPressable؛ بادج سماوي (radius 12)→glassSurface بحد سماوي؛ 3 GlassCard عبر الـwrapper |
 | lib/screens/about_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 3 GlassCard عبر الـwrapper (CodePen)؛ شارتين سماويتين (radius 10 و12) → glassSurface بحد سماوي محفوظ (التعبئة السماوية اتشالت، والأيقونة سماوية زي الأصل) |
@@ -151,3 +152,9 @@
 - **ملاحظة:** شارة "فتح" (radius 10) كانت تعبئة سماوية بدون حد؛ اتحولت لزجاج بحد سماوي 0.3 (أوضح من الأصل). الشكل الأساسي محفوظ، التعبئة السماوية اتشالت.
 - **تغطية بالمكونات المشتركة:** 3 GlassCard عبر الـwrapper.
 - **مراجعة فعلية:** لم تتم بعد.
+
+## agpeya_screen.dart
+- **تعديل مباشر:** InkWell→NxPressable (borderRadius 18)، GestureDetector→NxPressable (زر التشغيل). سطحين سماويين (17، 100) → glassSurface بحد سماوي. دائرتين navy الحالة → تعبئة زجاجية، والحد (لونه وعرضه) والظل محفوظين.
+- **تغطية بالمكونات المشتركة:** GlassCard (5 استخدامات بقيم strength و fill، بتمر من الـwrapper)، NxGlassIconButton (التحميل/التشغيل/الرجوع/مسح البحث).
+- **مستثنى:** نقط وأشرطة cyan صلبة (حدث/مؤشر/accent) وتبديل النقطة الرمادية (fg .35) — عناصر دلالية صغيرة، الزجاج عليها ما بيضيفش.
+- **مراجعة فعلية:** لم تتم بعد. الدائرتين الـnavy محتاجين تحقق بصري لأن التعبئة الزجاجية بتتغير ممكن تقلل تباين مؤشر "الآن".
