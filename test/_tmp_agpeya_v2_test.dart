@@ -571,6 +571,21 @@ void main() {
     });
   });
 
+  testWidgets('app font reader cairo', (t) async {
+    await t.runAsync(() => Bible.load());
+    AppState.setFontFamily('cairo');
+    AppState.setFontWeightStep(2);
+    await shoot(t, 'ag80-appfont-reader-cairo', playerReader());
+    AppState.setFontFamily('amiri');
+    AppState.setFontWeightStep(1);
+  });
+
+  testWidgets('app font mangalia cairo', (t) async {
+    AppState.setFontFamily('cairo');
+    await shoot(t, 'ag81-appfont-mangalia-cairo', const NxMangaliaScreen());
+    AppState.setFontFamily('amiri');
+  });
+
   for (final v in [('A', 0.45), ('B', 0.80)]) {
     testWidgets('font sheet darker ${v.$1}', (t) async {
       await t.runAsync(() => Bible.load());

@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
+
 import '../hosted_audio.dart'
     show agpeyaUrlFor, kAgpeyaCombinedEntries, kAgpeyaTitleToEntry;
 import '../widgets.dart' show SectionBackdrop, kAgpeyaSectionBg;
@@ -17,6 +19,7 @@ class NxAgpeyaPrayer {
   final String description;
   final IconData icon;
   final bool night;
+
   /// بانر الساعة (985×400) — من صور ماركو المصمّمة.
   final String? banner;
   const NxAgpeyaPrayer({
@@ -111,15 +114,17 @@ List<NxAgpeyaPrayer> nxAgpeyaPrayers(Map<String, dynamic> hours) {
         }
       }
     }
-    out.add(NxAgpeyaPrayer(
-      id: id,
-      title: '${h['title'] ?? ''}',
-      time: meta.$1,
-      description: desc,
-      icon: meta.$2,
-      night: meta.$3,
-      banner: nxAgpeyaBanner[id],
-    ));
+    out.add(
+      NxAgpeyaPrayer(
+        id: id,
+        title: '${h['title'] ?? ''}',
+        time: meta.$1,
+        description: desc,
+        icon: meta.$2,
+        night: meta.$3,
+        banner: nxAgpeyaBanner[id],
+      ),
+    );
   }
   return out;
 }
@@ -186,8 +191,10 @@ String? nxAgpeyaUrlFor(String reader, String prayerId) {
 }
 
 /// القرّاء اللي ليهم تسجيل فعلي للساعة دي — اللي مالوش تسجيل مبيظهرش خالص.
-List<NxAgpeyaReader> nxAgpeyaReadersFor(String prayerId) =>
-    [for (final r in nxAgpeyaReaders) if (nxAgpeyaUrlFor(r.name, prayerId) != null) r];
+List<NxAgpeyaReader> nxAgpeyaReadersFor(String prayerId) => [
+  for (final r in nxAgpeyaReaders)
+    if (nxAgpeyaUrlFor(r.name, prayerId) != null) r,
+];
 
 /// شاشة الأجبية — تصميم جديد مبني على بند 1 في المواصفة، وكل الصلوات العشرة
 /// ظاهرة في شاشة واحدة من غير أي سكرول.
@@ -220,6 +227,7 @@ class NxAgpeyaScreen extends StatelessWidget {
   final String? currentId;
   final bool showBack;
   final void Function(NxAgpeyaPrayer p)? onOpen;
+
   /// بيتنادى بعد ما المستخدم يختار القارئ من شيت الصوت.
   final void Function(NxAgpeyaPrayer p, String reader, String url)? onPlay;
   final void Function(NxAgpeyaPrayer p)? onDownload;
@@ -230,8 +238,14 @@ class NxAgpeyaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final day = [for (final p in prayers) if (!p.night) p];
-    final night = [for (final p in prayers) if (p.night) p];
+    final day = [
+      for (final p in prayers)
+        if (!p.night) p,
+    ];
+    final night = [
+      for (final p in prayers)
+        if (p.night) p,
+    ];
     NxAgpeyaPrayer? current;
     for (final p in prayers) {
       if (p.id == currentId) current = p;
@@ -280,200 +294,255 @@ class NxAgpeyaScreen extends StatelessWidget {
   // ---------------------------------------------------------------- الهيدر
 
   Widget _header(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 4, Nx.gutter, 6),
-        child: Row(children: [
-          if (showBack)
-            NxIconButton(
-                icon: Icons.arrow_forward_rounded,
-                onTap: () => Navigator.of(context).maybePop()),
-          Container(
-            width: 3,
-            height: 24,
-            decoration: BoxDecoration(color: Nx.cyan, borderRadius: BorderRadius.circular(2)),
+    padding: const EdgeInsets.fromLTRB(Nx.gutter, 4, Nx.gutter, 6),
+    child: Row(
+      children: [
+        if (showBack)
+          NxIconButton(
+            icon: Icons.arrow_forward_rounded,
+            onTap: () => Navigator.of(context).maybePop(),
           ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('الأجبية',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontFamily: 'Cairo',
-                        color: Nx.ink,
-                        fontSize: 23,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15)),
-                const Align(
+        Container(
+          width: 3,
+          height: 24,
+          decoration: BoxDecoration(
+            color: Nx.cyan,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'الأجبية',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  color: Nx.ink,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                ),
+              ),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Text('صلوات السواعي · برسوم القمص إسحق',
-                        maxLines: 1,
-                        style: TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 10.5)),
+                  child: Text(
+                    'صلوات السواعي · برسوم القمص إسحق',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      color: Nx.ink45,
+                      fontSize: 10.5,
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          NxIconButton(icon: Icons.search_rounded, onTap: onSearch),
-          NxIconButton(icon: Icons.more_vert_rounded, onTap: onMore),
-        ]),
-      );
+        ),
+        NxIconButton(icon: Icons.search_rounded, onTap: onSearch),
+        NxIconButton(icon: Icons.more_vert_rounded, onTap: onMore),
+      ],
+    ),
+  );
 
   // ------------------------------------------------- الصلاة الحالية (مضغوط)
 
   Widget _hero(BuildContext context, NxAgpeyaPrayer p) => Padding(
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 2, Nx.gutter, 0),
-        child: SizedBox(
-          height: 64,
-          child: NxGlassCard(
-            radius: Nx.rCard,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            onTap: () => _tapPrayer(context, p),
-            child: Row(children: [
-              _thumb(p, 50),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('الصلاة الحالية',
-                        maxLines: 1,
-                        style: TextStyle(
-                            fontFamily: 'Cairo',
-                            color: Nx.cyan,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700)),
-                    Row(children: [
+    padding: const EdgeInsets.fromLTRB(Nx.gutter, 2, Nx.gutter, 0),
+    child: SizedBox(
+      height: 64,
+      child: NxGlassCard(
+        radius: Nx.rCard,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        onTap: () => _tapPrayer(context, p),
+        child: Row(
+          children: [
+            _thumb(p, 50),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'الصلاة الحالية',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      color: Nx.cyan,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Row(
+                    children: [
                       Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
-                          child: Text(p.title,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                  fontFamily: 'Cairo',
-                                  color: Nx.ink,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800)),
+                          child: Text(
+                            p.title,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              color: Nx.ink,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),
                       _timeChip(p.time),
-                    ]),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
-              _playButton(context, p, 34),
-            ]),
-          ),
+            ),
+            _playButton(context, p, 34),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 
   // -------------------------------------------------------------- اللوح
 
   Widget _panel(List<Widget> rows) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Nx.gutter),
-        child: NxGlassCard(
-          radius: Nx.rCardBig,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: Nx.gutter),
+    child: NxGlassCard(
+      radius: Nx.rCardBig,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
+      ),
+    ),
+  );
 
   Widget _section(String text, int count) => SizedBox(
-        height: 24,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-          child: Row(children: [
-            Text(text,
-                style: const TextStyle(
-                    fontFamily: 'Cairo',
-                    color: Nx.ink,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800)),
-            const Spacer(),
-            Text('$count صلوات',
-                style: const TextStyle(fontFamily: 'Cairo', color: Nx.ink45, fontSize: 9.5)),
-          ]),
-        ),
-      );
+    height: 24,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      child: Row(
+        children: [
+          Text(
+            text,
+            style: const TextStyle(
+              fontFamily: 'Cairo',
+              color: Nx.ink,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            '$count صلوات',
+            style: const TextStyle(
+              fontFamily: 'Cairo',
+              color: Nx.ink45,
+              fontSize: 9.5,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// صف صلاة: صورة الساعة مربعة + الاسم والوقت والوصف + تشغيل وتحميل.
   /// الارتفاع بياخده من المساحة الفاضلة (Expanded) فمفيش overflow.
-  Widget _row(BuildContext context, NxAgpeyaPrayer p, {required bool last}) => Expanded(
-        child: LayoutBuilder(builder: (context, c) {
-          final h = c.maxHeight;
-          final on = p.id == currentId;
-          final thumb = (h - 12).clamp(22.0, 46.0);
-          final showDesc = h >= 44;
-          final btn = (thumb * 0.74).clamp(22.0, 34.0);
-          return Container(
-            decoration: BoxDecoration(
-              color: on ? Nx.cyan.withValues(alpha: 0.07) : null,
-              border: last
-                  ? null
-                  : const Border(bottom: BorderSide(color: Nx.hair, width: 0.7)),
-            ),
-            padding: const EdgeInsets.fromLTRB(10, 2, 8, 2),
-            child: InkWell(
-              onTap: () => _tapPrayer(context, p),
-              child: Row(children: [
-                _thumb(p, thumb),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: Text(p.title,
-                                maxLines: 1,
-                                style: TextStyle(
-                                    fontFamily: 'Cairo',
-                                    color: on ? Nx.cyan : Nx.ink,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.2)),
+  Widget _row(BuildContext context, NxAgpeyaPrayer p, {required bool last}) =>
+      Expanded(
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final h = c.maxHeight;
+            final on = p.id == currentId;
+            final thumb = (h - 12).clamp(22.0, 46.0);
+            final showDesc = h >= 44;
+            final btn = (thumb * 0.74).clamp(22.0, 34.0);
+            return Container(
+              decoration: BoxDecoration(
+                color: on ? Nx.cyan.withValues(alpha: 0.07) : null,
+                border: last
+                    ? null
+                    : const Border(
+                        bottom: BorderSide(color: Nx.hair, width: 0.7),
+                      ),
+              ),
+              padding: const EdgeInsets.fromLTRB(10, 2, 8, 2),
+              child: InkWell(
+                onTap: () => _tapPrayer(context, p),
+                child: Row(
+                  children: [
+                    _thumb(p, thumb),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    p.title,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontFamily: 'Cairo',
+                                      color: on ? Nx.cyan : Nx.ink,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              _timeChip(p.time),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        _timeChip(p.time),
-                      ]),
-                      if (showDesc) ...[
-                        const SizedBox(height: 1),
-                        Text(p.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontFamily: 'Amiri',
+                          if (showDesc) ...[
+                            const SizedBox(height: 1),
+                            Text(
+                              p.description,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: AppState.verseFontFamily,
                                 color: Nx.ink45,
                                 fontSize: 10.5,
-                                height: 1.25)),
-                      ],
-                    ],
-                  ),
+                                height: 1.25,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    _playButton(context, p, btn),
+                    _circle(
+                      icon: Icons.download_rounded,
+                      size: btn - 4,
+                      tint: Nx.ink45,
+                      onTap: onDownload == null ? null : () => onDownload!(p),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                _playButton(context, p, btn),
-                _circle(
-                    icon: Icons.download_rounded,
-                    size: btn - 4,
-                    tint: Nx.ink45,
-                    onTap: onDownload == null ? null : () => onDownload!(p)),
-              ]),
-            ),
-          );
-        }),
+              ),
+            );
+          },
+        ),
       );
 
   // ------------------------------------------------------------ عناصر صغيرة
@@ -503,7 +572,10 @@ class NxAgpeyaScreen extends StatelessWidget {
   }
 
   Future<void> _pickVoice(
-      BuildContext context, NxAgpeyaPrayer p, List<NxAgpeyaReader> readers) async {
+    BuildContext context,
+    NxAgpeyaPrayer p,
+    List<NxAgpeyaReader> readers,
+  ) async {
     final pick = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -521,33 +593,44 @@ class NxAgpeyaScreen extends StatelessWidget {
   /// صورة الساعة: قص مربّع بـ cover من ناحية الأيقونة (شمال الصورة)،
   /// فالوش والهالة بيبانوا كاملين ومفيش تمديد للصورة.
   Widget _thumb(NxAgpeyaPrayer p, double size) => ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.26),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: p.banner == null
-              ? const SizedBox.expand()
-              : Image.asset(p.banner!,
-                  fit: BoxFit.cover, alignment: Alignment.centerLeft),
-        ),
-      );
+    borderRadius: BorderRadius.circular(size * 0.26),
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: p.banner == null
+          ? const SizedBox.expand()
+          : Image.asset(
+              p.banner!,
+              fit: BoxFit.cover,
+              alignment: Alignment.centerLeft,
+            ),
+    ),
+  );
 
   Widget _timeChip(String time) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(7)),
-        child: Text(time,
-            style: const TextStyle(
-                fontFamily: 'Cairo',
-                color: Nx.cyan,
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(7),
+    ),
+    child: Text(
+      time,
+      style: const TextStyle(
+        fontFamily: 'Cairo',
+        color: Nx.cyan,
+        fontSize: 9.5,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 
   /// زرار أيقونة بزجاج هادي (تعبئة خفيفة + شعرة، من غير ظل).
-  Widget _circle(
-      {required IconData icon, required double size, required Color tint, VoidCallback? onTap}) {
+  Widget _circle({
+    required IconData icon,
+    required double size,
+    required Color tint,
+    VoidCallback? onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: InkWell(
@@ -559,7 +642,10 @@ class NxAgpeyaScreen extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.white.withValues(alpha: 0.09),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.9),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.16),
+              width: 0.9,
+            ),
           ),
           child: Icon(icon, size: size * 0.58, color: tint),
         ),
@@ -571,7 +657,11 @@ class NxAgpeyaScreen extends StatelessWidget {
 /// شيت اختيار الصوت: «تحب تسمعها بصوت مين؟» — بيظهر فيه بس القرّاء اللي ليهم
 /// تسجيل فعلي للساعة دي. بيرجّع اسم القارئ المختار لصاحب الشاشة.
 class NxAgpeyaVoiceSheet extends StatelessWidget {
-  const NxAgpeyaVoiceSheet({super.key, required this.prayer, required this.readers});
+  const NxAgpeyaVoiceSheet({
+    super.key,
+    required this.prayer,
+    required this.readers,
+  });
 
   final NxAgpeyaPrayer prayer;
   final List<NxAgpeyaReader> readers;
@@ -588,92 +678,134 @@ class NxAgpeyaVoiceSheet extends StatelessWidget {
           child: BackdropFilter(
             filter: ui.ImageFilter.compose(
               outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
-              inner: ui.ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
+              inner: ui.ImageFilter.blur(
+                sigmaX: Nx.glassBlur,
+                sigmaY: Nx.glassBlur,
+              ),
             ),
             child: Container(
-              decoration: BoxDecoration(borderRadius: br, gradient: Nx.glassFill),
-              child: Stack(children: [
-                Positioned.fill(
-                  child: IgnorePointer(
-                      child: CustomPaint(painter: NxGlassRim(radius: Nx.rCardBig))),
-                ),
-                Column(mainAxisSize: MainAxisSize.min, children: [
-                  const SizedBox(height: 8),
-                  Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.20),
-                        borderRadius: BorderRadius.circular(2)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(prayer.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontFamily: 'Cairo',
-                              color: Nx.cyan,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      const Text('تحب تسمعها بصوت مين؟',
-                          style: TextStyle(
-                              fontFamily: 'Cairo',
-                              color: Nx.ink,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800)),
-                    ]),
-                  ),
-                  const SizedBox(height: 4),
-                  for (final r in readers)
-                    InkWell(
-                      onTap: () => Navigator.of(context).pop(r.name),
-                      child: Container(
-                        height: 54,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: const BoxDecoration(
-                            border: Border(top: BorderSide(color: Nx.hair, width: 0.7))),
-                        child: Row(children: [
-                          ClipOval(
-                            child: SizedBox(
-                              width: 38,
-                              height: 38,
-                              child: r.photo == null
-                                  ? const ColoredBox(color: Nx.navyCard)
-                                  : Image.asset(r.photo!, fit: BoxFit.cover),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(r.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontFamily: 'Cairo',
-                                    color: Nx.ink,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700)),
-                          ),
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.09),
-                              border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.16), width: 0.9),
-                            ),
-                            child: const Icon(Icons.play_arrow_rounded,
-                                size: 18, color: Nx.cyan),
-                          ),
-                        ]),
+              decoration: BoxDecoration(
+                borderRadius: br,
+                gradient: Nx.glassFill,
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: NxGlassRim(radius: Nx.rCardBig),
                       ),
                     ),
-                  const SizedBox(height: 10),
-                ]),
-              ]),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 8),
+                      Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              prayer.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'Cairo',
+                                color: Nx.cyan,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'تحب تسمعها بصوت مين؟',
+                              style: TextStyle(
+                                fontFamily: 'Cairo',
+                                color: Nx.ink,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      for (final r in readers)
+                        InkWell(
+                          onTap: () => Navigator.of(context).pop(r.name),
+                          child: Container(
+                            height: 54,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                top: BorderSide(color: Nx.hair, width: 0.7),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipOval(
+                                  child: SizedBox(
+                                    width: 38,
+                                    height: 38,
+                                    child: r.photo == null
+                                        ? const ColoredBox(color: Nx.navyCard)
+                                        : Image.asset(
+                                            r.photo!,
+                                            fit: BoxFit.cover,
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    r.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'Cairo',
+                                      color: Nx.ink,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withValues(alpha: 0.09),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                      width: 0.9,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.play_arrow_rounded,
+                                    size: 18,
+                                    color: Nx.cyan,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

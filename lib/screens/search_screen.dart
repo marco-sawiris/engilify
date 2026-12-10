@@ -89,34 +89,42 @@ class _SearchScreenState extends State<SearchScreen> {
               Padding(
                 padding: EdgeInsets.fromLTRB(appScreenGutter, 10, appScreenGutter, 0),
                 child: GlassCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-                  child: TextField(
-                    controller: _ctl,
-                    autofocus: true,
-                    onChanged: _onChanged,
-                    style: TextStyle(color: fg, fontSize: 15),
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'اكتب كلمة أو جزء من آية',
-                      hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
-                      icon: const Icon(Icons.search, color: cyan, size: 20),
-                      suffixIcon: _ctl.text.isNotEmpty
-                          ? Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 5),
-                              child: GlassIconButton(
-                                icon: Icons.close_rounded,
-                                onTap: () {
-                                  _ctl.clear();
-                                  _onChanged('');
-                                },
-                                size: 36,
-                                iconSize: 17,
-                                tooltip: 'مسح البحث',
-                              ),
-                            )
-                          : null,
+                  radius: 19,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(children: [
+                    const SizedBox(width: 8),
+                    const Icon(Icons.search, color: cyan, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _ctl,
+                        autofocus: true,
+                        onChanged: _onChanged,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: fg, fontSize: 15),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                          hintText: 'اكتب كلمة أو جزء من آية',
+                          hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (_ctl.text.isNotEmpty)
+                      IconButton(
+                        onPressed: () {
+                          _ctl.clear();
+                          _onChanged('');
+                        },
+                        icon: Icon(Icons.close_rounded, color: fg.withValues(alpha: 0.62), size: 18),
+                        tooltip: 'مسح البحث',
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      ),
+                    const SizedBox(width: 4),
+                  ]),
                 ),
               ),
               const SizedBox(height: 10),

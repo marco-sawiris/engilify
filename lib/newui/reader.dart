@@ -529,7 +529,8 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
                         .copyWith(
                           fontFamily:
                               widget.fontFamily ?? AppState.verseFontFamily,
-                          fontWeight: widget.verseWeight,
+                          fontWeight:
+                              widget.verseWeight ?? AppState.verseWeight,
                           color: ink,
                           shadows: widget.lightBackground
                               ? const []

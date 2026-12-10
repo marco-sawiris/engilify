@@ -6,10 +6,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'offline.dart';
 
+/// عيلة خط للنص الكتابي. زوّد عيلة جديدة بسطر واحد هنا + ملفاتها في
+/// pubspec، والشيت والقارئ وكل نص كتابي في التطبيق هيشوفوها لوحدهم.
+class ScriptureFont {
+  final String id;
+  final String family;
+  final List<int> weights;
+  const ScriptureFont(this.id, this.family, this.weights);
+}
+
+/// الترتيب هو ترتيب الشرائح في شيت الخط: الأول Cairo، التاني Amiri،
+/// التالت Almarai (قرار ماركو). الليبلات موضعية: النمط الأول/الثاني/…،
+/// فإضافة عيلة رابعة بتاخد «النمط الرابع» لوحدها.
+const List<ScriptureFont> _scriptureFonts = [
+  ScriptureFont('cairo', 'Cairo', [400, 500, 600, 700, 800]),
+  ScriptureFont('amiri', 'Amiri', [400, 700]),
+  ScriptureFont('almarai', 'Almarai', [400, 700, 800]),
+];
+
 // Marco Sawiris Design System — القيم من صفحة الـ HTML الأصلية
 const Color primary = Color(0xFF267AFF);
 const Color cyan = Color(0xFF20C7E8);
 const Color royal = Color(0xFF123FCE);
+
 /// اللبني: لون النص والأيقونات على الخلفية الداكنة (زي مار جرجس، بدل الأبيض)
 const Color lbni = Color(0xFFFFFFFF);
 const Color violet = Color(0xFF6548F5);
@@ -25,8 +44,8 @@ const double appControlRadius = 16;
 const double appScreenGutter = 18;
 const double appContentGap = 12;
 
-const Color gold = primary;          // الأكسنت الأساسي
-const Color indigoDeep = midnight;   // خلفية
+const Color gold = primary; // الأكسنت الأساسي
+const Color indigoDeep = midnight; // خلفية
 const Color indigoMid = navy;
 const Color deepNavy = midnight;
 
@@ -49,8 +68,10 @@ class BgTheme {
   final String credit;
   final String ambient;
   final int size;
+
   /// مجموعة الخلفية في شبكة الاختيار: sky/sea/rain/nature/night/places.
   final String group;
+
   /// معاينة قصيرة صامتة (٣ ثواني، ٢٤٠×٢٤٠) تتكرر جوه المربع في شبكة الاختيار.
   final String? preview;
 
@@ -77,7 +98,9 @@ class BgTheme {
       label: m['label'] as String,
       asset: m['asset'] as String?,
       video: m['video'] as String?,
-      color: c == null ? null : Color(int.parse(c.replaceFirst('0x', ''), radix: 16)),
+      color: c == null
+          ? null
+          : Color(int.parse(c.replaceFirst('0x', ''), radix: 16)),
       light: (m['light'] as bool?) ?? false,
       warm: (m['warm'] as bool?) ?? false,
       scrim: ((m['scrim'] as num?) ?? 1).toDouble(),
@@ -95,6 +118,7 @@ class Ambient {
   final String label;
   final String asset;
   final String credit;
+
   /// فيديوهات الصوت ده: روابط مستضافة (Cloudflare Pages)، اتنين لكل صوت.
   final List<String> videos;
   const Ambient({
@@ -106,51 +130,83 @@ class Ambient {
   });
 
   static Ambient fromJson(Map<String, dynamic> m) => Ambient(
-        id: m['id'] as String,
-        label: m['label'] as String,
-        asset: m['asset'] as String,
-        credit: (m['credit'] as String?) ?? '',
-        videos: ((m['videos'] as List?) ?? const []).map((e) => '$e').toList(),
-      );
+    id: m['id'] as String,
+    label: m['label'] as String,
+    asset: m['asset'] as String,
+    credit: (m['credit'] as String?) ?? '',
+    videos: ((m['videos'] as List?) ?? const []).map((e) => '$e').toList(),
+  );
 }
 
 class AppState {
   static late SharedPreferences prefs;
 
   /// الخلفية الافتراضية لكل الشاشات: فيديو الوهج الأزرق (من مارك).
-  static const String defaultBg = 'v-appglow'; // خلفية ماركو الجديدة: وهج أزرق متحرك في كل الأقسام
+  static const String defaultBg =
+      'v-appglow'; // خلفية ماركو الجديدة: وهج أزرق متحرك في كل الأقسام
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);
   static final fontScale = ValueNotifier<double>(1.0);
+
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
   static final tashkeel = ValueNotifier<bool>(true);
   static final focusMode = ValueNotifier<bool>(false);
+
   /// عرض فقرة فقرة: فقرة واحدة في المرة.
   static final paraMode = ValueNotifier<bool>(false);
+
   /// تغميق الخلفية: 0 بدون، 1 خفيف، 2 متوسط، 3 قوي. اللون: 0 أسود، 1 كحلي
   static final bgDim = ValueNotifier<int>(0);
   static final bgTint = ValueNotifier<int>(0);
   static const dimAlpha = [0.0, 0.15, 0.30, 0.50];
+
   /// وزن خط الآيات: 0 رفيع، 1 عادي، 2 سميك
   static final fontWeightStep = ValueNotifier<int>(1);
 
   /// خط نص الآيات: amiri (الافتراضي، قرار ماركو)، cairo، almarai.
   /// واجهة التطبيق تفضل Cairo دايماً — التغيير على نص الآيات بس.
   static final fontFamily = ValueNotifier<String>('amiri');
-  static String get verseFontFamily =>
-      const {'cairo': 'Cairo', 'amiri': 'Amiri', 'almarai': 'Almarai'}[fontFamily.value] ?? 'Amiri';
-  static FontWeight get verseWeight => const [FontWeight.w400, FontWeight.w500, FontWeight.w700][fontWeightStep.value.clamp(0, 2)];
+
+  /// كل عائلات خط النص المتاحة، بترتيب شرائح شيت الخط.
+  static const List<ScriptureFont> scriptureFonts = _scriptureFonts;
+
+  /// عيلة خط للنص الكتابي: المعرّف اللي بيتحفظ، اسم العيلة في pubspec،
+  /// والأوزان الحقيقية اللي ملفاتها موجودة في assets/fonts.
+  /// مفيش وزن هنا معناها إن الملف مش موجود، ومابنخترعش وزن بداله.
+  static ScriptureFont get scriptureFont => scriptureFonts.firstWhere(
+    (f) => f.id == fontFamily.value,
+    orElse: () => scriptureFonts[1],
+  );
+
+  static String get verseFontFamily => scriptureFont.family;
+
+  /// أقرب وزن حقيقي في العيلة المختارة لدرجة الوزن المحفوظة (0/1/2).
+  static FontWeight weightForStep(int step, {ScriptureFont? font}) {
+    const grades = [400, 500, 700];
+    final want = grades[step.clamp(0, 2)];
+    final ws = (font ?? scriptureFont).weights;
+    var best = ws.first;
+    for (final w in ws) {
+      if ((w - want).abs() < (best - want).abs()) best = w;
+    }
+    return FontWeight.values[(best ~/ 100) - 1];
+  }
+
+  static FontWeight get verseWeight => weightForStep(fontWeightStep.value);
+
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
   static final partNav = ValueNotifier<String>('fab');
   static final booksLayout = ValueNotifier<String>('list');
+
   /// عرض إصحاحات السفر: قائمة أو شبكة دواير. الاختيار بيتحفظ.
   static final chapterLayout = ValueNotifier<String>('list');
 
   static List<BgTheme> backgrounds = const [];
   static List<Ambient> ambients = const [];
   static Map<String, List<int>> timings = {};
+
   /// مدة كل إصحاح صوت مستضاف بالثواني (assets/durations.json).
   /// السيرفر (Cloudflare Pages) مابيدعمش Range، فالمشغّل بيرجّع مدة = ٠
   /// للصوت المستضاف، والجدول ده بديل محلي بدون أي تنزيل.
@@ -173,12 +229,15 @@ class AppState {
 
   /// إصحاحات اتفتحت واتقرأت: "bookIndex:chapter".
   static Set<String> readChapters = {};
+
   /// أيام خلصت في خطط القراءة: "planId:day".
   static Set<String> planDone = {};
 
   static Future<void> init() async {
     prefs = await SharedPreferences.getInstance();
-    bgId.value = prefs.getString('bg_v3') ?? defaultBg; // مفتاح جديد: الخلفية القديمة المحفوظة (سحاب) ما تغلبش الفيديو
+    bgId.value =
+        prefs.getString('bg_v3') ??
+        defaultBg; // مفتاح جديد: الخلفية القديمة المحفوظة (سحاب) ما تغلبش الفيديو
     ambientId.value = prefs.getString('ambient') ?? 'none';
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
@@ -198,10 +257,23 @@ class AppState {
     readChapters = (prefs.getStringList('readChapters') ?? []).toSet();
     planDone = (prefs.getStringList('planDone') ?? []).toSet();
 
-    backgrounds = await _loadManifest<BgTheme>('assets/bg/manifest.json', BgTheme.fromJson);
-    ambients = await _loadManifest<Ambient>('assets/ambient/manifest.json', Ambient.fromJson);
+    backgrounds = await _loadManifest<BgTheme>(
+      'assets/bg/manifest.json',
+      BgTheme.fromJson,
+    );
+    ambients = await _loadManifest<Ambient>(
+      'assets/ambient/manifest.json',
+      Ambient.fromJson,
+    );
     if (backgrounds.isEmpty) {
-      backgrounds = const [BgTheme(id: 'c-navy', label: 'كحلي سادة', color: deepNavy, credit: 'لون سادة')];
+      backgrounds = const [
+        BgTheme(
+          id: 'c-navy',
+          label: 'كحلي سادة',
+          color: deepNavy,
+          credit: 'لون سادة',
+        ),
+      ];
     }
     // فيديوهات الأصوات المحيطة: بتتولد من manifest الأصوات نفسه عشان الروابط تتكتب مرة واحدة.
     backgrounds = [...backgrounds, ..._ambientVideoThemes()];
@@ -217,7 +289,10 @@ class AppState {
     } catch (_) {}
   }
 
-  static Future<List<T>> _loadManifest<T>(String path, T Function(Map<String, dynamic>) build) async {
+  static Future<List<T>> _loadManifest<T>(
+    String path,
+    T Function(Map<String, dynamic>) build,
+  ) async {
     try {
       final raw = await rootBundle.loadString(path);
       final list = json.decode(raw) as List;
@@ -232,8 +307,10 @@ class AppState {
   static String baseBgId = 'v-appglow';
   static BgTheme baseBg() => bgById(baseBgId);
 
-  static BgTheme bgById(String id) =>
-      backgrounds.firstWhere((b) => b.id == id, orElse: () => backgrounds.first);
+  static BgTheme bgById(String id) => backgrounds.firstWhere(
+    (b) => b.id == id,
+    orElse: () => backgrounds.first,
+  );
 
   static Ambient? ambientById(String id) {
     if (id == 'none') return null;
@@ -276,18 +353,20 @@ class AppState {
     for (final a in ambients) {
       for (var i = 0; i < a.videos.length; i++) {
         final n = i + 1;
-        out.add(BgTheme(
-          id: 'av-${a.id}-$n',
-          label: '${a.label} $n',
-          asset: 'assets/bg/av/${a.id}-$n.jpg',
-          video: a.videos[i],
-          light: false,
-          warm: false,
-          scrim: 0.95,
-          credit: 'فيديو: Pexels — مستضاف على engilify-ambience',
-          ambient: a.id,
-          group: _ambientGroup[a.id] ?? 'nature',
-        ));
+        out.add(
+          BgTheme(
+            id: 'av-${a.id}-$n',
+            label: '${a.label} $n',
+            asset: 'assets/bg/av/${a.id}-$n.jpg',
+            video: a.videos[i],
+            light: false,
+            warm: false,
+            scrim: 0.95,
+            credit: 'فيديو: Pexels — مستضاف على engilify-ambience',
+            ambient: a.id,
+            group: _ambientGroup[a.id] ?? 'nature',
+          ),
+        );
       }
     }
     return out;
@@ -349,8 +428,10 @@ class AppState {
   }
 
   /// شيل الحركات من النص العربي.
-  static String stripTashkeel(String s) =>
-      s.replaceAll(RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]'), '');
+  static String stripTashkeel(String s) => s.replaceAll(
+    RegExp(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]'),
+    '',
+  );
 
   static void setFontFamily(String v) {
     fontFamily.value = v;
@@ -373,7 +454,8 @@ class AppState {
   static int savedVerseFor(String book, int chapter) {
     final k = prefs.getString('lastVerseKey') ?? '';
     final parts = k.split('|');
-    if (parts.length != 3 || parts[0] != book || parts[1] != '$chapter') return 0;
+    if (parts.length != 3 || parts[0] != book || parts[1] != '$chapter')
+      return 0;
     return int.tryParse(parts[2]) ?? 0;
   }
 
@@ -384,7 +466,8 @@ class AppState {
 
   /// سجل آخر القراءات: كل إصحاح بيتفتح بيتسجل هنا (الأحدث أولاً، بحد أقصى ٣٠)،
   /// والتقدم بيقرأ لحظيا من الآية المحفوظة — فكل اللي بيتعرض حقيقي.
-  static List<String> get recentReads => prefs.getStringList('recentReads') ?? [];
+  static List<String> get recentReads =>
+      prefs.getStringList('recentReads') ?? [];
 
   static void recordChapterOpen(int bookIndex, int chapter) {
     final key = '$bookIndex|$chapter';
@@ -402,7 +485,8 @@ class AppState {
     }
   }
 
-  static bool isRead(int bookIndex, int chapter) => readChapters.contains('$bookIndex:$chapter');
+  static bool isRead(int bookIndex, int chapter) =>
+      readChapters.contains('$bookIndex:$chapter');
 
   static int readCountInBook(int bookIndex) {
     var n = 0;
@@ -412,7 +496,8 @@ class AppState {
     return n;
   }
 
-  static bool isPlanDayDone(String planId, int day) => planDone.contains('$planId:$day');
+  static bool isPlanDayDone(String planId, int day) =>
+      planDone.contains('$planId:$day');
 
   static void togglePlanDay(String planId, int day) {
     final key = '$planId:$day';
@@ -437,4 +522,3 @@ class AppState {
     return bookmarks.where((b) => b.contains(q)).toList();
   }
 }
-

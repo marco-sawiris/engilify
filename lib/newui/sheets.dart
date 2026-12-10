@@ -166,19 +166,22 @@ class _NxFontSheetState extends State<NxFontSheet> {
   late double _weight = widget.weight;
   late String _family = widget.family;
 
-  /// العائلة الحقيقية اللي بتترسم بيها المعاينة، والاسم اللي بيتكتب على الشريحة
-  static const _familyFont = {
-    'cairo': 'Cairo',
-    'amiri': 'Amiri',
-    'almarai': 'Almarai',
+  /// العائلات بتيجي من سجل `AppState.scriptureFonts` بالترتيب، فأي عيلة
+  /// جديدة بتظهر هنا لوحدها. الليبل موضعي: النمط الأول/الثاني/الثالث/…
+  static final Map<String, String> _familyFont = {
+    for (final f in AppState.scriptureFonts) f.id: f.family,
   };
-
-  /// الليبل اللي بيتكتب على الشريحة: «النمط الأول / الثاني / الثالث» بالترتيب
-  /// Cairo ثم Amiri ثم Almarai (قرار ماركو)، وكل ليبل مكتوب بخطه هو.
-  static const _familyLabel = {
-    'cairo': 'النمط الأول',
-    'amiri': 'النمط الثاني',
-    'almarai': 'النمط الثالث',
+  static const _familyNames = [
+    'النمط الأول',
+    'النمط الثاني',
+    'النمط الثالث',
+    'النمط الرابع',
+    'النمط الخامس',
+  ];
+  static final Map<String, String> _familyLabel = {
+    for (var i = 0; i < AppState.scriptureFonts.length; i++)
+      AppState.scriptureFonts[i].id:
+          _familyNames[i.clamp(0, _familyNames.length - 1)],
   };
 
   String get _sizeLabel {
@@ -453,19 +456,22 @@ class NxBackgroundSheet extends StatelessWidget {
     this.onFamily,
   });
 
-  /// العائلة الحقيقية اللي بتترسم بيها المعاينة، والاسم اللي بيتكتب على الشريحة
-  static const _familyFont = {
-    'cairo': 'Cairo',
-    'amiri': 'Amiri',
-    'almarai': 'Almarai',
+  /// العائلات بتيجي من سجل `AppState.scriptureFonts` بالترتيب، فأي عيلة
+  /// جديدة بتظهر هنا لوحدها. الليبل موضعي: النمط الأول/الثاني/الثالث/…
+  static final Map<String, String> _familyFont = {
+    for (final f in AppState.scriptureFonts) f.id: f.family,
   };
-
-  /// الليبل اللي بيتكتب على الشريحة: «النمط الأول / الثاني / الثالث» بالترتيب
-  /// Cairo ثم Amiri ثم Almarai (قرار ماركو)، وكل ليبل مكتوب بخطه هو.
-  static const _familyLabel = {
-    'cairo': 'النمط الأول',
-    'amiri': 'النمط الثاني',
-    'almarai': 'النمط الثالث',
+  static const _familyNames = [
+    'النمط الأول',
+    'النمط الثاني',
+    'النمط الثالث',
+    'النمط الرابع',
+    'النمط الخامس',
+  ];
+  static final Map<String, String> _familyLabel = {
+    for (var i = 0; i < AppState.scriptureFonts.length; i++)
+      AppState.scriptureFonts[i].id:
+          _familyNames[i.clamp(0, _familyNames.length - 1)],
   };
 
   @override
