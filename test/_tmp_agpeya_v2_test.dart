@@ -338,4 +338,6 @@ void main() {
   }
 
   testWidgets('glass system', (t) => shoot(t, 'ag29-glass-system', const NxGlassDemo()));
+
+  testWidgets('glass compare', (t) => shoot(t, 'ag30-glass-compare', const NxGlassCompare()));
 }

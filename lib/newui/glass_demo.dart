@@ -248,3 +248,208 @@ class NxGlassDemo extends StatelessWidget {
         ),
       );
 }
+
+/// مادة الزجاج الجديدة (بعد رفض ماركو للأولى): الخلفية لازم تبان من جوه الكارت.
+/// - تعبئة: كحلي شفاف rgba(7,27,59,0.18) + طبقة أبيض 0.04 فقط (مش أبيض 0.20).
+/// - بلور 26px + تشبّع 180% (ColorFilter على الـbackdrop).
+/// - حد: 1px أبيض 0.16 على الحرف العلوي بس (تدرّج)، والباقي 0.06.
+/// - ظل خفيف 0.18. مفيش لمعة داخلية.
+class NxGlass2 {
+  static const double blur = 26;
+  static const double saturate = 1.8;
+
+  static Widget surface({required double radius, required Widget child, double fillNavy = 0.18, double fillWhite = 0.04}) {
+    final sat = ColorFilter.matrix(_saturation(saturate));
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: sat,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              color: Nx.navy.withValues(alpha: fillNavy),
+              boxShadow: [
+                BoxShadow(
+                    color: const Color(0xFF000000).withValues(alpha: 0.18),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8)),
+              ],
+            ),
+            child: Stack(children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(radius),
+                    color: Colors.white.withValues(alpha: fillWhite),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.06), width: 1),
+                  ),
+                ),
+              ),
+              // حد شعرة على الحرف العلوي بس، بيتلاشى على الجنبين.
+              Positioned(
+                top: 0,
+                left: radius * 0.4,
+                right: radius * 0.4,
+                child: Container(
+                  height: 1,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      Colors.white.withValues(alpha: 0.02),
+                      Colors.white.withValues(alpha: 0.16),
+                      Colors.white.withValues(alpha: 0.02),
+                    ]),
+                  ),
+                ),
+              ),
+              child,
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static List<double> _saturation(double s) {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final sr = (1 - s) * lr, sg = (1 - s) * lg, sb = (1 - s) * lb;
+    return <double>[
+      sr + s, sg, sb, 0, 0,
+      sr, sg + s, sb, 0, 0,
+      sr, sg, sb + s, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+  }
+}
+
+/// مقارنة قبل/بعد: نفس الخلفية، يسار = المادة القديمة (أبيض 0.20)، يمين = الجديدة.
+class NxGlassCompare extends StatelessWidget {
+  const NxGlassCompare({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Nx.navyDeep,
+      body: Row(children: [
+        Expanded(child: _panel(false, 'قبل')),
+        Container(width: 1, color: Colors.white24),
+        Expanded(child: _panel(true, 'بعد')),
+      ]),
+    );
+  }
+
+  Widget _panel(bool v2, String label) {
+    final photo = Image.asset('assets/bg/ph-bokeh.jpg', fit: BoxFit.cover);
+    Widget card = Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('كارت زجاجي',
+            style: TextStyle(
+                color: Nx.ink,
+                fontFamily: 'Cairo',
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                decoration: TextDecoration.none)),
+        const SizedBox(height: 8),
+        Text('الخلفية لازم تبان من جوه الكارت، والبلور هو اللي بيعمل الإحساس.',
+            style: TextStyle(
+                color: Nx.ink.withValues(alpha: 0.88),
+                fontFamily: 'Cairo',
+                fontSize: 11.5,
+                height: 1.7,
+                decoration: TextDecoration.none)),
+      ]),
+    );
+    Widget sheet = Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
+      child: Column(children: [
+        Container(
+            width: 34,
+            height: 4,
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 12),
+        Row(children: [
+          const Icon(Icons.auto_stories_rounded, color: Nx.cyan, size: 18),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text('شيت زجاجي',
+                style: TextStyle(
+                    color: Nx.ink,
+                    fontFamily: 'Cairo',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.none)),
+          ),
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                value: 0.7,
+                color: Nx.cyan,
+                backgroundColor: Colors.white.withValues(alpha: 0.15)),
+          ),
+        ]),
+      ]),
+    );
+    return Stack(fit: StackFit.expand, children: [
+      photo,
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (v2)
+            NxGlass2.surface(radius: 22, child: card)
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    gradient: LinearGradient(colors: [
+                      Colors.white.withValues(alpha: 0.20),
+                      Colors.white.withValues(alpha: 0.05),
+                    ]),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.42)),
+                  ),
+                  child: card,
+                ),
+              ),
+            ),
+          const SizedBox(height: 16),
+          if (v2)
+            NxGlass2.surface(radius: 26, child: sheet)
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(26),
+                    gradient: LinearGradient(colors: [
+                      Colors.white.withValues(alpha: 0.20),
+                      Colors.white.withValues(alpha: 0.05),
+                    ]),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.42)),
+                  ),
+                  child: sheet,
+                ),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Text(label,
+              style: TextStyle(
+                  color: Nx.ink.withValues(alpha: 0.85),
+                  fontFamily: 'Cairo',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.none)),
+        ]),
+      ),
+    ]);
+  }
+}
