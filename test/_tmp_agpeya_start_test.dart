@@ -42,4 +42,22 @@ void main() {
     expect(AgpeyaTimings.indexIn(list, 3500), 3);
     expect(AgpeyaTimings.indexIn(list, 9999), 3); // never the trailing -1
   });
+
+  test('block starts: only a list matching the paragraph count is accepted', () {
+    // الساعة السادسة: ٦٣ فقرة معروضة. قايمة الأجزاء القديمة (٢٣) بترفض.
+    expect(agpeyaBlockStarts(paragraphCount: 63, fromFile: List.filled(23, 0)), isNull);
+    expect(agpeyaBlockStarts(paragraphCount: 63, fromFile: List.filled(63, 0))?.length, 63);
+    // المقاس للتسجيل الشغال بيغلب قايمة الملف.
+    final byAudio = List<int>.generate(63, (i) => i * 1000);
+    expect(
+      agpeyaBlockStarts(paragraphCount: 63, byAudio: byAudio, fromFile: List.filled(63, 0)),
+      byAudio,
+    );
+    // مقاس بطول غلط بيتجاهل، وبيرجع لقايمة الملف لو هي المطابقة.
+    expect(
+      agpeyaBlockStarts(paragraphCount: 63, byAudio: List.filled(62, 0), fromFile: List.filled(63, 7))?.first,
+      7,
+    );
+    expect(agpeyaBlockStarts(paragraphCount: 0, fromFile: List.filled(0, 0)), isNull);
+  });
 }

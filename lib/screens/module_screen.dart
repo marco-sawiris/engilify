@@ -351,6 +351,8 @@ class _EntryScreenState extends State<EntryScreen> {
       // المدة بتيجي بعد التحميل/التهيئة، والتقدير بيعتمد عليها.
       AgpeyaPlayer.instance.duration.addListener(_onDownload);
       AgpeyaPlayer.instance.position.addListener(_onAudioPos);
+      // توقيتات الأجبية (الشكل الجديد: عنصر لكل فقرة) — بتحمّل مرة واحدة.
+      AgpeyaTimings.load();
       // فحص الساعة: متخزنة ولا لأ وحجمها — عشان الاختيار يبان بالحجم الصح.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final pl = AgpeyaPlayer.instance;
@@ -362,6 +364,57 @@ class _EntryScreenState extends State<EntryScreen> {
   }
 
   int _audioPart = -1;
+
+  /// بلوكات الساعة على مستوى الفقرات: قايمة بدايات لكل فقرة معروضة.
+  /// المصدر: توقيتات مقاسة للتسجيل اللي شغال، وإلا قايمة agpeya_timings.json
+  /// (الشكل الجديد: عنصر لكل فقرة). الشرط في الحالتين: الطول = عدد الفقرات
+  /// المعروضة بالظبط، وإلا مفيش بلوكات ومفيش تظليل ولا نقل صوت.
+  List<int>? get _blockStarts {
+    final secs = _loaded ?? widget.entry.sections;
+    if (secs.isEmpty) return null;
+    final count = secs.fold<int>(0, (a, s) => a + s.paragraphs.length);
+    if (count == 0) return null;
+    return agpeyaBlockStarts(
+      paragraphCount: count,
+      byAudio: agpeyaMeasuredStarts(AgpeyaPlayer.instance.url.value ?? ''),
+      fromFile: AgpeyaTimings.startsFor(widget.entry.id),
+    );
+  }
+
+  int _activeBlock = -1;
+
+  /// الجزء اللي فيه البلوك ده (عشان تظليل الجزء يفضل متسق مع البلوك).
+  int _sectionOfBlock(int block) {
+    final secs = _loaded ?? widget.entry.sections;
+    var acc = 0;
+    for (var i = 0; i < secs.length; i++) {
+      acc += secs[i].paragraphs.length;
+      if (block < acc) return i;
+    }
+    return secs.isEmpty ? -1 : secs.length - 1;
+  }
+
+  /// الدوس على بلوك = نقل الصوت لبدايته. البلوك اللي مالوش توقيت (-1)
+  /// مش بينقل لمكان غلط.
+  void _tapBlock(int block) {
+    final bs = _blockStarts;
+    if (bs == null || block < 0 || block >= bs.length) return;
+    final sec = _sectionOfBlock(block);
+    setState(() {
+      _activeBlock = block;
+      if (sec >= 0) _cur = sec;
+    });
+    if (sec >= 0) _acc.currentState?.jumpTo(sec);
+    final ms = bs[block];
+    if (ms < 0) return;
+    _pendingPart = sec >= 0 ? sec : null;
+    final p = AgpeyaPlayer.instance;
+    if (p.isThis(widget.entry.id)) {
+      p.seekTo(Duration(milliseconds: ms));
+    } else {
+      p.startAtMs = ms;
+    }
+  }
 
   // حدود الأجزاء التقديرية (من طول النص على مدة الملف) وكاش على المفتاح.
   List<int>? _estStarts;
@@ -443,6 +496,14 @@ class _EntryScreenState extends State<EntryScreen> {
     final e = widget.entry;
     final p = AgpeyaPlayer.instance;
     if (!p.isThis(e.id)) return;
+    final bs = _blockStarts;
+    if (bs != null) {
+      final b = AgpeyaTimings.indexIn(bs, p.position.value.inMilliseconds);
+      if (b != _activeBlock) {
+        _activeBlock = b;
+        if (mounted) setState(() {});
+      }
+    }
     final i = _partAt(p.position.value);
     if (i < 0 || i == _audioPart) return;
     _audioPart = i;
@@ -1107,6 +1168,8 @@ class _EntryScreenState extends State<EntryScreen> {
                               ? _partAt(AgpeyaPlayer.instance.position.value)
                               : -1,
                           onPick: e.moduleId == 'agpeya' ? _seekToPart : null,
+                          activeBlock: _activeBlock,
+                          onTapBlock: e.moduleId == 'agpeya' ? _tapBlock : null,
                           onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
                     else
                       Container(
@@ -1148,10 +1211,17 @@ class SectionAccordion extends StatefulWidget {
   /// رقم الجزء اللي الصوت واقف فيه دلوقتي (من توقيتات الأجبية)، أو -1 لو مفيش توقيتات.
   final int playingIndex;
 
+  /// رقم البلوك (فقرة) اللي الصوت واقف فيه دلوقتي على مستوى الساعة كلها،
+  /// أو -1 لو مفيش توقيتات على مستوى الفقرات.
+  final int activeBlock;
+
+  /// الدوس على بلوك = نقل الصوت لبدايته.
+  final ValueChanged<int>? onTapBlock;
+
   /// لما المستخدم يفتح جزء: ننقل الصوت لبدايته لو التوقيتات موجودة.
   final ValueChanged<int>? onPick;
 
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick});
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick, this.activeBlock = -1, this.onTapBlock});
 
   @override
   State<SectionAccordion> createState() => SectionAccordionState();
@@ -1163,7 +1233,14 @@ bool _isDoxology(String p) {
   return s.startsWith('(') && (s.startsWith('(ذوكصابتري') || s.startsWith('( ذوكصابتري') || s.startsWith('(كي نين') || s.startsWith('( كي نين'));
 }
 
-List<Widget> _body(ContentSection sec, Color fg, {bool emphasize = false}) {
+List<Widget> _body(
+  ContentSection sec,
+  Color fg, {
+  bool emphasize = false,
+  int blockOffset = 0,
+  int activeBlock = -1,
+  ValueChanged<int>? onTapBlock,
+}) {
   // حجم ونوع الخط من نفس إعدادات قارئ الكتاب، عشان الاختيار يفضل واحد في الاتنين.
   final fs = AppState.fontScale.value;
   final ff = AppState.verseFontFamily;
@@ -1178,14 +1255,48 @@ List<Widget> _body(ContentSection sec, Color fg, {bool emphasize = false}) {
   if (lines.isEmpty) {
     return [Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
   }
+  // كل فقرة بلوك بحالها: بيتظلل لوحده مع الصوت، والدوس عليه بينقل الصوت
+  // لبدايته (زي قارئ الإنجيل). الفقرات اللي بعدها (آيات مرجع كتابي أو نص
+  // قيد التوثيق) مش بلوكات متوقتة.
+  final paras = sec.paragraphs.length;
+  var j = -1;
   return [
-    for (final p in lines)
-      Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: emphasize && _isDoxology(p)
-            ? Text(p, style: TextStyle(color: cyan, fontSize: 19 * fs, height: 2, fontWeight: FontWeight.w800, fontFamily: ff))
-            : Text(p, style: TextStyle(color: fg, fontSize: 19 * fs, height: 2, fontFamily: ff)),
-      ),
+    for (final p in lines) ...[
+      () {
+        final isPara = ++j < paras;
+        final global = blockOffset + j;
+        final on = isPara && activeBlock >= 0 && global == activeBlock;
+        final text = Text(
+          p,
+          textDirection: TextDirection.rtl,
+          style: emphasize && _isDoxology(p)
+              ? TextStyle(color: on ? Colors.white : cyan, fontSize: 19 * fs, height: 2, fontWeight: FontWeight.w800, fontFamily: ff)
+              : TextStyle(color: on ? Colors.white : fg, fontSize: 19 * fs, height: 2, fontFamily: ff),
+        );
+        if (!isPara) {
+          return Padding(padding: const EdgeInsets.only(bottom: 10), child: text);
+        }
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTapBlock == null ? null : () => onTapBlock(global),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+            decoration: BoxDecoration(
+              color: on ? cyan.withValues(alpha: 0.14) : null,
+              borderRadius: BorderRadius.circular(10),
+              border: Border(
+                right: BorderSide(
+                  color: on ? cyan : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+            ),
+            child: text,
+          ),
+        );
+      }(),
+    ],
     if (sec.repeat > 0) RepeatCounter(total: sec.repeat, step: 3, lines: sec.paragraphs),
   ];
 }
@@ -1287,9 +1398,21 @@ class SectionAccordionState extends State<SectionAccordion> {
     });
   }
 
+  /// أول بلوك (فقرة) لكل جزء على مستوى الساعة كلها.
+  List<int> get _offsets {
+    final out = <int>[];
+    var acc = 0;
+    for (final s in widget.sections) {
+      out.add(acc);
+      acc += s.paragraphs.length;
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final fg = textOn(AppState.baseBg());
+    final offs = _offsets;
     String ar(int n) => '$n';
     return Column(
       children: [
@@ -1347,7 +1470,14 @@ class SectionAccordionState extends State<SectionAccordion> {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: _body(widget.sections[i], fg, emphasize: widget.emphasize),
+                children: _body(
+                  widget.sections[i],
+                  fg,
+                  emphasize: widget.emphasize,
+                  blockOffset: i < offs.length ? offs[i] : 0,
+                  activeBlock: widget.activeBlock,
+                  onTapBlock: widget.onTapBlock,
+                ),
               ),
             ),
             ),

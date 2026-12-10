@@ -311,6 +311,21 @@ int agpeyaPlayTarget({
   return target;
 }
 
+/// قايمة بدايات البلوكات (فقرة لكل عنصر) لساعة، أو null لو مفيش قايمة
+/// مطابقة لعدد الفقرات المعروضة. الأولوية للتوقيتات المقاسة للتسجيل الشغال،
+/// وبعدها القايمة العامة في الملف. الطول لازم يطابق بالظبط — أي قايمة بطول
+/// تاني بترفض، مفيش قص ولا تمديد ولا تقدير.
+List<int>? agpeyaBlockStarts({
+  required int paragraphCount,
+  List<int>? byAudio,
+  List<int>? fromFile,
+}) {
+  if (paragraphCount <= 0) return null;
+  if (byAudio != null && byAudio.length == paragraphCount) return byAudio;
+  if (fromFile != null && fromFile.length == paragraphCount) return fromFile;
+  return null;
+}
+
 class AgpeyaTimings {
   AgpeyaTimings._();
   static Map<String, List<int>>? _cache;
