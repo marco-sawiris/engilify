@@ -1109,6 +1109,24 @@ void main() {
     await tapAndCheck('تقدّمي', NxStatisticsScreen);
   });
 
+  testWidgets('ag170 bible grid multiply on', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'grid';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag170-bible-grid-multiply',
+        const NxBibleBooksScreen(), before: settleImages);
+  });
+
+  testWidgets('ag171 bible list multiply on', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    AppState.booksLayout.value = 'list';
+    AppState.bookNameStyle.value = 'full';
+    await shoot(t, 'ag171-bible-list-multiply',
+        const NxBibleBooksScreen(), before: settleImages);
+  });
+
   testWidgets('ag151 settings rim', (t) async {
     VideoBackdrop.showDiagnostics = false;
     await seedRecent(t);

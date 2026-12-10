@@ -114,12 +114,14 @@ const List<(String, List<String>)> _ntCategories = [
 class NxBibleBooksScreen extends StatefulWidget {
   final bool ot;
 
-  /// للعرض والمقارنة بس: صورة السفر × multiply مع كحلي الكارت.
+  /// صورة السفر × multiply مع كحلي الكارت (المعتمد في ١٠ ديسمبر): الصورة
+  /// بتبقى جزء من سطح الكارت بدل مستطيل فاتح فوقه. الفلاج موجود للمقارنة
+  /// القديمة بس، والافتراضي مطبّق على كل الكروت في الشبكة والقايمة.
   final bool artMultiply;
   const NxBibleBooksScreen({
     super.key,
     this.ot = true,
-    this.artMultiply = false,
+    this.artMultiply = true,
   });
 
   @override
@@ -455,6 +457,14 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                     asset,
                     fit: BoxFit.cover,
                     alignment: Alignment.centerLeft,
+                    // الصورة × كحلي الكارت: بتدخل في السطح بدل ما تبقى
+                    // مستطيل فاتح فوقه.
+                    color: widget.artMultiply
+                        ? const Color(0xFF16233C)
+                        : null,
+                    colorBlendMode: widget.artMultiply
+                        ? BlendMode.multiply
+                        : BlendMode.srcOver,
                   ),
                   // تظليل من ناحية الكتابة بس، عشان الاسم يبان على أي صورة.
                   DecoratedBox(
