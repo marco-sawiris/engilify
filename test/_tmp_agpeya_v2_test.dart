@@ -18,6 +18,7 @@ import 'package:engilify/newui/tokens.dart';
 import 'package:engilify/newui/empty.dart';
 import 'package:engilify/newui/bookmarks.dart';
 import 'package:engilify/newui/about.dart';
+import 'package:engilify/newui/glass_demo.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -335,4 +336,6 @@ void main() {
           ),
         ])));
   }
+
+  testWidgets('glass system', (t) => shoot(t, 'ag29-glass-system', const NxGlassDemo()));
 }
