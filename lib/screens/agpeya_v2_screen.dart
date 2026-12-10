@@ -1,6 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
+import '../widgets.dart' show BgBackdrop;
+import '../newui/audio_player.dart';
 import 'reader_v2_screen.dart' show readerNavy, readerCyan, readerInk;
 
 /// شاشات الأجبية بنفس لغة تصميم القارئ: كحلي #071B3B وسماوي #20C7E8، أسطح زجاجية،
@@ -17,8 +20,12 @@ class AgpeyaV2Screen extends StatelessWidget {
   final List<(String, String)> sections;
   final int current;
   final String hourTitle;
+  /// خلفية اختيارية من خلفيات التطبيق الموجودة (الزجاج بيبان عليها)؛
+  /// من غيرها الشاشة على تدرّج الكحلي.
+  final BgTheme? bg;
   const AgpeyaV2Screen({
     super.key,
+    this.bg,
     this.mode = AgpeyaV2Mode.hub,
     this.audio = AgpeyaV2Audio.none,
     this.sections = const [],
@@ -38,15 +45,17 @@ class AgpeyaV2Screen extends StatelessWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF0A2450), readerNavy, Color(0xFF04122A)],
-                ),
-              ),
-            ),
+            child: bg != null
+                ? BgBackdrop(bg: bg!, child: const SizedBox.expand())
+                : const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF0A2450), readerNavy, Color(0xFF04122A)],
+                      ),
+                    ),
+                  ),
           ),
           SafeArea(
             child: Column(
@@ -309,92 +318,58 @@ class AgpeyaV2Screen extends StatelessWidget {
   // ----------------------------------------------------------------- Bars
   Widget _audioBar() {
     final playing = audio == AgpeyaV2Audio.playing;
+    if (playing) {
+      return NxAudioPlayer(
+        title: 'المزمور الثالث والستون · $hourTitle',
+        position: '١٨:٥٣',
+        duration: '٤٦:٠٧',
+        progress: 0.28,
+        playing: true,
+        speed: '١×',
+        onPlayPause: () {},
+        onPrev: () {},
+        onNext: () {},
+        onSleep: () {},
+        onAmbient: () {},
+        onSpeed: () {},
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
       child: _glass(
         radius: 20,
         pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: playing
-            ? Column(mainAxisSize: MainAxisSize.min, children: [
-                Row(children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: readerCyan.withValues(alpha: 0.12)),
-                    child: const Icon(Icons.graphic_eq_rounded, size: 20, color: readerCyan),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('دلوقتي: (١) المزمور الثالث والستون',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontFamily: 'Cairo', color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
-                      SizedBox(height: 3),
-                      Text('صلاة الساعة السادسة · جاهز أوفلاين',
-                          style: TextStyle(fontFamily: 'Cairo', color: Color(0x99FFFFFF), fontSize: 10.5)),
-                    ]),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: const BoxDecoration(color: readerCyan, shape: BoxShape.circle),
-                    child: const Icon(Icons.pause_rounded, size: 24, color: Color(0xFF061733)),
-                  ),
-                ]),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: const LinearProgressIndicator(
-                    value: 0.28,
-                    minHeight: 4,
-                    backgroundColor: Color(0x33FFFFFF),
-                    valueColor: AlwaysStoppedAnimation(readerCyan),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text('١٨:٥٣',
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(fontFamily: 'Cairo', color: Color(0x99FFFFFF), fontSize: 10.5)),
-                  Text('٤٦:٠٧',
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(fontFamily: 'Cairo', color: Color(0x80FFFFFF), fontSize: 10.5)),
-                ]),
-              ])
-            : Column(mainAxisSize: MainAxisSize.min, children: [
-                Row(children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: readerCyan.withValues(alpha: 0.12)),
-                    child: const Icon(Icons.headphones_rounded, size: 20, color: readerCyan),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('استماع: صلاة الساعة السادسة',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontFamily: 'Cairo', color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
-                      SizedBox(height: 3),
-                      Text('تحميل واستماع أوفلاين، أو بث مباشر',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: 'Cairo', color: Color(0x99FFFFFF), fontSize: 10.5)),
-                    ]),
-                  ),
-                ]),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Expanded(child: _barBtn('تحميل الساعة', true)),
-                  const SizedBox(width: 8),
-                  Expanded(child: _barBtn('اسمع من غير تحميل', false)),
-                ]),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: readerCyan.withValues(alpha: 0.12)),
+              child: const Icon(Icons.headphones_rounded, size: 20, color: readerCyan),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('استماع: صلاة الساعة السادسة',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: 'Cairo', color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                SizedBox(height: 3),
+                Text('تحميل واستماع أوفلاين، أو بث مباشر',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: 'Cairo', color: Color(0x99FFFFFF), fontSize: 10.5)),
               ]),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(child: _barBtn('تحميل الساعة', true)),
+            const SizedBox(width: 8),
+            Expanded(child: _barBtn('اسمع من غير تحميل', false)),
+          ]),
+        ]),
       ),
     );
   }
@@ -476,23 +451,55 @@ class AgpeyaV2Screen extends StatelessWidget {
     );
   }
 
-  Widget _glass({required Widget child, double radius = 20, EdgeInsets? pad}) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: pad ?? const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [Colors.white.withValues(alpha: 0.10), const Color(0xFF0A1F42).withValues(alpha: 0.96)],
-              ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+  /// زجاج حقيقي: بلور حقيقي للخلفية اللي وراه + حافة فاتحة من فوق + ظل خفيف،
+  /// مش لون ثابت بشفافية.
+  Widget _glass({required Widget child, double radius = 20, EdgeInsets? pad}) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF02091A).withValues(alpha: 0.45),
+              blurRadius: 22,
+              offset: const Offset(0, 10),
             ),
-            child: child,
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+            child: Container(
+              padding: pad ?? const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.05)],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+              ),
+              child: Stack(children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 1.2,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [
+                        Colors.white.withValues(alpha: 0.0),
+                        Colors.white.withValues(alpha: 0.45),
+                        Colors.white.withValues(alpha: 0.0),
+                      ]),
+                    ),
+                  ),
+                ),
+                child,
+              ]),
+            ),
           ),
         ),
       );
+
 }
