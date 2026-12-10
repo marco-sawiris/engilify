@@ -14,6 +14,7 @@ import '../audio.dart';
 import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
+import 'nx_port_button.dart';
 import '../offline.dart';
 import '../media_bridge.dart';
 import '../agpeya_player.dart';
@@ -88,13 +89,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// المدة اللي بنحسب بيها: مدة المشغّل لو معروفة، وإلا المدة من جدول
   /// assets/durations.json (الصوت المستضاف: السيرفر مابيدعمش Range فبيرجّع صفر).
   Duration get _effDur => Duration(
-      milliseconds: AppState.effectiveMs(_dur.inMilliseconds, widget.track?.id));
+    milliseconds: AppState.effectiveMs(_dur.inMilliseconds, widget.track?.id),
+  );
   bool _playing = false;
   double _speed = 1.0;
   Timer? _sleepTimer;
   DateTime? _sleepEnd;
   int _activeVerse = -1;
   int _activeGroup = 0;
+
   /// الفقرة النشِطة لما الإصحاح تقديري (مفيش توقيتات حقيقية).
   int _activePara = -1;
   final Set<int> _sel = {};
@@ -122,9 +125,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   List<int>? _estCache;
   int _estKey = 0;
   bool get _syncApprox =>
-      widget.track != null &&
-      _realStarts == null &&
-      _effDur.inMilliseconds > 0;
+      widget.track != null && _realStarts == null && _effDur.inMilliseconds > 0;
   List<int>? get _starts {
     final real = _realStarts;
     if (real != null) return real;
@@ -228,14 +229,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (mounted) setState(() => _playing = on);
       if (on && !MediaBridge.started) {
         // أول تشغيل حقيقي: start بالغلاف عشان صورة الغلاف ترجع في الإشعار
-        _headerArt().then((art) => MediaBridge.start(
-              title: _mediaTitle,
-              subtitle: widget.track?.subtitle ?? '',
-              playing: true,
-              position: _pos.inMilliseconds,
-              duration: _dur.inMilliseconds,
-              art: art,
-            ));
+        _headerArt().then(
+          (art) => MediaBridge.start(
+            title: _mediaTitle,
+            subtitle: widget.track?.subtitle ?? '',
+            playing: true,
+            position: _pos.inMilliseconds,
+            duration: _dur.inMilliseconds,
+            art: art,
+          ),
+        );
       } else {
         MediaBridge.update(
           title: _mediaTitle,
@@ -797,7 +800,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     for (final x in tracks) {
       if (trackIsBook(x, widget.bookIndex, name) &&
           x.chapter == widget.chapter - 1 &&
-          x.subtitle == t.subtitle) pt = x;
+          x.subtitle == t.subtitle)
+        pt = x;
     }
     if (pt == null) return;
     Navigator.pushReplacement(
@@ -882,52 +886,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
       child: Column(
         children: [
           if (next != null)
-            SizedBox(
-              width: double.infinity,
-              child: GlassLens(
-                caustic: false,
-                innerRim: false,
-                sheen: false,
-                radius: BorderRadius.circular(14),
-                padding: const EdgeInsets.symmetric(vertical: 13),
+            Center(
+              child: NxPortButton(
+                label: 'التالي: ${label(next)}',
+                icon: Icons.arrow_forward,
                 onTap: () => _openChapter(next),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.arrow_forward, color: cyan, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      'التالي: ${label(next)}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           if (prev != null)
-            TextButton(
-              onPressed: () => _openChapter(prev),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'السابق: ${label(prev)}',
-                    style: TextStyle(
-                      color: fg.withValues(alpha: 0.75),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.arrow_back,
-                    color: fg.withValues(alpha: 0.75),
-                    size: 16,
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Center(
+                child: NxPortButton(
+                  label: 'السابق: ${label(prev)}',
+                  icon: Icons.arrow_back,
+                  onTap: () => _openChapter(prev),
+                ),
               ),
             ),
         ],
@@ -1482,7 +1456,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       height: 32,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: LinearGradient(colors: [navy, cyan.withValues(alpha: 0.62)]),
+                        gradient: LinearGradient(
+                          colors: [navy, cyan.withValues(alpha: 0.62)],
+                        ),
                       ),
                       child: Icon(
                         _playing
@@ -2142,7 +2118,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _inActivePara(int i) {
     var p = _activePara;
     // قبل أول نبضة من المشغّل: نستخدم الآية المعروفة (معاينة أو استكمال قراءة).
-    if (p < 0 && _syncApprox && _activeVerse >= 0) p = _paraIndexFor(_activeVerse);
+    if (p < 0 && _syncApprox && _activeVerse >= 0)
+      p = _paraIndexFor(_activeVerse);
     if (p < 0) return false;
     final paras = _paragraphs;
     if (p >= paras.length) return false;
