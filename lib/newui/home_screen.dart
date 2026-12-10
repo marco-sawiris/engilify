@@ -8,7 +8,9 @@ import 'widgets.dart';
 /// الرئيسية باللغة الجديدة: عنوان، بحث، آية اليوم، كارتي الكتاب المقدس
 /// والمنجلية، و«كمّل من حيث وقفت». نفس وظايف الشاشة القديمة.
 class HomeNxScreen extends StatelessWidget {
-  const HomeNxScreen({super.key});
+  /// خلفية اختيارية من خلفيات التطبيق الموجودة؛ من غيرها الشاشة على الكحلي.
+  final BgTheme? bg;
+  const HomeNxScreen({super.key, this.bg});
 
   static const _verses = [
     ['يوحنا', 3, 16],
@@ -24,6 +26,7 @@ class HomeNxScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NxScaffold(
+      bg: bg,
       title: 'Engilify',
       subtitle: 'الكتاب المقدس والأجبية',
       actions: const [NxIconButton(icon: Icons.search_rounded)],

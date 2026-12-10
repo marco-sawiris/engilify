@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
+import '../widgets.dart' show BgBackdrop;
 import 'tokens.dart';
 
 /// خلفية الشاشة الكحلية.
+/// خلفية الشاشة: كحلي داكن افتراضيًا، أو خلفية من خلفيات القراءة الموجودة
+/// في التطبيق لو المستخدم اختارها (بتتنده بالـ BgTheme نفسه، من غير أي خلفية جديدة).
 class NxBackdrop extends StatelessWidget {
   final Widget child;
-  const NxBackdrop({super.key, required this.child});
+  final BgTheme? bg;
+  const NxBackdrop({super.key, required this.child, this.bg});
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(decoration: Nx.screen, child: child);
+  Widget build(BuildContext context) => bg == null
+      ? DecoratedBox(decoration: Nx.screen, child: child)
+      : BgBackdrop(bg: bg!, child: child);
 }
 
 /// هيكل الشاشة: شريط علوي ثابت، المحتوى، وشريط سفلي معتم تحته في Column
@@ -20,9 +27,11 @@ class NxScaffold extends StatelessWidget {
   final Widget child;
   final Widget? bottomBar;
   final bool showBack;
+  final BgTheme? bg;
 
   const NxScaffold({
     super.key,
+    this.bg,
     required this.title,
     this.subtitle,
     this.actions = const [],
@@ -36,6 +45,7 @@ class NxScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: Nx.navy,
       body: NxBackdrop(
+        bg: bg,
         child: SafeArea(
           bottom: false,
           child: Column(

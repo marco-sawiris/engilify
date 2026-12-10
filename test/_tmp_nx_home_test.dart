@@ -116,4 +116,8 @@ void main() {
   });
   testWidgets('settings', (t) => shot(t, 'nx10-settings', const SettingsNxScreen()));
   testWidgets('about', (t) => shot(t, 'nx11-about', const AboutNxScreen()));
+  testWidgets('home-bg', (t) async {
+    AppState.savePosition('المزامير', 23);
+    await shot(t, 'nx12-home-bg', HomeNxScreen(bg: AppState.bgById('ph-night')));
+  });
 }
