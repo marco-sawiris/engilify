@@ -690,6 +690,10 @@ void main() {
     await shoot(t, 'ag90-glass-navy-vs-blue', const NxGlassCompareBoard());
   });
 
+  testWidgets('glass multiply board', (t) async {
+    await shoot(t, 'ag96-glass-multiply', const NxGlassMultiplyBoard());
+  });
+
   testWidgets('glass bare board', (t) async {
     await shoot(t, 'ag95-glass-bare', const NxGlassBareBoard());
   });

@@ -8,6 +8,17 @@ import 'tokens.dart';
 /// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
 /// كل المقاسات مبنية على em زي المصدر: em = حجم خط النص.
 /// الزجاج أبيض زي المصدر، ولون النص بس من بالِت التطبيق.
+enum NxGlassMode {
+  /// زي المصدر بالحرف: سطح أبيض.
+  full,
+
+  /// نفس السطح بس مضروب في الخلفية (multiply): الأبيض بيختفي.
+  multiply,
+
+  /// من غير تعبئة خالص، الشكل والحافة واللمعة زي ما هما.
+  bare,
+}
+
 class NxGlassPill extends StatelessWidget {
   const NxGlassPill({
     super.key,
@@ -16,6 +27,8 @@ class NxGlassPill extends StatelessWidget {
     this.hover = false,
     this.pressed = false,
     this.labelColor = Nx.navy,
+    this.mode = NxGlassMode.full,
+    this.labelShadows,
   });
 
   final String label;
@@ -23,6 +36,8 @@ class NxGlassPill extends StatelessWidget {
   final bool hover;
   final bool pressed;
   final Color labelColor;
+  final NxGlassMode mode;
+  final List<Shadow>? labelShadows;
 
   double get border => (0.0625 * em).clamp(1.0, 4.0);
 
@@ -42,13 +57,15 @@ class NxGlassPill extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: labelColor,
           decoration: TextDecoration.none,
-          shadows: [
-            Shadow(
-              color: const Color(0x1A000000),
-              blurRadius: pressed ? 0.05 * em : 0.05 * em,
-              offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
-            ),
-          ],
+          shadows:
+              labelShadows ??
+              [
+                Shadow(
+                  color: const Color(0x1A000000),
+                  blurRadius: 0.05 * em,
+                  offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
+                ),
+              ],
         ),
       ),
     );
@@ -73,6 +90,7 @@ class NxGlassPill extends StatelessWidget {
               em: em,
               hover: hover,
               pressed: pressed,
+              mode: mode,
             ),
           ),
         ),
@@ -157,12 +175,14 @@ class _GlassSurfacePainter extends CustomPainter {
     required this.em,
     required this.hover,
     required this.pressed,
+    required this.mode,
   });
 
   final double border;
   final double em;
   final bool hover;
   final bool pressed;
+  final NxGlassMode mode;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -173,6 +193,20 @@ class _GlassSurfacePainter extends CustomPainter {
       size.height - 2 * border,
     );
     final rr = _pillOf(pill);
+
+    // الظل الخارجي بيتقفل بره الزر في الوضعين الشفافين، عشان مايبانش
+    // كبقعة غامقة من جوه الزجاج.
+    final outsideOnly = mode != NxGlassMode.full;
+    if (outsideOnly) {
+      canvas.save();
+      canvas.clipPath(
+        Path.combine(
+          PathOperation.difference,
+          Path()..addRect((Offset.zero & size).inflate(4 * em)),
+          Path()..addRRect(rr),
+        ),
+      );
+    }
 
     // 0 0.25em 0.125em -0.125em rgba(0,0,0,0.2)  (وهو اللي بيتغير مع الهوفر والضغط)
     if (pressed) {
@@ -205,6 +239,12 @@ class _GlassSurfacePainter extends CustomPainter {
         const Color(0x33000000),
       );
     }
+    if (outsideOnly) canvas.restore();
+
+    if (mode == NxGlassMode.bare) {
+      // من غير أي تعبئة: البلور والحافة واللمعة بس.
+      return;
+    }
 
     // سطح: linear-gradient(-75deg, white .05, white .20, white .05)
     final fill = LinearGradient(
@@ -213,6 +253,43 @@ class _GlassSurfacePainter extends CustomPainter {
       colors: const [Color(0x0DFFFFFF), Color(0x33FFFFFF), Color(0x0DFFFFFF)],
       stops: const [0.0, 0.5, 1.0],
     ).createShader(pill);
+
+    if (mode == NxGlassMode.multiply) {
+      // كل الطبقات البيضاء بتتضرب في اللي وراها، فالأبيض بيختفي.
+      canvas.save();
+      canvas.clipRRect(rr);
+      canvas.saveLayer(pill, Paint()..blendMode = BlendMode.multiply);
+      canvas.drawRRect(rr, Paint()..shader = fill);
+      _inset(
+        canvas,
+        rr,
+        Offset(0, -0.125 * em),
+        0.125 * em,
+        const Color(0x80FFFFFF),
+      );
+      _insetGlow(canvas, rr, 0.25 * em, 0.1 * em, const Color(0x33FFFFFF));
+      canvas.restore();
+      canvas.restore();
+      // الضل الغامق واللمعة زي المصدر.
+      _inset(
+        canvas,
+        rr,
+        Offset(0, 0.125 * em),
+        0.125 * em,
+        const Color(0x0D000000),
+      );
+      if (pressed) {
+        _inset(
+          canvas,
+          rr,
+          Offset(0, 0.25 * em),
+          0.05 * em,
+          const Color(0x26000000),
+        );
+      }
+      return;
+    }
+
     canvas.drawRRect(rr, Paint()..shader = fill);
 
     // inset 0 0.125em 0.125em rgba(0,0,0,0.05) — ضل جوه من فوق
@@ -232,13 +309,7 @@ class _GlassSurfacePainter extends CustomPainter {
       const Color(0x80FFFFFF),
     );
     // inset 0 0 0.1em 0.25em rgba(255,255,255,0.2) — هالة بيضاء جوه الحرف
-    _insetGlow(
-      canvas,
-      rr,
-      0.25 * em,
-      hover ? 0.1 * em : 0.1 * em,
-      hover ? const Color(0x80FFFFFF) : const Color(0x33FFFFFF),
-    );
+    _insetGlow(canvas, rr, 0.25 * em, 0.1 * em, const Color(0x33FFFFFF));
     // inset 0 0.25em 0.05em 0 rgba(0,0,0,0.15) — ضغط بس
     if (pressed) {
       _inset(
@@ -1055,6 +1126,157 @@ class NxGlassBareBoard extends StatelessWidget {
             rim: rim,
             pressed: pressed,
             disabled: disabled,
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      _t(caption, size: 9, color: Nx.ink70),
+    ],
+  );
+
+  static Widget _t(
+    String s, {
+    double size = 11,
+    FontWeight w = FontWeight.w600,
+    Color color = Nx.ink,
+  }) => Text(
+    s,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: size,
+      height: 1.5,
+      fontWeight: w,
+      color: color,
+      decoration: TextDecoration.none,
+    ),
+  );
+}
+
+/// لوحة المقارنة: نفس زر ag92 بالظبط، بس (١) أبيض مضروب في الخلفية
+/// و(٢) من غير تعبئة خالص. نفس المقاس ونفس الحالات.
+class NxGlassMultiplyBoard extends StatelessWidget {
+  const NxGlassMultiplyBoard({super.key});
+
+  static const _photo = 'assets/bg/ph-sea.jpg';
+  static const _label = 'ابدأ القراءة';
+  static const _shadow = [
+    Shadow(color: Color(0x73000000), blurRadius: 9),
+    Shadow(color: Color(0x4D000000), blurRadius: 2),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Nx.navyDeep,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('نفس الشكل، من غير أبيض', size: 15, w: FontWeight.w800),
+              _t(
+                'زر ag92 بالمللي: نفس الحجم ونفس الحالات ونفس الحركة',
+                size: 10,
+                color: Nx.ink70,
+              ),
+            ],
+          ),
+        ),
+        _panel(const ColoredBox(color: Nx.navy)),
+        const SizedBox(height: 8),
+        _panel(Image.asset(_photo, fit: BoxFit.cover)),
+        const Spacer(),
+        Container(
+          margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFF030711).withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t(
+                '١ multiply: نفس طبقات الأبيض بس مضروبة في الخلفية (BlendMode.multiply)',
+                size: 9.5,
+              ),
+              _t(
+                '٢ من غير تعبئة: البلور والحافة الكونيك واللمعة بس',
+                size: 9.5,
+              ),
+              _t(
+                'الحالات: عادي · مضغوط (rotateX 25°) · معطّل (النص أبيض 0.35)',
+                size: 9.5,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _panel(Widget background) => SizedBox(
+    height: 330,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(child: background),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _row('١ — multiply', NxGlassMode.multiply),
+            const SizedBox(height: 24),
+            _row('٢ — من غير تعبئة', NxGlassMode.bare),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _row(String caption, NxGlassMode mode) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(
+          right: Nx.gutter,
+          left: Nx.gutter,
+          bottom: 6,
+        ),
+        child: _t(caption, size: 9.5, color: Nx.ink70),
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _cell('عادي', mode),
+          _cell('مضغوط', mode, pressed: true),
+          _cell('معطّل', mode, disabled: true),
+        ],
+      ),
+    ],
+  );
+
+  Widget _cell(
+    String caption,
+    NxGlassMode mode, {
+    bool pressed = false,
+    bool disabled = false,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox(
+        height: 52,
+        child: Center(
+          child: NxGlassPill(
+            label: _label,
+            em: 16,
+            mode: mode,
+            pressed: pressed,
+            labelColor: Colors.white.withValues(alpha: disabled ? 0.35 : 1.0),
+            labelShadows: _shadow,
           ),
         ),
       ),
