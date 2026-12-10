@@ -361,11 +361,17 @@ class NxPressable extends StatefulWidget {
     this.onTap,
     this.behavior = HitTestBehavior.opaque,
     this.borderRadius,
+    this.splashColor,
+    this.highlightColor,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final HitTestBehavior behavior;
+
+  /// ألوان التموج والإضاءة اللي كانت على الـInkWell الأصلي (بتتمرر لـInkWell).
+  final Color? splashColor;
+  final Color? highlightColor;
 
   /// لو متحدد: التقاط اللمس بيتم بـInkWell فيظهر الـsplash (تموج) بنفس الـradius
   /// اللي كان على الـInkWell الأصلي. فاضي = GestureDetector بدون تموج.
@@ -424,6 +430,8 @@ class _NxPressableState extends State<NxPressable>
     if (widget.borderRadius != null) {
       return InkWell(
         borderRadius: widget.borderRadius,
+        splashColor: widget.splashColor,
+        highlightColor: widget.highlightColor,
         onTapDown: _on ? (_) => _set(true) : null,
         onTapUp: _on ? (_) => _set(false) : null,
         onTapCancel: _on ? () => _set(false) : null,

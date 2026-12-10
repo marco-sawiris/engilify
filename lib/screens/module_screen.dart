@@ -17,6 +17,7 @@ import 'psalmody_screen.dart';
 import '../widgets/prayer_options.dart';
 import '../newui/glass_button.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxPressable;
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
@@ -72,7 +73,7 @@ class EntryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: NxPressable(
           borderRadius: BorderRadius.circular(18),
           splashColor: cyan.withValues(alpha: 0.08),
           highlightColor: Colors.white.withValues(alpha: 0.035),
@@ -190,7 +191,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                     ),
                     const SizedBox(height: 14),
                     if (m.id == 'readings') ...[
-                      InkWell(
+                      NxPressable(
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
@@ -634,7 +635,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   );
                 }
                 if (dlErr) {
-                  return GestureDetector(
+                  return NxPressable(
                     onTap: () => p.retryDownload(),
                     child: SizedBox(
                       width: 52,
@@ -653,7 +654,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     child: Center(child: Icon(Icons.headphones_rounded, color: cyan, size: 26)),
                   );
                 }
-                return GestureDetector(
+                return NxPressable(
                   onTap: () => _playAgpeya(e, link),
                   child: SizedBox(
                     width: 52,
@@ -1075,7 +1076,7 @@ class _EntryScreenState extends State<EntryScreen> {
             textDirection: TextDirection.ltr,
             style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
         if (_cur > 0)
-          InkWell(
+          NxPressable(
             onTap: () => _go(_cur - 1, secs),
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -1263,7 +1264,7 @@ List<Widget> _body(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var k = 0; k < parts.length; k++) ...[
-              GestureDetector(
+              NxPressable(
                 behavior: HitTestBehavior.opaque,
                 onTap: onTapBlock == null ? null : () => onTapBlock(first + k),
                 child: Container(
@@ -1356,7 +1357,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
           child: Material(
             color: done ? cyan.withValues(alpha: 0.3) : cyan,
             borderRadius: BorderRadius.circular(14),
-            child: InkWell(
+            child: NxPressable(
               borderRadius: BorderRadius.circular(14),
               onTap: done ? null : () => setState(() => taps++),
               child: Padding(
@@ -1424,7 +1425,7 @@ class SectionAccordionState extends State<SectionAccordion> {
     return Column(
       children: [
         for (var i = 0; i < widget.sections.length; i++) ...[
-          InkWell(
+          NxPressable(
             key: widget.keys != null && i < widget.keys!.length ? widget.keys![i] : null,
             onTap: () {
               setState(() => open = open == i ? -1 : i);
@@ -1584,7 +1585,7 @@ class _PartChips extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 22),
         itemBuilder: (_, i) {
           final on = i == current;
-          return GestureDetector(
+          return NxPressable(
             onTap: () => onPick(i),
             behavior: HitTestBehavior.opaque,
             child: Container(
