@@ -38,6 +38,22 @@ class RefGlass {
   /// الملف ده ما يعتمدش على tokens (tokens هو اللي بيعتمد عليه).
   static const Color rimTint = Color(0xFF20C7E8);
 
+  /// الشريط التاني بيتدرّج من السيان للأزرق — مزيج هادئ مش لون واحد.
+  static const Color rimBlue = Color(0xFF267AFF);
+
+  /// حركة الضغط (مرجع glass-button.html): scale 0.975 · tilt 25° ·
+  /// conic + sheen متحركين · ظل خارجي ناعم. المنحنى ده بيعطي حركة هادئة.
+  static const double pressScale = 0.975;
+  static const double pressTiltDeg = 25;
+
+  /// perspective خفيف عشان الميل يبان 3D مش squash مسطّح (0.0012 ≈ منظور موبايل).
+  static const double pressPerspective = 0.0012;
+  static const Duration pressDuration = Duration(milliseconds: 400);
+  static const Curve pressCurve = Cubic(0.25, 1, 0.5, 1);
+
+  /// تدرّج نص الكارت (مرجع CodePen: background-clip:text). أبيض ← سيان فاتح.
+  static const List<Color> textColors = [Colors.white, rimTint];
+
   static const double fillAlphaEnd = 0.05;
 
   /// سكرم صور الأسفار: بنضرب الصورة في كحلي (multiply) عشان تغمق،
@@ -48,6 +64,13 @@ class RefGlass {
   static Color get fill => Colors.white.withValues(alpha: fillAlpha);
   static Color get border => Colors.white.withValues(alpha: borderAlpha);
   static BorderRadius get borderRadius => BorderRadius.circular(radius);
+
+  /// تدرّج نص الكارت: ShaderMask بيلوّن النص بيه (مرجع background-clip:text).
+  static LinearGradient get textGradient => const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: textColors,
+  );
 
   /// تعبئة الكارت: تدرّج قطري أبيض 0.10 → 0.05.
   static LinearGradient fillGradient({double scale = 1}) => LinearGradient(
@@ -71,10 +94,12 @@ class RefGlassRimPainter extends CustomPainter {
   const RefGlassRimPainter({
     required this.radius,
     this.tint = RefGlass.rimTint,
+    this.tintEnd = RefGlass.rimBlue,
   });
 
   final double radius;
   final Color tint;
+  final Color tintEnd;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -104,8 +129,9 @@ class RefGlassRimPainter extends CustomPainter {
       colors: [
         tint.withValues(alpha: 0),
         tint.withValues(alpha: RefGlass.rimTintAlpha),
+        tintEnd.withValues(alpha: RefGlass.rimTintAlpha),
       ],
-      stops: const [0.5, 1.0],
+      stops: const [0.5, 0.75, 1.0],
     ).createShader(rect);
 
     canvas.drawRRect(
@@ -126,7 +152,7 @@ class RefGlassRimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(RefGlassRimPainter old) =>
-      old.radius != radius || old.tint != tint;
+      old.radius != radius || old.tint != tint || old.tintEnd != tintEnd;
 }
 
 /// سكرم فوق صورة: تدرّج من لون كحلي عند ناحية الكتابة لحد أبيض (مالوش تأثير

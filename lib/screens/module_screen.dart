@@ -15,6 +15,7 @@ import '../widgets.dart';
 import 'daily_readings_screen.dart';
 import 'psalmody_screen.dart';
 import '../widgets/prayer_options.dart';
+import '../newui/glass_button.dart';
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
@@ -562,15 +563,10 @@ class _EntryScreenState extends State<EntryScreen> {
                 maxLines: 2,
                 style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4)),
           ),
-          TextButton(
-            onPressed: _showReaderSheet,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, 34),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: const Text('اختار قارئ تاني',
-                style: TextStyle(fontFamily: 'Cairo', color: cyan, fontSize: 12, fontWeight: FontWeight.w800)),
+          NxButton(
+            label: 'اختار قارئ تاني',
+            em: 13,
+            onTap: _showReaderSheet,
           ),
         ]),
       );
@@ -760,30 +756,22 @@ class _EntryScreenState extends State<EntryScreen> {
                     padding: const EdgeInsets.only(top: 4, bottom: 2),
                     child: Row(children: [
                       Expanded(
-                        child: FilledButton(
-                          onPressed: () => _playAgpeya(e, link, mode: 'download'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: cyan,
-                            foregroundColor: const Color(0xFF07152B),
-                            minimumSize: const Size(0, 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5, fontWeight: FontWeight.w800),
+                        child: Center(
+                          child: NxButton(
+                            label: mbTotal == null ? 'تحميل الساعة' : 'تحميل $mbTotal ميجا',
+                            em: 13,
+                            onTap: () => _playAgpeya(e, link, mode: 'download'),
                           ),
-                          child: Text(mbTotal == null ? 'تحميل الساعة' : 'تحميل $mbTotal ميجا'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => _playAgpeya(e, link, mode: 'stream'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white24),
-                            minimumSize: const Size(0, 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5, fontWeight: FontWeight.w700),
+                        child: Center(
+                          child: NxButton(
+                            label: 'اسمع من غير تحميل',
+                            em: 13,
+                            onTap: () => _playAgpeya(e, link, mode: 'stream'),
                           ),
-                          child: const Text('اسمع من غير تحميل'),
                         ),
                       ),
                     ]),
@@ -860,15 +848,10 @@ class _EntryScreenState extends State<EntryScreen> {
                       ]),
                     ),
                     if (dlErr)
-                      TextButton(
-                        onPressed: () => p.retryDownload(),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(0, 34),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: const Text('جرّب تاني',
-                            style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                      NxButton(
+                        label: 'جرّب تاني',
+                        em: 13,
+                        onTap: () => p.retryDownload(),
                       )
                     else
                       IconButton(
@@ -993,15 +976,10 @@ class _EntryScreenState extends State<EntryScreen> {
             const SizedBox(height: 16),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: cyan,
-                  foregroundColor: const Color(0xFF07152B),
-                  minimumSize: const Size(96, 40),
-                  textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5, fontWeight: FontWeight.w800),
-                ),
-                child: const Text('تمام'),
+              child: NxButton(
+                label: 'تمام',
+                em: 14,
+                onTap: () => Navigator.pop(ctx, true),
               ),
             ),
           ]),

@@ -52,6 +52,7 @@ class NxGlassPill extends StatelessWidget {
     this.whiteBlend = BlendMode.srcOver,
     this.insetEdge = 0.0,
     this.insetEdgeBlur = 7,
+    this.press,
   });
 
   final String label;
@@ -85,11 +86,15 @@ class NxGlassPill extends StatelessWidget {
   final double insetEdge;
   final double insetEdgeBlur;
 
+  /// قيمة الضغط المتحركة من 0 لـ1 (بتجي من NxButton). فاضي = السلوك القديم.
+  final double? press;
+
   double get border => (0.0625 * em).clamp(1.0, 4.0);
 
   @override
   Widget build(BuildContext context) {
     final b = border;
+    final p = press;
     final content = Padding(
       padding: EdgeInsets.symmetric(horizontal: 1.5 * em, vertical: 0.875 * em),
       child: Row(
@@ -158,7 +163,9 @@ class NxGlassPill extends StatelessWidget {
             child: CustomPaint(
               painter: _RimPainter(
                 border: b,
-                angle: hover && !pressed ? -125 : -75,
+                angle: p != null
+                    ? -75 - 50 * p
+                    : (hover && !pressed ? -125 : -75),
                 blend: whiteBlend,
               ),
             ),
@@ -168,9 +175,9 @@ class NxGlassPill extends StatelessWidget {
             child: CustomPaint(
               painter: _GlossPainter(
                 border: b,
-                angle: pressed ? -15 : -45,
-                posX: pressed ? 0.50 : (hover ? 0.25 : 0.0),
-                posY: pressed ? 0.15 : 0.50,
+                angle: p != null ? -45 + 30 * p : (pressed ? -15 : -45),
+                posX: p != null ? 0.50 * p : (pressed ? 0.50 : (hover ? 0.25 : 0.0)),
+                posY: p != null ? 0.50 - 0.35 * p : (pressed ? 0.15 : 0.50),
                 alpha: gloss == NxGloss.full
                     ? 0.5
                     : (pressed && !pressTilt ? 0.45 : 0.25),
@@ -192,14 +199,23 @@ class NxGlassPill extends StatelessWidget {
       ],
     );
 
-    final tilt = pressed && pressTilt ? 25 * math.pi / 180 : 0.0;
-    final scale = pressed && !pressTilt
-        ? 0.98
-        : (hover && !pressed ? 0.975 : 1.0);
+    final double tilt;
+    final double scale;
+    if (p != null) {
+      tilt = pressTilt ? p * RefGlass.pressTiltDeg * math.pi / 180 : 0.0;
+      scale = 1 - (1 - RefGlass.pressScale) * p;
+    } else {
+      tilt = pressed && pressTilt ? 25 * math.pi / 180 : 0.0;
+      scale = pressed && !pressTilt
+          ? 0.98
+          : (hover && !pressed ? 0.975 : 1.0);
+    }
     return Transform(
       alignment: Alignment.center,
-      // المصدر مفيهوش perspective، فالميل بيقصّر الزر عموديًا من غير تشويه
+      // الحالة القديمة من غير perspective (زي المصدر). زر التطبيق بيستخدم
+      // perspective خفيف عشان الميل ثلاثي الأبعاد فعلاً.
       transform: Matrix4.identity()
+        ..setEntry(3, 2, p != null ? RefGlass.pressPerspective : 0)
         ..scaleByDouble(scale, scale, scale, 1)
         ..rotateX(tilt),
       child: Stack(
@@ -2004,38 +2020,81 @@ class NxButton extends StatefulWidget {
   State<NxButton> createState() => _NxButtonState();
 }
 
-class _NxButtonState extends State<NxButton> {
-  bool _down = false;
+class _NxButtonState extends State<NxButton>
+    with SingleTickerProviderStateMixin {
+  // كنترولر واحد للضغط 0..1: الدخول سريع (استجابة فورية) والرفع أبطأ شوية
+  // (حركة ناعمة). القيمة دي بتغذّي scale والـtilt والـconic والـsheen والظل.
+  late final AnimationController _press = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 140),
+    reverseDuration: const Duration(milliseconds: 280),
+  );
+  late final Animation<double> _curved = CurvedAnimation(
+    parent: _press,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeOutCubic,
+  );
+
+  bool get _on => widget.enabled && widget.onTap != null;
+
+  @override
+  void didUpdateWidget(covariant NxButton old) {
+    super.didUpdateWidget(old);
+    // لو الزر اتعطّل وهو مضغوط، يرجع لحالته الأصلية.
+    if (!_on && _press.value > 0) _press.reverse();
+  }
+
+  void _setPressed(bool down) {
+    if (!_on) return;
+    if (down) {
+      _press.forward();
+    } else {
+      _press.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _press.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final on = widget.enabled && widget.onTap != null;
+    final on = _on;
     final color = widget.ink ?? (widget.selected ? Nx.cyan : Colors.white);
     return Semantics(
       button: true,
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: on ? (_) => setState(() => _down = true) : null,
-        onTapUp: on ? (_) => setState(() => _down = false) : null,
-        onTapCancel: on ? () => setState(() => _down = false) : null,
+        onTapDown: on ? (_) => _setPressed(true) : null,
+        onTapUp: on ? (_) => _setPressed(false) : null,
+        onTapCancel: on ? () => _setPressed(false) : null,
         onTap: on ? widget.onTap : null,
-        child: NxGlassPill(
-          label: widget.label,
-          icon: widget.icon,
-          em: widget.em,
-          mode: NxGlassMode.bare,
-          gloss: NxGloss.rim,
-          showRim: true,
-          showSoftShadow: false,
-          blurSigma: RefGlass.blurSigma,
-          whiteBlend: BlendMode.multiply,
-          pressed: _down,
-          labelColor: color.withValues(alpha: on ? 1.0 : 0.35),
-          labelShadows: const [
-            Shadow(color: Color(0x73000000), blurRadius: 9),
-            Shadow(color: Color(0x4D000000), blurRadius: 2),
-          ],
+        child: AnimatedBuilder(
+          animation: _curved,
+          builder: (context, _) {
+            final press = _curved.value;
+            return NxGlassPill(
+              label: widget.label,
+              icon: widget.icon,
+              em: widget.em,
+              mode: NxGlassMode.bare,
+              gloss: NxGloss.rim,
+              showRim: true,
+              showSoftShadow: true,
+              blurSigma: RefGlass.blurSigma,
+              whiteBlend: BlendMode.multiply,
+              press: press,
+              pressed: press > 0.5,
+              labelColor: color.withValues(alpha: on ? 1.0 : 0.35),
+              labelShadows: const [
+                Shadow(color: Color(0x73000000), blurRadius: 9),
+                Shadow(color: Color(0x4D000000), blurRadius: 2),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import '../newui/glass_button.dart';
 
 /// شاشة تشخيص الفيديو: معزولة تمامًا، من غير بلور ولا زجاج ولا صوت محيطي.
 class VideoDiagScreen extends StatefulWidget {
@@ -122,11 +123,11 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
           ),
           SwitchListTile(dense: true, value: loop, onChanged: (x) => setState(() => loop = x), title: const Text('looping', style: mono)),
           Row(children: [
-            FilledButton(onPressed: _open, child: const Text('Open + play')),
+            NxButton(label: 'Open + play', onTap: _open),
             const SizedBox(width: 8),
-            OutlinedButton(
-              onPressed: (v != null && v.isInitialized) ? () => v.isPlaying ? c!.pause() : c!.play() : null,
-              child: Text(v?.isPlaying == true ? 'Pause' : 'Play'),
+            NxButton(
+              label: v?.isPlaying == true ? 'Pause' : 'Play',
+              onTap: (v != null && v.isInitialized) ? () => v.isPlaying ? c!.pause() : c!.play() : null,
             ),
           ]),
           const SizedBox(height: 10),

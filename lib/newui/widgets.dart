@@ -239,6 +239,21 @@ class NxIconButton extends StatelessWidget {
   }
 }
 
+/// نص بتدرّج الزجاج (مرجع CodePen). بيلوّن الـalpha بتاع الكتابة بس.
+/// ملحوظة: ما ينفعش يتلف على صور أو خلفيات ملونة، لأن ShaderMask بيغيّر
+/// كل بكسل ليه alpha — استخدمه على Text بس.
+class NxGlassText extends StatelessWidget {
+  const NxGlassText(this.child, {super.key});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ShaderMask(
+    blendMode: BlendMode.srcIn,
+    shaderCallback: (rect) => RefGlass.textGradient.createShader(rect),
+    child: child,
+  );
+}
+
 class NxGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
@@ -247,6 +262,10 @@ class NxGlassCard extends StatelessWidget {
 
   /// زجاج حقيقي: بلور [Nx.glassBlur] + تشبّع/إضاءة على اللي ورا الكارت.
   final bool frosted;
+
+  /// تدرّج على النص (مرجع CodePen). افتراضي مقفول: الكارت ممكن يحتوي صور
+  /// أو عناصر ملونة. فعّله لكروت النص بس.
+  final bool textEffect;
   const NxGlassCard({
     super.key,
     required this.child,
@@ -254,6 +273,7 @@ class NxGlassCard extends StatelessWidget {
     this.radius = Nx.rCard,
     this.onTap,
     this.frosted = true,
+    this.textEffect = false,
   });
 
   @override
@@ -271,7 +291,10 @@ class NxGlassCard extends StatelessWidget {
               child: CustomPaint(painter: NxGlassRim(radius: radius)),
             ),
           ),
-          Padding(padding: padding, child: child),
+          Padding(
+            padding: padding,
+            child: textEffect ? NxGlassText(child) : child,
+          ),
         ],
       ),
     );
