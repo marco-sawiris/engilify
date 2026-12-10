@@ -15,6 +15,7 @@ import 'package:engilify/newui/audio_player_old_tmp.dart';
 import 'package:engilify/newui/audio_player.dart';
 import 'package:engilify/newui/selection.dart';
 import 'package:engilify/newui/tokens.dart';
+import 'package:engilify/newui/empty.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -201,4 +202,36 @@ void main() {
       ])));
   testWidgets('reading playing glass bg', (t) => shoot(t, 'ag5-playing-glass',
       AgpeyaV2Screen(mode: AgpeyaV2Mode.reading, audio: AgpeyaV2Audio.playing, sections: secs, bg: AppState.bgById('photo-mist-mountains'))));
+
+  testWidgets('empty states', (t) => shoot(t, 'ag18-empty-states', Stack(children: [
+        Positioned.fill(child: Image.asset('assets/bg/photo-mist-mountains.jpg', fit: BoxFit.cover)),
+        Positioned.fill(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(
+              padding: const EdgeInsets.all(Nx.gutter),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  NxEmptyState(
+                      icon: Icons.search,
+                      title: 'ابحث في الآيات',
+                      message: 'اكتب كلمة أو جزء من آية وهتلاقيها هنا.'),
+                  const SizedBox(height: 14),
+                  NxEmptyState(
+                      icon: Icons.bookmark_border,
+                      title: 'مفيش علامات لسه',
+                      message: 'علّم أي آية من داخل الإصحاح وهتظهر هنا.',
+                      actionLabel: 'افتح الإصحاح'),
+                  const SizedBox(height: 14),
+                  NxEmptyState(
+                      icon: Icons.brush_outlined,
+                      title: 'لسه مفيش آيات ملونة',
+                      message: 'لوّن الآية من شريط التحديد وهتلاقيها كلها هنا.'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ])));
 }

@@ -172,6 +172,54 @@ class NxPrimaryButton extends StatelessWidget {
   }
 }
 
+
+/// زر زجاجي: نفس مادة الكروت، النص سماوي، ارتفاع موحّد.
+class NxGlassButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool enabled;
+  const NxGlassButton({super.key, required this.label, this.icon, this.onTap, this.enabled = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = enabled ? Nx.cyan : Nx.ink.withValues(alpha: 0.40);
+    return SizedBox(
+      height: Nx.btn,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Nx.rBtn),
+        onTap: enabled ? (onTap ?? () {}) : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Nx.rBtn),
+            color: Colors.white.withValues(alpha: enabled ? 0.13 : 0.07),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: enabled ? 0.34 : 0.18), width: 0.9),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 17, color: fg),
+                const SizedBox(width: 8),
+              ],
+              Text(label,
+                  style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      decoration: TextDecoration.none,
+                      color: fg)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// عنوان قسم: كلمة صغيرة سماوية وخط رفيع يمتد.
 class NxSectionLabel extends StatelessWidget {
   final String text;
