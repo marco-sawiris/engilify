@@ -2,8 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../bible.dart';
+import '../screens/agpeya_screen.dart';
+import '../screens/bookmarks_screen.dart';
+import '../screens/mangalia_screen.dart';
 import '../screens/nx_port_button.dart';
+import '../screens/reader_screen.dart';
+import '../screens/search_screen.dart';
 import 'bible_books.dart';
+import 'settings_screen.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -73,7 +79,7 @@ class NxHomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const NxNavBar(active: 0),
+                NxNavBar(active: 0, onTap: (i) => _nav(context, i)),
               ],
             ),
           ),
@@ -122,6 +128,62 @@ class NxHomeScreen extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------ التنقّل
+
+  /// شريط التنقّل تحت: ٠ الرئيسية (إحنا فيها)، ١ الكتاب المقدس، ٢ الأجبية،
+  /// ٣ المزيد (الإعدادات).
+  void _nav(BuildContext context, int i) {
+    switch (i) {
+      case 1:
+        Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()));
+      case 2:
+        Navigator.push(
+            context, MaterialPageRoute(builder: (_) => const AgpeyaScreen()));
+      case 3:
+        Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const SettingsNxScreen()));
+    }
+  }
+
+  void _openBible(BuildContext context) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()));
+
+  void _openAgpeya(BuildContext context) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const AgpeyaScreen()));
+
+  void _openMangalia(BuildContext context) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const MangaliaScreen()));
+
+  void _openBookmarks(BuildContext context) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const BookmarksScreen()));
+
+  void _openSettings(BuildContext context) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const SettingsNxScreen()));
+
+  void _openSearch(BuildContext context) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => const SearchScreen()));
+
+  /// «كمّل القراءة»: يفتح آخر سفر/إصحاح محفوظ في AppState. لو مفيش قراءة
+  /// محفوظة يفتح قايمة الأسفار.
+  void _continueReading(BuildContext context) {
+    final name = AppState.lastBook;
+    final idx = Bible.books.indexWhere((b) => b.name == name);
+    if (idx < 0) {
+      _openBible(context);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+          bookIndex: idx,
+          chapter: AppState.lastChapter,
+        ),
+      ),
+    );
+  }
+
   // -------------------------------------------------------------- الشريط
 
   Widget _topBar(BuildContext context) {
@@ -153,8 +215,15 @@ class NxHomeScreen extends StatelessWidget {
           NxGlassCard(
             radius: 20,
             padding: const EdgeInsets.all(9),
-            onTap: () {},
+            onTap: () => _openSearch(context),
             child: const Icon(Icons.search_rounded, size: 20, color: Nx.ink),
+          ),
+          const SizedBox(width: 8),
+          NxGlassCard(
+            radius: 20,
+            padding: const EdgeInsets.all(9),
+            onTap: () => _openSettings(context),
+            child: const Icon(Icons.settings_rounded, size: 20, color: Nx.ink),
           ),
         ],
       ),
@@ -220,7 +289,7 @@ class NxHomeScreen extends StatelessWidget {
           label: 'كمّل القراءة',
           icon: Icons.play_arrow_rounded,
           em: 15,
-          onTap: () {},
+          onTap: () => _continueReading(context),
         ),
       ],
     );
@@ -274,18 +343,16 @@ class NxHomeScreen extends StatelessWidget {
 
     return Row(
       children: [
-        tile(Icons.menu_book_rounded, 'الكتاب المقدس', () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()),
-          );
-        }),
+        tile(Icons.menu_book_rounded, 'الكتاب المقدس',
+            () => _openBible(context)),
         const SizedBox(width: 10),
-        tile(Icons.schedule_rounded, 'الأجبية', () {}),
+        tile(Icons.schedule_rounded, 'الأجبية', () => _openAgpeya(context)),
         const SizedBox(width: 10),
-        tile(Icons.auto_stories_rounded, 'المنجلية', () {}),
+        tile(Icons.auto_stories_rounded, 'المنجلية',
+            () => _openMangalia(context)),
         const SizedBox(width: 10),
-        tile(Icons.bookmark_border_rounded, 'المحفوظات', () {}),
+        tile(Icons.bookmark_border_rounded, 'المحفوظات',
+            () => _openBookmarks(context)),
       ],
     );
   }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../screens/bookmarks_screen.dart';
+import 'about.dart';
+import 'sheets.dart';
+import 'statistics.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -26,6 +30,19 @@ class SettingsNxScreen extends StatelessWidget {
                 const NxSectionLabel('القراءة'),
                 const SizedBox(height: 12),
                 NxGlassCard(
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    builder: (_) => NxFontSheet(
+                      size: AppState.fontScale.value,
+                      weightStep: AppState.fontWeightStep.value,
+                      family: AppState.fontFamily.value,
+                      onSize: AppState.setFontScale,
+                      onWeightStep: AppState.setFontWeightStep,
+                      onFamily: AppState.setFontFamily,
+                    ),
+                  ),
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   child: Row(children: [
                     const Icon(Icons.format_size_rounded, size: 21, color: Nx.cyan),
@@ -36,6 +53,8 @@ class SettingsNxScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 NxGlassCard(
+                  onTap: () => AppState.setBooksLayout(
+                      layout == 'grid' ? 'list' : 'grid'),
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   child: Row(children: [
                     const Icon(Icons.grid_view_rounded, size: 21, color: Nx.cyan),
@@ -46,6 +65,15 @@ class SettingsNxScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 NxGlassCard(
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    builder: (_) => NxBackgroundSheet(
+                      activeId: AppState.bgId.value,
+                      onPick: AppState.setBg,
+                    ),
+                  ),
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   child: Row(children: [
                     const Icon(Icons.wallpaper_rounded, size: 21, color: Nx.cyan),
@@ -68,7 +96,15 @@ class SettingsNxScreen extends StatelessWidget {
                   (Icons.info_outline_rounded, 'عن التطبيق'),
                 ]) ...[
                   NxGlassCard(
-                    onTap: () {},
+                    onTap: () {
+                      final page = switch (row.$2) {
+                        'العلامات' => const BookmarksScreen(),
+                        'تقدّمي' => const NxStatisticsScreen(),
+                        _ => const NxAboutScreen(),
+                      };
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => page));
+                    },
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     child: Row(children: [
                       Icon(row.$1, size: 21, color: Nx.ink70),

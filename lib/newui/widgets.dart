@@ -186,6 +186,9 @@ class NxIconButton extends StatelessWidget {
   final bool active;
   final double size;
   final Color? color;
+
+  /// نفس وصفة [NxButton] بالظبط: جسم شفاف، بلور ٤ (sigma 2)، الحافة
+  /// واللمعة على حرف ٣px بس، ومفيش ظل خارجي.
   const NxIconButton({
     super.key,
     required this.icon,
@@ -197,16 +200,39 @@ class NxIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkResponse(
-      onTap: onTap,
-      radius: 26,
-      child: SizedBox(
-        width: Nx.btn,
-        height: Nx.btn,
-        child: Icon(
-          icon,
-          size: size,
-          color: color ?? (active ? Nx.cyan : Nx.ink70),
+    final d = Nx.btn;
+    final on = onTap != null;
+    final ink = color ?? (active ? Nx.cyan : Nx.ink70);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: d,
+          height: d,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: ClipOval(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: RefGlass.blurSigma,
+                      sigmaY: RefGlass.blurSigma,
+                    ),
+                    child: const ColoredBox(color: Colors.transparent),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: NxGlassRim(radius: d / 2),
+                ),
+              ),
+              Icon(icon, size: size, color: ink.withValues(alpha: on ? 1.0 : 0.35)),
+            ],
+          ),
         ),
       ),
     );
