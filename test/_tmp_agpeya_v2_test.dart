@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/app_state.dart';
 import 'package:engilify/screens/agpeya_v2_screen.dart';
 import 'package:engilify/screens/_agpeya_before_tmp.dart' show AgpeyaBeforeScreen;
+import 'package:engilify/newui/sheets.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -17,6 +18,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     installAudioVideoMocks();
     await loadCairo();
+    for (final f in ['Almarai-Regular.ttf', 'Almarai-Bold.ttf']) {
+      final d = await rootBundle.load('assets/fonts/$f');
+      await (FontLoader('Almarai')..addFont(Future.value(d))).load();
+    }
     for (final f in ['Amiri-Regular.ttf', 'Amiri-Bold.ttf']) {
       final d = await rootBundle.load('assets/fonts/$f');
       await (FontLoader('Amiri')..addFont(Future.value(d))).load();
@@ -58,6 +63,15 @@ void main() {
       AgpeyaV2Screen(mode: AgpeyaV2Mode.reading, audio: AgpeyaV2Audio.playing, sections: secs)));
   testWidgets('reading playing before', (t) => shoot(t, 'ag6-playing-before',
       AgpeyaBeforeScreen(mode: AgpeyaV2Mode.reading, audio: AgpeyaV2Audio.playing, sections: secs)));
+  testWidgets('font sheet', (t) => shoot(t, 'ag7-font-sheet', Stack(children: [
+        AgpeyaV2Screen(
+            mode: AgpeyaV2Mode.reading,
+            audio: AgpeyaV2Audio.playing,
+            sections: secs,
+            bg: AppState.bgById('photo-mist-mountains')),
+        Positioned.fill(child: Container(color: const Color(0x59000000))),
+        const NxFontSheet(),
+      ])));
   testWidgets('reading playing glass bg', (t) => shoot(t, 'ag5-playing-glass',
       AgpeyaV2Screen(mode: AgpeyaV2Mode.reading, audio: AgpeyaV2Audio.playing, sections: secs, bg: AppState.bgById('photo-mist-mountains'))));
 }
