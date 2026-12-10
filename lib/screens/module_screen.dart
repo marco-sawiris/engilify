@@ -191,7 +191,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                     ),
                     const SizedBox(height: 14),
                     if (m.id == 'readings') ...[
-                      NxPressable(
+                      NxPressable(ripple: true, 
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
@@ -1076,7 +1076,7 @@ class _EntryScreenState extends State<EntryScreen> {
             textDirection: TextDirection.ltr,
             style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
         if (_cur > 0)
-          NxPressable(
+          NxPressable(ripple: true, 
             onTap: () => _go(_cur - 1, secs),
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -1425,7 +1425,7 @@ class SectionAccordionState extends State<SectionAccordion> {
     return Column(
       children: [
         for (var i = 0; i < widget.sections.length; i++) ...[
-          NxPressable(
+          NxPressable(ripple: true, 
             key: widget.keys != null && i < widget.keys!.length ? widget.keys![i] : null,
             onTap: () {
               setState(() => open = open == i ? -1 : i);

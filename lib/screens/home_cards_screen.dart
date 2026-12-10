@@ -5,6 +5,7 @@ import '../bible.dart';
 import '../widgets.dart';
 import 'bible_screen.dart';
 import 'mangalia_screen.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 /// تصميم الرئيسية بالكروت زي الصورة اللي بعتها ماركو: عنوان كبير، بحث، آية اليوم
 /// في كارت، وتحته كارت الكتاب المقدس والمنجلية. الكروت بقت من غير كلمة "الفهرس"،
@@ -209,7 +210,7 @@ class _ModuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return NxPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: LiquidGlassConic(

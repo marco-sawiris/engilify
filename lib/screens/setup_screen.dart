@@ -8,6 +8,7 @@ import '../tracks.dart';
 import '../widgets.dart';
 import 'nx_port_button.dart';
 import 'reader_screen.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 /// إعداد القراءة — صفحة واحدة بالطول (تنسيق ag66): كارت «كل حاجة جاهزة»،
 /// صفوف الإعدادات، صف حجم الخط، والزر تحت. الصفوف بتفتح الشيت بتاعها.
@@ -363,7 +364,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, i) {
                       final b = AppState.backgrounds[i];
-                      return GestureDetector(
+                      return NxPressable(
                         onTap: () {
                           setSheet(() => _bg = b.id);
                           setState(() => _bg = b.id);

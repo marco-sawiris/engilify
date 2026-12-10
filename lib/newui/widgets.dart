@@ -364,6 +364,7 @@ class NxPressable extends StatefulWidget {
     this.splashColor,
     this.highlightColor,
     this.noSplash = false,
+    this.ripple = false,
   });
 
   final Widget child;
@@ -377,8 +378,12 @@ class NxPressable extends StatefulWidget {
   /// بدون تموج (زي InkWell بـNoSplash.splashFactory)، مع الاحتفاظ بالـhighlight.
   final bool noSplash;
 
+  /// تموج Material الافتراضي (للـInkWell الأصلي اللي كان بدون borderRadius).
+  final bool ripple;
+
   /// لو فيه أي خاصية تخص الـInkWell، بنستخدمه عشان السلوك الأصلي يفضل.
   bool get _useInk =>
+      ripple ||
       borderRadius != null ||
       splashColor != null ||
       highlightColor != null ||

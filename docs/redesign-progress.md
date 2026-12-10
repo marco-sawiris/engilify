@@ -179,3 +179,31 @@
 
 ## تحقق بصري وتشغيلي
 - لم يتم أي تحقق بصري أو تشغيلي على الجهاز لأي شاشة. Flutter SDK غير متاح.
+
+
+## مجموعة الشاشات الصغيرة (coptic / home_cards / plan / setup)
+### تعديل مباشر (تم فعلاً)
+- **coptic_screens:** InkWell (السنكسار، صف التذكار) → NxPressable مع ripple (كان بدون borderRadius، فالتموج الافتراضي محفوظ).
+- **home_cards_screen:** InkWell (radius 18) → NxPressable.
+- **plan_screen:** GestureDetector (كتلة الخطة) → NxPressable.
+- **setup_screen:** GestureDetector (صف الاختيار في الشيت) → NxPressable.
+- **module_screen (تصحيح):** 3 مواقع كانت InkWell بدون borderRadius (193، 1078، 1427) رجع لها التموج الافتراضي بـripple: true، لأن التحويل الأول شاله.
+- **widgets.dart (NxPressable):** أضيف خيار `ripple` صريح.
+
+### تغطية بالمكونات المشتركة (بدون تعديل مباشر)
+- plan_screen: GlassCard (5 استخدامات) عبر الـwrapper، وPressScale (من widgets) لصفوف الخطة.
+- setup_screen: GlassCard (2)، PressScale (صفوف الكروت والـambient)، زر التحديد.
+- home_cards_screen: كروت بـ_cardDecoration (تعبئة بيضاء 0.05 بحد) مش مُعدّلة بعد.
+
+### لم تتم مراجعته (بعد)
+- **BoxDecorations متبقية:**
+  - plan_screen: 44، 55، 210 (حالة الإنجاز والتحديد: لازم تتراجع قبل أي تحويل)، 
+  - setup_screen: 201، 214 (خلفيات الشيت)، 388 (صورة الخلفية)، 407 (دائرة سماوية صلبة للاختيار)، 590 (حالة التفعيل)، 
+  - home_cards_screen: 115، 196 (_cardDecoration)، 69 (شريط)، 181 (زر تشغيل سماوي صلب).
+  - coptic_screens: 17، 91، 135، 150 (حدود سفلية للصفوف).
+- **Switch / ListTile** في settings_screen: لم تُراجع (كما هو مسجل).
+- **تحقق بصري وتشغيلي:** لا شيء منه تم. Flutter SDK غير متاح.
+
+### حالة الشاشات المجمّعة
+- معدّلة مباشرة: coptic، home_cards، plan، setup (جزئياً: التفاعل فقط).
+- الـBoxDecorations في الأربعة: لم تُصنَّف نهائياً بعد.

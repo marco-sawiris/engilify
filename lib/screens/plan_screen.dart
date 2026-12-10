@@ -6,6 +6,7 @@ import '../bible.dart';
 import '../reading_plan.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 /// قائمة خطط القراءة.
 class PlanScreen extends StatelessWidget {
@@ -190,7 +191,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                     final isDone = AppState.isPlanDayDone(plan.id, d.day);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: GestureDetector(
+                      child: NxPressable(
                         onTap: () {
                           final first = d.refs.first;
                           Navigator.push(

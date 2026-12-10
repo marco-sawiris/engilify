@@ -5,7 +5,7 @@ import '../content/daily_readings.dart';
 import '../feasts.dart';
 import '../reading_plan.dart' show arNum, arDigitsIn, uiNum;
 import '../widgets.dart';
-import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxGlassIconButton, NxPressable;
 
 const _bgDark = Color(0xFF030711);
 const _line = Color(0x3D267AFF);
@@ -84,7 +84,7 @@ class _SynaxariumScreenState extends State<SynaxariumScreen> {
                       for (final m in memorials)
                         Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(m, style: const TextStyle(color: Colors.white, fontSize: 15))),
                     for (var i = 0; i < e.length; i++)
-                      InkWell(
+                      NxPressable(ripple: true, 
                         onTap: () => setState(() => _open = _open == i ? null : i),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
