@@ -28,6 +28,7 @@ import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
 import 'package:engilify/newui/button_board.dart';
 import 'package:engilify/newui/glass_button.dart';
+import 'package:engilify/newui/bible_screen.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -689,6 +690,101 @@ void main() {
   testWidgets('glass navy vs blue', (t) async {
     await shoot(t, 'ag90-glass-navy-vs-blue', const NxGlassCompareBoard());
   });
+
+  testWidgets('ag98 reader glass button', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag98-reader-glassbtn',
+        NxReaderScreen(
+          bookName: book.name,
+          chapter: 1,
+          verses: book.chapters[0],
+          bg: AppState.bgById('ph-sea'),
+          bookmarked: true,
+          tashkeel: true,
+          activeVerse: 1,
+          wordVerse: 1,
+          wordIndex: 2,
+        ));
+  });
+
+  testWidgets('ag104 reader chapter end', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    final short = book.chapters[116];
+    await shoot(
+        t,
+        'ag104-reader-chapterend',
+        NxReaderScreen(
+          bookName: book.name,
+          chapter: 117,
+          verses: short,
+          bg: AppState.bgById('ph-sea'),
+          activeVerse: 1,
+          wordVerse: 1,
+          wordIndex: 0,
+          onPrevChapter: () {},
+          onNextChapter: () {},
+        ));
+  });
+
+  testWidgets('ag99 agpeya glass button', (t) async {
+    late Map<String, dynamic> hours;
+    await t.runAsync(() async {
+      final raw = await rootBundle.loadString('assets/local_content/agpeya_hours.json');
+      hours = (jsonDecode(raw) as Map)['hours'] as Map<String, dynamic>;
+    });
+    await shoot(
+        t,
+        'ag99-agpeya-glassbtn',
+        NxAgpeyaScreen(
+          prayers: nxAgpeyaPrayers(hours),
+          currentId: nxAgpeyaCurrentId(13),
+          bgBlur: 4,
+          bgAsset: 'assets/bg/ph-sea.jpg',
+        ));
+  });
+
+  testWidgets('ag100 module glass button', (t) => shoot(t, 'ag100-module-glassbtn',
+      NxModuleScreen(
+        module: ContentRegistry.byId('agpeya'),
+        lastEntryId: 'agpeya-sext',
+        bookmarked: {'agpeya-veil'},
+        progress: {'agpeya-none': 0.45},
+      )));
+
+  testWidgets('ag101 mangalia glass button',
+      (t) => shoot(t, 'ag101-mangalia-glassbtn', const NxMangaliaScreen()));
+
+  testWidgets('ag102 setup glass button', (t) async {
+    await shoot(
+        t,
+        'ag102-setup-glassbtn',
+        NxSetupScreen(
+          trackTitle: 'مزمور 23 — بصوت بولس ملاك',
+          readerName: 'بولس ملاك',
+          bookName: 'المزامير',
+          chapter: 23,
+          backgrounds: AppState.backgrounds,
+          ambients: AppState.ambients,
+          bgId: AppState.backgrounds.length > 1
+              ? AppState.backgrounds[1].id
+              : AppState.backgrounds.first.id,
+          ambientId: AppState.ambients.isNotEmpty ? AppState.ambients.first.id : 'none',
+          initialStep: 2,
+          onBack: () {},
+          onBg: (_) {},
+          onAmbient: (_) {},
+          onStart: () {},
+        ));
+  });
+
+  testWidgets('ag103 bible glass button',
+      (t) => shoot(t, 'ag103-bible-glassbtn', const BibleNxScreen()));
 
   testWidgets('glass gloss board', (t) async {
     await shoot(t, 'ag97-glass-gloss', const NxGlassGlossBoard());

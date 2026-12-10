@@ -41,6 +41,8 @@ class NxGlassPill extends StatelessWidget {
     this.mode = NxGlassMode.full,
     this.labelShadows,
     this.gloss = NxGloss.full,
+    this.icon,
+    this.pressTilt = true,
   });
 
   final String label;
@@ -51,6 +53,10 @@ class NxGlassPill extends StatelessWidget {
   final NxGlassMode mode;
   final List<Shadow>? labelShadows;
   final NxGloss gloss;
+  final IconData? icon;
+
+  /// الضغط في المصدر بيميل الزر 25°؛ زر التطبيق بيتضغط scale 0.98 بدالها.
+  final bool pressTilt;
 
   double get border => (0.0625 * em).clamp(1.0, 4.0);
 
@@ -59,27 +65,37 @@ class NxGlassPill extends StatelessWidget {
     final b = border;
     final content = Padding(
       padding: EdgeInsets.symmetric(horizontal: 1.5 * em, vertical: 0.875 * em),
-      child: Text(
-        label,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         textDirection: TextDirection.rtl,
-        maxLines: 1,
-        style: TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: em,
-          height: 1.25,
-          fontWeight: FontWeight.w600,
-          color: labelColor,
-          decoration: TextDecoration.none,
-          shadows:
-              labelShadows ??
-              [
-                Shadow(
-                  color: const Color(0x1A000000),
-                  blurRadius: 0.05 * em,
-                  offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
-                ),
-              ],
-        ),
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: em * 1.15, color: labelColor),
+            SizedBox(width: 0.45 * em),
+          ],
+          Text(
+            label,
+            textDirection: TextDirection.rtl,
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: em,
+              height: 1.25,
+              fontWeight: FontWeight.w600,
+              color: labelColor,
+              decoration: TextDecoration.none,
+              shadows:
+                  labelShadows ??
+                  [
+                    Shadow(
+                      color: const Color(0x1A000000),
+                      blurRadius: 0.05 * em,
+                      offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
+                    ),
+                  ],
+            ),
+          ),
+        ],
       ),
     );
 
@@ -122,7 +138,9 @@ class NxGlassPill extends StatelessWidget {
               angle: pressed ? -15 : -45,
               posX: pressed ? 0.50 : (hover ? 0.25 : 0.0),
               posY: pressed ? 0.15 : 0.50,
-              alpha: gloss == NxGloss.full ? 0.5 : 0.25,
+              alpha: gloss == NxGloss.full
+                  ? 0.5
+                  : (pressed && !pressTilt ? 0.45 : 0.25),
               rimOnly: gloss == NxGloss.rim,
             ),
           ),
@@ -131,8 +149,10 @@ class NxGlassPill extends StatelessWidget {
       ],
     );
 
-    final tilt = pressed ? 25 * math.pi / 180 : 0.0;
-    final scale = hover && !pressed ? 0.975 : 1.0;
+    final tilt = pressed && pressTilt ? 25 * math.pi / 180 : 0.0;
+    final scale = pressed && !pressTilt
+        ? 0.98
+        : (hover && !pressed ? 0.975 : 1.0);
     return Transform(
       alignment: Alignment.center,
       // المصدر مفيهوش perspective، فالميل بيقصّر الزر عموديًا من غير تشويه
