@@ -1,41 +1,96 @@
-# New-UI backlog (sections Marco requested)
+# New-UI backlog — Marco's screen list + shared spec
 
-Received through the parent in a stream on 2026-12-10. Order of work set by the parent:
-1) tools capsule (done, phase 4 closed) -> 2) phase 1 Reader Layout (done, verse number fixed)
--> 3) phase 2 Typography + spacing + glass on all surfaces -> 4) the sections below.
+Source: the parent relayed Marco's full spec block on 2026-12-10. This file is the order of work
+for `lib/newui`. Nothing is pushed until all phases are done and Marco approves the renders.
 
-Rules that apply to every screen: only the four colours `#071B3B`, `#030711`, `#20C7E8`, `#123FCE`;
-Cairo for UI, Van Dyck for scripture (Amiri stands in until Marco sends the file); RTL; Glass Cards,
-Glass Buttons, Glass Icon Buttons, Unified Inputs, Progress Components, Unified Headers, Empty States,
-Loading States, Bottom Navigation; uniform spacing; calm transitions; Android 10+ performance;
-all numbers from real app data, never invented.
+## Shared spec (applies to every screen)
 
-## Shared components still to build
-- Empty States (needed by Plans, Search, Bookmarks, Highlights)
-- Loading States
-- Unified Inputs
-- Progress Components
-- Unified Headers (partly exists as `NxTopBar`)
-- Bottom Navigation (`NxNavBar` exists; verify against the four colours)
+**Visual identity.** Dark navy base, cyan accent. Only the four colours `#071B3B`, `#030711`,
+`#20C7E8`, `#123FCE`. No gold, no green, no purple. No new saturated blue: `#123FCE` stays in the
+primary-button gradient and is not turned into a brighter blue elsewhere. Cairo for all UI;
+Van Dyck (a Latin serif font, or the closest available serif) for English scripture; Arabic
+scripture uses Amiri until Marco sends the Arabic scripture face.
 
-## Screens
-- [ ] Statistics / Progress (sec 12) - BLOCKED: no reading-time / minutes / streak data exists in
-      `lib/app_state.dart`. Real data available: `recentReads`, `readChapters`, `bookmarks`,
-      `Highlights`. Waiting on the parent's decision (add time tracking or build from what exists).
-- [ ] Plans (sec 13)
-- [ ] Search (sec 14)
-- [ ] Books screen (sec 15)
-- [ ] Home (sec 16) - work on order and sizes only; the empty-space decision waits for Marco.
-- [ ] Module / lessons (sec 4)
-- [ ] المنجلية hymn library (sec 3)
-- [ ] Settings
-- [ ] Bookmarks sheet - both states: empty and populated
-- [ ] Setup / first-run onboarding (section 2, arrived last): clear steps; narrator chosen through
-      cards; audio preview of the narrator when the feature exists; tidier preferences; clear
-      current/remaining step indicator; fixed easy-to-reach continue button; designed Selected and
-      Unselected states; no repeated information or user fatigue.
+**Liquid glass.** Real glass with calculated blur, quiet transparent borders, no exaggerated glow,
+no distracting gradients. Buttons, cards and icons share one shape language.
+
+**Layout and UX.** One set of margins and gaps, one icon size scale, one radius and one button
+height. Information order fixed per screen. RTL correct. Usable on small screens.
+
+**Functional integrity.** No change to app behaviour, no deleted content, no change to data
+sources, no copy changes except where necessary, every button keeps its original job.
+
+**Method per screen.** Read the current code and understand what the screen does -> review the
+current design and name its weak points -> do the actual redesign -> review the diff -> confirm the
+original behaviour still works -> move to the next screen.
+
+## Status of shared pieces already built
+- `NxSelectionToolbar` / `NxSelectionOverlay` — `lib/newui/selection.dart` (approved shape).
+- `NxToolsCapsule` / `NxToolsSheet` — `lib/newui/tools.dart` (phase 4 closed).
+- `NxReaderScreen` — `lib/newui/reader.dart`, verse number at the line start, legibility scrim +
+  text shadow over backgrounds (ag19).
+- `NxEmptyState` + `NxGlassButton` — `lib/newui/empty.dart`, `widgets.dart` (ag18).
+- Still to build: Loading States, Unified Inputs, Progress Components, unified headers review.
+
+## Phase 1 — the screens Marco named first
+1. [ ] Agpeya / prayers — `agpeya_screen.dart`: distinct header; prayers as ordered visual cards;
+       the existing round Agpeya icons used better; name + time + description on each card; the
+       current or time-appropriate prayer marked without foreign colours; spacing, sizes and
+       transition between prayers; quiet glass on interactive elements.
+2. [ ] Reader — `reader_screen.dart`: scripture text is the centre of the screen; better book and
+       chapter bar; reading controls reorganised; chapter navigation buttons; font/size/settings
+       tools; audio player presentation; glass controls clear but not distracting.
+3. [ ] Setup — `setup_screen.dart`: step order; reader/voice choice; choices as cards; current
+       choice and each step's state clear; continue button and step transition; simple for a new
+       user. Reference detail from the parent: welcome screen with a large mark, big title, two
+       grey lines, small page dots, one wide button («Let's Get Started») and a small link under
+       it; then a step indicator (Step 1/2/3) above a question and wide text-only option cards,
+       with «Other» shaped differently and a small «Skip for now»; narrator choice as a 2x2 card
+       grid, each card with icon, name, one-line description and a small tag, a radio circle,
+       the selected card carrying a cyan border with its icon and tag tinted, everything else
+       neutral, and a fixed bottom button that changes with the selection (disabled ->
+       «Activate 1 Agent»-style enabled state).
+4. [ ] المنجلية — `mangalia_screen.dart`: sections and topics organised; content and titles
+       presented better; content types distinguished visually; hymn and doxology cards; navigation
+       and playback tools where they exist; keep the Coptic character, do not turn it into a
+       generic interface.
+5. [ ] Modules — `module_screen.dart`: module header redesigned; lessons/children presented
+       better; order and completion state clear; cards and images; unified buttons and icons;
+       navigation inside the module.
+
+## Phase 2 — supporting screens
+6. [ ] Bookmarks — `bookmarks_screen.dart`: proper empty state, saved verses presented better,
+       book/chapter information organised, delete / go-to / share buttons where they exist.
+7. [ ] About — `about_screen.dart`: information reorganised; identity, logo and version; info
+       sections and links; unified cards and buttons.
+8. [ ] Placeholders — `placeholders.dart`: one shape for unfinished screens, professional empty
+       states, each section's purpose explained, and avoid copying the same design mechanically
+       into every screen.
+
+## Phase 3 — screens already started
+9. [ ] Home — `home_screen.dart`: hero section review, continue reading, main shortcuts, balance
+       between content and empty space, images and backgrounds.
+10. [ ] Bible — `bible_screen.dart`: Old and New Testament presentation, book cards, search and
+        categories, movement between book and chapter.
+11. [ ] Search — `search_screen.dart`: search field, results presentation, matching words
+        highlighted inside the text, no-results and loading states.
+12. [ ] Reading plans — `plan_screen.dart`: current plan, plan cards, reading progress and daily
+        tasks, unified progress components.
+13. [ ] Statistics — `progress_screen.dart`: statistics presentation, charts and indicators,
+        achievements and reading history, important numbers without clutter. BLOCKED: the app has
+        no reading-time or streak data (`lib/app_state.dart` has `recentReads`, `readChapters`,
+        `bookmarks`, `Highlights`). Waiting on Marco's decision.
+14. [ ] Video diagnostics — `video_diag_screen.dart`: a technical screen, Liquid Glass not
+        required. Only: better information order, clear running/error states, diagnostic data
+        stays easy to read.
+
+## Copy rule
+Any text Marco wrote himself (titles, buttons, messages) is kept exactly, never shortened or
+reworded. Anything he did not write is written by me in short, clear sentences. Empty-state copy
+should reuse strings the app already has (`library_screen.dart`, `highlights.dart`,
+`search_screen.dart`) instead of inventing new wording.
 
 ## Open questions with the parent
-- Van Dyck: font file or the translation? Amiri stands in meanwhile.
 - Statistics data gap (above).
+- Narrator names for the setup screen: Marco's exact names, or placeholder data marked as temporary.
 - Go-ahead to clean out-of-palette colours on the older screens.
