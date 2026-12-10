@@ -48,14 +48,22 @@ class Nx {
   );
 
   /// زجاج هادي: تدرّج شفاف + حد رفيع واحد. الكارت هو الإطار، فممنوع إطار جواه.
-  static BoxDecoration glass({double radius = rCard, double alpha = 0.10}) => BoxDecoration(
+  /// مادة الزجاج المعتمدة من ماركو: تعبئة أبيض 0.20 → 0.05، حد 1px أبيض 0.42،
+  /// وظل 0.10 — مع بلور [glassBlur] في السطح الزجاجي نفسه. مفيش تشبّع.
+  static BoxDecoration glass({double radius = rCard, double alpha = 0.20, double alphaEnd = 0.05}) => BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Colors.white.withValues(alpha: alpha), navyCard.withValues(alpha: 0.55)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white.withValues(alpha: alpha), Colors.white.withValues(alpha: alphaEnd)],
         ),
-        border: Border.all(color: hair),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.42), width: 1),
+        boxShadow: [
+          BoxShadow(
+              color: const Color(0xFF000000).withValues(alpha: 0.10),
+              blurRadius: 6,
+              offset: const Offset(0, 4)),
+        ],
       );
 
   static BoxDecoration solid({double radius = rCard, Color color = navyCard}) =>

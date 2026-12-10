@@ -124,7 +124,7 @@ class NxGlassCard extends StatelessWidget {
   final EdgeInsets padding;
   final double radius;
   final VoidCallback? onTap;
-  /// زجاج حقيقي: بلور 26 + تشبّع 1.8 على اللي ورا الكارت.
+  /// زجاج حقيقي: بلور [Nx.glassBlur] على اللي ورا الكارت، من غير تشبّع.
   final bool frosted;
   const NxGlassCard({
     super.key,
@@ -132,7 +132,7 @@ class NxGlassCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.radius = Nx.rCard,
     this.onTap,
-    this.frosted = false,
+    this.frosted = true,
   });
 
   static List<double> _sat(double s) {
