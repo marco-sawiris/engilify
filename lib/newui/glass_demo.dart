@@ -453,3 +453,145 @@ class NxGlassCompare extends StatelessWidget {
     ]);
   }
 }
+
+/// مادة ماركو المفضلة («قبل») زي ما هي بالظبط + بلور/تشبّع متغيّر.
+/// التعبئة: أبيض gradient 0.20 → 0.05، حد 1px أبيض 0.42، ظل أسود 0.10.
+/// البلور والتشبّع بس هما المتغيّرين.
+class NxGlassOld {
+  static Widget surface({
+    required double radius,
+    required double blur,
+    required double saturate,
+    required Widget child,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ColorFilter.matrix(NxGlass2._saturation(saturate)),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.20),
+                  Colors.white.withValues(alpha: 0.05),
+                ],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.42), width: 1),
+              boxShadow: [
+                BoxShadow(
+                    color: const Color(0xFF000000).withValues(alpha: 0.10),
+                    blurRadius: 6,
+                    offset: const Offset(0, 4)),
+              ],
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ثلاث نسخ جنب بعض على نفس الخلفية: (بلور، تشبّع) لكل نسخة.
+class NxGlassTriptych extends StatelessWidget {
+  const NxGlassTriptych({super.key});
+
+  static const variants = <(String, double, double)>[
+    ('1', 12, 1.0),
+    ('2', 26, 1.8),
+    ('3', 18, 1.4),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Nx.navyDeep,
+      body: Row(children: [
+        for (var i = 0; i < variants.length; i++) ...[
+          if (i > 0) Container(width: 1, color: Colors.white24),
+          Expanded(child: _panel(variants[i])),
+        ],
+      ]),
+    );
+  }
+
+  Widget _panel((String, double, double) v) {
+    final card = Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('كارت',
+            style: TextStyle(
+                color: Nx.ink,
+                fontFamily: 'Cairo',
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                decoration: TextDecoration.none)),
+        const SizedBox(height: 6),
+        Text('بلور ${v.$2.toInt()} · تشبّع ${(v.$3 * 100).toInt()}%',
+            style: TextStyle(
+                color: Nx.ink.withValues(alpha: 0.88),
+                fontFamily: 'Cairo',
+                fontSize: 10.5,
+                height: 1.6,
+                decoration: TextDecoration.none)),
+      ]),
+    );
+    final sheet = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      child: Column(children: [
+        Container(
+            width: 30,
+            height: 3,
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 10),
+        Row(children: [
+          const Icon(Icons.auto_stories_rounded, color: Nx.cyan, size: 16),
+          const SizedBox(width: 7),
+          const Expanded(
+            child: Text('شيت',
+                style: TextStyle(
+                    color: Nx.ink,
+                    fontFamily: 'Cairo',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.none)),
+          ),
+        ]),
+      ]),
+    );
+    return Stack(fit: StackFit.expand, children: [
+      Image.asset('assets/bg/ph-bokeh.jpg', fit: BoxFit.cover),
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          NxGlassOld.surface(radius: 20, blur: v.$2, saturate: v.$3, child: card),
+          const SizedBox(height: 12),
+          NxGlassOld.surface(radius: 22, blur: v.$2, saturate: v.$3, child: sheet),
+          const SizedBox(height: 10),
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                color: Nx.navy.withValues(alpha: 0.55),
+                shape: BoxShape.circle,
+                border: Border.all(color: Nx.cyan.withValues(alpha: 0.6))),
+            child: Text(v.$1,
+                style: const TextStyle(
+                    color: Nx.ink,
+                    fontFamily: 'Cairo',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.none)),
+          ),
+        ]),
+      ),
+    ]);
+  }
+}

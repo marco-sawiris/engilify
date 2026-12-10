@@ -144,19 +144,6 @@ class NxBookmarksScreen extends StatelessWidget {
                       decoration: TextDecoration.none)),
             ]),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-            decoration: BoxDecoration(
-                color: Nx.cyan.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
-            child: const Text('فتح',
-                style: TextStyle(
-                    color: Nx.cyan,
-                    fontFamily: 'Cairo',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.none)),
-          ),
-          const SizedBox(width: 7),
           NxIconButton(
             icon: Icons.close_rounded,
             size: 15,
