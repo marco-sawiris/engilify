@@ -62,7 +62,29 @@ class NxReaderScreen extends StatelessWidget {
       backgroundColor: Nx.navy,
       body: NxBackdrop(
         bg: bg,
-        child: SafeArea(
+        child: Stack(children: [
+          // طبقة قراءة: تغميق هادي تحت النص عشان يفضل هو العنصر البصري الأول،
+          // حتى على خلفية فاتحة زي الضباب. مش تغميق كامل: 0.58 فوق و0.34 في النص.
+          if (bg != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Nx.navy.withValues(alpha: 0.58),
+                        Nx.navyDeep.withValues(alpha: 0.34),
+                        Nx.navyDeep.withValues(alpha: 0.46),
+                      ],
+                      stops: const [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          SafeArea(
           bottom: false,
           child: Column(children: [
             _topBar(),
@@ -88,7 +110,8 @@ class NxReaderScreen extends StatelessWidget {
               ),
             ),
           ]),
-        ),
+          ),
+        ]),
       ),
     );
   }
@@ -160,7 +183,12 @@ class NxReaderScreen extends StatelessWidget {
                   ]),
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
-                  style: Nx.scripture(size: 21, height: 2.0),
+                  style: Nx.scripture(size: 21, height: 2.0).copyWith(shadows: [
+                    Shadow(
+                        color: const Color(0xFF02091A).withValues(alpha: 0.80),
+                        blurRadius: 7,
+                        offset: const Offset(0, 1)),
+                  ]),
                 ),
               ),
             ),

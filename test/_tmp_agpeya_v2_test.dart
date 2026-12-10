@@ -234,4 +234,24 @@ void main() {
           ),
         ),
       ])));
+
+  testWidgets('reader legibility', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag19-reader-legibility',
+        NxReaderScreen(
+          bookName: book.name,
+          chapter: 1,
+          verses: book.chapters[0],
+          bg: AppState.bgById('photo-mist-mountains'),
+          bookmarked: true,
+          tashkeel: true,
+          activeVerse: 1,
+          wordVerse: 1,
+          wordIndex: 2,
+        ));
+  });
 }
