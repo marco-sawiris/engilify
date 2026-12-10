@@ -15,7 +15,7 @@ import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
 import 'nx_port_button.dart';
-import 'setup_screen.dart';
+import 'settings_screen.dart';
 import '../offline.dart';
 import '../media_bridge.dart';
 import '../agpeya_player.dart';
@@ -2623,18 +2623,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => SetupScreen(
-                              track: widget.track ??
-                                  Track(
-                                    id: 'reader-${widget.bookIndex}-${widget.chapter}',
-                                    title: '${book.name} ${arNum(widget.chapter)}',
-                                    subtitle: '—',
-                                    audio: '',
-                                    bookName: book.name,
-                                    chapter: widget.chapter,
-                                    bookIndex: widget.bookIndex,
-                                  ),
-                            ),
+                            builder: (_) => const SettingsScreen(),
                           ),
                         );
                       },

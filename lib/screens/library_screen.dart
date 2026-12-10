@@ -13,9 +13,7 @@ import 'reader_screen.dart';
 class LibraryScreen extends StatefulWidget {
   final int initialTab;
 
-  /// لما تتفتح من زر «عن التطبيق»: تنزل لآخر الصفحة (قسم عن التطبيق) أول ما تبني.
-  final bool scrollToAbout;
-  const LibraryScreen({super.key, this.initialTab = 0, this.scrollToAbout = false});
+  const LibraryScreen({super.key, this.initialTab = 0});
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -25,16 +23,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
   static const _tabs = ['العلامات', 'إحصائيات', 'آخر قراءاتك'];
   late int _tab = widget.initialTab;
   final _ctl = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.scrollToAbout) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_ctl.hasClients) _ctl.jumpTo(_ctl.position.maxScrollExtent);
-      });
-    }
-  }
 
   @override
   void dispose() {
@@ -102,12 +90,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                   ],
                   if (_tab == 2) ..._recent(fg),
-                  const SizedBox(height: 18),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('عن التطبيق', style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w800)),
-                  ),
-                  ...aboutBodyChildren(fg, includeStats: false),
                 ],
               ),
             ),

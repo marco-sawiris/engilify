@@ -9,6 +9,7 @@ import 'package:engilify/screens/home_screen.dart';
 import 'package:engilify/screens/bible_screen.dart';
 import 'package:engilify/screens/about_screen.dart';
 import 'package:engilify/screens/library_screen.dart';
+import 'package:engilify/screens/settings_screen.dart';
 import 'package:engilify/screens/mangalia_screen.dart';
 import 'package:engilify/screens/plan_screen.dart';
 import 'package:engilify/screens/progress_screen.dart';
@@ -38,7 +39,7 @@ void main() {
       'agpeya-prime': EntryScreen(entry: ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.id == 'agpeya-prime')),
       'agpeya-sext': EntryScreen(entry: ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.id == 'agpeya-sext')),
       'library': const LibraryScreen(),
-      'library-about': const LibraryScreen(scrollToAbout: true),
+      'settings': const SettingsScreen(),
       'about': const AboutScreen(),
       'search': const SearchScreen(),
       'mangalia': const MangaliaScreen(),

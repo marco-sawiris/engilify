@@ -34,6 +34,7 @@ import 'package:engilify/newui/bible_screen.dart';
 import 'package:engilify/screens/setup_screen.dart';
 import 'package:engilify/screens/about_screen.dart';
 import 'package:engilify/screens/library_screen.dart';
+import 'package:engilify/screens/settings_screen.dart';
 import 'package:engilify/screens/reader_screen.dart';
 import 'package:engilify/tracks.dart';
 
@@ -885,6 +886,28 @@ void main() {
       await Bible.load();
     });
     await shoot(t, 'ag128-library-stats', const LibraryScreen(initialTab: 1));
+  });
+
+  testWidgets('ag129 settings list', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+    await shoot(t, 'ag129-settings-list', const SettingsScreen());
+  });
+
+  testWidgets('ag130 settings font sheet', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+    await shoot(t, 'ag130-settings-font', const SettingsScreen(), before: (t) async {
+      await t.tap(find.text('الخط'));
+      await t.pump(const Duration(milliseconds: 500));
+      await t.pump(const Duration(milliseconds: 300));
+    });
   });
 
   testWidgets('ag112 four panels',

@@ -117,8 +117,8 @@ class BibleScreen extends StatelessWidget {
                               child: _TextAction(
                                 icon: Icons.info_outline,
                                 title: 'عن التطبيق',
-                                onTap: () => _open(context,
-                                    const LibraryScreen(scrollToAbout: true)),
+                                onTap: () =>
+                                    _open(context, const AboutScreen()),
                               ),
                             ),
                           ],

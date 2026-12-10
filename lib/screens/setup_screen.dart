@@ -12,8 +12,10 @@ import 'reader_screen.dart';
 /// إعداد القراءة — صفحة واحدة بالطول (تنسيق ag66): كارت «كل حاجة جاهزة»،
 /// صفوف الإعدادات، صف حجم الخط، والزر تحت. الصفوف بتفتح الشيت بتاعها.
 class SetupScreen extends StatefulWidget {
-  final Track track;
-  const SetupScreen({super.key, required this.track});
+  /// اختياري: صفحة الإعداد بتتفتح من صفحة القراءة (بمسار) ومن الإعدادات
+  /// (من غير مسار). لو مفيش مسار، صفوف القارئ و«هيقرأ» بتطلع «—».
+  final Track? track;
+  const SetupScreen({super.key, this.track});
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -39,9 +41,9 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   String get _willRead {
-    final b = widget.track.bookName;
+    final b = widget.track?.bookName;
     if (b == null) return '—';
-    return '$b ${widget.track.chapter ?? 1}';
+    return '$b ${widget.track?.chapter ?? 1}';
   }
 
   @override
@@ -108,7 +110,7 @@ class _SetupScreenState extends State<SetupScreen> {
                             fg,
                             Icons.record_voice_over_rounded,
                             'القارئ',
-                            widget.track.subtitle,
+                            widget.track?.subtitle ?? '—',
                           ),
                           _divider(),
                           _row(
@@ -131,7 +133,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         fg,
                         Icons.text_fields_rounded,
                         'حجم الخط',
-                        '${(AppState.fontScale.value * 100).round()}٪',
+                        '\u2066${(AppState.fontScale.value * 100).round()}٪\u2069',
                         onTap: _showFontSheet,
                       ),
                     ),
@@ -151,9 +153,8 @@ class _SetupScreenState extends State<SetupScreen> {
                     icon: Icons.play_arrow_rounded,
                     ink: bg.light ? const Color(0xFF323232) : Colors.white,
                     onTap: () {
-                      final i = widget.track.bookName == null
-                          ? -1
-                          : Bible.indexOfBook(widget.track.bookName!);
+                      final bn = widget.track?.bookName;
+                      final i = bn == null ? -1 : Bible.indexOfBook(bn);
                       if (i < 0) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -167,7 +168,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         MaterialPageRoute(
                           builder: (_) => ReaderScreen(
                             bookIndex: i,
-                            chapter: widget.track.chapter ?? 1,
+                            chapter: widget.track?.chapter ?? 1,
                             track: widget.track,
                           ),
                         ),
@@ -525,16 +526,28 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                   ],
                 ),
-                Slider(
-                  value: AppState.fontScale.value.clamp(0.8, 1.6),
-                  min: 0.8,
-                  max: 1.6,
-                  divisions: 16,
-                  onChanged: (v) {
-                    AppState.setFontScale(v);
-                    setSheet(() {});
-                    setState(() {});
-                  },
+                SliderTheme(
+                  data: SliderThemeData(
+                    activeTrackColor: cyan,
+                    inactiveTrackColor: Colors.white24,
+                    thumbColor: cyan,
+                    overlayColor: cyan.withValues(alpha: 0.16),
+                    trackHeight: 3,
+                    tickMarkShape: SliderTickMarkShape.noTickMark,
+                    thumbShape:
+                        const RoundSliderThumbShape(enabledThumbRadius: 7),
+                  ),
+                  child: Slider(
+                    value: AppState.fontScale.value.clamp(0.8, 1.6),
+                    min: 0.8,
+                    max: 1.6,
+                    divisions: 16,
+                    onChanged: (v) {
+                      AppState.setFontScale(v);
+                      setSheet(() {});
+                      setState(() {});
+                    },
+                  ),
                 ),
                 const Text(
                   'سَبِّحُوا الرَّبَّ يَا كُلَّ الأُمَمِ. جَمِّدُوهُ يَا كُلَّ الشُّعُوبِ.',
