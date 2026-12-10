@@ -21,6 +21,7 @@ import 'package:engilify/newui/bookmarks.dart';
 import 'package:engilify/newui/about.dart';
 import 'package:engilify/newui/agpeya.dart';
 import 'package:engilify/newui/setup.dart';
+import 'package:engilify/newui/mangalia_screen.dart';
 import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
 
@@ -382,6 +383,39 @@ void main() {
   });
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
+
+  testWidgets('mangalia new design', (t) => shoot(t, 'ag67-mangalia', const NxMangaliaScreen()));
+  testWidgets('mangalia bottom', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() async {
+      await t.pumpWidget(host(const NxMangaliaScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    await t.drag(find.byType(ListView), const Offset(0, -560));
+    await t.pump(const Duration(milliseconds: 500));
+    final err = t.takeException();
+    if (err != null) debugPrint('EXC bottom: $err');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('agpeyav2/ag69-mangalia-bottom.png'));
+  });
+
+  testWidgets('mangalia small screen', (t) async {
+    t.view.physicalSize = const Size(720, 1600);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() async {
+      await t.pumpWidget(host(const NxMangaliaScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    final err = t.takeException();
+    if (err != null) debugPrint('EXC small: $err');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('agpeyav2/ag68-mangalia-small.png'));
+  });
 
   for (final st in [0, 1, 2]) {
     testWidgets('setup step $st', (t) async {
