@@ -31,6 +31,7 @@ import 'package:engilify/newui/glass_demo.dart';
 import 'package:engilify/newui/button_board.dart';
 import 'package:engilify/newui/glass_button.dart';
 import 'package:engilify/newui/bible_screen.dart';
+import 'package:engilify/newui/bible_books.dart';
 import 'package:engilify/screens/setup_screen.dart';
 import 'package:engilify/screens/about_screen.dart';
 import 'package:engilify/screens/library_screen.dart';
@@ -945,6 +946,59 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       await t.pump(const Duration(milliseconds: 300));
     });
+  });
+
+  Future<void> seedRecent(WidgetTester t) async {
+    final nowMin = DateTime.now().millisecondsSinceEpoch ~/ 60000;
+    SharedPreferences.setMockInitialValues({
+      'recentReads': <String>[
+        '46|5|${nowMin - 40}',
+        '18|3|${nowMin - 600}',
+        '42|2|${nowMin - 1500}',
+      ],
+      'readChapters': <String>['46:1', '46:2', '46:3', '46:4', '46:5'],
+    });
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+    });
+  }
+
+  /// صور الأسفار بتتحمّل async؛ من غير ده الجولدن بيتصور قبل ما تترسم.
+  Future<void> settleImages(WidgetTester t) async {
+    for (var i = 0; i < 8; i++) {
+      if (imageCache.pendingImageCount == 0 && imageCache.currentSize > 0) break;
+      await t.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+      await t.pump(const Duration(milliseconds: 30));
+    }
+  }
+
+  testWidgets('ag141 bible books', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    await shoot(t, 'ag141-bible-books', const NxBibleBooksScreen(),
+        before: settleImages);
+  });
+
+  testWidgets('ag142 bible books scrolled', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    await shoot(t, 'ag142-bible-books-2', const NxBibleBooksScreen(),
+        before: (t) async {
+      await settleImages(t);
+      await t.drag(find.byType(ListView).first, const Offset(0, -700));
+      await t.pump(const Duration(milliseconds: 400));
+      await settleImages(t);
+    });
+  });
+
+  testWidgets('ag143 bible books nt', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await seedRecent(t);
+    await shoot(t, 'ag143-bible-books-nt', const NxBibleBooksScreen(ot: false),
+        before: settleImages);
   });
 
   testWidgets('ag112 four panels',
