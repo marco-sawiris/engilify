@@ -3,19 +3,18 @@ import 'package:flutter/material.dart';
 import '../newui/glass_button.dart';
 
 /// زر التطبيق: بورت حرفي لزر الزجاج من مرجع ماركو.
-/// كل القيم بـ em جوه NxGlassPill؛ الليبل أبيض على الغامق وغامق على الفاتح.
+/// كل القيم بـ em جوه NxGlassPill؛ الليبل غامق rgba(50,50,50) بظلّه زي المرجع
+/// في كل الحالات (مش بيتغيّر مع الخلفية ولا مع الضغط).
 class NxPortButton extends StatefulWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onTap;
-  final Color ink;
   final double em;
   const NxPortButton({
     super.key,
     required this.label,
     this.icon,
     this.onTap,
-    this.ink = Colors.white,
     this.em = 16,
   });
 
@@ -38,7 +37,7 @@ class _NxPortButtonState extends State<NxPortButton> {
       icon: widget.icon,
       em: widget.em,
       pressed: _down,
-      labelColor: widget.ink,
+      labelColor: const Color(0xFF323232),
       labelShadows: [
         Shadow(
           color: const Color(0x1A000000),

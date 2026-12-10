@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
+import 'package:engilify/widgets.dart' show VideoBackdrop;
 import 'package:engilify/bible.dart';
 import 'package:engilify/screens/agpeya_v2_screen.dart';
 import 'package:engilify/screens/_agpeya_before_tmp.dart' show AgpeyaBeforeScreen;
@@ -29,6 +30,9 @@ import 'package:engilify/newui/glass_demo.dart';
 import 'package:engilify/newui/button_board.dart';
 import 'package:engilify/newui/glass_button.dart';
 import 'package:engilify/newui/bible_screen.dart';
+import 'package:engilify/screens/setup_screen.dart';
+import 'package:engilify/screens/reader_screen.dart';
+import 'package:engilify/tracks.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -743,6 +747,33 @@ void main() {
 
   testWidgets('ag110 inset states',
       (t) => shoot(t, 'ag110-inset-states', const NxInsetEdgeStatesBoard()));
+
+  testWidgets('ag113 shipping setup port', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await t.runAsync(() async {
+      await Bible.load();
+    });
+    await shoot(t, 'ag113-ship-setup', SetupScreen(track: tracks.first));
+  });
+
+  testWidgets('ag114 shipping reader chapter nav', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    late int pi;
+    await t.runAsync(() async {
+      await Bible.load();
+      pi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+      await t.pumpWidget(host(ReaderScreen(bookIndex: pi, chapter: 117)));
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+    });
+    await t.pump(const Duration(milliseconds: 400));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('agpeyav2/ag114-ship-reader.png'));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('ag112 four panels',
       (t) => shoot(t, 'ag112-four-panels', const NxFourPanelBoard()));

@@ -315,7 +315,6 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: NxPortButton(
                     label: 'ابدأ القراءة الآن',
                     icon: Icons.play_arrow_rounded,
-                    ink: bg.light ? const Color(0xFF323232) : Colors.white,
                     onTap: () {
                       final i = widget.track.bookName == null
                           ? -1
