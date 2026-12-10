@@ -8,6 +8,8 @@ import 'package:engilify/app_state.dart';
 import 'package:engilify/screens/agpeya_v2_screen.dart';
 import 'package:engilify/screens/_agpeya_before_tmp.dart' show AgpeyaBeforeScreen;
 import 'package:engilify/newui/sheets.dart';
+import 'package:engilify/newui/selection.dart';
+import 'package:engilify/newui/tokens.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -72,6 +74,34 @@ void main() {
         Positioned.fill(child: Container(color: const Color(0x59000000))),
         sheet,
       ]);
+  testWidgets('selection toolbar', (t) => shoot(t, 'ag10-selection', Stack(children: [
+        AgpeyaV2Screen(
+            mode: AgpeyaV2Mode.reading,
+            audio: AgpeyaV2Audio.none,
+            sections: secs,
+            bg: AppState.bgById('photo-mist-mountains')),
+        Positioned(
+          left: 22,
+          right: 22,
+          top: 700,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            const NxSelectionToolbar(bookmarked: true),
+            const SizedBox(height: 20),
+            NxSelectionOverlay(
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                  child: Text('طُوبَى لِلأَبْرَارِ الَّذِينَ هُمْ فِي وَصَايَاهُ سَالِكُونَ.',
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.justify,
+                      style: Nx.scripture(size: 20, height: 1.9)),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ])));
   testWidgets('bg sheet', (t) => shoot(t, 'ag8-bg-sheet',
       overReader(const NxBackgroundSheet(activeId: 'photo-mist-mountains', family: 'amiri'))));
   testWidgets('ambient sheet', (t) => shoot(t, 'ag9-ambient-sheet',
