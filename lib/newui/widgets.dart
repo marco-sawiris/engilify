@@ -279,6 +279,10 @@ class NxPrimaryButton extends StatefulWidget {
   final VoidCallback? onTap;
   final bool tonal;
   final bool enabled;
+
+  /// سويتش للرندر بس: نسخة من غير الحافة الأبيض واللمعة للمقارنة.
+  static bool rimless = false;
+
   const NxPrimaryButton({
     super.key,
     required this.label,
@@ -315,6 +319,8 @@ class _NxPrimaryButtonState extends State<NxPrimaryButton> {
             mode: NxGlassMode.bare,
             gloss: NxGloss.rim,
             pressTilt: false,
+            showRim: !NxPrimaryButton.rimless,
+            showGloss: !NxPrimaryButton.rimless,
             pressed: _down,
             labelColor: Colors.white.withValues(alpha: on ? 1.0 : 0.35),
             labelShadows: const [

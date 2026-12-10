@@ -711,6 +711,40 @@ void main() {
         ));
   });
 
+  testWidgets('ag105 setup rimless', (t) async {
+    NxPrimaryButton.rimless = true;
+    addTearDown(() => NxPrimaryButton.rimless = false);
+    await shoot(
+        t,
+        'ag105-setup-rimless',
+        NxSetupScreen(
+          trackTitle: 'مزمور 23 — بصوت بولس ملاك',
+          readerName: 'بولس ملاك',
+          bookName: 'المزامير',
+          chapter: 23,
+          backgrounds: AppState.backgrounds,
+          ambients: AppState.ambients,
+          bgId: AppState.backgrounds.length > 1
+              ? AppState.backgrounds[1].id
+              : AppState.backgrounds.first.id,
+          ambientId: AppState.ambients.isNotEmpty ? AppState.ambients.first.id : 'none',
+          initialStep: 2,
+          onBack: () {},
+          onBg: (_) {},
+          onAmbient: (_) {},
+          onStart: () {},
+        ));
+  });
+
+  testWidgets('ag106 bible rimless', (t) async {
+    NxPrimaryButton.rimless = true;
+    addTearDown(() => NxPrimaryButton.rimless = false);
+    await shoot(t, 'ag106-bible-rimless', const BibleNxScreen());
+  });
+
+  testWidgets('ag107 no rim board',
+      (t) => shoot(t, 'ag107-no-rim', const NxGlassNoRimBoard()));
+
   testWidgets('ag104 reader chapter end', (t) async {
     await t.runAsync(() => Bible.load());
     final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));

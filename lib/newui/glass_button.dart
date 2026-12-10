@@ -43,6 +43,8 @@ class NxGlassPill extends StatelessWidget {
     this.gloss = NxGloss.full,
     this.icon,
     this.pressTilt = true,
+    this.showRim = true,
+    this.showGloss = true,
   });
 
   final String label;
@@ -57,6 +59,10 @@ class NxGlassPill extends StatelessWidget {
 
   /// الضغط في المصدر بيميل الزر 25°؛ زر التطبيق بيتضغط scale 0.98 بدالها.
   final bool pressTilt;
+
+  /// الحافة واللمعة — بيتشالوا في نسخة «من غير الخط الأبيض».
+  final bool showRim;
+  final bool showGloss;
 
   double get border => (0.0625 * em).clamp(1.0, 4.0);
 
@@ -120,31 +126,34 @@ class NxGlassPill extends StatelessWidget {
               hover: hover,
               pressed: pressed,
               mode: mode,
+              whiteShadow: showRim,
             ),
           ),
         ),
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _RimPainter(
-              border: b,
-              angle: hover && !pressed ? -125 : -75,
+        if (showRim)
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _RimPainter(
+                border: b,
+                angle: hover && !pressed ? -125 : -75,
+              ),
             ),
           ),
-        ),
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _GlossPainter(
-              border: b,
-              angle: pressed ? -15 : -45,
-              posX: pressed ? 0.50 : (hover ? 0.25 : 0.0),
-              posY: pressed ? 0.15 : 0.50,
-              alpha: gloss == NxGloss.full
-                  ? 0.5
-                  : (pressed && !pressTilt ? 0.45 : 0.25),
-              rimOnly: gloss == NxGloss.rim,
+        if (showGloss)
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _GlossPainter(
+                border: b,
+                angle: pressed ? -15 : -45,
+                posX: pressed ? 0.50 : (hover ? 0.25 : 0.0),
+                posY: pressed ? 0.15 : 0.50,
+                alpha: gloss == NxGloss.full
+                    ? 0.5
+                    : (pressed && !pressTilt ? 0.45 : 0.25),
+                rimOnly: gloss == NxGloss.rim,
+              ),
             ),
           ),
-        ),
         Padding(padding: EdgeInsets.all(b), child: content),
       ],
     );
@@ -211,6 +220,7 @@ class _GlassSurfacePainter extends CustomPainter {
     required this.hover,
     required this.pressed,
     required this.mode,
+    required this.whiteShadow,
   });
 
   final double border;
@@ -218,6 +228,9 @@ class _GlassSurfacePainter extends CustomPainter {
   final bool hover;
   final bool pressed;
   final NxGlassMode mode;
+
+  /// ظل أبيض تحت الزر وقت الضغط — بيتشال لما الحافة تتشال.
+  final bool whiteShadow;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -254,7 +267,9 @@ class _GlassSurfacePainter extends CustomPainter {
         const Color(0x33000000),
       );
       _outer(canvas, rr, 0.225 * em, 0.05 * em, 0, const Color(0x0D000000));
-      _outer(canvas, rr, 0.25 * em, 0, 0, const Color(0xBFFFFFFF));
+      if (whiteShadow) {
+        _outer(canvas, rr, 0.25 * em, 0, 0, const Color(0xBFFFFFFF));
+      }
     } else if (hover) {
       _outer(
         canvas,
@@ -1489,5 +1504,90 @@ class NxGlassGlossBoard extends StatelessWidget {
       color: color,
       decoration: TextDecoration.none,
     ),
+  );
+}
+
+/// نسخة من غير الخط الأبيض: بلور + النص بس. عادي ومضغوط على صورة البحر.
+class NxGlassNoRimBoard extends StatelessWidget {
+  const NxGlassNoRimBoard({super.key});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset('assets/bg/ph-sea.jpg', fit: BoxFit.cover),
+      Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'من غير الخط الأبيض',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'بلور + النص بس · نفس المقاس ونفس ضغطة 0.98',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 10,
+                color: Color(0xB3FFFFFF),
+                decoration: TextDecoration.none,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+              ),
+            ),
+            const SizedBox(height: 40),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _cell('عادي', pressed: false),
+                _cell('مضغوط', pressed: true),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _cell(String caption, {required bool pressed}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NxGlassPill(
+        label: 'ابدأ القراءة',
+        em: 16,
+        mode: NxGlassMode.bare,
+        showRim: false,
+        showGloss: false,
+        pressTilt: false,
+        pressed: pressed,
+        labelColor: Colors.white,
+        labelShadows: const [
+          Shadow(color: Color(0x73000000), blurRadius: 9),
+          Shadow(color: Color(0x4D000000), blurRadius: 2),
+        ],
+      ),
+      const SizedBox(height: 14),
+      Text(
+        caption,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 10,
+          color: Color(0xB3FFFFFF),
+          decoration: TextDecoration.none,
+          shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+        ),
+      ),
+    ],
   );
 }
