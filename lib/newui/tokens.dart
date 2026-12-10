@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../liquid_glass.dart';
+
 import '../app_state.dart';
 
 /// رموز اللغة الجديدة (مواصفات ماركو/شات جي بي تي):
@@ -221,8 +223,8 @@ class NxGlassRim extends CustomPainter {
     );
     final rim = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = Colors.white.withValues(alpha: 0.20);
+      ..strokeWidth = RefGlass.borderWidth
+      ..color = RefGlass.border;
     canvas.drawRRect(rrect, rim);
   }
 

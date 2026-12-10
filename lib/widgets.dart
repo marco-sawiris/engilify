@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 
 import 'app_state.dart';
+import 'liquid_glass.dart';
 import 'offline.dart';
 
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
@@ -37,7 +38,7 @@ class GlassCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 25,
+    this.radius = RefGlass.radius,
     this.strength = 1,
     this.fill = 1.0,
     this.edge,
@@ -63,7 +64,11 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2 * t, sigmaY: 2 * t),
+          // المرجع: blur(4px) → sigma 2.
+          filter: ImageFilter.blur(
+            sigmaX: RefGlass.blurSigma * t,
+            sigmaY: RefGlass.blurSigma * t,
+          ),
           child: Stack(
             children: [
               // تعبئة زجاجية شفافة: بيضاء خفيفة فوق الخلفية المموهة
@@ -71,8 +76,8 @@ class GlassCard extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: r,
-                    // مرجع ماركو (liquid glass): rgba(255,255,255,0.1) مسطّح.
-                    color: Colors.white.withValues(alpha: 0.10 * f),
+                    // المرجع: rgba(255,255,255,0.10).
+                    color: Colors.white.withValues(alpha: RefGlass.fillAlpha * f),
                   ),
                 ),
               ),
@@ -106,9 +111,8 @@ class GlassCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(radius - 1),
                         border: Border.all(
-                          color:
-                              edge ?? Colors.white.withValues(alpha: 0.20),
-                          width: 2,
+                          color: edge ?? RefGlass.border,
+                          width: RefGlass.borderWidth,
                         ),
                       ),
                     ),

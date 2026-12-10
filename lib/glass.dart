@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'liquid_glass.dart';
 
 
 /// خامة زجاج انجيلفاي: بلور حقيقي + طبقة Midnight/Navy شفافة + حد رفيع + إضاءة حافة علوية.
@@ -30,7 +31,7 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blur = liquid ? 2.0 : sigma;
+    final blur = liquid ? RefGlass.blurSigma : sigma;
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
@@ -40,9 +41,7 @@ class GlassPanel extends StatelessWidget {
           margin: liquid ? const EdgeInsets.all(1) : null,
           decoration: BoxDecoration(
             borderRadius: radius,
-            color: liquid
-                ? Colors.white.withValues(alpha: 0.10)
-                : null,
+            color: liquid ? RefGlass.fill : null,
             gradient: liquid
                 ? null
                 : LinearGradient(
@@ -55,10 +54,8 @@ class GlassPanel extends StatelessWidget {
                     ],
                   ),
             border: Border.all(
-              color: liquid
-                  ? Colors.white.withValues(alpha: 0.20)
-                  : cyan.withValues(alpha: 0.45),
-              width: liquid ? 2 : 0.8,
+              color: liquid ? RefGlass.border : cyan.withValues(alpha: 0.45),
+              width: liquid ? RefGlass.borderWidth : 0.8,
             ),
             boxShadow: [
               if (glow != null)
@@ -109,7 +106,7 @@ class GlassSheetPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
       child: GlassPanel(
-        radius: const BorderRadius.all(Radius.circular(25)),
+        radius: const BorderRadius.all(Radius.circular(RefGlass.radius)),
         sigma: 22,
         opacity: 0.62,
         liquid: true,

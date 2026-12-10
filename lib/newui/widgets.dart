@@ -6,6 +6,7 @@ import '../app_state.dart';
 import '../widgets.dart' show BgBackdrop;
 import 'ambient.dart';
 import 'glass_button.dart';
+import '../liquid_glass.dart';
 import 'tokens.dart';
 
 /// خلفية الشاشة الكحلية.
@@ -235,7 +236,7 @@ class NxGlassCard extends StatelessWidget {
     final surface = Container(
       decoration: BoxDecoration(
         borderRadius: br,
-        color: Colors.white.withValues(alpha: 0.10),
+        color: RefGlass.fill,
       ),
       child: Stack(
         children: [
@@ -258,7 +259,10 @@ class NxGlassCard extends StatelessWidget {
           child: BackdropFilter(
             filter: ui.ImageFilter.compose(
               outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
-              inner: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+              inner: ui.ImageFilter.blur(
+                sigmaX: RefGlass.blurSigma,
+                sigmaY: RefGlass.blurSigma,
+              ),
             ),
             child: surface,
           ),
