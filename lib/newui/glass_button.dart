@@ -489,7 +489,7 @@ class NxGlassButtonPortBoard extends StatelessWidget {
         ),
         _panel(
           background: const ColoredBox(color: Nx.navy),
-          height: 132,
+          height: 196,
           children: [
             _state(_label, 'عادي'),
             _state(_label, 'هوفر', hover: true),
@@ -498,7 +498,7 @@ class NxGlassButtonPortBoard extends StatelessWidget {
         const SizedBox(height: 8),
         _panel(
           background: Image.asset(_photo, fit: BoxFit.cover),
-          height: 132,
+          height: 196,
           children: [
             _state(_label, 'عادي'),
             _state(_label, 'هوفر', hover: true),
@@ -693,5 +693,187 @@ class NxGlassButtonZoomBoard extends StatelessWidget {
         ),
       ),
     ],
+  );
+}
+
+/// زر الزجاج المشترك: نفس .glass من مرجع liquid-glass (أبيض 0.10 + بلور 4 +
+/// حافة 2px أبيض 0.20)، وحواف دائرية كاملة زي الزر الأول، ومن غير أي لون.
+class NxGlassSimple extends StatelessWidget {
+  const NxGlassSimple({
+    super.key,
+    required this.label,
+    this.em = 16,
+    this.pressed = false,
+    this.disabled = false,
+  });
+
+  final String label;
+  final double em;
+  final bool pressed;
+  final bool disabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(100);
+    final fill = disabled ? 0.06 : (pressed ? 0.16 : 0.10);
+    final rim = Colors.white.withValues(alpha: disabled ? 0.10 : 0.20);
+    final text = Colors.white.withValues(alpha: disabled ? 0.35 : 1.0);
+    return Transform.scale(
+      scale: pressed ? 0.98 : 1.0,
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 1.5 * em,
+              vertical: 0.875 * em,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: fill),
+              borderRadius: r,
+              border: Border.all(color: rim, width: 2),
+            ),
+            child: Text(
+              label,
+              textDirection: TextDirection.rtl,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: em,
+                height: 1.25,
+                fontWeight: FontWeight.w600,
+                color: text,
+                decoration: TextDecoration.none,
+                shadows: const [
+                  Shadow(color: Color(0x33000000), blurRadius: 6),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// لوحة الزر المشترك: كحلي وصورة، عادي/مضغوط/معطّل، بمقاسه الحقيقي.
+class NxGlassBothBoard extends StatelessWidget {
+  const NxGlassBothBoard({super.key});
+
+  static const _photo = 'assets/bg/ph-sea.jpg';
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Nx.navyDeep,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 30, Nx.gutter, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('زر واحد يرضي المرجعين', size: 15, w: FontWeight.w800),
+              const SizedBox(height: 2),
+              _t(
+                'أبيض 0.10 · بلور 4 · حافة 2px أبيض 0.20 · من غير أي لون · النص أبيض',
+                size: 10,
+                color: Nx.ink70,
+              ),
+            ],
+          ),
+        ),
+        _panel(const ColoredBox(color: Nx.navy), [
+          _cell('عادي'),
+          _cell('مضغوط', pressed: true),
+          _cell('معطّل', disabled: true),
+        ]),
+        const SizedBox(height: 8),
+        _panel(Image.asset(_photo, fit: BoxFit.cover), [
+          _cell('عادي'),
+          _cell('مضغوط', pressed: true),
+          _cell('معطّل', disabled: true),
+        ]),
+        const Spacer(),
+        Container(
+          margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFF030711).withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t(
+                'بيتبع المرجع التاني (.glass) بالحرف: تعبئة 0.10 + بلور 4 + حافة 2px بـ 0.20',
+                size: 9.5,
+              ),
+              _t(
+                'من الأول خدنا شكل الحبة (radius كامل) بس — الكونيك والحافة اللامعة واللمعة الزحف بتتشال',
+                size: 9.5,
+              ),
+              _t(
+                'مضغوط: تعبئة 0.16 + scale 0.98 · معطّل: تعبئة 0.06 وحافة 0.10 ونص 0.35',
+                size: 9.5,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _panel(Widget background, List<Widget> children) => SizedBox(
+    height: 330,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(child: background),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: children,
+        ),
+      ],
+    ),
+  );
+
+  Widget _cell(String caption, {bool pressed = false, bool disabled = false}) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 60,
+            child: Center(
+              child: NxGlassSimple(
+                label: 'ابدأ القراءة',
+                em: 16,
+                pressed: pressed,
+                disabled: disabled,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _t(caption, size: 9.5, color: Nx.ink70),
+        ],
+      );
+
+  static Widget _t(
+    String s, {
+    double size = 11,
+    FontWeight w = FontWeight.w600,
+    Color color = Nx.ink,
+  }) => Text(
+    s,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: size,
+      height: 1.5,
+      fontWeight: w,
+      color: color,
+      decoration: TextDecoration.none,
+    ),
   );
 }
