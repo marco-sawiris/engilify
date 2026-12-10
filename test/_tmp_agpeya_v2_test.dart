@@ -46,6 +46,24 @@ void main() {
       final d = await rootBundle.load('assets/fonts/$f');
       await (FontLoader('Amiri')..addFont(Future.value(d))).load();
     }
+    for (final f in [
+      'Alexandria-300.ttf',
+      'Alexandria-400.ttf',
+      'Alexandria-500.ttf',
+      'Alexandria-800.ttf',
+    ]) {
+      final d = await rootBundle.load('assets/fonts/$f');
+      await (FontLoader('Alexandria')..addFont(Future.value(d))).load();
+    }
+    for (final f in [
+      'ReadexPro-200.ttf',
+      'ReadexPro-400.ttf',
+      'ReadexPro-500.ttf',
+      'ReadexPro-700.ttf',
+    ]) {
+      final d = await rootBundle.load('assets/fonts/$f');
+      await (FontLoader('ReadexPro')..addFont(Future.value(d))).load();
+    }
     await AppState.init();
     final raw = await rootBundle.loadString('assets/local_content/agpeya_hours.json');
     final hours = (jsonDecode(raw) as Map)['hours'] as Map;
@@ -589,6 +607,70 @@ void main() {
 
   testWidgets('button board', (t) async {
     await shoot(t, 'ag83-button-board', const NxButtonBoard());
+  });
+
+  testWidgets('font sheet five chips', (t) async {
+    await t.runAsync(() => Bible.load());
+    final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+    final book = Bible.books[bi];
+    await shoot(
+        t,
+        'ag84-font-sheet-five',
+        Stack(children: [
+          Positioned.fill(
+            child: NxReaderScreen(
+              bookName: book.name,
+              chapter: 23,
+              chapterCount: book.chapters.length,
+              verses: book.chapters[22],
+              onBack: () {},
+              onBookmark: () {},
+              onSearch: () {},
+              onTools: () {},
+              onFont: () {},
+              onSettings: () {},
+              onPrevChapter: () {},
+              onNextChapter: () {},
+            ),
+          ),
+          Positioned.fill(child: Container(color: const Color(0x59000000))),
+          const Positioned.fill(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: NxFontSheet(family: 'alexandria', weightStep: 0),
+            ),
+          ),
+        ]));
+  });
+
+  for (final fam in ['Alexandria', 'ReadexPro']) {
+    testWidgets('reader $fam', (t) async {
+      await t.runAsync(() => Bible.load());
+      final bi = Bible.books.indexWhere((b) => b.name.contains('مزامير'));
+      final book = Bible.books[bi];
+      await shoot(
+          t,
+          'ag85-reader-${fam.toLowerCase()}',
+          NxReaderScreen(
+            bookName: book.name,
+            chapter: 23,
+            chapterCount: book.chapters.length,
+            verses: book.chapters[22],
+            fontFamily: fam,
+            onBack: () {},
+            onBookmark: () {},
+            onSearch: () {},
+            onTools: () {},
+            onFont: () {},
+            onSettings: () {},
+            onPrevChapter: () {},
+            onNextChapter: () {},
+          ));
+    });
+  }
+
+  testWidgets('buttons board', (t) async {
+    await shoot(t, 'ag86-buttons-board', const NxButtonsBoard());
   });
 
   for (final v in [('A', 0.45), ('B', 0.80)]) {
