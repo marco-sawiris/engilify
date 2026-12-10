@@ -9,7 +9,7 @@
 ## الشاشات
 | الشاشة | الحالة | ملاحظات |
 |---|---|---|
-| lib/screens/reader_screen.dart | قيد التصنيف | 15 gesture/ink، 27 BoxDecoration |
+| lib/screens/reader_screen.dart | جزئي | 12 من 15 عنصر تفاعلي اتحولوا لـNxPressable (commit 63cfa4e)؛ 3 مبقوش (سحب، ضغط طويل، حاجز)؛ BoxDecoration (27) لسه؛ كروت (3) لسه |
 
 ## تصنيف عناصر reader_screen.dart (15)
 | السطر | الوظيفة | التصنيف | الإجراء المقترح |
@@ -38,3 +38,7 @@
 
 ## الاختبارات
 - flutter analyze / test / build: لم تُشغّل (Flutter SDK غير متاح في البيئة).
+
+## سجل التنفيذ
+- 067727f: ملف التقدم والتصنيف.
+- 63cfa4e: NxPressable (حركة ضغط بنفس منحنى NxButton، بدون فرض شكل) + تطبيقه على 12 عنصر في reader_screen.dart.
