@@ -85,13 +85,13 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
       ],
       const SizedBox(height: 12),
       aboutSection(fg, 'ماذا يقدّم التطبيق', [
-        'الكتاب المقدس بالعربية (ترجمة سميث فان دايك) مع الترجمة الإنجليزية KJV، تقرأ كل إصحاح وتسمعه.',
-        'أصوات متعددة للقراءة: برسوم القمص إسحق، د. عادل نصحي، الكتاب المقدس الدرامي، والترجمة العربية الجديدة. لكل صوت الأسفار المتاحة له، وتختار بينها من داخل الإصحاح.',
+        'الكتاب المقدس بالعربية بترجمة سميث فان دايك، وبالإنجليزية KJV، مع قراءة وسماع كل إصحاح.',
+        'أصوات قراءة متعددة: برسوم القمص إسحق، د. عادل نصحي، الكتاب المقدس الدرامي، والترجمة العربية الجديدة، مع الأسفار المتاحة لكل صوت وإمكانية الاختيار من داخل الإصحاح.',
         'تفسير القمص تادرس يعقوب ملطي والقمص أنطونيوس فكري لعدد من الأسفار.',
         'الأجبية بنصوصها وبأصوات ستة قراء، ضمن المنجلية.',
-        'التحميل للاستماع بدون إنترنت: اضغط "تحميل" في أي إصحاح أو صلاة. الترجمة العربية الجديدة تُسمع أونلاين فقط.',
+        'التحميل للاستماع دون إنترنت من خلال زر «تحميل» في أي إصحاح أو صلاة، باستثناء الترجمة العربية الجديدة المتاحة للاستماع أونلاين فقط.',
         'أدوات القراءة: سرعة الصوت، مؤقت النوم، وضع التركيز، حجم الخط وسُمكه، التشكيل، تلوين الآيات ونسخها ومشاركتها، البحث، والعلامات.',
-      ]),
+      ], numbered: true),
       const SizedBox(height: 12),
       aboutSection(fg, 'المصادر', [
         'الكتاب المقدس: ترجمة سميث فان دايك، والترجمة الإنجليزية KJV — ملك عام.',
@@ -161,7 +161,7 @@ Widget listenStatsCard(Color fg) {
 Widget aboutP(Color fg, String t) =>
     Text(t, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13.5, height: 1.8));
 
-Widget aboutSection(Color fg, String title, List<String> items) => GlassCard(
+Widget aboutSection(Color fg, String title, List<String> items, {bool numbered = false}) => GlassCard(
       padding: const EdgeInsets.all(15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +195,30 @@ Widget aboutSection(Color fg, String title, List<String> items) => GlassCard(
             ),
           ]),
           const SizedBox(height: 10),
-          for (final t in items) Padding(padding: const EdgeInsets.only(bottom: 8), child: aboutP(fg, t)),
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: numbered
+                  ? Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '${i + 1}. ',
+                            style: const TextStyle(
+                                color: cyan, fontWeight: FontWeight.w800),
+                          ),
+                          TextSpan(text: items[i]),
+                        ],
+                      ),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                          color: fg.withValues(alpha: 0.85),
+                          fontSize: 13.5,
+                          height: 1.8),
+                    )
+                  : aboutP(fg, items[i]),
+            ),
         ],
       ),
     );

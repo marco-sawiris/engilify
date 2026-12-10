@@ -794,6 +794,14 @@ void main() {
     await shoot(t, 'ag120-about', const AboutScreen());
   });
 
+  testWidgets('ag123 about list scrolled', (t) async {
+    VideoBackdrop.showDiagnostics = false;
+    await shoot(t, 'ag123-about-list', const AboutScreen(), before: (t) async {
+      await t.drag(find.byType(ListView).first, const Offset(0, -560));
+      await t.pump(const Duration(milliseconds: 300));
+    });
+  });
+
   testWidgets('ag112 four panels',
       (t) => shoot(t, 'ag112-four-panels', const NxFourPanelBoard()));
 
