@@ -639,14 +639,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
                   child: Container(
                     width: 38,
                     height: 38,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Nx.cyan.withValues(alpha: 0.16),
-                      border: Border.all(
-                        color: Nx.cyan.withValues(alpha: 0.40),
-                        width: 0.9,
-                      ),
-                    ),
+                    alignment: Alignment.center,
                     child: Icon(
                       a.playing
                           ? Icons.pause_rounded
@@ -764,26 +757,12 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
       (Icons.chevron_right_rounded, 'الآية التالية', widget.onNextVerse),
       (Icons.graphic_eq_rounded, 'الأصوات المحيطة', widget.onAmbient),
     ];
-    return Container(
+    return SizedBox(
       height: _playerOpen ? 40 : 30,
-      margin: const EdgeInsets.fromLTRB(10, 4, 10, 2),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.10),
-          width: 0.9,
-        ),
-      ),
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 0.9,
-                height: 16,
-                color: Colors.white.withValues(alpha: 0.10),
-              ),
+            if (i > 0) const SizedBox(width: 4),
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
@@ -835,18 +814,6 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
       height: 28,
       padding: const EdgeInsets.symmetric(horizontal: 9),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: active
-            ? Nx.cyan.withValues(alpha: 0.16)
-            : Colors.white.withValues(alpha: 0.07),
-        border: Border.all(
-          color: active
-              ? Nx.cyan.withValues(alpha: 0.40)
-              : Colors.white.withValues(alpha: 0.14),
-          width: 0.9,
-        ),
-      ),
       child: icon != null
           ? Icon(icon, size: 14, color: active ? Nx.cyan : Nx.ink70)
           : Directionality(

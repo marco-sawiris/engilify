@@ -537,14 +537,9 @@ class _IconTile extends StatelessWidget {
   const _IconTile({required this.icon, this.size = 44, this.radius = 14});
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SizedBox(
     width: size,
     height: size,
-    decoration: BoxDecoration(
-      color: Nx.cyan.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(radius),
-    ),
-    alignment: Alignment.center,
     child: Icon(icon, size: size * 0.48, color: Nx.cyan),
   );
 }

@@ -636,17 +636,9 @@ class NxAgpeyaScreen extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(size / 2),
         onTap: onTap,
-        child: Container(
+        child: SizedBox(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.09),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.16),
-              width: 0.9,
-            ),
-          ),
           child: Icon(icon, size: size * 0.58, color: tint),
         ),
       ),

@@ -133,12 +133,15 @@ class NxGlassSheet extends StatelessWidget {
 /// والقيمة الحالية مكتوبة فوق السلايدر)، + معاينة مباشرة + اختيار الخط.
 class NxFontSheet extends StatefulWidget {
   final double size;
-  final double weight;
+
+  /// رقم درجة الوزن في العيلة المختارة (0 = الأخف). عدد الدرجات بيختلف
+  /// من عيلة لعيلة حسب الأوزان الحقيقية اللي ملفاتها موجودة.
+  final int weightStep;
   final String family;
-  final List<String> families;
+  final List<String>? families;
   final String preview;
   final ValueChanged<double>? onSize;
-  final ValueChanged<double>? onWeight;
+  final ValueChanged<int>? onWeightStep;
   final ValueChanged<String>? onFamily;
 
   /// تغميق تعبئة الشيت (بس) — بيتنقل لـ[NxGlassSheet.fillTint].
@@ -146,14 +149,14 @@ class NxFontSheet extends StatefulWidget {
   const NxFontSheet({
     super.key,
     this.size = 20,
-    this.weight = 0.5,
+    this.weightStep = 0,
     this.family = 'amiri',
     this.fillTint = 0,
-    this.families = const ['cairo', 'amiri', 'almarai'],
+    this.families,
     this.preview =
         'طُوبَى لِلأَبْرَارِ الَّذِينَ هُمْ فِي وَصَايَاهُ سَالِكُونَ.',
     this.onSize,
-    this.onWeight,
+    this.onWeightStep,
     this.onFamily,
   });
 
@@ -163,8 +166,16 @@ class NxFontSheet extends StatefulWidget {
 
 class _NxFontSheetState extends State<NxFontSheet> {
   late double _size = widget.size;
-  late double _weight = widget.weight;
+  late int _step = widget.weightStep;
   late String _family = widget.family;
+
+  /// عائلات الخط بتيجي من سجل `AppState.scriptureFonts`، فأي عيلة جديدة
+  /// بتظهر هنا لوحدها.
+  List<String> get _families =>
+      widget.families ?? [for (final f in AppState.scriptureFonts) f.id];
+
+  /// درجات الوزن الحقيقية للعيلة المختارة.
+  List<(int, String)> get _grades => AppState.scriptureFontById(_family).grades;
 
   /// العائلات بتيجي من سجل `AppState.scriptureFonts` بالترتيب، فأي عيلة
   /// جديدة بتظهر هنا لوحدها. الليبل موضعي: النمط الأول/الثاني/الثالث/…
@@ -192,14 +203,14 @@ class _NxFontSheetState extends State<NxFontSheet> {
     return 'كبير جدًا';
   }
 
-  /// وزن النص في التطبيق 3 درجات بس (خفيف/عادي/عريض)، فالليبل بيتحدد بالدرجة
-  /// اللي السلايدر واقف عليها مش بنص الكلمة.
-  String get _weightLabel =>
-      const ['خفيف', 'عادي', 'عريض'][(_weight * 2).round().clamp(0, 2)];
+  /// اسم درجة الوزن الحقيقية اللي السلايدر واقف عليها في العيلة المختارة.
+  String get _weightLabel => _grades[_step.clamp(0, _grades.length - 1)].$2;
 
   @override
   Widget build(BuildContext context) {
     final family = _familyFont[_family] ?? 'Amiri';
+    final grades = _grades;
+    final step = _step.clamp(0, grades.length - 1);
     return NxGlassSheet(
       title: 'حجم ووزن الخط',
       fillTint: widget.fillTint,
@@ -229,11 +240,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                   fontFamily: family,
                   fontSize: _size,
                   height: 1.9,
-                  fontWeight: const [
-                    FontWeight.w400,
-                    FontWeight.w500,
-                    FontWeight.w700,
-                  ][(_weight * 2).round().clamp(0, 2)],
+                  fontWeight: FontWeight.values[(grades[step].$1 ~/ 100) - 1],
                   color: Nx.ink,
                 ),
               ),
@@ -256,16 +263,18 @@ class _NxFontSheetState extends State<NxFontSheet> {
             _section(
               'وزن النص',
               _weightLabel,
-              _weight,
+              step.toDouble(),
               0,
-              1,
+              (grades.length - 1).toDouble(),
               (v) {
-                setState(() => _weight = v);
-                widget.onWeight?.call(v);
+                final i = v.round();
+                setState(() => _step = i);
+                widget.onWeightStep?.call(i);
               },
               smallA: 17,
               bigA: 17,
               weightPreview: true,
+              divisions: grades.length - 1,
             ),
             const SizedBox(height: 16),
             const Text(
@@ -278,52 +287,68 @@ class _NxFontSheetState extends State<NxFontSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final f in widget.families) ...[
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() => _family = f);
-                        widget.onFamily?.call(f);
-                      },
-                      child: Container(
-                        height: 44,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: _family == f
-                              ? Nx.cyan.withValues(alpha: 0.14)
-                              : Colors.white.withValues(alpha: 0.04),
-                          border: Border.all(
-                            color: _family == f
-                                ? Nx.cyan.withValues(alpha: 0.55)
-                                : Colors.white.withValues(alpha: 0.10),
-                            width: 0.9,
-                          ),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Text(
-                              _familyLabel[f] ?? f,
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontFamily: _familyFont[f] ?? f,
-                                color: _family == f ? Nx.cyan : Nx.ink70,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+            LayoutBuilder(
+              builder: (context, box) {
+                const gap = 8.0;
+                final w = (box.maxWidth - gap * 2) / 3;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final f in _families) ...[
+                      SizedBox(
+                        width: w,
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _family = f;
+                              _step = _step.clamp(
+                                0,
+                                AppState.scriptureFontById(f).gradeCount - 1,
+                              );
+                            });
+                            widget.onFamily?.call(f);
+                          },
+                          child: Container(
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: _family == f
+                                  ? Nx.cyan.withValues(alpha: 0.14)
+                                  : Colors.white.withValues(alpha: 0.04),
+                              border: Border.all(
+                                color: _family == f
+                                    ? Nx.cyan.withValues(alpha: 0.55)
+                                    : Colors.white.withValues(alpha: 0.10),
+                                width: 0.9,
+                              ),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
+                                child: Text(
+                                  _familyLabel[f] ?? f,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontFamily: _familyFont[f] ?? f,
+                                    color: _family == f ? Nx.cyan : Nx.ink70,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  if (f != widget.families.last) const SizedBox(width: 8),
-                ],
-              ],
+                    ],
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -341,6 +366,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
     required double smallA,
     required double bigA,
     bool weightPreview = false,
+    int? divisions,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -411,6 +437,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                         value: v,
                         min: min,
                         max: max,
+                        divisions: divisions,
                         onChanged: onChanged,
                       ),
                     ),
@@ -826,10 +853,10 @@ Future<void> nxShowFontSheet(BuildContext context, {double baseSize = 21}) {
     barrierColor: const Color(0x8A02091A),
     builder: (_) => NxFontSheet(
       size: (baseSize * AppState.fontScale.value).clamp(14.0, 30.0),
-      weight: AppState.fontWeightStep.value / 2,
+      weightStep: AppState.fontWeightStep.value,
       family: AppState.fontFamily.value,
       onSize: (v) => AppState.setFontScale(v / baseSize),
-      onWeight: (w) => AppState.setFontWeightStep((w * 2).round()),
+      onWeightStep: AppState.setFontWeightStep,
       onFamily: AppState.setFontFamily,
     ),
   );

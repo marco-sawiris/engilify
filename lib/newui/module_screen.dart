@@ -205,18 +205,9 @@ class _Hero extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          SizedBox(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(
-              color: Nx.cyan.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: Nx.cyan.withValues(alpha: 0.24),
-                width: 0.9,
-              ),
-            ),
-            alignment: Alignment.center,
             child: Icon(module.icon, color: Nx.cyan, size: 27),
           ),
           const SizedBox(width: 14),
@@ -435,18 +426,9 @@ class _EntryCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
           ] else if (thumb) ...[
-            Container(
+            SizedBox(
               width: 52,
               height: 52,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.10),
-                  width: 0.8,
-                ),
-              ),
-              alignment: Alignment.center,
               child: Icon(Icons.article_rounded, size: 22, color: Nx.ink45),
             ),
             const SizedBox(width: 12),

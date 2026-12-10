@@ -673,6 +673,14 @@ void main() {
     await shoot(t, 'ag86-buttons-board', const NxButtonsBoard());
   });
 
+  testWidgets('buttons over photo', (t) async {
+    await shoot(t, 'ag87-buttons-photo', const NxButtonsOverPhoto());
+  });
+
+  testWidgets('glass button board', (t) async {
+    await shoot(t, 'ag88-glass-button', const NxGlassButtonBoard());
+  });
+
   for (final v in [('A', 0.45), ('B', 0.80)]) {
     testWidgets('font sheet darker ${v.$1}', (t) async {
       await t.runAsync(() => Bible.load());

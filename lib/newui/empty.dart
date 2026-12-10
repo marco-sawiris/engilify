@@ -43,7 +43,10 @@ class NxEmptyState extends StatelessWidget {
                 Nx.navy.withValues(alpha: 0.20),
               ],
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.34), width: 0.9),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.34),
+              width: 0.9,
+            ),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF02091A).withValues(alpha: 0.24),
@@ -57,14 +60,9 @@ class NxEmptyState extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
+                SizedBox(
                   width: 64,
                   height: 64,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Nx.cyan.withValues(alpha: 0.12),
-                    border: Border.all(color: Nx.cyan.withValues(alpha: 0.34), width: 0.9),
-                  ),
                   child: Icon(icon, size: 27, color: Nx.cyan),
                 ),
                 const SizedBox(height: 14),
@@ -97,7 +95,11 @@ class NxEmptyState extends StatelessWidget {
                 ],
                 if (actionLabel != null) ...[
                   const SizedBox(height: 18),
-                  NxGlassButton(label: actionLabel!, icon: Icons.arrow_forward, onTap: onAction),
+                  NxGlassButton(
+                    label: actionLabel!,
+                    icon: Icons.arrow_forward,
+                    onTap: onAction,
+                  ),
                 ],
               ],
             ),

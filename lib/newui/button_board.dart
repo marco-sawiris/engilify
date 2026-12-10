@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
@@ -465,6 +467,458 @@ class NxButtonsBoard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// لوحة القرار التالتة: نفس التلات معالجات، بس على صورة حقيقية من خلفيات
+/// التطبيق (جبال في الضباب) بدل اللون السادة. كل معالجة بتظهر مرتين:
+/// على الصورة زي ما هي، وعلى الصورة مع سكريم غامق ورا الزر.
+class NxButtonsOverPhoto extends StatelessWidget {
+  const NxButtonsOverPhoto({super.key});
+
+  static const _photo = 'assets/bg/photo-mist-mountains.jpg';
+  static const _names = [
+    'تعبئة بيضاء، بدون حد',
+    'زجاج + حافة فاتحة',
+    'تعبئة سماوية، بدون حد',
+  ];
+  static const _states = ['عادي', 'مضغوط', 'معطّل'];
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: Image.asset(_photo, fit: BoxFit.cover)),
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.42),
+                Colors.black.withValues(alpha: 0.10),
+                Colors.black.withValues(alpha: 0.42),
+              ],
+            ),
+          ),
+        ),
+      ),
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 8, Nx.gutter, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'الأزرار على صورة حقيقية (جبال في الضباب)',
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  decoration: TextDecoration.none,
+                  shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'كل معالجة: الصف الأول على الصورة زي ما هي، والتاني بسكريم غامق ورا الزر.',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 10,
+                  height: 1.5,
+                  color: Colors.white.withValues(alpha: 0.85),
+                  decoration: TextDecoration.none,
+                  shadows: const [Shadow(color: Colors.black87, blurRadius: 6)],
+                ),
+              ),
+              const SizedBox(height: 10),
+              for (var s = 0; s < 3; s++) ...[
+                if (s > 0) const SizedBox(height: 10),
+                _section(s),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _section(int style) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+            ),
+            child: Nx.digits(
+              '${style + 1}',
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0A2450),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            _names[style],
+            style: const TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 10.5,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              decoration: TextDecoration.none,
+              shadows: [Shadow(color: Colors.black87, blurRadius: 6)],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 5),
+      _row(style, scrim: false),
+      const SizedBox(height: 5),
+      _row(style, scrim: true),
+    ],
+  );
+
+  Widget _row(int style, {required bool scrim}) => Row(
+    children: [
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) const SizedBox(width: 6),
+        Expanded(
+          child: Column(
+            children: [
+              Container(
+                padding: scrim ? const EdgeInsets.all(3) : EdgeInsets.zero,
+                decoration: scrim
+                    ? BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.34),
+                        borderRadius: BorderRadius.circular(Nx.rBtn + 3),
+                      )
+                    : null,
+                child: _btn(style, i),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                _states[i],
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 9,
+                  height: 1.1,
+                  color: Colors.white.withValues(alpha: 0.85),
+                  decoration: TextDecoration.none,
+                  shadows: const [Shadow(color: Colors.black87, blurRadius: 5)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _btn(int style, int state) {
+    final off = state == 2;
+    final pressed = state == 1;
+    final fg = switch (style) {
+      2 => off ? Colors.white.withValues(alpha: 0.45) : Colors.white,
+      _ => off ? Nx.cyan.withValues(alpha: 0.40) : Nx.cyan,
+    };
+    final fill = switch (style) {
+      0 => Colors.white.withValues(alpha: pressed ? 0.22 : (off ? 0.06 : 0.13)),
+      1 => Colors.white.withValues(alpha: pressed ? 0.20 : (off ? 0.06 : 0.13)),
+      _ => Nx.cyan.withValues(alpha: pressed ? 0.26 : (off ? 0.06 : 0.15)),
+    };
+    final edge = style == 1
+        ? Colors.white.withValues(alpha: pressed ? 0.45 : (off ? 0.14 : 0.34))
+        : null;
+
+    final content = Container(
+      height: Nx.btn,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(Nx.rBtn),
+        border: edge == null ? null : Border.all(color: edge, width: 0.9),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.chevron_left_rounded, size: 17, color: fg),
+            const SizedBox(width: 6),
+            Text(
+              'التالي',
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: fg,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // الزجاج الحقيقي: بلور للصورة اللي وراه، مش تعبئة سادة.
+    if (style != 1) return content;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Nx.rBtn),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: content,
+      ),
+    );
+  }
+}
+
+/// لوحة الزجاج: الزر كزجاج حقيقي (شفافية + بلور + حافة فاتحة) على صورة
+/// حقيقية وعلى الكحلي السادة، وتحتها أرقام الوصفة بالظبط.
+class NxGlassButtonBoard extends StatelessWidget {
+  const NxGlassButtonBoard({super.key});
+
+  static const _photo = 'assets/bg/photo-mist-mountains.jpg';
+  static const _states = ['عادي', 'مضغوط', 'معطّل'];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      // فوق: على الصورة الحقيقية (الجزء الفاتح منها عمدًا)
+      Expanded(
+        flex: 46,
+        child: Stack(
+          children: [
+            // تكبير الكادر على الجزء الفاتح من الصورة، عشان الصفين
+            // يتحطّوا على نفس درجة الإضاءة والمقارنة تبقى عادلة.
+            Positioned.fill(
+              child: ClipRect(
+                child: Transform.scale(
+                  scale: 1.8,
+                  alignment: Alignment.topCenter,
+                  child: Image.asset(_photo, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Nx.gutter, 40, Nx.gutter, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _caption('على صورة حقيقية — زي ما هو', onPhoto: true),
+                    const SizedBox(height: 6),
+                    _row(onPhoto: true),
+                    const SizedBox(height: 10),
+                    _caption(
+                      'نفس الزر + سكريم داخلي 0.18 تحت التعبئة',
+                      onPhoto: true,
+                    ),
+                    const SizedBox(height: 6),
+                    _row(onPhoto: true, inner: 0.18),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      // تحت: على كحلي التطبيق السادة
+      Expanded(
+        flex: 24,
+        child: Container(
+          color: Nx.navy,
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _caption('على الكحلي السادة', onPhoto: false),
+              const SizedBox(height: 8),
+              _row(onPhoto: false),
+            ],
+          ),
+        ),
+      ),
+      // الأرقام
+      Container(
+        width: double.infinity,
+        color: const Color(0xFF061426),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _num('بلور الخلفية: 14'),
+            _num('التعبئة (تدرّج أبيض→أسود): 0.16 → 0.06 → 0.02 → 0.06'),
+            _num('مضغوط: 0.22 → 0.10 → 0.04 → 0.10'),
+            _num('معطّل: 0.05 → 0.02 → 0.01 → 0.02'),
+            _num(
+              'الحافة الفاتحة: أبيض 0.34 (مضغوط 0.45 / معطّل 0.14)، سماكة 0.9',
+            ),
+            _num('لمعة داخلية: أبيض 0.22 من فوق، 1'),
+            _num('النص: سماوي #20C7E8 + ظل أسود 0.45 بلور 4 (عشان الفاتح)'),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _caption(String t, {required bool onPhoto}) => Text(
+    t,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      color: Nx.ink,
+      decoration: TextDecoration.none,
+      shadows: onPhoto
+          ? const [Shadow(color: Colors.black87, blurRadius: 6)]
+          : null,
+    ),
+  );
+
+  Widget _num(String t) => Padding(
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Text(
+      t,
+      textAlign: TextAlign.right,
+      style: TextStyle(
+        fontFamily: 'Cairo',
+        fontSize: 10,
+        height: 1.35,
+        color: Nx.ink.withValues(alpha: 0.72),
+        decoration: TextDecoration.none,
+      ),
+    ),
+  );
+
+  Widget _row({required bool onPhoto, double inner = 0}) => Row(
+    children: [
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            children: [
+              _glass(i, inner: inner),
+              const SizedBox(height: 4),
+              Text(
+                _states[i],
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 9.5,
+                  height: 1.1,
+                  color: Nx.ink.withValues(alpha: 0.80),
+                  decoration: TextDecoration.none,
+                  shadows: onPhoto
+                      ? const [Shadow(color: Colors.black87, blurRadius: 5)]
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+
+  /// الزر الزجاجي: بلور حقيقي للخلفية + تدرّج شفاف + حافة فاتحة + لمعة.
+  Widget _glass(int state, {double inner = 0}) {
+    final pressed = state == 1;
+    final off = state == 2;
+    final stops = switch (state) {
+      1 => const [0.22, 0.10, 0.04, 0.10],
+      2 => const [0.05, 0.02, 0.01, 0.02],
+      _ => const [0.16, 0.06, 0.02, 0.06],
+    };
+    final rim = pressed ? 0.45 : (off ? 0.14 : 0.34);
+    final fg = off ? Nx.cyan.withValues(alpha: 0.42) : Nx.cyan;
+    const r = Nx.rBtn;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(r),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          height: Nx.btn,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(r),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: stops[0]),
+                Colors.white.withValues(alpha: stops[1]),
+                Colors.white.withValues(alpha: stops[2]),
+                Colors.black.withValues(alpha: stops[3]),
+              ],
+              stops: const [0.0, 0.42, 0.72, 1.0],
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: rim),
+              width: 0.9,
+            ),
+          ),
+          child: Stack(
+            children: [
+              if (inner > 0)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: inner),
+                  ),
+                ),
+              // لمعة داخلية رفيعة من فوق
+              Positioned(
+                top: 0.9,
+                left: 12,
+                right: 12,
+                child: Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: off ? 0.08 : 0.22),
+                ),
+              ),
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.chevron_left_rounded, size: 17, color: fg),
+                      const SizedBox(width: 6),
+                      Text(
+                        'التالي',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: fg,
+                          decoration: TextDecoration.none,
+                          shadows: const [
+                            Shadow(color: Colors.black45, blurRadius: 4),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
