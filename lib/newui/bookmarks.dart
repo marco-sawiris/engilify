@@ -11,6 +11,8 @@ import 'widgets.dart';
 class NxBookmarksScreen extends StatelessWidget {
   final List<String> items;
   final String? bgLabel;
+  final bool dark;
+  final Widget? background;
   final void Function(String ref)? onOpen;
   final void Function(String ref)? onRemove;
   final VoidCallback? onOpenBible;
@@ -19,6 +21,8 @@ class NxBookmarksScreen extends StatelessWidget {
     super.key,
     required this.items,
     this.bgLabel,
+    this.dark = false,
+    this.background,
     this.onOpen,
     this.onRemove,
     this.onOpenBible,
@@ -29,8 +33,13 @@ class NxBookmarksScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Nx.navy,
       body: Stack(children: [
-        const Positioned.fill(child: DecoratedBox(decoration: Nx.screen)),
-        const Positioned.fill(child: NxAmbient()),
+        if (background != null)
+          Positioned.fill(child: background!)
+        else ...[
+          Positioned.fill(
+              child: DecoratedBox(decoration: dark ? Nx.screenDarker : Nx.screen)),
+          const Positioned.fill(child: NxAmbient()),
+        ],
         SafeArea(
         bottom: false,
         child: Column(children: [
@@ -158,4 +167,38 @@ class NxBookmarksScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// شريط تنويه صغير بيتحط تحت كل نسخة في صور المقارنة.
+class NxCompareLabel extends StatelessWidget {
+  const NxCompareLabel({super.key, required this.label, required this.hex});
+  final String label;
+  final String hex;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: Colors.black,
+        child: SizedBox(
+          height: 72,
+          child: Center(
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(label,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'Cairo',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.none)),
+              const SizedBox(width: 10),
+              Text(hex,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                      color: Colors.white54,
+                      fontFamily: 'Cairo',
+                      fontSize: 10.5,
+                      decoration: TextDecoration.none)),
+            ]),
+          ),
+        ),
+      );
 }

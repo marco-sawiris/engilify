@@ -15,6 +15,7 @@ import 'package:engilify/newui/audio_player_old_tmp.dart';
 import 'package:engilify/newui/audio_player.dart';
 import 'package:engilify/newui/selection.dart';
 import 'package:engilify/newui/tokens.dart';
+import 'package:engilify/newui/widgets.dart';
 import 'package:engilify/newui/empty.dart';
 import 'package:engilify/newui/bookmarks.dart';
 import 'package:engilify/newui/about.dart';
@@ -268,6 +269,30 @@ void main() {
         'أمثال:3',
         'رومية:8',
       ])));
+
+  testWidgets('bookmarks dark', (t) => shoot(t, 'ag42-bookmarks-dark',
+      const NxBookmarksScreen(items: [
+        'مزامير:23',
+        'يوحنا:3',
+        'إشعياء:53',
+        'أمثال:3',
+        'رومية:8',
+      ], dark: true)));
+  testWidgets('label current', (t) => shoot(t, 'ag43-label-current',
+      const NxCompareLabel(label: 'الحالية', hex: '#0A2450 - #04122A')));
+  testWidgets('label dark', (t) => shoot(t, 'ag44-label-dark',
+      const NxCompareLabel(label: 'أغمق بدرجتين', hex: '#061634 - #01081A')));
+
+  testWidgets('about video', (t) => shoot(t, 'ag45-about-video',
+      const NxAboutScreen(ambient: false, background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg'))));
+  testWidgets('bookmarks video', (t) => shoot(t, 'ag46-bookmarks-video',
+      const NxBookmarksScreen(items: [
+        'مزامير:23',
+        'يوحنا:3',
+        'إشعياء:53',
+        'أمثال:3',
+        'رومية:8',
+      ], background: NxVideoFrame(asset: 'assets/bg/appglow-frame.jpg'))));
 
   testWidgets('about screen', (t) => shoot(t, 'ag22-about', const NxAboutScreen()));
 

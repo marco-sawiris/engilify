@@ -28,6 +28,31 @@ class NxBackdrop extends StatelessWidget {
       : BgBackdrop(bg: bg!, child: child);
 }
 
+/// إطار ثابت من فيديو خلفية التطبيق (bg-glow) مع نفس التعتيم اللي
+/// `BgBackdrop` بيحطه فوق الفيديو (scrim 0.62)، للعرض والمراجعة.
+class NxVideoFrame extends StatelessWidget {
+  const NxVideoFrame({super.key, required this.asset, this.scrim = 0.62});
+  final String asset;
+  final double scrim;
+
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+        Image.asset(asset, fit: BoxFit.cover),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.84 * scrim),
+                Colors.black.withValues(alpha: 0.96 * scrim),
+              ],
+            ),
+          ),
+        ),
+      ]);
+}
+
 /// هيكل الشاشة: شريط علوي ثابت، المحتوى، وشريط سفلي معتم تحته في Column
 /// (مش Stack تحت المحتوى) عشان المحتوى مايتغطاش.
 class NxScaffold extends StatelessWidget {

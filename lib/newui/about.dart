@@ -8,18 +8,23 @@ import 'widgets.dart';
 /// شاشة «عن التطبيق» بالشكل الجديد. كل النصوص جاية من `about_content.dart`
 /// وهي منقولة حرفيًا من الشاشة القديمة — مفيش نص جديد ومفيش نص اتغير.
 class NxAboutScreen extends StatelessWidget {
-  const NxAboutScreen({super.key, this.showBack = true, this.ambient = true});
+  const NxAboutScreen({super.key, this.showBack = true, this.ambient = true, this.background});
 
   final bool showBack;
   /// إضاءة خلفية هادية ورا الكروت عشان الزجاج يبان على الكحلي السادة.
   final bool ambient;
+  /// خلفية بديلة (إطار من فيديو الخلفية) للعرض والمراجعة.
+  final Widget? background;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Nx.navy,
       body: Stack(children: [
-        if (ambient) const Positioned.fill(child: NxAmbient()),
+        if (background != null)
+          Positioned.fill(child: background!)
+        else if (ambient)
+          const Positioned.fill(child: NxAmbient()),
         SafeArea(
         bottom: false,
         child: Column(children: [

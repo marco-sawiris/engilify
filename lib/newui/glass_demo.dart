@@ -434,7 +434,7 @@ class NxGlassRecipe extends StatelessWidget {
                     ]),
                     const SizedBox(height: 12),
                     Text(
-                        'بلور 20 وتشبّع 1.5 من غير تغمييق، وتعبئة أخف عشان الخلفية '
+                        'بلور 20 وتشبّع 1.35 من غير تغمييق، وتعبئة أخف عشان الخلفية '
                         'تعدي، مع rim أبيض من فوق وأزرق من تحت.',
                         style: TextStyle(
                             color: Nx.ink.withValues(alpha: 0.85),
