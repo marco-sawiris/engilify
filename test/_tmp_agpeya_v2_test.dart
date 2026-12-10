@@ -26,6 +26,7 @@ import 'package:engilify/newui/module_screen.dart';
 import 'package:engilify/content/registry.dart';
 import 'package:engilify/widgets.dart' show SectionBackdrop;
 import 'package:engilify/newui/glass_demo.dart';
+import 'package:engilify/newui/button_board.dart';
 
 import 'final_test.dart' show loadCairo, host;
 import 'support/plugin_mocks.dart';
@@ -584,6 +585,10 @@ void main() {
     AppState.setFontFamily('cairo');
     await shoot(t, 'ag81-appfont-mangalia-cairo', const NxMangaliaScreen());
     AppState.setFontFamily('amiri');
+  });
+
+  testWidgets('button board', (t) async {
+    await shoot(t, 'ag83-button-board', const NxButtonBoard());
   });
 
   for (final v in [('A', 0.45), ('B', 0.80)]) {
