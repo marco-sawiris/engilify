@@ -7,6 +7,8 @@ import '../bible.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
+import '../liquid_glass.dart' show RefGlass;
+import '../newui/widgets.dart' show NxPressable;
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -75,7 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Row(children: [
                     Container(
                       width: 38, height: 38,
-                      decoration: BoxDecoration(color: cyan.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: cyan.withValues(alpha: 0.22))),
+                      decoration: RefGlass.glassSurface(12, edge: cyan.withValues(alpha: 0.22)),
                       child: const Icon(Icons.manage_search_rounded, color: cyan, size: 21),
                     ),
                     const SizedBox(width: 11),
@@ -152,7 +154,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     return AnimatedOpacity(
                       opacity: 1,
                       duration: const Duration(milliseconds: 220),
-                      child: GestureDetector(
+                      child: NxPressable(
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(

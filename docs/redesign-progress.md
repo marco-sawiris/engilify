@@ -7,6 +7,7 @@
 - **حاجز (Barrier)**: GestureDetector لإغلاق الشيت. يبقى كما هو.
 
 ## الشاشات
+| lib/screens/search_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | GestureDetector (نتيجة البحث)→NxPressable؛ بادج سماوي (radius 12)→glassSurface بحد سماوي؛ 3 GlassCard عبر الـwrapper |
 | lib/screens/about_screen.dart | منفّذة هيكلياً (بدون تحقق بصري) | 3 GlassCard عبر الـwrapper (CodePen)؛ شارتين سماويتين (radius 10 و12) → glassSurface بحد سماوي محفوظ (التعبئة السماوية اتشالت، والأيقونة سماوية زي الأصل) |
 | lib/screens/settings_screen.dart | مغطّاة بالمكونات المشتركة (تحقق بصري مطلوب) | كارت GlassCard واحد عبر الـwrapper؛ عناصر الإعدادات الداخلية (Switch/ListTile من Material) مش ضمن نطاق InkWell/GestureDetector ولم تُعدّل |
 | lib/newui/home.dart | مغطّاة بالمكونات المشتركة (تحقق بصري مطلوب) | كل الكروت الفعلية NxGlassCard؛ الخلفية المتدرجة (111) وغلاف الكتاب بالصورة (199) مستثناة: خلفية ومحتوى صورة |
@@ -130,3 +131,16 @@
 
 ## الخطوة التالية
 - `search_screen.dart` (1 تفاعلي، 1 BoxDecoration، 1 كارت)، ثم `bookmarks_screen.dart`، ثم `agpeya_screen.dart`، وبعدين باقي الشاشات حسب الترتيب في الـbacklog.
+
+## ملاحظة مراجعة مفتوحة (settings_screen.dart)
+- **Switch و ListTile** في settings_screen.dart **تحتاج مراجعة بصرية ووظيفية** قبل الاعتماد. التغطية بالمكونات المشتركة (GlassCard) لا تعني اكتمال مراجعتها: الـSwitch والـListTile (Material) ما اتعدّلوش ولم يتم التحقق من شكلهم داخل الكارت الزجاجي الجديد.
+
+## الفرق بين الحالات في التوثيق
+- **تعديل مباشر:** تم تحويل عنصر أو سطح في الملف نفسه.
+- **تغطية بالمكونات المشتركة:** الملف يستخدم مكوناً معدّلاً (GlassCard / NxGlassCard / NxPressable) بدون تعديل مباشر فيه.
+- **مراجعة فعلية:** تم التحقق بصرياً ووظيفياً على الجهاز. لم يتم أي منها بعد لأي شاشة.
+
+## search_screen.dart
+- **تعديل مباشر:** نتيجة البحث GestureDetector→NxPressable (ينقل إلى ReaderScreen، نفس onTap)؛ البادج السماوي (radius 12) → glassSurface مع حد سماوي 0.22.
+- **تغطية بالمكونات المشتركة:** 3 GlassCard (strength 0.42 وغيره محفوظ) وNxGlassIconButton لزر المسح.
+- **مراجعة فعلية:** لم تتم بعد.
