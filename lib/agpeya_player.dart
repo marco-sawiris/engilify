@@ -53,6 +53,10 @@ class AgpeyaPlayer {
   Map<String, String> links = {};
   String readerName = '';
 
+  /// لو المستخدم فتح جزء معيّن قبل التشغيل: التشغيل يبدأ من الجزء ده مش من
+  /// آخر موضع محفوظ. بيتصفّر بعد أول استخدام.
+  int? startAtMs;
+
   bool _hooked = false;
   bool _lastPlaying = false;
   int _lastSaved = 0;
@@ -192,11 +196,18 @@ class AgpeyaPlayer {
     final d = await audio.player.getDuration();
     if (d != null && d.inMilliseconds > 0) duration.value = d;
     // نرجع لآخر موضع اتوقفنا فيه، أو لبداية الساعة لو الملف فيه أكتر من صلاة.
+    // ولو المستخدم فتح جزء معيّن قبل التشغيل، بنبدأ من أول الجزء ده.
     final off = kAgpeyaStartOffsets[link] ?? 0;
     final saved = AppState.prefs.getInt(_posKey(entry)) ?? 0;
     final total = d?.inMilliseconds ?? 0;
-    var target = saved > off ? saved : off;
-    if (total > 0 && target >= total - 3000) target = off;
+    final req = startAtMs;
+    startAtMs = null;
+    final target = agpeyaPlayTarget(
+      saved: saved,
+      offset: off,
+      total: total,
+      requested: req,
+    );
     if (target > 0) {
       await audio.seek(Duration(milliseconds: target));
       position.value = Duration(milliseconds: target);
@@ -284,6 +295,22 @@ class AgpeyaPlayer {
 /// الملف assets/agpeya_timings.json فيه أرقام لبعض الساعات، لكنها مش متقاسة
 /// لكل قارئ وطلعت مش مطابقة للتسجيلات، فالشاشة مش بتعتمد عليها دلوقتي
 /// وبتستخدم التقدير من طول نص كل جزء (زي وضع التقدير في شاشة القراءة).
+/// من فين يبدأ التشغيل: الجزء اللي المستخدم فتحه لو موجود، وإلا آخر موضع
+/// محفوظ، وإلا بداية الساعة. (فنكشن نقي عشان يتختبر من غير صوت.)
+int agpeyaPlayTarget({
+  required int saved,
+  required int offset,
+  required int total,
+  int? requested,
+}) {
+  if (requested != null && requested > 0 && (total <= 0 || requested < total - 3000)) {
+    return requested;
+  }
+  var target = saved > offset ? saved : offset;
+  if (total > 0 && target >= total - 3000) target = offset;
+  return target;
+}
+
 class AgpeyaTimings {
   AgpeyaTimings._();
   static Map<String, List<int>>? _cache;
@@ -326,7 +353,13 @@ class AgpeyaTimings {
   static int indexAt(String entry, Duration pos) {
     final s = startsFor(entry);
     if (s == null || s.isEmpty) return -1;
-    final ms = pos.inMilliseconds;
+    return indexIn(s, pos.inMilliseconds);
+  }
+
+  /// رقم الجزء اللي الموضع ده واقف فيه داخل قايمة بدايات. القيم السالبة
+  /// (-1 = الجزء ملوش توقيت) بتتخطى خالص، عشان التظليل ما يعلقش على آخر جزء.
+  static int indexIn(List<int> s, int ms) {
+    if (s.isEmpty) return -1;
     var i = -1;
     for (var k = 0; k < s.length; k++) {
       if (s[k] < 0) continue;

@@ -446,6 +446,11 @@ class _EntryScreenState extends State<EntryScreen> {
     final i = _partAt(p.position.value);
     if (i < 0 || i == _audioPart) return;
     _audioPart = i;
+    // المستخدم فتح جزء والصوت لسه ما وصلوش: التظليل يفضل على اللي فتحه.
+    if (_pendingPart != null) {
+      if (i < _pendingPart!) return;
+      _pendingPart = null;
+    }
     if (mounted) setState(() => _cur = i);
   }
 
@@ -879,11 +884,24 @@ class _EntryScreenState extends State<EntryScreen> {
 
   /// الضغط على جزء بينقل الصوت لبدايته — على التقدير من نص الجزء.
   void _seekToPart(int i) {
+    if (i < 0) return;
+    setState(() => _cur = i);
+    _pendingPart = i;
     final st = _partStarts;
-    if (st == null || i < 0 || i >= st.length) return;
-    if (!AgpeyaPlayer.instance.isThis(widget.entry.id)) return;
-    AgpeyaPlayer.instance.seekTo(Duration(milliseconds: st[i]));
+    if (st == null || i >= st.length) return;
+    final p = AgpeyaPlayer.instance;
+    if (!p.isThis(widget.entry.id)) {
+      // لسه مفيش صوت للساعة دي: بنسجّل الجزء اللي المستخدم فتحه، والتشغيل
+      // هيبدأ من أول الجزء ده بدل ما يكمّل من آخر موضع محفوظ.
+      p.startAtMs = st[i] > 0 ? st[i] : null;
+      return;
+    }
+    if (st[i] >= 0) p.seekTo(Duration(milliseconds: st[i]));
   }
+
+  /// الجزء اللي المستخدم فتحه قبل ما الصوت يشتغل — التظليل بيفضل عليه لحد
+  /// ما الصوت يوصل بدايته، عشان مايقفزش لحظة على آخر الجزء اللي قبله.
+  int? _pendingPart;
 
   final Set<String> _psalmNoticeOk = {};
 
@@ -950,6 +968,15 @@ class _EntryScreenState extends State<EntryScreen> {
     if (i < 0 || i >= secs.length) return;
     setState(() => _cur = i);
     _acc.currentState?.jumpTo(i);
+    _pendingPart = i;
+    final st = _partStarts;
+    if (st == null || i >= st.length || st[i] < 0) return;
+    final p = AgpeyaPlayer.instance;
+    if (p.isThis(widget.entry.id)) {
+      p.seekTo(Duration(milliseconds: st[i]));
+    } else {
+      p.startAtMs = st[i];
+    }
   }
 
   /// شريط تحت القارئ: الجزء اللي بعده بزر واضح، والسابق جنبه، ورقم الجزء الحالي.
