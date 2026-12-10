@@ -8,6 +8,17 @@ import 'tokens.dart';
 /// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
 /// كل المقاسات مبنية على em زي المصدر: em = حجم خط النص.
 /// الزجاج أبيض زي المصدر، ولون النص بس من بالِت التطبيق.
+enum NxGloss {
+  /// زي المصدر: أبيض 0.5 بمزج screen على الجسم كله.
+  full,
+
+  /// نفس اللمعة بس 0.25.
+  soft,
+
+  /// اللمعة على الحرف بس، مفيش حاجة على الجسم.
+  rim,
+}
+
 enum NxGlassMode {
   /// زي المصدر بالحرف: سطح أبيض.
   full,
@@ -29,6 +40,7 @@ class NxGlassPill extends StatelessWidget {
     this.labelColor = Nx.navy,
     this.mode = NxGlassMode.full,
     this.labelShadows,
+    this.gloss = NxGloss.full,
   });
 
   final String label;
@@ -38,6 +50,7 @@ class NxGlassPill extends StatelessWidget {
   final Color labelColor;
   final NxGlassMode mode;
   final List<Shadow>? labelShadows;
+  final NxGloss gloss;
 
   double get border => (0.0625 * em).clamp(1.0, 4.0);
 
@@ -109,6 +122,8 @@ class NxGlassPill extends StatelessWidget {
               angle: pressed ? -15 : -45,
               posX: pressed ? 0.50 : (hover ? 0.25 : 0.0),
               posY: pressed ? 0.15 : 0.50,
+              alpha: gloss == NxGloss.full ? 0.5 : 0.25,
+              rimOnly: gloss == NxGloss.rim,
             ),
           ),
         ),
@@ -437,12 +452,16 @@ class _GlossPainter extends CustomPainter {
     required this.angle,
     required this.posX,
     required this.posY,
+    this.alpha = 0.5,
+    this.rimOnly = false,
   });
 
   final double border;
   final double angle;
   final double posX;
   final double posY;
+  final double alpha;
+  final bool rimOnly;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -454,7 +473,16 @@ class _GlossPainter extends CustomPainter {
     );
     final rr = _pillOf(inner);
     canvas.save();
-    canvas.clipRRect(rr);
+    if (rimOnly) {
+      final band = Path.combine(
+        PathOperation.difference,
+        Path()..addRRect(rr),
+        Path()..addRRect(_pillOf(inner.deflate(3))),
+      );
+      canvas.clipPath(band);
+    } else {
+      canvas.clipRRect(rr);
+    }
     canvas.saveLayer(inner, Paint()..blendMode = BlendMode.screen);
     final w = inner.width;
     final h = inner.height;
@@ -468,12 +496,12 @@ class _GlossPainter extends CustomPainter {
     final shader = LinearGradient(
       begin: _cssAngle(angle),
       end: _cssAngle(angle + 180),
-      colors: const [
-        Color(0x00FFFFFF),
-        Color(0x80FFFFFF),
-        Color(0x80FFFFFF),
-        Color(0x00FFFFFF),
-        Color(0x00FFFFFF),
+      colors: [
+        const Color(0x00FFFFFF),
+        Colors.white.withValues(alpha: alpha),
+        Colors.white.withValues(alpha: alpha),
+        const Color(0x00FFFFFF),
+        const Color(0x00FFFFFF),
       ],
       stops: const [0.0, 0.40, 0.50, 0.55, 1.0],
     ).createShader(box);
@@ -487,7 +515,9 @@ class _GlossPainter extends CustomPainter {
       old.border != border ||
       old.angle != angle ||
       old.posX != posX ||
-      old.posY != posY;
+      old.posY != posY ||
+      old.alpha != alpha ||
+      old.rimOnly != rimOnly;
 }
 
 /// .button-shadow: حلقة رقيقة متبلمة تحت الزر
@@ -1276,6 +1306,144 @@ class NxGlassMultiplyBoard extends StatelessWidget {
             mode: mode,
             pressed: pressed,
             labelColor: Colors.white.withValues(alpha: disabled ? 0.35 : 1.0),
+            labelShadows: _shadow,
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      _t(caption, size: 9, color: Nx.ink70),
+    ],
+  );
+
+  static Widget _t(
+    String s, {
+    double size = 11,
+    FontWeight w = FontWeight.w600,
+    Color color = Nx.ink,
+  }) => Text(
+    s,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: size,
+      height: 1.5,
+      fontWeight: w,
+      color: color,
+      decoration: TextDecoration.none,
+    ),
+  );
+}
+
+/// لوحة اللمعة: 0.25 على الجسم، أو على الحرف بس — نفس الزر الشفاف.
+class NxGlassGlossBoard extends StatelessWidget {
+  const NxGlassGlossBoard({super.key});
+
+  static const _photo = 'assets/bg/ph-sea.jpg';
+  static const _label = 'ابدأ القراءة';
+  static const _shadow = [
+    Shadow(color: Color(0x73000000), blurRadius: 9),
+    Shadow(color: Color(0x4D000000), blurRadius: 2),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Nx.navyDeep,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('اللمعة من غير أي سطح أبيض', size: 15, w: FontWeight.w800),
+              _t(
+                'نفس الزر الشفاف: عادي + مضغوط في كل نسخة',
+                size: 10,
+                color: Nx.ink70,
+              ),
+            ],
+          ),
+        ),
+        _panel(const ColoredBox(color: Nx.navy)),
+        const SizedBox(height: 8),
+        _panel(Image.asset(_photo, fit: BoxFit.cover)),
+        const Spacer(),
+        Container(
+          margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFF030711).withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t(
+                '١ لمعة 0.25 على الجسم · ٢ لمعة على الحرف بس (3px من الحرف)',
+                size: 9.5,
+              ),
+              _t(
+                'الاتنين بنفس البلور ونفس الحافة الكونيك ونفس ميل الضغط',
+                size: 9.5,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _panel(Widget background) => SizedBox(
+    height: 330,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(child: background),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _row('١ — لمعة 0.25', NxGloss.soft),
+            const SizedBox(height: 24),
+            _row('٢ — لمعة على الحرف بس', NxGloss.rim),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _row(String caption, NxGloss gloss) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(
+          right: Nx.gutter,
+          left: Nx.gutter,
+          bottom: 6,
+        ),
+        child: _t(caption, size: 9.5, color: Nx.ink70),
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [_cell('عادي', gloss), _cell('مضغوط', gloss, pressed: true)],
+      ),
+    ],
+  );
+
+  Widget _cell(String caption, NxGloss gloss, {bool pressed = false}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox(
+        height: 52,
+        child: Center(
+          child: NxGlassPill(
+            label: _label,
+            em: 16,
+            mode: NxGlassMode.bare,
+            gloss: gloss,
+            pressed: pressed,
+            labelColor: Colors.white,
             labelShadows: _shadow,
           ),
         ),
