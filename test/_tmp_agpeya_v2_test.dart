@@ -685,6 +685,14 @@ void main() {
     await shoot(t, 'ag89-glass-navy', const NxGlassButtonBoard());
   });
 
+  testWidgets('glass navy vs blue', (t) async {
+    await shoot(t, 'ag90-glass-navy-vs-blue', const NxGlassCompareBoard());
+  });
+
+  testWidgets('circle glass board', (t) async {
+    await shoot(t, 'ag91-circle-glass', const NxCircleGlassBoard());
+  });
+
   for (final v in [('A', 0.45), ('B', 0.80)]) {
     testWidgets('font sheet darker ${v.$1}', (t) async {
       await t.runAsync(() => Bible.load());

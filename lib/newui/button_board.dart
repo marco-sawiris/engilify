@@ -921,3 +921,407 @@ class NxGlassButtonBoard extends StatelessWidget {
     );
   }
 }
+
+/// مقارنة: الزر الزجاجي الكحلي (ag89) جنب الزجاج الأزرق من ألوان التطبيق
+/// (#123FCE و#20C7E8). مفيش أبيض ومفيش أسود في أي منهم.
+class NxGlassCompareBoard extends StatelessWidget {
+  const NxGlassCompareBoard({super.key});
+
+  static const _photo = 'assets/bg/photo-mist-mountains.jpg';
+  static const _states = ['عادي', 'مضغوط', 'معطّل'];
+
+  static const _navy = Color(0xFF071B3B);
+  static const _deep = Color(0xFF030711);
+  static const _cyan = Color(0xFF20C7E8);
+  static const _royal = Color(0xFF123FCE);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Expanded(
+        flex: 48,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ClipRect(
+                child: Transform.scale(
+                  scale: 1.8,
+                  alignment: Alignment.topCenter,
+                  child: Image.asset(_photo, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Nx.gutter, 38, Nx.gutter, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _caption('على صورة حقيقية', onPhoto: true),
+                    const SizedBox(height: 6),
+                    Expanded(child: _columns(onPhoto: true)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Expanded(
+        flex: 28,
+        child: Container(
+          color: Nx.navy,
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _caption('على الكحلي السادة', onPhoto: false),
+              const SizedBox(height: 6),
+              Expanded(child: _columns(onPhoto: false)),
+            ],
+          ),
+        ),
+      ),
+      Container(
+        width: double.infinity,
+        color: _deep,
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _num(
+              'الاتنين: بلور 14 + شفافية بتورّي الصورة من ورا، ومفيش أبيض ولا أسود',
+            ),
+            _num(
+              'كحلي — تعبئة #071B3B ← #030711: 0.45→0.30 | مضغوط 0.55→0.40 | معطّل 0.30→0.18',
+            ),
+            _num('أزرق — تعبئة #123FCE ← #20C7E8: 0.42→0.30 وكحلي 0.14→0.22'),
+            _num(
+              'أزرق مضغوط: 0.52→0.40 و0.20→0.30 | معطّل: 0.26→0.18 و0.08→0.12',
+            ),
+            _num(
+              'الحافة واللمعة والنص: #20C7E8 (حافة 0.22 / مضغوط 0.38 / معطّل 0.10)',
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _caption(String t, {required bool onPhoto}) => Text(
+    t,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      color: Nx.ink,
+      decoration: TextDecoration.none,
+      shadows: onPhoto
+          ? const [Shadow(color: Colors.black87, blurRadius: 6)]
+          : null,
+    ),
+  );
+
+  Widget _num(String t) => Padding(
+    padding: const EdgeInsets.only(bottom: 2),
+    child: Text(
+      t,
+      textAlign: TextAlign.right,
+      style: TextStyle(
+        fontFamily: 'Cairo',
+        fontSize: 9.5,
+        height: 1.3,
+        color: Nx.ink.withValues(alpha: 0.72),
+        decoration: TextDecoration.none,
+      ),
+    ),
+  );
+
+  Widget _columns({required bool onPhoto}) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: _column('كحلي', false, onPhoto)),
+      const SizedBox(width: 10),
+      Expanded(child: _column('أزرق', true, onPhoto)),
+    ],
+  );
+
+  Widget _column(String title, bool blue, bool onPhoto) => Column(
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          color: Nx.ink.withValues(alpha: 0.85),
+          decoration: TextDecoration.none,
+          shadows: onPhoto
+              ? const [Shadow(color: Colors.black87, blurRadius: 5)]
+              : null,
+        ),
+      ),
+      const SizedBox(height: 5),
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) const SizedBox(height: 7),
+        _glass(i, blue: blue),
+        const SizedBox(height: 3),
+        Text(
+          _states[i],
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 9,
+            height: 1.1,
+            color: Nx.ink.withValues(alpha: 0.75),
+            decoration: TextDecoration.none,
+            shadows: onPhoto
+                ? const [Shadow(color: Colors.black87, blurRadius: 5)]
+                : null,
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _glass(int state, {required bool blue}) {
+    final pressed = state == 1;
+    final off = state == 2;
+    final List<Color> colors;
+    if (!blue) {
+      final (a1, a2) = switch (state) {
+        1 => (0.55, 0.40),
+        2 => (0.30, 0.18),
+        _ => (0.45, 0.30),
+      };
+      colors = [
+        _navy.withValues(alpha: a1),
+        _navy.withValues(alpha: a2),
+        _deep.withValues(alpha: a2),
+        _deep.withValues(alpha: a1),
+      ];
+    } else {
+      final (a1, a2) = switch (state) {
+        1 => (0.52, 0.40),
+        2 => (0.26, 0.18),
+        _ => (0.42, 0.30),
+      };
+      final (c1, c2) = switch (state) {
+        1 => (0.20, 0.30),
+        2 => (0.08, 0.12),
+        _ => (0.14, 0.22),
+      };
+      colors = [
+        _royal.withValues(alpha: a1),
+        _royal.withValues(alpha: a2),
+        _cyan.withValues(alpha: c1),
+        _cyan.withValues(alpha: c2),
+      ];
+    }
+    final rim = pressed ? 0.38 : (off ? 0.10 : 0.22);
+    final fg = off ? _cyan.withValues(alpha: 0.40) : _cyan;
+    const r = Nx.rBtn;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(r),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          height: Nx.btn,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(r),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors,
+              stops: const [0.0, 0.40, 0.72, 1.0],
+            ),
+            border: Border.all(color: _cyan.withValues(alpha: rim), width: 0.9),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0.9,
+                left: 12,
+                right: 12,
+                child: Container(
+                  height: 1,
+                  color: _cyan.withValues(
+                    alpha: off ? 0.06 : (pressed ? 0.28 : 0.18),
+                  ),
+                ),
+              ),
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.chevron_left_rounded, size: 17, color: fg),
+                      const SizedBox(width: 6),
+                      Text(
+                        'التالي',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: fg,
+                          decoration: TextDecoration.none,
+                          shadows: [
+                            Shadow(
+                              color: _deep.withValues(alpha: 0.45),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// زر الأيقونة الزجاجي الدائري زي مرجع ماركو: دايرة زجاج شفافة على صورة
+/// فيها تفاصيل، أيقونة بيضاء، من غير حافة ولا تعبئة لون ولا ظل.
+/// الصفوف: تلات قيم بلور × تلات حالات، وتحتهم تلات شفافيات للتعبئة.
+class NxCircleGlassBoard extends StatelessWidget {
+  const NxCircleGlassBoard({super.key});
+
+  static const _photo = 'assets/bg/ph-sea.jpg';
+  static const _states = ['عادي', 'مضغوط', 'معطّل'];
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: Image.asset(_photo, fit: BoxFit.cover)),
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 36, Nx.gutter, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _t('زر الأيقونة الزجاجي — زي المرجع'),
+              const SizedBox(height: 2),
+              _t('دايرة 44، أيقونة بيضاء، من غير حافة ولا ظل', small: true),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final b in [8.0, 12.0, 16.0]) ...[
+                    if (b > 8) const SizedBox(width: 10),
+                    Expanded(child: _blurColumn(b)),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              _t('نفس الزر بمقاس 64 زي المرجع — بلور 12 / 18', small: true),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final b in [12.0, 18.0]) ...[
+                    if (b > 12) const SizedBox(width: 12),
+                    _circle(64, b, 0.10, 0),
+                    const SizedBox(width: 8),
+                    _t('بلور ${b.toInt()}', small: true),
+                  ],
+                  const Spacer(),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _t('تعبئة أبيض 0.06 / 0.10 / 0.14 عند بلور 12', small: true),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final a in [0.06, 0.10, 0.14]) ...[
+                    if (a > 0.06) const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _circle(44, 12, a, 0),
+                          const SizedBox(height: 4),
+                          _t('$a', small: true),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF030711).withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _t(
+                      'مضغوط: تعبئة 0.18 | معطّل: 0.05 والأيقونة 0.40',
+                      small: true,
+                    ),
+                    _t(
+                      'كل الدواير: بلور + تعبئة أبيض، صفر حافة وصفر ظل',
+                      small: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _t(String s, {bool small = false}) => Text(
+    s,
+    textAlign: TextAlign.right,
+    style: TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: small ? 10 : 12,
+      height: 1.5,
+      fontWeight: small ? FontWeight.w600 : FontWeight.w800,
+      color: Colors.white,
+      decoration: TextDecoration.none,
+      shadows: const [Shadow(color: Colors.black87, blurRadius: 6)],
+    ),
+  );
+
+  Widget _blurColumn(double blur) => Column(
+    children: [
+      _t('بلور ${blur.toInt()}', small: true),
+      const SizedBox(height: 6),
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) const SizedBox(height: 10),
+        _circle(44, blur, 0.10, i),
+        const SizedBox(height: 4),
+        _t(_states[i], small: true),
+      ],
+    ],
+  );
+
+  Widget _circle(double size, double blur, double alpha, int state) {
+    final a = state == 1 ? 0.18 : (state == 2 ? 0.05 : alpha);
+    final icon = state == 2
+        ? Colors.white.withValues(alpha: 0.40)
+        : Colors.white;
+    return ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          color: Colors.white.withValues(alpha: a),
+          child: Icon(Icons.play_arrow_rounded, size: size * 0.48, color: icon),
+        ),
+      ),
+    );
+  }
+}
