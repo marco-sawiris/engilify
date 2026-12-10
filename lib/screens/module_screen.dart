@@ -375,10 +375,11 @@ class _EntryScreenState extends State<EntryScreen> {
     if (secs.isEmpty) return null;
     final count = AgpeyaSentenceBlocks.of(secs).length;
     if (count == 0) return null;
+    final url = AgpeyaPlayer.instance.url.value ?? '';
     return agpeyaBlockStarts(
       paragraphCount: count,
-      byAudio: agpeyaMeasuredStarts(AgpeyaPlayer.instance.url.value ?? ''),
-      fromFile: AgpeyaTimings.startsFor(widget.entry.id),
+      byAudio: agpeyaMeasuredStarts(url),
+      fromFile: AgpeyaTimings.blockStartsFor(widget.entry.id, url),
     );
   }
 

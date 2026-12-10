@@ -328,7 +328,6 @@ List<int>? agpeyaBlockStarts({
 
 class AgpeyaTimings {
   AgpeyaTimings._();
-  static Map<String, List<int>>? _cache;
 
   /// تقدير بداية كل جزء من غير توقيتات متقاسة: كل جزء بياخد من مدة الملف
   /// بنسبة طول نصه. بيرجع null لو المدة مش معروفة (بث مباشر من غير مدة).
@@ -348,19 +347,59 @@ class AgpeyaTimings {
     return out;
   }
 
+  static Map<String, dynamic>? _raw;
+
   static Future<void> load() async {
-    if (_cache != null) return;
+    if (_raw != null) return;
     try {
       final raw = await rootBundle.loadString('assets/agpeya_timings.json');
-      final map = json.decode(raw) as Map<String, dynamic>;
-      _cache = map.map((k, v) => MapEntry(k, (v as List).cast<int>()));
+      _raw = json.decode(raw) as Map<String, dynamic>;
     } catch (_) {
-      _cache = {};
+      _raw = <String, dynamic>{};
     }
   }
 
+  static List<int>? _ints(dynamic v) {
+    if (v is! List) return null;
+    final out = <int>[];
+    for (final e in v) {
+      if (e is int) {
+        out.add(e);
+      } else {
+        return null;
+      }
+    }
+    return out;
+  }
+
+  /// «barsoum/03.opus» من رابط التسجيل الكامل.
+  static String? _slugOf(String url) {
+    final seg = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+    if (seg.length < 2) return null;
+    return '${seg[seg.length - 2]}/${seg[seg.length - 1]}';
+  }
+
+  /// فيه خريطة توقيتات مربوطة بتسجيل معيّن للساعة دي؟
+  static bool hasAudioMap(String entry) => _raw?['${entry}__by_audio'] is Map;
+
+  /// توقيتات ساعة معيّنة للتسجيل اللي شغال.
+  ///
+  /// لو الملف فيه خريطة `__by_audio`، التوقيتات بترجع فقط لما التسجيل الشغال
+  /// يكون هو نفسه اللي اتقاس — غير كده null، ومفيش أي توقيتات تتطبق على
+  /// تسجيل تاني. ولو مفيش خريطة (الساعات القديمة) بترجع القايمة العامة.
+  static List<int>? blockStartsFor(String entry, String url) {
+    final map = _raw?['${entry}__by_audio'];
+    if (map is! Map) return startsFor(entry);
+    final slug = _slugOf(url);
+    for (final e in map.entries) {
+      final k = e.key.toString();
+      if (k == url || (slug != null && k == slug)) return _ints(e.value);
+    }
+    return null;
+  }
+
   /// بدايات الأجزاء لصلاة معيّنة، أو null لو لسه مفيش توقيتات.
-  static List<int>? startsFor(String entry) => _cache?[entry];
+  static List<int>? startsFor(String entry) => _ints(_raw?[entry]);
 
   /// رقم الجزء اللي الصوت واقف فيه، أو -1 لو مفيش توقيتات.
   /// القيمة -1 في الملف معناها «الجزء ده ملوش توقيت» — بنتخطاها خالص،

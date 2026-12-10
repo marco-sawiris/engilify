@@ -57,7 +57,10 @@ class _NxAgpeyaBlocksScreenState extends State<NxAgpeyaBlocksScreen> {
   Future<void> _load() async {
     final secs = await AgpeyaContent.sections(widget.entryId) ?? const [];
     await AgpeyaTimings.load();
-    final starts = AgpeyaTimings.startsFor(widget.entryId);
+    final starts = AgpeyaTimings.blockStartsFor(
+      widget.entryId,
+      AgpeyaPlayer.instance.url.value ?? '',
+    );
     final count = AgpeyaSentenceBlocks.of(secs).length;
     if (!mounted) return;
     setState(() {
