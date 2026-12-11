@@ -7,6 +7,7 @@ import '../reading_plan.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
 import '../newui/widgets.dart' show NxPressable;
+import '../liquid_glass.dart' show RefGlass;
 
 /// قائمة خطط القراءة.
 class PlanScreen extends StatelessWidget {
@@ -42,7 +43,7 @@ class PlanScreen extends StatelessWidget {
                           child: Row(children: [
                             Container(
                               width: 48, height: 50,
-                              decoration: BoxDecoration(color: cyan.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(15), border: Border.all(color: cyan.withValues(alpha: 0.23))),
+                              decoration: RefGlass.glassSurface(15, edge: cyan.withValues(alpha: 0.23)),
                               child: const Icon(Icons.calendar_month_rounded, color: cyan, size: 24),
                             ),
                             const SizedBox(width: 12),
@@ -53,7 +54,7 @@ class PlanScreen extends StatelessWidget {
                             ])),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                              decoration: BoxDecoration(color: cyan.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(11)),
+                              decoration: RefGlass.glassSurface(11),
                               child: Text('${Plans.all.fold<int>(0, (sum, p) => sum + p.total)} يوم', style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w800)),
                             ),
                           ]),

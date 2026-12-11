@@ -236,3 +236,12 @@
 - BoxDecorations المتبقية في plan / setup / home_cards / coptic: لسه (مسجلة في القسم السابق).
 - باقي الشاشات حسب الـbacklog: لسه.
 - **نقطة الاستكمال:** ابدأ بـ plan_screen BoxDecorations (44، 55، 210) مع الحفاظ على حالة الإنجاز، ثم setup_screen، ثم home_cards_screen، ثم coptic_screens.
+
+
+## plan_screen.dart (منفّذة هيكلياً، بدون تحقق بصري)
+- **تعديل مباشر:**
+  - أيقونة التقويم 48×50 (cyan .11، radius 15، حد cyan .23) → glassSurface(15, edge: cyan .23).
+  - شريحة عدد الأيام (cyan .10، radius 11، بدون حد) → glassSurface(11).
+- **مستثنى بسبب الحالة:** خلية اليوم 30×30 (`isDone`): التعبئة cyan .22 عند الإنجاز مقابل white .08 للباقي. ده دلالة إنجاز، والزجاج الشفاف بيقلل تمييزها. **لم تتغير.**
+- **تغطية بالمكونات المشتركة:** GlassCard عبر الـwrapper (radius 17، 23، وغيرهم).
+- **لم يتم التحقق:** بصرياً أو تشغيلياً.
