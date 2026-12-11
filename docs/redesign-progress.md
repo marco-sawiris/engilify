@@ -320,3 +320,23 @@
 - sheets.dart (ملف مشترك): 5 GestureDetector للاختيارات (خط/خلفية/عائلة الخط/أصوات) → NxPressable. onTap والـchild محفوظين، وحالات الاختيار (الـdecorations) مستثناة. NxGlassSheet (blur 38) سليم.
 - **تأثير مشترك:** sheets.dart بيُستخدم في شيتات القراءة والخلفية والأصوات. التعديل rename فقط، من غير تغيير الشكل.
 - لم يتم التحقق بصرياً أو تشغيلياً.
+
+
+## lib/widgets.dart (ملف مشترك كبير): جزء منفّذ + جزء مؤجّل بسبب الاستخدام المشترك
+### منفّذ فعلاً
+- 3 GestureDetector → NxPressable (سطر 75 الكارت المحاط بالـBackdrop، 509 تنقّل فيديو-التشخيص، 564 اختيار بـbehavior).
+- 2 InkWell → NxPressable (سطر 1000 بـNoSplash وhighlight محفوظ = noSplash، سطر 1297 بـborderRadius).
+- import: `NxPressable` اتضاف لـ`show` في سطر استيراد newui/widgets.dart.
+- الأقواس متوازنة. لم يتم التحقق بصرياً أو تشغيلياً.
+
+### مؤجّل: ودجيت الزجاج القديمة داخل lib/widgets.dart (تعديل مشترك حساس)
+| الودجت | BackdropFilter sigma | الاستخدامات | ملاحظة |
+|---|---|---|---|
+| GlassButton (79) | 12 | 2 (home_screen) | يحتاج توحيد مع NxButton |
+| GlassSheet (269) | 16 | 8 في 4 ملفات (commentary، module، reader، prayer_options) | **شيتات مستخدمة في شاشات خلصت**، لازم wrapper بنفس الـAPI |
+| LiquidGlass (723) | 16 | 0 | غير مستخدم (dead code) |
+| LiquidGlassConic (855) | 14 | 3 (home_v2، home_cards) | home_cards خلص |
+| GlassLens (1016) | 2 | 3 (module، reader) | شاشات خلصت |
+| GlassIconButton (1293) | 8 | 2 (bookmarks، plan) | يستخدم NxPressable بالفعل، محتاج توحيد الـBlur مع NxGlassIconButton |
+- **القرار المطلوب قبل التنفيذ:** إما wrappers تحافظ على الـAPI (آمن)، أو استبدال مباشر (يحتاج تعديل كل استدعاء). سأختار الـwrappers لأن شاشات خلصت بتستخدمها.
+- **نقطة الاستكمال:** توحيد GlassSheet وGlassLens كـwrappers على NxGlassCard/glassSurface، مع مراجعة reader وmodule وprayer_options وcommentary.

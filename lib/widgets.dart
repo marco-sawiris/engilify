@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'app_state.dart';
 import 'liquid_glass.dart';
 import 'offline.dart';
-import 'newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
+import 'newui/widgets.dart' show NxGlassIconButton, NxGlassCard, NxPressable;
 
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
 /// المثنى بيلغي الرقم خالص: «مقطعان» مش «2 مقطعان».
@@ -72,7 +72,7 @@ class GlassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(height / 2);
-    return GestureDetector(
+    return NxPressable(
       onTap: onTap,
       child: ClipRRect(
         borderRadius: r,
@@ -506,7 +506,7 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
               : Align(
                   alignment: Alignment.bottomCenter,
                   child: SafeArea(
-                    child: GestureDetector(
+                    child: NxPressable(
                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoDiagScreen())),
                      child: Container(
                       margin: const EdgeInsets.all(8),
@@ -561,7 +561,7 @@ class ReaderPetals extends StatelessWidget {
         children: List.generate(names.length, (i) {
           final on = i == selected;
           final img = images[i];
-          return GestureDetector(
+          return NxPressable(
             behavior: HitTestBehavior.opaque,
             onTap: () => onSelect(i),
             child: SizedBox(
@@ -997,10 +997,10 @@ class GlassLens extends StatelessWidget {
     final inner = BorderRadius.all(Radius.circular(radius.topLeft.x > 8 ? radius.topLeft.x - 8 : 0));
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         borderRadius: radius,
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.06),
         child: Container(
           height: height,
@@ -1294,7 +1294,7 @@ class GlassIconButton extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
         child: Material(
           color: Colors.transparent,
-          child: InkWell(
+          child: NxPressable(
             onTap: onTap,
             borderRadius: radius,
             child: Container(
