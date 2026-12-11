@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../audio.dart';
 import '../glass.dart';
+import '../liquid_glass.dart' show RefGlass;
 import '../widgets.dart';
 import '../newui/widgets.dart' show NxPressable;
 
@@ -48,15 +49,13 @@ class ThemeOptions extends StatelessWidget {
           },
           child: Container(
             height: 68,
-            decoration: BoxDecoration(
-              color: on
-                  ? cyan.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: on ? cyan : Colors.white.withValues(alpha: 0.12),
-              ),
-            ),
+            decoration: on
+              ? BoxDecoration(
+                  color: cyan.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: cyan))
+              : RefGlass.glassSurface(16,
+                  edge: Colors.white.withValues(alpha: 0.12)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -113,17 +112,13 @@ class FontOptions extends StatelessWidget {
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: f.id == font.id
-                        ? cyan.withValues(alpha: 0.20)
-                        : Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: f.id == font.id
-                          ? cyan
-                          : Colors.white.withValues(alpha: 0.12),
-                    ),
-                  ),
+                  decoration: f.id == font.id
+                        ? BoxDecoration(
+                            color: cyan.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: cyan))
+                        : RefGlass.glassSurface(20,
+                            edge: Colors.white.withValues(alpha: 0.12)),
                   child: Text(fontLabelOf(f.id),
                       style: TextStyle(
                         fontFamily: f.family,
@@ -161,16 +156,13 @@ class FontOptions extends StatelessWidget {
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: i == step
-                        ? cyan.withValues(alpha: 0.20)
-                        : Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                        color: i == step
-                            ? cyan
-                            : Colors.white.withValues(alpha: 0.12)),
-                  ),
+                  decoration: i == step
+                        ? BoxDecoration(
+                            color: cyan.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: cyan))
+                        : RefGlass.glassSurface(18,
+                            edge: Colors.white.withValues(alpha: 0.12)),
                   child: Text(AppState.gradeLabel(i),
                       style: TextStyle(
                         fontFamily: 'Cairo',
@@ -339,13 +331,12 @@ class SoundOptions extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: appButtonHeight),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: on
-              ? cyan.withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: on ? cyan : Colors.white24),
-        ),
+        decoration: on
+            ? BoxDecoration(
+                color: cyan.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: cyan))
+            : RefGlass.glassSurface(20, edge: Colors.white24),
         child: Text(label,
             style: TextStyle(
               fontFamily: 'Cairo',
