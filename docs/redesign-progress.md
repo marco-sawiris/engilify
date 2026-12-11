@@ -394,3 +394,25 @@
 - الرفع: غير ممكن من البيئة (لا توجد بيانات اعتماد: لا GH_TOKEN، لا credential helper، لا gh CLI). ولم يُطلب token داخل المحادثة.
 - الـpatches الكاملة (27) في `/mnt/user-data/outputs/push-ready/` للتطبيق على جهاز المستخدم.
 - **لم يُشغّل:** flutter pub get، flutter analyze، flutter test، Release Build (Flutter SDK غير متاح).
+
+
+## مراجعة الإغلاق الأخيرة (فحص ساكن + تعديلات محدودة)
+### Switch / ListTile (الملفات الأربعة)
+- **reader_screen.dart (3 Switch):** اتضاف لها activeTrackColor وinactiveThumbColor وinactiveTrackColor بنفس ألوان الـSwitch في sheets.dart (cyan/white). الـcallbacks (AppState.setTashkeel / setFocusMode) ما اتغيرتش.
+- **video_diag_screen.dart (2 SwitchListTile):** نفس الألوان بـNx.cyan. الـimport لـNx اتضاف.
+- **sheets.dart (1 Switch):** كان متسق بالفعل، ما اتغيرش.
+- **module_screen.dart (3 ListTile) + reader_screen.dart (2 ListTile للمؤقت):** **مستثنين بالوظيفة**: صفوف قوائم داخل شيتات، ليها تخطيط leading/title/trailing، واستبدالها بـNxPressable هيغيّر التخطيط. تموج Material متسق مع باقي القوائم.
+
+### مراجعة كل التفاعلات الخام في الـ37 (بعد الفحص)
+- المتبقي كله له سبب وظيفي: محركات المكونات (NxButton، NxPressable، NxGlassCard، NxGlassIconButton)، وتحديد الآيات (ضغط طويل)، وسحب المشغل، وحاجز الإغلاق في القارئ، وصفوف ListTile في الشيتات.
+- لا يوجد IconButton ولا Material buttons متبقية في الـ37 ملف.
+
+### فحص ساكن للـBuild والـAPI
+- كل الـshow-lists بتشاور على أسماء معرّفة فعلاً.
+- كل رمز مشترك (NxPressable، NxGlassCard، NxGlassIconButton، RefGlass، Nx، NxButton، NoSplash) له import في كل ملف بيستخدمه.
+- ما فيش بقايا من refactors سابقة (لا `_down` في PressScale، ولا TweenAnimationBuilder في glass_button).
+- نتائج الفحص الثلاثة اتحققت منها: كلها false positives (تعريف بـtypes عامة، ملف غير متصل بالتطبيق، وذكر في تعليق).
+
+### لم يُختبر
+- flutter pub get / analyze / test / build: لم تُشغّل (Flutter SDK غير متاح).
+- المراجعة البصرية على الجهاز: لم تُعمل.

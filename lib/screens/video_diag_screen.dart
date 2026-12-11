@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../newui/glass_button.dart';
+import '../newui/tokens.dart' show Nx;
 
 /// شاشة تشخيص الفيديو: معزولة تمامًا، من غير بلور ولا زجاج ولا صوت محيطي.
 class VideoDiagScreen extends StatefulWidget {
@@ -117,11 +118,15 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
           ]),
           SwitchListTile(
             dense: true,
+            activeColor: Nx.cyan,
+            activeTrackColor: Nx.cyan.withValues(alpha: 0.35),
+            inactiveThumbColor: Colors.white70,
+            inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
             value: platformView,
             onChanged: (x) => setState(() => platformView = x),
             title: Text(platformView ? 'view: PlatformView (SurfaceView)' : 'view: Texture (default)', style: mono),
           ),
-          SwitchListTile(dense: true, value: loop, onChanged: (x) => setState(() => loop = x), title: const Text('looping', style: mono)),
+          SwitchListTile(dense: true, activeColor: Nx.cyan, activeTrackColor: Nx.cyan.withValues(alpha: 0.35), inactiveThumbColor: Colors.white70, inactiveTrackColor: Colors.white.withValues(alpha: 0.12), value: loop, onChanged: (x) => setState(() => loop = x), title: const Text('looping', style: mono)),
           Row(children: [
             NxButton(label: 'Open + play', onTap: _open),
             const SizedBox(width: 8),

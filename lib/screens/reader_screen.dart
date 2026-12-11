@@ -2057,6 +2057,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             Switch(
                               value: on,
                               activeThumbColor: accentNow(),
+                              inactiveThumbColor: Colors.white70,
+                              activeTrackColor: accentNow().withValues(alpha: 0.35),
+                              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
                               onChanged: AppState.setTashkeel,
                             ),
                           ],
@@ -2091,6 +2094,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             Switch(
                               value: on,
                               activeThumbColor: accentNow(),
+                              inactiveThumbColor: Colors.white70,
+                              activeTrackColor: accentNow().withValues(alpha: 0.35),
+                              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
                               onChanged: AppState.setFocusMode,
                             ),
                           ],
@@ -2267,6 +2273,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     AnimatedSwitcher(
                       duration: motion(context, 180),
                       transitionBuilder: (w, a) => FadeTransition(
+                        opacity: a,
                                                 child: ScaleTransition(
                           scale: Tween(begin: 0.8, end: 1.0).animate(a),
                           child: w,
@@ -2402,6 +2409,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 color: e.value,
                               ),
                               child: AnimatedOpacity(
+                                opacity: picked == e.key ? 1 : 0,
                                 duration: motion(ctx, 180),
                                                                 child: const Icon(
                                   Icons.check_rounded,
@@ -3680,6 +3688,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                               Switch(
                                                 value: on,
                                                 activeThumbColor: accentNow(),
+                              inactiveThumbColor: Colors.white70,
+                              activeTrackColor: accentNow().withValues(alpha: 0.35),
+                              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
                                                 onChanged: AppState.setTashkeel,
                                               ),
                                             ],
