@@ -5,6 +5,19 @@ import '../app_state.dart';
 import '../widgets.dart';
 import '../newui/widgets.dart' show NxPressable;
 
+/// متوسط سطوع بوستر خلفيات الفيديو (٠–٢٥٥) — مقاس بالكود من ملفات
+/// assets/bg نفسها، مش تقدير.
+const Map<String, double> _videoThumbLum = <String, double>{
+  'rv-clouds': 151.7,
+  'v-blue': 28.4,
+  'v-appglow': 11.9,
+  'rv-earth': 10.1,
+  'rv-nightrain2': 44.8,
+  'rv-night': 29.4,
+  'v-icon': 53.1,
+  'rv-bible': 63.6,
+};
+
 class BgPicker extends StatefulWidget {
   final VoidCallback onPick;
 
@@ -206,6 +219,35 @@ class BgPickerState extends State<BgPicker> {
   /// عشان الصورة تقرا كمربّع مش مستطيل طويل (طلب ماركو، ٤ ديسمبر).
   Widget _bgCard(BgTheme b, String sel) {
     final on = b.id == sel;
+    final isVideo = b.video != null;
+
+    // الصورة/الفيديو في طبقة لوحدها: الفيديو الغامق بيتفتح شوية في الكارت بس
+    // عشان المستخدم يشوف هو بيختار إيه (المعاينة الحقيقية بتفضل زي ما هي).
+    Widget media = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (b.asset != null)
+          Image.asset(b.asset!, fit: BoxFit.cover)
+        else
+          ColoredBox(color: b.color ?? const Color(0xFF0B1220)),
+        if (b.preview != null) _PreviewLoop(asset: b.preview!),
+      ],
+    );
+    // متوسط سطوع بوستر كل خلفية فيديو، مقاس من الملفات نفسها (٠–٢٥٥).
+    // اللي تحت ٧٠ بيتفتح في كارت الاختيار بس عشان المستخدم يشوف هو بيختار
+    // إيه؛ الفيديوهات الفاتحة بتتساب زي ما هي (ماركو: الصور واضحة).
+    if (isVideo && (_videoThumbLum[b.id] ?? 100) < 70) {
+      media = ColorFiltered(
+        colorFilter: const ColorFilter.matrix(<double>[
+          1.5, 0, 0, 0, 20, //
+          0, 1.5, 0, 0, 20, //
+          0, 0, 1.5, 0, 20, //
+          0, 0, 0, 1, 0, //
+        ]),
+        child: media,
+      );
+    }
+
     return NxPressable(
       onTap: () {
         AppState.setBg(b.id);
@@ -218,67 +260,81 @@ class BgPickerState extends State<BgPicker> {
             color: on ? accentNow() : Colors.white24,
             width: on ? 2 : 1,
           ),
-          image: b.asset != null
-              ? DecorationImage(image: AssetImage(b.asset!), fit: BoxFit.cover)
-              : null,
           color: b.color,
         ),
-        child: Stack(
-          children: [
-            if (b.preview != null)
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: _PreviewLoop(asset: b.preview!),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: Stack(
+            children: [
+              Positioned.fill(child: media),
+              if (isVideo)
+                Positioned(
+                  top: 6,
+                  left: 6,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withValues(alpha: 0.45),
+                      border: Border.all(color: Colors.white54),
+                    ),
+                    child: const Icon(
+                      Icons.play_arrow_rounded,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              ),
-            if (on)
+              if (on)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: accentNow(),
+                    ),
+                    child: const Icon(
+                      Icons.check,
+                      size: 14,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
               Positioned(
-                top: 6,
-                right: 6,
+                left: 0,
+                right: 0,
+                bottom: 0,
                 child: Container(
-                  width: 20,
-                  height: 20,
+                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: accentNow(),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.62),
+                      ],
+                    ),
                   ),
-                  child: const Icon(Icons.check, size: 14, color: Colors.black),
+                  child: Text(
+                    b.label.replaceAll(' (فيديو)', ''),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(13),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.62),
-                    ],
-                  ),
-                ),
-                child: Text(
-                  b.label.replaceAll(' (فيديو)', ''),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -318,7 +374,6 @@ class BgPickerState extends State<BgPicker> {
     );
   }
 }
-
 
 /// لون النص الثاني جوه اللوحات الزجاجية، حسب خلفية القراءة (فاتحة ولا غامقة).
 Color sheetInkSoft() => AppState.bgById(AppState.bgId.value).light

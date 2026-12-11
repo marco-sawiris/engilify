@@ -6,7 +6,6 @@ import 'package:video_player/video_player.dart';
 import 'screens/video_diag_screen.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-
 import 'app_state.dart';
 import 'liquid_glass.dart';
 import 'offline.dart';
@@ -15,7 +14,13 @@ import 'newui/widgets.dart' show NxGlassIconButton, NxGlassCard, NxPressable;
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
 /// المثنى بيلغي الرقم خالص: «مقطعان» مش «2 مقطعان».
 /// الأرقام لاتينية في السطور الصغيرة لأن الهندي ٥ بيتقري ٠ في القاهرة.
-String pluralCount(int n, {required String one, required String two, required String few, required String many}) {
+String pluralCount(
+  int n, {
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+}) {
   if (n == 1) return '1 $one';
   if (n == 2) return two;
   if (n >= 3 && n <= 10) return '$n $few';
@@ -93,7 +98,10 @@ class GlassButton extends StatelessWidget {
                   Colors.white.withValues(alpha: 0.055),
                 ],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.50), width: 1.0),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.50),
+                width: 1.0,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.white.withValues(alpha: 0.25),
@@ -118,11 +126,16 @@ class GlassButton extends StatelessWidget {
                   child: Container(
                     height: height * 0.42,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(height / 2)),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(height / 2),
+                      ),
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.white.withValues(alpha: 0.42), Colors.white.withValues(alpha: 0)],
+                        colors: [
+                          Colors.white.withValues(alpha: 0.42),
+                          Colors.white.withValues(alpha: 0),
+                        ],
                       ),
                     ),
                   ),
@@ -143,7 +156,10 @@ class GlassButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: midnight.withValues(alpha: 0.55),
-                      border: Border.all(color: cyan.withValues(alpha: 0.45), width: 1),
+                      border: Border.all(
+                        color: cyan.withValues(alpha: 0.45),
+                        width: 1,
+                      ),
                     ),
                     child: Icon(icon, size: height * 0.36, color: Colors.white),
                   ),
@@ -161,7 +177,12 @@ class BgBackdrop extends StatelessWidget {
   final BgTheme bg;
   final Widget child;
   final bool glow;
-  const BgBackdrop({super.key, required this.bg, required this.child, this.glow = false});
+  const BgBackdrop({
+    super.key,
+    required this.bg,
+    required this.child,
+    this.glow = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -189,11 +210,18 @@ class BgBackdrop extends StatelessWidget {
               colors: bg.light
                   ? [
                       Colors.white.withValues(alpha: 0.42 * bg.scrim),
-                      Colors.white.withValues(alpha: 0.80 * bg.scrim)
+                      Colors.white.withValues(alpha: 0.80 * bg.scrim),
                     ]
                   : [
-                      Colors.black.withValues(alpha: (bg.video != null ? 0.84 : 0.46) * bg.scrim),
-                      Colors.black.withValues(alpha: (bg.video != null ? 0.96 : 0.84) * bg.scrim)
+                      // الفيديو كان متغطي بـ٠٫٨٤/٠٫٩٦ فماكانش بيبان خالص (شكوى
+                      // ماركو ١١ ديسمبر). بقى قريب من الصور، والتغميق الزيادة
+                      // بقه من اختيار المستخدم (تغميق الخلفية).
+                      Colors.black.withValues(
+                        alpha: (bg.video != null ? 0.45 : 0.46) * bg.scrim,
+                      ),
+                      Colors.black.withValues(
+                        alpha: (bg.video != null ? 0.72 : 0.84) * bg.scrim,
+                      ),
                     ],
             ),
           ),
@@ -206,12 +234,18 @@ class BgBackdrop extends StatelessWidget {
               valueListenable: AppState.bgTint,
               builder: (context, tint, _) => IgnorePointer(
                 child: Container(
-                  color: (tint == 1 ? const Color(0xFF020B1F) : Colors.black).withValues(alpha: AppState.dimAlpha[dim.clamp(0, 3)]),
+                  color: (tint == 1 ? const Color(0xFF020B1F) : Colors.black)
+                      .withValues(alpha: AppState.dimAlpha[dim.clamp(0, 3)]),
                 ),
               ),
             ),
           ),
-        if (glow) const CyanGlow(alignment: Alignment.topCenter, size: 460, opacity: 0.20),
+        if (glow)
+          const CyanGlow(
+            alignment: Alignment.topCenter,
+            size: 460,
+            opacity: 0.20,
+          ),
         child,
       ],
     );
@@ -227,13 +261,20 @@ Color accentNow() => accentOn(AppState.bgById(AppState.bgId.value));
 Color textOn(BgTheme bg, {double alpha = 1}) =>
     (bg.light ? const Color(0xFF0B1220) : lbni).withValues(alpha: alpha);
 
-Color subtleOn(BgTheme bg) => bg.light ? const Color(0xFF0B1220).withValues(alpha: 0.65) : lbni.withValues(alpha: 0.72);
+Color subtleOn(BgTheme bg) => bg.light
+    ? const Color(0xFF0B1220).withValues(alpha: 0.65)
+    : lbni.withValues(alpha: 0.72);
 
 class TopBar extends StatelessWidget {
   final String title;
   final List<Widget> actions;
   final Color color;
-  const TopBar({super.key, required this.title, this.actions = const [], this.color = Colors.white});
+  const TopBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.color = Colors.white,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -244,10 +285,16 @@ class TopBar extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         Expanded(
-          child: Text(title,
-              style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w700),
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: color,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.right,
+          ),
         ),
         ...actions,
       ],
@@ -258,6 +305,7 @@ class TopBar extends StatelessWidget {
 /// Frosted sheet used by every bottom picker, so the photo behind stays visible.
 class GlassSheet extends StatelessWidget {
   final Widget child;
+
   /// على الخلفيات الفاتحة: تعبئة بيضاء أكتر عشان النص الغامق يتقري فوق الصفحة المموهة.
   final bool light;
   const GlassSheet({super.key, required this.child, this.light = false});
@@ -278,7 +326,9 @@ class GlassSheet extends StatelessWidget {
                 Colors.white.withValues(alpha: light ? 0.80 : 0.09),
               ],
             ),
-            border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.28))),
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
+            ),
           ),
           child: child,
         ),
@@ -295,7 +345,12 @@ class VideoFill extends StatelessWidget {
   final double width;
   final double height;
   final Widget child;
-  const VideoFill({super.key, required this.width, required this.height, required this.child});
+  const VideoFill({
+    super.key,
+    required this.width,
+    required this.height,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -346,7 +401,8 @@ class _SharedVideo {
 
   static Future<VideoPlayerController?> get(String asset) {
     final ok = _map[asset];
-    if (ok != null && ok.value.isInitialized && !ok.value.hasError) return Future.value(ok);
+    if (ok != null && ok.value.isInitialized && !ok.value.hasError)
+      return Future.value(ok);
     return _pending[asset] ??= _open(asset);
   }
 
@@ -359,9 +415,11 @@ class _SharedVideo {
       final c = local != null
           ? VideoPlayerController.file(local, videoPlayerOptions: opts)
           : hosted
-              ? VideoPlayerController.networkUrl(Uri.parse(asset),
-                  videoPlayerOptions: opts)
-              : VideoPlayerController.asset(asset, videoPlayerOptions: opts);
+          ? VideoPlayerController.networkUrl(
+              Uri.parse(asset),
+              videoPlayerOptions: opts,
+            )
+          : VideoPlayerController.asset(asset, videoPlayerOptions: opts);
       // التهيئة بتتفتح مرة واحدة ونتيجتها محفوظة: لو المهلة عدّت بنستنى التهيئة
       // تخلص لوحدها وبعدها بنقفل، لأن dispose على متحكم لسه بيتهيّأ مسار كراش نيتف.
       final init = c.initialize();
@@ -376,11 +434,13 @@ class _SharedVideo {
         error.value = null;
         Future<void>.delayed(const Duration(seconds: 4), () {
           if (c.value.isInitialized && c.value.position == Duration.zero) {
-            error.value = 'video initialized but not advancing: playing=${c.value.isPlaying} size=${c.value.size}';
+            error.value =
+                'video initialized but not advancing: playing=${c.value.isPlaying} size=${c.value.size}';
           }
         });
         c.addListener(() {
-          if (c.value.hasError) error.value = 'video error: ${c.value.errorDescription}';
+          if (c.value.hasError)
+            error.value = 'video error: ${c.value.errorDescription}';
         });
         return c;
       } catch (e) {
@@ -395,7 +455,6 @@ class _SharedVideo {
     return null;
   }
 
-
   static void resumeAll() {
     for (final c in _map.values) {
       if (c.value.isInitialized) c.play();
@@ -409,7 +468,8 @@ class _SharedVideo {
   }
 }
 
-class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserver {
+class _VideoBackdropState extends State<VideoBackdrop>
+    with WidgetsBindingObserver {
   VideoPlayerController? _c;
 
   @override
@@ -488,42 +548,68 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
           child: Transform.scale(
             scale: kBgVideoZoom,
             alignment: Alignment.bottomCenter,
-            child: Stack(fit: StackFit.expand, children: [
-              if (widget.poster != null) Image.asset(widget.poster!, fit: BoxFit.cover),
-              if (c != null && c.value.isInitialized)
-                VideoFill(
-                  width: c.value.size.width,
-                  height: c.value.size.height,
-                  child: VideoPlayer(c),
-                ),
-            ]),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (widget.poster != null)
+                  Image.asset(widget.poster!, fit: BoxFit.cover),
+                if (c != null && c.value.isInitialized)
+                  VideoFill(
+                    width: c.value.size.width,
+                    height: c.value.size.height,
+                    child: VideoPlayer(c),
+                  ),
+              ],
+            ),
           ),
         ),
         ValueListenableBuilder<String?>(
           valueListenable: _SharedVideo.error,
-          builder: (context, e, _) => (e == null || !kDebugMode || !VideoBackdrop.showDiagnostics)
+          builder: (context, e, _) =>
+              (e == null || !kDebugMode || !VideoBackdrop.showDiagnostics)
               ? const SizedBox.shrink()
               : Align(
                   alignment: Alignment.bottomCenter,
                   child: SafeArea(
                     child: NxPressable(
-                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VideoDiagScreen())),
-                     child: Container(
-                      margin: const EdgeInsets.all(8),
-                      padding: const EdgeInsets.all(8),
-                      color: Colors.black87,
-                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        const Text('تعذر تشغيل الخلفية المتحركة، اتستخدمت الصورة الثابتة بدالها. اضغط للتفاصيل.',
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(color: Colors.white, fontSize: 12, decoration: TextDecoration.none, fontFamily: 'Cairo')),
-                        const SizedBox(height: 4),
-                        Text(e,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            textDirection: TextDirection.ltr,
-                            style: const TextStyle(color: Colors.white54, fontSize: 9, decoration: TextDecoration.none)),
-                      ]),
-                    ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const VideoDiagScreen(),
+                        ),
+                      ),
+                      child: Container(
+                        margin: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(8),
+                        color: Colors.black87,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            const Text(
+                              'تعذر تشغيل الخلفية المتحركة، اتستخدمت الصورة الثابتة بدالها. اضغط للتفاصيل.',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                decoration: TextDecoration.none,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              e,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                color: Colors.white54,
+                                fontSize: 9,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -532,7 +618,6 @@ class _VideoBackdropState extends State<VideoBackdrop> with WidgetsBindingObserv
     );
   }
 }
-
 
 /// بتلات القراء: كل قارئ بتلة (صورة دايرية + اسم)، المختار بيتوهج.
 class ReaderPetals extends StatelessWidget {
@@ -578,15 +663,27 @@ class ReaderPetals extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: navy.withValues(alpha: 0.72),
-                          border: Border.all(color: on ? cyan : const Color(0xFFE2B84A), width: on ? 3 : 2),
+                          border: Border.all(
+                            color: on ? cyan : const Color(0xFFE2B84A),
+                            width: on ? 3 : 2,
+                          ),
                         ),
                         child: ClipOval(
                           child: img == null
-                              ? const Icon(Icons.record_voice_over, color: Colors.white70, size: 28)
-                              : Image.asset(img,
+                              ? const Icon(
+                                  Icons.record_voice_over,
+                                  color: Colors.white70,
+                                  size: 28,
+                                )
+                              : Image.asset(
+                                  img,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                      const Icon(Icons.person, color: Colors.white70, size: 30)),
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.person,
+                                    color: Colors.white70,
+                                    size: 30,
+                                  ),
+                                ),
                         ),
                       ),
                       if (on)
@@ -594,21 +691,29 @@ class ReaderPetals extends StatelessWidget {
                           right: -2,
                           bottom: -2,
                           child: CircleAvatar(
-                              radius: 11,
-                              backgroundColor: cyan,
-                              child: Icon(Icons.check_rounded, size: 15, color: Color(0xFF030711))),
+                            radius: 11,
+                            backgroundColor: cyan,
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 15,
+                              color: Color(0xFF030711),
+                            ),
+                          ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 7),
-                  Text(names[i],
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      style: TextStyle(
-                          color: on ? Colors.white : Colors.white70,
-                          fontSize: 12,
-                          height: 1.25,
-                          fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+                  Text(
+                    names[i],
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    style: TextStyle(
+                      color: on ? Colors.white : Colors.white70,
+                      fontSize: 12,
+                      height: 1.25,
+                      fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -619,13 +724,17 @@ class ReaderPetals extends StatelessWidget {
   }
 }
 
-
 /// إضاءة سيان ثابتة (بدون حركة) في ركن الشاشة.
 class CyanGlow extends StatelessWidget {
   final Alignment alignment;
   final double size;
   final double opacity;
-  const CyanGlow({super.key, this.alignment = Alignment.topRight, this.size = 380, this.opacity = 0.22});
+  const CyanGlow({
+    super.key,
+    this.alignment = Alignment.topRight,
+    this.size = 380,
+    this.opacity = 0.22,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -639,10 +748,12 @@ class CyanGlow extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                cyan.withValues(alpha: opacity),
-                cyan.withValues(alpha: 0),
-              ]),
+              gradient: RadialGradient(
+                colors: [
+                  cyan.withValues(alpha: opacity),
+                  cyan.withValues(alpha: 0),
+                ],
+              ),
             ),
           ),
         ),
@@ -674,7 +785,13 @@ class ProgressRingPainter extends CustomPainter {
         endAngle: 4.7124,
         colors: [cyan.withValues(alpha: 0.55), cyan],
       ).createShader(Rect.fromCircle(center: c, radius: r));
-    canvas.drawArc(Rect.fromCircle(center: c, radius: r), -1.5708, 6.2832 * value.clamp(0.0, 1.0), false, arc);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r),
+      -1.5708,
+      6.2832 * value.clamp(0.0, 1.0),
+      false,
+      arc,
+    );
   }
 
   @override
@@ -688,16 +805,19 @@ class PickerGradient extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        position: DecorationPosition.background,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.black.withValues(alpha: 0.72), Colors.black.withValues(alpha: 0.05)],
-          ),
-        ),
-        child: child,
-      );
+    position: DecorationPosition.background,
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.black.withValues(alpha: 0.72),
+          Colors.black.withValues(alpha: 0.05),
+        ],
+      ),
+    ),
+    child: child,
+  );
 }
 
 /// عدسة زجاج سائل (تجربة من مرجع ماركو): بلور قوي + انعكاسان متقابلان +
@@ -714,89 +834,111 @@ class LiquidGlass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: r,
         boxShadow: [
-          BoxShadow(color: const Color(0xFF04101F).withValues(alpha: 0.45), blurRadius: 22, offset: const Offset(0, 10)),
-          BoxShadow(color: Colors.white.withValues(alpha: 0.10), blurRadius: 18, offset: const Offset(0, -4)),
+          BoxShadow(
+            color: const Color(0xFF04101F).withValues(alpha: 0.45),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, -4),
+          ),
         ],
       ),
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Stack(children: [
-            child,
-            // تعبئة العدسة فوق المحتوى: مركز أفتح قليلاً (إحساس السماكة)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -0.35),
-                      radius: 1.15,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.10),
-                        royal.withValues(alpha: 0.16),
-                        Colors.black.withValues(alpha: 0.10),
-                      ],
-                      stops: const [0.0, 0.55, 1.0],
+          child: Stack(
+            children: [
+              child,
+              // تعبئة العدسة فوق المحتوى: مركز أفتح قليلاً (إحساس السماكة)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -0.35),
+                        radius: 1.15,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.10),
+                          royal.withValues(alpha: 0.16),
+                          Colors.black.withValues(alpha: 0.10),
+                        ],
+                        stops: const [0.0, 0.55, 1.0],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            // لمعة داخلية حادة أعلى-اليمين (inset highlight)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.92, -0.92),
-                      radius: 0.55,
-                      colors: [Colors.white.withValues(alpha: 0.5), Colors.white.withValues(alpha: 0.0)],
+              // لمعة داخلية حادة أعلى-اليمين (inset highlight)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0.92, -0.92),
+                        radius: 0.55,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.5),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            // لمعة مقابلة أسفل-الشمال (dual opposing)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(-0.92, 0.92),
-                      radius: 0.6,
-                      colors: [Colors.white.withValues(alpha: 0.3), Colors.white.withValues(alpha: 0.0)],
+              // لمعة مقابلة أسفل-الشمال (dual opposing)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.92, 0.92),
+                        radius: 0.6,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.3),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            // انعكاس سينمائي واسع أعلى-الشمال (حجم العدسة)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(-0.75, -0.85),
-                      radius: 0.85,
-                      colors: [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.0)],
+              // انعكاس سينمائي واسع أعلى-الشمال (حجم العدسة)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.75, -0.85),
+                        radius: 0.85,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.16),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            // حافة العدسة المضيئة
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: r,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.38), width: 1.0),
+              // حافة العدسة المضيئة
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: r,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        width: 1.0,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -814,21 +956,32 @@ class LiquidGlassConic extends StatefulWidget {
   final Widget child;
   final double radius;
   final EdgeInsets padding;
+
   /// الإطار الضوئي اللافّ. ماركو شاله من كروت الرئيسية: rim: false هناك.
   final bool rim;
-  const LiquidGlassConic({super.key, required this.child, this.radius = 999, this.padding = EdgeInsets.zero, this.rim = true});
+  const LiquidGlassConic({
+    super.key,
+    required this.child,
+    this.radius = 999,
+    this.padding = EdgeInsets.zero,
+    this.rim = true,
+  });
 
   @override
   State<LiquidGlassConic> createState() => _LiquidGlassConicState();
 }
 
-class _LiquidGlassConicState extends State<LiquidGlassConic> with SingleTickerProviderStateMixin {
+class _LiquidGlassConicState extends State<LiquidGlassConic>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
 
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4200),
+    );
     if (widget.rim) _c.repeat();
   }
 
@@ -845,42 +998,52 @@ class _LiquidGlassConicState extends State<LiquidGlassConic> with SingleTickerPr
       decoration: BoxDecoration(
         borderRadius: r,
         // من غير الإطار اللافّ: حد ساكن خفيف عشان حرف الزجاج يفضل مقروء
-        border: widget.rim ? null : Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        border: widget.rim
+            ? null
+            : Border.all(color: Colors.white.withValues(alpha: 0.14)),
         boxShadow: [
-          BoxShadow(color: const Color(0xFF04101F).withValues(alpha: 0.42), blurRadius: 20, offset: const Offset(0, 10)),
+          BoxShadow(
+            color: const Color(0xFF04101F).withValues(alpha: 0.42),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
         ],
       ),
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Stack(children: [
-            // عمق مصنفر: فتحة علوية هادية لغمقان سفلي خفيف
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.14),
-                      royal.withValues(alpha: 0.10),
-                      Colors.black.withValues(alpha: 0.14),
-                    ],
+          child: Stack(
+            children: [
+              // عمق مصنفر: فتحة علوية هادية لغمقان سفلي خفيف
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.14),
+                        royal.withValues(alpha: 0.10),
+                        Colors.black.withValues(alpha: 0.14),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            // الإطار الضوئي اللافّ (conic rim)
-            if (widget.rim)
-              Positioned.fill(
-                child: AnimatedBuilder(
-                  animation: _c,
-                  builder: (context, _) => CustomPaint(painter: _ConicRimPainter(_c.value, widget.radius)),
+              // الإطار الضوئي اللافّ (conic rim)
+              if (widget.rim)
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _c,
+                    builder: (context, _) => CustomPaint(
+                      painter: _ConicRimPainter(_c.value, widget.radius),
+                    ),
+                  ),
                 ),
-              ),
-            Padding(padding: widget.padding, child: widget.child),
-          ]),
+              Padding(padding: widget.padding, child: widget.child),
+            ],
+          ),
         ),
       ),
     );
@@ -911,7 +1074,10 @@ class _ConicRimPainter extends CustomPainter {
         stops: const [0.0, 0.10, 0.26, 0.52, 0.62, 0.78],
       ).createShader(rect);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect.deflate(1.3), Radius.circular(radius >= 999 ? size.height / 2 : radius)),
+      RRect.fromRectAndRadius(
+        rect.deflate(1.3),
+        Radius.circular(radius >= 999 ? size.height / 2 : radius),
+      ),
       paint,
     );
   }
@@ -931,10 +1097,17 @@ bool kReaderBottomFade = false;
 class FlatSurface extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
+
   /// صف بلوح زجاج واحد (GlassLens) بدل الخط السفلي — ماركو وافق عليه في
   /// المنجلية وخطة القراءة (٤ ديسمبر). مش مفعّل افتراضيًا لباقي الشاشات.
   final bool glass;
-  const FlatSurface({super.key, required this.child, this.padding = EdgeInsets.zero, double radius = 0, this.glass = false});
+  const FlatSurface({
+    super.key,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+    double radius = 0,
+    this.glass = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -952,7 +1125,9 @@ class FlatSurface extends StatelessWidget {
     }
     return Container(
       padding: padding,
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0x3D267AFF))),
+      ),
       child: child,
     );
   }
@@ -968,14 +1143,17 @@ class GlassLens extends StatelessWidget {
   final double? height;
   final EdgeInsetsGeometry padding;
   final BorderRadius radius;
+
   /// الكاوستك الغامق والإطار الداخلي التاني بيتقفلوا في الكروت المصورة (صورة معتمة
   /// جواها إطار خاص بيها)، عشان العدسة تبقي إطار واحد مش إطارين متداخلين.
   final bool caustic;
   final bool innerRim;
+
   /// المسحة القطرية واللمعات الحادة بتترسم فوق الصورة فتبان كإطار تاني؛
   /// في الكروت المصورة بتتقفل عشان يفضل إطار واحد بس (الحد الرفيع).
   final bool sheen;
   final bool highlights;
+
   /// شفافية الحد الخارجي (الإطار الوحيد في الكروت المصورة بيبقي أوضح شوية).
   final double rimAlpha;
   const GlassLens({
@@ -994,7 +1172,9 @@ class GlassLens extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inner = BorderRadius.all(Radius.circular(radius.topLeft.x > 8 ? radius.topLeft.x - 8 : 0));
+    final inner = BorderRadius.all(
+      Radius.circular(radius.topLeft.x > 8 ? radius.topLeft.x - 8 : 0),
+    );
     return Material(
       color: Colors.transparent,
       child: NxPressable(
@@ -1008,7 +1188,11 @@ class GlassLens extends StatelessWidget {
             borderRadius: radius,
             // الظل الخارجي الناعم 0 4px 8px rgba(0,0,0,.2)
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 8, offset: const Offset(0, 4)),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
           child: ClipRRect(
@@ -1021,93 +1205,109 @@ class GlassLens extends StatelessWidget {
                   borderRadius: radius,
                   // تعبئة القاعدة + الحد الرفيع
                   color: Colors.white.withValues(alpha: 0.03),
-                  border: Border.all(color: Colors.white.withValues(alpha: rimAlpha)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: rimAlpha),
+                  ),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     // :before — الكاوستك الداخلي الغامق (إطار أسود مبلور داخلي)
                     if (caustic)
-                    Positioned.fill(
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                        child: Padding(
-                          padding: const EdgeInsets.all(7),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: inner,
-                              border: Border.all(color: Colors.black.withValues(alpha: 0.9)),
+                      Positioned.fill(
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                          child: Padding(
+                            padding: const EdgeInsets.all(7),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: inner,
+                                border: Border.all(
+                                  color: Colors.black.withValues(alpha: 0.9),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
                     // :after — المسحة القطرية المبلورة (أبيض عند الطرفين)
                     if (sheen)
-                    Positioned.fill(
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: radius,
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomLeft,
-                              end: Alignment.topRight,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.14),
-                                Colors.transparent,
-                                Colors.transparent,
-                                Colors.white.withValues(alpha: 0.14),
-                              ],
-                              stops: const [0.0, 0.15, 0.85, 1.0],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // اللمعة الحادة: حافة علوية + حافة سفلية أضعف (inset highlights المتقابلة)
-                    if (highlights)
-                    Positioned(
-                      top: 0, left: 12, right: 12, height: 1.5,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [
-                            Colors.transparent,
-                            Colors.white.withValues(alpha: 0.55),
-                            Colors.transparent,
-                          ]),
-                        ),
-                      ),
-                    ),
-                    if (highlights)
-                    Positioned(
-                      bottom: 0, left: 12, right: 12, height: 1.5,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [
-                            Colors.transparent,
-                            Colors.white.withValues(alpha: 0.30),
-                            Colors.transparent,
-                          ]),
-                        ),
-                      ),
-                    ),
-                    // circle-overlay — الإطار الداخلي الرفيع المبلور قليلاً
-                    if (innerRim)
-                    Positioned.fill(
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
-                        child: Padding(
-                          padding: const EdgeInsets.all(3.5),
+                      Positioned.fill(
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              borderRadius: inner,
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                              borderRadius: radius,
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomLeft,
+                                end: Alignment.topRight,
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.14),
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  Colors.white.withValues(alpha: 0.14),
+                                ],
+                                stops: const [0.0, 0.15, 0.85, 1.0],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    // اللمعة الحادة: حافة علوية + حافة سفلية أضعف (inset highlights المتقابلة)
+                    if (highlights)
+                      Positioned(
+                        top: 0,
+                        left: 12,
+                        right: 12,
+                        height: 1.5,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.transparent,
+                                Colors.white.withValues(alpha: 0.55),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (highlights)
+                      Positioned(
+                        bottom: 0,
+                        left: 12,
+                        right: 12,
+                        height: 1.5,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.transparent,
+                                Colors.white.withValues(alpha: 0.30),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    // circle-overlay — الإطار الداخلي الرفيع المبلور قليلاً
+                    if (innerRim)
+                      Positioned.fill(
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+                          child: Padding(
+                            padding: const EdgeInsets.all(3.5),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: inner,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.20),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     // المحتوى الحاد فوق الزجاج
                     child,
                   ],
@@ -1132,21 +1332,25 @@ const String kBibleSectionBg = 'assets/bg/section_bible.jpg';
 class SectionBackdrop extends StatelessWidget {
   final String asset;
   final Alignment align;
+
   /// بلور خفيف للصورة لما تكون واضحة أوي ورا قايمة نص.
   final double blur;
+
   /// طبقة تغميق زيادة فوق التدرّج (شفافة افتراضيًا).
   final Color veil;
+
   /// تدرّج التغميق؛ الافتراضي هو القوي بتاع شاشات القوايم.
   final List<Color>? scrim;
   final Widget child;
-  const SectionBackdrop(
-      {super.key,
-      required this.asset,
-      this.align = Alignment.center,
-      this.blur = 0,
-      this.veil = const Color(0x00000000),
-      this.scrim,
-      required this.child});
+  const SectionBackdrop({
+    super.key,
+    required this.asset,
+    this.align = Alignment.center,
+    this.blur = 0,
+    this.veil = const Color(0x00000000),
+    this.scrim,
+    required this.child,
+  });
 
   /// مضاعف دقة فكّ الصورة. الافتراضي زي ما هو؛ الرندرات بتنزّله عشان
   /// الصور الكبيرة + البلور ما يعلّقوش في بيئة الاختبار.
@@ -1155,35 +1359,53 @@ class SectionBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // الصورة بتتكبّر لتغطية الطول، فبنفكّها بعرض أكبر من الشاشة.
-    final px = (MediaQuery.sizeOf(context).width *
-            MediaQuery.devicePixelRatioOf(context) *
-            SectionBackdrop.cacheFactor)
-        .round();
-    Widget img = Image.asset(asset,
-        fit: BoxFit.cover,
-        alignment: align,
-        cacheWidth: px,
-        filterQuality: FilterQuality.high);
+    final px =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context) *
+                SectionBackdrop.cacheFactor)
+            .round();
+    Widget img = Image.asset(
+      asset,
+      fit: BoxFit.cover,
+      alignment: align,
+      cacheWidth: px,
+      filterQuality: FilterQuality.high,
+    );
     if (blur > 0) {
       img = ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: TileMode.clamp),
-          child: img);
+        imageFilter: ImageFilter.blur(
+          sigmaX: blur,
+          sigmaY: blur,
+          tileMode: TileMode.clamp,
+        ),
+        child: img,
+      );
     }
-    return Stack(fit: StackFit.expand, children: [
-      img,
-      DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: scrim ?? [Color(0xF0030711), Color(0xD9030711), Color(0xE0030711), Color(0xF5030711)],
-            stops: [0.0, 0.10, 0.62, 1.0],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        img,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors:
+                  scrim ??
+                  [
+                    Color(0xF0030711),
+                    Color(0xD9030711),
+                    Color(0xE0030711),
+                    Color(0xF5030711),
+                  ],
+              stops: [0.0, 0.10, 0.62, 1.0],
+            ),
           ),
         ),
-      ),
-      ColoredBox(color: veil),
-      child,
-    ]);
+        ColoredBox(color: veil),
+        child,
+      ],
+    );
   }
 }
 
@@ -1213,7 +1435,9 @@ class GlassImageFrame extends StatelessWidget {
       shape: circular ? BoxShape.circle : shape,
       borderRadius: circular ? null : BorderRadius.circular(radius),
       border: Border.all(
-        color: selected ? cyan.withValues(alpha: 0.88) : glassEdge.withValues(alpha: 0.48),
+        color: selected
+            ? cyan.withValues(alpha: 0.88)
+            : glassEdge.withValues(alpha: 0.48),
         width: selected ? 1.8 : 1,
       ),
       gradient: LinearGradient(
@@ -1226,7 +1450,13 @@ class GlassImageFrame extends StatelessWidget {
         ],
       ),
       boxShadow: selected
-          ? [BoxShadow(color: cyan.withValues(alpha: 0.18), blurRadius: 16, spreadRadius: 1)]
+          ? [
+              BoxShadow(
+                color: cyan.withValues(alpha: 0.18),
+                blurRadius: 16,
+                spreadRadius: 1,
+              ),
+            ]
           : null,
     );
 
@@ -1263,7 +1493,10 @@ class GlassImageFrame extends StatelessWidget {
       height: height,
       child: circular
           ? ClipOval(child: surface)
-          : ClipRRect(borderRadius: BorderRadius.circular(radius), child: surface),
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: surface,
+            ),
     );
   }
 }
@@ -1306,7 +1539,9 @@ class GlassIconButton extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: onTap == null ? 0.045 : 0.14),
+                    Colors.white.withValues(
+                      alpha: onTap == null ? 0.045 : 0.14,
+                    ),
                     navy.withValues(alpha: 0.48),
                     Colors.white.withValues(alpha: 0.035),
                   ],
@@ -1332,7 +1567,9 @@ class GlassIconButton extends StatelessWidget {
         ),
       ),
     );
-    return tooltip == null ? control : Tooltip(message: tooltip!, child: control);
+    return tooltip == null
+        ? control
+        : Tooltip(message: tooltip!, child: control);
   }
 }
 
@@ -1345,7 +1582,8 @@ class SplashLoader extends StatefulWidget {
   State<SplashLoader> createState() => _SplashLoaderState();
 }
 
-class _SplashLoaderState extends State<SplashLoader> with SingleTickerProviderStateMixin {
+class _SplashLoaderState extends State<SplashLoader>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1850),
@@ -1371,7 +1609,11 @@ class _SplashLoaderState extends State<SplashLoader> with SingleTickerProviderSt
             child: Center(
               child: Transform.rotate(
                 angle: -_controller.value * math.pi * 2,
-                child: Icon(Icons.auto_stories_rounded, size: widget.size * 0.42, color: cyan),
+                child: Icon(
+                  Icons.auto_stories_rounded,
+                  size: widget.size * 0.42,
+                  color: cyan,
+                ),
               ),
             ),
           ),
@@ -1411,7 +1653,8 @@ class _SplashRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SplashRingPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(_SplashRingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 /// Progress track shared by reading plans and reading statistics.
@@ -1446,7 +1689,10 @@ class GlassProgressBar extends StatelessWidget {
                     color: color,
                     borderRadius: BorderRadius.circular(height),
                     boxShadow: [
-                      BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 8),
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.22),
+                        blurRadius: 8,
+                      ),
                     ],
                   ),
                 ),
