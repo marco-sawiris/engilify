@@ -10,6 +10,8 @@ import '../widgets.dart';
 import '../screens/daily_readings_screen.dart';
 import '../screens/home_cards_screen.dart' show HomeCardsScreen;
 import '../screens/plan_screen.dart';
+import '../liquid_glass.dart' show RefGlass;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard;
 
 /// عناصر مشتركة بين شاشة الكتاب المقدس وشاشة المنجلية:
 /// آية اليوم، قراءات اليوم، تقدمك في الكتاب، خطة القراءة، متابعة آخر قراءة.
@@ -50,7 +52,7 @@ class GlossRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: NxPressable(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Container(
@@ -108,11 +110,7 @@ class GlossRow extends StatelessWidget {
                       Container(
                         width: compact ? 30 : 38,
                         height: compact ? 30 : 38,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: compact ? 0.10 : 0.14),
-                          borderRadius: BorderRadius.circular(compact ? 9 : 11),
-                          border: Border.all(color: Colors.white.withValues(alpha: compact ? 0.16 : 0.22)),
-                        ),
+                        decoration: RefGlass.glassSurface(compact ? 9 : 11, edge: Colors.white.withValues(alpha: compact ? 0.16 : 0.22)),
                         child: Icon(icon, color: Colors.white.withValues(alpha: compact ? 0.85 : 1), size: compact ? 17 : 21),
                       ),
                       SizedBox(width: compact ? 10 : 12),
@@ -154,9 +152,9 @@ class GlossRow extends StatelessWidget {
   Widget _flat(BuildContext context, bool on) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: NxPressable(
         onTap: onTap,
-        splashFactory: NoSplash.splashFactory,
+        noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
@@ -222,13 +220,10 @@ class TodaysVerseCard extends StatelessWidget {
         final date = '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cyan.withValues(alpha: 0.22)),
-          ),
-          child: Column(
+          child: NxGlassCard(
+            radius: 16,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -245,6 +240,7 @@ class TodaysVerseCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(v.$2, textAlign: TextAlign.left, style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 11)),
             ],
+          ),
           ),
         );
       },
@@ -329,14 +325,7 @@ class BibleProgressCard extends StatelessWidget {
         if (t == 0) return const SizedBox(height: 60);
         String pct(int a, int b) =>
             b == 0 ? isoNum('٠٪') : (a > 0 && a * 100 < b ? 'أقل من ${isoNum('١٪')}' : isoNum('${uiNum((a * 100 / b).round())}٪'));
-        return Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-          ),
-          child: Column(
+        return NxGlassCard(radius: 16, padding: const EdgeInsets.fromLTRB(12, 10, 12, 11), child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -367,8 +356,7 @@ class BibleProgressCard extends StatelessWidget {
                 style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11.5),
               ),
             ],
-          ),
-        );
+          ));
       }
     }
   }

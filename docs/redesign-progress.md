@@ -291,3 +291,19 @@
 - 3 GestureDetector → NxPressable (خيار الخلفية الشريطي، ومصغرة الصورة، والـswatch الصلب). بدون ripple (ما كانش فيهم أصلاً).
 - **مستثنى بسبب الحالة/المحتوى:** حدود الاختيار (2 مقابل 1) والتعبئة السماوية (0.22) في خيار الشريط؛ حد الاختيار على مصغرة الصورة؛ حد الاختيار على الـswatch؛ علامة الصح الصلبة للمختار؛ تدرج التعتيم فوق الكابشن.
 - **لم يتم التحقق:** بصرياً أو تشغيلياً.
+
+
+## widgets/library_items.dart (تعديل مباشر، بدون تحقق بصري)
+- **InkWell (53، radius 16) → NxPressable** (rename؛ borderRadius وripple الأصليين محفوظين).
+- **InkWell (157، NoSplash + highlight 0.03) → NxPressable(noSplash)**، الـhighlight محفوظ.
+- **شريحة الأيقونة (111):** glassSurface(compact ? 9 : 11) بنفس الحد (0.16 / 0.22).
+- **كارت محتوى (226):** Container بالـmargin محفوظ جوا NxGlassCard (radius 16، نفس الـpadding). الحد السماوي اتشال، والـrim بتاع NxGlassCard (سماوي+أزرق) بيديله.
+- **كارت محتوى (334، حد أبيض .10):** NxGlassCard (radius 16، نفس الـpadding). نفس ملاحظة الـrim.
+- **مستثنى بسبب الحالة/المحتوى:** الكارت ذو حالة `on` بتدرج اللمعة (58)، تدرج اللمعة داخل الكارت (94)، الفاصل السفلي (162).
+- **المكونات المشتركة اللي بتتأثر:** NxGlassCard وNxPressable وglassSurface بتتشارك بين كل الشاشات، والتعديل ده محدود لـlibrary_items بس.
+- **لم يتم التحقق:** بصرياً أو تشغيلياً.
+
+## تحديث الـbacklog
+- ✅ widgets/bg_picker.dart (commit b0a7c11)
+- ✅ widgets/library_items.dart
+- **نقطة الاستكمال التالية:** screens/library_screen.dart (3 gesture، 1 deco)، ثم screens/mangalia_screen.dart، ثم newui/sheets.dart، ثم lib/widgets.dart.
