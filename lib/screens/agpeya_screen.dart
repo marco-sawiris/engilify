@@ -9,7 +9,7 @@ import '../content/registry.dart';
 import '../content/store.dart';
 import '../widgets.dart';
 import 'module_screen.dart';
-import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxGlassIconButton, NxPressable;
 import '../liquid_glass.dart' show RefGlass;
 
 class _Reader {

@@ -207,10 +207,7 @@ class _TestamentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: _bigH,
-      child: Container(
-        decoration: RefGlass.glassSurface(_r),
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-        child: Column(
+      child: NxGlassCard(radius: _r, padding: const EdgeInsets.fromLTRB(14, 12, 14, 8), child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
@@ -244,8 +241,7 @@ class _TestamentsCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
+        )),
     );
   }
 }
@@ -1447,11 +1443,7 @@ class _RowCard extends StatelessWidget {
         child: NxPressable(
           borderRadius: BorderRadius.circular(_r),
           onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: RefGlass.glassSurface(_r),
-            child: Center(child: child),
-          ),
+          child: NxGlassCard(radius: _r, padding: const EdgeInsets.symmetric(horizontal: 14), child: Center(child: child)),
         ),
       ),
     );
@@ -1641,10 +1633,9 @@ class _TextAction extends StatelessWidget {
       child: NxPressable(
         borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
-        child: Container(
-          height: _rowH,
-          decoration: RefGlass.glassSurface(_r),
-          child: Column(
+        child: SizedBox(
+ height: _rowH,
+ child: NxGlassCard(radius: _r, padding: EdgeInsets.zero, child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, color: accentNow(), size: 20),
@@ -1658,8 +1649,8 @@ class _TextAction extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
+          )),
+ ),
       ),
     );
   }

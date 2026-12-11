@@ -7,7 +7,7 @@ import '../reading_plan.dart' show arNum, uiNum;
 import '../liturgical_day.dart';
 import '../widgets.dart';
 import '../liquid_glass.dart' show RefGlass;
-import '../newui/widgets.dart' show NxPressable;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard;
 
 /// صور الهيدر لكل قسم من أقسام الإبصلمودية.
 /// مؤقتًا من صور التطبيق الموجودة (صور الهيدر بتاعة الكتاب المقدس) لحد ما يبقى
@@ -655,10 +655,7 @@ class _PsalmodyCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           splashColor: cyan.withValues(alpha: 0.08),
           onTap: onTap,
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: RefGlass.glassSurface(18),
-            child: Column(
+          child: NxGlassCard(radius: 18, padding: EdgeInsets.zero, child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
@@ -705,8 +702,7 @@ class _PsalmodyCard extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
+            )),
         ),
       ),
     );

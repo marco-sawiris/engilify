@@ -27,7 +27,7 @@ import '../tracks.dart';
 import '../verse_card.dart';
 import '../widgets.dart';
 import '../widgets/bg_picker.dart';
-import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
 import '../newui/widgets.dart' show NxPressable;
 import '../liquid_glass.dart' show RefGlass;
 
@@ -2612,13 +2612,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           ),
                         );
                       },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
+                      child: NxGlassCard(radius: 16, padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 11,
-                        ),
-                        decoration: RefGlass.glassSurface(16),
-                        child: Row(
+                        ), child: Row(
                           children: [
                             Container(
                               width: 30,
@@ -2649,8 +2646,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               color: Colors.white38,
                             ),
                           ],
-                        ),
-                      ),
+                        )),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -2672,13 +2668,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           'تم حفظ موضع القراءة: ${book.name} ${arNum(widget.chapter)}:${arNum(v)}',
                         );
                       },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
+                      child: NxGlassCard(radius: 16, padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 11,
-                        ),
-                        decoration: RefGlass.glassSurface(16),
-                        child: Row(
+                        ), child: Row(
                           children: [
                             Container(
                               width: 30,
@@ -2712,8 +2705,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               ),
                             ),
                           ],
-                        ),
-                      ),
+                        )),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -2821,13 +2813,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           (Icons.info_outline, 'مقدمة السفر'),
                         ]) ...[
                           Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
+                            child: NxGlassCard(radius: 16, padding: const EdgeInsets.symmetric(
                                 vertical: 11,
                                 horizontal: 6,
-                              ),
-                              decoration: RefGlass.glassSurface(16),
-                              child: Column(
+                              ), child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(e.$1, size: 19, color: Colors.white30),
@@ -2848,8 +2837,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
+                              )),
                           ),
                           if (e.$2 != 'مقدمة السفر') const SizedBox(width: 8),
                         ],

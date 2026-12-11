@@ -207,3 +207,32 @@
 ### حالة الشاشات المجمّعة
 - معدّلة مباشرة: coptic، home_cards، plan، setup (جزئياً: التفاعل فقط).
 - الـBoxDecorations في الأربعة: لم تُصنَّف نهائياً بعد.
+
+
+## الأولوية 1: أسطح glassSurface/glassCircle الكبيرة (تمت معالجتها)
+- **تحويل لـNxGlassCard (blur + rim + ظل):** psalmody 658؛ bible 210 و1446؛ reader 2615 و2671 و2816. نفس الـradius والـpadding والـchild، والأبعاد ما اتغيرتش.
+- **bible 1636 (صف بارتفاع ثابت):** اتلف بـSizedBox(height: _rowH) + NxGlassCard، الارتفاع محفوظ.
+- **reader 1197 (الزر العائم):** اتسابه كما هو: عنده BackdropFilter فالـblur موجود، والـglassSurface مضيف التعبئة والحد. مفيش rim على الزر ده (الشكل محفوظ).
+- **الشارات الصغيرة (≤60px) اتسابت على glassSurface/glassCircle:** bookmarks، agpeya (شريحة الآن)، search، about. blur على الدوائر الصغيرة مش بيفرق، وده قرار مقصود.
+- **glass_demo.dart:** ملف تجريبي غير متصل، اتسابه.
+
+## إصلاح bug مكتشف (build)
+- **reader_screen.dart:** كان بيستخدم NxGlassCard من غير import (الـimport اتحدد بـNxPressable من قبل فما اتضافش). **اتصلح.**
+- **agpeya_screen.dart:** كان بيستخدم NxPressable من غير import. **اتصلح.**
+- **فحص شامل:** كل ملف في lib بيستخدم NxGlassCard / NxPressable / NxGlassIconButton / NxIconButton / RefGlass عنده import يغطيه (بمسار نسبي صح). ملفات lib/newui بتستورد 'widgets.dart' نسبياً وده صح.
+
+## الأولوية 2: اتساق المكونات الأربعة
+- NxGlassCard: الكروت والألواح الكبيرة. blur + rim مزدوج + ظل.
+- NxButton / NxGlassIconButton: أزرار pill/دائرية بنفس الـrim والـgloss.
+- NxPressable: حركة ضغط + (اختياري) InkWell للتموج والـsplash/highlight/borderRadius.
+- glassSurface / glassCircle: تعبئة + حد 1px للشارات والدوائر الصغيرة فقط.
+
+## الأولوية 3: خيار ripple في NxPressable
+- ripple=true بيشغّل InkWell بالتموج الافتراضي. اتطبق على: module (194، 1079، 1428)، coptic (87).
+- أي استدعاء بيعمل InkWell الأصلي بخاصية (borderRadius/splashColor/highlightColor/noSplash/ripple) بيدخل مسار InkWell. الباقي GestureDetector بدون تموج.
+- **المتبقي للتحقق:** ليه تموج على الجهاز؛ ومش متأكد إن كل موقع اتفحص مقارنة بالـInkWell الأصلي (لأنه مش متحقق بصرياً).
+
+## الأولويات 4 و5: لم تبدأ بعد في هذه الجولة
+- BoxDecorations المتبقية في plan / setup / home_cards / coptic: لسه (مسجلة في القسم السابق).
+- باقي الشاشات حسب الـbacklog: لسه.
+- **نقطة الاستكمال:** ابدأ بـ plan_screen BoxDecorations (44، 55، 210) مع الحفاظ على حالة الإنجاز، ثم setup_screen، ثم home_cards_screen، ثم coptic_screens.
