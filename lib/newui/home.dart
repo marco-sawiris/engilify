@@ -102,29 +102,27 @@ class NxHomeScreen extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image(
-          image: ResizeImage(
-            AssetImage(bgAsset),
-            width: px,
-          ),
+          image: ResizeImage(AssetImage(bgAsset), width: px),
           fit: BoxFit.cover,
         ),
-        if (bgScrim) const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0x4D030A18),
-                Color(0x00030A18),
-                Color(0x80030A18),
-                Color(0xD9030A18),
-                Color(0xEE030A18),
-                Color(0xEE030A18),
-              ],
-              stops: [0.0, 0.14, 0.30, 0.42, 0.55, 1.0],
+        if (bgScrim)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x4D030A18),
+                  Color(0x00030A18),
+                  Color(0x80030A18),
+                  Color(0xD9030A18),
+                  Color(0xEE030A18),
+                  Color(0xEE030A18),
+                ],
+                stops: [0.0, 0.14, 0.30, 0.42, 0.55, 1.0],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -136,51 +134,72 @@ class NxHomeScreen extends StatelessWidget {
   void _nav(BuildContext context, int i) {
     switch (i) {
       case 1:
-        Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()),
+        );
       case 2:
         Navigator.push(
-            context, MaterialPageRoute(builder: (_) => const AgpeyaScreen()));
+          context,
+          MaterialPageRoute(builder: (_) => const AgpeyaScreen()),
+        );
       case 3:
-        Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const SettingsNxScreen()));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const SettingsNxScreen()),
+        );
     }
   }
 
   void _openBible(BuildContext context) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()));
+    context,
+    MaterialPageRoute(builder: (_) => const NxBibleBooksScreen()),
+  );
 
   void _openAgpeya(BuildContext context) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => const AgpeyaScreen()));
+    context,
+    MaterialPageRoute(builder: (_) => const AgpeyaScreen()),
+  );
 
   void _openMangalia(BuildContext context) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => const MangaliaScreen()));
+    context,
+    MaterialPageRoute(builder: (_) => const MangaliaScreen()),
+  );
 
   void _openBookmarks(BuildContext context) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => const BookmarksScreen()));
+    context,
+    MaterialPageRoute(builder: (_) => const BookmarksScreen()),
+  );
 
   void _openSettings(BuildContext context) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => const SettingsNxScreen()));
+    context,
+    MaterialPageRoute(builder: (_) => const SettingsNxScreen()),
+  );
 
   void _openSearch(BuildContext context) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => const SearchScreen()));
+    context,
+    MaterialPageRoute(builder: (_) => const SearchScreen()),
+  );
 
   /// «كمّل القراءة»: يفتح آخر سفر/إصحاح محفوظ في AppState. لو مفيش قراءة
   /// محفوظة يفتح قايمة الأسفار.
-  void _continueReading(BuildContext context) {
-    final name = AppState.lastBook;
-    final idx = Bible.books.indexWhere((b) => b.name == name);
+  Future<void> _continueReading(BuildContext context) async {
+    // لازم ننتظر تحميل الأسفار: لو الضغط جه قبل ما Bible.load تخلص،
+    // البحث عن السفر كان بيفشل والشاشة تفتح قايمة الأسفار بدل القارئ.
+    await Bible.load();
+    if (!context.mounted) return;
+    final idx = Bible.indexOfBook(_lastBookFull());
     if (idx < 0) {
       _openBible(context);
       return;
     }
+    var ch = AppState.lastChapter;
+    if (ch < 1) ch = 1;
+    if (ch > Bible.books[idx].chapterCount) ch = Bible.books[idx].chapterCount;
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ReaderScreen(
-          bookIndex: idx,
-          chapter: AppState.lastChapter,
-        ),
+        builder: (_) => ReaderScreen(bookIndex: idx, chapter: ch),
       ),
     );
   }
@@ -237,76 +256,88 @@ class NxHomeScreen extends StatelessWidget {
   /// الكتابة على الصورة نفسها (زي اتجاه ماركو اللي اعتمده)، والزر زجاج.
   Widget _hero(BuildContext context) {
     final book = _lastBookName();
-    final index = Bible.indexOfBook(book);
+    final index = Bible.indexOfBook(_lastBookFull());
     final chapter = AppState.lastChapter < 1 ? 1 : AppState.lastChapter;
     final total = index >= 0 ? Bible.books[index].chapterCount : 0;
     final done = index < 0
         ? 0
         : AppState.readChapters.where((e) => e.startsWith('$index:')).length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(Icons.bookmark_added_rounded, size: 15, color: Nx.cyan),
-            const SizedBox(width: 7),
-            Text('كمّل من حيث وقفت', style: Nx.label),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Text(
-          book,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Nx.h1.copyWith(
-            fontSize: 34,
-            height: 1.1,
-            shadows: const [Shadow(color: Color(0xB3000000), blurRadius: 14)],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Text(
-              'الإصحاح ${Nx.ar(chapter)}',
-              style: Nx.uiSmall.copyWith(
-                fontSize: 13,
-                color: Nx.ink70,
-                fontWeight: FontWeight.w700,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _continueReading(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.bookmark_added_rounded,
+                size: 15,
+                color: Nx.cyan,
               ),
-            ),
-            if (total > 0) ...[
-              Text(' · ', style: Nx.uiSmall.copyWith(color: Nx.ink45)),
-              Text(
-                '${Nx.ar(done)} من ${Nx.ar(total)} إصحاح',
-                style: Nx.uiSmall.copyWith(fontSize: 13, color: Nx.ink45),
-              ),
+              const SizedBox(width: 7),
+              Text('كمّل من حيث وقفت', style: Nx.label),
             ],
-          ],
-        ),
-        const SizedBox(height: 16),
-        NxPortButton(
-          label: 'كمّل القراءة',
-          icon: Icons.play_arrow_rounded,
-          em: 15,
-          onTap: () => _continueReading(context),
-        ),
-      ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            book,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Nx.h1.copyWith(
+              fontSize: 34,
+              height: 1.1,
+              shadows: const [Shadow(color: Color(0xB3000000), blurRadius: 14)],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                'الإصحاح ${Nx.ar(chapter)}',
+                style: Nx.uiSmall.copyWith(
+                  fontSize: 13,
+                  color: Nx.ink70,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (total > 0) ...[
+                Text(' · ', style: Nx.uiSmall.copyWith(color: Nx.ink45)),
+                Text(
+                  '${Nx.ar(done)} من ${Nx.ar(total)} إصحاح',
+                  style: Nx.uiSmall.copyWith(fontSize: 13, color: Nx.ink45),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          NxPortButton(
+            label: 'كمّل القراءة',
+            icon: Icons.play_arrow_rounded,
+            em: 15,
+            onTap: () => _continueReading(context),
+          ),
+        ],
+      ),
     );
   }
 
-  String _lastBookName() {
-    if (AppState.lastBook.isNotEmpty) return bookLabel(AppState.lastBook);
+  /// الاسم الكامل لآخر سفر مقروء — للفهرسة والتنقل (من غير اختصار).
+  String _lastBookFull() {
+    if (AppState.lastBook.isNotEmpty) return AppState.lastBook;
     for (final e in AppState.recentReads) {
       final p = e.split('|');
       if (p.length != 3) continue;
       final i = int.tryParse(p[0]);
       if (i == null || i < 0 || i >= Bible.books.length) continue;
-      return bookLabel(Bible.books[i].name);
+      return Bible.books[i].name;
     }
     return Bible.books.isEmpty ? '' : Bible.books.first.name;
   }
+
+  /// الاسم المعروض (كامل أو مختصر حسب اختيار المستخدم).
+  String _lastBookName() => bookLabel(_lastBookFull());
 
   // ----------------------------------------------------------- الاختصارات
 
@@ -344,16 +375,25 @@ class NxHomeScreen extends StatelessWidget {
 
     return Row(
       children: [
-        tile(Icons.menu_book_rounded, 'الكتاب المقدس',
-            () => _openBible(context)),
+        tile(
+          Icons.menu_book_rounded,
+          'الكتاب المقدس',
+          () => _openBible(context),
+        ),
         const SizedBox(width: 10),
         tile(Icons.schedule_rounded, 'الأجبية', () => _openAgpeya(context)),
         const SizedBox(width: 10),
-        tile(Icons.auto_stories_rounded, 'المنجلية',
-            () => _openMangalia(context)),
+        tile(
+          Icons.auto_stories_rounded,
+          'المنجلية',
+          () => _openMangalia(context),
+        ),
         const SizedBox(width: 10),
-        tile(Icons.bookmark_border_rounded, 'المحفوظات',
-            () => _openBookmarks(context)),
+        tile(
+          Icons.bookmark_border_rounded,
+          'المحفوظات',
+          () => _openBookmarks(context),
+        ),
       ],
     );
   }
