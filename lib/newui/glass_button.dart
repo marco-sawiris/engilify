@@ -53,7 +53,26 @@ class NxGlassPill extends StatelessWidget {
     this.insetEdge = 0.0,
     this.insetEdgeBlur = 7,
     this.press,
+    this.rimAngleOverride,
+    this.sheenOverride,
+    this.radius,
+    this.child,
   });
+
+  /// زاوية الكونيك من غير اشتقاق من [press] (مرجع glass-button.html:
+  /// -75° عادي، -125° هوفر، -75° وهو مضغوط).
+  final double? rimAngleOverride;
+
+  /// موضع وزاوية الـsheen فوق النص (المرجع: (0%,50%) -45° عادي،
+  /// (25%,50%) هوفر، (50%,15%) -15° مضغوط).
+  final ({double angle, double posX, double posY})? sheenOverride;
+
+  /// radius المستطيل المستدير. فاضي = pill (نص الارتفاع) زي كل الأزرار.
+  final double? radius;
+
+  /// محتوى مخصص بدل سطر الاسم — بيستخدمه غير الزر (زي بلاطة الكتاب) عشان
+  /// ياخد نفس المادة والحافة والحركة بالظبط.
+  final Widget? child;
 
   final String label;
   final double em;
@@ -95,41 +114,46 @@ class NxGlassPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = border;
     final p = press;
-    final content = Padding(
-      padding: EdgeInsets.symmetric(horizontal: 1.5 * em, vertical: 0.875 * em),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        textDirection: TextDirection.rtl,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: em * 1.15, color: labelColor),
-            SizedBox(width: 0.45 * em),
-          ],
-          Text(
-            label,
-            textDirection: TextDirection.rtl,
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: em,
-              height: 1.25,
-              fontWeight: FontWeight.w600,
-              color: labelColor,
-              decoration: TextDecoration.none,
-              shadows:
-                  labelShadows ??
-                  [
-                    Shadow(
-                      color: const Color(0x1A000000),
-                      blurRadius: 0.05 * em,
-                      offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
-                    ),
-                  ],
-            ),
+    final content =
+        child ??
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 1.5 * em,
+            vertical: 0.875 * em,
           ),
-        ],
-      ),
-    );
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.rtl,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: em * 1.15, color: labelColor),
+                SizedBox(width: 0.45 * em),
+              ],
+              Text(
+                label,
+                textDirection: TextDirection.rtl,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: em,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  color: labelColor,
+                  decoration: TextDecoration.none,
+                  shadows:
+                      labelShadows ??
+                      [
+                        Shadow(
+                          color: const Color(0x1A000000),
+                          blurRadius: 0.05 * em,
+                          offset: Offset(0, hover ? 0.025 * em : 0.25 * em),
+                        ),
+                      ],
+                ),
+              ),
+            ],
+          ),
+        );
 
     final blur =
         (blurSigma ?? (hover ? 0.01 * em : (0.125 * em).clamp(1.0, 4.0))) / 2;
@@ -138,7 +162,7 @@ class NxGlassPill extends StatelessWidget {
       children: [
         Positioned.fill(
           child: ClipPath(
-            clipper: _PillClipper(b),
+            clipper: _PillClipper(b, radius),
             child: BackdropFilter(
               filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
               child: const SizedBox.expand(),
@@ -155,6 +179,7 @@ class NxGlassPill extends StatelessWidget {
               mode: mode,
               whiteShadow: showRim,
               blend: whiteBlend,
+              radius: radius,
             ),
           ),
         ),
@@ -163,10 +188,13 @@ class NxGlassPill extends StatelessWidget {
             child: CustomPaint(
               painter: _RimPainter(
                 border: b,
-                angle: p != null
-                    ? -75 - 50 * p
-                    : (hover && !pressed ? -125 : -75),
+                angle:
+                    rimAngleOverride ??
+                    (p != null
+                        ? -75 - 50 * p
+                        : (hover && !pressed ? -125 : -75)),
                 blend: whiteBlend,
+                radius: radius,
               ),
             ),
           ),
@@ -175,13 +203,22 @@ class NxGlassPill extends StatelessWidget {
             child: CustomPaint(
               painter: _GlossPainter(
                 border: b,
-                angle: p != null ? -45 + 30 * p : (pressed ? -15 : -45),
-                posX: p != null ? 0.50 * p : (pressed ? 0.50 : (hover ? 0.25 : 0.0)),
-                posY: p != null ? 0.50 - 0.35 * p : (pressed ? 0.15 : 0.50),
+                angle:
+                    sheenOverride?.angle ??
+                    (p != null ? -45 + 30 * p : (pressed ? -15 : -45)),
+                posX:
+                    sheenOverride?.posX ??
+                    (p != null
+                        ? 0.50 * p
+                        : (pressed ? 0.50 : (hover ? 0.25 : 0.0))),
+                posY:
+                    sheenOverride?.posY ??
+                    (p != null ? 0.50 - 0.35 * p : (pressed ? 0.15 : 0.50)),
                 alpha: gloss == NxGloss.full
                     ? 0.5
                     : (pressed && !pressTilt ? 0.45 : 0.25),
                 rimOnly: gloss == NxGloss.rim,
+                radius: radius,
               ),
             ),
           ),
@@ -192,6 +229,7 @@ class NxGlassPill extends StatelessWidget {
                 border: b,
                 alpha: insetEdge,
                 blur: insetEdgeBlur,
+                radius: radius,
               ),
             ),
           ),
@@ -206,9 +244,7 @@ class NxGlassPill extends StatelessWidget {
       scale = 1 - (1 - RefGlass.pressScale) * p;
     } else {
       tilt = pressed && pressTilt ? 25 * math.pi / 180 : 0.0;
-      scale = pressed && !pressTilt
-          ? 0.98
-          : (hover && !pressed ? 0.975 : 1.0);
+      scale = pressed && !pressTilt ? 0.98 : (hover && !pressed ? 0.975 : 1.0);
     }
     return Transform(
       alignment: Alignment.center,
@@ -224,7 +260,11 @@ class NxGlassPill extends StatelessWidget {
           if (showSoftShadow)
             Positioned.fill(
               child: CustomPaint(
-                painter: _SoftShadowPainter(em: em, pressed: pressed),
+                painter: _SoftShadowPainter(
+                  em: em,
+                  pressed: pressed,
+                  radius: radius,
+                ),
               ),
             ),
           core,
@@ -240,11 +280,15 @@ class _InsetEdgePainter extends CustomPainter {
     required this.border,
     required this.alpha,
     required this.blur,
+    this.radius,
   });
 
   final double border;
   final double alpha;
   final double blur;
+
+  /// radius المستطيل المستدير؛ فاضي = pill (نص الارتفاع).
+  final double? radius;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -254,7 +298,7 @@ class _InsetEdgePainter extends CustomPainter {
       size.width - 2 * border,
       size.height - 2 * border,
     );
-    final rr = _pillOf(pill);
+    final rr = _rrOf(pill, radius);
     canvas.save();
     canvas.clipRRect(rr);
     canvas.drawRRect(
@@ -274,20 +318,22 @@ class _InsetEdgePainter extends CustomPainter {
 }
 
 class _PillClipper extends CustomClipper<Path> {
-  _PillClipper(this.border);
+  _PillClipper(this.border, this.radius);
 
   final double border;
+  final double? radius;
 
   @override
   Path getClip(Size size) => Path()
     ..addRRect(
-      _pillOf(
+      _rrOf(
         Rect.fromLTWH(
           border,
           border,
           size.width - 2 * border,
           size.height - 2 * border,
         ),
+        radius,
       ),
     );
 
@@ -297,6 +343,12 @@ class _PillClipper extends CustomClipper<Path> {
 
 RRect _pillOf(Rect r) =>
     RRect.fromRectAndRadius(r, Radius.circular(r.height / 2));
+
+/// نفس الحاجة بradius صريح: البلاطة بتاخد نفس مادة الزر بشكل مستطيل مستدير،
+/// والزر بيفضل pill (radius = نص الارتفاع).
+RRect _rrOf(Rect r, double? radius) => radius == null
+    ? _pillOf(r)
+    : RRect.fromRectAndRadius(r, Radius.circular(radius));
 
 Alignment _cssAngle(double deg) {
   final t = deg * math.pi / 180;
@@ -312,9 +364,13 @@ class _GlassSurfacePainter extends CustomPainter {
     required this.mode,
     required this.whiteShadow,
     this.blend = BlendMode.srcOver,
+    this.radius,
   });
 
   final double border;
+
+  /// radius المستطيل المستدير؛ فاضي = pill (نص الارتفاع).
+  final double? radius;
   final double em;
   final bool hover;
   final bool pressed;
@@ -348,7 +404,7 @@ class _GlassSurfacePainter extends CustomPainter {
       size.width - 2 * border,
       size.height - 2 * border,
     );
-    final rr = _pillOf(pill);
+    final rr = _rrOf(pill, radius);
 
     // الظل الخارجي بيتقفل بره الزر في الوضعين الشفافين، عشان مايبانش
     // كبقعة غامقة من جوه الزجاج.
@@ -532,9 +588,13 @@ class _RimPainter extends CustomPainter {
     required this.border,
     required this.angle,
     this.blend = BlendMode.srcOver,
+    this.radius,
   });
 
   final double border;
+
+  /// radius المستطيل المستدير؛ فاضي = pill (نص الارتفاع).
+  final double? radius;
   final double angle;
   final BlendMode blend;
 
@@ -552,7 +612,7 @@ class _RimPainter extends CustomPainter {
       size.width - 2 * border,
       size.height - 2 * border,
     );
-    final ring = _pillOf(pill.inflate(border / 2));
+    final ring = _rrOf(pill.inflate(border / 2), radius);
     // linear-gradient(180deg, white .5, white .5) تحت الكونيك
     canvas.drawRRect(
       ring,
@@ -587,7 +647,7 @@ class _RimPainter extends CustomPainter {
     );
     // box-shadow: inset 0 0 0 (border/2) rgba(255,255,255,0.5)
     canvas.drawRRect(
-      _pillOf(pill),
+      _rrOf(pill, radius),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = border / 2
@@ -609,9 +669,13 @@ class _GlossPainter extends CustomPainter {
     required this.posY,
     this.alpha = 0.5,
     this.rimOnly = false,
+    this.radius,
   });
 
   final double border;
+
+  /// radius المستطيل المستدير؛ فاضي = pill (نص الارتفاع).
+  final double? radius;
   final double angle;
   final double posX;
   final double posY;
@@ -626,13 +690,13 @@ class _GlossPainter extends CustomPainter {
       size.width - border,
       size.height - border,
     );
-    final rr = _pillOf(inner);
+    final rr = _rrOf(inner, radius);
     canvas.save();
     if (rimOnly) {
       final band = Path.combine(
         PathOperation.difference,
         Path()..addRRect(rr),
-        Path()..addRRect(_pillOf(inner.deflate(3))),
+        Path()..addRRect(_rrOf(inner.deflate(3), radius)),
       );
       canvas.clipPath(band);
     } else {
@@ -677,10 +741,13 @@ class _GlossPainter extends CustomPainter {
 
 /// .button-shadow: حلقة رقيقة متبلمة تحت الزر
 class _SoftShadowPainter extends CustomPainter {
-  _SoftShadowPainter({required this.em, required this.pressed});
+  _SoftShadowPainter({required this.em, required this.pressed, this.radius});
 
   final double em;
   final bool pressed;
+
+  /// radius المستطيل المستدير؛ فاضي = pill (نص الارتفاع).
+  final double? radius;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -690,7 +757,7 @@ class _SoftShadowPainter extends CustomPainter {
       size.width - 0.25 * em,
       size.height - 0.25 * em,
     );
-    final rr = _pillOf(r);
+    final rr = _rrOf(r, radius);
     final p = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.125 * em
@@ -1988,39 +2055,42 @@ class NxFourPanelBoard extends StatelessWidget {
   }
 }
 
-/// زر التطبيق الوحيد. المرجع: ag97 خيار ٢ (١٠ ديسمبر ٢:٢٦ م) + ملاحظات
-/// ماركو بعدها: جسم شفاف من غير أي تعبئة بيضاء في أي حالة، بلور 4 CSS
-/// (sigma 2) زي مرجع الزجاج، من غير حافة بيضاء ومن غير هالة خارج الزر،
-/// واللمعة محصورة في حرف الـ 3px.
-///
-/// أي زر في التطبيق بيتبني من هنا؛ الشاشات ما تعملش ستايل زر بنفسها.
-class NxButton extends StatefulWidget {
-  const NxButton({
+/// سطح زجاجي بنفس مادة زر glass-button.html — بياخد أي محتوى.
+/// الزر [NxButton] وبلاطة الكتاب في شبكة الأسفار الاتنين بيتبنوا من هنا،
+/// عشان المادة والحافة والحركة تبقى واحدة (ماركو: «البلاطة تحس إنها زرار»).
+class NxPressSurface extends StatefulWidget {
+  const NxPressSurface({
     super.key,
-    required this.label,
+    this.label,
     this.icon,
+    this.child,
     this.onTap,
     this.enabled = true,
     this.em = 16,
     this.ink,
     this.selected = false,
+    this.radius,
   });
 
-  final String label;
+  final String? label;
   final IconData? icon;
+
+  /// محتوى مخصص (بلاطة/كارت). لو موجود، الاسم والأيقونة بيتجاهلوا.
+  final Widget? child;
   final VoidCallback? onTap;
   final bool enabled;
   final double em;
   final Color? ink;
-
-  /// المختار في مجموعة أزرار: لون النص سماوي. مفيش تعبئة في أي حالة.
   final bool selected;
 
+  /// radius مستطيل مستدير؛ فاضي = pill.
+  final double? radius;
+
   @override
-  State<NxButton> createState() => _NxButtonState();
+  State<NxPressSurface> createState() => _NxPressSurfaceState();
 }
 
-class _NxButtonState extends State<NxButton>
+class _NxPressSurfaceState extends State<NxPressSurface>
     with SingleTickerProviderStateMixin {
   // كنترولر واحد للضغط 0..1: الدخول سريع (استجابة فورية) والرفع أبطأ شوية
   // (حركة ناعمة). القيمة دي بتغذّي scale والـtilt والـconic والـsheen والظل.
@@ -2037,8 +2107,16 @@ class _NxButtonState extends State<NxButton>
 
   bool get _on => widget.enabled && widget.onTap != null;
 
+  /// هوفر الماوس (لو موجود): المرجع بيحرّك الكونيك والـsheen عليه؛
+  /// على التاتش مفيش هوفر فالمرجع نفسه يثبّت الكونيك على -75°.
+  bool _hover = false;
+
+  void _setHover(bool v) {
+    if (_hover != v) setState(() => _hover = v);
+  }
+
   @override
-  void didUpdateWidget(covariant NxButton old) {
+  void didUpdateWidget(covariant NxPressSurface old) {
     super.didUpdateWidget(old);
     // لو الزر اتعطّل وهو مضغوط، يرجع لحالته الأصلية.
     if (!_on && _press.value > 0) _press.reverse();
@@ -2066,37 +2144,87 @@ class _NxButtonState extends State<NxButton>
     return Semantics(
       button: true,
       label: widget.label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: on ? (_) => _setPressed(true) : null,
-        onTapUp: on ? (_) => _setPressed(false) : null,
-        onTapCancel: on ? () => _setPressed(false) : null,
-        onTap: on ? widget.onTap : null,
-        child: AnimatedBuilder(
-          animation: _curved,
-          builder: (context, _) {
-            final press = _curved.value;
-            return NxGlassPill(
-              label: widget.label,
-              icon: widget.icon,
-              em: widget.em,
-              mode: NxGlassMode.bare,
-              gloss: NxGloss.rim,
-              showRim: true,
-              showSoftShadow: true,
-              blurSigma: RefGlass.blurSigma,
-              whiteBlend: BlendMode.multiply,
-              press: press,
-              pressed: press > 0.5,
-              labelColor: color.withValues(alpha: on ? 1.0 : 0.35),
-              labelShadows: const [
-                Shadow(color: Color(0x73000000), blurRadius: 9),
-                Shadow(color: Color(0x4D000000), blurRadius: 2),
-              ],
-            );
-          },
+      child: MouseRegion(
+        onEnter: (_) => _setHover(true),
+        onExit: (_) => _setHover(false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: on ? (_) => _setPressed(true) : null,
+          onTapUp: on ? (_) => _setPressed(false) : null,
+          onTapCancel: on ? () => _setPressed(false) : null,
+          onTap: on ? widget.onTap : null,
+          child: AnimatedBuilder(
+            animation: _curved,
+            builder: (context, _) {
+              final press = _curved.value;
+              final down = press > 0.5;
+              final hover = _hover && !down;
+              return NxGlassPill(
+                label: widget.label ?? '',
+                icon: widget.icon,
+                child: widget.child,
+                radius: widget.radius,
+                em: widget.em,
+                // المرجع (glass-button.html): سطح أبيض -75° 0.05/0.20/0.05
+                // + الـinset speculars + ظل 0 4px 2px -2px أسود 0.2 — كلهم
+                // مرسومين جوّه _GlassSurfacePainter في وضع full.
+                mode: NxGlassMode.full,
+                gloss: NxGloss.full,
+                showRim: true,
+                showSoftShadow: true,
+                whiteBlend: BlendMode.srcOver,
+                press: press,
+                pressed: down,
+                // conic: -75° عادي/مضغوط، -125° هوفر
+                rimAngleOverride: hover ? -125 : -75,
+                // sheen: (0,50%) -45° ← (25,50%) هوفر ← (50,15%) -15° مضغوط
+                sheenOverride: (
+                  angle: -45 + 30 * press,
+                  posX: math.max(hover ? 0.25 : 0.0, 0.50 * press),
+                  posY: 0.50 - 0.35 * press,
+                ),
+                labelColor: color.withValues(alpha: on ? 1.0 : 0.35),
+              );
+            },
+          ),
         ),
       ),
     );
   }
+}
+
+/// زر التطبيق الوحيد — نفس [NxPressSurface] بس بمقاس pill ونص.
+/// أي زر في التطبيق بيتبني من هنا؛ الشاشات ما تعملش ستايل زر بنفسها.
+class NxButton extends StatelessWidget {
+  const NxButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.enabled = true,
+    this.em = 16,
+    this.ink,
+    this.selected = false,
+  });
+
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final double em;
+  final Color? ink;
+
+  /// المختار في مجموعة أزرار: لون النص سماوي.
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => NxPressSurface(
+    label: label,
+    icon: icon,
+    onTap: onTap,
+    enabled: enabled,
+    em: em,
+    ink: ink,
+    selected: selected,
+  );
 }

@@ -77,7 +77,7 @@ const List<(String, List<String>)> _ntCategories = [
   ('الأناجيل الأربعة', ['متى', 'مرقس', 'لوقا', 'يوحنا']),
   ('أعمال الرسل', ['أعمال الرسل']),
   (
-    'رسائل بولس',
+    'رسائل معلمنا بولس الرسول',
     [
       'رومية',
       'كورنثوس الأولى',
@@ -96,7 +96,7 @@ const List<(String, List<String>)> _ntCategories = [
     ],
   ),
   (
-    'الرسائل الجامعة',
+    'الرسائل الجامعة وسفر الرؤيا',
     [
       'يعقوب',
       'بطرس الأولى',
@@ -105,14 +105,39 @@ const List<(String, List<String>)> _ntCategories = [
       'يوحنا الثانية',
       'يوحنا الثالثة',
       'يهوذا',
+      'رؤيا يوحنا',
     ],
   ),
-  ('الرؤيا', ['رؤيا يوحنا']),
 ];
 
 /// الكتاب المقدس: العهدين، البحث، آخر قراءاتك، وتصنيفات الأسفار بكروت
 /// بصور الأسفار الحقيقية وعدد الإصحاحات.
+/// كثافة شبكة الأسفار — بتتغيّر من الرندر بس لحد ما ماركو يختار واحدة.
+enum BookDensity {
+  /// الحالي: ٢ في السطر، بلاطة 3:2.
+  tall2,
+
+  /// ٢ في السطر ببلاطة أقصر (2:1).
+  short2,
+
+  /// ٣ في السطر، بلاطة 16:9 مضغوطة.
+  compact3,
+
+  /// ٢ في السطر ببلاطة مربّعة كبيرة (الصورة 96×96).
+  compact2,
+
+  /// ٤ في السطر، بلاطة 16:9 صغيرة جدًا (ماركو، ١٢ ديسمبر).
+  compact4,
+}
+
 class NxBibleBooksScreen extends StatefulWidget {
+  /// الكثافة المستخدمة في الشبكة. ماركو اختار ٣ في السطر (١٢ ديسمبر).
+  static BookDensity density = BookDensity.compact3;
+
+  /// لون اسم السفر على الكارت. فاضي = أبيض (الحالي). ماركو طلب أوبشن لبني
+  /// فاتح (١٢ ديسمبر) — عدد الإصحاحات بياخد نفس الدرجة أغمق شوية.
+  static Color? nameColor;
+
   final bool ot;
 
   /// صورة السفر × multiply مع كحلي الكارت. ماركو رفضها (١٠ ديسمبر) فرجعنا
@@ -298,41 +323,52 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
   /// في AppState ويفضلوا زي ما هما لما يفتح التطبيق تاني.
   /// الأزرار كلها من NxButton — مفيش ستايل زر هنا.
   Widget _viewControls() {
-    Widget group(
-      List<(String, String, IconData?)> opts,
-      String value,
-      ValueChanged<String> onPick,
-    ) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < opts.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          NxButton(
-            label: opts[i].$2,
-            icon: opts[i].$3,
+    // ماركو: الصف ياخد عرض الشاشة كله — أربع أزرار متساوية (Expanded)،
+    // نفس شكل الزجاج والارتفاع، ومسافة ٨px بينهم، والمختار سماوي.
+    Widget iconBtn(IconData icon, bool selected, VoidCallback onTap) =>
+        Expanded(
+          child: NxPressSurface(
+            label: '',
             em: 11.5,
-            selected: opts[i].$1 == value,
-            onTap: () => onPick(opts[i].$1),
+            onTap: onTap,
+            selected: selected,
+            child: SizedBox(
+              height: 34,
+              child: Center(
+                child: Icon(
+                  icon,
+                  size: 17,
+                  color: selected ? Nx.cyan : Colors.white,
+                ),
+              ),
+            ),
           ),
-        ],
-      ],
-    );
+        );
 
     return Row(
       children: [
-        group(
-          const [
-            ('grid', '', Icons.grid_view_rounded),
-            ('list', '', Icons.view_list_rounded),
-          ],
-          AppState.booksLayout.value,
-          AppState.setBooksLayout,
+        iconBtn(
+          Icons.grid_view_rounded,
+          AppState.booksLayout.value == 'grid',
+          () => AppState.setBooksLayout('grid'),
         ),
-        const SizedBox(width: 10),
-        group(
-          const [('full', 'نص كامل', null), ('short', 'اختصار', null)],
-          AppState.bookNameStyle.value,
-          AppState.setBookNameStyle,
+        const SizedBox(width: 8),
+        iconBtn(
+          Icons.view_list_rounded,
+          AppState.booksLayout.value == 'list',
+          () => AppState.setBooksLayout('list'),
+        ),
+        const SizedBox(width: 8),
+        iconBtn(
+          Icons.subject,
+          AppState.bookNameStyle.value == 'full',
+          () => AppState.setBookNameStyle('full'),
+        ),
+        const SizedBox(width: 8),
+        iconBtn(
+          Icons.short_text,
+          AppState.bookNameStyle.value == 'short',
+          () => AppState.setBookNameStyle('short'),
         ),
       ],
     );
@@ -377,13 +413,21 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NxSectionLabel('$title · ${uiNum(items.length)}'),
+        _sectionStrip(title, items.length),
         const SizedBox(height: 10),
         if (grid)
           LayoutBuilder(
             builder: (context, c) {
-              const gap = 10.0;
-              final w = (c.maxWidth - gap) / 2;
+              // مربعات صغيرة ٣ في السطر: القايمة كلها بقت أقصر بكتير من
+              // الكروت العريضة (ماركو: «التقسيمة حلوة بس طويلة أوي»).
+              final d = NxBibleBooksScreen.density;
+              final perRow = switch (d) {
+                BookDensity.compact4 => 4,
+                BookDensity.compact3 => 3,
+                _ => 2,
+              };
+              final gap = d == BookDensity.compact4 ? 6.0 : 9.0;
+              final w = (c.maxWidth - gap * (perRow - 1)) / perRow;
               return Wrap(
                 spacing: gap,
                 runSpacing: gap,
@@ -391,7 +435,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                   for (final i in items)
                     SizedBox(
                       width: w,
-                      child: _bookCard(i, books[i], recent[i] ?? 0, grid: true),
+                      child: _bookTile(i, books[i], recent[i] ?? 0),
                     ),
                 ],
               );
@@ -415,10 +459,379 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     );
   }
 
+  /// عنوان القسم كشريط طويل واضح (ماركو عجبه «أسفار موسى الخمسة» وعايزه
+  /// أوضح): شريط زجاج بعرض الشاشة، خط جانبي سماوي، الاسم كبير والعدد على الطرف.
+  Widget _sectionStrip(String title, int count) {
+    // زي ريفرنس ماركو: مفيش حبة مليانة — خط رفيع فاتح بعرض الشاشة والاسم
+    // والعدد جنبه على نفس السطر على اليمين باللون السماوي الفاتح.
+    return Row(
+      children: [
+        Expanded(
+          child: Container(height: 1, color: Nx.cyan.withValues(alpha: 0.35)),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '$title · ${uiNum(count)}',
+          textDirection: TextDirection.rtl,
+          style: Nx.label.copyWith(
+            fontSize: 12,
+            color: Nx.cyan.withValues(alpha: 0.92),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// مربّع صغير للسفر: صورة السفر مالية المربع والاسم تحتها على تظليل،
+  /// ورقم آخر إصحاح مقروء شارة صغيرة فوق. نفس الصور اللي في الكروت.
+  Widget _bookTile(int index, Book b, int recentChapter) {
+    final name = _cardName(b);
+    final asset = bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg';
+    final d = NxBibleBooksScreen.density;
+    if (d == BookDensity.compact3 ||
+        d == BookDensity.compact2 ||
+        d == BookDensity.compact4) {
+      return _bookTileCompact(index, b, recentChapter, name, asset);
+    }
+    final aspect = switch (d) {
+      BookDensity.tall2 => 3 / 2,
+      BookDensity.short2 => 2 / 1,
+      BookDensity.compact3 => 16 / 9,
+      BookDensity.compact2 => 16 / 9,
+      BookDensity.compact4 => 16 / 9,
+    };
+    final nameSize = switch (d) {
+      BookDensity.tall2 => 12.0,
+      BookDensity.short2 => 11.0,
+      BookDensity.compact3 => 10.0,
+      BookDensity.compact2 => 10.0,
+      BookDensity.compact4 => 9.0,
+    };
+    final subSize = switch (d) {
+      BookDensity.tall2 => 9.5,
+      BookDensity.short2 => 9.0,
+      BookDensity.compact3 => 8.0,
+      BookDensity.compact2 => 8.0,
+      BookDensity.compact4 => 6.5,
+    };
+    final textW = switch (d) {
+      BookDensity.tall2 => 78.0,
+      BookDensity.short2 => 74.0,
+      BookDensity.compact3 => 52.0,
+      BookDensity.compact2 => 52.0,
+      BookDensity.compact4 => 44.0,
+    };
+    // زي الريفرنس: مربّع، الصورة مالية الحواف، والاسم وعدد الإصحاحات جنبها
+    // على اليمين جوه المربع نفسه (مش تحتها).
+    return PressScale(
+      onTap: () => _openBook(index, recentChapter > 0 ? recentChapter : 1),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Nx.rCard),
+        child: AspectRatio(
+          aspectRatio: aspect,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                alignment: Alignment.centerLeft,
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerRight,
+                    end: Alignment.centerLeft,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.42),
+                      Colors.black.withValues(alpha: 0.0),
+                    ],
+                    stops: const [0.0, 0.55],
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 5,
+                top: 0,
+                bottom: 0,
+                width: textW,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: Nx.ui.copyWith(
+                        fontSize: nameSize,
+                        height: 1.15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        shadows: const [
+                          Shadow(color: Color(0xCC000000), blurRadius: 6),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Nx.digits(
+                      '${uiNum(b.chapterCount)} إصحاح',
+                      style: Nx.uiSmall.copyWith(
+                        fontSize: subSize,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (recentChapter > 0)
+                Positioned(
+                  top: 5,
+                  left: 5,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(7),
+                      color: Colors.black.withValues(alpha: 0.45),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Nx.digits(
+                      uiNum(recentChapter),
+                      style: Nx.uiSmall.copyWith(
+                        fontSize: 9,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// اسم السفر على الكارت حسب اختيار المستخدم: الاسم الكامل زي ما هو في
   /// بيانات التطبيق، أو الاسم المختصر.
+  /// البلاطة المضغوطة (٣ في السطر): صورة مربّعة صغيرة على الشمال، والاسم
+  /// وعدد الإصحاحات على اليمين — ماركو: «صغّر الصورة وكبّر الاسم»، وبعدها
+  /// «خلّي أطول اسم في العهد الجديد يبان كامل» + «شيل البلوب الأزرق اللي
+  /// حوالين الصورة».
+  /// من غير أي تعبئة أو حد ورا الصورة: الصورة والاسم بس على خلفية الصفحة.
+  /// المقاس محسوب بـTextPainter: أطول اسم (رسالة بولس الرسول الثانية إلى أهل
+  /// تسالونيكي = 43 حرف) بياخد ٦ سطور عند 12.5 في عمود 66px، فالارتفاع 106.
+  /// أكبر خط بين ١٤ و١١ بيخلي الاسم يدخل في سطرين جوّه عرض الحاوية.
+  /// الأسماء الطويلة كانت بتخرج بره الكارت وبتعدّي على الرسمة.
+  double _fitNameFont(
+    String name,
+    double maxW, {
+    double hi = 14,
+    double lo = 11,
+  }) {
+    var f = hi;
+    while (f > lo) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: name,
+          style: Nx.ui.copyWith(
+            fontSize: f,
+            height: 1.3,
+            letterSpacing: 0,
+            wordSpacing: 0,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.right,
+        maxLines: 2,
+      )..layout(maxWidth: maxW);
+      // computeLineMetrics() بيرجّع سطرين حتى لو النص اتقص، فالمعيار الصح
+      // هو didExceedMaxLines — من غيره الـauto-fit ماكانش بيصغّر خالص.
+      if (!tp.didExceedMaxLines) return f;
+      f -= 0.5;
+    }
+    return lo;
+  }
+
+  /// كارت السفر في الفهرس (موك ماركو، ١١ ديسمبر): ٢ في السطر، الكارت
+  /// ١٨٣×١١٠ (نسبة ١.٦٦)، والصورة full-bleed مالية الكارت كله بـcover،
+  /// وفوقها تدرّج أفقي شفاف من الشمال لكحلي التطبيق على اليمين عشان الاسم
+  /// يبان. الاسم bold أبيض ١٤ وتحته عدد الإصحاحات ٩ باهت.
+  Widget _bookTileCompact(
+    int index,
+    Book b,
+    int recentChapter,
+    String name,
+    String asset,
+  ) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cardW = c.maxWidth;
+        final cardH = cardW * 110 / 183;
+        final d = NxBibleBooksScreen.density;
+        final wide = d == BookDensity.compact2;
+        // ٤ في السطر: الكارت ~٨٩px فالمساحات كلها بتصغر بنسبتها.
+        final four = d == BookDensity.compact4;
+        final nameHi = wide ? 14.0 : (four ? 9.0 : 10.0);
+        final nameLo = wide ? 11.0 : (four ? 8.0 : 9.0);
+        final chapterSize = wide ? 9.0 : (four ? 6.5 : 7.0);
+        final padStart = four ? 6.0 : 12.0;
+        final nameSubGap = four ? 2.0 : 4.0;
+        // الأوبشن اللبني: الاسم بلون الأكسنت، والعدد نفس الدرجة أغمق شوية.
+        final accent = NxBibleBooksScreen.nameColor;
+        final nameColor = accent ?? Colors.white;
+        final chapterColor = accent == null
+            ? Colors.white70
+            : HSLColor.fromColor(accent)
+                  .withLightness(
+                    (HSLColor.fromColor(accent).lightness * 0.62).clamp(
+                      0.0,
+                      1.0,
+                    ),
+                  )
+                  .toColor();
+        return PressScale(
+          onTap: () => _openBook(index, recentChapter > 0 ? recentChapter : 1),
+          child: SizedBox(
+            height: cardH,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Nx.rCard),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          asset,
+                          // الصورة كاملة بنسبتها ١٦:٩ من غير أي قص: ١٨٣×١٠٣
+                          // جوه كارت ١١٠، والفرق ٣.٥px فوق وتحت بلون الكارت.
+                          fit: BoxFit.contain,
+                          alignment: Alignment.centerLeft,
+                        ),
+                        // تدرّج أفقي: كحلي الكارت على اليمين وشفاف تمامًا
+                        // عند ٨٠٪ من اليمين.
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              // solid من ناحية اليمين (مكان الاسم) وشفاف
+                              // تمامًا عند ٨٠٪ من اليمين، فالصورة تندمج في
+                              // لون الكارت من غير حافة.
+                              begin: Alignment.centerRight,
+                              end: Alignment.centerLeft,
+                              colors: [
+                                Nx.navy,
+                                Nx.navy,
+                                Nx.navy.withValues(alpha: 0),
+                                Nx.navy.withValues(alpha: 0),
+                              ],
+                              stops: const [0.0, 0.4, 0.8, 1.0],
+                            ),
+                          ),
+                        ),
+                        if (recentChapter > 0)
+                          Positioned(
+                            bottom: 6,
+                            left: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                                vertical: 0,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5),
+                                color: Colors.black.withValues(alpha: 0.55),
+                              ),
+                              child: Nx.digits(
+                                uiNum(recentChapter),
+                                style: Nx.uiSmall.copyWith(
+                                  fontSize: 8,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Padding(
+                    // الحاوية على اليمين ٥٥٪ من الكارت بالكتير، والباقي
+                    // مساحة للرسمة عشان مفيش اسم يلمسها.
+                    padding: EdgeInsetsDirectional.only(
+                      start: padStart,
+                      end: cardW * 0.45,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl,
+                          style: Nx.ui.copyWith(
+                            fontSize: _fitNameFont(
+                              name,
+                              cardW * 0.55 - padStart,
+                              hi: nameHi,
+                              lo: nameLo,
+                            ),
+                            height: 1.3,
+                            letterSpacing: 0,
+                            wordSpacing: 0,
+                            fontWeight: FontWeight.w700,
+                            color: nameColor,
+                          ),
+                        ),
+                        SizedBox(height: nameSubGap),
+                        Nx.digits(
+                          '${uiNum(b.chapterCount)} إصحاح',
+                          style: Nx.uiSmall.copyWith(
+                            fontSize: chapterSize,
+                            letterSpacing: 0,
+                            wordSpacing: 0,
+                            color: chapterColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(Nx.rCard),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   String _cardName(Book b) {
     if (AppState.bookNameStyle.value == 'short') return bookShortName(b.name);
+    // أسماء الفهرس المختصرة، والاسم الليتورجي الكامل بيفضل في صفحة السفر.
+    final indexed = kIndexName[b.name];
+    if (indexed != null) return indexed;
     return (kBookNameLines[b.name] ?? [b.name]).join(' ');
   }
 
@@ -453,9 +866,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                     alignment: Alignment.centerLeft,
                     // الصورة × كحلي الكارت: بتدخل في السطح بدل ما تبقى
                     // مستطيل فاتح فوقه.
-                    color: widget.artMultiply
-                        ? const Color(0xFF16233C)
-                        : null,
+                    color: widget.artMultiply ? const Color(0xFF16233C) : null,
                     colorBlendMode: widget.artMultiply
                         ? BlendMode.multiply
                         : BlendMode.srcOver,
