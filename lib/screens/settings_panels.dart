@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../audio.dart';
 import '../glass.dart';
 import '../widgets.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 /// بانلات الإعدادات اللي بتتفتح جوه الكارت تحت الصف نفسه (مفيش شيتات).
 /// كل واحدة بتقرا وتكتب على AppState الحقيقي.
@@ -253,7 +254,7 @@ class BgOptions extends StatelessWidget {
         itemBuilder: (context, i) {
           final b = AppState.backgrounds[i];
           final on = b.id == AppState.bgId.value;
-          return GestureDetector(
+          return NxPressable(
             onTap: () {
               AppState.setBg(b.id);
               if (b.ambient != 'none' && AppState.ambientId.value == 'none') {

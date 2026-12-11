@@ -340,3 +340,15 @@
 | GlassIconButton (1293) | 8 | 2 (bookmarks، plan) | يستخدم NxPressable بالفعل، محتاج توحيد الـBlur مع NxGlassIconButton |
 - **القرار المطلوب قبل التنفيذ:** إما wrappers تحافظ على الـAPI (آمن)، أو استبدال مباشر (يحتاج تعديل كل استدعاء). سأختار الـwrappers لأن شاشات خلصت بتستخدمها.
 - **نقطة الاستكمال:** توحيد GlassSheet وGlassLens كـwrappers على NxGlassCard/glassSurface، مع مراجعة reader وmodule وprayer_options وcommentary.
+
+
+## تصحيح لسجل settings_screen (مهم)
+- **التصحيح:** السجل السابق قال إن Switch و ListTile موجودين في settings_screen. **ده غير دقيق**: settings_screen.dart مفيهوش Switch ولا ListTile، وده اتأكد بالبحث في الكود. الـSwitch/ListTile الفعليين موجودين في: module_screen.dart، video_diag_screen.dart، reader_screen.dart، newui/sheets.dart. دول لازم يتراجعوا بصرياً ووظيفياً (مش مراجعين بعد).
+- settings_panels.dart: GestureDetector اختيار الخلفية (256) → NxPressable. حالات الاختيار (50، 115، 163، 341) مستثناة. التعبئة السوداء .22 (218) فوق شريط: مستثناة لأنها خلفية شريط.
+
+## splash_screen.dart (مراجعة)
+- تدرجين (41، 183) فوق صورة وخلفية: **تعتيم وخلفية**، مستثنيين. الشاشة مفيهاش عناصر تفاعلية.
+
+## newui/... و screens/... المتبقية (بعد الجولة)
+- GlassSheet (widgets.dart 259): ملف بسيط (child، light، blur 16، تدرج، حد علوي). **قرار:** مش هيتغلّف، لأن شكله هو شكل الشيت المقصود والتغليف بـNxGlassCard هيغيّر حجم الـblur وشكل الحافة في reader وmodule. الـAPI محفوظ بالفعل.
+- GlassLens (widgets.dart 965): مركب (caustic، sheen، highlights، innerRim، rimAlpha). **قرار:** مش هيتغلّف، لأنه العدسة الأصلية اللي RefGlass مشتق منها، وتغليفه بـNxGlassCard هيفقد caustic وsheen في reader وmodule.
