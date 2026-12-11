@@ -11,6 +11,7 @@ import 'daily_readings_screen.dart';
 import 'liturgy_screen.dart';
 import 'module_screen.dart';
 import 'psalmody_screen.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 /// المنجلية: مكتبة الكنيسة. آية اليوم وقراءات اليوم فوق، وبعدهم صفوف الكتب.
 class MangaliaScreen extends StatelessWidget {
@@ -223,7 +224,7 @@ class _LibRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: NxPressable(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: GlassCard(

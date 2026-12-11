@@ -306,10 +306,17 @@
 ## تحديث الـbacklog
 - ✅ widgets/bg_picker.dart (commit b0a7c11)
 - ✅ widgets/library_items.dart
-- **نقطة الاستكمال التالية:** screens/library_screen.dart (3 gesture، 1 deco)، ثم screens/mangalia_screen.dart، ثم newui/sheets.dart، ثم lib/widgets.dart.
+- **نقطة الاستكمال التالية:** lib/widgets.dart (ملف مشترك كبير).
 
 
 ## screens/library_screen.dart (تنفيذ فعلي)
 - InkWell → NxPressable في 3 مواقع: تبويب المكتبة (50، radius 100) وصفين (159 و192، radius 10). كل الـborderRadius والتموج محفوظين.
 - BoxDecoration التبويب (حالة اختيار gold) مستثنى: الحالة لازم تفضل واضحة.
+- لم يتم التحقق بصرياً أو تشغيلياً.
+
+
+## screens/mangalia_screen.dart + newui/sheets.dart (تنفيذ فعلي)
+- mangalia: InkWell (radius 20، يلف GlassCard) → NxPressable.
+- sheets.dart (ملف مشترك): 5 GestureDetector للاختيارات (خط/خلفية/عائلة الخط/أصوات) → NxPressable. onTap والـchild محفوظين، وحالات الاختيار (الـdecorations) مستثناة. NxGlassSheet (blur 38) سليم.
+- **تأثير مشترك:** sheets.dart بيُستخدم في شيتات القراءة والخلفية والأصوات. التعديل rename فقط، من غير تغيير الشكل.
 - لم يتم التحقق بصرياً أو تشغيلياً.

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import 'tokens.dart';
+import 'widgets.dart' show NxPressable;
 
 /// شيت زجاجي موحّد لكل شيتات القراءة (حجم الخط، الخلفية، غيرها).
 /// نفس مادة المشغل: بلور حقيقي + حافة فاتحة من فوق + ظل خفيف.
@@ -298,7 +299,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                     for (final f in _families) ...[
                       SizedBox(
                         width: w,
-                        child: GestureDetector(
+                        child: NxPressable(
                           onTap: () {
                             setState(() {
                               _family = f;
@@ -537,7 +538,7 @@ class NxBackgroundSheet extends StatelessWidget {
               itemBuilder: (context, i) {
                 final b = list[i];
                 final on = b.id == activeId;
-                return GestureDetector(
+                return NxPressable(
                   onTap: () => onPick?.call(b.id),
                   child: Container(
                     decoration: BoxDecoration(
@@ -664,7 +665,7 @@ class NxBackgroundSheet extends StatelessWidget {
               children: [
                 for (final f in _familyFont.keys) ...[
                   Expanded(
-                    child: GestureDetector(
+                    child: NxPressable(
                       onTap: () => onFamily?.call(f),
                       child: Container(
                         height: 42,
@@ -765,7 +766,7 @@ class NxAmbientSheet extends StatelessWidget {
               itemBuilder: (context, i) {
                 if (i == 0) {
                   final on = activeId == 'none';
-                  return GestureDetector(
+                  return NxPressable(
                     onTap: () => onPick?.call('none'),
                     child: _tile(
                       'بدون صوت',
@@ -777,7 +778,7 @@ class NxAmbientSheet extends StatelessWidget {
                 }
                 final it = items[i - 1];
                 final on = activeId == it.$1;
-                return GestureDetector(
+                return NxPressable(
                   onTap: () => onPick?.call(it.$1),
                   child: _tile(it.$2, it.$3, on, Icons.graphic_eq_rounded),
                 );
