@@ -424,3 +424,14 @@
 - **زرار الإعدادات في القارئ** (reader_screen ~2619): بيفتح `SettingsScreen` من `lib/screens/settings_screen.dart`. ده المسار اللي كان لسه بشكله القديم؛ شاشة الإعدادات نفسها مغطّاة بـGlassCard/NxPressable/BgBackdrop، والعناصر اللي بتتعرض جواها هي اللوحات.
 - **قايمة "المتبقي" القديمة** (قبل قسم الإغلاق) متجاوزة: الشاشات اللي فيها (about، ambient، bible_books، empty، home، statistics، splash، tokens) اتراجعت وقررنا إنها تتسيب بسبب موثق، وفي قسم الإغلاق.
 - **glass_demo.dart:** مش متصل بالتطبيق، ومش معدّل.
+
+
+## نطاق التنفيذ النهائي (مُثبَت من الكود)
+- **نقطة الدخول الحية:** main.dart ← `_Boot` ← `NxHomeScreen` (newui/home.dart)، بدون routes ولا onGenerateRoute.
+- **المسار الحي:** NxHomeScreen ← NxBibleBooksScreen (newui/bible_books.dart) ← ReaderScreen.
+- **خارج النطاق (غير مبنية في أي مسار حي):**
+  - `screens/bible_screen.dart` (`BibleScreen`): مبني فقط من home_screen.dart وhome_dir_* وهي غير مبنية. (`LibraryScreen` يتبني من داخله فقط.)
+  - `screens/library_screen.dart` (`LibraryScreen`): مبني فقط من bible_screen.dart.
+  - `screens/home_cards_screen.dart` (`HomeCardsScreen`): مبني فقط من home_v2_screen وhome_dir_*. الاستخدام الحي الوحيد هو الدالة الـstatic `HomeCardsScreen.todaysVerse()` (في mangalia_screen وlibrary_items)، وده نداء دالة مش بناء شاشة.
+- **المعيار:** الملفات اللي بتتعرف بالـimport من main.dart مش بالضرورة مبنية؛ المعيار هو الـconstructor الفعلي في مسار حي.
+- **المتبقي خارج التحقق على الجهاز:** `flutter analyze` و`test` و`build` والمراجعة البصرية.
