@@ -6,6 +6,7 @@ import '../audio.dart';
 import '../widgets.dart';
 import 'bg_picker.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxPressable;
 
 /// لوحة «عِش الأجواء» في شاشة الصلاة: الخط، الأصوات المحيطة، الصور، المشاهد المرئية.
 /// نفس تبويبات قارئ الكتاب، وتفتح من غير ما تقاطع صوت الصلاة الشغال.
@@ -58,7 +59,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
 
   Widget _tabBtn(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
-      child: GestureDetector(
+      child: NxPressable(
         onTap: tap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -118,7 +119,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
               for (var fi = 0; fi < fonts.length; fi++) ...[
                 if (fi > 0) const SizedBox(width: 8),
                 Expanded(
-                  child: GestureDetector(
+                  child: NxPressable(
                     onTap: () => AppState.setFontFamily(fonts[fi].$1),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
@@ -218,7 +219,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
     final cur = id == sel;
     return SizedBox(
       width: 68,
-      child: GestureDetector(
+      child: NxPressable(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(

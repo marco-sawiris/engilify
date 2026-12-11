@@ -275,3 +275,13 @@
 - **ما تم تنفيذه فعلاً:** plan، home_cards.
 - **ما تم مراجعته ومستثنى بقصد:** setup، coptic، وحالات الإنجاز/الاختيار/التفعيل.
 - **لم يتم التحقق من أي منها بصرياً أو تشغيلياً.**
+
+
+## lib/widgets/prayer_options.dart (تعديل تفاعل فقط، بدون تحقق بصري)
+- 3 GestureDetector → NxPressable (خيار الطريقة، خيار الخط، زر الخلفية). بدون ripple لأنهم ما كانوش بيعملوه أصلاً.
+- BoxDecorations (61/121/233): **حالات اختيار** (تعبئة وحد أسمك عند الاختيار). مستثناة بالكامل لوضوح الاختيار.
+- **لم يتم التحقق:** بصرياً أو تشغيلياً.
+
+## حالة الـbacklog بعد هذه الجولة (الشاشات الكبيرة الـ12 خلصت)
+- المتبقي (ملفات بواجهات أو مكونات مشتركة): newui/about، newui/ambient، newui/bible_books، newui/empty، newui/glass_button (1 gesture + 7 deco)، newui/home، newui/sheets (5 gesture + 12 deco + 4 cards)، newui/statistics، newui/tokens، newui/widgets (5 gesture)، screens/library_screen، screens/liturgy_screen، screens/mangalia_screen، screens/settings_panels، screens/settings_screen (كارت واحد فقط + Switch/ListTile مش مراجعين)، screens/splash_screen، lib/widgets.dart (5 gesture + 29 deco + كارت واحد)، widgets/bg_picker، widgets/library_items.
+- **نقطة الاستكمال:** `widgets/bg_picker.dart` (3 gesture، 5 deco) ثم `widgets/library_items.dart` ثم `screens/library_screen.dart` ثم `screens/mangalia_screen.dart`، وبعدهم الشيتات `newui/sheets.dart`، ثم `lib/widgets.dart` (ملف مشترك كبير، يتعمل بحذر).
