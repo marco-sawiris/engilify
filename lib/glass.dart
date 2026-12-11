@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'liquid_glass.dart';
+import 'newui/widgets.dart' show NxPressable;
 
 
 /// خامة زجاج انجيلفاي: بلور حقيقي + طبقة Midnight/Navy شفافة + حد رفيع + إضاءة حافة علوية.
@@ -123,23 +124,19 @@ class GlassSheetPanel extends StatelessWidget {
 
 /// ضغط خفيف (تصغير 0.97 خلال 120ms).
 class _PressScaleState extends State<PressScale> {
-  bool _down = false;
+  // ضغط موحّد: بيستخدم NxPressable (نفس منحنى وحجم الزر الزجاجي).
+  // تقليل الحركة (disableAnimations) بيفضل التاب من غير أي تحريك.
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.of(context).disableAnimations;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
-      onTapCancel: () => setState(() => _down = false),
-      onTapUp: (_) => setState(() => _down = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _down && !reduce ? 0.97 : 1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOutCubic,
+    if (reduce) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
         child: widget.child,
-      ),
-    );
+      );
+    }
+    return NxPressable(onTap: widget.onTap, child: widget.child);
   }
 }
 

@@ -8,6 +8,7 @@ import 'reading_plan.dart' show arNum, uiNum;
 import 'screens/reader_screen.dart';
 import 'glass.dart';
 import 'widgets.dart';
+import 'newui/widgets.dart' show NxPressable;
 
 /// ألوان التلوين (4 بس من لوحة انجيلفاي).
 const Map<String, Color> kHighlightColors = {
@@ -153,7 +154,7 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
                             index: i.clamp(0, 5),
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 12),
-                              child: GestureDetector(
+                              child: NxPressable(
                                 onTap: () => Navigator.push(context,
                                     MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: it.b, chapter: it.c))),
                                 child: Container(

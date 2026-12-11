@@ -352,3 +352,28 @@
 ## newui/... و screens/... المتبقية (بعد الجولة)
 - GlassSheet (widgets.dart 259): ملف بسيط (child، light، blur 16، تدرج، حد علوي). **قرار:** مش هيتغلّف، لأن شكله هو شكل الشيت المقصود والتغليف بـNxGlassCard هيغيّر حجم الـblur وشكل الحافة في reader وmodule. الـAPI محفوظ بالفعل.
 - GlassLens (widgets.dart 965): مركب (caustic، sheen، highlights، innerRim، rimAlpha). **قرار:** مش هيتغلّف، لأنه العدسة الأصلية اللي RefGlass مشتق منها، وتغليفه بـNxGlassCard هيفقد caustic وsheen في reader وmodule.
+
+
+## جولة الاستكمال الأخيرة (تنفيذ فعلي)
+### تعديل فعلي
+- lib/glass.dart: PressScale (19 استخدام) → يفوّض لـNxPressable. تقليل الحركة (disableAnimations) محفوظ بمسار GestureDetector بدون تحريك. **تغيير مقصود:** scale من 0.97 إلى 0.975 ومنحنى/مدة موحّدين مع الزر الزجاجي.
+- lib/highlights.dart: GestureDetector (صف يفتح القارئ) → NxPressable. onTap والـchild محفوظين.
+
+### تصنيف بدون تعديل (مع السبب)
+- newui/glass_button.dart: 5 ColoredBox/BoxDecoration في boards تجريبية (NxGlassButtonPortBoard وغيرها) **غير مستخدمة في أي مكان بالتطبيق** → مستثناة (demo). GestureDetector عند 2069 هو محرك NxButton نفسه → مستثنى. الـfill/rim الداخلية للـNxGlassPill محكومة بالفعل.
+- newui/tokens.dart: Nx.screen وscreenDarker = خلفيات تدرج للشاشات (bookmarks، widgets) → مستثناة. Nx.glass(...) مستخدمة في home_screen وsearch_screen بالفعل → موجودة.
+- newui/widgets.dart: GestureDetector/InkWell في NxPressable وNxGlassCard وNxIconButton = محرك المكونات → مستثنى.
+- newui/home.dart: 2 BoxDecoration: تدرج scrim (110) وصورة أيقونة التطبيق (199) → مستثنيين. الكروت كلها NxGlassCard.
+- newui/about.dart: شارة قبل/بعد navy 0.7 فوق الشاشة (226) → مستثناة للقراءة؛ الدوائر والشرائط السماوية (82، 121، 142) عناصر زخرفية.
+- newui/statistics.dart: الكروت كلها NxGlassCard؛ الـBoxDecoration المتبقية (113، 206، 309، 371) أشرطة بيانات وتدرجات → مستثناة (بيانات).
+- newui/bible_books.dart: الكروت NxGlassCard؛ تدرج (463) خلفية، ومؤشر cyan (516) → مستثنى.
+- newui/ambient.dart: نقطة دائرية (37) مؤشر → مستثناة.
+- newui/empty.dart: كارت حالة فارغة **زجاجي فعلاً** (BackdropFilter sigma 32 + تدرج + حد) → مكتمل بدون تعديل.
+- screens/liturgy_screen.dart: NxGlassIconButton للتنقل (مكتمل سابقاً)، وسطح الورق _paper (354) هوية القراءة → مستثنى.
+
+### الجرد الفعلي بعد هذه الجولة (ملفات متصلة بالتطبيق)
+- التفاعلات الخام المتبقية (11 قبل التعديل): 2 تحولوا (highlights، وPressScale). الباقي مستثنى بالوظيفة: محركات المكونات (NxButton وNxGlassPill وNxPressable وNxGlassCard)، والقارئ (تحديد الآيات، سحب المشغل، حاجز الإغلاق).
+- **GlassSheet وGlassLens:** بدون تغليف حسب القرار المحسوم (API وVisual Behavior محفوظين).
+
+### لم يتم التحقق
+- لا flutter analyze ولا اختبارات ولا Build (Flutter SDK غير متاح). لا مراجعة بصرية على الجهاز.
