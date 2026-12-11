@@ -344,7 +344,7 @@
 
 ## تصحيح لسجل settings_screen (مهم)
 - **التصحيح:** السجل السابق قال إن Switch و ListTile موجودين في settings_screen. **ده غير دقيق**: settings_screen.dart مفيهوش Switch ولا ListTile، وده اتأكد بالبحث في الكود. الـSwitch/ListTile الفعليين موجودين في: module_screen.dart، video_diag_screen.dart، reader_screen.dart، newui/sheets.dart. دول لازم يتراجعوا بصرياً ووظيفياً (مش مراجعين بعد).
-- settings_panels.dart: GestureDetector اختيار الخلفية (256) → NxPressable. حالات الاختيار (50، 115، 163، 341) مستثناة. التعبئة السوداء .22 (218) فوق شريط: مستثناة لأنها خلفية شريط.
+- settings_panels.dart: GestureDetector اختيار الخلفية (256) → NxPressable. الخيارات **غير المختارة** (الثيم 50، الخط 115، الخطوة 163، الزر 341) اتحولت لـ`glassSurface` بنفس الحد الأبيض الأصلي؛ الحالة المختارة (cyan) محفوظة كما هي (تعديل في commit 580aeb9).. التعبئة السوداء .22 (218) فوق شريط: مستثناة لأنها خلفية شريط.
 
 ## splash_screen.dart (مراجعة)
 - تدرجين (41، 183) فوق صورة وخلفية: **تعتيم وخلفية**، مستثنيين. الشاشة مفيهاش عناصر تفاعلية.
@@ -416,3 +416,11 @@
 ### لم يُختبر
 - flutter pub get / analyze / test / build: لم تُشغّل (Flutter SDK غير متاح).
 - المراجعة البصرية على الجهاز: لم تُعمل.
+
+
+## تصحيحات مطابقة للملفات الفعلية (قبل الإغلاق)
+- **liquid_glass.dart:** تغيّر في الفرع (قيم RefGlass، وglassSurface بحد اختياري edge، وglassCircle، وfillGradient scale). ده المصدر الموحد للقيم.
+- **settings_panels.dart:** كانت مكتوب إن حالات الاختيار مستثناة، والتصحيح: الخيارات غير المختارة اتعملت glass، والمختارة cyan زي ما هي (580aeb9).
+- **زرار الإعدادات في القارئ** (reader_screen ~2619): بيفتح `SettingsScreen` من `lib/screens/settings_screen.dart`. ده المسار اللي كان لسه بشكله القديم؛ شاشة الإعدادات نفسها مغطّاة بـGlassCard/NxPressable/BgBackdrop، والعناصر اللي بتتعرض جواها هي اللوحات.
+- **قايمة "المتبقي" القديمة** (قبل قسم الإغلاق) متجاوزة: الشاشات اللي فيها (about، ambient، bible_books، empty، home، statistics، splash، tokens) اتراجعت وقررنا إنها تتسيب بسبب موثق، وفي قسم الإغلاق.
+- **glass_demo.dart:** مش متصل بالتطبيق، ومش معدّل.
