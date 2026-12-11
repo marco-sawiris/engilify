@@ -3,6 +3,7 @@ import 'package:video_player/video_player.dart';
 
 import '../app_state.dart';
 import '../widgets.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 class BgPicker extends StatefulWidget {
   final VoidCallback onPick;
@@ -28,7 +29,7 @@ class BgPickerState extends State<BgPicker> {
 
   Widget _seg(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
-      child: GestureDetector(
+      child: NxPressable(
         onTap: tap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -205,7 +206,7 @@ class BgPickerState extends State<BgPicker> {
   /// عشان الصورة تقرا كمربّع مش مستطيل طويل (طلب ماركو، ٤ ديسمبر).
   Widget _bgCard(BgTheme b, String sel) {
     final on = b.id == sel;
-    return GestureDetector(
+    return NxPressable(
       onTap: () {
         AppState.setBg(b.id);
         widget.onPick();
@@ -285,7 +286,7 @@ class BgPickerState extends State<BgPicker> {
 
   /// لون سادة: شريحة صغيرة في صف واحد بدل كارت كبير.
   Widget _solidChip(BgTheme b, bool on) {
-    return GestureDetector(
+    return NxPressable(
       onTap: () {
         AppState.setBg(b.id);
         widget.onPick();
