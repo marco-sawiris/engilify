@@ -377,3 +377,11 @@
 
 ### لم يتم التحقق
 - لا flutter analyze ولا اختبارات ولا Build (Flutter SDK غير متاح). لا مراجعة بصرية على الجهاز.
+
+
+## إغلاق المرحلة (مراجعة نهائية)
+- الجدول الكامل: `docs/final-audit.md` (37 ملف متصل بالتطبيق).
+- فحص API ثابت: كل استدعاءات NxPressable (73)، NxGlassCard (72)، NxGlassIconButton (30)، NxButton (12)، PressScale (19)، GlassCard (42): **كل الـparameters المستخدمة مدعومة** في التعريف. الستة اللي ظهرت كـ"unknown" كانت false positives من تعبيرات ternary.
+- فحص مراجع: كل `RefGlass.X` و`Nx.X` مستخدم متعرّف.
+- PressScale: مسار disableAnimations يستخدم GestureDetector بنفس onTap، ومسار الحركة NxPressable.
+- **لم يُشغّل:** flutter analyze / test / build (Flutter SDK غير متاح). فحص الأقواس والـimports والـAPI ثابت فقط.
