@@ -6,6 +6,7 @@ import '../widgets.dart';
 import 'bible_screen.dart';
 import 'mangalia_screen.dart';
 import '../newui/widgets.dart' show NxPressable;
+import '../liquid_glass.dart' show RefGlass;
 
 /// تصميم الرئيسية بالكروت زي الصورة اللي بعتها ماركو: عنوان كبير، بحث، آية اليوم
 /// في كارت، وتحته كارت الكتاب المقدس والمنجلية. الكروت بقت من غير كلمة "الفهرس"،
@@ -113,11 +114,7 @@ class _SearchPill extends StatelessWidget {
     return Container(
       width: 150,
       height: 40,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-      ),
+      decoration: RefGlass.glassSurface(20, edge: Colors.white.withValues(alpha: 0.10)),
       child: Row(
         children: [
           const SizedBox(width: 12),
@@ -194,10 +191,9 @@ class HomeVerseCard extends StatelessWidget {
     );
   }
 
-  BoxDecoration _cardDecoration() => BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        color: Colors.white.withValues(alpha: 0.05),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+  BoxDecoration _cardDecoration() => RefGlass.glassSurface(
+        18,
+        edge: Colors.white.withValues(alpha: 0.10),
       );
 }
 
