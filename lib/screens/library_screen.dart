@@ -7,6 +7,7 @@ import '../widgets.dart';
 import 'about_screen.dart';
 import '../newui/statistics.dart';
 import 'reader_screen.dart';
+import '../newui/widgets.dart' show NxPressable;
 
 /// «مكتبتي»: العلامات + إحصائيات السمع + آخر قراءاتك في تابات فوق بعضها،
 /// وتحت خالص «عن التطبيق». كل الأرقام والقوائم من التخزين الحقيقي.
@@ -47,7 +48,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 for (var i = 0; i < _tabs.length; i++) ...[
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
-                    child: InkWell(
+                    child: NxPressable(
                       borderRadius: BorderRadius.circular(100),
                       onTap: () => setState(() => _tab = i),
                       child: Container(
@@ -156,7 +157,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final pct = (share * 100).round();
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: InkWell(
+      child: NxPressable(
         borderRadius: BorderRadius.circular(10),
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: bi, chapter: ch))),
         child: Padding(
@@ -189,7 +190,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Widget _row(Color fg, {required IconData icon, required String title, VoidCallback? onTap}) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: InkWell(
+        child: NxPressable(
           borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: Padding(
