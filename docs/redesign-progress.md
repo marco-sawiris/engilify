@@ -385,3 +385,12 @@
 - فحص مراجع: كل `RefGlass.X` و`Nx.X` مستخدم متعرّف.
 - PressScale: مسار disableAnimations يستخدم GestureDetector بنفس onTap، ومسار الحركة NxPressable.
 - **لم يُشغّل:** flutter analyze / test / build (Flutter SDK غير متاح). فحص الأقواس والـimports والـAPI ثابت فقط.
+
+
+## حالة الفرع عند التأمين
+- الفرع المحلي: `claude/full-glass-redesign-2026-12-10` عند **5e140ac**. الشجرة نظيفة (لا تعديلات غير محفوظة).
+- الـremote: نفس الفرع عند `88296391` (أول رفع). الفرق = 27 commit محلي لم يُرفع (لا توجد صلاحية كتابة في البيئة).
+- main على remote: `1023676`. لم يُعدّل، لا Merge.
+- الرفع: غير ممكن من البيئة (لا توجد بيانات اعتماد: لا GH_TOKEN، لا credential helper، لا gh CLI). ولم يُطلب token داخل المحادثة.
+- الـpatches الكاملة (27) في `/mnt/user-data/outputs/push-ready/` للتطبيق على جهاز المستخدم.
+- **لم يُشغّل:** flutter pub get، flutter analyze، flutter test، Release Build (Flutter SDK غير متاح).
