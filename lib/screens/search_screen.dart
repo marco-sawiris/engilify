@@ -9,6 +9,7 @@ import 'reader_screen.dart';
 import '../newui/widgets.dart' show NxGlassIconButton;
 import '../liquid_glass.dart' show RefGlass;
 import '../newui/widgets.dart' show NxPressable;
+import '../book_abbr.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -166,7 +167,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${book.name} ${h.chapter}:${h.verse}',
+                            Text('${bookLabel(book.name)} ${h.chapter}:${h.verse}',
                                 style: TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             Text(h.text,

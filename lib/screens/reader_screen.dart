@@ -30,6 +30,7 @@ import '../widgets/bg_picker.dart';
 import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
 import '../newui/widgets.dart' show NxPressable;
 import '../liquid_glass.dart' show RefGlass;
+import '../book_abbr.dart';
 
 /// للرندر بس: يفرض مجموعة قراء متاحين.
 Set<String>? debugReaderAvailable;
@@ -775,7 +776,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// عنوان الميديا: اسم السفر + رقم الإصحاح.
   String get _mediaTitle =>
-      '${Bible.books[widget.bookIndex].name} ${widget.chapter}';
+      '${bookLabel(Bible.books[widget.bookIndex].name)} ${widget.chapter}';
 
   /// أوامر أزرار شاشة القفل / الكنترول سنتر.
   Future<void> _onMediaCommand(String cmd) async {
@@ -884,7 +885,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final next = _neighbor(1), prev = _neighbor(-1);
     String label(({int book, int chapter}) t) => t.book == widget.bookIndex
         ? 'الإصحاح ${uiNum(t.chapter)}'
-        : '${Bible.books[t.book].name} ${uiNum(t.chapter)}';
+        : '${bookLabel(Bible.books[t.book].name)} ${uiNum(t.chapter)}';
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(
@@ -931,7 +932,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               child: Column(
                 children: [
                   TopBar(
-                    title: '${book.name} ${widget.chapter}',
+                    title: '${bookLabel(book.name)} ${widget.chapter}',
                     color: fg,
                     actions: [
                       if (_enVerses != null)

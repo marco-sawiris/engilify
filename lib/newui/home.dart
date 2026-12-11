@@ -12,6 +12,7 @@ import 'bible_books.dart';
 import 'settings_screen.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import '../book_abbr.dart';
 
 /// الرئيسية — تصميم جديد (١٠ ديسمبر)، على خلفية فسيفساء الشفاعة اللي اعتمدها
 /// ماركو، وبنفس نظام الزجاج المعتمد في باقي الشاشات.
@@ -296,13 +297,13 @@ class NxHomeScreen extends StatelessWidget {
   }
 
   String _lastBookName() {
-    if (AppState.lastBook.isNotEmpty) return AppState.lastBook;
+    if (AppState.lastBook.isNotEmpty) return bookLabel(AppState.lastBook);
     for (final e in AppState.recentReads) {
       final p = e.split('|');
       if (p.length != 3) continue;
       final i = int.tryParse(p[0]);
       if (i == null || i < 0 || i >= Bible.books.length) continue;
-      return Bible.books[i].name;
+      return bookLabel(Bible.books[i].name);
     }
     return Bible.books.isEmpty ? '' : Bible.books.first.name;
   }
@@ -403,7 +404,7 @@ class NxHomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    ref[0] as String,
+                    bookLabel(ref[0] as String),
                     style: Nx.uiSmall.copyWith(color: Nx.ink70),
                   ),
                 ],

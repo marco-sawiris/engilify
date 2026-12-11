@@ -6,6 +6,7 @@ import '../listen_stats.dart';
 import 'empty.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import '../book_abbr.dart';
 
 /// الإحصائيات: أهم الأرقام فوق، رسمين بس، إنجازات، وسجل نشاط.
 /// كل رقم هنا مقروء من حالة التطبيق الحقيقية (readChapters / recentReads /
@@ -233,7 +234,7 @@ class NxStatisticsScreen extends StatelessWidget {
     for (var i = 0; i < Bible.books.length; i++) {
       final n = AppState.readCountInBook(i);
       if (n > 0) {
-        rows.add((Bible.books[i].name, n, Bible.books[i].chapters.length));
+        rows.add((bookLabel(Bible.books[i].name), n, Bible.books[i].chapters.length));
       }
     }
     rows.sort((a, b) => b.$2.compareTo(a.$2));
@@ -353,7 +354,7 @@ class NxStatisticsScreen extends StatelessWidget {
       if (bi == null || ch == null || when == null) continue;
       if (bi < 0 || bi >= Bible.books.length) continue;
       rows.add((
-        '${Bible.books[bi].name} ${ch}',
+        '${bookLabel(Bible.books[bi].name)} ${ch}',
         _ago(nowMin - when),
       ));
     }

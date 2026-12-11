@@ -7,6 +7,7 @@ import '../widgets.dart';
 import 'reader_screen.dart';
 import '../liquid_glass.dart' show RefGlass;
 import '../newui/widgets.dart' show NxPressable;
+import '../book_abbr.dart';
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -112,7 +113,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                          Text(parts.first, style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800)),
+                                          Text(bookLabel(parts.first), style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800)),
                                           const SizedBox(height: 3),
                                           Text('الإصحاح ${arNum(chapter)}', style: TextStyle(color: fg.withValues(alpha: 0.58), fontFamily: 'Cairo', fontSize: 11)),
                                         ])),

@@ -11,6 +11,7 @@ import '../screens/search_screen.dart';
 import 'glass_button.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import '../book_abbr.dart';
 
 /// تصنيفات الأسفار بالترتيب الكنسي. الأسماء هنا هي نفس أسماء Bible.books
 /// بالحرف؛ أي اسم مش موجود في البيانات بيتشال تلقائيًا ومش بيظهر.
@@ -350,7 +351,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
       children: [
         for (final e in entries)
           NxButton(
-            label: '${Bible.books[e.key].name} ${uiNum(e.value)}',
+            label: '${bookLabel(Bible.books[e.key].name)} ${uiNum(e.value)}',
             em: 12.5,
             onTap: () => _openBook(e.key, e.value),
           ),
@@ -417,7 +418,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
   /// اسم السفر على الكارت حسب اختيار المستخدم: الاسم الكامل زي ما هو في
   /// بيانات التطبيق، أو الاسم المختصر.
   String _cardName(Book b) {
-    if (AppState.bookNameStyle.value == 'short') return b.name;
+    if (AppState.bookNameStyle.value == 'short') return bookShortName(b.name);
     return (kBookNameLines[b.name] ?? [b.name]).join(' ');
   }
 

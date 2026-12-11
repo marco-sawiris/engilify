@@ -1,4 +1,5 @@
 import 'bible.dart';
+import 'book_abbr.dart';
 
 const String _arDigits = '٠١٢٣٤٥٦٧٨٩';
 
@@ -17,7 +18,7 @@ class ChapterRef {
   final int chapter;
   const ChapterRef(this.book, this.chapter);
 
-  String get ref => '${Bible.books[book].name} ${arNum(chapter)}';
+  String get ref => '${bookLabel(Bible.books[book].name)} ${arNum(chapter)}';
 }
 
 class PlanDay {
@@ -35,7 +36,7 @@ class PlanDay {
       while (j + 1 < refs.length && refs[j + 1].book == book && refs[j + 1].chapter == refs[j].chapter + 1) {
         j++;
       }
-      final name = Bible.books[book].name;
+      final name = bookLabel(Bible.books[book].name);
       if (j == i) {
         parts.add('$name ${arNum(refs[i].chapter)}');
       } else {
