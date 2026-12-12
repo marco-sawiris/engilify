@@ -6,6 +6,8 @@ import '../widgets.dart';
 import 'about_screen.dart';
 import 'settings_panels.dart';
 import 'setup_screen.dart';
+import '../newui/tokens.dart' show Nx;
+import '../newui/widgets.dart' show NxGlassCard;
 
 /// الإعدادات — قائمة واحدة فيها كل حاجة (طلب ماركو: «اعملهم كلهم تاني جوة
 /// الاعدادات»). الصف بيفتح خياراته جوّه الكارت تحته على طول، مفيش شيتات.
@@ -44,9 +46,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: EdgeInsets.fromLTRB(
                       appScreenGutter, 8, appScreenGutter, 28),
                   children: [
-                    GlassCard(
+                    NxGlassCard(
+                      radius: Nx.rCard,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
+                          horizontal: Nx.cardPad, vertical: Nx.space4),
                       child: Column(
                         children: [
                           _row(

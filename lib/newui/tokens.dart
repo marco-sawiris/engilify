@@ -40,6 +40,7 @@ class Nx {
 
   /// مقياس المسافات الموحّد: كل الفراغات في الشاشات بترجع لأرقام المقياس دي
   /// (٤ / ٨ / ١٢ / ١٦ / ٢٠ / ٢٤ / ٢٨) بدل أرقام حرّة.
+  static const double cardPad = 16;
   static const double space4 = 4;
   static const double space8 = 8;
   static const double space12 = 12;
