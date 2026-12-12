@@ -16,8 +16,9 @@ import 'daily_readings_screen.dart';
 import 'psalmody_screen.dart';
 import '../widgets/prayer_options.dart';
 import '../newui/glass_button.dart';
-import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
 import '../newui/widgets.dart' show NxPressable;
+import '../newui/tokens.dart' show Nx;
 
 /// صف في قايمة تحريرية: رقم، عنوان، وصف، حالة.
 /// صور هيدر الصلوات: رمزية (فجر، نار، صليب، غروب، قمر، ستار، قنديل، نجمة)، من غير وجوه.
@@ -70,7 +71,7 @@ class EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = textOn(AppState.baseBg());
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: Colors.transparent,
         child: NxPressable(
@@ -80,7 +81,7 @@ class EntryRow extends StatelessWidget {
           onTap: onTap,
           child: FlatSurface(
             radius: 18,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
           children: [
             if (entryHeaderImage(entry) != null)
@@ -97,7 +98,7 @@ class EntryRow extends StatelessWidget {
                     Text(entry.subtitle!, style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12)),
                   if (last)
                     const Padding(
-                      padding: EdgeInsets.only(top: 2),
+                      padding: EdgeInsets.only(top: 4),
                       child: Text('آخر ما فتحت', style: TextStyle(color: cyan, fontSize: 11, fontWeight: FontWeight.w700)),
                     ),
                 ],
@@ -154,12 +155,12 @@ class _ModuleScreenState extends State<ModuleScreen> {
               TopBar(title: m.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   children: [
-                    GlassCard(
-                      radius: 20,
+                    NxGlassCard(
+                      radius: Nx.rCard,
                       strength: 0.65,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
                           Container(
@@ -180,7 +181,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                 Text(m.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 4),
                                 Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.72), fontSize: 12, height: 1.5)),
-                                const SizedBox(height: 7),
+                                const SizedBox(height: 8),
                                 Text('${m.categories.length} أقسام • ${m.entries.length} عناصر',
                                     style: const TextStyle(color: cyan, fontSize: 10.5, fontWeight: FontWeight.w700)),
                               ],
@@ -189,7 +190,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     if (m.id == 'readings') ...[
                       NxPressable(ripple: true, 
                         onTap: () => Navigator.push(
@@ -200,7 +201,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                           child: Row(
                             children: [
                               const Icon(Icons.today, color: cyan, size: 22),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,23 +222,23 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       const _Label('الأقسام'),
                       for (final c in m.categories)
                         Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12)))),
                           child: Row(children: [
                             Expanded(child: Text(c.title, style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w600))),
                             Text('قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 10.5)),
                           ]),
                         ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       _StateNote(module: m),
                     ] else ...[
                       if (m.searchable)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: GlassCard(
-                            radius: appControlRadius,
+                          child: NxGlassCard(
+                            radius: Nx.rCard,
                             strength: 0.55,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                             child: TextField(
                               controller: _q,
                               onChanged: (_) => setState(() {}),
@@ -250,7 +251,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                                contentPadding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                             ),
                           ),
@@ -258,10 +259,10 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       for (final category in m.categories)
                         if (list.any((e) => e.category == category.id)) ...[
                           Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 2, end: 2, top: 8, bottom: 9),
+                            padding: const EdgeInsetsDirectional.only(start: 4, end: 4, top: 8, bottom: 8),
                             child: Row(children: [
                               Container(width: 3, height: 17, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
-                              const SizedBox(width: 9),
+                              const SizedBox(width: 8),
                               Expanded(child: Text(category.title, style: TextStyle(color: fg.withValues(alpha: 0.88), fontSize: 13, fontWeight: FontWeight.w800))),
                               Text('${list.where((e) => e.category == category.id).length}', style: TextStyle(color: fg.withValues(alpha: 0.42), fontSize: 11)),
                             ]),
@@ -299,7 +300,7 @@ class _Label extends StatelessWidget {
   const _Label(this.t);
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: 4),
         child: Text(t, style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
       );
 }
@@ -311,7 +312,7 @@ class _StateNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = textOn(AppState.baseBg());
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border(right: BorderSide(color: cyan.withValues(alpha: 0.8), width: 2.5)),
       ),
@@ -552,14 +553,14 @@ class _EntryScreenState extends State<EntryScreen> {
     // القارئ المختار مالوش تسجيل للساعة: سطر واضح وزرار يغيّر القارئ، مش اختفاء صامت.
     if (link == null) {
       return Container(
-        padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 8),
+        padding: EdgeInsets.fromLTRB(12, 8, fabMode ? 78 : 12, 8),
         decoration: const BoxDecoration(
           color: Color(0xFF071B3B),
           border: Border(top: BorderSide(color: Colors.white12)),
         ),
         child: Row(children: [
           const Icon(Icons.mic_off_rounded, color: Colors.white54, size: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           const Expanded(
             child: Text('لا يتوفر تسجيل بالصوت المختار.',
                 maxLines: 2,
@@ -712,7 +713,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     if (hasLocal)
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.offline_pin_outlined, color: Color(0xFF6BE3A2), size: 13),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: 4),
                         Text(mbTotal == null ? 'جاهز أوفلاين' : 'جاهز أوفلاين · $mbTotal ميجا',
                             style: const TextStyle(
                                 color: Color(0xFF6BE3A2), fontSize: 11, fontWeight: FontWeight.w700)),
@@ -755,7 +756,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 }
                 if (choice) {
                   return Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 2),
+                    padding: const EdgeInsets.only(top: 4, bottom: 4),
                     child: Row(children: [
                       Expanded(
                         child: Center(
@@ -781,7 +782,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 }
                 if (streaming) {
                   return Padding(
-                    padding: const EdgeInsets.only(top: 2, bottom: 2),
+                    padding: const EdgeInsets.only(top: 4, bottom: 4),
                     child: Row(children: [
                       TextButton.icon(
                         onPressed: () => _playAgpeya(e, link, mode: 'download'),
@@ -829,7 +830,7 @@ class _EntryScreenState extends State<EntryScreen> {
               }
 
               return Container(
-                padding: EdgeInsets.fromLTRB(14, 6, fabMode ? 78 : 14, 6),
+                padding: EdgeInsets.fromLTRB(12, 4, fabMode ? 78 : 12, 4),
                 decoration: const BoxDecoration(
                   color: Color(0xFF071B3B),
                   border: Border(top: BorderSide(color: Colors.white12)),
@@ -893,7 +894,7 @@ class _EntryScreenState extends State<EntryScreen> {
       builder: (ctx) => GlassSheet(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -964,7 +965,7 @@ class _EntryScreenState extends State<EntryScreen> {
         backgroundColor: const Color(0xFF0B2247),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               const Icon(Icons.info_outline_rounded, color: cyan, size: 20),
@@ -1027,7 +1028,7 @@ class _EntryScreenState extends State<EntryScreen> {
   Widget _pager(List<ContentSection> secs, Color fg, bool fabMode) {
     final next = _cur + 1 < secs.length ? _cur + 1 : -1;
     return Container(
-      padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 10),
+      padding: EdgeInsets.fromLTRB(12, 8, fabMode ? 78 : 12, 8),
       decoration: BoxDecoration(
         color: const Color(0xFF0B2247).withValues(alpha: 0.94),
         border: const Border(top: BorderSide(color: Colors.white12)),
@@ -1040,7 +1041,7 @@ class _EntryScreenState extends State<EntryScreen> {
             child: GlassLens(
               radius: BorderRadius.circular(100),
               height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               onTap: () => _go(next, secs),
               caustic: false,
               innerRim: false,
@@ -1137,7 +1138,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 _PartChips(sections: secs, current: _cur, onPick: (i) => _go(i, secs)),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
                   children: [
                     FlatEntryHeader(entry: e),
                     if ((_loaded ?? e.sections).isNotEmpty)
@@ -1155,7 +1156,7 @@ class _EntryScreenState extends State<EntryScreen> {
                           onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
                     else
                       Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(border: Border(right: BorderSide(color: cyan.withValues(alpha: 0.8), width: 2.5))),
                         child: Text(
                           'نص هذه الصلاة غير متوفر حاليًا. الشاشة والقارئ جاهزين، والنص هيتضاف بعد التوثيق.\n'
@@ -1164,7 +1165,7 @@ class _EntryScreenState extends State<EntryScreen> {
                         ),
                       ),
                     if ((_loaded ?? e.sections).isNotEmpty && !e.hasText && _loaded == null) ...[
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       Text(
                         'الأجزاء اللي فوق جاهزة كقايمة. النصوص نفسها لسه قيد التوثيق، وهتظهر في مكانها أول ما تتوثق.',
                         style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12, height: 1.8),
@@ -1235,7 +1236,7 @@ List<Widget> _body(
     }
   }
   if (lines.isEmpty) {
-    return [Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
+    return [Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('النص قيد التوثيق', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 14)))];
   }
   // البلوك = جملة: بتتظلل لوحدها مع الصوت، والدوس عليها بينقل الصوت
   // لبدايتها (زي الآية في قارئ الإنجيل). الفقرات اللي بعدها (آيات مرجع كتابي
@@ -1249,7 +1250,7 @@ List<Widget> _body(
         final isPara = ++j < paras;
         if (!isPara) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               p,
               textDirection: TextDirection.rtl,
@@ -1269,7 +1270,7 @@ List<Widget> _body(
                 onTap: onTapBlock == null ? null : () => onTapBlock(first + k),
                 child: Container(
                   margin: EdgeInsets.zero,
-                  padding: const EdgeInsets.fromLTRB(8, 1, 8, 1),
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                   decoration: BoxDecoration(
                     color: first + k == activeBlock
                         ? cyan.withValues(alpha: 0.14)
@@ -1350,7 +1351,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
   Widget build(BuildContext context) {
     String ar(int n) => '$n';
     return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
       child: Column(children: [
         SizedBox(
           width: double.infinity,
@@ -1361,7 +1362,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
               borderRadius: BorderRadius.circular(14),
               onTap: done ? null : () => setState(() => taps++),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Text(done ? 'النهاية' : 'قُل الآن', style: const TextStyle(color: deepNavy, fontSize: 13, fontWeight: FontWeight.w700)),
@@ -1370,7 +1371,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
                   ]),
                   const SizedBox(height: 8),
                   Text(_line.replaceAll('يا رب ارحم', 'يا\u00A0رب\u00A0ارحم'), style: const TextStyle(color: deepNavy, fontSize: 20, fontWeight: FontWeight.w700, height: 1.7)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(done ? 'خلصت ٤١' : 'اضغط بعد كل سطر (−٣)', style: TextStyle(color: deepNavy.withValues(alpha: 0.7), fontSize: 12.5)),
                 ]),
               ),
@@ -1447,7 +1448,7 @@ class SectionAccordionState extends State<SectionAccordion> {
                 ),
               Container(
                 constraints: const BoxConstraints(minHeight: 56),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: i == widget.playingIndex ? cyan.withValues(alpha: 0.09) : null,
                   borderRadius: BorderRadius.circular(10),
@@ -1470,8 +1471,8 @@ class SectionAccordionState extends State<SectionAccordion> {
           ),
           if (open == i)
             AnimatedSize(duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic, child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.fromLTRB(0, 4, 14, 8),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(0, 4, 12, 8),
               decoration: BoxDecoration(
                 color: i == widget.playingIndex ? cyan.withValues(alpha: 0.05) : null,
                 border: const Border(right: BorderSide(color: cyan, width: 2.5)),
@@ -1517,17 +1518,17 @@ class _PartsFab extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
               const Padding(
-                padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
                 child: Align(alignment: Alignment.centerRight, child: Text('أجزاء الصلاة', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800))),
               ),
               Flexible(
                 child: ListView(shrinkWrap: true, children: [
                   for (var i = 0; i < sections.length; i++)
                     Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: i == current ? cyan.withValues(alpha: 0.16) : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
@@ -1580,9 +1581,9 @@ class _PartChips extends StatelessWidget {
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: sections.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 22),
+        separatorBuilder: (_, __) => const SizedBox(width: 20),
         itemBuilder: (_, i) {
           final on = i == current;
           return NxPressable(
@@ -1610,13 +1611,13 @@ class FlatEntryHeader extends StatelessWidget {
     final full = _fullBanner[entry.id];
     if (full != null) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.only(bottom: 12),
         child: AspectRatio(aspectRatio: 985 / 400, child: Image.asset(full, fit: BoxFit.fill, width: double.infinity)),
       );
     }
     final img = entryHeaderImage(entry);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 4),
       child: FlatSurface(
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
         child: SizedBox(
@@ -1624,7 +1625,7 @@ class FlatEntryHeader extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (img != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: AspectRatio(aspectRatio: 1 / (debugHeaderRatio ?? 0.82), child: Image.asset(img, fit: BoxFit.cover, alignment: Alignment(0, debugHeaderAnchor ?? _headerAnchorY[entry.id] ?? -1.0), width: double.infinity)),
               ),
             Text(entry.title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
