@@ -34,9 +34,8 @@ class NxHomeScreen extends StatelessWidget {
   /// تغميق تحت الكروت. بيتقفل لو الصورة نفسها غامقة أصلاً.
   final bool bgScrim;
 
-  /// عنوان كارت الكتاب المقدس. فاضي دلوقتي: ماركو شال «اقرأ من حيث تحب»،
-  /// وأول ما يختار جملة بتتحط هنا وبتظهر لوحدها.
-  static const String _bibleTitle = '';
+  /// عنوان كارت الكتاب المقدس. النص اللي ماركو اختاره (١٢ ديسمبر).
+  static const String _bibleTitle = 'كلمة الله بين أيدينا';
 
   /// اسم صاحب التطبيق في التحية.
   static const String _userName = 'ماركو';
