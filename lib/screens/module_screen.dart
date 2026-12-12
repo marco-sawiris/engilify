@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../agpeya_player.dart';
 import '../hosted_audio.dart';
@@ -339,6 +340,22 @@ class _EntryScreenState extends State<EntryScreen> {
   List<ContentSection>? _loaded;
   final _acc = GlobalKey<SectionAccordionState>();
   List<GlobalKey> _keys = [];
+  final _scroll = ScrollController();
+
+  /// ينزل على الجزء i بموضع محسوب من الـRenderObject بتاعه (مش ensureVisible):
+  /// بنجيب إزاحة الجزء جوه الـviewport ونحرّك الـcontroller عليها مباشرة.
+  void _reveal(int i) {
+    if (!mounted || i < 0 || i >= _keys.length) return;
+    final ro = _keys[i].currentContext?.findRenderObject();
+    if (ro == null || !_scroll.hasClients) return;
+    final vp = RenderAbstractViewport.of(ro);
+    if (vp == null) return;
+    final off = vp.getOffsetToReveal(ro, 0.0).offset;
+    final max = _scroll.position.maxScrollExtent;
+    final target = off.clamp(0.0, max);
+    _scroll.animateTo(target,
+        duration: const Duration(milliseconds: 240), curve: Curves.easeOut);
+  }
   int _cur = 0;
 
   @override
@@ -546,6 +563,7 @@ class _EntryScreenState extends State<EntryScreen> {
       AgpeyaPlayer.instance.streamingLink.removeListener(_onDownload);
       AgpeyaPlayer.instance.probeTick.removeListener(_onDownload);
       AgpeyaPlayer.instance.duration.removeListener(_onDownload);
+      _scroll.dispose();
     }
     super.dispose();
   }
@@ -1153,6 +1171,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 _PartChips(sections: secs, current: _cur, onPick: (i) => _go(i, secs)),
               Expanded(
                 child: ListView(
+                  controller: _scroll,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
                   // الأجزاء كلها مبنية (كلها عناوين مقفولة إلا اللي بيتقرأ)، عشان
                   // الشاشة تقدر تنزل على الجزء اللي الصوت دخل فيه وهي مقفولة.
@@ -1169,6 +1188,7 @@ class _EntryScreenState extends State<EntryScreen> {
                               ? _partAt(AgpeyaPlayer.instance.position.value)
                               : -1,
                           onPick: e.moduleId == 'agpeya' ? _seekToPart : null,
+                          onReveal: _reveal,
                           activeBlock: _activeBlock,
                           onTapBlock: e.moduleId == 'agpeya' ? _tapBlock : null,
                           onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
@@ -1222,7 +1242,11 @@ class SectionAccordion extends StatefulWidget {
   /// لما المستخدم يفتح جزء: ننقل الصوت لبدايته لو التوقيتات موجودة.
   final ValueChanged<int>? onPick;
 
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick, this.activeBlock = -1, this.onTapBlock});
+  /// النزول على جزء: الشاشة اللي فيها القايمة هي اللي بتعرف تتحكم في
+  /// الـScrollController بتاعها، فبنسيب النزول ليها.
+  final ValueChanged<int>? onReveal;
+
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick, this.activeBlock = -1, this.onTapBlock, this.onReveal});
 
   @override
   State<SectionAccordion> createState() => SectionAccordionState();
@@ -1432,6 +1456,10 @@ class SectionAccordionState extends State<SectionAccordion> {
 
   void _ensure(int i) {
     if (!mounted) return;
+    if (widget.onReveal != null) {
+      widget.onReveal!(i);
+      return;
+    }
     final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
     if (k != null) {
       Scrollable.ensureVisible(k,
