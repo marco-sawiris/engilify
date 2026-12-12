@@ -27,7 +27,7 @@ class NxStatisticsScreen extends StatelessWidget {
       title: 'الإحصائيات',
       showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 26),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 24),
         children: [
           if (!hasAny) ...[
             NxGlassCard(
@@ -45,11 +45,11 @@ class NxStatisticsScreen extends StatelessWidget {
               Expanded(
                 child: _numCard('إصحاحات مقروءة', '$read', Icons.menu_book_rounded),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _numCard('أيام متوالية', '$streak', Icons.event_repeat_rounded),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _numCard('ساعات سمع', _hours(listened), Icons.headphones_rounded),
               ),
@@ -80,20 +80,20 @@ class NxStatisticsScreen extends StatelessWidget {
   Widget _hero(int read, int total) {
     final pct = total == 0 ? 0 : ((read / total) * 100).round();
     return NxGlassCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const NxSectionLabel('تقدم القراءة'),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Nx.digits('$read',
                   style: Nx.h1.copyWith(fontSize: 34, color: Nx.ink)),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Padding(
-                padding: const EdgeInsets.only(bottom: 5),
+                padding: const EdgeInsets.only(bottom: 4),
                 child: Nx.digits('من $total إصحاح',
                     style: Nx.uiSmall.copyWith(color: Nx.ink45)),
               ),
@@ -127,14 +127,14 @@ class NxStatisticsScreen extends StatelessWidget {
   }
 
   Widget _numCard(String label, String value, IconData icon) => NxGlassCard(
-    padding: const EdgeInsets.fromLTRB(12, 13, 12, 13),
+    padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 17, color: Nx.cyan),
-        const SizedBox(height: 9),
+        const SizedBox(height: 8),
         Nx.digits(value, style: Nx.h1.copyWith(fontSize: 20, color: Nx.ink)),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -157,7 +157,7 @@ class NxStatisticsScreen extends StatelessWidget {
     final maxV = days.fold<int>(0, (a, d) => d.$2 > a ? d.$2 : a);
     final total = days.fold<int>(0, (a, d) => a + d.$2);
     return NxGlassCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -173,10 +173,10 @@ class NxStatisticsScreen extends StatelessWidget {
                   style: Nx.uiSmall.copyWith(fontSize: 10.5, color: Nx.ink25)),
             ]),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           if (total == 0)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text('لسه مفيش سمع في الأيام دي',
                     style: Nx.ui.copyWith(fontSize: 12.5, color: Nx.ink45)),
@@ -211,7 +211,7 @@ class NxStatisticsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(5),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Nx.digits('${days[i].$1.day}',
                               style: Nx.uiSmall
                                   .copyWith(fontSize: 9, color: Nx.ink25)),
@@ -240,14 +240,14 @@ class NxStatisticsScreen extends StatelessWidget {
     rows.sort((a, b) => b.$2.compareTo(a.$2));
     final top = rows.take(4).toList();
     return NxGlassCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const NxSectionLabel('أكتر أسفار قريتها'),
           const SizedBox(height: 12),
           for (var i = 0; i < top.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
+            if (i > 0) const SizedBox(height: 8),
             Row(children: [
               Expanded(
                 flex: 4,
@@ -256,7 +256,7 @@ class NxStatisticsScreen extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Nx.ui.copyWith(fontSize: 12.5, color: Nx.ink)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 flex: 6,
                 child: ClipRRect(
@@ -293,7 +293,7 @@ class NxStatisticsScreen extends StatelessWidget {
       ('7 أيام متوالية', 'اسمع 7 أيام ورا بعض', streak >= 7),
     ];
     return NxGlassCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -306,7 +306,7 @@ class NxStatisticsScreen extends StatelessWidget {
               for (final it in items)
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: it.$3
                         ? Nx.cyan.withValues(alpha: 0.14)
@@ -325,7 +325,7 @@ class NxStatisticsScreen extends StatelessWidget {
                       size: 14,
                       color: it.$3 ? Nx.cyan : Nx.ink25,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 4),
                     Text(it.$1,
                         style: Nx.uiSmall.copyWith(
                             fontSize: 11,
@@ -360,15 +360,15 @@ class NxStatisticsScreen extends StatelessWidget {
     }
     if (rows.isEmpty) return const SizedBox.shrink();
     return NxGlassCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const NxSectionLabel('سجل النشاط'),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           for (var i = 0; i < rows.length; i++)
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
                 border: i + 1 < rows.length
                     ? Border(bottom: BorderSide(color: Nx.hair))
@@ -376,7 +376,7 @@ class NxStatisticsScreen extends StatelessWidget {
               ),
               child: Row(children: [
                 const Icon(Icons.history_rounded, size: 16, color: Nx.ink45),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(rows[i].$1,
                       maxLines: 1,
