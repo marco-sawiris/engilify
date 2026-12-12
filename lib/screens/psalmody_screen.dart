@@ -8,6 +8,7 @@ import '../liturgical_day.dart';
 import '../widgets.dart';
 import '../liquid_glass.dart' show RefGlass;
 import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import '../newui/tokens.dart' show Nx;
 import 'nx_port_button.dart';
 
 /// صور الهيدر لكل قسم من أقسام الإبصلمودية.
@@ -255,10 +256,10 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
               TopBar(title: m.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                   children: [
                     Text(m.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5)),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: Nx.space12),
                     TextField(
                       controller: _q,
                       onChanged: (_) => setState(() {}),
@@ -273,21 +274,21 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                       ),
                     ),
                     if (hits != null) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: Nx.space8),
                       if (_hits == null)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(vertical: Nx.space12),
                           child: Text('بيدوّر…', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 13)),
                         )
                       else if (hits.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(vertical: Nx.space12),
                           child: Text('مفيش لحن بالاسم ده.', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 13)),
                         )
                       else
                         for (final h in hits) _HitRow(hit: h, onTap: () => _open(context, h.entryId, index: h.index)),
                     ] else ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: Nx.space12),
                     _MainRow(
                       icon: Icons.nights_stay_rounded,
                       title: today == null ? 'تسبحة اليوم' : 'تسبحة يوم ${today.title}',
@@ -315,7 +316,7 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                       sub: _countLabel(_sections('ps-09'), 'إبصالية', 'إبصاليتان', 'إبصاليات', 'إبصالية'),
                       onTap: () => _open(context, 'ps-09'),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: Nx.space16),
                     _GroupLabel(title: 'أقسام تانية', count: null, fg: fg),
                     for (final c in cats)
                       if (byCat[c.id]!.isNotEmpty) ...[
@@ -328,7 +329,7 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
                             sections: _counts?[e.id],
                             onTap: () => _open(context, e.id),
                           ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: Nx.space4),
                       ],
                     ],
                   ],
@@ -361,11 +362,11 @@ class _MainRow extends StatelessWidget {
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
-          padding: const EdgeInsets.fromLTRB(4, 17, 4, 17),
+          padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space16, Nx.space4, Nx.space16),
           child: Row(
             children: [
               Icon(icon, color: const Color(0xFF267AFF), size: 26),
-              const SizedBox(width: 14),
+              const SizedBox(width: Nx.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,12 +375,12 @@ class _MainRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w700, height: 1.25)),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: Nx.space4),
                     Text(sub, style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35)),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Nx.space8),
               Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
             ],
           ),
@@ -451,7 +452,7 @@ class _PsalmodyDaysScreenState extends State<PsalmodyDaysScreen> {
               TopBar(title: 'تسبيحات الأيام', color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                   children: [
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -592,11 +593,11 @@ class _GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 2),
+      padding: const EdgeInsets.only(top: Nx.space12, bottom: Nx.space4),
       child: Row(
         children: [
           Container(width: 3, height: 13, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(width: 7),
+          const SizedBox(width: Nx.space8),
           Expanded(
             child: Text(title, style: TextStyle(color: cyan.withValues(alpha: 0.9), fontSize: 12.5, fontWeight: FontWeight.w700)),
           ),
@@ -625,22 +626,22 @@ class _DayRow extends StatelessWidget {
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
-          padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
+          padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space16, Nx.space4, Nx.space16),
           child: Row(
             children: [
               const Icon(Icons.today_rounded, color: Color(0xFF267AFF), size: 24),
-              const SizedBox(width: 14),
+              const SizedBox(width: Nx.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.25)),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: Nx.space4),
                     Text(sub, style: TextStyle(color: fg.withValues(alpha: 0.58), fontSize: 13, fontWeight: FontWeight.w500, height: 1.35)),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Nx.space8),
               Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
             ],
           ),
@@ -668,7 +669,7 @@ class _NumberedRow extends StatelessWidget {
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
-          padding: const EdgeInsets.fromLTRB(4, 13, 4, 13),
+          padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space12, Nx.space4, Nx.space12),
           child: Row(
             children: [
               SizedBox(
@@ -677,7 +678,7 @@ class _NumberedRow extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: const TextStyle(color: Color(0xFF267AFF), fontSize: 13.5, fontWeight: FontWeight.w700)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Nx.space8),
               Expanded(
                 child: Text(
                   title,
@@ -687,7 +688,7 @@ class _NumberedRow extends StatelessWidget {
                 ),
               ),
               if (onTap != null) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: Nx.space8),
                 Icon(Icons.chevron_left, size: 18, color: Colors.white.withValues(alpha: 0.24)),
               ],
             ],
@@ -724,7 +725,7 @@ class PsalmodyDayScreen extends StatelessWidget {
               TopBar(title: day.title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                   children: [
                     for (var i = 0; i < day.rows.length; i++)
                       _NumberedRow(
@@ -772,11 +773,11 @@ class _PsalmodyRow extends StatelessWidget {
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
-          padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
+          padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space16, Nx.space4, Nx.space16),
           child: Row(
             children: [
               Icon(kPsalmodyCategoryIcon[entry.category] ?? Icons.music_note, color: const Color(0xFF267AFF), size: 24),
-              const SizedBox(width: 14),
+              const SizedBox(width: Nx.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,7 +788,7 @@ class _PsalmodyRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.25),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: Nx.space4),
                     Text(
                       _countLabel(n, 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
                       maxLines: 1,
@@ -797,7 +798,7 @@ class _PsalmodyRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Nx.space8),
               Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
             ],
           ),
@@ -818,14 +819,14 @@ class _PsalmodyCard extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     final art = kPsalmodyCategoryArt[entry.category];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: Nx.space12),
       child: Material(
         color: Colors.transparent,
         child: NxPressable(
           borderRadius: BorderRadius.circular(18),
           splashColor: cyan.withValues(alpha: 0.08),
           onTap: onTap,
-          child: NxGlassCard(radius: 18, padding: EdgeInsets.zero, child: Column(
+          child: NxGlassCard(radius: Nx.rCard, padding: EdgeInsets.zero, child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
@@ -851,7 +852,7 @@ class _PsalmodyCard extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                  padding: const EdgeInsets.fromLTRB(Nx.space12, Nx.space8, Nx.space12, Nx.space12),
                   child: Row(
                     children: [
                       Expanded(
@@ -859,7 +860,7 @@ class _PsalmodyCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(psalmodyTitle(entry), style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: Nx.space4),
                             Text(
                               _countLabel(sections ?? _sectionCount(entry.subtitle), 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
                               style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12),
@@ -949,7 +950,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
             children: [
               TopBar(title: psalmodyTitle(widget.entry), color: fg),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, Nx.space12),
                 child: secs == null
                     ? Text('بيتحمّل…', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13))
                     : Row(
@@ -966,7 +967,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, Nx.space8),
                   child: Container(
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(color: _paper, borderRadius: BorderRadius.circular(18)),
@@ -977,7 +978,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                             children: [
                               Container(
                                 color: _paper,
-                                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                                padding: const EdgeInsets.fromLTRB(Nx.space16, Nx.space12, Nx.space16, Nx.space12),
                                 child: Text(
                                   sec.title,
                                   textDirection: TextDirection.rtl,
@@ -995,7 +996,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                                     final r = (_ma3rab || sec.ma3rab == null) ? r0 : _PsRow(r0.arabic);
                                     return Container(
                                       color: i.isEven ? _paper : _paperAlt,
-                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                      padding: const EdgeInsets.symmetric(horizontal: Nx.space12, vertical: Nx.space12),
                                       child: r.coptic == null
                                           ? Text(
                                               r.arabic,
@@ -1182,7 +1183,7 @@ class _SectionDropdown extends StatelessWidget {
           ),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: Nx.space12, vertical: Nx.space12),
         decoration: BoxDecoration(
           color: const Color(0xFF0B2247).withValues(alpha: 0.62),
           borderRadius: BorderRadius.circular(16),
@@ -1191,7 +1192,7 @@ class _SectionDropdown extends StatelessWidget {
         child: Row(
           children: [
             Text('${uiNum(index + 1)} / ${uiNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
-            const SizedBox(width: 10),
+            const SizedBox(width: Nx.space8),
             Expanded(
               child: Text(
                 cur.title,
@@ -1219,7 +1220,7 @@ class _NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, Nx.space12),
       child: Row(
         children: [
           _btn('السابق', Icons.arrow_forward_ios, index > 0 ? onPrev : null, fg),
@@ -1241,7 +1242,7 @@ class _NavBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: Nx.space12, vertical: Nx.space8),
           decoration: BoxDecoration(
             color: on ? const Color(0xFF0B2247).withValues(alpha: 0.62) : const Color(0xFF0B2247).withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(14),
@@ -1250,7 +1251,7 @@ class _NavBar extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, color: on ? cyan : c, size: 14),
-              const SizedBox(width: 8),
+              const SizedBox(width: Nx.space8),
               Text(label, style: TextStyle(color: c, fontSize: 14, fontWeight: FontWeight.w700)),
             ],
           ),
@@ -1298,12 +1299,12 @@ class _HitRow extends StatelessWidget {
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 14),
+          padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space12, Nx.space4, Nx.space12),
           child: Row(
             children: [
               Icon(isEntry ? Icons.queue_music_rounded : Icons.music_note_rounded,
                   color: const Color(0xFF267AFF), size: 22),
-              const SizedBox(width: 14),
+              const SizedBox(width: Nx.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1314,7 +1315,7 @@ class _HitRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700, height: 1.25),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: Nx.space4),
                     Text(
                       isEntry ? 'القسم كله' : hit.entryTitle,
                       maxLines: 1,
@@ -1324,7 +1325,7 @@ class _HitRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Nx.space8),
               Icon(Icons.chevron_left, size: 20, color: Colors.white.withValues(alpha: 0.30)),
             ],
           ),

@@ -38,6 +38,16 @@ class Nx {
   static const double rCard = 20;
   static const double rCardBig = 24;
 
+  /// مقياس المسافات الموحّد: كل الفراغات في الشاشات بترجع لأرقام المقياس دي
+  /// (٤ / ٨ / ١٢ / ١٦ / ٢٠ / ٢٤ / ٢٨) بدل أرقام حرّة.
+  static const double space4 = 4;
+  static const double space8 = 8;
+  static const double space12 = 12;
+  static const double space16 = 16;
+  static const double space20 = 20;
+  static const double space24 = 24;
+  static const double space28 = 28;
+
   // خطوط
   static const TextStyle ui = TextStyle(
     fontFamily: 'Cairo',
