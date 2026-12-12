@@ -367,7 +367,8 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
             icon: Icon(Icons.arrow_back_ios_new, color: fg, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          const SizedBox(width: 2),
+          // مسافة بين العنوان ودايرة الرجوع — نفس قيمة الشريط العلوي المشترك.
+          const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('الأجبية',

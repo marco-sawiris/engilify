@@ -284,6 +284,8 @@ class TopBar extends StatelessWidget {
           icon: Icon(Icons.arrow_back_ios_new, color: color, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
+        // مسافة بين العنوان ودايرة الرجوع — نفس قيمة NxTopBar في الواجهة الجديدة.
+        const SizedBox(width: 14),
         Expanded(
           child: Text(
             title,
