@@ -401,7 +401,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
           Container(
             width: 54,
             height: 62,
-            decoration: RefGlass.glassSurface(17, edge: cyan.withValues(alpha: 0.24)),
+            decoration: RefGlass.glassSurface(17),
             child: const Icon(Icons.menu_book_rounded, color: cyan, size: 27),
           ),
           const SizedBox(width: 15),
