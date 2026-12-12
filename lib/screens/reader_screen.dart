@@ -5,7 +5,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/rendering.dart' show ScrollDirection, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -1226,13 +1226,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   ),
                                 ),
                               if (widget.track != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: AnimatedSize(
-                                    duration: motion(context, 220),
-                                    curve: Curves.easeOutCubic,
-                                    alignment: Alignment.bottomCenter,
-                                    child: _playerBar(bg, fg),
+                                _MeasureSize(
+                                  onChange: (s) {
+                                    if ((s.height - _playerH).abs() > 1) {
+                                      setState(() => _playerH = s.height);
+                                    }
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: AnimatedSize(
+                                      duration: motion(context, 220),
+                                      curve: Curves.easeOutCubic,
+                                      alignment: Alignment.bottomCenter,
+                                      child: _playerBar(bg, fg),
+                                    ),
                                   ),
                                 ),
                               if (widget.track == null &&
@@ -1384,7 +1391,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// الأزرار أبداً: «خيارات القراءة» (~52) + «اسمع الكتاب المقدس بصوت»
   /// (~82 لو في قارئ متاح للإصحاح) + هامش (~26).
   double get _playerPad {
-    if (widget.track != null) return _collapsed ? 84 : 250;
+    // المسافة بتتقاس من ارتفاع المشغل الفعلي (MeasureSize تحت)، فمفيش فراغ
+    // ميت لما المشغل يتقفل، وآخر آية بتقف فوق الكارت بالظبط.
+    if (widget.track != null) return _playerH > 0 ? _playerH + 24 : (_collapsed ? 84 : 250);
     final listen = _pickerReaders.any((r) => _trackFor(r.$1) != null);
     // سطر كامل بأكبر حجم خط (١.٨) فوق المساحة الآمنة، عشان آخر آية تطلع كاملة
     // فوق الأزرار ومتتقطعش (قرار ماركو، ٤ ديسمبر).
@@ -1398,6 +1407,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   double _dragDy = 0;
+  double _playerH = 0;
 
   /// مقبض سحب صغير فوق المشغل (زي البوتوم شيت).
   Widget _dragHandle() => Center(
@@ -3898,3 +3908,30 @@ class _PreviewLoopState extends State<_PreviewLoop> {
 
 /// للاختبارات والـ render فقط.
 typedef BgPickerForTest = BgPicker;
+
+
+/// بيبلّغ بارتفاع أول ابن ليه بعد التخطيط، عشان مساحة النص تحت تتحجز
+/// بارتفاع المشغل الحقيقي مش برقم متوقع.
+class _MeasureSize extends SingleChildRenderObjectWidget {
+  const _MeasureSize({required this.onChange, required Widget super.child});
+  final ValueChanged<Size> onChange;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _MeasureSizeRender(onChange);
+  @override
+  void updateRenderObject(BuildContext context, _MeasureSizeRender ro) =>
+      ro.onChange = onChange;
+}
+
+class _MeasureSizeRender extends RenderProxyBox {
+  _MeasureSizeRender(this.onChange);
+  ValueChanged<Size> onChange;
+  Size? _old;
+  @override
+  void performLayout() {
+    super.performLayout();
+    final s = size;
+    if (_old == s) return;
+    _old = s;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onChange(s));
+  }
+}
