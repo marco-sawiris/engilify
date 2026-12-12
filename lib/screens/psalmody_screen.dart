@@ -806,17 +806,50 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                               Expanded(
                                 child: ListView.builder(
                                   padding: EdgeInsets.zero,
-                                  itemCount: sec.paragraphs.length,
-                                  itemBuilder: (_, i) => Container(
-                                    color: i.isEven ? _paper : _paperAlt,
-                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                                    child: Text(
-                                      sec.paragraphs[i],
-                                      textDirection: TextDirection.rtl,
-                                      textAlign: TextAlign.right,
-                                      style: const TextStyle(color: _paperInk, fontSize: 15.5, height: 1.85),
-                                    ),
-                                  ),
+                                  itemCount: _psRows(sec.paragraphs).length,
+                                  itemBuilder: (_, i) {
+                                    final r = _psRows(sec.paragraphs)[i];
+                                    return Container(
+                                      color: i.isEven ? _paper : _paperAlt,
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                      child: r.coptic == null
+                                          ? Text(
+                                              r.arabic,
+                                              textDirection: TextDirection.rtl,
+                                              textAlign: TextAlign.right,
+                                              style: const TextStyle(color: _paperInk, fontSize: 15.5, height: 1.85),
+                                            )
+                                          : Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                // العربي في ناحية، والقبطي المعرّب قصاده في الناحية التانية.
+                                                // ماركو (١٢ ديسمبر): العربي دايمًا ناحية اليمين
+                                                // والقبطي المعرّب ناحية الشمال.
+                                                Expanded(
+                                                  child: Text(
+                                                    r.arabic,
+                                                    textDirection: TextDirection.rtl,
+                                                    textAlign: TextAlign.right,
+                                                    style: const TextStyle(color: _paperInk, fontSize: 14.5, height: 1.8),
+                                                  ),
+                                                ),
+                                                Container(
+                                                  width: 1,
+                                                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                                                  color: _paperLine,
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    r.coptic!,
+                                                    textDirection: TextDirection.rtl,
+                                                    textAlign: TextAlign.right,
+                                                    style: TextStyle(color: _paperInk.withValues(alpha: 0.78), fontSize: 13.5, height: 1.8),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                    );
+                                  },
                                 ),
                               ),
                             ],
@@ -831,6 +864,44 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
       ),
     );
   }
+}
+
+/// صف في شاشة قراءة الأرباع: قبطي معرّب + عربي قصاده، أو سطر لوحده.
+class _PsRow {
+  final String arabic;
+  final String? coptic;
+  const _PsRow(this.arabic, [this.coptic]);
+}
+
+/// نسبة الكلمات اللي بتبدأ بـ«ال» — علامة على إن السطر عربي مش قبطي معرّب.
+double _arRatio(String t) {
+  final w = t.split(RegExp(r'\s+')).map((x) => x.replaceAll(RegExp(r'^[*:،.,]+'), '')).where((x) => x.isNotEmpty).toList();
+  if (w.isEmpty) return 0;
+  return w.where((x) => x.startsWith('ال')).length / w.length;
+}
+
+bool _isLatin(String t) => RegExp(r'[A-Za-z]').allMatches(t).length > 3;
+
+/// القبطي المعرّب: حروف عربية بس نسبة «ال» فيه قليلة.
+bool _isCopticAr(String t) => !_isLatin(t) && _arRatio(t) < 0.25;
+
+bool _isArabicAr(String t) => !_isLatin(t) && _arRatio(t) >= 0.25;
+
+List<_PsRow> _psRows(List<String> paras) {
+  final out = <_PsRow>[];
+  var i = 0;
+  while (i < paras.length) {
+    final a = paras[i];
+    final b = i + 1 < paras.length ? paras[i + 1] : null;
+    if (b != null && _isCopticAr(a) && _isArabicAr(b)) {
+      out.add(_PsRow(b, a));
+      i += 2;
+      continue;
+    }
+    out.add(_PsRow(a));
+    i += 1;
+  }
+  return out;
 }
 
 class _SectionDropdown extends StatelessWidget {
