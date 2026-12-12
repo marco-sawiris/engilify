@@ -42,7 +42,25 @@ const Color _paper = Color(0xFFFFFFFF);
 const Color _paperAlt = Color(0xFFF2F4F7);
 const Color _paperInk = Color(0xFF1F2430);
 const Color _paperRed = Color(0xFFC62828);
+
+/// أسماء مجموعات كيهك زي ما هي في داتا المرجع — بتتقدّم على عنوان المدخل
+/// المرقّم اللي في السجل (كان بيطلع «تسبيحة كيهك 4» للمدايح).
+const Map<String, String> kPsalmodyGroupTitles = {
+  'ps-10': 'كيهك - الهوسات ولبشها',
+  'ps-11': 'كيهك - الثيؤطوكيات',
+  'ps-12': 'كيهك - الإبصاليات',
+  'ps-13': 'كيهك - المدايح',
+  'ps-14': 'كيهك - الطروح',
+  'ps-15': 'كيهك - التفاسير',
+  'ps-16': 'كيهك - القطع',
+  'ps-17': 'كيهك - ألحان ثابتة وختام',
+};
+
+String psalmodyTitle(ContentEntry e) => kPsalmodyGroupTitles[e.id] ?? e.title;
 const Color _paperLine = Color(0xFFE3E7EE);
+// خط فاصل العمودين: أغمق من خطوط الأقسام عشان يبان فعلاً (ماركو:
+// الخط مش موجود في الرندر — كان #E3E7EE على أبيض، فرق ٢٨ درجة بس).
+const Color _paperDivider = Color(0xFFAAB5C4);
 
 /// صيغة العدد بالعربي: واحد / مثنى / جمع قلة / تمييز.
 String _countLabel(int n, String one, String two, String few, String many) =>
@@ -612,7 +630,7 @@ class _PsalmodyRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.title,
+                      psalmodyTitle(entry),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.25),
@@ -688,7 +706,7 @@ class _PsalmodyCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(entry.title, style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w800)),
+                            Text(psalmodyTitle(entry), style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w800)),
                             const SizedBox(height: 3),
                             Text(
                               _countLabel(sections ?? _sectionCount(entry.subtitle), 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
@@ -777,7 +795,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(title: widget.entry.title, color: fg),
+              TopBar(title: psalmodyTitle(widget.entry), color: fg),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 child: secs == null
@@ -853,7 +871,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                                                 Container(
                                                   width: 1.5,
                                                   margin: const EdgeInsets.symmetric(horizontal: 14),
-                                                  color: _paperLine,
+                                                  color: _paperDivider,
                                                 ),
                                                 Expanded(
                                                   child: Text(
@@ -945,9 +963,12 @@ class _Ma3rabToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = enabled ? (on ? _paperRed : _paperInk.withValues(alpha: 0.6)) : _paperInk.withValues(alpha: 0.28);
+    // مفيش لون: الفرق بين شغّال ومقفول في الوضوح بس (نص أغمق وحدود أخفت).
+    final c = enabled
+        ? _paperInk.withValues(alpha: on ? 0.95 : 0.55)
+        : _paperInk.withValues(alpha: 0.30);
     return Opacity(
-      opacity: enabled ? 1 : 0.55,
+      opacity: enabled ? 1 : 0.6,
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: Container(
@@ -955,7 +976,7 @@ class _Ma3rabToggle extends StatelessWidget {
           decoration: BoxDecoration(
             color: _paper,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: on && enabled ? _paperRed.withValues(alpha: 0.55) : _paperLine),
+            border: Border.all(color: _paperInk.withValues(alpha: on && enabled ? 0.35 : 0.12)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.translate_rounded, size: 15, color: c),
