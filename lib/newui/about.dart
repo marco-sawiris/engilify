@@ -31,13 +31,13 @@ class NxAboutScreen extends StatelessWidget {
           NxTopBar(title: 'عن التطبيق', showBack: showBack),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 28),
+              padding: const EdgeInsets.fromLTRB(Nx.gutter, Nx.space12, Nx.gutter, Nx.space24),
               children: [
                 _identity(),
-                const SizedBox(height: 12),
+                const SizedBox(height: Nx.space12),
                 for (final s in kNxAboutSections) ...[
                   _section(s.$1, s.$2),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Nx.space12),
                 ],
                 _rights(),
               ],
@@ -51,14 +51,14 @@ class NxAboutScreen extends StatelessWidget {
 
   Widget _identity() => NxGlassCard(
         frosted: true,
-        radius: Nx.rCardBig,
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
+        radius: Nx.rCard,
+        padding: const EdgeInsets.all(Nx.cardPad),
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               const Icon(Icons.auto_stories_rounded, color: Nx.cyan, size: 29),
-              const SizedBox(width: 13),
+              const SizedBox(width: Nx.space12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Engilify',
@@ -68,7 +68,7 @@ class NxAboutScreen extends StatelessWidget {
                           fontSize: 23,
                           fontWeight: FontWeight.w800,
                           decoration: TextDecoration.none)),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: Nx.space4),
                   Text(kNxAboutTagline,
                       style: TextStyle(
                           color: Nx.ink.withValues(alpha: 0.70),
@@ -93,9 +93,9 @@ class NxAboutScreen extends StatelessWidget {
                         decoration: TextDecoration.none)),
               ),
             ]),
-            const SizedBox(height: 15),
+            const SizedBox(height: Nx.space16),
             Container(height: 1, color: Nx.cyan.withValues(alpha: 0.16)),
-            const SizedBox(height: 13),
+            const SizedBox(height: Nx.space12),
             Text(kNxAboutIntro,
                 style: TextStyle(
                     color: Nx.ink.withValues(alpha: 0.88),
@@ -109,8 +109,8 @@ class NxAboutScreen extends StatelessWidget {
 
   Widget _section(String title, List<String> lines) => NxGlassCard(
         frosted: true,
-        radius: Nx.rCardBig,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        radius: Nx.rCard,
+        padding: const EdgeInsets.all(Nx.cardPad),
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -120,7 +120,7 @@ class NxAboutScreen extends StatelessWidget {
                   height: 17,
                   decoration: BoxDecoration(
                       color: Nx.cyan, borderRadius: BorderRadius.circular(4))),
-              const SizedBox(width: 9),
+              const SizedBox(width: Nx.space8),
               Text(title,
                   style: const TextStyle(
                       color: Nx.ink,
@@ -129,7 +129,7 @@ class NxAboutScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       decoration: TextDecoration.none)),
             ]),
-            const SizedBox(height: 11),
+            const SizedBox(height: Nx.space12),
             for (final line in lines)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
@@ -160,7 +160,7 @@ class NxAboutScreen extends StatelessWidget {
 
   Widget _rights() => NxGlassCard(
         frosted: true,
-        radius: Nx.rCardBig,
+        radius: Nx.rCard,
         padding: const EdgeInsets.all(20),
         child: Directionality(
           textDirection: TextDirection.rtl,
@@ -172,7 +172,7 @@ class NxAboutScreen extends StatelessWidget {
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     decoration: TextDecoration.none)),
-            const SizedBox(height: 10),
+            const SizedBox(height: Nx.space8),
             for (final p in kNxAboutRights)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
