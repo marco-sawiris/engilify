@@ -6,10 +6,11 @@ import '../app_state.dart';
 import '../bible.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
-import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
 import '../liquid_glass.dart' show RefGlass;
 import '../newui/widgets.dart' show NxPressable;
 import '../book_abbr.dart';
+import '../newui/tokens.dart' show Nx;
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -71,34 +72,34 @@ class _SearchScreenState extends State<SearchScreen> {
               TopBar(title: 'بحث في الكتاب المقدس', color: fg),
               Padding(
                 padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 0),
-                child: GlassCard(
-                  radius: 19,
+                child: NxGlassCard(
+                  radius: Nx.rCard,
                   strength: 0.42,
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  padding: const EdgeInsets.all(16),
                   child: Row(children: [
                     Container(
                       width: 38, height: 38,
                       decoration: RefGlass.glassSurface(12, edge: cyan.withValues(alpha: 0.22)),
                       child: const Icon(Icons.manage_search_rounded, color: cyan, size: 21),
                     ),
-                    const SizedBox(width: 11),
+                    const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('ابحث في الآيات', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text('اكتب كلمتين على الأقل للعثور على النصوص المطابقة', style: TextStyle(color: fg.withValues(alpha: 0.56), fontFamily: 'Cairo', fontSize: 10.5)),
                     ])),
                   ]),
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(appScreenGutter, 10, appScreenGutter, 0),
-                child: GlassCard(
-                  radius: 19,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: EdgeInsets.fromLTRB(appScreenGutter, 8, appScreenGutter, 0),
+                child: NxGlassCard(
+                  radius: Nx.rCard,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(children: [
                     const SizedBox(width: 8),
                     const Icon(Icons.search, color: cyan, size: 20),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         controller: _ctl,
@@ -109,7 +110,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         decoration: InputDecoration(
                           border: InputBorder.none,
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                          contentPadding: const EdgeInsets.symmetric(vertical: 16),
                           hintText: 'اكتب كلمة أو جزء من آية',
                           hintStyle: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 14),
                         ),
@@ -129,7 +130,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ]),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               if (_searching) const Padding(padding: EdgeInsets.all(20), child: SplashLoader(size: 42)),
               if (!_searching && _query.length >= 2)
                 Padding(
@@ -142,7 +143,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               Expanded(
                 child: ListView.separated(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 6, appScreenGutter, 24),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 4, appScreenGutter, 24),
                   itemCount: _hits.isEmpty ? (_query.length < 2 ? 1 : 1) : _hits.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
@@ -162,8 +163,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           builder: (_) => ReaderScreen(bookIndex: h.book, chapter: h.chapter, startVerse: h.verse),
                         ),
                       ),
-                      child: GlassCard(
-                        padding: const EdgeInsets.all(12),
+                      child: NxGlassCard(
+                        radius: Nx.rCard,
+                        padding: const EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
