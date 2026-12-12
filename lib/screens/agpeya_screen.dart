@@ -29,7 +29,7 @@ class AgpeyaScreen extends StatefulWidget {
   State<AgpeyaScreen> createState() => _AgpeyaScreenState();
 }
 
-class _AgpeyaScreenState extends State<AgpeyaScreen> {
+class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderStateMixin {
   static const readers = [
     _Reader('برسوم القمص إسحق', 'assets/img/reader_barsoum.jpg'),
     _Reader('بولس ملاك', 'assets/img/reader_boles.jpg'),
@@ -39,6 +39,22 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
     _Reader('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
   ];
   int _sel = 0;
+  double _from = 0; // الرتبة اللي الحركة بدأت منها (ممكن تكون كسرية)
+  late final AnimationController _dock = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 320), value: 1);
+
+  double get _dockT => Curves.easeOutCubic.transform(_dock.value);
+  double get _dockPos => _from + (_sel - _from) * _dockT;
+
+  void _pick(int i) {
+    if (i == _sel) return;
+    final p = _dockPos;
+    setState(() {
+      _from = p;
+      _sel = i;
+    });
+    _dock.forward(from: 0);
+  }
   final _q = TextEditingController();
   final Set<String> _have = {};
   final _p = AgpeyaPlayer.instance;
@@ -150,6 +166,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
 
   @override
   void dispose() {
+    _dock.dispose();
     _q.dispose();
     super.dispose();
   }
@@ -454,9 +471,10 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
         builder: (context, c) {
           final vw = c.maxWidth;
           final n = readers.length;
+          final half = n / 2;
           // مسافة مركز كل رتبة عن المركز، بتراكم أنصاف الأقطار + الفاصل.
           final cum = <double>[0];
-          for (var k = 1; k <= 5; k++) {
+          for (var k = 1; k <= 6; k++) {
             cum.add(cum[k - 1] + base * _dockAt(k - 1) / 2 + gap + base * _dockAt(k.toDouble()) / 2);
           }
           double at(double u) {
@@ -466,30 +484,51 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
             return cum[i] + (cum[j] - cum[i]) * f;
           }
 
-          return TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: _sel.toDouble()),
-            duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-            builder: (context, pos, _) {
-              // المسافة الدوريّة عن المختار: لما الترتيب يخلص من ناحية
-              // بيكمل من الطرف التاني، فالمختار دايمًا في النص.
-              final ds = List<double>.generate(n, (i) {
-                var d = (i - pos) % n;
-                if (d > n / 2) d -= n;
-                return d;
-              });
+          // رتبة الدايرة i بالنسبة لاختيار p، في المدى [-n/2, n/2). عدد
+          // الرتب = عدد القراء بالظبط، فكل قارئ بيظهر مرة واحدة ومفيش حد مخفي.
+          double slot(int i, double p) {
+            var d = (i - p + half) % n;
+            if (d < 0) d += n;
+            return d - half;
+          }
+
+          return AnimatedBuilder(
+            animation: _dock,
+            builder: (context, _) {
+              final t = _dockT;
               final beads = <Widget>[];
+              var label = _sel;
+              var bestU = 1e9;
               for (var i = 0; i < n; i++) {
-                final d = ds[i];
-                final u = d.abs();
+                final from = slot(i, _from);
+                final to = slot(i, _sel.toDouble());
+                final delta = to - from;
+                double c;
+                double op;
+                if (delta.abs() <= 3) {
+                  c = from + delta * t;
+                  op = 1;
+                } else {
+                  // دايرة واحدة بس بتلف من طرف للتاني في كل خطوة: بتختفي
+                  // عند الطرف اللي طالعة منه وبتظهر عند الطرف التاني،
+                  // فمفيش نسختين منها على الشاشة في نفس اللحظة.
+                  if (t < 0.5) {
+                    c = from;
+                    op = 1 - t * 2;
+                  } else {
+                    c = to;
+                    op = t * 2 - 1;
+                  }
+                }
+                final u = c.abs();
                 final size = base * _dockAt(u);
-                // الدايرة اللي بتوصل لنقطة اللحام بتختفي بالتدريج، فالتبديل
-                // بين الناحيتين ما بيتشافش كقفزة.
-                var op = ((n / 2 - u) / 0.5).clamp(0.0, 1.0);
-                if (u > 3.2) op = 0;
+                if (op > 0.5 && u < bestU) {
+                  bestU = u;
+                  label = i;
+                }
                 if (op <= 0.001) continue;
                 // RTL: اللي بعده في الترتيب على الشمال.
-                final x = vw / 2 - d.sign * at(u);
+                final x = vw / 2 - c.sign * at(u);
                 beads.add(Positioned(
                   // مفتاح ثابت عشان الدايرة تفضل هي هي لما ترتيبها يتغيّر،
                   // فالصورة ما تتحمّلش من الأول كل مرة.
@@ -499,13 +538,13 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                   width: size,
                   height: size,
                   child: Opacity(
-                    opacity: op,
+                    opacity: op.clamp(0.0, 1.0),
                     child: ReaderCircle(
                       name: readers[i].name,
                       image: readers[i].image,
                       selected: i == _sel,
                       size: size,
-                      onTap: () => setState(() => _sel = i),
+                      onTap: () => _pick(i),
                     ),
                   ),
                 ));
@@ -520,8 +559,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                     top: band + 4,
                     width: 180,
                     child: Text(
-                      // الاسم بيتبدّل في نص الحركة، مش أول ما تدوس.
-                      readers[pos.round().clamp(0, n - 1)].name,
+                      readers[label].name,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
