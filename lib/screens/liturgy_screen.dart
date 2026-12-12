@@ -7,6 +7,7 @@ import '../widgets.dart';
 import '../widgets/library_items.dart';
 import 'module_screen.dart' show EntryScreen;
 import '../newui/widgets.dart' show NxGlassIconButton;
+import '../newui/tokens.dart' show Nx;
 
 /// مراجع الآيات في النصوص الجاهزة (أر 8: 17-22، يو 13: 33-38؛ 14: 25-1) بتتقلب
 /// لو سبناها في السطر العربي، فبنلفّ الأرقام في عزل LTR (U+2066 … U+2069).
@@ -65,7 +66,7 @@ class LiturgyGroupScreen extends StatelessWidget {
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                   children: [
                     for (final r in refs)
                       GlossRow(
@@ -137,11 +138,11 @@ class _DallalScreenState extends State<DallalScreen> {
                 child: _days == null
                     ? const Center(child: CircularProgressIndicator())
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                        padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                         children: [
                           Text('طقس البصخة المقدسة حسب ترتيب الكنيسة القبطية الأرثوذكسية',
                               style: TextStyle(color: fg.withValues(alpha: 0.7), fontSize: 13.5, height: 1.5)),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: Nx.space12),
                           for (final d in _days!)
                             GlossRow(
                               icon: Icons.menu_book_rounded,
@@ -211,7 +212,7 @@ class _LiturgyDocScreenState extends State<LiturgyDocScreen> {
                 child: secs == null
                     ? const Center(child: CircularProgressIndicator())
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                        padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                         children: [
                           for (var i = 0; i < secs.length; i++)
                             GlossRow(
@@ -257,7 +258,7 @@ class LiturgySectionScreen extends StatelessWidget {
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                   itemCount: pages.length,
                   itemBuilder: (context, i) {
                     // عنوان الصفحة في المصدر طويل وفيه المرجع بعد النقطتين، فبنقسمه:
@@ -329,7 +330,7 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
               TopBar(title: widget.title, color: fg),
               if (widget.pages.length > 1)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, Nx.space4),
                   child: Row(
                     children: [
                       _navBtn(Icons.chevron_right, _i > 0 ? () => _go(_i - 1) : null, fg),
@@ -347,10 +348,10 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
               Expanded(
                 child: ListView(
                   controller: _sc,
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(Nx.space16, Nx.space4, Nx.space16, Nx.space24),
                   children: [
                     Container(
-                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+                      padding: const EdgeInsets.fromLTRB(18, Nx.space16, 18, Nx.space24),
                       decoration: BoxDecoration(
                         color: _paper,
                         borderRadius: BorderRadius.circular(18),
@@ -370,11 +371,11 @@ class _LiturgyTextScreenState extends State<LiturgyTextScreen> {
                                 height: 1.5,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: Nx.space8),
                           ],
                           for (final p in page.paras)
                             Padding(
-                              padding: EdgeInsets.only(bottom: p.isArabic ? 10 : 4),
+                              padding: EdgeInsets.only(bottom: p.isArabic ? Nx.space8 : Nx.space4),
                               child: Text(
                                 isoRefs(p.text.replaceAll(RegExp(r'[ \t]{2,}'), ' ')),
                                 textDirection: p.isArabic ? TextDirection.rtl : TextDirection.ltr,
