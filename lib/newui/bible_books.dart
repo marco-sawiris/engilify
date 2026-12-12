@@ -506,13 +506,8 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
         d == BookDensity.compact4) {
       return _bookTileCompact(index, b, recentChapter, name, asset);
     }
-    final aspect = switch (d) {
-      BookDensity.tall2 => 3 / 2,
-      BookDensity.short2 => 2 / 1,
-      BookDensity.compact3 => 16 / 9,
-      BookDensity.compact2 => 16 / 9,
-      BookDensity.compact4 => 16 / 9,
-    };
+    // وضع «مربع»: مربع ١:١ زي مرجع ماركو.
+    final aspect = 1.0;
     final nameSize = switch (d) {
       BookDensity.tall2 => 12.0,
       BookDensity.short2 => 11.0,
@@ -526,13 +521,6 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
       BookDensity.compact3 => 8.0,
       BookDensity.compact2 => 8.0,
       BookDensity.compact4 => 6.5,
-    };
-    final textW = switch (d) {
-      BookDensity.tall2 => 78.0,
-      BookDensity.short2 => 74.0,
-      BookDensity.compact3 => 52.0,
-      BookDensity.compact2 => 52.0,
-      BookDensity.compact4 => 44.0,
     };
     // زي الريفرنس: مربّع، الصورة مالية الحواف، والاسم وعدد الإصحاحات جنبها
     // على اليمين جوه المربع نفسه (مش تحتها).
@@ -555,22 +543,22 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.42),
+                      Colors.black.withValues(alpha: 0.62),
                       Colors.black.withValues(alpha: 0.0),
                     ],
-                    stops: const [0.0, 0.55],
+                    stops: const [0.0, 0.6],
                   ),
                 ),
               ),
               Positioned(
-                right: 5,
-                top: 0,
-                bottom: 0,
-                width: textW,
+                left: 6,
+                right: 6,
+                bottom: 7,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -688,7 +676,8 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     return LayoutBuilder(
       builder: (context, c) {
         final cardW = c.maxWidth;
-        final cardH = cardW * 110 / 183;
+        // وضع «مربع»: مربع ١:١ زي مرجع ماركو.
+        final cardH = cardW;
         final d = NxBibleBooksScreen.density;
         final wide = d == BookDensity.compact2;
         // ٤ في السطر: الكارت ~٨٩px فالمساحات كلها بتصغر بنسبتها.
@@ -725,28 +714,24 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                       children: [
                         Image.asset(
                           asset,
-                          // الصورة كاملة بنسبتها ١٦:٩ من غير أي قص: ١٨٣×١٠٣
-                          // جوه كارت ١١٠، والفرق ٣.٥px فوق وتحت بلون الكارت.
-                          fit: BoxFit.contain,
-                          alignment: Alignment.centerLeft,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topLeft,
                         ),
                         // تدرّج أفقي: كحلي الكارت على اليمين وشفاف تمامًا
                         // عند ٨٠٪ من اليمين.
                         DecoratedBox(
                           decoration: BoxDecoration(
+                            // تغميق من تحت لفوق عشان الاسم في النص يبان
+                            // فوق الصورة من غير ما يغطيها.
                             gradient: LinearGradient(
-                              // solid من ناحية اليمين (مكان الاسم) وشفاف
-                              // تمامًا عند ٨٠٪ من اليمين، فالصورة تندمج في
-                              // لون الكارت من غير حافة.
-                              begin: Alignment.centerRight,
-                              end: Alignment.centerLeft,
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
                               colors: [
-                                Nx.navy,
-                                Nx.navy,
-                                Nx.navy.withValues(alpha: 0),
-                                Nx.navy.withValues(alpha: 0),
+                                Colors.black.withValues(alpha: 0.72),
+                                Colors.black.withValues(alpha: 0.30),
+                                Colors.black.withValues(alpha: 0),
                               ],
-                              stops: const [0.0, 0.4, 0.8, 1.0],
+                              stops: const [0.0, 0.45, 0.85],
                             ),
                           ),
                         ),
@@ -776,28 +761,27 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                     ),
                   ),
                 ),
-                Positioned.fill(
+                Positioned(
+                  left: 5,
+                  right: 5,
+                  bottom: 6,
                   child: Padding(
-                    // الحاوية على اليمين ٥٥٪ من الكارت بالكتير، والباقي
-                    // مساحة للرسمة عشان مفيش اسم يلمسها.
-                    padding: EdgeInsetsDirectional.only(
-                      start: padStart,
-                      end: cardW * 0.45,
-                    ),
+                    padding: EdgeInsets.zero,
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
                           name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
+                          textAlign: TextAlign.center,
                           textDirection: TextDirection.rtl,
                           style: Nx.ui.copyWith(
                             fontSize: _fitNameFont(
                               name,
-                              cardW * 0.55 - padStart,
+                              cardW - 10,
                               hi: nameHi,
                               lo: nameLo,
                             ),
