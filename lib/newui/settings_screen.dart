@@ -25,10 +25,10 @@ class SettingsNxScreen extends StatelessWidget {
             title: 'الإعدادات',
             showBack: true,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(Nx.gutter, 16, Nx.gutter, 24),
+              padding: const EdgeInsets.fromLTRB(Nx.gutter, Nx.space16, Nx.gutter, Nx.space24),
               children: [
                 const NxSectionLabel('القراءة'),
-                const SizedBox(height: 12),
+                const SizedBox(height: Nx.space12),
                 NxGlassCard(
                   onTap: () => showModalBottomSheet<void>(
                     context: context,
@@ -43,27 +43,27 @@ class SettingsNxScreen extends StatelessWidget {
                       onFamily: AppState.setFontFamily,
                     ),
                   ),
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  padding: const EdgeInsets.all(Nx.cardPad),
                   child: Row(children: [
                     const Icon(Icons.format_size_rounded, size: 21, color: Nx.cyan),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Nx.space12),
                     Expanded(child: Text('حجم الخط', style: Nx.h2.copyWith(fontSize: 15))),
                     Nx.digits('${Nx.ar((scale * 100).round())}٪', style: Nx.uiSmall.copyWith(color: Nx.cyan, fontWeight: FontWeight.w800)),
                   ]),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: Nx.space8),
                 NxGlassCard(
                   onTap: () => AppState.setBooksLayout(
                       layout == 'grid' ? 'list' : 'grid'),
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  padding: const EdgeInsets.all(Nx.cardPad),
                   child: Row(children: [
                     const Icon(Icons.grid_view_rounded, size: 21, color: Nx.cyan),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Nx.space12),
                     Expanded(child: Text('عرض الأسفار', style: Nx.h2.copyWith(fontSize: 15))),
                     Text(layout == 'grid' ? 'شبكة' : 'قائمة', style: Nx.uiSmall.copyWith(color: Nx.cyan, fontWeight: FontWeight.w700)),
                   ]),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: Nx.space8),
                 NxGlassCard(
                   onTap: () => showModalBottomSheet<void>(
                     context: context,
@@ -74,10 +74,10 @@ class SettingsNxScreen extends StatelessWidget {
                       onPick: AppState.setBg,
                     ),
                   ),
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  padding: const EdgeInsets.all(Nx.cardPad),
                   child: Row(children: [
                     const Icon(Icons.wallpaper_rounded, size: 21, color: Nx.cyan),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Nx.space12),
                     Expanded(child: Text('الخلفية', style: Nx.h2.copyWith(fontSize: 15))),
                     Flexible(
                       child: Text(bg.label,
@@ -87,9 +87,9 @@ class SettingsNxScreen extends StatelessWidget {
                     ),
                   ]),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: Nx.space20),
                 const NxSectionLabel('التطبيق'),
-                const SizedBox(height: 12),
+                const SizedBox(height: Nx.space12),
                 for (final row in const [
                   (Icons.bookmark_outline_rounded, 'العلامات'),
                   (Icons.insights_rounded, 'تقدّمي'),
@@ -105,15 +105,15 @@ class SettingsNxScreen extends StatelessWidget {
                       Navigator.push(context,
                           MaterialPageRoute(builder: (_) => page));
                     },
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    padding: const EdgeInsets.all(Nx.cardPad),
                     child: Row(children: [
                       Icon(row.$1, size: 21, color: Nx.ink70),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: Nx.space12),
                       Expanded(child: Text(row.$2, style: Nx.h2.copyWith(fontSize: 15))),
                       const Icon(Icons.chevron_left_rounded, size: 20, color: Nx.ink45),
                     ]),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Nx.space8),
                 ],
               ],
             ),
