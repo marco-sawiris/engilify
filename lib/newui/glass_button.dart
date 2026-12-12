@@ -2165,11 +2165,10 @@ class _NxPressSurfaceState extends State<NxPressSurface>
                 child: widget.child,
                 radius: widget.radius,
                 em: widget.em,
-                // المرجع (glass-button.html): سطح أبيض -75° 0.05/0.20/0.05
-                // + الـinset speculars + ظل 0 4px 2px -2px أسود 0.2 — كلهم
-                // مرسومين جوّه _GlassSurfacePainter في وضع full.
-                mode: NxGlassMode.full,
-                gloss: NxGloss.full,
+                // النمط الموحّد لكل أزرار التطبيق (ماركو، ١٢ ديسمبر): جسم
+                // شفاف من غير أي تعبئة بيضاء في أي حالة، واللمعة على الحرف بس.
+                mode: NxGlassMode.bare,
+                gloss: NxGloss.rim,
                 showRim: true,
                 showSoftShadow: true,
                 whiteBlend: BlendMode.srcOver,
