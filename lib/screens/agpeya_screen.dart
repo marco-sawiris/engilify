@@ -95,10 +95,6 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
 
   static const _titleToEntry = kAgpeyaTitleToEntry;
 
-  /// سيان أغمق لتحديد الصلاة الحالية بس (ماركو، ١٢ ديسمبر: «خليها تبان أغمق»).
-  /// أغمق من Nx.cyan وأهدى، عشان التحديد ما يبقاش منوّر.
-  static const Color _nowCyan = Color(0xFF14869E);
-
   /// ملفات القارئ المختار: entryId -> (url, عنوان) للي ليه صلاة مطابقة، والباقي (مقدمة، ملف مجمّع) لوحده،
   /// ومجموعة العناصر اللي بتشتغل من تسجيل واحد طويل (نصف الليل عند برسوم مثلاً).
   (Map<String, String>, List<(String, String)>, Set<String>) _filesFor() {
@@ -629,22 +625,21 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
     final hour = _hourLabel[e.id];
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
-      child: NxGlassCard(
+      // ماركو (١٢ ديسمبر): التحديد مالوش لون. الصلاة الحالية كارتاها أغمق
+      // من الباقي، فبنحط لوح غامق تحت الزجاج بدل أي سيان.
+      child: Container(
+        decoration: isNow
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(Nx.rCard),
+                color: Nx.navyDeep.withValues(alpha: 0.9),
+              )
+            : null,
+        child: NxGlassCard(
         radius: Nx.rCard,
         strength: isNow ? 1.0 : 0.55,
-        fill: isNow ? 1.0 : 0.6,
+        fill: isNow ? 0.45 : 0.6,
         padding: EdgeInsets.zero,
         child: Stack(children: [
-          if (isNow)
-            PositionedDirectional(
-              top: 12,
-              bottom: 12,
-              start: 0,
-              child: Container(
-                width: 3,
-                decoration: BoxDecoration(color: _nowCyan, borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
           Material(
             color: Colors.transparent,
             child: NxPressable(
@@ -662,20 +657,15 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: navy,
-                      border: Border.all(
-                          color: isNow ? _nowCyan : Colors.white24,
-                          width: isNow ? 1.8 : 1.1),
-                      boxShadow: isNow
-                          ? [BoxShadow(color: _nowCyan.withValues(alpha: 0.14), blurRadius: 7)]
-                          : null,
+                      border: Border.all(color: Colors.white24, width: 1.1),
                     ),
                     child: ClipOval(
                       child: img == null
                           ? Center(
                               child: Text(
                                 e.title.characters.first,
-                                style: TextStyle(
-                                    color: isNow ? cyan : Colors.white70,
+                                style: const TextStyle(
+                                    color: Colors.white70,
                                     fontSize: 19,
                                     fontWeight: FontWeight.w800),
                               ),
@@ -699,10 +689,12 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                         if (isNow) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: RefGlass.glassSurface(100, edge: cyan.withValues(alpha: 0.5)),
-                            child: const Text('دلوقتي',
+                            decoration: RefGlass.glassSurface(100),
+                            child: Text('دلوقتي',
                                 style: TextStyle(
-                                    color: cyan, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                                    color: fg.withValues(alpha: 0.8),
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w800)),
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -749,6 +741,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
             ),
           ),
         ]),
+      ),
       ),
     );
   }
