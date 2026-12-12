@@ -9,6 +9,8 @@ import '../widgets.dart';
 import 'nx_port_button.dart';
 import 'reader_screen.dart';
 import '../newui/widgets.dart' show NxPressable;
+import '../newui/tokens.dart' show Nx;
+import '../newui/widgets.dart' show NxGlassCard;
 
 /// إعداد القراءة — صفحة واحدة بالطول (تنسيق ag66): كارت «كل حاجة جاهزة»،
 /// صفوف الإعدادات، صف حجم الخط، والزر تحت. الصفوف بتفتح الشيت بتاعها.
@@ -64,9 +66,9 @@ class _SetupScreenState extends State<SetupScreen> {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
                     appScreenGutter,
-                    10,
+                    8,
                     appScreenGutter,
-                    22,
+                    20,
                   ),
                   children: [
                     Padding(
@@ -82,9 +84,9 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                     const SizedBox(height: 12),
                     _previewCard(selected),
-                    const SizedBox(height: 14),
-                    GlassCard(
-                      radius: 22,
+                    const SizedBox(height: 12),
+                    NxGlassCard(
+                      radius: Nx.rCard,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 4,
@@ -124,8 +126,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    GlassCard(
-                      radius: 22,
+                    NxGlassCard(
+                      radius: Nx.rCard,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 4,
@@ -144,7 +146,7 @@ class _SetupScreenState extends State<SetupScreen> {
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   appScreenGutter,
-                  6,
+                  4,
                   appScreenGutter,
                   appScreenGutter,
                 ),
@@ -211,7 +213,7 @@ class _SetupScreenState extends State<SetupScreen> {
             top: 12,
             end: 12,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: const Color(0xCC071B3B),
                 borderRadius: BorderRadius.circular(20),
@@ -221,7 +223,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.check_circle_rounded, color: cyan, size: 14),
-                  SizedBox(width: 5),
+                  SizedBox(width: 4),
                   Text(
                     'الخلفية المختارة',
                     style: TextStyle(
@@ -255,7 +257,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
                         selected.video != null
                             ? 'خلفية مرئية متحركة'
@@ -298,11 +300,11 @@ class _SetupScreenState extends State<SetupScreen> {
     VoidCallback? onTap,
   }) {
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
           Icon(icon, color: cyan, size: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Text(
             label,
             style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 12.5),
@@ -341,7 +343,7 @@ class _SetupScreenState extends State<SetupScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -465,7 +467,7 @@ class _SetupScreenState extends State<SetupScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -508,7 +510,7 @@ class _SetupScreenState extends State<SetupScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -587,7 +589,7 @@ class _SetupScreenState extends State<SetupScreen> {
       },
       child: Container(
         constraints: const BoxConstraints(minHeight: appButtonHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: on
               ? cyan.withValues(alpha: 0.22)
