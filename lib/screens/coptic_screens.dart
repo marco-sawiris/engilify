@@ -6,6 +6,7 @@ import '../feasts.dart';
 import '../reading_plan.dart' show arNum, arDigitsIn, uiNum;
 import '../widgets.dart';
 import '../newui/widgets.dart' show NxGlassIconButton, NxPressable;
+import '../newui/tokens.dart' show Nx;
 
 const _bgDark = Color(0xFF030711);
 const _line = Color(0x3D267AFF);
@@ -13,7 +14,7 @@ const _line = Color(0x3D267AFF);
 Widget _dayBar(DateTime d, String coptic, VoidCallback prev, VoidCallback next) {
   final g = '${uiNum(d.day)} / ${uiNum(d.month)} / ${uiNum(d.year)}';
   return Container(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: Nx.space4),
     decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
     child: Row(children: [
       NxGlassIconButton(onPressed: next, icon: const Icon(Icons.chevron_left, color: cyan)),
@@ -74,30 +75,30 @@ class _SynaxariumScreenState extends State<SynaxariumScreen> {
           Expanded(
             child: _loading
                 ? const SizedBox()
-                : ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
+                : ListView(padding: const EdgeInsets.fromLTRB(18, Nx.space8, 18, Nx.space24), children: [
                     if (e.isEmpty && memorials.isEmpty)
                       const Padding(
-                        padding: EdgeInsets.only(top: 24),
+                        padding: EdgeInsets.only(top: Nx.space24),
                         child: Text('سنكسار اليوم ده مش متخزن على الجهاز.', style: TextStyle(color: Color(0xB8FFFFFF), fontSize: 14)),
                       ),
                     if (e.isEmpty)
                       for (final m in memorials)
-                        Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(m, style: const TextStyle(color: Colors.white, fontSize: 15))),
+                        Padding(padding: const EdgeInsets.symmetric(vertical: Nx.space8), child: Text(m, style: const TextStyle(color: Colors.white, fontSize: 15))),
                     for (var i = 0; i < e.length; i++)
                       NxPressable(ripple: true, 
                         onTap: () => setState(() => _open = _open == i ? null : i),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: Nx.space12),
                           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Row(children: [
                               Icon(_open == i ? Icons.expand_less : Icons.expand_more, color: cyan, size: 22),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: Nx.space8),
                               Expanded(child: Text(arDigitsIn(e[i].$1), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700))),
                             ]),
                             if (_open == i && e[i].$2.isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.only(top: 10),
+                                padding: const EdgeInsets.only(top: Nx.space8),
                                 child: Text(arDigitsIn(e[i].$2), textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.9)),
                               ),
                           ]),
@@ -131,22 +132,22 @@ class CopticCalendarScreen extends StatelessWidget {
         child: Column(children: [
           const TopBar(title: 'التقويم القبطي'),
           Container(
-            padding: const EdgeInsets.fromLTRB(22, 10, 22, 14),
+            padding: const EdgeInsets.fromLTRB(Nx.space20, Nx.space8, Nx.space20, Nx.space12),
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('${uiNum(c.$1)} ${FeastDay.copticMonths[c.$2 - 1]} ${uiNum(c.$3)}',
                   style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 2),
+              const SizedBox(height: Nx.space4),
               Text('${FeastDay.weekdays[t.weekday % 7]}  •  ${uiNum(t.day)} / ${uiNum(t.month)} / ${uiNum(t.year)}',
                   style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13)),
             ]),
           ),
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(18, Nx.space8, 18, Nx.space24), children: [
               const Text('الأعياد والمناسبات القادمة', style: TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700)),
               for (final f in feasts)
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  padding: const EdgeInsets.symmetric(vertical: Nx.space12),
                   decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
                   child: Row(children: [
                     Text('${uiNum(f.g.day)} / ${uiNum(f.g.month)}', style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5)),
