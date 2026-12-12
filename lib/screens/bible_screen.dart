@@ -750,40 +750,78 @@ class BookListScreen extends StatelessWidget {
                             ),
                           ),
                           child: Container(
+                            clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: const Color(0xFF08080C),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: isLast ? 0.42 : 0.06),
+                                color: isLast
+                                    ? const Color(0xFFE2453C).withValues(alpha: 0.55)
+                                    : Colors.white.withValues(alpha: 0.06),
                                 width: isLast ? 1.5 : 1,
                               ),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(
-                                  bookAbbr(b.name),
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: isLast ? Colors.white : Colors.white.withValues(alpha: 0.92),
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.1,
+                                // صورة السفر جوه المربع، والباقي اسمه وعدد الإصحاحات.
+                                Expanded(
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      if (bookHeaderAsset(b.name) != null)
+                                        Image.asset(
+                                          bookHeaderAsset(b.name)!,
+                                          fit: BoxFit.cover,
+                                          alignment: Alignment.topLeft,
+                                        ),
+                                      // تغميق خفيف عشان الاسم يبان فوق الصورة.
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Colors.black.withValues(alpha: 0.10),
+                                              Colors.black.withValues(alpha: 0.55),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  b.name,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: isLast ? 0.95 : 0.62),
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.2,
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(2, 5, 2, 6),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        b.name,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          // ماركو وافق: السفر اللي هو واقف فيه يبقى أحمر.
+                                          color: isLast ? const Color(0xFFE2453C) : Colors.white.withValues(alpha: 0.95),
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        '${uiNum(b.chapterCount)} إصحاح',
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.55),
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
