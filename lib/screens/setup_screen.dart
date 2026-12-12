@@ -152,7 +152,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: NxPortButton(
                     label: 'ابدأ القراءة الآن',
                     icon: Icons.play_arrow_rounded,
-                    ink: bg.light ? const Color(0xFF323232) : Colors.white,
+                    ink: bg.light ? const Color(0xFF04122A) : Colors.white,
                     onTap: () {
                       final bn = widget.track?.bookName;
                       final i = bn == null ? -1 : Bible.indexOfBook(bn);
@@ -420,7 +420,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                           child: const Icon(
                                             Icons.check_rounded,
                                             size: 15,
-                                            color: Color(0xFF06111F),
+                                            color: Color(0xFF04122A),
                                           ),
                                         ),
                                       ),

@@ -667,7 +667,7 @@ class _PsalmodyCard extends StatelessWidget {
                       if (art != null)
                         Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(-0.6, -0.3))
                       else
-                        const ColoredBox(color: Color(0xFF16213F)),
+                        const ColoredBox(color: Color(0xFF0B2247)),
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -846,7 +846,7 @@ class _SectionDropdown extends StatelessWidget {
     return PopupMenuButton<int>(
       onSelected: onPick,
       offset: const Offset(0, 48),
-      color: const Color(0xFF101A33),
+      color: const Color(0xFF0B2247),
       elevation: 12,
       constraints: const BoxConstraints(minWidth: 280, maxWidth: 380),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: cyan.withValues(alpha: 0.35))),
@@ -876,7 +876,7 @@ class _SectionDropdown extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          color: const Color(0xFF0B1226).withValues(alpha: 0.62),
+          color: const Color(0xFF0B2247).withValues(alpha: 0.62),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: cyan.withValues(alpha: 0.35)),
         ),
@@ -935,7 +935,7 @@ class _NavBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: on ? const Color(0xFF0B1226).withValues(alpha: 0.62) : const Color(0xFF0B1226).withValues(alpha: 0.3),
+            color: on ? const Color(0xFF0B2247).withValues(alpha: 0.62) : const Color(0xFF0B2247).withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: on ? cyan.withValues(alpha: 0.45) : Colors.white.withValues(alpha: 0.08)),
           ),

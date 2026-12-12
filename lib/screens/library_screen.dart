@@ -7,7 +7,7 @@ import '../widgets.dart';
 import 'about_screen.dart';
 import '../newui/statistics.dart';
 import 'reader_screen.dart';
-import '../newui/widgets.dart' show NxPressable;
+import '../newui/widgets.dart' show NxPressable, NxIconBar, NxIconBarItem;
 
 /// «مكتبتي»: العلامات + إحصائيات السمع + آخر قراءاتك في تابات فوق بعضها،
 /// وتحت خالص «عن التطبيق». كل الأرقام والقوائم من التخزين الحقيقي.
@@ -44,31 +44,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
             TopBar(title: 'مكتبتي', color: fg),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-              child: Row(children: [
-                for (var i = 0; i < _tabs.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: NxPressable(
-                      borderRadius: BorderRadius.circular(100),
-                      onTap: () => setState(() => _tab = i),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 9),
-                        decoration: BoxDecoration(
-                          color: i == _tab ? gold.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.04),
-                          borderRadius: BorderRadius.circular(100),
-                          border: Border.all(color: i == _tab ? gold.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.10)),
-                        ),
-                        child: Text(_tabs[i],
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                color: i == _tab ? gold : fg.withValues(alpha: 0.75),
-                                fontSize: 13.5,
-                                fontWeight: i == _tab ? FontWeight.w800 : FontWeight.w600)),
-                      ),
-                    ),
+              child: NxIconBar(
+                activeIndex: _tab,
+                items: [
+                  NxIconBarItem(
+                    icon: Icons.bookmark_outline,
+                    tooltip: _tabs[0],
+                    onTap: () => setState(() => _tab = 0),
+                  ),
+                  NxIconBarItem(
+                    icon: Icons.insights_outlined,
+                    tooltip: _tabs[1],
+                    onTap: () => setState(() => _tab = 1),
+                  ),
+                  NxIconBarItem(
+                    icon: Icons.history_rounded,
+                    tooltip: _tabs[2],
+                    onTap: () => setState(() => _tab = 2),
                   ),
                 ],
-              ]),
+              ),
             ),
             Expanded(
               child: ListView(

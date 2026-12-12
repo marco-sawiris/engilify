@@ -554,7 +554,7 @@ class _EntryScreenState extends State<EntryScreen> {
       return Container(
         padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 8),
         decoration: const BoxDecoration(
-          color: Color(0xFF07152B),
+          color: Color(0xFF071B3B),
           border: Border(top: BorderSide(color: Colors.white12)),
         ),
         child: Row(children: [
@@ -831,7 +831,7 @@ class _EntryScreenState extends State<EntryScreen> {
               return Container(
                 padding: EdgeInsets.fromLTRB(14, 6, fabMode ? 78 : 14, 6),
                 decoration: const BoxDecoration(
-                  color: Color(0xFF07152B),
+                  color: Color(0xFF071B3B),
                   border: Border(top: BorderSide(color: Colors.white12)),
                 ),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -961,7 +961,7 @@ class _EntryScreenState extends State<EntryScreen> {
       context: context,
       barrierDismissible: true,
       builder: (ctx) => Dialog(
-        backgroundColor: const Color(0xFF0B1B33),
+        backgroundColor: const Color(0xFF0B2247),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
@@ -1029,7 +1029,7 @@ class _EntryScreenState extends State<EntryScreen> {
     return Container(
       padding: EdgeInsets.fromLTRB(14, 8, fabMode ? 78 : 14, 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0B1B33).withValues(alpha: 0.94),
+        color: const Color(0xFF0B2247).withValues(alpha: 0.94),
         border: const Border(top: BorderSide(color: Colors.white12)),
       ),
       child: Row(children: [
@@ -1511,7 +1511,7 @@ class _PartsFab extends StatelessWidget {
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: const Color(0xFF0B1B33),
+        backgroundColor: const Color(0xFF0B2247),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
         builder: (ctx) => SafeArea(
           child: ConstrainedBox(

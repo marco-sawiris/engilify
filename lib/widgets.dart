@@ -664,7 +664,7 @@ class ReaderPetals extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: navy.withValues(alpha: 0.72),
                           border: Border.all(
-                            color: on ? cyan : const Color(0xFFE2B84A),
+                            color: on ? cyan : Colors.white24,
                             width: on ? 3 : 2,
                           ),
                         ),

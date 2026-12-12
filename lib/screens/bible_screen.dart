@@ -14,7 +14,7 @@ import 'bookmarks_screen.dart';
 import 'library_screen.dart';
 import 'about_screen.dart';
 import '../newui/statistics.dart';
-import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard, NxIconBar, NxIconBarItem, NxLayoutToggle, NxLayoutOption;
 import '../liquid_glass.dart' show RefGlass;
 
 const List<String> _ordinals = [
@@ -95,33 +95,22 @@ class BibleScreen extends StatelessWidget {
                         // عن التطبيق أقصى الشمال (طلب ماركو باللفظ: «اعكس مكان
                         // العلامات وعن التطبيق»). التلاتة بنفس العرض والارتفاع
                         // والإطار، موزعين بالتساوي على الصف.
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _TextAction(
-                                icon: Icons.bookmark_outline,
-                                title: 'العلامات',
-                                onTap: () =>
-                                    _open(context, const LibraryScreen()),
-                              ),
+                        NxIconBar(
+                          items: [
+                            NxIconBarItem(
+                              icon: Icons.bookmark_outline,
+                              tooltip: 'العلامات',
+                              onTap: () => _open(context, const LibraryScreen()),
                             ),
-                            const SizedBox(width: _gap),
-                            Expanded(
-                              child: _TextAction(
-                                icon: Icons.insights_outlined,
-                                title: 'إحصائيات',
-                                onTap: () =>
-                                    _open(context, const NxStatisticsScreen()),
-                              ),
+                            NxIconBarItem(
+                              icon: Icons.insights_outlined,
+                              tooltip: 'إحصائيات',
+                              onTap: () => _open(context, const NxStatisticsScreen()),
                             ),
-                            const SizedBox(width: _gap),
-                            Expanded(
-                              child: _TextAction(
-                                icon: Icons.info_outline,
-                                title: 'عن التطبيق',
-                                onTap: () =>
-                                    _open(context, const AboutScreen()),
-                              ),
+                            NxIconBarItem(
+                              icon: Icons.info_outline,
+                              tooltip: 'عن التطبيق',
+                              onTap: () => _open(context, const AboutScreen()),
                             ),
                           ],
                         ),
@@ -1014,7 +1003,7 @@ class _ReaderPageScreenState extends State<ReaderPageScreen> {
 }
 
 /// لون «مش متاح»: كهرماني فاتح بيتقرا على الخلفية الغامقة.
-const Color _amberSoft = Color(0xFFF3CE72);
+const Color _amberSoft = Color(0xFF20C7E8);
 
 /// صف إصحاح في عرض القائمة: رقم + اسم الإصحاح، وحالة «مش متاح» شيب واضح
 /// على الإصحاحات اللي مالهاش صوت بس (اسم القارئ فوق في الهيدر).
@@ -1216,7 +1205,7 @@ class _ChapterCircle extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF160D22),
+                color: const Color(0xFF04122A),
                 border: Border.all(
                   color: _amberSoft.withValues(alpha: 0.85),
                   width: 1,
@@ -1749,7 +1738,8 @@ String bookAbbr(String name) {
   return num.isEmpty ? w : '$num $w';
 }
 
-/// اختيار شكل قائمة الأسفار: الحالي أو الشبكة.
+/// اختيار شكل قائمة الأسفار (قائمة / شبكة) على [NxLayoutToggle].
+/// نسخة [dense] جنب عنوان داخل الصفحة، والعادية بمسافة جانبية.
 class _LayoutToggle extends StatelessWidget {
   final Color fg;
   final ValueNotifier<String> value;
@@ -1764,57 +1754,26 @@ class _LayoutToggle extends StatelessWidget {
     this.dense = false,
   });
 
+  static const _options = [
+    NxLayoutOption(id: 'list', icon: Icons.view_agenda_outlined, tooltip: 'قائمة'),
+    NxLayoutOption(id: 'grid', icon: Icons.grid_view, tooltip: 'شبكة'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
       valueListenable: value,
       builder: (context, v, _) {
-        Widget opt(String id, String label, IconData ic) {
-          final on = v == id;
-          return NxPressable(
-            onTap: () => onChange(id),
-            child: Container(
-              padding: dense
-                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 4)
-                  : const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: on ? accentNow() : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: fg.withValues(alpha: 0.35)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(ic, size: dense ? 14 : 16, color: on ? lbni : fg),
-                  const SizedBox(width: 5),
-                  Text(
-                    label,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                      color: on ? lbni : fg,
-                      fontSize: dense ? 11.5 : 12.5,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'Cairo',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final row = Row(
-          mainAxisSize: dense ? MainAxisSize.min : MainAxisSize.max,
-          children: [
-            opt('list', 'قائمة', Icons.view_agenda_outlined),
-            const SizedBox(width: 8),
-            opt('grid', 'شبكة', Icons.grid_view),
-          ],
+        final bar = NxLayoutToggle(
+          options: _options,
+          value: v,
+          onChange: onChange,
+          dense: dense,
         );
-        if (dense) return row;
+        if (dense) return bar;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-          child: row,
+          child: bar,
         );
       },
     );

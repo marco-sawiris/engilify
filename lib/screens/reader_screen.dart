@@ -421,13 +421,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF0F355F), Color(0xFF07274C)],
+                        colors: [Color(0xFF0B2247), Color(0xFF071B3B)],
                       ),
                       // صورة الدراما فيها الإطار الغامق جاهز: من غير إطار إضافي.
                       border: img != null && img.endsWith('.png')
                           ? (cur ? Border.all(color: cyan, width: 3) : null)
                           : Border.all(
-                              color: cur ? cyan : const Color(0xFFE2B84A),
+                              color: cur ? cyan : const Color(0xFF20C7E8),
                               width: cur ? 3 : 2,
                             ),
                       image: img != null
@@ -441,7 +441,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     child: img == null
                         ? const Icon(
                             Icons.person_rounded,
-                            color: Color(0xFFF1D78A),
+                            color: Color(0xFF20C7E8),
                             size: 34,
                           )
                         : null,
@@ -452,7 +452,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       bottom: -2,
                       child: CircleAvatar(
                         radius: 11,
-                        backgroundColor: Color(0xFF07274C),
+                        backgroundColor: Color(0xFF071B3B),
                         child: Icon(
                           Icons.lock_rounded,
                           size: 13,
@@ -470,7 +470,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         child: Icon(
                           Icons.check_rounded,
                           size: 15,
-                          color: Color(0xFF030711),
+                          color: Color(0xFF04122A),
                         ),
                       ),
                     ),
@@ -2930,9 +2930,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// ألوان النص جوه اللوحة الزجاجية: غامق على خلفية فاتحة، أبيض على الغامقة.
   /// اللوحة زجاج شفاف فوق خلفية القراءة، فلما الخلفية فاتحة الأبيض بيختفي.
   bool get _sheetLight => AppState.bgById(AppState.bgId.value).light;
-  Color get _inkStrong => _sheetLight ? const Color(0xFF101A20) : Colors.white;
+  Color get _inkStrong => _sheetLight ? const Color(0xFF04122A) : Colors.white;
   Color get _inkSoft => _sheetLight
-      ? const Color(0xFF3A464E)
+      ? const Color(0xFF071B3B)
       : Colors.white.withValues(alpha: 0.72);
   Color get _hairline =>
       _sheetLight ? Colors.black.withValues(alpha: 0.16) : Colors.white24;
@@ -3839,7 +3839,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 /// اختيار الخلفية: تبويب صور / فيديو، وشبكة بوسترات ثابتة (الفيديو ما بيشتغلش جوه الشبكة).
 /// لون النص الثاني جوه اللوحات الزجاجية، حسب خلفية القراءة (فاتحة ولا غامقة).
 Color sheetInkSoft() => AppState.bgById(AppState.bgId.value).light
-    ? const Color(0xFF3A464E)
+    ? const Color(0xFF071B3B)
     : Colors.white.withValues(alpha: 0.72);
 
 /// معاينة فيديو صغيرة: لوب صامت قصير جوه مربع الاختيار (من غير صوت).

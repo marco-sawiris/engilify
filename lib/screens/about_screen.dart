@@ -131,7 +131,7 @@ Widget listenStatsCard(Color fg) {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Padding(
         padding: EdgeInsets.only(top: 8, bottom: 4),
-        child: Text('سماع كلمة الله', style: TextStyle(color: gold, fontSize: 14, fontWeight: FontWeight.w800)),
+        child: Text('سماع كلمة الله', style: TextStyle(color: cyan, fontSize: 14, fontWeight: FontWeight.w800)),
       ),
       for (var i = 0; i < rows.length; i++)
         Container(
@@ -140,10 +140,10 @@ Widget listenStatsCard(Color fg) {
             border: i + 1 < rows.length ? Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))) : null,
           ),
           child: Row(children: [
-            Icon(rows[i].$1, color: gold.withValues(alpha: 0.85), size: 19),
+            Icon(rows[i].$1, color: cyan.withValues(alpha: 0.85), size: 19),
             const SizedBox(width: 10),
             Expanded(child: Text(rows[i].$2, style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w600))),
-            Text(rows[i].$3, style: const TextStyle(color: gold, fontSize: 14.5, fontWeight: FontWeight.w800)),
+            Text(rows[i].$3, style: const TextStyle(color: cyan, fontSize: 14.5, fontWeight: FontWeight.w800)),
           ]),
         ),
     ]),
