@@ -42,6 +42,19 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
   final _q = TextEditingController();
   final Set<String> _have = {};
   final _p = AgpeyaPlayer.instance;
+  bool _warmed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_warmed) return;
+    _warmed = true;
+    // تحميل صور الرواة مقدّمًا، عشان الدايرة اللي بتظهر أثناء الحركة
+    // ما تبانش قرص فاضي لكادر.
+    for (final r in readers) {
+      if (r.image != null) precacheImage(AssetImage(r.image!), context);
+    }
+  }
 
   String _url(String slug, String n) => '$kAgpeyaBase$slug/$n.opus';
 
@@ -478,6 +491,9 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> {
                 // RTL: اللي بعده في الترتيب على الشمال.
                 final x = vw / 2 - d.sign * at(u);
                 beads.add(Positioned(
+                  // مفتاح ثابت عشان الدايرة تفضل هي هي لما ترتيبها يتغيّر،
+                  // فالصورة ما تتحمّلش من الأول كل مرة.
+                  key: ValueKey<int>(i),
                   left: x - size / 2,
                   top: (band - size) / 2,
                   width: size,
