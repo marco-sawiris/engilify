@@ -146,11 +146,14 @@ class NxTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (showBack)
+          if (showBack) ...[
             NxIconButton(
               icon: Icons.arrow_forward_rounded,
               onTap: () => Navigator.of(context).maybePop(),
             ),
+            // مسافة بين العنوان وسهم الرجوع (كان لازق فيه).
+            const SizedBox(width: 14),
+          ],
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -172,6 +175,7 @@ class NxTopBar extends StatelessWidget {
               ],
             ),
           ),
+          if (actions.isNotEmpty) const SizedBox(width: 14),
           ...actions,
         ],
       ),
@@ -226,11 +230,13 @@ class NxIconButton extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: CustomPaint(
-                  painter: NxGlassRim(radius: d / 2),
-                ),
+                child: CustomPaint(painter: NxGlassRim(radius: d / 2)),
               ),
-              Icon(icon, size: size, color: ink.withValues(alpha: on ? 1.0 : 0.35)),
+              Icon(
+                icon,
+                size: size,
+                color: ink.withValues(alpha: on ? 1.0 : 0.35),
+              ),
             ],
           ),
         ),
@@ -463,6 +469,155 @@ class _NxPressableState extends State<NxPressable>
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
       child: scaled,
+    );
+  }
+}
+
+/// عنصر في [NxIconBar]: أيقونة من غير نص، ولها tooltip للوصول.
+class NxIconBarItem {
+  const NxIconBarItem({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+}
+
+/// صف أزرار أيقونات موحّد: 4 أزرار (أو أي عدد) متساوية بـExpanded جوه Row،
+/// نفس الارتفاع والـradius والبوردر والزجاج. الزر النشط ([activeIndex])
+/// بيتلوّن أزرق.
+class NxIconBar extends StatelessWidget {
+  const NxIconBar({
+    super.key,
+    required this.items,
+    this.activeIndex = -1,
+    this.height = 52,
+    this.gap = 10,
+    this.activeFilled = true,
+  });
+
+  final List<NxIconBarItem> items;
+  final int activeIndex;
+  final double height;
+  final double gap;
+
+  /// النشط: تعبئة زرقا كاملة (true) أو بوردر أزرق بس من غير تعبئة (false).
+  final bool activeFilled;
+
+  static const _radius = 16.0;
+  static const _activeFill = Nx.glassRimCool; // أزرق من توكنات Nx
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) SizedBox(width: gap),
+          Expanded(child: _tile(items[i], i == activeIndex)),
+        ],
+      ],
+    );
+  }
+
+  Widget _tile(NxIconBarItem it, bool active) {
+    return Semantics(
+      button: true,
+      selected: active,
+      label: it.tooltip,
+      child: Tooltip(
+        message: it.tooltip,
+        child: NxPressable(
+          onTap: it.onTap,
+          borderRadius: BorderRadius.circular(_radius),
+          child: SizedBox(
+            height: height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                NxGlassCard(
+                  radius: _radius,
+                  padding: EdgeInsets.zero,
+                  child: const SizedBox.expand(),
+                ),
+                if (active)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: activeFilled
+                          ? _activeFill.withValues(alpha: 0.30)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(_radius),
+                      border: Border.all(color: _activeFill),
+                    ),
+                  ),
+                Center(
+                  child: Icon(
+                    it.icon,
+                    size: 22,
+                    color: active
+                        ? (activeFilled ? Colors.white : _activeFill)
+                        : Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// خيار واحد في [NxLayoutToggle]: معرّف ثابت، أيقونة، وtooltip.
+class NxLayoutOption {
+  const NxLayoutOption({
+    required this.id,
+    required this.icon,
+    required this.tooltip,
+  });
+  final String id;
+  final IconData icon;
+  final String tooltip;
+}
+
+/// مفتاح تبديل شكل العرض (قائمة / شبكة / ...). بيبني على [NxIconBar]،
+/// فيأخذ أي عدد خيارات بالتساوي، والنشط أزرق من توكن Nx.
+/// [dense] = نسخة بارتفاع ٤٠ للأماكن جنب عنوان داخل الصفحة.
+class NxLayoutToggle extends StatelessWidget {
+  const NxLayoutToggle({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChange,
+    this.dense = false,
+    this.activeFilled = true,
+  });
+
+  final List<NxLayoutOption> options;
+  final String value;
+  final ValueChanged<String> onChange;
+  final bool dense;
+
+  /// تعبئة النشط. خليها false لما يبقى جنب مجموعة تانية عشان يبانوا كوبنتين.
+  final bool activeFilled;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = options.indexWhere((o) => o.id == value);
+    return NxIconBar(
+      height: dense ? 40 : 52,
+      gap: dense ? 6 : 10,
+      activeIndex: active,
+      activeFilled: activeFilled,
+      items: [
+        for (final o in options)
+          NxIconBarItem(
+            icon: o.icon,
+            tooltip: o.tooltip,
+            onTap: () => onChange(o.id),
+          ),
+      ],
     );
   }
 }
