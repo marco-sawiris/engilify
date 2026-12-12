@@ -6,9 +6,11 @@ import '../book_names.dart';
 import '../glass.dart' show PressScale;
 import '../reading_plan.dart' show uiNum;
 import '../screens/bible_screen.dart' show bookHeaderAsset;
+import '../screens/bookmarks_screen.dart';
 import '../screens/reader_screen.dart';
 import '../screens/search_screen.dart';
 import 'glass_button.dart';
+import 'statistics.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 import '../book_abbr.dart';
@@ -184,6 +186,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     return NxScaffold(
       title: 'الكتاب المقدس',
       showBack: true,
+      actions: _topActions(context),
       child: ValueListenableBuilder<String>(
         valueListenable: AppState.booksLayout,
         builder: (context, layout, _) => ValueListenableBuilder<String>(
@@ -322,53 +325,63 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
   /// اختيار المستخدم: شبكة أو قايمة، واسم كامل أو مختصر. الاتنين بيتحفظوا
   /// في AppState ويفضلوا زي ما هما لما يفتح التطبيق تاني.
   /// الأزرار كلها من NxButton — مفيش ستايل زر هنا.
-  Widget _viewControls() {
-    // ماركو: الصف ياخد عرض الشاشة كله — أربع أزرار متساوية (Expanded)،
-    // نفس شكل الزجاج والارتفاع، ومسافة ٨px بينهم، والمختار سماوي.
-    Widget iconBtn(IconData icon, bool selected, VoidCallback onTap) =>
-        Expanded(
-          child: NxPressSurface(
-            label: '',
-            em: 11.5,
-            onTap: onTap,
-            selected: selected,
-            child: SizedBox(
-              height: 34,
-              child: Center(
-                child: Icon(
-                  icon,
-                  size: 17,
-                  color: selected ? Nx.cyan : Colors.white,
-                ),
-              ),
-            ),
-          ),
-        );
+  /// صف عرض الأسفار: أربع أيقونات في صف واحد، بس مجموعتين مستقلتين
+  /// (شكل العرض + شكل الاسم) — كل مجموعة `NxLayoutToggle` بتاع كلود زي ما هو.
+  static const List<NxLayoutOption> _layoutOptions = [
+    NxLayoutOption(id: 'grid', icon: Icons.grid_view_rounded, tooltip: 'شبكة'),
+    NxLayoutOption(id: 'list', icon: Icons.view_list_rounded, tooltip: 'قائمة'),
+  ];
 
+  static const List<NxLayoutOption> _nameOptions = [
+    NxLayoutOption(id: 'full', icon: Icons.subject, tooltip: 'أسماء كاملة'),
+    NxLayoutOption(
+      id: 'short',
+      icon: Icons.short_text,
+      tooltip: 'أسماء مختصرة',
+    ),
+  ];
+
+  /// أيقونات الشريط العلوي: العلامات وإحصائيات. «عن التطبيق» اتشال من
+  /// شاشة الكتاب المقدس بطلب ماركو (١٢ ديسمبر)، وموجود في الإعدادات.
+  List<Widget> _topActions(BuildContext context) => [
+    NxIconButton(
+      icon: Icons.bookmark_border_rounded,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const BookmarksScreen()),
+      ),
+    ),
+    NxIconButton(
+      icon: Icons.insights_outlined,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const NxStatisticsScreen()),
+      ),
+    ),
+  ];
+
+  Widget _viewControls() {
     return Row(
       children: [
-        iconBtn(
-          Icons.grid_view_rounded,
-          AppState.booksLayout.value == 'grid',
-          () => AppState.setBooksLayout('grid'),
+        Expanded(
+          child: NxLayoutToggle(
+            options: _layoutOptions,
+            value: AppState.booksLayout.value,
+            onChange: AppState.setBooksLayout,
+            dense: true,
+          ),
         ),
-        const SizedBox(width: 8),
-        iconBtn(
-          Icons.view_list_rounded,
-          AppState.booksLayout.value == 'list',
-          () => AppState.setBooksLayout('list'),
-        ),
-        const SizedBox(width: 8),
-        iconBtn(
-          Icons.subject,
-          AppState.bookNameStyle.value == 'full',
-          () => AppState.setBookNameStyle('full'),
-        ),
-        const SizedBox(width: 8),
-        iconBtn(
-          Icons.short_text,
-          AppState.bookNameStyle.value == 'short',
-          () => AppState.setBookNameStyle('short'),
+        // مسافة ١٦ عشان المجموعتين يبانوا كوبنتين مش صف واحد.
+        const SizedBox(width: 16),
+        Expanded(
+          child: NxLayoutToggle(
+            options: _nameOptions,
+            value: AppState.bookNameStyle.value,
+            onChange: AppState.setBookNameStyle,
+            dense: true,
+            // المجموعة التانية: بوردر أزرق من غير تعبئة.
+            activeFilled: false,
+          ),
         ),
       ],
     );
@@ -535,7 +548,9 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
               Image.asset(
                 asset,
                 fit: BoxFit.cover,
-                alignment: Alignment.centerLeft,
+                // نفس قاعدة الكارت الكبير: القص تحت مش فوق، عشان الراس
+                // تفضل كاملة.
+                alignment: Alignment.topLeft,
               ),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -863,7 +878,10 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                   Image.asset(
                     asset,
                     fit: BoxFit.cover,
-                    alignment: Alignment.centerLeft,
+                    // الكارت ١٦:٥ أضيق من الصورة (١٦:٩) فـcover بتقص فوق
+                    // وتحت. المحاذاة لفوق بتخلي الراس كاملة دايمًا والقص
+                    // كله في الرجلين (ماركو، ١٢ ديسمبر: الراس ما تتقصش).
+                    alignment: Alignment.topLeft,
                     // الصورة × كحلي الكارت: بتدخل في السطح بدل ما تبقى
                     // مستطيل فاتح فوقه.
                     color: widget.artMultiply ? const Color(0xFF16233C) : null,
