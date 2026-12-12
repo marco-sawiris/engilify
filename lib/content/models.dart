@@ -46,6 +46,10 @@ class ContentSection {
   final String id;
   final String title;
   final List<String> paragraphs;
+
+  /// القبطي المعرّب لكل فقرة (نفس ترتيب [paragraphs])، أو null لو مفيش معرب.
+  /// الفقرة اللي معربها فاضي بتتعرض عربي بس.
+  final List<String>? ma3rab;
   final List<ContentSection> children;
 
   /// مرجع كتابي (سفر، أصحاح، من آية، إلى آية) بيتقرأ من نص فان دايك وقت العرض.
@@ -53,7 +57,7 @@ class ContentSection {
 
   /// عدد التكرار (مثلاً كِيريي إِيليسونُ ٤١ مرة): لو أكبر من صفر بيظهر عدّاد تحت النص.
   final int repeat;
-  const ContentSection({required this.id, required this.title, this.paragraphs = const [], this.children = const [], this.scripture, this.repeat = 0});
+  const ContentSection({required this.id, required this.title, this.paragraphs = const [], this.ma3rab, this.children = const [], this.scripture, this.repeat = 0});
   bool get hasBody => paragraphs.isNotEmpty || scripture != null;
 }
 

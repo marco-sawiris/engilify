@@ -738,6 +738,9 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
   List<ContentSection>? _secs;
   int _i = 0;
 
+  /// عرض عمود المعرب. بيتقفل لوحده للمقاطع اللي مالهاش معرب.
+  bool _ma3rab = true;
+
   @override
   void initState() {
     super.initState();
@@ -779,7 +782,17 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 child: secs == null
                     ? Text('بيتحمّل…', style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13))
-                    : _SectionDropdown(secs: secs, index: _i, onPick: _go, fg: fg),
+                    : Row(
+                        children: [
+                          Expanded(child: _SectionDropdown(secs: secs, index: _i, onPick: _go, fg: fg)),
+                          const SizedBox(width: 8),
+                          _Ma3rabToggle(
+                            on: _ma3rab && (sec?.ma3rab != null),
+                            enabled: sec?.ma3rab != null,
+                            onTap: () => setState(() => _ma3rab = !_ma3rab),
+                          ),
+                        ],
+                      ),
               ),
               Expanded(
                 child: Padding(
@@ -806,9 +819,10 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                               Expanded(
                                 child: ListView.builder(
                                   padding: EdgeInsets.zero,
-                                  itemCount: _psRows(sec.paragraphs).length,
+                                  itemCount: _psRowsOf(sec).length,
                                   itemBuilder: (_, i) {
-                                    final r = _psRows(sec.paragraphs)[i];
+                                    final r0 = _psRowsOf(sec)[i];
+                                    final r = (_ma3rab || sec.ma3rab == null) ? r0 : _PsRow(r0.arabic);
                                     return Container(
                                       color: i.isEven ? _paper : _paperAlt,
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -891,6 +905,20 @@ bool _isCopticAr(String t) => !_isLatin(t) && _arRatio(t) < 0.25;
 
 bool _isArabicAr(String t) => !_isLatin(t) && _arRatio(t) >= 0.25;
 
+/// صفوف المدخل: لو المقطع جاي من داتا المرجع (فيه معرب لكل فقرة) بنستخدمه
+/// على طول. لو لأ (النصوص القديمة) بنحاول نجوّز القبطي المعرّب مع العربي
+/// بالعلامات اللي في النص.
+List<_PsRow> _psRowsOf(ContentSection sec) {
+  final ma = sec.ma3rab;
+  if (ma != null) {
+    return [
+      for (var i = 0; i < sec.paragraphs.length; i++)
+        _PsRow(sec.paragraphs[i], (i < ma.length && ma[i].trim().isNotEmpty) ? ma[i] : null)
+    ];
+  }
+  return _psRows(sec.paragraphs);
+}
+
 List<_PsRow> _psRows(List<String> paras) {
   final out = <_PsRow>[];
   var i = 0;
@@ -906,6 +934,38 @@ List<_PsRow> _psRows(List<String> paras) {
     i += 1;
   }
   return out;
+}
+
+/// زرار «المعرب»: بيفتح/يقفل عمود القبطي المعرّب. مقفول للمقطع اللي مالهوش معرب.
+class _Ma3rabToggle extends StatelessWidget {
+  final bool on;
+  final bool enabled;
+  final VoidCallback onTap;
+  const _Ma3rabToggle({required this.on, required this.enabled, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = enabled ? (on ? _paperRed : _paperInk.withValues(alpha: 0.6)) : _paperInk.withValues(alpha: 0.28);
+    return Opacity(
+      opacity: enabled ? 1 : 0.55,
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: _paper,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: on && enabled ? _paperRed.withValues(alpha: 0.55) : _paperLine),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.translate_rounded, size: 15, color: c),
+            const SizedBox(width: 5),
+            Text('المعرب', style: TextStyle(color: c, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class _SectionDropdown extends StatelessWidget {

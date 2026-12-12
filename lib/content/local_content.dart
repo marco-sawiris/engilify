@@ -14,6 +14,12 @@ class LocalContent {
     'psalmody': 'assets/local_content/psalmody.json',
   };
 
+  /// داتا الإبصلمودية من التطبيق المرجعي: عربي + معرب لكل فقرة.
+  /// بتتقدّم على الملف القديم للمداخل اللي موجودة فيها (ps-01…)،
+  /// والباقي بيرجع للملف القديم.
+  static const String _psalmodyMa3rab = 'assets/local_content/psalmody_ar_ma3rab.json';
+  static Map<String, dynamic>? _ma3rabRoot;
+
   static final Map<String, Map<String, dynamic>> _cache = {};
 
   static bool has(String moduleId) => _paths.containsKey(moduleId);
@@ -43,7 +49,49 @@ class LocalContent {
     }
   }
 
+  /// مدخل من داتا المرجع (عربي + معرب)، أو null لو المدخل مش فيها.
+  static Future<List<ContentSection>?> _sectionsMa3rab(String entryId) async {
+    try {
+      final root = _ma3rabRoot ??= jsonDecode(await _read(_psalmodyMa3rab)) as Map<String, dynamic>;
+      final entry = (root['entries'] as Map<String, dynamic>?)?[entryId] as Map<String, dynamic>?;
+      final list = entry?['sections'] as List?;
+      if (list == null || list.isEmpty) return null;
+      final out = <ContentSection>[];
+      for (var i = 0; i < list.length; i++) {
+        final m = list[i] as Map<String, dynamic>;
+        final title = (m['t'] as String?) ?? '';
+        final ps = (m['p'] as List?) ?? const [];
+        final ar = <String>[];
+        final ma = <String>[];
+        for (final p in ps) {
+          if (p is Map) {
+            ar.add((p['arabic'] as String?) ?? '');
+            ma.add((p['ma3rab'] as String?) ?? '');
+          } else if (p is String) {
+            ar.add(p);
+            ma.add('');
+          }
+        }
+        if (ar.isEmpty) continue;
+        final hasMa = ma.any((x) => x.trim().isNotEmpty);
+        out.add(ContentSection(
+          id: '$entryId-$i',
+          title: title.isEmpty ? 'الجزء ${i + 1}' : title,
+          paragraphs: ar,
+          ma3rab: hasMa ? ma : null,
+        ));
+      }
+      return out.isEmpty ? null : out;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<List<ContentSection>?> sections(String moduleId, String entryId) async {
+    if (moduleId == 'psalmody') {
+      final m = await _sectionsMa3rab(entryId);
+      if (m != null) return m;
+    }
     final path = _paths[moduleId];
     if (path == null) return null;
     try {
