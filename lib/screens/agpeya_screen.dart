@@ -95,6 +95,10 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
 
   static const _titleToEntry = kAgpeyaTitleToEntry;
 
+  /// سيان أغمق لتحديد الصلاة الحالية بس (ماركو، ١٢ ديسمبر: «خليها تبان أغمق»).
+  /// أغمق من Nx.cyan وأهدى، عشان التحديد ما يبقاش منوّر.
+  static const Color _nowCyan = Color(0xFF14869E);
+
   /// ملفات القارئ المختار: entryId -> (url, عنوان) للي ليه صلاة مطابقة، والباقي (مقدمة، ملف مجمّع) لوحده،
   /// ومجموعة العناصر اللي بتشتغل من تسجيل واحد طويل (نصف الليل عند برسوم مثلاً).
   (Map<String, String>, List<(String, String)>, Set<String>) _filesFor() {
@@ -638,7 +642,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
               start: 0,
               child: Container(
                 width: 3,
-                decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: _nowCyan, borderRadius: BorderRadius.circular(2)),
               ),
             ),
           Material(
@@ -659,10 +663,10 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                       shape: BoxShape.circle,
                       color: navy,
                       border: Border.all(
-                          color: isNow ? cyan : Colors.white24,
+                          color: isNow ? _nowCyan : Colors.white24,
                           width: isNow ? 1.8 : 1.1),
                       boxShadow: isNow
-                          ? [BoxShadow(color: cyan.withValues(alpha: 0.28), blurRadius: 14)]
+                          ? [BoxShadow(color: _nowCyan.withValues(alpha: 0.14), blurRadius: 7)]
                           : null,
                     ),
                     child: ClipOval(
