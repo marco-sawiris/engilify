@@ -736,6 +736,9 @@ class BookListScreen extends StatelessWidget {
 
                       Widget gridCard(int i) {
                         final b = Bible.books[i];
+                        // الكتاب اللي المستخدم كان فيه آخر مرة: إطار أوضح ونص أنور،
+                        // من غير لون (قاعدة ماركو: التحديد مالوش لون).
+                        final isLast = AppState.lastBook == b.name;
                         return NxPressable(
                           onTap: () => Navigator.push(
                             context,
@@ -746,11 +749,16 @@ class BookListScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          child: GlassCard(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 6,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF08080C),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: isLast ? 0.42 : 0.06),
+                                width: isLast ? 1.5 : 1,
+                              ),
                             ),
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -759,22 +767,24 @@ class BookListScreen extends StatelessWidget {
                                   bookAbbr(b.name),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: accentNow(),
-                                    fontSize: 18,
+                                    color: isLast ? Colors.white : Colors.white.withValues(alpha: 0.92),
+                                    fontSize: 20,
                                     fontWeight: FontWeight.w800,
+                                    height: 1.1,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 3),
                                 Text(
                                   b.name,
-                                  style: TextStyle(
-                                    color: fg,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  maxLines: 1,
                                   textAlign: TextAlign.center,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: isLast ? 0.95 : 0.62),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.2,
+                                  ),
                                 ),
                               ],
                             ),
@@ -795,6 +805,21 @@ class BookListScreen extends StatelessWidget {
                                 ),
                                 child: Row(
                                   children: [
+                                    if (grid)
+                                      Text(
+                                        sec.key == 2
+                                            ? 'الأسفار القانونية الثانية'
+                                            : sec.key == 1
+                                            ? 'العهد القديم'
+                                            : 'العهد الجديد',
+                                        style: TextStyle(
+                                          color: fg,
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      )
+                                    else
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 14,
@@ -840,10 +865,10 @@ class BookListScreen extends StatelessWidget {
                               sliver: SliverGrid(
                                 gridDelegate:
                                     SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: grid ? 3 : 2,
-                                      mainAxisSpacing: 10,
-                                      crossAxisSpacing: 10,
-                                      childAspectRatio: grid ? 1.5 : 2.6,
+                                      crossAxisCount: grid ? 4 : 2,
+                                      mainAxisSpacing: grid ? 8 : 10,
+                                      crossAxisSpacing: grid ? 8 : 10,
+                                      childAspectRatio: grid ? 1.0 : 2.6,
                                     ),
                                 delegate: SliverChildBuilderDelegate(
                                   (c, k) => grid
