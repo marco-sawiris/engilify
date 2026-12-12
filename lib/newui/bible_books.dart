@@ -685,7 +685,6 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
         final nameHi = wide ? 14.0 : (four ? 9.0 : 10.0);
         final nameLo = wide ? 11.0 : (four ? 8.0 : 9.0);
         final chapterSize = wide ? 9.0 : (four ? 6.5 : 7.0);
-        final padStart = four ? 6.0 : 12.0;
         final nameSubGap = four ? 2.0 : 4.0;
         // الأوبشن اللبني: الاسم بلون الأكسنت، والعدد نفس الدرجة أغمق شوية.
         final accent = NxBibleBooksScreen.nameColor;

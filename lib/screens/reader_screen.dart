@@ -698,7 +698,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// عرض فقرة فقرة: فقرة واحدة في المرة، بالسحب يمين وشمال، مع عداد الفقرات.
   Widget _paraView(Color fg, BgTheme bg, double size, double vh) {
     final paras = _paragraphs;
-    final total = paras.length + 1; // صفحة أخيرة فيها التنقل بين الأصحاحات
+    final total = paras.length;
     if (_paraCtl == null) {
       final start = widget.startVerse > 1
           ? widget.startVerse - 1
@@ -726,12 +726,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
             itemCount: total,
             onPageChanged: (p) => setState(() => _paraPage = p),
             itemBuilder: (context, pi) {
-              if (pi == paras.length) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
-                  child: _chapterNav(fg),
-                );
-              }
               return SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
                 child: Column(
@@ -881,35 +875,34 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  /// أزرار واضحة في آخر الفصل: الفصل التالي والسابق. مفيش انتقال باللمس على النص.
-  Widget _chapterNav(Color fg) {
+  /// التنقل بين الأصحاحات في الشريط السفلي جنب المشغل: زرارين في صف واحد
+  /// فوق المشغل. السابق على اليمين والتالي على الشمال، نفس ترتيب شريط
+  /// الإبصلمودية. الزر بيبقى مقفول (باهت) لو مفيش إصحاح في الناحية دي.
+  Widget _chapterNavBar(Color fg) {
     final next = _neighbor(1), prev = _neighbor(-1);
-    String label(({int book, int chapter}) t) => t.book == widget.bookIndex
-        ? 'الإصحاح ${uiNum(t.chapter)}'
-        : '${bookLabel(Bible.books[t.book].name)} ${uiNum(t.chapter)}';
     return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(appScreenGutter, 0, appScreenGutter, 8),
+      child: Row(
         children: [
-          if (next != null)
-            Center(
-              child: NxPortButton(
-                label: 'التالي: ${label(next)}',
-                icon: Icons.arrow_forward,
-                onTap: () => _openChapter(next),
-              ),
+          Expanded(
+            child: NxPortButton(
+              label: 'الإصحاح السابق',
+              icon: Icons.arrow_forward_ios,
+              em: 12.5,
+              ink: fg,
+              onTap: prev == null ? null : () => _openChapter(prev),
             ),
-          if (prev != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Center(
-                child: NxPortButton(
-                  label: 'السابق: ${label(prev)}',
-                  icon: Icons.arrow_back,
-                  onTap: () => _openChapter(prev),
-                ),
-              ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: NxPortButton(
+              label: 'الإصحاح التالي',
+              icon: Icons.arrow_back_ios,
+              em: 12.5,
+              ink: fg,
+              onTap: next == null ? null : () => _openChapter(next),
             ),
+          ),
         ],
       ),
     );
@@ -1022,10 +1015,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                             appScreenGutter,
                                             16,
                                           ),
-                                    itemCount: _verses.length + 1,
+                                    itemCount: _verses.length,
                                     itemBuilder: (context, i) {
-                                      if (i == _verses.length)
-                                        return _chapterNav(fg);
                                       return _verseItem(i, fg, bg, size);
                                     },
                                   );
@@ -1225,7 +1216,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     ),
                                   ),
                                 ),
-                              if (widget.track != null)
+                              // التنقل بين الأصحاحات نزل الشريط السفلي: صف
+                              // فوق المشغل، والاتنين بيتقاسوا مع بعض عشان
+                              // آخر آية متتغطاش.
+                              if (!_selecting)
                                 _MeasureSize(
                                   onChange: (s) {
                                     if ((s.height - _playerH).abs() > 1) {
@@ -1234,11 +1228,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 10),
-                                    child: AnimatedSize(
-                                      duration: motion(context, 220),
-                                      curve: Curves.easeOutCubic,
-                                      alignment: Alignment.bottomCenter,
-                                      child: _playerBar(bg, fg),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        _chapterNavBar(fg),
+                                        if (widget.track != null)
+                                          AnimatedSize(
+                                            duration: motion(context, 220),
+                                            curve: Curves.easeOutCubic,
+                                            alignment: Alignment.bottomCenter,
+                                            child: _playerBar(bg, fg),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ),
