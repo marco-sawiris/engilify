@@ -72,6 +72,7 @@ class BibleScreen extends StatelessWidget {
                           ot: ot,
                           nt: nt,
                           fg: fg,
+                          selectedOt: _lastOt(),
                           onOt: () => _open(
                             context,
                             const ReaderChoiceScreen(ot: true),
@@ -177,6 +178,15 @@ class _BibleHero extends StatelessWidget {
   }
 }
 
+/// العهد اللي المستخدم كان فيه آخر مرة (من آخر سفر فتحه)، أو null لو مافتحش.
+bool? _lastOt() {
+  final b = AppState.lastBook;
+  if (b.isEmpty) return null;
+  final i = Bible.indexOfBook(b);
+  if (i < 0) return null;
+  return Bible.books[i].ot;
+}
+
 /// ٢) كارت العهدين: العهد القديم والجديد جوه بطاقة واحدة بنفس ستايل باقي الكروت.
 class _TestamentsCard extends StatelessWidget {
   final int ot;
@@ -184,12 +194,17 @@ class _TestamentsCard extends StatelessWidget {
   final Color fg;
   final VoidCallback onOt;
   final VoidCallback onNt;
+
+  /// العهد اللي المستخدم كان فيه آخر مرة: true = القديم، false = الجديد،
+  /// null = لسه مافتحش حاجة. المختار بيبان مضيء والتاني أغمق.
+  final bool? selectedOt;
   const _TestamentsCard({
     required this.ot,
     required this.nt,
     required this.fg,
     required this.onOt,
     required this.onNt,
+    this.selectedOt,
   });
 
   @override
@@ -214,19 +229,18 @@ class _TestamentsCard extends StatelessWidget {
                 subtitle: '${uiNum(ot)} سفر',
                 header: 'assets/headers/hdr_moses.webp',
                 onTap: onOt,
+                selected: selectedOt,
               ),
             ),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: Colors.white.withValues(alpha: 0.10),
-            ),
+            // فراغ حقيقي بين العهدين بدل خط رفيع: العين تفرّق بينهم على طول.
+            const SizedBox(height: 12),
             Expanded(
               child: _TestamentRow(
                 title: 'العهد الجديد',
                 subtitle: '${uiNum(nt)} سفر',
                 header: 'assets/headers/hdr_john.webp',
                 onTap: onNt,
+                selected: selectedOt == null ? null : !selectedOt!,
               ),
             ),
           ],
@@ -241,11 +255,15 @@ class _TestamentRow extends StatelessWidget {
   final String subtitle;
   final String header;
   final VoidCallback onTap;
+
+  /// true = العهد المختار (مضيء)، false = التاني (أغمق)، null = مفيش اختيار.
+  final bool? selected;
   const _TestamentRow({
     required this.title,
     required this.subtitle,
     required this.header,
     required this.onTap,
+    this.selected,
   });
 
   @override
@@ -255,8 +273,16 @@ class _TestamentRow extends StatelessWidget {
       child: NxPressable(
 borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: selected == null
+                ? null
+                : selected!
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : const Color(0xFF071B3B).withValues(alpha: 0.45),
+          ),
           child: Row(
             children: [
               ClipRRect(
@@ -274,17 +300,17 @@ borderRadius: BorderRadius.circular(_r),
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: lbni,
+                      style: TextStyle(
+                        color: lbni.withValues(alpha: selected == false ? 0.62 : 1.0),
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: selected == false ? FontWeight.w700 : FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: lbni.withValues(alpha: 0.70),
+                        color: lbni.withValues(alpha: selected == false ? 0.45 : 0.70),
                         fontSize: 12.5,
                       ),
                     ),
