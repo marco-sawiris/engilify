@@ -6,8 +6,9 @@ import '../bible.dart';
 import '../reading_plan.dart';
 import '../widgets.dart';
 import 'reader_screen.dart';
-import '../newui/widgets.dart' show NxPressable;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard;
 import '../liquid_glass.dart' show RefGlass;
+import '../newui/tokens.dart' show Nx;
 
 /// قائمة خطط القراءة.
 class PlanScreen extends StatelessWidget {
@@ -34,12 +35,12 @@ class PlanScreen extends StatelessWidget {
                     }
                     Plans.build();
                     return ListView(
-                      padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
+                      padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
                       children: [
-                        GlassCard(
-                          radius: 23,
+                        NxGlassCard(
+                          radius: Nx.rCard,
                           strength: 0.58,
-                          padding: const EdgeInsets.fromLTRB(17, 16, 17, 16),
+                          padding: const EdgeInsets.all(16),
                           child: Row(children: [
                             Container(
                               width: 48, height: 50,
@@ -49,26 +50,26 @@ class PlanScreen extends StatelessWidget {
                             const SizedBox(width: 12),
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text('رحلتك في القراءة', style: TextStyle(color: fg, fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 4),
                               Text('${Plans.all.length} خطط متاحة للمتابعة', style: TextStyle(color: fg.withValues(alpha: 0.58), fontFamily: 'Cairo', fontSize: 11)),
                             ])),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                               decoration: RefGlass.glassSurface(11),
                               child: Text('${Plans.all.fold<int>(0, (sum, p) => sum + p.total)} يوم', style: const TextStyle(color: cyan, fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w800)),
                             ),
                           ]),
                         ),
-                        const SizedBox(height: 10),
-                        GlassCard(
-                          radius: 17,
+                        const SizedBox(height: 8),
+                        NxGlassCard(
+                          radius: Nx.rCard,
                           strength: 0.38,
                           child: Text(
                             'خطة بسيطة تتابع بيها نفسك. التقدم بيتحسب على الجهاز، من غير حساب ولا إنترنت.',
                             style: TextStyle(color: fg.withValues(alpha: 0.85), fontFamily: 'Cairo', fontSize: 12.5, height: 1.7),
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         ...Plans.all.map((p) => Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: _PlanCard(plan: p, onTap: () {
@@ -104,15 +105,15 @@ class _PlanCard extends StatelessWidget {
     final v = plan.total == 0 ? 0.0 : done / plan.total;
     return PressScale(
       onTap: onTap,
-      child: GlassCard(
-        padding: const EdgeInsets.all(18),
+      child: NxGlassCard(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(Icons.event_available, color: cyan, size: 20),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(plan.title,
                       style: TextStyle(color: fg, fontSize: 16, fontWeight: FontWeight.w700)),
@@ -121,7 +122,7 @@ class _PlanCard extends StatelessWidget {
                     style: TextStyle(color: accentNow(), fontSize: 13, fontWeight: FontWeight.w700)),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(plan.subtitle, style: TextStyle(color: fg.withValues(alpha: 0.62), fontSize: 11.5)),
             const SizedBox(height: 12),
             GlassProgressBar(value: v, height: 6, color: cyan),
@@ -164,20 +165,20 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
               TopBar(title: plan.title, color: fg),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: GlassCard(
-                  padding: const EdgeInsets.all(14),
+                child: NxGlassCard(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
                       Row(
                         children: [
                           Text('${uiNum((v * 100).round())}٪',
                               style: TextStyle(color: accentNow(), fontSize: 20, fontWeight: FontWeight.w800)),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           Text('خلصت ${uiNum(done)} من ${uiNum(plan.total)} يوم',
                               style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       GlassProgressBar(value: v, height: 5, color: accentNow()),
                     ],
                   ),
@@ -201,8 +202,8 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                 builder: (_) => ReaderScreen(bookIndex: first.book, chapter: first.chapter)),
                           ).then((_) => setState(() {}));
                         },
-                        child: GlassCard(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        child: NxGlassCard(
+                          padding: const EdgeInsets.all(16),
                           child: Row(
                             children: [
                               Container(
@@ -233,7 +234,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                             color: isDone ? fg.withValues(alpha: 0.55) : fg,
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.w600)),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: 4),
                                     Text('اليوم ${uiNum(d.day)} من ${uiNum(plan.total)}',
                                         style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 10.5)),
                                   ],
