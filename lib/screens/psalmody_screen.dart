@@ -819,8 +819,9 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                                               textAlign: TextAlign.right,
                                               style: const TextStyle(color: _paperInk, fontSize: 15.5, height: 1.85),
                                             )
-                                          : Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                          : IntrinsicHeight(
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
                                               children: [
                                                 // العربي في ناحية، والقبطي المعرّب قصاده في الناحية التانية.
                                                 // ماركو (١٢ ديسمبر): العربي دايمًا ناحية اليمين
@@ -833,9 +834,11 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                                                     style: const TextStyle(color: _paperInk, fontSize: 14.5, height: 1.8),
                                                   ),
                                                 ),
+                                                // خط رأسي في نص الشاشة بين العمودين،
+                                                // وبينه وبين النص مسافة من الناحيتين.
                                                 Container(
-                                                  width: 1,
-                                                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                                                  width: 1.5,
+                                                  margin: const EdgeInsets.symmetric(horizontal: 14),
                                                   color: _paperLine,
                                                 ),
                                                 Expanded(
@@ -848,6 +851,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                                                 ),
                                               ],
                                             ),
+                                          ),
                                     );
                                   },
                                 ),
