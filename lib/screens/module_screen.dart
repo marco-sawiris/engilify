@@ -370,6 +370,9 @@ class _EntryScreenState extends State<EntryScreen> {
 
   int _audioPart = -1;
 
+  /// آخر جزء الشاشة نزلت عليه مع الصوت (عشان مايتنزّلش لنفس الجزء مرتين).
+  int _followed = -1;
+
   /// بلوكات الساعة على مستوى الفقرات: قايمة بدايات لكل فقرة معروضة.
   /// المصدر: توقيتات مقاسة للتسجيل اللي شغال، وإلا قايمة agpeya_timings.json
   /// (الشكل الجديد: عنصر لكل فقرة). الشرط في الحالتين: الطول = عدد الفقرات
@@ -519,6 +522,18 @@ class _EntryScreenState extends State<EntryScreen> {
       _pendingPart = null;
     }
     if (mounted) setState(() => _cur = i);
+    // الشاشة تتابع اللي بيتقرأ: أول ما الصوت يدخل جزء جديد، الجزء ده بيتفتح
+    // والصف بيتنزّل عليه لوحده — ماركو ماينزلش يدوس على اللي بعده.
+    // آخر جزء في الصلاة مفيش بعده، فالتشغيل بيقف عنده ومابيكمّلش للساعة اللي بعدها.
+    if (p.playing.value && i != _followed) {
+      _followed = i;
+      _acc.currentState?.jumpTo(i);
+      // الجسم المفتوح بياخد حجمه على AnimatedSize (240ms) فالضبط الأول بيطلع
+      // بمقاس قديم؛ بنعيده مرة واحدة بعد ما يستقر.
+      Future<void>.delayed(const Duration(milliseconds: 320), () {
+        if (mounted && _followed == i) _acc.currentState?.jumpTo(i);
+      });
+    }
   }
 
   @override
@@ -1139,6 +1154,9 @@ class _EntryScreenState extends State<EntryScreen> {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+                  // الأجزاء كلها مبنية (كلها عناوين مقفولة إلا اللي بيتقرأ)، عشان
+                  // الشاشة تقدر تنزل على الجزء اللي الصوت دخل فيه وهي مقفولة.
+                  cacheExtent: 6000,
                   children: [
                     FlatEntryHeader(entry: e),
                     if ((_loaded ?? e.sections).isNotEmpty)
@@ -1409,10 +1427,16 @@ class SectionAccordionState extends State<SectionAccordion> {
   void jumpTo(int i) {
     setState(() => open = i);
     widget.onOpenChanged?.call(i);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
-      if (k != null) Scrollable.ensureVisible(k, alignment: 0.0, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ensure(i));
+  }
+
+  void _ensure(int i) {
+    if (!mounted) return;
+    final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
+    if (k != null) {
+      Scrollable.ensureVisible(k,
+          alignment: 0.0, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+    }
   }
 
   /// أول بلوك (جملة) لكل جزء على مستوى الساعة كلها.
