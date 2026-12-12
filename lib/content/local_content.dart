@@ -21,6 +21,32 @@ class LocalContent {
   static Map<String, dynamic>? _ma3rabRoot;
 
   static final Map<String, Map<String, dynamic>> _cache = {};
+  /// خريطة تسبيحات الأيام من التطبيق المرجعي: لكل يوم قايمة ألحان مرتّبة
+  /// (رقم اللحن + عنوانه). الملف مش في المستودع، فلو مش موجود بنرجع فاضي.
+  static const String _psalmodyDaysMapPath = 'assets/local_content/psalmody_days_map.json';
+  static List<Map<String, dynamic>>? _daysMapCache;
+
+  static Future<List<Map<String, dynamic>>> psalmodyDaysMap() async {
+    final cached = _daysMapCache;
+    if (cached != null) return cached;
+    try {
+      final raw = await _read(_psalmodyDaysMapPath);
+      final root = jsonDecode(raw) as Map<String, dynamic>;
+      final days = root['days'] as Map<String, dynamic>;
+      _daysMapCache = [
+        for (final e in days.entries)
+          <String, dynamic>{
+            'key': e.key,
+            'label': ((e.value as Map)['label'] ?? '').toString(),
+            'hymns': ((e.value as Map)['hymns'] as List?) ?? const [],
+          },
+      ];
+    } catch (_) {
+      _daysMapCache = const [];
+    }
+    return _daysMapCache!;
+  }
+
 
   static bool has(String moduleId) => _paths.containsKey(moduleId);
 

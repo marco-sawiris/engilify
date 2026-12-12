@@ -8,6 +8,7 @@ import '../liturgical_day.dart';
 import '../widgets.dart';
 import '../liquid_glass.dart' show RefGlass;
 import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import 'nx_port_button.dart';
 
 /// صور الهيدر لكل قسم من أقسام الإبصلمودية.
 /// مؤقتًا من صور التطبيق الموجودة (صور الهيدر بتاعة الكتاب المقدس) لحد ما يبقى
@@ -389,11 +390,147 @@ class _MainRow extends StatelessWidget {
 }
 
 /// أيام الأسبوع السبعة: الطريق لـ«تسبحة اليوم».
-class PsalmodyDaysScreen extends StatelessWidget {
+/// أسماء الأيام السبعة بترتيب الأسبوع، ومفتاح اليوم في خريطة الألحان.
+const List<(String, String)> _kWeekDays = [
+  ('sat', 'السبت'),
+  ('sun', 'الأحد'),
+  ('mon', 'الاثنين'),
+  ('tue', 'الثلاثاء'),
+  ('wed', 'الأربعاء'),
+  ('thu', 'الخميس'),
+  ('fri', 'الجمعة'),
+];
+
+/// شاشة اختيار اليوم: السبت…الجمعة، وكل يوم بيفتح على ترتيب ألحانه من
+/// خريطة التطبيق المرجعي. اليوم الطقسي بيقلب ٥ مساءً (ماركو، ١٢ ديسمبر).
+class PsalmodyDaysScreen extends StatefulWidget {
   final ContentModule module;
   final List<PsalmodyDay> days;
   final String todayId;
   const PsalmodyDaysScreen({super.key, required this.module, required this.days, required this.todayId});
+
+  @override
+  State<PsalmodyDaysScreen> createState() => _PsalmodyDaysScreenState();
+}
+
+class _PsalmodyDaysScreenState extends State<PsalmodyDaysScreen> {
+  List<Map<String, dynamic>>? _map;
+
+  @override
+  void initState() {
+    super.initState();
+    LocalContent.psalmodyDaysMap().then((m) {
+      if (mounted) setState(() => _map = m);
+    });
+  }
+
+  /// نسخ اليوم من الخريطة. الأحد ليه نسختين حسب الموسم، والباقي نسخة واحدة.
+  List<Map<String, dynamic>> _variants(String id) {
+    final map = _map ?? const <Map<String, dynamic>>[];
+    return map.where((d) => (d['key'] as String).startsWith('sanwy_$id')).toList();
+  }
+
+  PsalmodyDay? _texts(String id) {
+    for (final d in widget.days) {
+      if (d.id == id) return d;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = AppState.baseBg();
+    final fg = textOn(bg);
+    final map = _map;
+    return Scaffold(
+      body: BgBackdrop(
+        bg: bg,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TopBar(title: 'تسبيحات الأيام', color: fg),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: cyan.withValues(alpha: 0.35)),
+                        color: Colors.white.withValues(alpha: 0.04),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.schedule_rounded, color: cyan, size: 18),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'اليوم الطقسي بيبدأ 5 مساءً: بعد الخمسة بتدخل على تسبيحة اليوم اللي بعده.',
+                              style: TextStyle(color: fg.withValues(alpha: 0.82), fontSize: 12.5, height: 1.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    for (final d in _kWeekDays)
+                      Builder(builder: (context) {
+                        final variants = _variants(d.$1);
+                        final texts = _texts(d.$1);
+                        final n = variants.fold<int>(0, (a, v) => a + ((v['hymns'] as List).length));
+                        final today = d.$1 == widget.todayId;
+                        final sub = [
+                          if (map == null) 'بيتحمّل…'
+                          else if (variants.isEmpty) 'مفيش ألحان مسجّلة لليوم ده'
+                          else if (variants.length > 1)
+                            'نسختين حسب الموسم · ${uiNum((variants[0]['hymns'] as List).length)} و${uiNum((variants[1]['hymns'] as List).length)} لحن'
+                          else _countLabel(n, 'لحن', 'لحنان', 'ألحان', 'لحنًا'),
+                          if (today) 'النهاردة',
+                        ].join(' · ');
+                        return _DayRow(
+                          title: d.$2,
+                          sub: sub,
+                          onTap: variants.isEmpty
+                              ? null
+                              : () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => PsalmodyDayListScreen(
+                                        dayName: d.$2,
+                                        variants: variants,
+                                        texts: texts,
+                                        module: widget.module,
+                                      ),
+                                    ),
+                                  ),
+                        );
+                      }),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// صفحة يوم واحد من الخريطة: ألحان اليوم مرقّمة بترتيبها. الصفوف للعرض بس،
+/// لأن الخريطة مفيهاش ربط بين رقم اللحن ونصه في المداخل.
+class PsalmodyDayListScreen extends StatelessWidget {
+  final String dayName;
+  final List<Map<String, dynamic>> variants;
+  final PsalmodyDay? texts;
+  final ContentModule module;
+  const PsalmodyDayListScreen({
+    super.key,
+    required this.dayName,
+    required this.variants,
+    required this.module,
+    this.texts,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -405,22 +542,35 @@ class PsalmodyDaysScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(title: 'تسبحة اليوم', color: fg),
+              TopBar(title: dayName, color: fg),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
                   children: [
-                    for (final d in days)
-                      _DayRow(
-                        title: d.title,
-                        sub: d.id == todayId
-                            ? 'اليوم · ${_countLabel(d.rows.length, 'لحن', 'لحنان', 'ألحان', 'لحنًا')}'
-                            : _countLabel(d.rows.length, 'لحن', 'لحنان', 'ألحان', 'لحنًا'),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => PsalmodyDayScreen(day: d, module: module)),
+                    for (final v in variants) ...[
+                      if (variants.length > 1) _GroupLabel(title: (v['label'] as String), count: null, fg: fg),
+                      for (var i = 0; i < (v['hymns'] as List).length; i++)
+                        _NumberedRow(
+                          n: i + 1,
+                          title: (((v['hymns'] as List)[i] as Map)['title'] ?? '').toString(),
+                        ),
+                    ],
+                    if (texts != null) ...[
+                      const SizedBox(height: 18),
+                      Center(
+                        child: NxPortButton(
+                          label: 'افتح تسبحة اليوم بالنصوص',
+                          icon: Icons.menu_book_rounded,
+                          em: 13,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PsalmodyDayScreen(day: texts!, module: module),
+                            ),
+                          ),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -461,7 +611,7 @@ class _GroupLabel extends StatelessWidget {
 class _DayRow extends StatelessWidget {
   final String title;
   final String sub;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   const _DayRow({required this.title, required this.sub, required this.onTap});
 
   @override
@@ -504,8 +654,8 @@ class _DayRow extends StatelessWidget {
 class _NumberedRow extends StatelessWidget {
   final int n;
   final String title;
-  final VoidCallback onTap;
-  const _NumberedRow({required this.n, required this.title, required this.onTap});
+  final VoidCallback? onTap;
+  const _NumberedRow({required this.n, required this.title, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -523,7 +673,7 @@ class _NumberedRow extends StatelessWidget {
             children: [
               SizedBox(
                 width: 28,
-                child: Text('${arNum(n)}.',
+                child: Text('${uiNum(n)}.',
                     textDirection: TextDirection.rtl,
                     style: const TextStyle(color: Color(0xFF267AFF), fontSize: 13.5, fontWeight: FontWeight.w700)),
               ),
@@ -536,8 +686,10 @@ class _NumberedRow extends StatelessWidget {
                   style: TextStyle(color: fg, fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35),
                 ),
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_left, size: 18, color: Colors.white.withValues(alpha: 0.24)),
+              if (onTap != null) ...[
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_left, size: 18, color: Colors.white.withValues(alpha: 0.24)),
+              ],
             ],
           ),
         ),
