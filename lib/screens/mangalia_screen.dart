@@ -11,7 +11,8 @@ import 'daily_readings_screen.dart';
 import 'liturgy_screen.dart';
 import 'module_screen.dart';
 import 'psalmody_screen.dart';
-import '../newui/widgets.dart' show NxPressable;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import '../newui/tokens.dart' show Nx;
 
 /// المنجلية: مكتبة الكنيسة. آية اليوم وقراءات اليوم فوق، وبعدهم صفوف الكتب.
 class MangaliaScreen extends StatelessWidget {
@@ -37,12 +38,12 @@ class MangaliaScreen extends StatelessWidget {
               TopBar(title: 'المنجلية', color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 28),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 24),
                   children: [
-                    GlassCard(
-                      radius: 24,
+                    NxGlassCard(
+                      radius: Nx.rCard,
                       strength: 0.72,
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(16),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -56,14 +57,14 @@ class MangaliaScreen extends StatelessWidget {
                             ),
                             child: const Icon(Icons.library_books_rounded, color: cyan, size: 24),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('مكتبة الكنيسة',
                                     style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 5),
+                                const SizedBox(height: 4),
                                 Text(
                                   'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة. هنا تجد كتب الكنيسة في مكان واحد.',
                                   style: TextStyle(color: fg.withValues(alpha: 0.70), fontSize: 12.5, height: 1.7),
@@ -74,13 +75,13 @@ class MangaliaScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     const TodaysVerseCard(),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     const ReadingsGlossRow(),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     const _LibrarySectionHeading(title: 'أقسام المكتبة', detail: '٧ أقسام'),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     _LibRow(
                       no: 1,
                       icon: Icons.menu_book_rounded,
@@ -191,7 +192,7 @@ class _LibrarySectionHeading extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Row(children: [
       Container(width: 3, height: 19, decoration: BoxDecoration(color: cyan, borderRadius: BorderRadius.circular(4))),
-      const SizedBox(width: 9),
+      const SizedBox(width: 8),
       Expanded(
           child: Text(title,
               style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w800))),
@@ -227,10 +228,10 @@ class _LibRow extends StatelessWidget {
         child: NxPressable(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: GlassCard(
-            radius: 20,
+          child: NxGlassCard(
+            radius: Nx.rCard,
             strength: 0.65,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 Container(
@@ -256,14 +257,14 @@ class _LibRow extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Icon(icon, color: cyan, size: 25),
                 ),
-                const SizedBox(width: 13),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title,
                           style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(sub,
                           style: TextStyle(
                               color: fg.withValues(alpha: 0.58), fontSize: 11.5, height: 1.4)),
