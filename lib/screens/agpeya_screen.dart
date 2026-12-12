@@ -193,7 +193,9 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
     'agpeya-compline': '٩ م',
   };
 
-  String _nowEntry() {
+  String _nowEntry() => _nowHourId();
+
+  static String _nowHourId() {
     final h = DateTime.now().hour;
     var best = 'agpeya-night1';
     var bestHour = -1;
@@ -850,4 +852,23 @@ class ReaderCircle extends StatelessWidget {
             style: TextStyle(
                 color: selected ? Nx.ink : Colors.white70, fontSize: 26, fontWeight: FontWeight.w700)),
       );
+}
+
+
+/// صلاة الساعة الحالية للرئيسية: (اسم الصلاة من الـregistry، وقتها).
+/// نفس اختيار شاشة الأجبية بالظبط — مصدر واحد.
+(String, String) agpeyaHourNow() {
+  final id = _AgpeyaScreenState._nowHourId();
+  final time = _AgpeyaScreenState._hourLabel[id] ?? '';
+  var name = '';
+  final m = ContentRegistry.byId('agpeya');
+  if (m != null) {
+    for (final e in m.entries) {
+      if (e.id == id) {
+        name = e.title;
+        break;
+      }
+    }
+  }
+  return (name, time);
 }
