@@ -14,6 +14,7 @@ import '../audio.dart';
 import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
+import '../newui/tokens.dart' show Nx;
 import 'nx_port_button.dart';
 import 'settings_screen.dart';
 import '../offline.dart';
@@ -931,7 +932,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
             child: SafeArea(
               child: Column(
                 children: [
-                  TopBar(
+                  // السبيك: Gutters 18dp.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
+                    child: TopBar(
                     title: '${bookLabel(book.name)} ${widget.chapter}',
                     color: fg,
                     actions: [
@@ -975,6 +979,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         onPressed: _showThemeSheet,
                       ),
                     ],
+                  ),
                   ),
                   Expanded(
                     child: Stack(
@@ -1504,8 +1509,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return _draggablePlayer(
       Padding(
         key: const ValueKey('full'),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
         child: GlassCard(
+          radius: Nx.rCard, // السبيك: Cards 18–24dp.
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
           child: Column(
             children: [
