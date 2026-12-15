@@ -40,6 +40,9 @@ SKIP_LINE = (
 
 BLOCK = {'p', 'div', 'li', 'ul', 'ol', 'blockquote', 'tr', 'td', 'center', 'pre', 'table'}
 HEADING = {'h1', 'h2', 'h3', 'h4', 'h5'}
+# في صفحات الأجبية بعض عناوين المزامير مكتوبة <h1> مش <h3>. القاعدة دي بتخلي
+# الـh1 يتقبل كعنوان قسم لما يكون بصيغة عنوان مزمور (مع أو من غير رقم).
+PSALM_HEADING = re.compile(r'^\(?\s*\d*\s*\)?\s*المزمور\b')
 DROP = {'img', 'script', 'style', 'form', 'input', 'iframe', 'noscript', 'svg', 'nav', 'header', 'footer'}
 CHROME_CLASS = re.compile(r'navbar|visible-(xs|sm|md|lg)|bs-demo|collapse|breadcrumb|sidebar|menu|footer|header', re.I)
 
@@ -53,11 +56,13 @@ def skipped(line):
 
 
 class Chapter:
-    def __init__(self, br_breaks=False):
+    def __init__(self, br_breaks=False, psalm_h1=False):
         self.sections = []
         self.current = None
         self.buf = []
         self.br_breaks = br_breaks
+        # صفحات الأجبية فيها عناوين مزامير <h1>؛ صفحات التفاسير لأ.
+        self.psalm_h1 = psalm_h1
 
     def new_section(self, title):
         self.flush()
@@ -92,6 +97,13 @@ class Chapter:
                 continue
             if name == 'h1':
                 # عنوان الأصحاح مش قسم؛ القسم الأول يبدأ بالعنوان اللي بعده.
+                # لكن في الأجبية بعض عناوين المزامير مكتوبة <h1> (الغروب مزمور ٣،
+                # و٢٢ مزمور في نصف الليل) — بنقبلها كعنوان قسم وإلا نص المزمور
+                # بيلزق في آخر اللي قبله.
+                if self.psalm_h1:
+                    title = clean(child.get_text(' '))
+                    if title and PSALM_HEADING.match(title) and not skipped(title):
+                        self.new_section(title)
                 continue
             if name in HEADING:
                 title = clean(child.get_text(' '))

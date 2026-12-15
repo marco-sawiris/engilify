@@ -37,7 +37,7 @@ def parse_page(path):
     soup = BeautifulSoup(html, 'html.parser')
     strip_chrome(soup)
     root = content_root(soup)
-    ch = Chapter(br_breaks=True)
+    ch = Chapter(br_breaks=True, psalm_h1=True)
     ch.walk(root)
     return ch.done()
 
