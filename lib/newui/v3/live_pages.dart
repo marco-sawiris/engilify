@@ -20,6 +20,8 @@ import 'books_v3.dart';
 import 'entries_v3.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
+import '../plan_screen.dart';
+import '../settings_screen.dart';
 import 'more_v3.dart';
 import 'readings_v3.dart';
 import 'v3.dart';
@@ -405,8 +407,10 @@ class V3MorePage extends StatelessWidget {
           'الآيات الملونة' => const _HighlightsModule(),
           'الإحصائيات' => const V3StatsPage(),
           'تقدّمي' => const V3ProgressPage(),
-          'خطة القراءة' => const V3PlanPage(),
-          'الإعدادات' => const V3SettingsPage(),
+          // خطة القراءة والإعدادات: الشكل الجديد لسه من غير أفعال، فبنرجّع
+          // الشاشة القديمة الشغالة لحد ما يتربطوا (ماركو ١٦ ديسمبر).
+          'خطة القراءة' => const PlanNxScreen(),
+          'الإعدادات' => const SettingsNxScreen(),
           'عن التطبيق' => const V3AboutPage(),
           _ => null,
         };
