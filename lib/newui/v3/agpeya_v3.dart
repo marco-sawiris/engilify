@@ -110,7 +110,7 @@ class V3Agpeya extends StatelessWidget {
                         if (r.$3 == 0)
                           const V3ClaudeRound(Icons.play_arrow_rounded, size: 32)
                         else if (r.$3 == 1)
-                          const Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3)
+                          const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
                         else
                           const Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
                       ]),

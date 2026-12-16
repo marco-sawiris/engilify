@@ -33,7 +33,9 @@ class V3Search extends StatelessWidget {
                     const Spacer(),
                     V3PillHead(
                       title: 'البحث',
-                      sub: hits.isEmpty ? null : isolateDigits('$total نتيجة'),
+                      sub: hits.isEmpty
+                          ? null
+                          : arCount(total, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة'),
                     ),
                     const Spacer(),
                     const Icon(Icons.tune_rounded, size: 21, color: V3.ink2),
@@ -77,7 +79,7 @@ class V3Search extends StatelessWidget {
                           Text(isolateDigits('${h.$2}:${h.$3}'),
                               style: V3.ui(11, FontWeight.w600, V3.ink2)),
                           const Spacer(),
-                          const Icon(Icons.chevron_left_rounded, size: 18, color: V3.ink3),
+                          const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                         ]),
                         const SizedBox(height: 5),
                         Text(h.$4,

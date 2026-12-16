@@ -1,0 +1,388 @@
+import 'package:flutter/material.dart';
+
+import 'v3.dart';
+
+/// المنجلية (مكتبة الكنيسة) بالشكل الجديد: pill، كارت تعريفي، وصفوف الكتب.
+class V3Mangalia extends StatelessWidget {
+  /// (الأيقونة، العنوان، السطر التحتي، عدد العناصر، فيه نص؟)
+  final List<(IconData, String, String, int, bool)> rows;
+  const V3Mangalia({super.key, this.rows = const []});
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    const V3PillHead(title: 'المنجلية', sub: 'مكتبة الكنيسة'),
+                    const Spacer(),
+                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    const SizedBox(width: 12),
+                    const Icon(Icons.more_horiz_rounded, size: 21, color: V3.ink2),
+                  ]),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    decoration: V3.card(strong: true),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(13),
+                          color: V3.cyan.withValues(alpha: 0.10),
+                          border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+                        ),
+                        child: const Icon(Icons.library_books_rounded, size: 20, color: V3.cyan),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('مكتبة الكنيسة في مكان واحد',
+                              style: V3.ui(14, FontWeight.w700, V3.ink)),
+                          const SizedBox(height: 4),
+                          Text(
+                              'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة.',
+                              style: V3.ui(11, FontWeight.w500, V3.ink2, h: 1.7)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final r in rows) ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+                      decoration: V3.card(radius: 16),
+                      child: Row(children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(11),
+                            color: V3.cyan.withValues(alpha: 0.10),
+                            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+                          ),
+                          child: Icon(r.$1, size: 18, color: V3.cyan),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(r.$2, style: V3.ui(14, FontWeight.w700, V3.ink)),
+                            const SizedBox(height: 2),
+                            Text(r.$3,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                          ]),
+                        ),
+                        const SizedBox(width: 8),
+                        if (r.$4 > 0)
+                          V3ClaudeChip(
+                              arCount(r.$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
+                              icon: r.$5 ? Icons.subject_rounded : null),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// المزيد: كل الأقسام اللي مش في البار السفلي.
+class V3More extends StatelessWidget {
+  final int bookmarkCount;
+  final int todayMinutes;
+  const V3More({super.key, this.bookmarkCount = 0, this.todayMinutes = 0});
+
+  static const _library = <(IconData, String, String)>[
+    (Icons.library_books_rounded, 'المنجلية', 'الخولاجي والقطمارس والسنكسار والإبصلمودية'),
+    (Icons.music_note_rounded, 'التسبيحات', 'الهوسات والثيؤطوكيات والإبصاليات'),
+    (Icons.bookmark_border_rounded, 'العلامات', 'الأصحاحات المحفوظة'),
+    (Icons.format_color_text_rounded, 'الآيات الملونة', 'الآيات اللي لوّنتها'),
+  ];
+  static const _follow = <(IconData, String, String)>[
+    (Icons.insights_rounded, 'الإحصائيات', 'السمع والقراءة بالأرقام'),
+    (Icons.trending_up_rounded, 'تقدّمي', 'القراءة حسب السفر'),
+    (Icons.event_available_rounded, 'خطة القراءة', 'خطط يومية للمتابعة'),
+  ];
+  static const _app = <(IconData, String, String)>[
+    (Icons.settings_outlined, 'الإعدادات', 'الخط والخلفية والصوت'),
+    (Icons.info_outline_rounded, 'عن التطبيق', 'الإصدار والمصادر'),
+  ];
+
+  Widget _row(BuildContext c, (IconData, String, String) r, {String? badge}) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+        decoration: V3.card(radius: 16),
+        child: Row(children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              color: V3.cyan.withValues(alpha: 0.10),
+              border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+            ),
+            child: Icon(r.$1, size: 18, color: V3.cyan),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(r.$2, style: V3.ui(14, FontWeight.w700, V3.ink)),
+              const SizedBox(height: 2),
+              Text(r.$3,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+            ]),
+          ),
+          if (badge != null) ...[
+            const SizedBox(width: 8),
+            V3ClaudeChip(badge),
+          ],
+          const SizedBox(width: 8),
+          const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
+        ]),
+      );
+
+  Widget _head(String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 8, top: 6),
+        child: Text(t, style: V3.ui(14, FontWeight.w700, V3.ink)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Spacer(),
+                    const V3PillHead(title: 'المزيد', sub: 'كل الأقسام'),
+                    const Spacer(),
+                  ]),
+                  const SizedBox(height: 12),
+                  _head('المكتبة'),
+                  for (final r in _library)
+                    _row(context, r,
+                        badge: r.$2 == 'العلامات'
+                            ? isolateDigits('$bookmarkCount')
+                            : null),
+                  _head('المتابعة'),
+                  for (final r in _follow)
+                    _row(context, r,
+                        badge: r.$2 == 'الإحصائيات'
+                            ? arCount(todayMinutes, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة')
+                            : null),
+                  _head('التطبيق'),
+                  for (final r in _app) _row(context, r),
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// الإعدادات بالشكل الجديد.
+class V3Settings extends StatelessWidget {
+  final int fontStep; // 0 صغير، 1 عادي، 2 كبير
+  final String fontId; // amiri / cairo / almarai
+  final bool tashkeel;
+  final bool focusMode;
+  final bool paraMode;
+  final String bgName;
+  const V3Settings({
+    super.key,
+    this.fontStep = 1,
+    this.fontId = 'amiri',
+    this.tashkeel = true,
+    this.focusMode = false,
+    this.paraMode = false,
+    this.bgName = 'وهج أزرق متحرك',
+  });
+
+  Widget _group(String title, List<Widget> kids) => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: V3.card(radius: 18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: V3.ui(13, FontWeight.w700, V3.ink)),
+          const SizedBox(height: 10),
+          ...kids,
+        ]),
+      );
+
+  Widget _label(String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 7),
+        child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
+      );
+
+  Widget _toggle(String t, bool v) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(children: [
+          Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
+          V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    const V3PillHead(title: 'الإعدادات', sub: 'القراءة والصوت'),
+                    const Spacer(),
+                    const SizedBox(width: 38),
+                  ]),
+                  const SizedBox(height: 12),
+                  _group('القراءة', [
+                    _label('حجم الخط'),
+                    V3ClaudeSeg(items: const ['صغير', 'عادي', 'كبير'], active: fontStep),
+                    const SizedBox(height: 12),
+                    _label('خط نص الآيات'),
+                    Row(children: [
+                      V3SelectChip('أميري', on: fontId == 'amiri'),
+                      const SizedBox(width: 7),
+                      V3SelectChip('القاهرة', on: fontId == 'cairo'),
+                      const SizedBox(width: 7),
+                      V3SelectChip('المراعي', on: fontId == 'almarai'),
+                    ]),
+                    const SizedBox(height: 12),
+                    _toggle('تشكيل النص العربي', tashkeel),
+                    _toggle('وضع التركيز', focusMode),
+                    _toggle('فقرة واحدة في المرة', paraMode),
+                  ]),
+                  _group('الخلفية', [
+                    Row(children: [
+                      Expanded(child: Text(bgName, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
+                      const V3Claude(text: 'تغيير', icon: Icons.image_outlined, height: 34),
+                    ]),
+                  ]),
+                  _group('الصوت', [
+                    Row(children: [
+                      Expanded(child: Text('قارئ الإصحاحات', style: V3.ui(12.5, FontWeight.w600, V3.ink))),
+                      const V3ClaudeChip('الترجمة العربية الجديدة'),
+                    ]),
+                  ]),
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// عن التطبيق.
+class V3About extends StatelessWidget {
+  final String version;
+  final List<(String, String)> credits; // (المصدر، الترخيص)
+  const V3About({super.key, this.version = '0.1.36', this.credits = const []});
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    V3PillHead(title: 'عن التطبيق', sub: isolateDigits('إصدار $version')),
+                    const Spacer(),
+                    const SizedBox(width: 38),
+                  ]),
+                  const SizedBox(height: 16),
+                  Center(child: const V3Cross(size: 34)),
+                  const SizedBox(height: 10),
+                  Center(child: Text('إنجليفاي', style: V3.ui(22, FontWeight.w800, V3.ink))),
+                  const SizedBox(height: 4),
+                  Center(
+                      child: Text('كل ما يجمعك بالكتاب المقدس، في مكان واحد',
+                          style: V3.ui(11.5, FontWeight.w500, V3.ink2))),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    decoration: V3.card(radius: 18),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('المصادر والتراخيص', style: V3.ui(13, FontWeight.w700, V3.ink)),
+                      const SizedBox(height: 8),
+                      for (final c in credits) ...[
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 3, left: 6),
+                            child: Icon(Icons.circle, size: 5, color: V3.cyan),
+                          ),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(c.$1, style: V3.ui(11.5, FontWeight.w600, V3.ink)),
+                              const SizedBox(height: 2),
+                              Text(c.$2,
+                                  style: V3.ui(10, FontWeight.w500, V3.ink3, h: 1.6)),
+                            ]),
+                          ),
+                        ]),
+                        const SizedBox(height: 8),
+                      ],
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}

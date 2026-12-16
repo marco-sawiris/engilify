@@ -13,6 +13,12 @@ import 'package:engilify/newui/v3/readings_v3.dart';
 import 'package:engilify/newui/v3/books_v3.dart';
 import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/search_v3.dart';
+import 'package:engilify/newui/v3/more_v3.dart';
+import 'package:engilify/newui/v3/library_v3.dart';
+import 'package:engilify/newui/v3/player_v3.dart';
+import 'package:engilify/content/registry.dart';
+import 'package:engilify/listen_stats.dart';
+import 'package:engilify/reading_plan.dart';
 import 'final_test.dart' show host;
 
 Future<void> loadFonts() async {
@@ -154,5 +160,132 @@ void main() {
       );
     });
     await shoot(t, screen, 'search');
+  });
+  testWidgets('mangalia', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      final rows = <(IconData, String, String, int, bool)>[];
+      for (final m in ContentRegistry.modules) {
+        if (m.id == 'agpeya') continue;
+        rows.add((m.icon, m.title, m.subtitle, m.entries.length,
+            m.entries.any((e) => e.hasText)));
+      }
+      screen = V3Mangalia(rows: rows);
+    });
+    await shoot(t, screen, 'mangalia');
+  });
+
+  testWidgets('more', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      screen = V3More(
+        bookmarkCount: AppState.bookmarks.length,
+        todayMinutes: ListenStats.todayMinutes(),
+      );
+    });
+    await shoot(t, screen, 'more');
+  });
+
+  testWidgets('settings', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      final fs = AppState.fontScale.value;
+      final bg = AppState.bgById(AppState.bgId.value);
+      screen = V3Settings(
+        fontStep: fs < 0.95 ? 0 : (fs > 1.05 ? 2 : 1),
+        fontId: AppState.fontFamily.value,
+        tashkeel: AppState.tashkeel.value,
+        focusMode: AppState.focusMode.value,
+        paraMode: AppState.paraMode.value,
+        bgName: bg?.label ?? AppState.bgId.value,
+      );
+    });
+    await shoot(t, screen, 'settings');
+  });
+
+  testWidgets('about', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      var version = '';
+      try {
+        final pub = File('pubspec.yaml').readAsStringSync();
+        version = RegExp(r'^version:\s*(\S+)', multiLine: true).firstMatch(pub)?.group(1) ?? '';
+      } catch (_) {}
+      screen = V3About(
+        version: version,
+        credits: const [
+          ('الكتاب المقدس — ترجمة فان دايك', 'ملك عام · إعادة التوزيع مسموحة'),
+          ('الصوت: الترجمة العربية الجديدة (ONAV) — Biblica', 'CC BY-SA 4.0 · بث من ebible.org'),
+          ('نصوص الخولاجي والإبصلمودية — الأنبا تكلا هيمانوت', 'بموافقة ماركو على مسؤوليته الشخصية'),
+        ],
+      );
+    });
+    await shoot(t, screen, 'about');
+  });
+
+  testWidgets('bookmarks', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      screen = V3Bookmarks(items: [
+        for (final b in AppState.bookmarks.reversed) (b, 'محفوظ'),
+      ]);
+    });
+    await shoot(t, screen, 'bookmarks');
+  });
+
+  testWidgets('stats', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      screen = V3Stats(
+        todayMinutes: ListenStats.todayMinutes(),
+        totalHours: ListenStats.totalHours(),
+        streakDays: ListenStats.streakDays(),
+        readChapters: AppState.readChapters.length,
+        totalChapters: Bible.books.fold<int>(0, (s, b) => s + b.chapterCount),
+      );
+    });
+    await shoot(t, screen, 'stats');
+  });
+
+  testWidgets('plan', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await Bible.load();
+      Plans.build();
+      screen = V3Plan(plans: [
+        for (final p in Plans.all) (p.title, p.subtitle, p.total),
+      ]);
+    });
+    await shoot(t, screen, 'plan');
+  });
+
+  testWidgets('player', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await Bible.load();
+      screen = V3Player(
+        title: 'إنجيل يوحنا — الأصحاح 8',
+        sub: 'برسوم القمص إسحق',
+        nowPos: '08:24',
+        totalPos: '19:09',
+        progress: 504 / 1149,
+        speed: '1.0',
+        queue: const [
+          ('إنجيل يوحنا — الأصحاح 9', '12:10', true),
+          ('إنجيل يوحنا — الأصحاح 10', '11:48', false),
+          ('إنجيل يوحنا — الأصحاح 11', '16:49', false),
+        ],
+      );
+    });
+    await shoot(t, screen, 'player');
   });
 }

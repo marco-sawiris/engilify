@@ -7,9 +7,17 @@ import 'package:flutter/material.dart';
 String isolateDigits(String s) => s.replaceAllMapped(
       // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل
       // عشان الترتيب الطبيعي للكلام العربي ما يتلخبطش.
-      RegExp(r'[0-9\u0660-\u0669]+(?:\s*[:.,\u060c\-\u2013]\s*[0-9\u0660-\u0669]+)*%?'),
+      RegExp(r'[0-9\u0660-\u0669]+(?:\s*[:.,\u060c\-\u2013+]\s*[0-9\u0660-\u0669]+)*%?'),
       (m) => '\u2066${m.group(0)!}\u2069',
     );
+
+/// عدّ عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع قلة، 11+ تمييز مفرد منصوب.
+String arCount(int n, String one, String two, String few, String many) {
+  if (n == 1) return one;
+  if (n == 2) return two;
+  if (n >= 3 && n <= 10) return isolateDigits('$n') + ' ' + few;
+  return isolateDigits('$n') + ' ' + many;
+}
 
 class V3 {
   const V3._();
@@ -57,17 +65,42 @@ class V3Cross extends StatelessWidget {
   final Color color;
   const V3Cross({super.key, this.size = 22, this.color = V3.cyan});
   @override
-  Widget build(BuildContext context) {
-    final t = size * 0.26;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(alignment: Alignment.center, children: [
-        Container(width: t, height: size, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(t / 2))),
-        Container(width: size, height: t, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(t / 2))),
-      ]),
-    );
+  Widget build(BuildContext context) => CustomPaint(
+        size: Size(size, size),
+        painter: _CrossPainter(color),
+      );
+}
+
+/// صليب قبطي: عمود وذراعين قصيرين وثلاث نقط على الأطراف الحرة.
+class _CrossPainter extends CustomPainter {
+  final Color color;
+  _CrossPainter(this.color);
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width;
+    final t = w * 0.15;
+    final p = Paint()..color = color;
+    final r = t * 0.62;
+    final armY = s.height * 0.30;
+    // العمود
+    c.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w / 2 - t / 2, s.height * 0.13, t, s.height * 0.87),
+            Radius.circular(t / 2)),
+        p);
+    // الذراعين
+    c.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.25, armY - t / 2, w * 0.5, t), Radius.circular(t / 2)),
+        p);
+    // النقط
+    c.drawCircle(Offset(w / 2, s.height * 0.06), r, p);
+    c.drawCircle(Offset(w * 0.14, armY), r, p);
+    c.drawCircle(Offset(w * 0.86, armY), r, p);
   }
+
+  @override
+  bool shouldRepaint(covariant _CrossPainter old) => old.color != color;
 }
 
 class V3Chip extends StatelessWidget {

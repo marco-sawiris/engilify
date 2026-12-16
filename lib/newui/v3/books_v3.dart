@@ -103,7 +103,7 @@ class _BookRow extends StatelessWidget {
         const SizedBox(width: 8),
         if (b.$3) const V3ClaudeChip('صوت', icon: Icons.graphic_eq_rounded),
         const SizedBox(width: 8),
-        const V3ClaudeRound(Icons.chevron_left_rounded, size: 30),
+        const V3ClaudeRound(Icons.chevron_right_rounded, size: 30),
       ]),
     );
   }
