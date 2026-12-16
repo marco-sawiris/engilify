@@ -18,6 +18,8 @@ import 'package:engilify/newui/v3/more_v3.dart';
 import 'package:engilify/newui/v3/library_v3.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/coptic_v3.dart';
+import 'package:engilify/newui/v3/progress_v3.dart';
+import 'package:engilify/highlights.dart';
 import 'package:engilify/commentary.dart';
 import 'package:engilify/screens/psalmody_screen.dart' show kPsalmodyCategoryIcon;
 import 'package:engilify/newui/v3/player_v3.dart';
@@ -366,5 +368,50 @@ void main() {
       );
     });
     await shoot(t, screen, 'commentary');
+  });
+
+  testWidgets('highlights', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      // للعرض: نعلّم آيات حقيقية من النص عشان تبان حالة القائمة
+      Highlights.set(['42:8:12', '19:23:1', '42:14:6'], 'cyan');
+      Highlights.load();
+      final items = <(String, String, Color)>[];
+      for (final k in Highlights.map.value.keys) {
+        final p = k.split(':').map(int.parse).toList();
+        final b = Bible.books[p[0]];
+        final text = b.chapters[p[1] - 1][p[2] - 1];
+        items.add(('${b.name} ${p[1]}:${p[2]}', text, kHighlightColors['cyan']!));
+      }
+      screen = V3Highlights(items: items);
+    });
+    await shoot(t, screen, 'highlights');
+  });
+
+  testWidgets('progress', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      var total = 0;
+      for (final b in Bible.books) {
+        total += b.chapterCount;
+      }
+      final rows = <(String, int, int, String)>[];
+      for (var i = 0; i < Bible.books.length && rows.length < 6; i++) {
+        final b = Bible.books[i];
+        if (b.ot) continue;
+        rows.add((b.name, AppState.readCountInBook(i), b.chapterCount,
+            bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg'));
+      }
+      screen = V3Progress(
+        readChapters: AppState.readChapters.length,
+        totalChapters: total,
+        books: rows,
+      );
+    });
+    await shoot(t, screen, 'progress');
   });
 }

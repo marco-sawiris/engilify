@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+
+import 'v3.dart';
+
+/// الآيات الملوّنة (Highlights) بالشكل الجديد.
+class V3Highlights extends StatelessWidget {
+  /// (المرجع، نص الآية، لون العلامة)
+  final List<(String, String, Color)> items;
+  const V3Highlights({super.key, this.items = const []});
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    V3PillHead(
+                      title: 'الآيات الملوّنة',
+                      sub: items.isEmpty
+                          ? null
+                          : arCount(items.length, 'آية واحدة', 'آيتان', 'آيات', 'آية'),
+                    ),
+                    const Spacer(),
+                    const SizedBox(width: 26),
+                  ]),
+                  const SizedBox(height: 14),
+                  if (items.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+                      decoration: V3.card(strong: true),
+                      child: Column(children: [
+                        const V3ClaudeRound(Icons.brush_rounded, size: 52),
+                        const SizedBox(height: 12),
+                        Text('لسه مفيش آيات ملوّنة', style: V3.ui(15, FontWeight.w700, V3.ink)),
+                        const SizedBox(height: 5),
+                        Text(
+                            'علّم أي آية أثناء القراءة بلون، وهتلاقيها هنا بترتيبها.',
+                            textAlign: TextAlign.center,
+                            style: V3.ui(11.5, FontWeight.w500, V3.ink2, h: 1.85)),
+                        const SizedBox(height: 14),
+                        const V3Claude(text: 'افتح الكتاب المقدس', icon: Icons.menu_book_rounded, height: 38),
+                      ]),
+                    )
+                  else
+                    for (final it in items) ...[
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
+                        decoration: V3Claude.row(radius: 16),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(color: it.$3, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(western(it.$1), style: V3.ui(11.5, FontWeight.w700, V3.ink)),
+                            const Spacer(),
+                            const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                          ]),
+                          const SizedBox(height: 7),
+                          Text(western(it.$2),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: V3.ui(11.5, FontWeight.w500, V3.ink2, h: 1.9)),
+                        ]),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// «تقدمي»: إجمالي القراءة وتقدّم كل سفر.
+class V3Progress extends StatelessWidget {
+  final int readChapters;
+  final int totalChapters;
+  /// (اسم السفر، مقروء، إجمالي، صورة السفر)
+  final List<(String, int, int, String)> books;
+  const V3Progress({
+    super.key,
+    this.readChapters = 0,
+    this.totalChapters = 0,
+    this.books = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = totalChapters == 0 ? 0.0 : readChapters / totalChapters;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    const V3PillHead(title: 'تقدّمي', sub: 'القراءة الكاملة'),
+                    const Spacer(),
+                    const SizedBox(width: 26),
+                  ]),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    decoration: V3.card(strong: true),
+                    child: Column(children: [
+                      Text(isolateDigits('${(pct * 100).round()}%'),
+                          style: V3.ui(30, FontWeight.w800, V3.cyan, h: 1.2)),
+                      const SizedBox(height: 4),
+                      Text(
+                          ltr('$readChapters / $totalChapters'),
+                          style: V3.ui(11, FontWeight.w500, V3.ink3, h: 2.0)),
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: pct,
+                          minHeight: 7,
+                          backgroundColor: const Color(0xFF12325A),
+                          valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                        ),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final b in books) ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: V3Claude.row(radius: 16),
+                      child: Row(children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: V3.cardLine),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: Image.asset(b.$4,
+                                fit: BoxFit.cover, alignment: Alignment.centerLeft),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Text(western(b.$1), style: V3.ui(12.5, FontWeight.w700, V3.ink)),
+                              const Spacer(),
+                              Text(ltr('${b.$2} / ${b.$3}'),
+                                  style: V3.ui(10, FontWeight.w600, V3.ink3, h: 1.9)),
+                            ]),
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: b.$3 == 0 ? 0 : b.$2 / b.$3,
+                                minHeight: 4,
+                                backgroundColor: const Color(0xFF12233F),
+                                valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                              ),
+                            ),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                    const SizedBox(height: 7),
+                  ],
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
