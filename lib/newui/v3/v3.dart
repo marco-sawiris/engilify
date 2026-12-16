@@ -507,7 +507,8 @@ class V3PillHead extends StatelessWidget {
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(title, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+            // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.
+            Text(title, style: V3.ui(15, FontWeight.w700, V3.ink)),
             const SizedBox(width: 5),
             const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.ink2),
           ]),

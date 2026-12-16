@@ -607,6 +607,51 @@ void main() {
     await shoot(t, screen, 'debug_underline');
   });
 
+  testWidgets('header_codepoints', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3AgpeyaPage()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pump();
+    for (final e in find.byType(Text).evaluate()) {
+      final d = (e.widget as Text).data ?? '';
+      if (d.contains('السواعي')) {
+        final cps = d.runes.map((r) => 'U+${r.toRadixString(16).toUpperCase().padLeft(4, "0")}').join(' ');
+        print('DISPLAYED: $d');
+        print('CODEPOINTS: $cps');
+      }
+    }
+    final same = Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        color: const Color(0xFF040A17),
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final fam in ['Cairo', 'Naskh', 'Amiri'])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text('الأجبية — صلوات السواعي',
+                  style: TextStyle(fontFamily: fam, fontSize: 22, color: Colors.white)),
+            ),
+        ]),
+      ),
+    );
+    await t.pumpWidget(host(same));
+    await t.pump();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/header_fonts.png'));
+  });
+
   testWidgets('live_agpeya_playing', (t) async {
     final rows = <(String, String, int)>[
       ('المزمور ٥٠', 'ارحمني يا الله كعظيم رحمتك', 1),
