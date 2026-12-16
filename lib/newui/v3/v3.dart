@@ -5,14 +5,16 @@ import 'package:flutter/material.dart';
 import '../../liquid_glass.dart';
 import '../widgets.dart' show NxPressable;
 
+/// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
+/// وبيتحقّق منها اختبار `version_matches_pubspec` فمستحيل تفضل قديمة.
+export 'version.g.dart';
+
 /// الاتجاه البصري الجديد (من صور ماركو المرجعية، ١٦ ديسمبر):
 /// كحلي غامق جدًا كأرضية، كروت كحلية أفتح بحدود سماوية خفيفة، أكسنت سماوي،
 /// Cairo للواجهة، وخط نسخي (Naskh) للنص الكتابي.
 /// عزل الأرقام والرموز في سطر عربي (LRI…PDI) عشان الترتيب ما ينقلبش.
 const String kAppName = 'إنجليفاي';
 
-/// نسخة التطبيق اللي بتتعرض في «عن التطبيق». بتتحدّث مع `pubspec.yaml`.
-const String kAppVersion = '0.1.40';
 
 String isolateDigits(String s) => s.replaceAllMapped(
       // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل

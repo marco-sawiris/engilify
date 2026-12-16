@@ -550,6 +550,16 @@ void main() {
     await shoot(t, V3ModulePage(module: ContentRegistry.byId('khulagy')), 'live_module');
   });
 
+  testWidgets('version_matches_pubspec', (t) async {
+    final pub = File('pubspec.yaml').readAsStringSync();
+    final want = RegExp(r'^version:\s*([^+\s]+)', multiLine: true)
+            .firstMatch(pub)
+            ?.group(1) ??
+        '';
+    expect(kAppVersion, want,
+        reason: 'kAppVersion في version.g.dart لازم يساوي نسخة pubspec');
+  });
+
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });
