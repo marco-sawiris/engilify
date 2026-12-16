@@ -62,7 +62,9 @@ class V3Readings extends StatelessWidget {
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
-                    V3PillHead(title: title, sub: sub),
+                    Flexible(
+                        flex: 5,
+                        child: V3PillHead(title: title, sub: sub)),
                     const Spacer(),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),

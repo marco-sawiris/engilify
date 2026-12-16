@@ -34,10 +34,14 @@ class V3Bookmarks extends StatelessWidget {
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
-                    V3PillHead(
-                      title: 'العلامات',
-                      sub: items.isEmpty ? null : isolateDigits('${items.length} محفوظة'),
-                    ),
+                    Flexible(
+                        flex: 5,
+                        child: V3PillHead(
+                          title: 'العلامات',
+                          sub: items.isEmpty
+                              ? null
+                              : isolateDigits('${items.length} محفوظة'),
+                        )),
                     const Spacer(),
                     const SizedBox(width: 38),
                   ]),
@@ -171,7 +175,10 @@ class V3Stats extends StatelessWidget {
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
-                    const V3PillHead(title: 'الإحصائيات', sub: 'السمع والقراءة'),
+                    Flexible(
+                        flex: 5,
+                        child: V3PillHead(
+                            title: 'الإحصائيات', sub: 'السمع والقراءة')),
                     const Spacer(),
                     const SizedBox(width: 38),
                   ]),
@@ -259,9 +266,12 @@ class V3Plan extends StatelessWidget {
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
-                    V3PillHead(
-                        title: 'خطة القراءة',
-                        sub: arCount(plans.length, 'خطة واحدة', 'خطتان', 'خطط', 'خطة')),
+                    Flexible(
+                        flex: 5,
+                        child: V3PillHead(
+                            title: 'خطة القراءة',
+                            sub: arCount(plans.length, 'خطة واحدة', 'خطتان',
+                                'خطط', 'خطة'))),
                     const Spacer(),
                     const SizedBox(width: 38),
                   ]),

@@ -65,7 +65,12 @@ class V3Agpeya extends StatelessWidget {
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
-                    const V3PillHead(title: 'الأجبية — صلوات السواعي', sub: 'صوت مسموع', sound: true),
+                    Flexible(
+                        flex: 5,
+                        child: V3PillHead(
+                            title: 'الأجبية — صلوات السواعي',
+                            sub: 'صوت مسموع',
+                            sound: true)),
                     const Spacer(),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
