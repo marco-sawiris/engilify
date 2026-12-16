@@ -403,7 +403,7 @@ class V3PillHead extends StatelessWidget {
                 const SizedBox(width: 3),
               ],
               Text(sub!,
-                  style: V3.ui(9.5, FontWeight.w500, V3.ink3, h: 1.9),
+                  style: V3.ui(11, FontWeight.w500, V3.ink3, h: 2.0),
                   maxLines: 1,
                   overflow: TextOverflow.visible),
             ]),

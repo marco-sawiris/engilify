@@ -31,7 +31,7 @@ class V3Liturgy extends StatelessWidget {
                       title: western(title),
                       sub: parts.isEmpty
                           ? null
-                          : arCount(parts.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزءًا'),
+                          : arCount(parts.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزء'),
                     ),
                     const Spacer(),
                     const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
