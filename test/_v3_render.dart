@@ -17,6 +17,7 @@ import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/search_v3.dart';
 import 'package:engilify/newui/v3/more_v3.dart';
 import 'package:engilify/newui/v3/font_sheet_v3.dart';
+import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/library_v3.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/coptic_v3.dart';
@@ -605,6 +606,14 @@ void main() {
       ),
     );
     await shoot(t, screen, 'debug_underline');
+  });
+
+  testWidgets('live_agpeya_read', (t) async {
+    await shoot(
+        t,
+        const V3AgpeyaReadPage(
+            entryId: 'agpeya-sext', title: 'صلاة الساعة السادسة'),
+        'live_agpeya_read');
   });
 
   testWidgets('header_codepoints', (t) async {

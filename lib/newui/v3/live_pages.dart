@@ -19,6 +19,7 @@ import '../katameros_screen.dart';
 import '../module_screen.dart';
 import '../search_screen.dart';
 import '../../listen_stats.dart';
+import 'agpeya_read_v3.dart';
 import 'agpeya_v3.dart';
 import 'books_v3.dart';
 import 'entries_v3.dart';
@@ -197,10 +198,14 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
   }
 
   void _openHour() {
-    // نفس وجهة الشكل القديم: عنصر الساعة في السجل → شاشة القراءة.
-    final entry = _agpeyaEntry(_ids[_hour]);
-    if (entry == null) return;
-    _push(context, EntryScreen(entry: entry));
+    // قراءة الساعة في الشكل الجديد: فهرس الأجزاء + النص + «التالي».
+    _push(
+      context,
+      V3AgpeyaReadPage(
+        entryId: _ids[_hour],
+        title: 'صلاة الساعة ${_labels[_hour]}',
+      ),
+    );
   }
 
   // ── الصوت: نفس مشغّل الأجبية المشترك اللي الشاشة القديمة كانت بتستخدمه ──
