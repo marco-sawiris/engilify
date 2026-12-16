@@ -29,6 +29,7 @@ class ScriptureFont {
 /// القراءة (ماركو، ١٣ ديسمبر: «الأقرب لشكل الكتاب المقدس»)، والباقي اختيارات.
 const List<ScriptureFont> _scriptureFonts = [
   ScriptureFont('amiri', 'Amiri', [(400, 'عادي'), (700, 'عريض')]),
+  ScriptureFont('naskh', 'Naskh', [(400, 'عادي'), (700, 'عريض')]),
   ScriptureFont('cairo', 'Cairo', [
     (400, 'عادي'),
     (500, 'متوسط'),
@@ -222,7 +223,19 @@ class AppState {
   static String gradeLabel(int step, {ScriptureFont? font}) =>
       (font ?? scriptureFont).gradeAt(step).$2;
 
-  static FontWeight get verseWeight => weightForStep(fontWeightStep.value);
+  /// الوزن المختار من شيت الخط الجديد: ٣٠٠/٤٠٠/٧٠٠/٨٠٠. null = الدرجات القديمة.
+  static final verseWeightValue = ValueNotifier<int?>(null);
+
+  static void setVerseWeight(int w) {
+    verseWeightValue.value = w;
+    prefs.setInt('verse_weight', w);
+  }
+
+  static FontWeight get verseWeight {
+    final w = verseWeightValue.value;
+    if (w != null) return FontWeight.values[((w ~/ 100) - 1).clamp(0, 8)];
+    return weightForStep(fontWeightStep.value);
+  }
 
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
@@ -274,6 +287,7 @@ class AppState {
     ambientId.value = prefs.getString('ambient') ?? 'none';
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
+    verseWeightValue.value = prefs.getInt('verse_weight');
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
     focusMode.value = prefs.getBool('focus_mode') ?? false;
     paraMode.value = prefs.getBool('para_mode') ?? false;

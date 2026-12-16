@@ -18,6 +18,8 @@ class V3Readings extends StatelessWidget {
   final ValueChanged<int>? onTab;
   final ValueChanged<int>? onReading;
   final VoidCallback? onSaint;
+  final VoidCallback? onSearch;
+  final VoidCallback? onBookmarks;
   final int navActive;
   final ValueChanged<int>? onNav;
   const V3Readings({
@@ -32,6 +34,8 @@ class V3Readings extends StatelessWidget {
     this.onTab,
     this.onReading,
     this.onSaint,
+    this.onSearch,
+    this.onBookmarks,
     this.navActive = 3,
     this.onNav,
     this.readings = const [
@@ -64,9 +68,15 @@ class V3Readings extends StatelessWidget {
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                    onTap: onSearch,
+                    child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                  ),
                     const SizedBox(width: 12),
-                    const Icon(Icons.bookmark_border_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                    onTap: onBookmarks,
+                    child: const Icon(Icons.bookmark_border_rounded, size: 21, color: V3.ink2),
+                  ),
                   ]),
                   const SizedBox(height: 14),
                   // سيجمنت بشكل كلود

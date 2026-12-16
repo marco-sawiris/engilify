@@ -6,6 +6,7 @@ import 'v3.dart';
 class V3Chapters extends StatelessWidget {
   final VoidCallback? onBack;
   final ValueChanged<int>? onItem;
+  final VoidCallback? onSearch;
   final int navActive;
   final ValueChanged<int>? onNav;
   final String bookName;
@@ -15,6 +16,7 @@ class V3Chapters extends StatelessWidget {
   const V3Chapters({
     this.onBack,
     this.onItem,
+    this.onSearch,
     this.navActive = 4,
     this.onNav,
     super.key,
@@ -51,7 +53,10 @@ class V3Chapters extends StatelessWidget {
                       sub: arCount(chapterCount, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
                     ),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    ),
                   ]),
                   const SizedBox(height: 14),
                   Container(
@@ -116,6 +121,7 @@ class _ChapterTile extends StatelessWidget {
 class V3Module extends StatelessWidget {
   final VoidCallback? onBack;
   final ValueChanged<int>? onItem;
+  final VoidCallback? onSearch;
   final int navActive;
   final ValueChanged<int>? onNav;
   final String title;
@@ -126,6 +132,7 @@ class V3Module extends StatelessWidget {
   const V3Module({
     this.onBack,
     this.onItem,
+    this.onSearch,
     this.navActive = 4,
     this.onNav,
     super.key,
@@ -157,7 +164,10 @@ class V3Module extends StatelessWidget {
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    ),
                   ]),
                   const SizedBox(height: 14),
                   Container(
@@ -245,6 +255,7 @@ class V3Module extends StatelessWidget {
 class V3Psalmody extends StatelessWidget {
   final VoidCallback? onBack;
   final ValueChanged<int>? onItem;
+  final VoidCallback? onSearch;
   final int navActive;
   final ValueChanged<int>? onNav;
   /// (العنوان، العدد، الأيقونة)
@@ -253,6 +264,7 @@ class V3Psalmody extends StatelessWidget {
   const V3Psalmody({
     this.onBack,
     this.onItem,
+    this.onSearch,
     this.navActive = 4,
     this.onNav,super.key, this.cats = const [], this.dayLabel = ''});
 
@@ -278,7 +290,10 @@ class V3Psalmody extends StatelessWidget {
                     const Spacer(),
                     V3PillHead(title: 'التسبيحات', sub: dayLabel.isEmpty ? 'الإبصلمودية' : dayLabel),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    ),
                   ]),
                   const SizedBox(height: 14),
                   Container(

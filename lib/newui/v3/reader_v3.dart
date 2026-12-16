@@ -13,6 +13,15 @@ class V3Reader extends StatelessWidget {
   final String nowPos;
   final String totalPos;
   final double progress;
+  /// ستايل نص الآيات (حجم/عائلة/وزن) — جاي من AppState وقت البناء،
+  /// فالتغيير في الإعدادات بيظهر في القارئ فورًا.
+  final TextStyle? verseStyle;
+
+  /// الآية اللي الصوت واقف عليها (فهرس من ٠) — بتتظلل مع الصوت.
+  final int activeVerse;
+
+  /// السحب على شريط التقدم.
+  final ValueChanged<double>? onSeek;
   const V3Reader({
     super.key,
     required this.book,
@@ -23,6 +32,9 @@ class V3Reader extends StatelessWidget {
     this.nowPos = '02:41',
     this.totalPos = '06:08',
     this.progress = 0.44,
+    this.verseStyle,
+    this.activeVerse = -1,
+    this.onSeek,
     this.bookmarked = false,
     this.onBack,
     this.onChapter,
@@ -78,8 +90,7 @@ class V3Reader extends StatelessWidget {
                           size: 21,
                           color: bookmarked ? V3.cyan : V3.ink2),
                     ),
-                    const SizedBox(width: 12),
-                    const Icon(Icons.more_horiz_rounded, size: 21, color: V3.ink2),
+
                   ]),
                   const SizedBox(height: 12),
                   // شريط الأصحاحات بشكل كلود
@@ -102,8 +113,21 @@ class V3Reader extends StatelessWidget {
                       Text('$book $chapter', style: V3.ui(16, FontWeight.w800, V3.ink)),
                       const SizedBox(height: 10),
                       for (var i = 0; i < verses.length; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+                          decoration: BoxDecoration(
+                            color: i == activeVerse
+                                ? V3.cyan.withValues(alpha: 0.10)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: i == activeVerse
+                                  ? V3.cyan.withValues(alpha: 0.45)
+                                  : Colors.transparent,
+                            ),
+                          ),
                           // الرقم في أول الآية على اليمين (زي المطبوع)، والنص
                           // بعدّه مضبوط الطرفين. Row أضمن من WidgetSpan في الـbidi.
                           child: Row(
@@ -120,8 +144,8 @@ class V3Reader extends StatelessWidget {
                                   textDirection: TextDirection.rtl,
                                   textAlign: TextAlign.justify,
                                   text: TextSpan(
-                                    style: V3.scripture
-                                        .copyWith(fontSize: 17, height: 1.95),
+                                    style: (verseStyle ?? V3.scripture)
+                                        .copyWith(height: 1.95),
                                     text: verses[i],
                                   ),
                                 ),
@@ -142,50 +166,57 @@ class V3Reader extends StatelessWidget {
                 ],
               ),
             ),
-            if (!playing)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                child: V3Claude(
-                  text: 'استمع لهذا الأصحاح',
-                  icon: Icons.play_arrow_rounded,
-                  height: 44,
-                  fontSize: 12.5,
-                  fill: true,
-                  onTap: onListen,
-                ),
-              ),
-            if (playing)
-              Container(
-                margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0E2138),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: V3.cardLine.withValues(alpha: 0.8)),
-                ),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('قيد التشغيل · \u2066$nowPos / $totalPos\u2069',
+            // مشغّل الصوت جوه نفس الصفحة: تشغيل/إيقاف + شريط تقدم + الوقت.
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+              decoration: V3Claude.row(radius: 18),
+              child: Row(children: [
+                V3ClaudeRound(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 40, on: playing, onTap: onListen),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                          playing
+                              ? 'قيد التشغيل · \u2066$nowPos / $totalPos\u2069'
+                              : 'استمع لهذا الأصحاح',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
                       const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 3.5,
-                          backgroundColor: const Color(0xFF12325A),
-                          valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                      LayoutBuilder(
+                        builder: (context, box) => GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: onSeek == null
+                              ? null
+                              : (d) => onSeek!(
+                                  (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
+                          child: SizedBox(
+                            height: 16,
+                            child: Center(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(3),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  minHeight: 4,
+                                  backgroundColor: const Color(0xFF12325A),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation(V3.cyan),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ]),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  const V3ClaudeRound(Icons.pause_rounded, size: 34),
-                ]),
-              ),
+                ),
+              ]),
+            ),
             V3Nav(active: navActive, onPick: onNav),
           ]),
         ),

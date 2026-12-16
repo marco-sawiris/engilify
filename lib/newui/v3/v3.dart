@@ -158,6 +158,45 @@ class _CrossPainter extends CustomPainter {
   bool shouldRepaint(covariant _CrossPainter old) => old.color != color;
 }
 
+/// أي عنصر قابل للضغط: scale ٠.٩٧ عند الضغط + الحافة تنوّر
+/// (نفس إحساس الأزاز المرجعي). كل الأزرار والشيبس بتلف في الـwidget ده.
+class V3Pressable extends StatefulWidget {
+  final Widget Function(bool pressed) builder;
+  final VoidCallback? onTap;
+  const V3Pressable({super.key, required this.builder, this.onTap});
+
+  @override
+  State<V3Pressable> createState() => _V3PressableState();
+}
+
+class _V3PressableState extends State<V3Pressable> {
+  bool _down = false;
+
+  bool get _on => widget.onTap != null;
+
+  void _set(bool v) {
+    if (!_on || _down == v) return;
+    setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: _on ? (_) => _set(true) : null,
+      onTapUp: _on ? (_) => _set(false) : null,
+      onTapCancel: _on ? () => _set(false) : null,
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: widget.builder(_down),
+      ),
+    );
+  }
+}
+
 class V3Chip extends StatelessWidget {
   final String text;
   final bool audio;
@@ -184,18 +223,25 @@ class V3SelectChip extends StatelessWidget {
   final String text;
   final bool on;
   final VoidCallback? onTap;
-  const V3SelectChip(this.text, {super.key, this.on = false, this.onTap});
+
+  /// نسخة مضغوطة للشرائط اللي لازم تدخل كلها في الشاشة (زي شريط السواعي).
+  final bool dense;
+  const V3SelectChip(this.text,
+      {super.key, this.on = false, this.onTap, this.dense = false});
   @override
-  Widget build(BuildContext context) => NxPressable(
+  Widget build(BuildContext context) => V3Pressable(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: V3Claude.frosted(
+        builder: (pressed) => V3Claude.frosted(
           radius: 22,
           on: on,
+          pressed: pressed,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: dense
+                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+                : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Text(text,
-                style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
+                style: V3.ui(dense ? 10 : 11.5,
+                    on ? FontWeight.w700 : FontWeight.w600,
                     on ? V3.cyan : V3.ink)),
           ),
         ),
@@ -225,32 +271,40 @@ class V3Claude extends StatelessWidget {
     this.onTap,
   });
 
-  /// مادة الزرار: زجاج شفاف بنفس وصفة RefGlass بتاعة كل كارت في التطبيق
-  /// (أبيض 0.10 ← 0.05 + حافة أبيض 0.20). مفيش أسود خالص.
-  static BoxDecoration shell({double radius = 22, bool on = false}) => BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: RefGlass.fillGradient(),
-        border: Border.all(
-          color: on ? V3.cyan.withValues(alpha: 0.55) : RefGlass.border,
-          width: RefGlass.rimWidth,
-        ),
-      );
+  /// مادة الزرار المرجعية (assets/design_refs/ref-pill-button.jpg):
+  /// تعبئة سودا تقريبًا #08090B، حافة ١px أبيض ~٠.٢٤ بتبان أقوى فوق/على
+  /// الجانبين (لمعة زجاج)، ظل خارجي صغير. مش شفاف ومش بلور.
+  static BoxDecoration shell({double radius = 22, bool on = false, bool pressed = false}) {
+    final rim = on ? 0.34 : (pressed ? 0.42 : 0.24);
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      // التدرّج نفسه هو اللمعة: أفتح عند الطرف العلوي وبعدين سودا تقريبًا.
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: on
+            ? [const Color(0xFF12242F), const Color(0xFF070A0C)]
+            : [const Color(0xFF15181D), const Color(0xFF07080A)],
+        stops: const [0.0, 0.55],
+      ),
+      border: Border.all(
+          color: Colors.white.withValues(alpha: rim), width: 1),
+      boxShadow: const [
+        BoxShadow(color: Color(0x73000000), blurRadius: 12, offset: Offset(0, 4)),
+      ],
+    );
+  }
 
-  /// نفس المادة + بلور الخلفية (زجاج مصنفر حقيقي): بيتلف على أي زرار.
+  /// نفس المادة (الاسم قديم وبيستخدم في كل الشاشات).
   static Widget frosted({
     required Widget child,
     required double radius,
     bool on = false,
+    bool pressed = false,
   }) =>
-      ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(
-            sigmaX: RefGlass.blurSigma,
-            sigmaY: RefGlass.blurSigma,
-          ),
-          child: DecoratedBox(decoration: shell(radius: radius, on: on), child: child),
-        ),
+      DecoratedBox(
+        decoration: shell(radius: radius, on: on, pressed: pressed),
+        child: child,
       );
 
   /// نفس إحساس الزر لكن للصفوف التفاعلية والأرقام.
@@ -260,27 +314,27 @@ class V3Claude extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = on ? V3.cyan : V3.ink;
-    return NxPressable(
+    return V3Pressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(height / 2),
-      child: frosted(
+      builder: (pressed) => frosted(
         radius: height / 2,
         on: on,
+        pressed: pressed,
         child: Container(
-        height: height,
-        padding: padding,
-        child: Row(
-          mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: fontSize + 5, color: fg),
-              if (text.isNotEmpty) const SizedBox(width: 7),
+          height: height,
+          padding: padding,
+          child: Row(
+            mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: fontSize + 5, color: fg),
+                if (text.isNotEmpty) const SizedBox(width: 7),
+              ],
+              if (text.isNotEmpty)
+                Text(text, style: V3.ui(fontSize, FontWeight.w600, fg)),
             ],
-            if (text.isNotEmpty)
-              Text(text, style: V3.ui(fontSize, FontWeight.w600, fg)),
-          ],
-        ),
+          ),
         ),
       ),
     );
@@ -295,12 +349,12 @@ class V3ClaudeRound extends StatelessWidget {
   final VoidCallback? onTap;
   const V3ClaudeRound(this.icon, {super.key, this.size = 40, this.on = false, this.onTap});
   @override
-  Widget build(BuildContext context) => NxPressable(
+  Widget build(BuildContext context) => V3Pressable(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(size / 2),
-        child: V3Claude.frosted(
+        builder: (pressed) => V3Claude.frosted(
           radius: size / 2,
           on: on,
+          pressed: pressed,
           child: SizedBox(
             width: size,
             height: size,
@@ -348,13 +402,13 @@ class V3ClaudeSeg extends StatelessWidget {
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
-                child: GestureDetector(
+                child: V3Pressable(
                   onTap: onPick == null ? null : () => onPick!(i),
-                  child: Container(
+                  builder: (pressed) => Container(
                     height: 34,
                     alignment: Alignment.center,
                     decoration: i == active
-                        ? V3Claude.shell(radius: 18, on: true)
+                        ? V3Claude.shell(radius: 18, on: true, pressed: pressed)
                         : null,
                     child: Text(items[i],
                         style: V3.ui(12, i == active ? FontWeight.w700 : FontWeight.w500,
@@ -395,7 +449,9 @@ class V3Nav extends StatelessWidget {
         children: [
           for (var i = 0; i < _items.length; i++)
             Expanded(
-              child: Column(
+              child: V3Pressable(
+                onTap: onPick == null ? null : () => onPick!(i),
+                builder: (pressed) => Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
@@ -421,6 +477,7 @@ class V3Nav extends StatelessWidget {
                     ),
                   ),
                 ],
+                ),
               ),
             ),
         ],

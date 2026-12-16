@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../about_content.dart';
+import '../../app_state.dart';
 import 'v3.dart';
 
 /// المنجلية (مكتبة الكنيسة) بالشكل الجديد: pill، كارت تعريفي، وصفوف الكتب.
@@ -9,6 +10,7 @@ class V3Mangalia extends StatelessWidget {
   final List<(IconData, String, String, int, bool)> rows;
   final VoidCallback? onBack;
   final ValueChanged<int>? onRow;
+  final VoidCallback? onSearch;
   final int navActive;
   final ValueChanged<int>? onNav;
   const V3Mangalia({
@@ -16,6 +18,7 @@ class V3Mangalia extends StatelessWidget {
     this.rows = const [],
     this.onBack,
     this.onRow,
+    this.onSearch,
     this.navActive = 4,
     this.onNav,
   });
@@ -42,9 +45,11 @@ class V3Mangalia extends StatelessWidget {
                     const Spacer(),
                     const V3PillHead(title: 'المنجلية', sub: 'مكتبة الكنيسة'),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                    const SizedBox(width: 12),
-                    const Icon(Icons.more_horiz_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    ),
+
                   ]),
                   const SizedBox(height: 12),
                   Container(
@@ -133,6 +138,7 @@ class V3More extends StatelessWidget {
 
   /// بيدّي عنوان الصف اللي اتضغط (نفس نص العرض).
   final void Function(String title)? onRow;
+  final VoidCallback? onSearch;
   final int navActive;
   final ValueChanged<int>? onNav;
   const V3More({
@@ -140,6 +146,7 @@ class V3More extends StatelessWidget {
     this.bookmarkCount = 0,
     this.todayMinutes = 0,
     this.onRow,
+    this.onSearch,
     this.navActive = 4,
     this.onNav,
   });
@@ -354,6 +361,17 @@ class V3Settings extends StatelessWidget {
                       V3SelectChip('المراعي', on: fontId == 'almarai',
                           onTap: onFontFamily == null ? null : () => onFontFamily!('almarai')),
                     ]),
+                    const SizedBox(height: 12),
+                    _label('عرض الأسفار'),
+                    ValueListenableBuilder<String>(
+                      valueListenable: AppState.booksLayout,
+                      builder: (_, v, __) => V3ClaudeSeg(
+                        items: const ['قائمة', 'شبكة'],
+                        active: v == 'grid' ? 1 : 0,
+                        onPick: (i) =>
+                            AppState.setBooksLayout(i == 1 ? 'grid' : 'list'),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     _toggle('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
                     _toggle('وضع التركيز', focusMode, key: 'focus'),

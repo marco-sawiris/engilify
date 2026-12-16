@@ -16,7 +16,9 @@ class AgpeyaPlayer {
   AgpeyaPlayer._();
   static final AgpeyaPlayer instance = AgpeyaPlayer._();
 
-  final ReaderAudio audio = ReaderAudio();
+  /// المشغّل الحقيقي بيتعمل أول ما حد يشغّل صوت — مش مع مجرد فتح الشاشة
+  /// (الشاشات بتقرا الـnotifiers بس، والرندر مايلمسش الصوت).
+  late final ReaderAudio audio = ReaderAudio();
 
   /// الرابط الشغال حاليًا (أو آخر حاجة اتحمّلت).
   final ValueNotifier<String?> url = ValueNotifier(null);

@@ -1,11 +1,15 @@
+import 'package:audioplayers/audioplayers.dart' show PlayerState;
 import 'package:flutter/material.dart';
 
+import '../../agpeya_player.dart';
+import '../../audio.dart';
 import '../../app_state.dart';
 import '../../bible.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
+import '../../hosted_audio.dart' show agpeyaUrlFor;
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../screens/module_screen.dart' show EntryScreen;
@@ -21,6 +25,7 @@ import 'entries_v3.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
 import '../sheets.dart';
+import 'font_sheet_v3.dart';
 import 'more_v3.dart';
 import 'reader_v3.dart';
 import 'readings_v3.dart';
@@ -198,29 +203,91 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
     _push(context, EntryScreen(entry: entry));
   }
 
+  // ── الصوت: نفس مشغّل الأجبية المشترك اللي الشاشة القديمة كانت بتستخدمه ──
+  /// القارئ الافتراضي = أول قارئ في الشاشة القديمة (برسوم القمص إسحق).
+  static const _reader = 'برسوم القمص إسحق';
+
+  AgpeyaPlayer get _p => AgpeyaPlayer.instance;
+
+  String? _urlFor(String entry) => agpeyaUrlFor(_reader, entry);
+
+  /// قايمة روابط الساعات للقارئ الحالي — نفس اللي الشاشة القديمة كانت بتظبطها.
+  void _syncLinks() {
+    _p.readerName = _reader;
+    _p.links = {
+      for (final id in _ids)
+        if (_urlFor(id) != null) id: _urlFor(id)!,
+    };
+  }
+
+  /// زرار «تشغيل الصلاة كاملة بصوت مسموع».
+  Future<void> _play() async {
+    _syncLinks();
+    final id = _ids[_hour];
+    final url = _urlFor(id);
+    if (url == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مفيش تسجيل للساعة دي')));
+      return;
+    }
+    await AgpeyaTimings.load();
+    await _p.toggle(link: url, entry: id, name: _labels[_hour]);
+  }
+
+  Future<void> _pause() async {
+    if (_p.playing.value) await _p.audio.pause();
+  }
+
+  static String _mmss(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final sec = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$sec';
+  }
+
   @override
-  Widget build(BuildContext context) => V3Agpeya(
-        hours: _labels,
-        selectedHour: _hour,
-        hourTitle: 'صلاة الساعة ${_labels[_hour]}',
-        // سطر تحت العنوان: وصف العنصر نفسه، وإلا عدد الأجزاء الحقيقي.
-        hourSub: _loading
-            ? 'بيتحمّل…'
-            : (_agpeyaEntry(_ids[_hour])?.subtitle ??
-                arCount(_rows.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزء')),
-        fullDuration: _loading ? '' : ltr('${_rows.length}'),
-        rows: _rows,
-        playing: false,
-        onBack: () => Navigator.maybePop(context),
-        onHour: (i) {
-          setState(() => _hour = i);
-          _load(i);
-        },
-        onPlay: _openHour,
-        onRow: (_) => _openHour(),
-        navActive: 2,
-        onNav: (i) => V3NavRoute.open(context, i),
-      );
+  Widget build(BuildContext context) {
+    // الميني بلير بيتحرك مع المشغّل نفسه (نفس مصدر الصوت بتاع الشاشة القديمة).
+    return AnimatedBuilder(
+      animation: Listenable.merge(
+          [_p.playing, _p.position, _p.duration, _p.entryId, _p.url]),
+      builder: (context, _) {
+        final mine = _p.entryId.value == _ids[_hour];
+        final pos = mine ? _p.position.value : Duration.zero;
+        final dur = mine ? _p.duration.value : Duration.zero;
+        return V3Agpeya(
+          hours: _labels,
+          selectedHour: _hour,
+          hourTitle: 'صلاة الساعة ${_labels[_hour]}',
+          // سطر تحت العنوان: وصف العنصر نفسه، وإلا عدد الأجزاء الحقيقي.
+          hourSub: _loading
+              ? 'بيتحمّل…'
+              : (_agpeyaEntry(_ids[_hour])?.subtitle ??
+                  arCount(_rows.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزء')),
+          fullDuration: dur.inMilliseconds > 0 ? ltr(_mmss(dur)) : '',
+          rows: _rows,
+          playing: mine && _p.playing.value,
+          nowPos: _mmss(pos),
+          totalPos: _mmss(dur),
+          progress: dur.inMilliseconds == 0
+              ? 0.0
+              : (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0),
+          onBack: () => Navigator.maybePop(context),
+          onHour: (i) {
+            setState(() => _hour = i);
+            _load(i);
+          },
+          onPlay: _play,
+          onPause: _pause,
+          onRow: (_) => _openHour(),
+          onSearch: () => _push(context, const SearchNxScreen()),
+          onSettings: () => _push(context, const V3SettingsPage()),
+          navActive: 2,
+          onNav: (i) => V3NavRoute.open(context, i),
+        );
+      },
+    );
+  }
 }
 
 // ───────────────────────────────────────────────────────────── القراءات
@@ -269,6 +336,8 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
       onSaint: () => _push(context, const KatamerosNxScreen()),
+      onSearch: () => _push(context, const SearchNxScreen()),
+      onBookmarks: () => _push(context, const V3BookmarksPage()),
       onReading: (_) => _push(context, const KatamerosNxScreen()),
       navActive: 3,
       onNav: (i) => V3NavRoute.open(context, i),
@@ -281,8 +350,9 @@ class V3NavRoute {
   const V3NavRoute._();
 
   static void open(BuildContext context, int i) {
+    final nav = Navigator.of(context);
     if (i == 0) {
-      Navigator.of(context).popUntil((r) => r.isFirst);
+      nav.popUntil((r) => r.isFirst);
       return;
     }
     final Widget screen = switch (i) {
@@ -291,7 +361,10 @@ class V3NavRoute {
       3 => const V3ReadingsPage(),
       _ => const V3MorePage(),
     };
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    // التابات بتتراكم على بعض من غير نهاية لو عملنا push كل مرة، والرجوع
+    // بيرجع لتاب مش للرئيسية. بنرجّع للأول وبعدين نفتح التاب المطلوب.
+    nav.popUntil((r) => r.isFirst);
+    nav.push(MaterialPageRoute(builder: (_) => screen));
   }
 }
 
@@ -340,7 +413,11 @@ class _V3BooksPageState extends State<V3BooksPage> {
     final ot = _tab == 0;
     final books = _books(ot: ot);
     final count = books.length;
-    return V3Books(
+    // عرض الأسفار من الإعدادات (قائمة/شبكة) وبيتغيّر فورًا.
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.booksLayout,
+      builder: (context, layout, _) => V3Books(
+      grid: layout == 'grid',
       title: 'الكتاب المقدس',
       sub: arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا') +
           (ot ? ' · العهد القديم' : ' · العهد الجديد'),
@@ -350,8 +427,10 @@ class _V3BooksPageState extends State<V3BooksPage> {
       onTab: (i) => setState(() => _tab = i),
       onBook: _openBook,
       onSearch: () => _push(context, const SearchNxScreen()),
+      onBookmarks: () => _push(context, const V3BookmarksPage()),
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
+      ),
     );
   }
 }
@@ -381,6 +460,7 @@ class V3MangaliaPage extends StatelessWidget {
       rows: rows,
       onBack: () => Navigator.maybePop(context),
       onRow: (i) => _push(context, V3ModulePage(module: mods[i])),
+      onSearch: () => _push(context, const SearchNxScreen()),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
     );
@@ -411,6 +491,7 @@ class V3MorePage extends StatelessWidget {
         };
         if (dest != null) _push(context, dest);
       },
+      onSearch: () => _push(context, const SearchNxScreen()),
       navActive: 4,
       onNav: (i) => V3NavRoute.open(context, i),
     );
@@ -661,6 +742,16 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   late int _book = widget.bookIndex;
   late int _chapter = widget.chapter;
 
+  // ── الصوت جوه نفس الصفحة ──
+  ReaderAudio? _audio;
+  Track? _track;
+  bool _playing = false;
+  Duration _pos = Duration.zero;
+  Duration _dur = Duration.zero;
+  int _activeVerse = -1;
+  List<int>? _estStarts;
+  int _estKey = -1;
+
   List<String> get _verses {
     final ch = Bible.books[_book].chapters;
     if (_chapter - 1 < 0 || _chapter - 1 >= ch.length) return const [];
@@ -669,57 +760,209 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   String get _ref => '${Bible.books[_book].name} $_chapter';
 
-  void _go(int chapter) {
-    if (chapter < 1 || chapter > Bible.books[_book].chapters.length) return;
-    setState(() => _chapter = chapter);
-    AppState.savePosition(Bible.books[_book].name, chapter);
-  }
-
-  /// الاستماع بيفتح مشغّل الشاشة القديمة بالتراك الحقيقي للإصحاح (لو موجود).
-  void _listen() {
-    final name = Bible.books[_book].name;
-    Track? t;
-    for (final x in tracks) {
-      if (x.bookName == name && x.chapter == _chapter) {
-        t = x;
-        break;
-      }
-    }
-    _push(context,
-        ReaderScreen(bookIndex: _book, chapter: _chapter, track: t));
+  @override
+  void initState() {
+    super.initState();
+    _track = _trackFor(_book, _chapter);
   }
 
   @override
+  void dispose() {
+    _audio?.dispose();
+    super.dispose();
+  }
+
+  /// تراك الإصحاح الحالي من نفس قايمة [tracks] اللي الشاشة القديمة بتستخدمها.
+  Track? _trackFor(int book, int chapter) {
+    final name = Bible.books[book].name;
+    for (final t in tracks) {
+      if (t.chapter == chapter && (t.bookIndex == book || t.bookName == name)) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  /// بداية كل آية: التوقيتات الحقيقية لو موجودة، وإلا تقدير بنسبة طول النص
+  /// (نفس طريقة الشاشة القديمة — تقريبي بس بيخلّي النص يمشي مع الصوت).
+  List<int>? _startsFor(Track? t) {
+    if (t == null) return null;
+    final key = t.syncKey;
+    if (key != null) {
+      final real = AppState.timings[key];
+      if (real != null && real.isNotEmpty && !real.any((v) => v < 0)) return real;
+    }
+    final durMs = _dur.inMilliseconds;
+    if (durMs <= 0) return null;
+    final k = durMs * 3 + _chapter;
+    if (_estStarts != null && _estKey == k) return _estStarts;
+    final v = _verses;
+    if (v.isEmpty) return null;
+    final lens = [for (final x in v) x.length + 8];
+    final total = lens.fold<int>(0, (a, b) => a + b);
+    final out = <int>[];
+    var acc = 0;
+    for (final l in lens) {
+      out.add((acc * durMs / total).round());
+      acc += l;
+    }
+    _estStarts = out;
+    _estKey = k;
+    return out;
+  }
+
+  void _verseFromPosition() {
+    final starts = _startsFor(_track);
+    if (starts == null) return;
+    var idx = -1;
+    for (var i = 0; i < starts.length; i++) {
+      if (_pos.inMilliseconds >= starts[i]) idx = i;
+    }
+    if (idx != _activeVerse) setState(() => _activeVerse = idx);
+  }
+
+  Future<void> _ensureAudio() async {
+    final t = _track;
+    if (t == null || _audio != null) return;
+    // صوت واحد في التطبيق: الأجبية تقف لو الإنجيل بدأ.
+    await AgpeyaPlayer.instance.stopForOther();
+    final a = ReaderAudio();
+    a.player.onPositionChanged.listen((d) {
+      if (!mounted) return;
+      setState(() => _pos = d);
+      _verseFromPosition();
+    });
+    a.player.onDurationChanged.listen((d) {
+      if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
+    });
+    a.player.onPlayerStateChanged.listen((st) {
+      if (mounted) setState(() => _playing = st == PlayerState.playing);
+    });
+    try {
+      await a.load(t.audio);
+    } catch (_) {
+      // مفيش صوت (ملف ناقص أو مشغّل مش متاح): بنقولها صريح بدل زرار ميّت.
+      await a.dispose();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('مش قادر أشغّل التسجيل ده')));
+      }
+      return;
+    }
+    _audio = a;
+    final d = await a.player.getDuration();
+    if (d != null && d.inMilliseconds > 0 && mounted) setState(() => _dur = d);
+  }
+
+  /// زرار الاستماع = toggle في نفس الصفحة (مفيش انتقال لشاشة تانية).
+  Future<void> _toggle() async {
+    final t = _track;
+    if (t == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مفيش تسجيل للإصحاح ده')));
+      return;
+    }
+    await _ensureAudio();
+    final a = _audio;
+    if (a == null) return;
+    if (_playing) {
+      await a.pause();
+    } else {
+      await a.play();
+    }
+  }
+
+  Future<void> _seekTo(double fraction) async {
+    final a = _audio;
+    if (a == null || _dur.inMilliseconds == 0) return;
+    final target = Duration(
+        milliseconds: (fraction * _dur.inMilliseconds)
+            .round()
+            .clamp(0, _dur.inMilliseconds));
+    await a.seek(target);
+    setState(() => _pos = target);
+    _verseFromPosition();
+  }
+
+  void _go(int chapter) {
+    if (chapter < 1 || chapter > Bible.books[_book].chapters.length) return;
+    _audio?.pause();
+    _audio?.dispose();
+    _audio = null;
+    setState(() {
+      _chapter = chapter;
+      _pos = Duration.zero;
+      _dur = Duration.zero;
+      _playing = false;
+      _activeVerse = -1;
+      _estStarts = null;
+      _estKey = -1;
+      _track = _trackFor(_book, chapter);
+    });
+    AppState.savePosition(Bible.books[_book].name, chapter);
+  }
+
+  static String _mmss(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final sec = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$sec';
+  }
+
+  /// ستايل نص الآيات من AppState — بيتقرا كل مرة الشاشة بتبني فيها.
+  TextStyle get _verseStyle => TextStyle(
+        fontFamily: AppState.verseFontFamily,
+        fontSize: (kNxFontBase * AppState.fontScale.value).clamp(13.0, 34.0),
+        fontWeight: AppState.verseWeight,
+        height: 1.95,
+        color: V3.ink,
+      );
+
+  @override
   Widget build(BuildContext context) {
+    // أي تغيير في حجم/عائلة/وزن الخط أو التشكيل بيعيد بناء النص فورًا.
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        AppState.fontScale,
+        AppState.fontFamily,
+        AppState.fontWeightStep,
+        AppState.verseWeightValue,
+        AppState.tashkeel,
+      ]),
+      builder: (context, _) => _buildReader(context),
+    );
+  }
+
+  Widget _buildReader(BuildContext context) {
     final book = Bible.books[_book];
     final marked = AppState.bookmarks.contains(_ref);
+    final verses = AppState.tashkeel.value
+        ? _verses
+        : [for (final v in _verses) AppState.stripTashkeel(v)];
+    final durMs = _dur.inMilliseconds;
     return V3Reader(
       book: book.name,
       chapter: _chapter,
       chapters: book.chapterCount,
-      verses: _verses,
-      playing: false,
+      verses: verses,
+      verseStyle: _verseStyle,
+      playing: _playing,
+      nowPos: _mmss(_pos),
+      totalPos: _mmss(_dur),
+      progress: durMs == 0 ? 0.0 : (_pos.inMilliseconds / durMs).clamp(0.0, 1.0),
+      activeVerse: _activeVerse,
+      onSeek: _seekTo,
       bookmarked: marked,
       onBack: () => Navigator.maybePop(context),
       onChapter: _go,
       onBookmark: () => setState(() => AppState.toggleBookmark(_ref)),
-      onListen: _listen,
+      onListen: _toggle,
       onCommentary: () => _push(
         context,
         ReaderScreen(bookIndex: _book, chapter: _chapter),
       ),
       onHighlight: () => _push(context, const V3BookmarksPage()),
-      onFont: () => nxShowSettingsSheet(
-        context,
-        (_) => NxFontSheet(
-          size: (kNxFontBase * AppState.fontScale.value).clamp(14.0, 30.0),
-          weightStep: AppState.fontWeightStep.value,
-          family: AppState.fontFamily.value,
-          onSize: (v) => AppState.setFontScale(v / kNxFontBase),
-          onWeightStep: AppState.setFontWeightStep,
-          onFamily: AppState.setFontFamily,
-        ),
-      ),
+      // شيت الخط الجديد (حجم/عائلة/وزن/تشكيل) — بيغيّر النص وانت لسه فاتحه.
+      onFont: () => showV3FontSheet(context),
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
     );

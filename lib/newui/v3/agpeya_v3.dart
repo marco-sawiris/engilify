@@ -20,6 +20,9 @@ class V3Agpeya extends StatelessWidget {
   final VoidCallback? onBack;
   final ValueChanged<int>? onHour;
   final VoidCallback? onPlay;
+  final VoidCallback? onPause;
+  final VoidCallback? onSearch;
+  final VoidCallback? onSettings;
   final ValueChanged<int>? onRow;
   final int navActive;
   final ValueChanged<int>? onNav;
@@ -38,6 +41,9 @@ class V3Agpeya extends StatelessWidget {
     this.onBack,
     this.onHour,
     this.onPlay,
+    this.onPause,
+    this.onSearch,
+    this.onSettings,
     this.onRow,
     this.navActive = 2,
     this.onNav,
@@ -65,23 +71,32 @@ class V3Agpeya extends StatelessWidget {
                     const Spacer(),
                     const V3PillHead(title: 'الأجبية — صلوات السواعي', sub: 'صوت مسموع', sound: true),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    ),
                     const SizedBox(width: 12),
-                    const Icon(Icons.settings_outlined, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSettings,
+                      child: const Icon(Icons.settings_outlined, size: 21, color: V3.ink2),
+                    ),
                   ]),
                   const SizedBox(height: 14),
                   Center(child: Text('شريط السواعي', style: V3.ui(13, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 8),
-                  SizedBox(
-                    height: 34,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: hours.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) => V3SelectChip(hours[i],
-                          on: i == selectedHour,
-                          onTap: onHour == null ? null : () => onHour!(i)),
-                    ),
+                  // الشريط كله داخل الشاشة: Wrap مضغوط بدل سكرول بيقص
+                  // أول وآخر شيبس (ملاحظة ماركو ١٦ ديسمبر).
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var i = 0; i < hours.length; i++)
+                        V3SelectChip(hours[i],
+                            dense: true,
+                            on: i == selectedHour,
+                            onTap: onHour == null ? null : () => onHour!(i)),
+                    ],
                   ),
                   const SizedBox(height: 14),
                   // كارت الساعة
@@ -173,7 +188,7 @@ class V3Agpeya extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(width: 10),
-                  const V3ClaudeRound(Icons.pause_rounded, size: 34),
+                  V3ClaudeRound(Icons.pause_rounded, size: 34, onTap: onPause),
                 ]),
               ),
             V3Nav(active: navActive, onPick: onNav),

@@ -16,6 +16,7 @@ import 'package:engilify/screens/bible_screen.dart' show bookHeaderAsset;
 import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/search_v3.dart';
 import 'package:engilify/newui/v3/more_v3.dart';
+import 'package:engilify/newui/v3/font_sheet_v3.dart';
 import 'package:engilify/newui/v3/library_v3.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/coptic_v3.dart';
@@ -43,6 +44,35 @@ Future<void> loadFonts() async {
   }
   final n = await rootBundle.load('assets/fonts/NotoNaskhArabic.ttf');
   await (FontLoader('Naskh')..addFont(Future.value(n))).load();
+  // باقي عائلات النص الكتابي: لازم كلها تتحمّل عشان الرندر يبان زي التطبيق.
+  const fams = <String, List<(int, String)>>{
+    'Amiri': [(400, 'Amiri-Regular'), (700, 'Amiri-Bold')],
+    'Almarai': [
+      (400, 'Almarai-Regular'),
+      (700, 'Almarai-Bold'),
+      (800, 'Almarai-ExtraBold'),
+    ],
+    'Alexandria': [
+      (300, 'Alexandria-300'),
+      (400, 'Alexandria-400'),
+      (500, 'Alexandria-500'),
+      (800, 'Alexandria-800'),
+    ],
+    'ReadexPro': [
+      (200, 'ReadexPro-200'),
+      (400, 'ReadexPro-400'),
+      (500, 'ReadexPro-500'),
+      (700, 'ReadexPro-700'),
+    ],
+  };
+  for (final e in fams.entries) {
+    final loader = FontLoader(e.key);
+    for (final f in e.value) {
+      final d = await rootBundle.load('assets/fonts/${f.$2}.ttf');
+      loader.addFont(Future.value(d));
+    }
+    await loader.load();
+  }
   try {
     final f = File('/home/sandbox/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
     final b = f.readAsBytesSync();
@@ -53,9 +83,12 @@ Future<void> loadFonts() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> shoot(WidgetTester tester, Widget screen, String name) async {
+  Future<void> shoot(WidgetTester tester, Widget screen, String name,
+      {Future<void> Function()? setup}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
@@ -65,6 +98,7 @@ void main() {
       await loadFonts();
       await AppState.init();
       await Bible.load();
+      if (setup != null) await setup();
       await tester.pumpWidget(host(screen));
       await Future<void>.delayed(const Duration(milliseconds: 400));
     });
@@ -542,6 +576,73 @@ void main() {
     await shoot(t, const V3SettingsPage(), 'live_settings');
   });
 
+  testWidgets('debug_underline', (t) async {
+    final screen = Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        color: const Color(0xFF07080A),
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('أ الوزن', style: V3.ui(13, FontWeight.w500, V3.ink)),
+          const SizedBox(height: 10),
+          AnimatedBuilder(
+            animation: Listenable.merge([AppState.fontScale]),
+            builder: (c, _) => Text('ب الوزن', style: V3.ui(13, FontWeight.w500, V3.ink)),
+          ),
+          const SizedBox(height: 10),
+          V3Pressable(
+            onTap: () {},
+            builder: (p) => Container(
+              height: 34,
+              alignment: Alignment.center,
+              decoration: V3Claude.shell(radius: 17, pressed: p),
+              child: Text('ج الوزن', style: V3.ui(13, FontWeight.w500, V3.ink)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text('د الوزن', style: const TextStyle(fontFamily: 'Cairo', fontSize: 13, color: Colors.white)),
+        ]),
+      ),
+    );
+    await shoot(t, screen, 'debug_underline');
+  });
+
+  testWidgets('live_agpeya_playing', (t) async {
+    final rows = <(String, String, int)>[
+      ('المزمور ٥٠', 'ارحمني يا الله كعظيم رحمتك', 1),
+      ('المزمور ٥١', 'لماذا تفتخر بالشر', 1),
+      ('الإنجيل', 'متى ٦: ٩-١٥', 2),
+      ('الطلبة', 'اللهم اجعلنا مستحقين', 2),
+      ('التقديس', 'قدوس قدوس قدوس', 2),
+    ];
+    await shoot(
+        t,
+        V3Agpeya(
+          hours: ['باكر', 'الثالثة', 'السادسة', 'التاسعة', 'الغروب', 'النوم', 'نصف الليل'],
+          selectedHour: 2,
+          hourTitle: 'صلاة الساعة السادسة',
+          hourSub: 'تذكار حلول الروح القدس',
+          fullDuration: '\u206672:12\u2069',
+          rows: rows,
+          playing: true,
+          nowPos: '25:11',
+          totalPos: '72:12',
+          progress: 0.35,
+          navActive: 2,
+        ),
+        'live_agpeya_playing');
+  });
+
+  testWidgets('live_books_grid', (t) async {
+    await shoot(t, const V3BooksPage(), 'live_books_grid', setup: () async {
+      AppState.setBooksLayout('grid');
+    });
+  });
+
+  testWidgets('live_font_sheet', (t) async {
+    await shoot(t, const V3FontSheet(), 'live_font_sheet');
+  });
+
   testWidgets('live_plan', (t) async {
     await shoot(t, const V3PlanPage(), 'live_plan');
   });
@@ -585,6 +686,146 @@ void main() {
         reason: 'مفتاح التشكيل لازم يقلب الحالة');
   });
 
+  // ── التنقل السفلي: الضغط على تاب لازم يفتح شاشته ويعلّم عليها ──
+  testWidgets('nav_tabs', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3HomePage()));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await t.pump(const Duration(milliseconds: 250));
+
+    Future<void> tapNav(String label) async {
+      await t.tap(find.descendant(
+          of: find.byType(V3Nav), matching: find.text(label)));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    await tapNav('الأجبية');
+    expect(find.byType(V3AgpeyaPage), findsOneWidget,
+        reason: 'تاب الأجبية لازم يفتح شاشة الأجبية');
+    await tapNav('الكتاب المقدس');
+    expect(find.byType(V3BooksPage), findsOneWidget,
+        reason: 'تاب الكتاب المقدس لازم يفتح قائمة الأسفار');
+    await tapNav('القراءات');
+    expect(find.byType(V3ReadingsPage), findsOneWidget,
+        reason: 'تاب القراءات لازم يفتح القراءات');
+    await tapNav('الرئيسية');
+    expect(find.byType(V3HomePage), findsOneWidget,
+        reason: 'تاب الرئيسية لازم يرجع للرئيسية');
+  });
+
+  // ── القارئ: تغيير حجم/عائلة الخط في AppState لازم يبان في النص ──
+  testWidgets('reader_font_reacts', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3ReaderPage(bookIndex: 42, chapter: 8)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pump();
+
+    TextStyle verseStyle() {
+      final rt = t.widgetList<RichText>(find.byType(RichText)).firstWhere((w) {
+        final ts = w.text;
+        return ts is TextSpan && (ts.text ?? '').isNotEmpty;
+      });
+      return (rt.text as TextSpan).style!;
+    }
+
+    final base = verseStyle();
+    await t.runAsync(() async {
+      AppState.setFontScale(1.25);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
+    await t.pump();
+    final bigger = verseStyle();
+    expect(bigger.fontSize! > base.fontSize!, isTrue,
+        reason: 'تكبير الخط في AppState لازم يكبّر نص القارئ فورًا');
+
+    await t.runAsync(() async {
+      AppState.setFontFamily('cairo');
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
+    await t.pump();
+    expect(verseStyle().fontFamily, 'Cairo',
+        reason: 'تغيير عائلة الخط لازم يبان على نص القارئ');
+
+    await t.runAsync(() async {
+      AppState.setTashkeel(false);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
+    await t.pump();
+    final ts = (t.widgetList<RichText>(find.byType(RichText)).firstWhere((w) {
+      final s = w.text;
+      return s is TextSpan && (s.text ?? '').isNotEmpty;
+    }).text as TextSpan);
+    expect((ts.text ?? '').contains('\u064B') || (ts.text ?? '').contains('\u064F'),
+        isFalse,
+        reason: 'إطفاء التشكيل لازم يشيل الحركات من النص');
+  });
+
+  testWidgets('no_dead_tappables', (t) async {
+    final screens = <String, Widget>{
+      'الرئيسية': const V3HomePage(),
+      'الكتاب المقدس': const V3BooksPage(),
+      'الأجبية': const V3AgpeyaPage(),
+      'القراءات': const V3ReadingsPage(),
+      'المزيد': const V3MorePage(),
+      'الإعدادات': const V3SettingsPage(),
+      'عن التطبيق': const V3AboutPage(),
+      'العلامات': const V3BookmarksPage(),
+      'الإحصائيات': const V3StatsPage(),
+      'خطة القراءة': const V3PlanPage(),
+      'القارئ': const V3ReaderPage(bookIndex: 42, chapter: 8),
+      'المنجلية': const V3MangaliaPage(),
+      'تقدّمي': const V3ProgressPage(),
+    };
+    final report = <String>[];
+    for (final e in screens.entries) {
+      final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      m.setMockMethodCallHandler(
+          const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+      m.setMockMethodCallHandler(
+          const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+      SharedPreferences.setMockInitialValues({});
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 3.0;
+      FlutterError.onError = (d) {};
+      await t.runAsync(() async {
+        await loadFonts();
+        await AppState.init();
+        await Bible.load();
+        await t.pumpWidget(host(e.value));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await t.pump();
+      final dead = _deadTappables(t);
+      if (dead.isNotEmpty) report.add('${e.key}: ${dead.join(", ")}');
+    }
+    expect(report, isEmpty, reason: 'عناصر قابلة للضغط ومش موصولة:\n${report.join("\n")}');
+  });
+
   testWidgets('version_matches_pubspec', (t) async {
     final pub = File('pubspec.yaml').readAsStringSync();
     final want = RegExp(r'^version:\s*([^+\s]+)', multiLine: true)
@@ -602,4 +843,43 @@ void main() {
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });
+}
+
+// ─────────────── كل عنصر قابل للضغط لازم يكون موصول ───────────────
+// بيمشي على شجرة الشاشة وبيجمع أي عنصر شكله زرار وملوش onTap، ومعاه أقرب
+// نص ظاهر عنده عشان الجردة تبقى مفهومة. لو فيه واحد، التست بيفشل.
+List<String> _deadTappables(WidgetTester t) {
+  final out = <String>[];
+
+  String labelOf(Element e) {
+    final texts = <String>[];
+    void walk(Element x) {
+      final w = x.widget;
+      if (w is Text && (w.data ?? '').isNotEmpty) texts.add(w.data!);
+      if (w is RichText) {
+        final plain = w.text.toPlainText();
+        if (plain.isNotEmpty) texts.add(plain);
+      }
+      x.visitChildElements(walk);
+    }
+
+    e.visitChildElements(walk);
+    final s = texts.join(' · ');
+    return s.length > 34 ? '${s.substring(0, 34)}…' : s;
+  }
+
+  void scan<T extends Widget>(String name, bool Function(T) dead) {
+    for (final e in find.byType(T).evaluate()) {
+      final w = e.widget as T;
+      if (dead(w)) out.add('$name[${labelOf(e)}]');
+    }
+  }
+
+  scan<GestureDetector>('GestureDetector', (w) => w.onTap == null);
+  scan<InkWell>('InkWell', (w) => w.onTap == null);
+  scan<V3Pressable>('V3Pressable', (w) => w.onTap == null);
+  scan<V3Claude>('V3Claude', (w) => w.onTap == null);
+  scan<V3SelectChip>('V3SelectChip', (w) => w.onTap == null);
+  scan<V3ClaudeRound>('V3ClaudeRound', (w) => w.onTap == null);
+  return out;
 }
