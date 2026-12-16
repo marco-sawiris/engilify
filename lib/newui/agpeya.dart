@@ -63,20 +63,10 @@ const Map<String, String> nxAgpeyaRoundIcon = {
   'midnight3': 'assets/img/ap_midnight3.jpg',
 };
 
-/// بانر كل ساعة: صور ماركو المصمّمة (985×400) اللي فيها اسم الصلاة والنص،
-/// مستخدمة في الكارت وفي الهيدر. نفس ملفات `module_screen.dart`.
-const Map<String, String> nxAgpeyaBanner = {
-  'prime': 'assets/img/hdr_prime_full.jpg',
-  'terce': 'assets/img/hdr_terce_full.jpg',
-  'sext': 'assets/img/hdr_sext_full.jpg',
-  'none': 'assets/img/hdr_none_full.jpg',
-  'vespers': 'assets/img/hdr_vespers_full.jpg',
-  'compline': 'assets/img/hdr_compline_full.jpg',
-  'veil': 'assets/img/hdr_veil_full.jpg',
-  'midnight': 'assets/img/hdr_night1_full.jpg',
-  'midnight2': 'assets/img/hdr_night2_full.jpg',
-  'midnight3': 'assets/img/hdr_night3_full.jpg',
-};
+/// بانر كل ساعة: البانرات المصمّمة (hdr_*_full.jpg) مش موجودة في الأصول،
+/// فالبانر بياخد نفس صورة الساعة الموجودة (`ap_*.jpg`) — نفس الملف اللي
+/// بيستخدمه module_screen.dart في entryHeaderImage. مفيش أصول جديدة.
+const Map<String, String> nxAgpeyaBanner = nxAgpeyaRoundIcon;
 
 /// ترتيب السواعي زي ما هو في الملف، والقايمة بتتبني منه مباشرة.
 const List<String> nxAgpeyaOrder = [
@@ -603,6 +593,11 @@ class NxAgpeyaScreen extends StatelessWidget {
               p.banner!,
               fit: BoxFit.cover,
               alignment: Alignment.centerLeft,
+              // احتياطي: لو أصل الصورة مش موجود في البناء ما يطلعش مربع فاضي
+              errorBuilder: (_, __, ___) => Container(
+                color: const Color(0xFF0A1526),
+                child: const Icon(Icons.church_rounded, size: 18, color: Color(0xFF20C7E8)),
+              ),
             ),
     ),
   );
@@ -744,15 +739,17 @@ class NxAgpeyaVoiceSheet extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                ClipOval(
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
                                   child: SizedBox(
-                                    width: 38,
-                                    height: 38,
+                                    width: 60,
+                                    height: 35,
                                     child: r.photo == null
                                         ? const ColoredBox(color: Nx.navyCard)
                                         : Image.asset(
                                             r.photo!,
                                             fit: BoxFit.cover,
+                                            alignment: Alignment.center,
                                           ),
                                   ),
                                 ),
