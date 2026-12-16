@@ -23,6 +23,7 @@ import 'package:engilify/newui/v3/progress_v3.dart';
 import 'package:engilify/newui/v3/liturgy_v3.dart';
 import 'package:engilify/newui/v3/setup_v3.dart';
 import 'package:engilify/newui/settings_screen.dart';
+import 'package:engilify/newui/hub.dart';
 import 'package:engilify/tracks.dart';
 import 'package:engilify/highlights.dart';
 import 'package:engilify/commentary.dart';
@@ -468,6 +469,10 @@ void main() {
 
   testWidgets('settings_live', (t) async {
     await shoot(t, const SettingsNxScreen(), 'settings_live');
+  });
+
+  testWidgets('live_hub', (t) async {
+    await shoot(t, const NxHubScreen(), 'live_hub');
   });
 
   testWidgets('splash', (t) async {

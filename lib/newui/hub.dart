@@ -9,6 +9,7 @@ import '../screens/agpeya_screen.dart';
 import '../screens/mangalia_screen.dart';
 import '../screens/psalmody_screen.dart';
 import '../screens/reader_screen.dart';
+import '../liquid_glass.dart';
 import '../tracks.dart';
 import 'about.dart';
 import 'bible_books.dart';
@@ -330,18 +331,18 @@ class _NxHubScreenState extends State<NxHubScreen> {
                         key: const ValueKey('hubpill'),
                         padding: const EdgeInsets.all(5),
                         child: DecoratedBox(
+                          // ماركو ١٦ ديسمبر: الزرار الزجاج مش تعبئة سادة —
+                          // نفس مادة RefGlass بتاعة كل زرار في التطبيق.
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Nx.cyan, Color(0xFF4EA8FF)],
-                            ),
-                            // شكل واحد لكل التابات وفي التبويبين، جوه الشريط
-                            // (ماركو، ١٥ ديسمبر): مفيش استدارة طرف مختلفة.
+                            gradient: RefGlass.fillGradient(),
                             borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Nx.cyan.withValues(alpha: 0.55),
+                              width: RefGlass.rimWidth,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: Nx.cyan.withValues(alpha: 0.35),
+                                color: Nx.cyan.withValues(alpha: 0.18),
                                 blurRadius: 18,
                                 offset: const Offset(0, 6),
                               ),
@@ -384,7 +385,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: on
-                  ? const [Color(0xFF04182E), Color(0xFF123B63)]
+                  ? [Nx.cyan, const Color(0xFF4EA8FF)]
                   : [Colors.white, const Color(0xB3E3ECF7)],
             ).createShader(r),
             child: Icon(
@@ -412,7 +413,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
               style: Nx.uiSmall.copyWith(
                 fontSize: 9,
                 height: 1.12,
-                color: on ? Nx.navyDeep : Nx.ink70,
+                color: on ? Nx.cyan : Nx.ink70,
                 fontWeight: on ? FontWeight.w800 : FontWeight.w600,
               ),
             ),

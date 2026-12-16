@@ -1,4 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+
+import '../../liquid_glass.dart';
+import '../widgets.dart' show NxPressable;
 
 /// الاتجاه البصري الجديد (من صور ماركو المرجعية، ١٦ ديسمبر):
 /// كحلي غامق جدًا كأرضية، كروت كحلية أفتح بحدود سماوية خفيفة، أكسنت سماوي،
@@ -149,19 +154,19 @@ class V3SelectChip extends StatelessWidget {
   final VoidCallback? onTap;
   const V3SelectChip(this.text, {super.key, this.on = false, this.onTap});
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF050505),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: on ? V3.cyan : Colors.white.withValues(alpha: 0.28),
-            width: on ? 1.4 : 1,
+  Widget build(BuildContext context) => NxPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: V3Claude.frosted(
+          radius: 22,
+          on: on,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(text,
+                style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
+                    on ? V3.cyan : V3.ink)),
           ),
         ),
-        child: Text(text,
-            style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
-                on ? V3.cyan : V3.ink)),
       );
 }
 
@@ -188,24 +193,32 @@ class V3Claude extends StatelessWidget {
     this.onTap,
   });
 
+  /// مادة الزرار: زجاج شفاف بنفس وصفة RefGlass بتاعة كل كارت في التطبيق
+  /// (أبيض 0.10 ← 0.05 + حافة أبيض 0.20). مفيش أسود خالص.
   static BoxDecoration shell({double radius = 22, bool on = false}) => BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF0C0D10), Color(0xFF030405)],
-        ),
+        gradient: RefGlass.fillGradient(),
         border: Border.all(
-          color: on ? V3.cyan.withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.32),
-          width: 1,
+          color: on ? V3.cyan.withValues(alpha: 0.55) : RefGlass.border,
+          width: RefGlass.rimWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: (on ? V3.cyan : const Color(0xFF8FA6C4)).withValues(alpha: 0.10),
-            blurRadius: 12,
-            spreadRadius: 1,
+      );
+
+  /// نفس المادة + بلور الخلفية (زجاج مصنفر حقيقي): بيتلف على أي زرار.
+  static Widget frosted({
+    required Widget child,
+    required double radius,
+    bool on = false,
+  }) =>
+      ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: RefGlass.blurSigma,
+            sigmaY: RefGlass.blurSigma,
           ),
-        ],
+          child: DecoratedBox(decoration: shell(radius: radius, on: on), child: child),
+        ),
       );
 
   /// نفس إحساس الزر لكن للصفوف التفاعلية والأرقام.
@@ -215,12 +228,15 @@ class V3Claude extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = on ? V3.cyan : V3.ink;
-    return GestureDetector(
+    return NxPressable(
       onTap: onTap,
-      child: Container(
+      borderRadius: BorderRadius.circular(height / 2),
+      child: frosted(
+        radius: height / 2,
+        on: on,
+        child: Container(
         height: height,
         padding: padding,
-        decoration: shell(radius: height / 2, on: on),
         child: Row(
           mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -232,6 +248,7 @@ class V3Claude extends StatelessWidget {
             if (text.isNotEmpty)
               Text(text, style: V3.ui(fontSize, FontWeight.w600, fg)),
           ],
+        ),
         ),
       ),
     );
@@ -246,13 +263,17 @@ class V3ClaudeRound extends StatelessWidget {
   final VoidCallback? onTap;
   const V3ClaudeRound(this.icon, {super.key, this.size = 40, this.on = false, this.onTap});
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => NxPressable(
         onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: V3Claude.shell(radius: size / 2, on: on),
-          child: Icon(icon, size: size * 0.46, color: on ? V3.cyan : V3.ink),
+        borderRadius: BorderRadius.circular(size / 2),
+        child: V3Claude.frosted(
+          radius: size / 2,
+          on: on,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, size: size * 0.46, color: on ? V3.cyan : V3.ink),
+          ),
         ),
       );
 }
@@ -420,18 +441,14 @@ class V3Round extends StatelessWidget {
   final bool filled;
   const V3Round(this.icon, {super.key, this.size = 38, this.iconSize = 18, this.filled = true});
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: filled
-              ? const LinearGradient(colors: [V3.cyan, Color(0xFF1FA8C8)])
-              : null,
-          color: filled ? null : V3.cyan.withValues(alpha: 0.12),
-          border: filled ? null : Border.all(color: V3.cyan.withValues(alpha: 0.5)),
+  Widget build(BuildContext context) => V3Claude.frosted(
+        radius: size / 2,
+        on: filled,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: iconSize, color: V3.cyan),
         ),
-        child: Icon(icon, size: iconSize, color: filled ? const Color(0xFF04121F) : V3.cyan),
       );
 }
 
