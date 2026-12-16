@@ -29,6 +29,11 @@ String western(String s) => s.replaceAllMapped(
       (m) => '${m.group(0)!.codeUnitAt(0) - 0x0660}',
     );
 
+/// تنظيف طبقة العرض: مفيش مسافة قبل فاصلة/نقطة/قوس، ومفيش مسافة بعد قوس فاتح.
+String tidyPunct(String s) => s
+    .replaceAllMapped(RegExp(r'\s+([،؛:.!؟\)\]])'), (m) => m.group(1)!)
+    .replaceAllMapped(RegExp(r'([\(\[])\s+'), (m) => m.group(1)!);
+
 /// سطر لاتيني جوه نص عربي: بيتعزل LTR كوحدة واحدة عشان ما يتقلبش.
 String ltr(String s) => '\u2066$s\u2069';
 

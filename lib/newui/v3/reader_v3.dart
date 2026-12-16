@@ -142,11 +142,13 @@ class V3Reader extends StatelessWidget {
                               Expanded(
                                 child: RichText(
                                   textDirection: TextDirection.rtl,
-                                  textAlign: TextAlign.justify,
+                                  // من غير justify: مفيش فراغات واسعة بين
+                                  // الكلمات (ملاحظة ماركو ١٦ ديسمبر).
+                                  textAlign: TextAlign.start,
                                   text: TextSpan(
                                     style: (verseStyle ?? V3.scripture)
                                         .copyWith(height: 1.95),
-                                    text: verses[i],
+                                    text: tidyPunct(verses[i]),
                                   ),
                                 ),
                               ),
