@@ -57,11 +57,8 @@ class V3Books extends StatelessWidget {
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
-                    const Spacer(),
-                    Flexible(
-                        flex: 5,
-                        child: V3PillHead(title: title, sub: sub)),
-                    const Spacer(),
+                    Expanded(
+                        child: Center(child: V3PillHead(title: title, sub: sub))),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
                     V3IconBtn(Icons.bookmark_border_rounded, onTap: onBookmarks),
@@ -124,7 +121,7 @@ extension _BooksBody on V3Books {
     return [
       LayoutBuilder(
         builder: (context, c) {
-          const gap = 9.0;
+          const gap = 8.0;
           final w = (c.maxWidth - gap * (cols - 1)) / cols;
           return Wrap(
             spacing: gap,

@@ -55,7 +55,7 @@ class V3Bookmarks extends StatelessWidget {
                             size: 52, onTap: onOpenBible),
                         const SizedBox(height: 12),
                         Text('لسه مفيش علامات', style: V3.ui(15, FontWeight.w700, V3.ink)),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 4),
                         Text(
                             'اضغط أيقونة العلامة أثناء القراءة عشان تحفظ الإصحاح وترجع له بسهولة.',
                             textAlign: TextAlign.center,
@@ -209,7 +209,7 @@ class V3Stats extends StatelessWidget {
                         Text(isolateDigits('${(pct * 100).round()}%'),
                             style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
                       ]),
-                      const SizedBox(height: 9),
+                      const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
@@ -219,7 +219,7 @@ class V3Stats extends StatelessWidget {
                           valueColor: const AlwaysStoppedAnimation(V3.cyan),
                         ),
                       ),
-                      const SizedBox(height: 7),
+                      const SizedBox(height: 8),
                       Text(
                           '${isolateDigits('$readChapters')} من ${arCount(totalChapters, 'أصحاح واحد', 'أصحاحين', 'أصحاحات', 'أصحاحًا')}',
                           style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
@@ -304,7 +304,7 @@ class V3Plan extends StatelessWidget {
                             ]),
                           ),
                         ]),
-                        const SizedBox(height: 11),
+                        const SizedBox(height: 12),
                         Row(children: [
                           V3Claude(
                             text: 'ابدأ الخطة',

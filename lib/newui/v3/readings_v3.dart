@@ -57,15 +57,12 @@ class V3Readings extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 76),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
-                    const Spacer(),
-                    Flexible(
-                        flex: 5,
-                        child: V3PillHead(title: title, sub: sub)),
-                    const Spacer(),
+                    Expanded(
+                        child: Center(child: V3PillHead(title: title, sub: sub))),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
                     V3IconBtn(Icons.bookmark_border_rounded, onTap: onBookmarks),
@@ -156,7 +153,7 @@ class V3Readings extends StatelessWidget {
                       ]),
                     ),
                     ),
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),

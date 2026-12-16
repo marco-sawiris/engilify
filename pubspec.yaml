@@ -1,7 +1,7 @@
 name: engilify
 description: "Engilify - بدل ما تسمع سبوتيفاي اسمع الانجيل"
 publish_to: 'none'
-version: 0.1.44+61
+version: 0.1.45+62
 
 environment:
   sdk: ^3.9.0

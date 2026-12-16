@@ -72,7 +72,7 @@ class V3Chapters extends StatelessWidget {
                   const SizedBox(height: 14),
                   Wrap(
                     spacing: 9,
-                    runSpacing: 9,
+                    runSpacing: 8,
                     children: [
                       for (var i = 1; i <= chapterCount; i++)
                         _ChapterTile(n: i, isRead: read.contains(i), isNext: i == safeNext),
@@ -170,7 +170,7 @@ class V3Module extends StatelessWidget {
                         ),
                         child: Icon(icon, size: 19, color: V3.cyan),
                       ),
-                      const SizedBox(width: 11),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(western(title), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
@@ -224,7 +224,7 @@ class V3Module extends StatelessWidget {
                       ]),
                     ),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),
@@ -320,7 +320,7 @@ class V3Psalmody extends StatelessWidget {
                         const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                       ]),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),

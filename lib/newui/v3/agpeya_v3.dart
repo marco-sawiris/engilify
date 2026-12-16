@@ -64,14 +64,12 @@ class V3Agpeya extends StatelessWidget {
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
-                    const Spacer(),
-                    Flexible(
-                        flex: 5,
-                        child: V3PillHead(
-                            title: 'الأجبية — صلوات السواعي',
-                            sub: 'صوت مسموع',
-                            sound: true)),
-                    const Spacer(),
+                    Expanded(
+                        child: Center(
+                            child: V3PillHead(
+                                title: 'الأجبية',
+                                sub: 'صلوات السواعي · صوت مسموع',
+                                sound: true))),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
                     V3IconBtn(Icons.settings_outlined, onTap: onSettings),
@@ -151,7 +149,7 @@ class V3Agpeya extends StatelessWidget {
                       ]),
                     ),
                     ),
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),

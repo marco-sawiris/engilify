@@ -59,7 +59,7 @@ class V3Mangalia extends StatelessWidget {
                         ),
                         child: const Icon(Icons.library_books_rounded, size: 20, color: V3.cyan),
                       ),
-                      const SizedBox(width: 11),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('مكتبة الكنيسة في مكان واحد',

@@ -79,8 +79,8 @@ class V3FontSheet extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             child: Container(
-            margin: const EdgeInsets.all(10),
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+            margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             decoration: BoxDecoration(
               color: const Color(0xFF07080A),
               borderRadius: BorderRadius.circular(26),
@@ -232,7 +232,7 @@ class V3FontSheet extends StatelessWidget {
                     ]),
                   ),
                 ),
-                const SizedBox(height: 7),
+                const SizedBox(height: 8),
               ],
               const SizedBox(height: 4),
               V3Pressable(
@@ -245,8 +245,14 @@ class V3FontSheet extends StatelessWidget {
                     Expanded(
                         child: Text('تشكيل النص العربي',
                             style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-                    V3ClaudeChip(AppState.tashkeel.value ? 'مفعّل' : 'مقفول',
-                        on: AppState.tashkeel.value),
+                    Text(AppState.tashkeel.value ? 'مفعّل' : 'مقفول',
+                        style: V3.ui(11, FontWeight.w600,
+                            AppState.tashkeel.value ? V3.cyan : V3.ink3)),
+                    const SizedBox(width: 8),
+                    V3Switch(
+                        on: AppState.tashkeel.value,
+                        onTap: () =>
+                            AppState.setTashkeel(!AppState.tashkeel.value)),
                   ]),
                 ),
               ),

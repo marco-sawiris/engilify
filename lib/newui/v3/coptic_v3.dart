@@ -51,7 +51,7 @@ class V3Synaxarium extends StatelessWidget {
                           V3ClaudeChip(arCount(
                               memorials.length, 'تذكار واحد', 'تذكاران', 'تذكارات', 'تذكارًا')),
                         ]),
-                        const SizedBox(height: 9),
+                        const SizedBox(height: 8),
                         for (final m in memorials) ...[
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             const Padding(
@@ -80,7 +80,7 @@ class V3Synaxarium extends StatelessWidget {
                           ),
                           const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                         ]),
-                        const SizedBox(height: 7),
+                        const SizedBox(height: 8),
                         Text(western(e.$2),
                             maxLines: 4,
                             overflow: TextOverflow.ellipsis,

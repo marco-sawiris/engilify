@@ -59,7 +59,7 @@ class V3Liturgy extends StatelessWidget {
                       decoration: V3Claude.row(radius: 16),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         V3ClaudeChip(isolateDigits('${i + 1}')),
-                        const SizedBox(width: 9),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(western(parts[i].$1),
@@ -79,7 +79,7 @@ class V3Liturgy extends StatelessWidget {
                         const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                       ]),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),

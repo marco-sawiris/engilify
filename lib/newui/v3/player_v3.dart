@@ -118,7 +118,7 @@ class V3Player extends StatelessWidget {
                           child: Icon(q.$3 ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
                               size: 15, color: V3.cyan),
                         ),
-                        const SizedBox(width: 9),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(western(q.$1),
                               maxLines: 1,
@@ -130,7 +130,7 @@ class V3Player extends StatelessWidget {
                         Text(isolateDigits(q.$2), style: V3.ui(10, FontWeight.w500, V3.ink3)),
                       ]),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),

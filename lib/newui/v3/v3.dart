@@ -510,9 +510,11 @@ class V3PillHead extends StatelessWidget {
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.
             Flexible(
               child: Text(title,
-                  maxLines: 2,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: V3.ui(15, FontWeight.w700, V3.ink, h: 1.3)),
+                  style: V3.ui(15, FontWeight.w700, V3.ink, h: 1.45)),
             ),
             const SizedBox(width: 5),
             const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.ink2),
@@ -603,14 +605,14 @@ class V3Home extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 88),
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 88),
                 children: [
                   // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
                   // كل جزء مرن عشان مايحصلش تراكب على أي عرض شاشة.
                   Row(children: [
                     const V3Cross(size: 19),
                     const SizedBox(width: 6),
-                    Text(kAppName, style: V3.ui(21, FontWeight.w800, V3.ink)),
+                    Text(kAppName, style: V3.ui(21, FontWeight.w800, V3.ink, h: 1.5)),
                     const SizedBox(width: 10),
                     Flexible(
                       child: FittedBox(
@@ -631,9 +633,9 @@ class V3Home extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 9),
+                    const SizedBox(width: 8),
                     const Icon(Icons.notifications_none_rounded, size: 20, color: V3.ink2),
-                    const SizedBox(width: 9),
+                    const SizedBox(width: 8),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 12),
@@ -670,10 +672,10 @@ class V3Home extends StatelessWidget {
                       ),
                     ]),
                   ),
-                  const SizedBox(height: 11),
+                  const SizedBox(height: 12),
                   Text('أقسام التطبيق الرئيسية',
                       style: V3.ui(15, FontWeight.w700, V3.ink)),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 8),
                   for (var r = 0; r < 2; r++) ...[
                     Row(children: [
                       for (var c = 0; c < 2; c++) ...[
@@ -690,10 +692,10 @@ class V3Home extends StatelessWidget {
                     ]),
                     if (r == 0) const SizedBox(height: 10),
                   ],
-                  const SizedBox(height: 11),
+                  const SizedBox(height: 12),
                   Text('تابع الاستماع والقراءة',
                       style: V3.ui(15, FontWeight.w700, V3.ink)),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 8),
                   GestureDetector(
                     onTap: onContinue,
                     child: Container(
@@ -716,7 +718,7 @@ class V3Home extends StatelessWidget {
                               valueColor: const AlwaysStoppedAnimation(V3.cyan),
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           Text(isolateDigits(continueMeta), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                         ]),
                       ),
@@ -785,6 +787,46 @@ class V3IconBtn extends StatelessWidget {
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 12, pressed: p),
         child: Icon(icon, size: iconSize, color: color),
+      ),
+    );
+  }
+}
+
+
+/// مفتاح تشغيل/قفل بمادة كلود: مسار ٤٤×٢٦، مقبض دائري بيتحرك.
+class V3Switch extends StatelessWidget {
+  final bool on;
+  final VoidCallback? onTap;
+  const V3Switch({super.key, required this.on, this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return V3Pressable(
+      onTap: onTap,
+      builder: (p) => AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        width: 46,
+        height: 26,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: on ? V3.cyan.withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
+              color: on ? V3.cyan.withValues(alpha: 0.75) : V3.cardLine),
+        ),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          alignment: on ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+          child: Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(
+              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.55),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
       ),
     );
   }

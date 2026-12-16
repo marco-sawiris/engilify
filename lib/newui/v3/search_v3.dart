@@ -50,7 +50,7 @@ class V3Search extends StatelessWidget {
                     decoration: V3Claude.shell(radius: 23, on: true),
                     child: Row(children: [
                       const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
-                      const SizedBox(width: 9),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(query, style: V3.ui(13, FontWeight.w600, V3.ink)),
                       ),
@@ -81,7 +81,7 @@ class V3Search extends StatelessWidget {
                           const Spacer(),
                           const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                         ]),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 4),
                         Text(h.$4,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
