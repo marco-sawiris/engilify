@@ -173,6 +173,7 @@ void main() {
             bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg'));
       }
       screen = V3Books(
+        layout: 'grid',
         sub: '${nt.length} سفرًا · العهد الجديد',
         books: nt.take(9).toList(),
       );
@@ -687,10 +688,12 @@ void main() {
         'live_agpeya_playing');
   });
 
-  testWidgets('live_books_grid', (t) async {
-    await shoot(t, const V3BooksPage(), 'live_books_grid', setup: () async {
-      AppState.setBooksLayout('grid');
-    });
+  testWidgets('live_books_shapes', (t) async {
+    for (final l in ['compact', 'grid', 'squares', 'list']) {
+      await shoot(t, const V3BooksPage(), 'live_books_$l', setup: () async {
+        AppState.setBooksLayout(l);
+      });
+    }
   });
 
   testWidgets('live_font_sheet', (t) async {

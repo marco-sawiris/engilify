@@ -206,7 +206,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 ]),
               ]),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
             Expanded(
               child: _loading
                   ? const Center(
@@ -215,16 +215,12 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       ? Center(
                           child: Text('مفيش أجزاء للساعة دي',
                               style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
-                      : LayoutBuilder(
-                          builder: (context, box) => SingleChildScrollView(
+                      : SingleChildScrollView(
                           controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
-                          child: ConstrainedBox(
-                            constraints:
-                                BoxConstraints(minHeight: box.maxHeight - 16),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
                             Container(
                               padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
                               decoration: V3.card(strong: true),
@@ -257,8 +253,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             ),
                           ]),
                           ),
-                        ),
-                        ),
             ),
             // التنقل بين الأجزاء
             Padding(

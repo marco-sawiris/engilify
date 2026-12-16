@@ -12,8 +12,9 @@ class V3Books extends StatelessWidget {
   final int tab; // 0 العهد القديم، 1 العهد الجديد
   final String searchHint;
 
-  /// عرض الأسفار: شبكة مربعات (زي القديم) أو قائمة صفوف — من الإعدادات.
-  final bool grid;
+  /// عرض الأسفار: list / compact (مستطيلات ٢ في السطر) / grid (٣) / squares (٤).
+  final String layout;
+  final ValueChanged<String>? onLayout;
   const V3Books({
     super.key,
     this.title = 'الكتاب المقدس',
@@ -21,7 +22,8 @@ class V3Books extends StatelessWidget {
     this.books = const [],
     this.tab = 1,
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
-    this.grid = false,
+    this.layout = 'list',
+    this.onLayout,
     this.onBack,
     this.onTab,
     this.onBook,
@@ -91,36 +93,9 @@ class V3Books extends StatelessWidget {
                       active: tab,
                       onPick: onTab),
                   const SizedBox(height: 14),
-                  if (grid)
-                    LayoutBuilder(
-                      builder: (context, c) {
-                        const gap = 9.0;
-                        final w = (c.maxWidth - gap) / 2;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            for (var bi = 0; bi < books.length; bi++)
-                              SizedBox(
-                                width: w,
-                                child: V3Pressable(
-                                  onTap: onBook == null ? null : () => onBook!(bi),
-                                  builder: (pressed) => _BookTile(books[bi],
-                                      pressed: pressed),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    )
-                  else
-                    for (var bi = 0; bi < books.length; bi++) ...[
-                      V3Pressable(
-                        onTap: onBook == null ? null : () => onBook!(bi),
-                        builder: (pressed) => _BookRow(books[bi], pressed: pressed),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
+                  _LayoutBar(layout: layout, onPick: onLayout),
+                  const SizedBox(height: 12),
+                  ..._booksBody(),
                 ],
               ),
             ),
@@ -130,6 +105,127 @@ class V3Books extends StatelessWidget {
       ),
     );
   }
+}
+
+
+extension _BooksBody on V3Books {
+  List<Widget> _booksBody() {
+    if (layout == 'list') {
+      return [
+        for (var bi = 0; bi < books.length; bi++) ...[
+          V3Pressable(
+            onTap: onBook == null ? null : () => onBook!(bi),
+            builder: (pressed) => _BookRow(books[bi], pressed: pressed),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ];
+    }
+    final cols = switch (layout) {
+      'compact' => 2,
+      'grid' => 3,
+      'squares' => 4,
+      _ => 2,
+    };
+    final onImage = layout != 'list';
+    return [
+      LayoutBuilder(
+        builder: (context, c) {
+          const gap = 9.0;
+          final w = (c.maxWidth - gap * (cols - 1)) / cols;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (var bi = 0; bi < books.length; bi++)
+                SizedBox(
+                  width: w,
+                  child: V3Pressable(
+                    onTap: onBook == null ? null : () => onBook!(bi),
+                    builder: (pressed) => _BookTile(books[bi],
+                        pressed: pressed, cols: cols, nameOnImage: onImage),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    ];
+  }
+}
+
+/// شريط أشكال العرض الأربعة (مستطيلات ٢ / قائمة / مربعات ٤ / مصغّرات ٣).
+class _LayoutBar extends StatelessWidget {
+  final String layout;
+  final ValueChanged<String>? onPick;
+  const _LayoutBar({required this.layout, this.onPick});
+  static const _kinds = ['compact', 'list', 'squares', 'grid'];
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      for (final k in _kinds) ...[
+        V3Pressable(
+          onTap: onPick == null ? null : () => onPick!(k),
+          builder: (p) => Container(
+            width: 38,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: layout == k ? V3.cyan.withValues(alpha: 0.14) : null,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: layout == k ? V3.cyan.withValues(alpha: 0.55) : V3.cardLine),
+            ),
+            child: CustomPaint(
+              size: const Size(16, 16),
+              painter: _GlyphPainter(k, layout == k ? V3.cyan : V3.ink3),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+      ],
+    ]);
+  }
+}
+
+class _GlyphPainter extends CustomPainter {
+  final String kind;
+  final Color color;
+  _GlyphPainter(this.kind, this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = color;
+    void r(double x, double y, double w, double h) =>
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h),
+            const Radius.circular(1.2)), p);
+    if (kind == 'compact') {
+      // مستطيلين عريضين، واحد فوق التاني
+      r(0, 1, size.width, 6);
+      r(0, 9, size.width, 6);
+    } else if (kind == 'list') {
+      // ٣ صفوف رفيعة
+      for (var i = 0; i < 3; i++) {
+        r(0, i * 6.0, size.width, 3.4);
+      }
+    } else if (kind == 'squares') {
+      // ٤ مربعات ٢×٢ كبيرة
+      r(0, 0, 7, 7);
+      r(9, 0, 7, 7);
+      r(0, 9, 7, 7);
+      r(9, 9, 7, 7);
+    } else {
+      // مصغّرات ٣×٣
+      for (var y = 0; y < 3; y++) {
+        for (var x = 0; x < 3; x++) {
+          r(x * 5.6, y * 5.6, 4.2, 4.2);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlyphPainter old) =>
+      old.kind != kind || old.color != color;
 }
 
 class _BookRow extends StatelessWidget {
@@ -181,21 +277,28 @@ class _BookRow extends StatelessWidget {
   }
 }
 
-/// مربع السفر في وضع الشبكة: صورة السفر فوق، الاسم وعدد الأصحاحات تحت.
+/// كارت السفر في أوضاع الشبكة: ٢ مستطيلات / ٣ مصغّرات / ٤ مربعات.
+/// الاسم بيتكتب فوق الصورة نفسها من غير شريط كحلي تحتها.
 class _BookTile extends StatelessWidget {
   final (String, int, bool, String) b;
   final bool pressed;
-  const _BookTile(this.b, {this.pressed = false});
+  final int cols;
+  final bool nameOnImage;
+  const _BookTile(this.b,
+      {this.pressed = false, this.cols = 2, this.nameOnImage = true});
 
   @override
   Widget build(BuildContext context) {
+    final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
+    final nameSize = switch (cols) { 2 => 13.0, 3 => 11.0, _ => 9.0 };
+    final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
     return Container(
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
       clipBehavior: Clip.antiAlias,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Image.asset(
+      child: AspectRatio(
+        aspectRatio: ratio,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset(
             b.$4,
             fit: BoxFit.cover,
             alignment: Alignment.centerLeft,
@@ -204,25 +307,42 @@ class _BookTile extends StatelessWidget {
               child: const Icon(Icons.menu_book_rounded, size: 22, color: V3.cyan),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(b.$1,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: V3.ui(12, FontWeight.w700, V3.ink)),
-            const SizedBox(height: 3),
-            Row(children: [
-              Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
-                  style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
-              const Spacer(),
-              if (b.$3)
-                const Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
+          // تعتيم سفلي خفيف باشر الاسم يتقري، من غير شريط كحلي
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  V3.ground.withValues(alpha: 0.10),
+                  V3.ground.withValues(alpha: 0.88),
+                ],
+                stops: const [0.45, 0.7, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: 5,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(b.$1,
+                  maxLines: cols >= 4 ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: V3.ui(nameSize, FontWeight.w700, V3.ink, h: 1.35)),
+              if (cols <= 3)
+                Row(children: [
+                  Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
+                      style: V3.ui(chapSize, FontWeight.w500, V3.ink3)),
+                  const Spacer(),
+                  if (b.$3)
+                    const Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
+                ]),
             ]),
-          ]),
-        ),
-      ]),
+          ),
+        ]),
+      ),
     );
   }
 }

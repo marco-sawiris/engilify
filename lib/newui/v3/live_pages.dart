@@ -422,7 +422,8 @@ class _V3BooksPageState extends State<V3BooksPage> {
     return ValueListenableBuilder<String>(
       valueListenable: AppState.booksLayout,
       builder: (context, layout, _) => V3Books(
-      grid: layout == 'grid',
+      layout: layout,
+      onLayout: AppState.setBooksLayout,
       title: 'الكتاب المقدس',
       sub: arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا') +
           (ot ? ' · العهد القديم' : ' · العهد الجديد'),
