@@ -21,6 +21,8 @@ import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/coptic_v3.dart';
 import 'package:engilify/newui/v3/progress_v3.dart';
 import 'package:engilify/newui/v3/liturgy_v3.dart';
+import 'package:engilify/newui/v3/setup_v3.dart';
+import 'package:engilify/tracks.dart';
 import 'package:engilify/highlights.dart';
 import 'package:engilify/commentary.dart';
 import 'package:engilify/screens/psalmody_screen.dart' show kPsalmodyCategoryIcon;
@@ -437,6 +439,30 @@ void main() {
       );
     });
     await shoot(t, screen, 'liturgy');
+  });
+
+  testWidgets('setup', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      await AppState.init();
+      final bg = AppState.bgById(AppState.bgId.value);
+      var amb = 'بدون صوت';
+      for (final a in AppState.ambients) {
+        if (a.id == AppState.ambientId.value) amb = a.label;
+      }
+      final tr = tracks.firstWhere((x) => x.bookName != null);
+      screen = V3Setup(
+        bgLabel: bg?.label ?? AppState.bgId.value,
+        bgAsset: bg?.asset,
+        bgIsVideo: bg?.video != null,
+        ambientLabel: amb,
+        readerLabel: tr.subtitle,
+        willReadLabel: '${tr.bookName} ${tr.chapter ?? 1}',
+        fontPercent: (AppState.fontScale.value * 100).round(),
+      );
+    });
+    await shoot(t, screen, 'setup');
   });
 
   testWidgets('splash', (t) async {
