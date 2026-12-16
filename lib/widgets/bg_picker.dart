@@ -146,8 +146,10 @@ class BgPickerState extends State<BgPicker> {
                 ['sky', 'السماء والغيوم'],
                 ['sea', 'البحر والمية'],
                 ['rain', 'المطر'],
+                ['storm', 'العواصف'],
                 ['nature', 'الجبال والغابات'],
                 ['night', 'الليل والنجوم'],
+                ['warm', 'دافي'],
                 ['places', 'الأماكن'],
                 ['', 'غير مصنّف'],
               ])
@@ -162,7 +164,17 @@ class BgPickerState extends State<BgPicker> {
   /// شريط أفقي من مربعات صغيرة متجاورة، مرتبة بالمجموعات (من غير فواصل ولا عناوين) ومن غير أسماء.
   Widget _stripView(List<BgTheme> pics) {
     const t = 78.0;
-    const order = ['sky', 'sea', 'rain', 'nature', 'night', 'places', ''];
+    const order = [
+      'sky',
+      'sea',
+      'rain',
+      'storm',
+      'nature',
+      'night',
+      'warm',
+      'places',
+      '',
+    ];
     return ValueListenableBuilder<String>(
       valueListenable: AppState.bgId,
       builder: (context, sel, _) {

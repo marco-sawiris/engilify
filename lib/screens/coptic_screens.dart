@@ -5,10 +5,9 @@ import '../content/daily_readings.dart';
 import '../feasts.dart';
 import '../reading_plan.dart' show arNum, arDigitsIn, uiNum;
 import '../widgets.dart';
-import '../newui/widgets.dart' show NxGlassIconButton, NxPressable;
+import '../newui/widgets.dart' show NxGlassIconButton, NxPressable, NxGlowBackdrop;
 import '../newui/tokens.dart' show Nx;
 
-const _bgDark = Color(0xFF030711);
 const _line = Color(0x3D267AFF);
 
 Widget _dayBar(DateTime d, String coptic, VoidCallback prev, VoidCallback next) {
@@ -66,8 +65,8 @@ class _SynaxariumScreenState extends State<SynaxariumScreen> {
     final cop = '${uiNum(c.$1)} ${FeastDay.copticMonths[c.$2 - 1]} ${uiNum(c.$3)}';
     final e = _day?.synaxariumEntries ?? const <(String, String)>[];
     final memorials = _day?.synaxariumMemorials ?? const <String>[];
-    return Scaffold(
-      backgroundColor: _bgDark,
+    return NxGlowBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(children: [
           const TopBar(title: 'السنكسار'),
@@ -108,7 +107,7 @@ class _SynaxariumScreenState extends State<SynaxariumScreen> {
           ),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -126,8 +125,8 @@ class CopticCalendarScreen extends StatelessWidget {
         .where((f) => !f.g.isBefore(t))
         .take(14)
         .toList();
-    return Scaffold(
-      backgroundColor: _bgDark,
+    return NxGlowBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(children: [
           const TopBar(title: 'التقويم القبطي'),
@@ -165,6 +164,6 @@ class CopticCalendarScreen extends StatelessWidget {
           ),
         ]),
       ),
-    );
+    ));
   }
 }

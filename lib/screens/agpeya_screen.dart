@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -11,7 +10,8 @@ import '../content/registry.dart';
 import '../content/store.dart';
 import '../widgets.dart';
 import 'module_screen.dart';
-import '../newui/widgets.dart' show NxGlassCard, NxGlassIconButton, NxPressable;
+import '../newui/widgets.dart' show NxGlassCard, NxGlassIconButton, NxPressable, NxGlowBackdrop;
+import '../newui/reader_card.dart' show NxReaderCard;
 import '../newui/tokens.dart' show Nx;
 import '../liquid_glass.dart' show RefGlass;
 
@@ -39,21 +39,9 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
     _Reader('ساتر ميخائيل', 'assets/img/reader_sater.jpg'),
   ];
   int _sel = 0;
-  double _from = 0; // الرتبة اللي الحركة بدأت منها (ممكن تكون كسرية)
-  late final AnimationController _dock = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 320), value: 1);
-
-  double get _dockT => Curves.easeOutCubic.transform(_dock.value);
-  double get _dockPos => _from + (_sel - _from) * _dockT;
-
   void _pick(int i) {
     if (i == _sel) return;
-    final p = _dockPos;
-    setState(() {
-      _from = p;
-      _sel = i;
-    });
-    _dock.forward(from: 0);
+    setState(() => _sel = i);
   }
   final _q = TextEditingController();
   final Set<String> _have = {};
@@ -166,7 +154,6 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
 
   @override
   void dispose() {
-    _dock.dispose();
     _q.dispose();
     super.dispose();
   }
@@ -247,11 +234,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
 
     return Scaffold(
       backgroundColor: const Color(0xFF04122A),
-      body: SectionBackdrop(
-          asset: kAgpeyaSectionBg,
-          blur: 4,
-          veil: const Color(0x1F030711),
-          scrim: const [Color(0xC4030711), Color(0x99030711), Color(0xAD030711), Color(0xE6030711)],
+      body: NxGlowBackdrop(
           child: SafeArea(
         child: Column(
           children: [
@@ -264,7 +247,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                   const SizedBox(height: 22),
                   _readersHeader(fg),
                   const SizedBox(height: 12),
-                  _readersRow(),
+                  _readersGrid(),
                   const SizedBox(height: 20),
                   NxGlassCard(
                     radius: Nx.rCard,
@@ -449,133 +432,30 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
         ],
       );
 
-  // صفّ الرواة بقى دوك (ماركو، ١٢ ديسمبر): الدواير قريبة من بعض،
-  // والمختار بيروح نص الصف وهو الأكبر، واللي جنبه بيصغر بالمسافة زي
-  // دوك الماك. الحركة كلها على التحديد بس، ومفيش أي حاجة بتتحرك مع
-  // التمرير.
-  static const List<double> _dockScale = [1.15, 0.68, 0.55, 0.46, 0.40, 0.36];
-
-  /// معامل التكبير على مسافة [d] عن المختار، بيمشي بين القيم بالتدريج
-  /// عشان الانتقال يبقى ناعم.
-  double _dockAt(double d) {
-    final i = d.floor().clamp(0, _dockScale.length - 1);
-    final j = (i + 1).clamp(0, _dockScale.length - 1);
-    final f = (d - i).clamp(0.0, 1.0);
-    return _dockScale[i] + (_dockScale[j] - _dockScale[i]) * f;
+  // قايمة القرّاء: نفس كارت القارئ الموحّد (مستطيل زجاج + صورة مربعة صغيرة).
+  // ماركو (١٣ ديسمبر): الكروت الدايرة اتشالت من هنا كمان.
+  Widget _readersGrid() {
+    const gap = 8.0;
+    final n = readers.length;
+    return Column(
+      children: [
+        for (var r = 0; r < n; r++) ...[
+          if (r > 0) const SizedBox(height: gap),
+          _readerCard(r),
+        ],
+      ],
+    );
   }
 
-  Widget _readersRow() {
-    const band = 68.0; // أقصى قطر للدايرة، وكل الدواير على نفس المحور
-    const gap = 2.0;
-    const base = 58.0;
-    return SizedBox(
-      height: 104,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final vw = c.maxWidth;
-          final n = readers.length;
-          final half = n / 2;
-          // مسافة مركز كل رتبة عن المركز، بتراكم أنصاف الأقطار + الفاصل.
-          final cum = <double>[0];
-          for (var k = 1; k <= 6; k++) {
-            cum.add(cum[k - 1] + base * _dockAt(k - 1) / 2 + gap + base * _dockAt(k.toDouble()) / 2);
-          }
-          double at(double u) {
-            final i = u.floor().clamp(0, cum.length - 1);
-            final j = (i + 1).clamp(0, cum.length - 1);
-            final f = (u - i).clamp(0.0, 1.0);
-            return cum[i] + (cum[j] - cum[i]) * f;
-          }
-
-          // رتبة الدايرة i بالنسبة لاختيار p، في المدى [-n/2, n/2). عدد
-          // الرتب = عدد القراء بالظبط، فكل قارئ بيظهر مرة واحدة ومفيش حد مخفي.
-          double slot(int i, double p) {
-            var d = (i - p + half) % n;
-            if (d < 0) d += n;
-            return d - half;
-          }
-
-          return AnimatedBuilder(
-            animation: _dock,
-            builder: (context, _) {
-              final t = _dockT;
-              final beads = <Widget>[];
-              var label = _sel;
-              var bestU = 1e9;
-              for (var i = 0; i < n; i++) {
-                final from = slot(i, _from);
-                final to = slot(i, _sel.toDouble());
-                final delta = to - from;
-                double c;
-                double op;
-                if (delta.abs() <= 3) {
-                  c = from + delta * t;
-                  op = 1;
-                } else {
-                  // دايرة واحدة بس بتلف من طرف للتاني في كل خطوة: بتختفي
-                  // عند الطرف اللي طالعة منه وبتظهر عند الطرف التاني،
-                  // فمفيش نسختين منها على الشاشة في نفس اللحظة.
-                  if (t < 0.5) {
-                    c = from;
-                    op = 1 - t * 2;
-                  } else {
-                    c = to;
-                    op = t * 2 - 1;
-                  }
-                }
-                final u = c.abs();
-                final size = base * _dockAt(u);
-                if (op > 0.5 && u < bestU) {
-                  bestU = u;
-                  label = i;
-                }
-                if (op <= 0.001) continue;
-                // RTL: اللي بعده في الترتيب على الشمال.
-                final x = vw / 2 - c.sign * at(u);
-                beads.add(Positioned(
-                  // مفتاح ثابت عشان الدايرة تفضل هي هي لما ترتيبها يتغيّر،
-                  // فالصورة ما تتحمّلش من الأول كل مرة.
-                  key: ValueKey<int>(i),
-                  left: x - size / 2,
-                  top: (band - size) / 2,
-                  width: size,
-                  height: size,
-                  child: Opacity(
-                    opacity: op.clamp(0.0, 1.0),
-                    child: ReaderCircle(
-                      name: readers[i].name,
-                      image: readers[i].image,
-                      selected: i == _sel,
-                      size: size,
-                      onTap: () => _pick(i),
-                    ),
-                  ),
-                ));
-              }
-              return Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  ...beads,
-                  // اسم الراوي المختار بس، تحت المختار اللي في النص.
-                  Positioned(
-                    left: (vw / 2 - 90).clamp(0.0, math.max(0.0, vw - 180)),
-                    top: band + 4,
-                    width: 180,
-                    child: Text(
-                      readers[label].name,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: Colors.white, fontSize: 11, height: 1.25, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              );
-            },
-          );
-        },
-      ),
+  Widget _readerCard(int i) {
+    final slug = kAgpeyaReaderSlug[readers[i].name];
+    final count = slug == null ? 0 : (kAgpeyaFiles[slug]?.length ?? 0);
+    return NxReaderCard(
+      name: readers[i].name,
+      image: readers[i].image ?? '',
+      recordings: count,
+      selected: i == _sel,
+      onTap: () => _pick(i),
     );
   }
 
@@ -779,81 +659,6 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
     );
   }
 }
-
-/// قارئ في دايرة: صورة أو أول حرف من الاسم، المختار بيتوهج سيان.
-class ReaderCircle extends StatelessWidget {
-  final String name;
-  final String? image;
-  final bool selected;
-  final double size;
-  final VoidCallback onTap;
-  const ReaderCircle({
-    super.key,
-    required this.name,
-    this.image,
-    required this.selected,
-    this.size = 58,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return NxPressable(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: navy,
-          // ماركو (١٢ ديسمبر): مفيش لبني في التحديد. المختار حلقته بيضا
-          // (Nx.ink) وهالته ظل أسود، وغير المختار صورة أبيض وأسود.
-          border: Border.all(
-              color: selected ? Nx.ink : Colors.white.withValues(alpha: 0.22),
-              width: selected ? 2.2 : 1.1),
-          boxShadow: selected
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.34), blurRadius: 12, spreadRadius: 1)]
-              : null,
-        ),
-        child: ClipOval(
-          child: SizedBox.expand(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: selected ? 1.0 : 0.0),
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              builder: (context, t, _) => ColorFiltered(
-                colorFilter: ColorFilter.matrix(_grey(t)),
-                child: image != null
-                    ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial())
-                    : _initial(),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// مصفوفة تشبّع للصورة: t=1 ألوان كاملة، t=0 أبيض وأسود.
-  static List<double> _grey(double t) {
-    const r = 0.2126, g = 0.7152, b = 0.0722;
-    final i = 1 - t;
-    return <double>[
-      r * i + t, g * i, b * i, 0, 0,
-      r * i, g * i + t, b * i, 0, 0,
-      r * i, g * i, b * i + t, 0, 0,
-      0, 0, 0, 1, 0,
-    ];
-  }
-
-  Widget _initial() => Center(
-        child: Text(name.replaceFirst('القمص ', '').characters.first,
-            style: TextStyle(
-                color: selected ? Nx.ink : Colors.white70, fontSize: 26, fontWeight: FontWeight.w700)),
-      );
-}
-
 
 /// صلاة الساعة الحالية للرئيسية: (اسم الصلاة من الـregistry، وقتها).
 /// نفس اختيار شاشة الأجبية بالظبط — مصدر واحد.

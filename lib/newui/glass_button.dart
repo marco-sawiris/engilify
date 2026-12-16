@@ -2070,10 +2070,17 @@ class NxPressSurface extends StatefulWidget {
     this.ink,
     this.selected = false,
     this.radius,
+    this.mode = NxGlassMode.bare,
+    this.gloss = NxGloss.rim,
   });
 
   final String? label;
   final IconData? icon;
+
+  /// مادة الزر: bare = شفاف بحافة ولمعة بس (الافتراضي لكل أزرار التطبيق)،
+  /// full = بجسم زجاجي أبيض باين (ماركو، ١٥ ديسمبر: أزرار القرّاء).
+  final NxGlassMode mode;
+  final NxGloss gloss;
 
   /// محتوى مخصص (بلاطة/كارت). لو موجود، الاسم والأيقونة بيتجاهلوا.
   final Widget? child;
@@ -2167,8 +2174,8 @@ class _NxPressSurfaceState extends State<NxPressSurface>
                 em: widget.em,
                 // النمط الموحّد لكل أزرار التطبيق (ماركو، ١٢ ديسمبر): جسم
                 // شفاف من غير أي تعبئة بيضاء في أي حالة، واللمعة على الحرف بس.
-                mode: NxGlassMode.bare,
-                gloss: NxGloss.rim,
+                mode: widget.mode,
+                gloss: widget.gloss,
                 showRim: true,
                 showSoftShadow: true,
                 whiteBlend: BlendMode.srcOver,

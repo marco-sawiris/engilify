@@ -11,7 +11,7 @@ import 'daily_readings_screen.dart';
 import 'liturgy_screen.dart';
 import 'module_screen.dart';
 import 'psalmody_screen.dart';
-import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard, NxGlowBackdrop;
 import '../newui/tokens.dart' show Nx;
 
 /// المنجلية: مكتبة الكنيسة. آية اليوم وقراءات اليوم فوق، وبعدهم صفوف الكتب.
@@ -30,8 +30,7 @@ class MangaliaScreen extends StatelessWidget {
         ];
 
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -292,8 +291,7 @@ class _GroupScreen extends StatelessWidget {
     final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [

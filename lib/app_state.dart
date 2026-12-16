@@ -25,14 +25,16 @@ class ScriptureFont {
 /// الترتيب هو ترتيب الشرائح في شيت الخط: الأول Cairo، التاني Amiri،
 /// التالت Almarai (قرار ماركو). الليبلات موضعية: النمط الأول/الثاني/…،
 /// فإضافة عيلة رابعة بتاخد «النمط الرابع» لوحدها.
+/// خطوط النص الكتابي. الأميري أول واحد وهو الافتراضي في كل شاشات
+/// القراءة (ماركو، ١٣ ديسمبر: «الأقرب لشكل الكتاب المقدس»)، والباقي اختيارات.
 const List<ScriptureFont> _scriptureFonts = [
+  ScriptureFont('amiri', 'Amiri', [(400, 'عادي'), (700, 'عريض')]),
   ScriptureFont('cairo', 'Cairo', [
     (400, 'عادي'),
     (500, 'متوسط'),
     (700, 'عريض'),
     (800, 'عريض جدًا'),
   ]),
-  ScriptureFont('amiri', 'Amiri', [(400, 'عادي'), (700, 'عريض')]),
   ScriptureFont('almarai', 'Almarai', [
     (400, 'عادي'),
     (700, 'عريض'),
@@ -335,9 +337,11 @@ class AppState {
   }
 
   /// خلفية التطبيق الثابتة (كل الشاشات ما عدا القراءة). اختيار المستخدم من خيارات القراءة بيأثر على شاشة القراءة بس.
-  /// خلفية التطبيق الأساسية. مش ثابتة عشان الرندر يقدر يبدّلها في الاختبار.
-  static String baseBgId = 'v-appglow';
-  static BgTheme baseBg() => bgById(baseBgId);
+  /// خلفية التطبيق الأساسية: اللي المستخدم اختاره من الإعدادات (bgId)، وإلا
+  /// الافتراضي. [baseBgId] تجاوز للرندرات والاختبارات بس (null = اختيار المستخدم).
+  /// قبل كده كانت قيمة ثابتة 'v-appglow'، فاختيار الخلفية كان بيتحفظ ومابيتعرضش.
+  static String? baseBgId;
+  static BgTheme baseBg() => bgById(baseBgId ?? bgId.value);
 
   static BgTheme bgById(String id) => backgrounds.firstWhere(
     (b) => b.id == id,

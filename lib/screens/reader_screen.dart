@@ -155,6 +155,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// الليستة بتتبع الصوت لحد ما المستخدم يسحب بإيده؛ وقتها يظهر زرار الرجوع للآية الحالية.
   bool _following = true;
 
+  /// آخر مرة المستخدم سحب بإيده. المتابعة بتقف ٣ ثواني بعدها وبعدين ترجع
+  /// لوحدها (ماركو، ١٣ ديسمبر).
+  DateTime? _userScrolledAt;
+  static const Duration _followPause = Duration(seconds: 3);
+
   @override
   void initState() {
     super.initState();
@@ -210,9 +215,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return 0;
   }
 
+  /// الصوت الحالي بيتشغّل من ملف محلي (محمّل أوفلاين) ولا ستريم؟
+  /// التنقل جوه الملف على السيرفرات اللي عندنا مستحيل لأنها مابتسمحش بـRange.
+  bool _localSource = false;
+
   Future<void> _initAudio() async {
     final a = ReaderAudio();
     _audio = a;
+    final src = widget.track!.audio;
+    _localSource =
+        !src.startsWith('http') || await OfflineStore.existing(src) != null;
     // الاشتراك قبل التحميل: الحدث بيطلع وقت setSource، ولو اتسجّل بعده بيفوت والمدة تفضل صفر
     a.player.onDurationChanged.listen((d) {
       if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
@@ -551,6 +563,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _activePara = para;
         _pos = p;
       });
+      if (!_following && verse >= 0) {
+        // وقفة ٣ ثواني بعد سحب المستخدم، وبعدها المتابعة ترجع لوحدها.
+        final at = _userScrolledAt;
+        if (at != null && DateTime.now().difference(at) >= _followPause) {
+          setState(() {
+            _following = true;
+            _userScrolledAt = null;
+          });
+        }
+      }
       if (changedVerse && verse >= 0 && _following) _scrollTo(verse);
       if (changedVerse && verse >= 0 && !_following) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -591,22 +613,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       var ctx = _keys[verse]?.currentContext;
       if (ctx == null && _scroll.hasClients && _verses.isNotEmpty) {
-        // الآية بعيدة وما اتبنتش لسه: نقرّب بالنسبة ثم نضبط.
+        // الآية بعيدة وما اتبنتش لسه: نقرّب بالنسبة (بحركة مش قفزة) ثم نضبط.
         final frac = verse / _verses.length;
-        _scroll.jumpTo(
-          (_scroll.position.maxScrollExtent * frac).clamp(
-            0,
-            _scroll.position.maxScrollExtent,
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 60));
+        final target = (_scroll.position.maxScrollExtent * frac)
+            .clamp(0.0, _scroll.position.maxScrollExtent);
+        _scroll.animateTo(target,
+            duration: const Duration(milliseconds: 180), curve: Curves.easeOut);
+        await Future<void>.delayed(const Duration(milliseconds: 200));
         ctx = _keys[verse]?.currentContext;
       }
       if (ctx != null && ctx.mounted) {
+        // الآية في نص الشاشة، وبحركة ناعمة (ماركو، ١٣ ديسمبر).
         Scrollable.ensureVisible(
           ctx,
-          alignment: AppState.focusMode.value ? 0.5 : 0.35,
-          duration: const Duration(milliseconds: 450),
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 420),
           curve: Curves.easeOut,
         );
       }
@@ -747,6 +768,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _posSub?.cancel();
     _completeSub?.cancel();
     _sleepTimer?.cancel();
+    _hintTimer?.cancel();
     _stateSub?.cancel();
     _audio?.player.pause();
     MediaBridge.onCommand = null;
@@ -829,9 +851,99 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
+  /// رسالة قصيرة تحت. مش بنعرض نفس الرسالة مرتين ورا بعض.
+  String? _lastHint;
+  String? _hintText;
+  Timer? _hintTimer;
+  void _hint(String msg) {
+    if (!mounted || _lastHint == msg) return;
+    _lastHint = msg;
+    _hintTimer?.cancel();
+    setState(() => _hintText = msg);
+    _hintTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _hintText = null);
+    });
+  }
+
+  /// إعادة تشغيل المشغل من الملف المحلي على نفس الموضع. بتتنادى بعد ما
+  /// المستخدم ينزّل الإصحاح بإيده: المشغل اللي شغال لسه على الرابط، والتنقل
+  /// جوه ملف متبث مش ممكن، فبعد التنزيل ننقل على الملف المحلي.
+  Future<void> _reloadFromLocal() async {
+    if (!mounted) return;
+    final pos = _pos;
+    final wasPlaying = _playing;
+    _posSub?.cancel();
+    _completeSub?.cancel();
+    _stateSub?.cancel();
+    _posSub = null;
+    _completeSub = null;
+    _stateSub = null;
+    try {
+      await _audio?.player.pause();
+      await _audio?.dispose();
+    } catch (_) {}
+    _audio = null;
+    _dur = Duration.zero;
+    await _initAudio();
+    if (!mounted) return;
+    if (pos > Duration.zero) {
+      try {
+        await _audio?.seek(pos);
+      } catch (_) {}
+    }
+    if (wasPlaying) {
+      try {
+        await _audio?.play();
+      } catch (_) {}
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// شريط رسالة قصير فوق المحتوى (مش فوق صف الأدوات): خلفية معتمة تمامًا
+  /// عشان مايبانش حاجة من وراه.
+  Widget _hintBanner() => IgnorePointer(
+    child: Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B2247),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x5520C7E8)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0xCC000000),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Text(
+        _hintText ?? '',
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+        style: const TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 13,
+          color: Colors.white,
+          height: 1.4,
+        ),
+      ),
+    ),
+  );
+
   Future<void> _seekToVerse(int verse) async {
+    // ستريم من غير تحميل: التنقل مستحيل على السيرفرات دي (مفيش Range)،
+    // فبنقول للمستخدم السبب بدل ما الزرار يبان ميت.
+    if (!_localSource) {
+      _hint('التنقل بيشتغل بعد التحميل');
+      return;
+    }
     final starts = _starts;
     if (starts == null || verse >= starts.length) return;
+    // تقدير مش توقيتات حقيقية: بنقولها صريحة بدل ما نبيع التقدير كإنه مزامنة.
+    if (_realStarts == null) {
+      _hint('التنقل تقريبي في الإصحاح ده — مفيش توقيتات مسجّلة');
+    }
     _following = true;
     await _audio?.seek(Duration(milliseconds: starts[verse]));
     if (!_playing) await _audio?.play();
@@ -875,39 +987,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  /// التنقل بين الأصحاحات في الشريط السفلي جنب المشغل: زرارين في صف واحد
-  /// فوق المشغل. السابق على اليمين والتالي على الشمال، نفس ترتيب شريط
-  /// الإبصلمودية. الزر بيبقى مقفول (باهت) لو مفيش إصحاح في الناحية دي.
-  Widget _chapterNavBar(Color fg) {
-    final next = _neighbor(1), prev = _neighbor(-1);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(appScreenGutter, 0, appScreenGutter, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: NxPortButton(
-              label: 'الإصحاح السابق',
-              icon: Icons.arrow_forward_ios,
-              em: 12.5,
-              ink: fg,
-              onTap: prev == null ? null : () => _openChapter(prev),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: NxPortButton(
-              label: 'الإصحاح التالي',
-              icon: Icons.arrow_back_ios,
-              em: 12.5,
-              ink: fg,
-              onTap: next == null ? null : () => _openChapter(next),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String>(
@@ -923,223 +1002,402 @@ class _ReaderScreenState extends State<ReaderScreen> {
             bg: bg,
             glow: true,
             child: SafeArea(
-              child: Column(
+              child: Stack(
                 children: [
-                  // السبيك: Gutters 18dp.
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
-                    child: TopBar(
-                    title: '${bookLabel(book.name)} ${widget.chapter}',
-                    color: fg,
-                    actions: [
-                      if (_enVerses != null)
+                  Column(
+                  children: [
+                    // السبيك: Gutters 18dp.
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
+                      child: TopBar(
+                      title: '${bookLabel(book.name)} ${widget.chapter}',
+                      color: fg,
+                      actions: [
+                        if (_enVerses != null)
+                          NxGlassIconButton(
+                            icon: Text(
+                              _en ? 'ع' : 'EN',
+                              style: TextStyle(
+                                color: accentNow(),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            tooltip: _en ? 'العربية' : 'English (KJV)',
+                            onPressed: () => setState(() {
+                              _en = !_en;
+                              AppState.prefs.setBool('bible_lang_en', _en);
+                            }),
+                          ),
                         NxGlassIconButton(
-                          icon: Text(
-                            _en ? 'ع' : 'EN',
-                            style: TextStyle(
-                              color: accentNow(),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                          icon: Icon(
+                            marked ? Icons.bookmark : Icons.bookmark_border,
+                            color: accentNow(),
+                            size: 22,
+                          ),
+                          onPressed: () {
+                            setState(() => AppState.toggleBookmark(ref));
+                          },
+                        ),
+                        NxGlassIconButton(
+                          key: _toolsBtnKey,
+                          icon: Icon(Icons.apps_rounded, color: fg, size: 22),
+                          onPressed: _showToolsSheet,
+                        ),
+                        NxGlassIconButton(
+                          icon: Icon(Icons.text_fields, color: fg, size: 22),
+                          onPressed: _showFontSheet,
+                        ),
+                        NxGlassIconButton(
+                          icon: Icon(Icons.tune, color: fg, size: 22),
+                          onPressed: _showThemeSheet,
+                        ),
+                      ],
+                    ),
+                    ),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          // جاب أمان ثابت: مساحة النص بتنتهي فوق شريط الأزرار العايم،
+                          // فمفيش آية بتترسم تحته مهما نزلت بالسكرول (قاعدة ماركو).
+                          Padding(
+                            padding: EdgeInsets.only(bottom: _playerPad),
+                            child: AnimatedBuilder(
+                              animation: Listenable.merge([
+                                AppState.fontScale,
+                                AppState.tashkeel,
+                                Highlights.map,
+                                AppState.focusMode,
+                                AppState.paraMode,
+                                AppState.fontWeightStep,
+                                AppState.fontFamily,
+                              ]),
+                              builder: (context, _) {
+                                final scale = AppState.fontScale.value;
+                                final size = 21.0 * scale;
+                                final focus = AppState.focusMode.value;
+                                return LayoutBuilder(
+                                  builder: (context, box) {
+                                    final vh = box.maxHeight;
+                                    if (AppState.paraMode.value)
+                                      return _paraView(fg, bg, size, vh);
+                                    final list = ListView.builder(
+                                      controller: _scroll,
+                                      padding: focus
+                                          ? EdgeInsets.fromLTRB(
+                                              appScreenGutter,
+                                              vh * 0.5,
+                                              appScreenGutter,
+                                              vh * 0.5,
+                                            )
+                                          : EdgeInsets.fromLTRB(
+                                              appScreenGutter,
+                                              12,
+                                              appScreenGutter,
+                                              // مسافة تحت المحتوى قد نص الشاشة عشان
+                                              // آخر آية تقدر تطلع تقف في النص
+                                              // (ماركو، ١٣ ديسمبر).
+                                              16 + vh * 0.5,
+                                            ),
+                                      itemCount: _verses.length,
+                                      itemBuilder: (context, i) {
+                                        return _verseItem(i, fg, bg, size);
+                                      },
+                                    );
+                                    final watched = NotificationListener<ScrollNotification>(
+                                      onNotification: (n) {
+                                        // شريط "الصوت عند الآية" مربوط بالموضع الفعلي: بيظهر لما الآية اللي بتتقرأ تبقى برّه الشاشة بعد سحب المستخدم،
+                                        // ويختفي أول ما تبقى ظاهرة تاني (بسحب أو بالرجوع التلقائي).
+                                        if (_playing && _activeVerse >= 0) {
+                                          final userDriven =
+                                              (n is ScrollUpdateNotification &&
+                                                  n.dragDetails != null) ||
+                                              (n is UserScrollNotification &&
+                                                  n.direction !=
+                                                      ScrollDirection.idle);
+                                          final vis = _verseVisible(_activeVerse);
+                                          if (vis && !_following) {
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (mounted)
+                                                    setState(
+                                                      () => _following = true,
+                                                    );
+                                                });
+                                          } else if (!vis &&
+                                              userDriven &&
+                                              _following) {
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (mounted)
+                                                    setState(() {
+                                                      _following = false;
+                                                      _userScrolledAt =
+                                                          DateTime.now();
+                                                    });
+                                                });
+                                          }
+                                        }
+                                        return false;
+                                      },
+                                      child: list,
+                                    );
+                                    if (!focus) return watched;
+                                    // وضع التركيز: النص يطلع من تحت لنص الشاشة وبعدها يتلاشى لحد الصفر فوق النص، ومن النص لتحت واضح 100%
+                                    return ShaderMask(
+                                      blendMode: BlendMode.dstIn,
+                                      shaderCallback: (r) => const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0x00FFFFFF),
+                                          Color(0x00FFFFFF),
+                                          Color(0xFFFFFFFF),
+                                          Color(0xFFFFFFFF),
+                                          Color(0x00FFFFFF),
+                                        ],
+                                        stops: [0.0, 0.30, 0.50, 0.94, 1.0],
+                                      ).createShader(r),
+                                      child: watched,
+                                    );
+                                  },
+                                );
+                              },
                             ),
                           ),
-                          tooltip: _en ? 'العربية' : 'English (KJV)',
-                          onPressed: () => setState(() {
-                            _en = !_en;
-                            AppState.prefs.setBool('bible_lang_en', _en);
-                          }),
-                        ),
-                      NxGlassIconButton(
-                        icon: Icon(
-                          marked ? Icons.bookmark : Icons.bookmark_border,
-                          color: accentNow(),
-                          size: 22,
-                        ),
-                        onPressed: () {
-                          setState(() => AppState.toggleBookmark(ref));
-                        },
-                      ),
-                      NxGlassIconButton(
-                        key: _toolsBtnKey,
-                        icon: Icon(Icons.apps_rounded, color: fg, size: 22),
-                        onPressed: _showToolsSheet,
-                      ),
-                      NxGlassIconButton(
-                        icon: Icon(Icons.text_fields, color: fg, size: 22),
-                        onPressed: _showFontSheet,
-                      ),
-                      NxGlassIconButton(
-                        icon: Icon(Icons.tune, color: fg, size: 22),
-                        onPressed: _showThemeSheet,
-                      ),
-                    ],
-                  ),
-                  ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        // جاب أمان ثابت: مساحة النص بتنتهي فوق شريط الأزرار العايم،
-                        // فمفيش آية بتترسم تحته مهما نزلت بالسكرول (قاعدة ماركو).
-                        Padding(
-                          padding: EdgeInsets.only(bottom: _playerPad),
-                          child: AnimatedBuilder(
-                            animation: Listenable.merge([
-                              AppState.fontScale,
-                              AppState.tashkeel,
-                              Highlights.map,
-                              AppState.focusMode,
-                              AppState.paraMode,
-                              AppState.fontWeightStep,
-                              AppState.fontFamily,
-                            ]),
-                            builder: (context, _) {
-                              final scale = AppState.fontScale.value;
-                              final size = 21.0 * scale;
-                              final focus = AppState.focusMode.value;
-                              return LayoutBuilder(
-                                builder: (context, box) {
-                                  final vh = box.maxHeight;
-                                  if (AppState.paraMode.value)
-                                    return _paraView(fg, bg, size, vh);
-                                  final list = ListView.builder(
-                                    controller: _scroll,
-                                    padding: focus
-                                        ? EdgeInsets.fromLTRB(
-                                            appScreenGutter,
-                                            vh * 0.5,
-                                            appScreenGutter,
-                                            vh * 0.5,
-                                          )
-                                        : const EdgeInsets.fromLTRB(
-                                            appScreenGutter,
-                                            12,
-                                            appScreenGutter,
-                                            16,
-                                          ),
-                                    itemCount: _verses.length,
-                                    itemBuilder: (context, i) {
-                                      return _verseItem(i, fg, bg, size);
-                                    },
-                                  );
-                                  final watched = NotificationListener<ScrollNotification>(
-                                    onNotification: (n) {
-                                      // شريط "الصوت عند الآية" مربوط بالموضع الفعلي: بيظهر لما الآية اللي بتتقرأ تبقى برّه الشاشة بعد سحب المستخدم،
-                                      // ويختفي أول ما تبقى ظاهرة تاني (بسحب أو بالرجوع التلقائي).
-                                      if (_playing && _activeVerse >= 0) {
-                                        final userDriven =
-                                            (n is ScrollUpdateNotification &&
-                                                n.dragDetails != null) ||
-                                            (n is UserScrollNotification &&
-                                                n.direction !=
-                                                    ScrollDirection.idle);
-                                        final vis = _verseVisible(_activeVerse);
-                                        if (vis && !_following) {
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                                if (mounted)
-                                                  setState(
-                                                    () => _following = true,
-                                                  );
-                                              });
-                                        } else if (!vis &&
-                                            userDriven &&
-                                            _following) {
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                                if (mounted)
-                                                  setState(
-                                                    () => _following = false,
-                                                  );
-                                              });
-                                        }
-                                      }
-                                      return false;
-                                    },
-                                    child: list,
-                                  );
-                                  if (!focus) return watched;
-                                  // وضع التركيز: النص يطلع من تحت لنص الشاشة وبعدها يتلاشى لحد الصفر فوق النص، ومن النص لتحت واضح 100%
-                                  return ShaderMask(
-                                    blendMode: BlendMode.dstIn,
-                                    shaderCallback: (r) => const LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Color(0x00FFFFFF),
-                                        Color(0x00FFFFFF),
-                                        Color(0xFFFFFFFF),
-                                        Color(0xFFFFFFFF),
-                                        Color(0x00FFFFFF),
-                                      ],
-                                      stops: [0.0, 0.30, 0.50, 0.94, 1.0],
-                                    ).createShader(r),
-                                    child: watched,
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                        if (widget.track != null)
+                          if (widget.track != null)
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // مؤشر الموضع: نسبة اللي اتسمع من الإصحاح (من وقت الصوت نفسه).
+                                  LinearProgressIndicator(
+                                    value: _effDur.inMilliseconds > 0
+                                        ? (_pos.inMilliseconds /
+                                                  _effDur.inMilliseconds)
+                                              .clamp(0.0, 1.0)
+                                        : widget.previewShare,
+                                    minHeight: 2,
+                                    backgroundColor: Colors.white.withValues(
+                                      alpha: 0.10,
+                                    ),
+                                    valueColor: const AlwaysStoppedAnimation(
+                                      cyan,
+                                    ),
+                                  ),
+                                  if (_playing &&
+                                      !_following &&
+                                      _activeVerse >= 0)
+                                    NxPressable(
+                                      onTap: () {
+                                        setState(() => _following = true);
+                                        _scrollTo(_activeVerse);
+                                      },
+                                      child: Container(
+                                        width: double.infinity,
+                                        color: const Color(0xFF071B3B),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 22,
+                                          vertical: 10,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              'الصوت عند الآية ${uiNum(_activeVerse + 1)}',
+                                              style: const TextStyle(
+                                                color: cyan,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const Spacer(),
+                                            const Text(
+                                              'ارجع له',
+                                              style: TextStyle(
+                                                color: Color(0xB8FFFFFF),
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            const Icon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              color: cyan,
+                                              size: 20,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                           Positioned(
-                            top: 0,
                             left: 0,
                             right: 0,
+                            bottom: 0,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                // مؤشر الموضع: نسبة اللي اتسمع من الإصحاح (من وقت الصوت نفسه).
-                                LinearProgressIndicator(
-                                  value: _effDur.inMilliseconds > 0
-                                      ? (_pos.inMilliseconds /
-                                                _effDur.inMilliseconds)
-                                            .clamp(0.0, 1.0)
-                                      : widget.previewShare,
-                                  minHeight: 2,
-                                  backgroundColor: Colors.white.withValues(
-                                    alpha: 0.10,
-                                  ),
-                                  valueColor: const AlwaysStoppedAnimation(
-                                    cyan,
-                                  ),
+                                AnimatedSwitcher(
+                                  duration: motion(context, 180),
+                                  switchInCurve: Curves.easeOutCubic,
+                                  switchOutCurve: Curves.easeInCubic,
+                                  child: _selecting
+                                      ? Padding(
+                                          key: const ValueKey('sel'),
+                                          padding: EdgeInsets.fromLTRB(
+                                            14,
+                                            0,
+                                            14,
+                                            widget.track != null ? 8 : 14,
+                                          ),
+                                          child: _selectionBar(),
+                                        )
+                                      : const SizedBox.shrink(
+                                          key: ValueKey('nosel'),
+                                        ),
                                 ),
-                                if (_playing &&
-                                    !_following &&
-                                    _activeVerse >= 0)
-                                  NxPressable(
-                                    onTap: () {
-                                      setState(() => _following = true);
-                                      _scrollTo(_activeVerse);
-                                    },
-                                    child: Container(
-                                      width: double.infinity,
-                                      color: const Color(0xFF071B3B),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 22,
-                                        vertical: 10,
+                                if (!_selecting && widget.track == null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: NxPressable(
+                                      onTap: _showReadingOptions,
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(22),
+                                        child: BackdropFilter(
+                                          filter: ImageFilter.blur(
+                                            sigmaX: 14,
+                                            sigmaY: 14,
+                                          ),
+                                          child: Container(
+                                            height: 44,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 18,
+                                            ),
+                                            decoration: RefGlass.glassSurface(22),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.tune_rounded,
+                                                  size: 20,
+                                                  color: accentNow(),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                const Text(
+                                                  'خيارات القراءة',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                      child: Row(
+                                    ),
+                                  ),
+                                // التنقل بين الأصحاحات نزل الشريط السفلي: صف
+                                // فوق المشغل، والاتنين بيتقاسوا مع بعض عشان
+                                // آخر آية متتغطاش.
+                                if (!_selecting)
+                                  _MeasureSize(
+                                    onChange: (s) {
+                                      if ((s.height - _playerH).abs() > 1) {
+                                        setState(() => _playerH = s.height);
+                                      }
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Text(
-                                            'الصوت عند الآية ${uiNum(_activeVerse + 1)}',
-                                            style: const TextStyle(
-                                              color: cyan,
-                                              fontSize: 14,
+                                          // المشغل فوق، وزراير الإصحاحات تحته
+                                          // (ماركو، ١٣ ديسمبر: «خليهم تحت مش فوق»).
+                                          if (widget.track != null)
+                                            AnimatedSize(
+                                              duration: motion(context, 220),
+                                              curve: Curves.easeOutCubic,
+                                              alignment: Alignment.bottomCenter,
+                                              child: _playerBar(bg, fg),
+                                            ),
+                                          // زراير الإصحاح بقت جوه صف التحكم في
+                                          // المشغل، فالصف اللي تحت اتشال.
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                if (widget.track == null &&
+                                    widget.missingAudioReader != null &&
+                                    !_selecting)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      0,
+                                      20,
+                                      8,
+                                    ),
+                                    child: Text(
+                                      'الإصحاح ده مش متسجل بصوت ${widget.missingAudioReader}',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: fg.withValues(alpha: 0.82),
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                if (widget.track == null &&
+                                    !_selecting &&
+                                    _pickerReaders.any(
+                                      (r) => _trackFor(r.$1) != null,
+                                    ))
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      0,
+                                      16,
+                                      10,
+                                    ),
+                                    child: GlassLens(
+                                      caustic: false,
+                                      innerRim: false,
+                                      sheen: false,
+                                      radius: BorderRadius.circular(18),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      onTap: _showReaderPicker,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.headphones_rounded,
+                                            color: cyan,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Text(
+                                            'اسمع بصوت تاني',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 15,
                                               fontWeight: FontWeight.w800,
                                             ),
                                           ),
-                                          const Spacer(),
-                                          const Text(
-                                            'ارجع له',
-                                            style: TextStyle(
-                                              color: Color(0xB8FFFFFF),
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
+                                          const SizedBox(width: 4),
                                           const Icon(
-                                            Icons.keyboard_arrow_down_rounded,
+                                            Icons.expand_less_rounded,
                                             color: cyan,
-                                            size: 20,
+                                            size: 22,
                                           ),
                                         ],
                                       ),
@@ -1148,178 +1406,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               ],
                             ),
                           ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AnimatedSwitcher(
-                                duration: motion(context, 180),
-                                switchInCurve: Curves.easeOutCubic,
-                                switchOutCurve: Curves.easeInCubic,
-                                child: _selecting
-                                    ? Padding(
-                                        key: const ValueKey('sel'),
-                                        padding: EdgeInsets.fromLTRB(
-                                          14,
-                                          0,
-                                          14,
-                                          widget.track != null ? 8 : 14,
-                                        ),
-                                        child: _selectionBar(),
-                                      )
-                                    : const SizedBox.shrink(
-                                        key: ValueKey('nosel'),
-                                      ),
-                              ),
-                              if (!_selecting && widget.track == null)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: NxPressable(
-                                    onTap: _showReadingOptions,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(22),
-                                      child: BackdropFilter(
-                                        filter: ImageFilter.blur(
-                                          sigmaX: 14,
-                                          sigmaY: 14,
-                                        ),
-                                        child: Container(
-                                          height: 44,
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 18,
-                                          ),
-                                          decoration: RefGlass.glassSurface(22),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.tune_rounded,
-                                                size: 20,
-                                                color: accentNow(),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              const Text(
-                                                'خيارات القراءة',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              // التنقل بين الأصحاحات نزل الشريط السفلي: صف
-                              // فوق المشغل، والاتنين بيتقاسوا مع بعض عشان
-                              // آخر آية متتغطاش.
-                              if (!_selecting)
-                                _MeasureSize(
-                                  onChange: (s) {
-                                    if ((s.height - _playerH).abs() > 1) {
-                                      setState(() => _playerH = s.height);
-                                    }
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 10),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        _chapterNavBar(fg),
-                                        if (widget.track != null)
-                                          AnimatedSize(
-                                            duration: motion(context, 220),
-                                            curve: Curves.easeOutCubic,
-                                            alignment: Alignment.bottomCenter,
-                                            child: _playerBar(bg, fg),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              if (widget.track == null &&
-                                  widget.missingAudioReader != null &&
-                                  !_selecting)
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    20,
-                                    0,
-                                    20,
-                                    8,
-                                  ),
-                                  child: Text(
-                                    'الإصحاح ده مش متسجل بصوت ${widget.missingAudioReader}',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: fg.withValues(alpha: 0.82),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                ),
-                              if (widget.track == null &&
-                                  !_selecting &&
-                                  _pickerReaders.any(
-                                    (r) => _trackFor(r.$1) != null,
-                                  ))
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    0,
-                                    16,
-                                    10,
-                                  ),
-                                  child: GlassLens(
-                                    caustic: false,
-                                    innerRim: false,
-                                    sheen: false,
-                                    radius: BorderRadius.circular(18),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 12,
-                                    ),
-                                    onTap: _showReaderPicker,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        const Icon(
-                                          Icons.headphones_rounded,
-                                          color: cyan,
-                                          size: 20,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'اسمع بصوت تاني',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        const Icon(
-                                          Icons.expand_less_rounded,
-                                          color: cyan,
-                                          size: 22,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
+                ),
+                  if (_hintText != null)
+                    Positioned(top: 74, left: 0, right: 0, child: _hintBanner()),
                 ],
               ),
             ),
@@ -1512,6 +1605,43 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// ليبِل صغير تحت زرار تنقل في صف التحكم (ماركو، ١٣ ديسمبر): «إصحاح» تحت
+  /// زرار الإصحاح و«آية» تحت زرار الآية. نفس لون الأيقونة وشفافيتها.
+  Widget _navLabeled(Widget button, String label, {bool dim = false}) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button,
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontSize: 10.5,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: dim ? Colors.white24 : Colors.white,
+            ),
+          ),
+        ],
+      );
+
+  /// زرار إصحاح في صف التحكم جوه المشغل. باهت لو مفيش إصحاح في الناحية دي.
+  Widget _chapterStep(
+    ({int book, int chapter})? t,
+    IconData icon,
+    String tip,
+  ) => _navLabeled(
+    NxGlassIconButton(
+      iconSize: 24,
+      icon: Icon(icon, color: t == null ? Colors.white24 : Colors.white),
+      tooltip: tip,
+      onPressed: t == null ? null : () => _openChapter(t),
+    ),
+    'إصحاح',
+    dim: t == null,
+  );
+
   Widget _playerBar(BgTheme bg, Color fg) {
     final dur = _effDur.inMilliseconds == 0 ? 1 : _effDur.inMilliseconds;
     final v = (_pos.inMilliseconds / dur).clamp(0.0, 1.0);
@@ -1581,20 +1711,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ],
               ),
               const SizedBox(height: 14),
+              // صف التحكم: الإصحاح التالي على اليمين، والسابق على الشمال
+              // (ماركو، ١٣ ديسمبر)، وفي النص زراير الآية والتشغيل.
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  NxGlassIconButton(
-                    iconSize: 30,
-                    icon: const Icon(
-                      Icons.skip_next_rounded,
-                      color: Colors.white,
-                    ),
-                    onPressed: () => _seekToVerse(
-                      (_activeVerse < 0 ? 0 : _activeVerse - 1).clamp(0, last),
-                    ),
+                  _chapterStep(
+                    _neighbor(1),
+                    Icons.chevron_left_rounded,
+                    'الإصحاح التالي',
                   ),
-                  const SizedBox(width: 28),
+                  _navLabeled(
+                    NxGlassIconButton(
+                      iconSize: 30,
+                      icon: const Icon(
+                        Icons.skip_next_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () => _seekToVerse(
+                        (_activeVerse < 0 ? 0 : _activeVerse - 1).clamp(0, last),
+                      ),
+                    ),
+                    'آية',
+                  ),
                   NxPressable(
                     onTap: _toggle,
                     child: SizedBox(
@@ -1622,15 +1761,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 28),
-                  NxGlassIconButton(
-                    iconSize: 30,
-                    icon: const Icon(
-                      Icons.skip_previous_rounded,
-                      color: Colors.white,
+                  _navLabeled(
+                    NxGlassIconButton(
+                      iconSize: 30,
+                      icon: const Icon(
+                        Icons.skip_previous_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () =>
+                          _seekToVerse((_activeVerse + 1).clamp(0, last)),
                     ),
-                    onPressed: () =>
-                        _seekToVerse((_activeVerse + 1).clamp(0, last)),
+                    'آية',
+                  ),
+                  _chapterStep(
+                    _neighbor(-1),
+                    Icons.chevron_right_rounded,
+                    'الإصحاح السابق',
                   ),
                 ],
               ),
@@ -1704,6 +1850,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
           final ok = await OfflineStore.download(url);
           if (!mounted) return;
           setState(() => _offlineHave = ok);
+          // المشغل لسه على الرابط: ننقله على الملف المحلي بنفس الموضع عشان
+          // التنقل يشتغل من غير ما يخرج من الإصحاح.
+          if (ok) {
+            await _reloadFromLocal();
+          }
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -1900,11 +2051,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// اختيار خط نص الآيات (واجهة التطبيق نفسها تفضل Cairo دائماً).
   Widget _fontFamilyPicker(VoidCallback refresh) {
-    const fonts = [
-      ('cairo', 'القاهرة', 'Cairo'),
-      ('amiri', 'أميري', 'Amiri'),
-      ('almarai', 'المراعي', 'Almarai'),
+    // كل الخطوط المسجلة في AppState.scriptureFonts، والأميري أول واحد
+    // (ماركو، ١٣ ديسمبر: «الأقرب لشكل الكتاب المقدس»).
+    const labels = [
+      'النمط الأول',
+      'النمط الثاني',
+      'النمط الثالث',
+      'النمط الرابع',
+      'النمط الخامس',
     ];
+    final fonts = AppState.scriptureFonts;
     return ValueListenableBuilder<String>(
       valueListenable: AppState.fontFamily,
       builder: (context, sel, _) => Column(
@@ -1919,47 +2075,58 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var fi = 0; fi < fonts.length; fi++) ...[
-                if (fi > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: NxPressable(
-                    onTap: () {
-                      AppState.setFontFamily(fonts[fi].$1);
-                      refresh();
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      height: 52,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: sel == fonts[fi].$1
-                            ? accentNow().withValues(alpha: 0.22)
-                            : Colors.transparent,
-                        border: Border.all(
-                          color: sel == fonts[fi].$1 ? accentNow() : _hairline,
-                          width: sel == fonts[fi].$1 ? 1.5 : 1,
-                        ),
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          ['النمط الأول', 'النمط الثاني', 'النمط الثالث'][fi],
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: fonts[fi].$3,
-                            fontSize: 16,
-                            color: sel == fonts[fi].$1 ? _inkStrong : _inkSoft,
+          LayoutBuilder(
+            builder: (context, c) {
+              const gap = 8.0;
+              final w = (c.maxWidth - gap * 2) / 3;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (var fi = 0; fi < fonts.length; fi++)
+                    SizedBox(
+                      width: w,
+                      child: NxPressable(
+                        onTap: () {
+                          AppState.setFontFamily(fonts[fi].id);
+                          refresh();
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          height: 52,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: sel == fonts[fi].id
+                                ? accentNow().withValues(alpha: 0.22)
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: sel == fonts[fi].id
+                                  ? accentNow()
+                                  : _hairline,
+                              width: sel == fonts[fi].id ? 1.5 : 1,
+                            ),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[fi.clamp(0, labels.length - 1)],
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontFamily: fonts[fi].family,
+                                fontSize: 16,
+                                color: sel == fonts[fi].id
+                                    ? _inkStrong
+                                    : _inkSoft,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 20),
         ],

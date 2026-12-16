@@ -28,8 +28,23 @@ List<String> agpeyaSentences(String paragraph) {
   }
   final rest = buf.toString().trim();
   if (rest.isNotEmpty) out.add(rest);
-  return out;
+  // فحص سلامة التقسيم: أي بلوك فيه أقل من ٣ حروف عربية (زي «٥.» اللي بتطلع
+  // في أول آية) بيتلزق بالبلوك اللي قبله، عشان مايبقاش فيه بلوك وهمي بيتظلل
+  // لوحده. لو الفحص ده اتغيّر عدده لأي ساعة، قايمة التوقيتات بتبقى مش مطابقة
+  // والخط الزمني بيرجع لمراسي الأقسام بس — فالساعة اللي فيها بلوك قصير
+  // محتاجة قياس جديد.
+  final clean = <String>[];
+  for (final t in out) {
+    if (_arLetters.allMatches(t).length < 3 && clean.isNotEmpty) {
+      clean[clean.length - 1] = '${clean.last} $t';
+    } else {
+      clean.add(t);
+    }
+  }
+  return clean.isEmpty ? out : clean;
 }
+
+final _arLetters = RegExp(r'[\u0621-\u064A]');
 
 /// جمل ساعة كاملة بترتيب العرض، مع أول جملة لكل جزء.
 ///
@@ -52,6 +67,20 @@ class AgpeyaSentenceBlocks {
   });
 
   int get length => sentences.length;
+
+
+  /// جمل كل قسم لوحده (بنفس ترتيب العرض) — بيستخدمها خط التوقيت.
+  static List<List<String>> perSection(List<ContentSection> sections) {
+    final out = <List<String>>[];
+    for (final sec in sections) {
+      final mine = <String>[];
+      for (final p in sec.paragraphs) {
+        mine.addAll(agpeyaSentences(p));
+      }
+      out.add(mine);
+    }
+    return out;
+  }
 
   static AgpeyaSentenceBlocks of(List<ContentSection> sections) {
     final all = <String>[];

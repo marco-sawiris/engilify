@@ -7,7 +7,7 @@ import '../reading_plan.dart' show arNum, uiNum;
 import '../liturgical_day.dart';
 import '../widgets.dart';
 import '../liquid_glass.dart' show RefGlass;
-import '../newui/widgets.dart' show NxPressable, NxGlassCard;
+import '../newui/widgets.dart' show NxPressable, NxGlassCard, NxGlowBackdrop;
 import '../newui/tokens.dart' show Nx;
 import 'nx_port_button.dart';
 
@@ -248,8 +248,7 @@ class _PsalmodyScreenState extends State<PsalmodyScreen> {
     };
 
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -444,8 +443,7 @@ class _PsalmodyDaysScreenState extends State<PsalmodyDaysScreen> {
     final fg = textOn(bg);
     final map = _map;
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -538,8 +536,7 @@ class PsalmodyDayListScreen extends StatelessWidget {
     final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -717,8 +714,7 @@ class PsalmodyDayScreen extends StatelessWidget {
     final bg = AppState.baseBg();
     final fg = textOn(bg);
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -943,8 +939,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
     final sec = (secs == null || secs.isEmpty) ? null : secs[_i.clamp(0, secs.length - 1)];
 
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [

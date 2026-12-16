@@ -18,18 +18,38 @@ class NxBackdrop extends StatelessWidget {
   const NxBackdrop({super.key, required this.child, this.bg});
 
   @override
-  Widget build(BuildContext context) => bg == null
-      // الإضاءة المحيطة جزء من نظام الزجاج (قرار ماركو): الكحلي لوحده مفيش
-      // وراه حاجة يتعوّم عليها، فالبقع بتنوّر ورا الكروت. لو فيه خلفية صورة
-      // الصورة نفسها بتعمل الشغل، فمفيش إضاءة فوقها.
-      ? Stack(
-          children: [
-            const Positioned.fill(child: DecoratedBox(decoration: Nx.screen)),
-            const Positioned.fill(child: NxAmbient()),
-            Positioned.fill(child: child),
-          ],
-        )
-      : BgBackdrop(bg: bg!, child: child);
+  Widget build(BuildContext context) {
+    if (bg != null) return BgBackdrop(bg: bg!, child: child);
+    // خلفية المستخدم من الإعدادات: طول ما هو على الوهج الأزرق المعتمد بنفضل
+    // على NxGlowBackdrop، وأي خلفية تانية بتتعرض زي ما هي.
+    return ValueListenableBuilder<String>(
+      valueListenable: AppState.bgId,
+      builder: (_, id, __) {
+        final t = AppState.bgById(id);
+        if (t.id == AppState.defaultBg) return NxGlowBackdrop(child: child);
+        return BgBackdrop(bg: t, child: child);
+      },
+    );
+  }
+}
+
+/// خلفية أوبشن ١ اللي ماركو اعتمدها (١٣ ديسمبر): الوهج الأزرق الحالي، وفوقه
+/// طبقة شفافة ببلور — الإضاءة تبقى مهيّأة والبانلات تحسّها زجاج.
+/// ماركو اختار (١٥ ديسمبر) إن دي تفضل زي ما هي، والزجاج يبان حقيقي بإن
+/// المحتوى يعدي ورا البارات ويتبلور، مش بتغيير الخلفية.
+class NxGlowBackdrop extends StatelessWidget {
+  final Widget child;
+  const NxGlowBackdrop({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: DecoratedBox(decoration: Nx.screen)),
+          const Positioned.fill(child: NxAmbient()),
+          Positioned.fill(child: child),
+        ],
+      );
 }
 
 /// إطار ثابت من فيديو خلفية التطبيق (bg-glow) مع نفس التعتيم اللي

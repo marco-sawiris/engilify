@@ -278,28 +278,37 @@ class TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        NxGlassIconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: color, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        // مسافة بين العنوان ودايرة الرجوع — نفس قيمة NxTopBar في الواجهة الجديدة.
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: color,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.right,
+    // مسافة فوق البار: كان لازق في شريط الحالة (ماركو ١٥ ديسمبر: «فوق مافيش جاب»).
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      child: Row(
+        children: [
+          NxGlassIconButton(
+            icon: Icon(Icons.arrow_back_ios_new, color: color, size: 20),
+            onPressed: () => Navigator.pop(context),
           ),
-        ),
-        ...actions,
-      ],
+          // مسافة بين العنوان ودايرة الرجوع — نفس قيمة NxTopBar في الواجهة الجديدة.
+          const SizedBox(width: 12),
+          // العنوان بيتصغّر لو المساحة ضاقت بدل ما يتقصّ («التكو…»).
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                title,
+                maxLines: 1,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ...actions,
+        ],
+      ),
     );
   }
 }
@@ -401,6 +410,32 @@ class _SharedVideo {
   static final Map<String, VideoPlayerController> _map = {};
   static final Map<String, Future<VideoPlayerController?>> _pending = {};
 
+  /// كام ويدجت شغال على كل فيديو دلوقتي. من غير العدّ ده المتحكمات كانت
+  /// بتفضل مفتوحة للأبد، وأندرويد عنده عدد محدود من ڤيديو ديكودرز: أول
+  /// فيديو يشتغل والباقي تهيئته بتفشل ويقعد على البوستر (شكوى ماركو
+  /// ١٣ ديسمبر عن المشاهد المرئية).
+  static final Map<String, int> _refs = {};
+
+  static void retain(String asset) =>
+      _refs[asset] = (_refs[asset] ?? 0) + 1;
+
+  static void release(String asset) {
+    final n = (_refs[asset] ?? 1) - 1;
+    if (n > 0) {
+      _refs[asset] = n;
+      return;
+    }
+    _refs.remove(asset);
+    _pending.remove(asset);
+    final c = _map.remove(asset);
+    if (c != null) {
+      try {
+        c.pause();
+        c.dispose();
+      } catch (_) {}
+    }
+  }
+
   static Future<VideoPlayerController?> get(String asset) {
     final ok = _map[asset];
     if (ok != null && ok.value.isInitialized && !ok.value.hasError)
@@ -427,10 +462,21 @@ class _SharedVideo {
       final init = c.initialize();
       try {
         // مهلة التهيئة: أي تعليق صامت يتحول لخطأ ظاهر بدل صورة ثابتة من غير تفسير.
-        await init.timeout(const Duration(seconds: 8));
+        // الفيديوهات المستضافة بتتنزّل من النت، فبتاخد وقت أطول من الأصلية.
+        await init.timeout(Duration(seconds: hosted ? 15 : 8));
         await c.setLooping(true);
         await c.setVolume(0);
         await c.play();
+        // لو الويدجت ساب الفيديو ده وهو بيتهيّأ، نقفله فورًا بدل ما يفضل
+        // ماسك ديكودر من غير لازمة.
+        if (!_refs.containsKey(asset)) {
+          try {
+            await c.pause();
+            await c.dispose();
+          } catch (_) {}
+          _pending.remove(asset);
+          return null;
+        }
         _map[asset] = c;
         _pending.remove(asset);
         error.value = null;
@@ -474,21 +520,44 @@ class _VideoBackdropState extends State<VideoBackdrop>
     with WidgetsBindingObserver {
   VideoPlayerController? _c;
 
+  /// المسار اللي الويدجت ماسك مرجع عليه دلوقتي.
+  String? _held;
+
+  void _hold(String asset) {
+    _SharedVideo.retain(asset);
+    _held = asset;
+  }
+
+  void _dropHeld() {
+    final a = _held;
+    if (a == null) return;
+    _held = null;
+    _SharedVideo.release(a);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _hold(widget.asset);
     _start();
   }
 
+  void _detach() {
+    _c?.removeListener(_onPlayback);
+    _c = null;
+  }
+
   Future<void> _start() async {
+    final asset = widget.asset;
     // بنستنى أول فريم يترسم قبل ما نفتح مشغل الفيديو: إقلاع التطبيق مايستناش
     // ميديا نيتف على جهاز بطيء، والبوستر بيفضل ظاهر في الوقت ده.
     await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
+    if (!mounted || asset != widget.asset) return;
     try {
-      final c = await _SharedVideo.get(widget.asset);
-      if (mounted && c != null) {
+      final c = await _SharedVideo.get(asset);
+      if (!mounted || asset != widget.asset) return;
+      if (c != null) {
         if (!c.value.isPlaying) c.play();
         c.addListener(_onPlayback);
         setState(() => _c = c);
@@ -503,8 +572,10 @@ class _VideoBackdropState extends State<VideoBackdrop>
   void _onPlayback() {
     final c = _c;
     if (c != null && c.value.hasError && mounted) {
-      c.removeListener(_onPlayback);
-      setState(() => _c = null);
+      _detach();
+      // بنقفل المتحكم البايظ عشان المحاولة الجاية تفتح واحد جديد.
+      _dropHeld();
+      setState(() {});
     }
   }
 
@@ -512,7 +583,10 @@ class _VideoBackdropState extends State<VideoBackdrop>
   void didUpdateWidget(VideoBackdrop oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.asset != widget.asset) {
-      _c = null;
+      _detach();
+      // الفيديو القديم بيتقفل فورًا: كل فيديو مفتوح بيمسك ديكودر على الجهاز.
+      _dropHeld();
+      _hold(widget.asset);
       _start();
     }
   }
@@ -529,6 +603,8 @@ class _VideoBackdropState extends State<VideoBackdrop>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _detach();
+    _dropHeld();
     super.dispose();
   }
 

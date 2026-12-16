@@ -6,7 +6,7 @@ import 'app_state.dart';
 import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-import 'newui/home.dart';
+import 'newui/hub.dart';
 import 'screens/splash_screen.dart';
 
 void main() {
@@ -177,9 +177,7 @@ class _BootState extends State<_Boot> {
             builder: (_, v, __) => SplashScreen(progress: v),
           );
         }
-        return const NxHomeScreen(
-          bgAsset: 'assets/bg/section_agpeya.jpg',
-        );
+        return const NxHubScreen();
       },
     );
   }

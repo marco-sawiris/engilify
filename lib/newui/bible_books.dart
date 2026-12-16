@@ -327,18 +327,17 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
   /// الأزرار كلها من NxButton — مفيش ستايل زر هنا.
   /// صف عرض الأسفار: أربع أيقونات في صف واحد، بس مجموعتين مستقلتين
   /// (شكل العرض + شكل الاسم) — كل مجموعة `NxLayoutToggle` بتاع كلود زي ما هو.
+  /// أوضاع العرض الأربعة. كل وضع بيرسم الفهرس بشكل مختلف فعلاً (مش بس
+  /// أيقونة بتتلوّن): قائمة عريضة، قائمة مضغوطة ٢ في السطر، شبكة ٣، مربعات ٤.
   static const List<NxLayoutOption> _layoutOptions = [
-    NxLayoutOption(id: 'grid', icon: Icons.grid_view_rounded, tooltip: 'شبكة'),
     NxLayoutOption(id: 'list', icon: Icons.view_list_rounded, tooltip: 'قائمة'),
-  ];
-
-  static const List<NxLayoutOption> _nameOptions = [
-    NxLayoutOption(id: 'full', icon: Icons.subject, tooltip: 'أسماء كاملة'),
     NxLayoutOption(
-      id: 'short',
-      icon: Icons.short_text,
-      tooltip: 'أسماء مختصرة',
+      id: 'compact',
+      icon: Icons.view_headline_rounded,
+      tooltip: 'قائمة مضغوطة',
     ),
+    NxLayoutOption(id: 'grid', icon: Icons.grid_view_rounded, tooltip: 'شبكة'),
+    NxLayoutOption(id: 'squares', icon: Icons.apps_rounded, tooltip: 'مربعات'),
   ];
 
   /// أيقونات الشريط العلوي: العلامات وإحصائيات. «عن التطبيق» اتشال من
@@ -369,18 +368,6 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
             value: AppState.booksLayout.value,
             onChange: AppState.setBooksLayout,
             dense: true,
-          ),
-        ),
-        // مسافة ١٦ عشان المجموعتين يبانوا كوبنتين مش صف واحد.
-        const SizedBox(width: 16),
-        Expanded(
-          child: NxLayoutToggle(
-            options: _nameOptions,
-            value: AppState.bookNameStyle.value,
-            onChange: AppState.setBookNameStyle,
-            dense: true,
-            // المجموعة التانية: بوردر أزرق من غير تعبئة.
-            activeFilled: false,
           ),
         ),
       ],
@@ -422,55 +409,89 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
       if (i >= 0) items.add(i);
     }
     if (items.isEmpty) return const SizedBox.shrink();
-    final grid = AppState.booksLayout.value == 'grid';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _sectionStrip(title, items.length),
         const SizedBox(height: 10),
-        if (grid)
-          LayoutBuilder(
-            builder: (context, c) {
-              // مربعات صغيرة ٣ في السطر: القايمة كلها بقت أقصر بكتير من
-              // الكروت العريضة (ماركو: «التقسيمة حلوة بس طويلة أوي»).
-              final d = NxBibleBooksScreen.density;
-              final perRow = switch (d) {
-                BookDensity.compact4 => 4,
-                BookDensity.compact3 => 3,
-                _ => 2,
-              };
-              final gap = d == BookDensity.compact4 ? 6.0 : 9.0;
-              final w = (c.maxWidth - gap * (perRow - 1)) / perRow;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final i in items)
-                    SizedBox(
-                      width: w,
-                      child: _bookTile(i, books[i], recent[i] ?? 0),
-                    ),
-                ],
-              );
-            },
-          )
-        else
-          Column(
-            children: [
-              for (var k = 0; k < items.length; k++) ...[
-                if (k > 0) const SizedBox(height: 8),
-                _bookCard(
-                  items[k],
-                  books[items[k]],
-                  recent[items[k]] ?? 0,
-                  grid: false,
-                ),
-              ],
-            ],
-          ),
+        _sectionItems(items, books, recent),
       ],
     );
   }
+
+  /// شكل الأسفار جوه القسم حسب وضع العرض المختار.
+  Widget _sectionItems(List<int> items, List<Book> books, Map<int, int> recent) {
+    switch (AppState.booksLayout.value) {
+      // قائمة مضغوطة: كارتيتن في السطر بنسبة ١٦:٩.
+      case 'compact':
+        return LayoutBuilder(
+          builder: (context, c) {
+            const gap = 9.0;
+            final w = (c.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final i in items)
+                  SizedBox(
+                    width: w,
+                    child: _bookCard(i, books[i], recent[i] ?? 0, grid: true),
+                  ),
+              ],
+            );
+          },
+        );
+      // شبكة: ٣ مربعات في السطر.
+      case 'grid':
+        return _tiles(items, books, recent, BookDensity.compact3);
+      // مربعات: ٤ في السطر، أصغر.
+      case 'squares':
+        return _tiles(items, books, recent, BookDensity.compact4);
+      // قائمة: الكارت العريض ١٦:٥، واحد في السطر.
+      default:
+        return Column(
+          children: [
+            for (var k = 0; k < items.length; k++) ...[
+              if (k > 0) const SizedBox(height: 8),
+              _bookCard(
+                items[k],
+                books[items[k]],
+                recent[items[k]] ?? 0,
+                grid: false,
+              ),
+            ],
+          ],
+        );
+    }
+  }
+
+  Widget _tiles(
+    List<int> items,
+    List<Book> books,
+    Map<int, int> recent,
+    BookDensity d,
+  ) => LayoutBuilder(
+    builder: (context, c) {
+      final perRow = switch (d) {
+        BookDensity.compact4 => 4,
+        BookDensity.compact3 => 3,
+        _ => 2,
+      };
+      final gap = d == BookDensity.compact4 ? 6.0 : 9.0;
+      final w = (c.maxWidth - gap * (perRow - 1)) / perRow;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final i in items)
+            SizedBox(
+              width: w,
+              child: _bookTile(i, books[i], recent[i] ?? 0, d),
+            ),
+        ],
+      );
+    },
+  );
 
   /// عنوان القسم كشريط طويل واضح (ماركو عجبه «أسفار موسى الخمسة» وعايزه
   /// أوضح): شريط زجاج بعرض الشاشة، خط جانبي سماوي، الاسم كبير والعدد على الطرف.
@@ -497,14 +518,13 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
 
   /// مربّع صغير للسفر: صورة السفر مالية المربع والاسم تحتها على تظليل،
   /// ورقم آخر إصحاح مقروء شارة صغيرة فوق. نفس الصور اللي في الكروت.
-  Widget _bookTile(int index, Book b, int recentChapter) {
+  Widget _bookTile(int index, Book b, int recentChapter, BookDensity d) {
     final name = _cardName(b);
     final asset = bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg';
-    final d = NxBibleBooksScreen.density;
     if (d == BookDensity.compact3 ||
         d == BookDensity.compact2 ||
         d == BookDensity.compact4) {
-      return _bookTileCompact(index, b, recentChapter, name, asset);
+      return _bookTileCompact(index, b, recentChapter, name, asset, d);
     }
     // وضع «مربع»: مربع ١:١ زي مرجع ماركو.
     final aspect = 1.0;
@@ -672,13 +692,13 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     int recentChapter,
     String name,
     String asset,
+    BookDensity d,
   ) {
     return LayoutBuilder(
       builder: (context, c) {
         final cardW = c.maxWidth;
         // وضع «مربع»: مربع ١:١ زي مرجع ماركو.
         final cardH = cardW;
-        final d = NxBibleBooksScreen.density;
         final wide = d == BookDensity.compact2;
         // ٤ في السطر: الكارت ~٨٩px فالمساحات كلها بتصغر بنسبتها.
         final four = d == BookDensity.compact4;

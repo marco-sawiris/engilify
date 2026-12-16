@@ -5,6 +5,7 @@ import '../liturgical_day.dart';
 import '../content/daily_readings.dart';
 import '../reading_plan.dart' show arNum;
 import '../widgets.dart';
+import '../newui/widgets.dart' show NxGlowBackdrop;
 import '../newui/tokens.dart' show Nx;
 
 /// قراءات يوم من القطمارس + تذكارات السنكسار، من الملف المحلي المخزّن.
@@ -40,8 +41,8 @@ class _DailyReadingsScreenState extends State<DailyReadingsScreen> {
     final bg = AppState.baseBg();
     final fg = textOn(bg);
     final d = _day;
-    return Scaffold(
-      backgroundColor: const Color(0xFF030711),
+    return NxGlowBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: Builder(
         builder: (_) => SafeArea(
           child: Column(
@@ -87,7 +88,7 @@ class _DailyReadingsScreenState extends State<DailyReadingsScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

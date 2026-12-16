@@ -496,9 +496,14 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                     for (final a in authors)
                       Builder(builder: (context) {
                         final r = commentarySegments(all, a);
-                        final shown = r.tied
-                            ? r.segs.where((x) => x.from != null && sel.any((v) => v >= x.from! && v <= x.to!)).toList()
-                            : r.segs;
+                        final allSegs = r.segs;
+                        var shown = r.tied
+                            ? allSegs.where((x) => x.from != null && sel.any((v) => v >= x.from! && v <= x.to!)).toList()
+                            : allSegs;
+                        // التفسير موجود للفصل ومقسّم على آيات، بس مفيش جزء بيغطي
+                        // الآيات المختارة: نعرض تفسير الإصحاح كله بدل رسالة فاضية.
+                        final fellBack = shown.isEmpty && allSegs.isNotEmpty;
+                        if (fellBack) shown = allSegs;
                         if (shown.isEmpty) {
                           return const Center(
                               child: Padding(
@@ -510,10 +515,16 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                           children: [
-                            if (!r.tied)
+                            if (!r.tied && !fellBack)
                               const Padding(
                                 padding: EdgeInsets.only(bottom: 12),
                                 child: Text('تفسير هذا المفسّر لهذا الإصحاح غير مقسّم على الآيات، فده تفسير الإصحاح كله.',
+                                    style: TextStyle(color: Colors.white60, fontSize: 12.5, height: 1.7)),
+                              ),
+                            if (fellBack)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 12),
+                                child: Text('مفيش جزء مخصص للآيات دي عند هذا المفسّر، فده تفسير الإصحاح كله.',
                                     style: TextStyle(color: Colors.white60, fontSize: 12.5, height: 1.7)),
                               ),
                             for (final it in shown) ...[

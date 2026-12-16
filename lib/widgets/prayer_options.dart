@@ -99,12 +99,16 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
     );
   }
 
-  /// نوع خط نص الصلاة: نفس إعداد القارئ (AppState.fontFamily).
+  /// نوع خط نص الصلاة: نفس إعداد القارئ (AppState.fontFamily) ونفس الأنماط
+  /// الخمسة ونفس ملفات الخط — اختيار من هنا بيظهر في القارئ والعكس.
   Widget _fontFamilyPicker() {
-    const fonts = [
-      ('cairo', 'Cairo'),
-      ('amiri', 'Amiri'),
-      ('almarai', 'Almarai'),
+    final fonts = [for (final f in AppState.scriptureFonts) (f.id, f.family)];
+    const labels = [
+      'النمط الأول',
+      'النمط الثاني',
+      'النمط الثالث',
+      'النمط الرابع',
+      'النمط الخامس',
     ];
     return ValueListenableBuilder<String>(
       valueListenable: AppState.fontFamily,
@@ -114,44 +118,54 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
           Text('نوع الخط',
               style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var fi = 0; fi < fonts.length; fi++) ...[
-                if (fi > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: NxPressable(
-                    onTap: () => AppState.setFontFamily(fonts[fi].$1),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      height: 52,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: sel == fonts[fi].$1
-                            ? accentNow().withValues(alpha: 0.22)
-                            : Colors.transparent,
-                        border: Border.all(
-                          color: sel == fonts[fi].$1 ? accentNow() : _hairline,
-                          width: sel == fonts[fi].$1 ? 1.5 : 1,
-                        ),
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          ['النمط الأول', 'النمط الثاني', 'النمط الثالث'][fi],
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: fonts[fi].$2,
-                            fontSize: 16,
-                            color: sel == fonts[fi].$1 ? _ink : _inkSoft,
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = 8.0;
+              final w = (box.maxWidth - gap * 2) / 3;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (var fi = 0; fi < fonts.length; fi++)
+                    SizedBox(
+                      width: w,
+                      child: NxPressable(
+                        onTap: () => AppState.setFontFamily(fonts[fi].$1),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          height: 52,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: sel == fonts[fi].$1
+                                ? accentNow().withValues(alpha: 0.22)
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: sel == fonts[fi].$1 ? accentNow() : _hairline,
+                              width: sel == fonts[fi].$1 ? 1.5 : 1,
+                            ),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: Text(
+                                labels[fi.clamp(0, labels.length - 1)],
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: fonts[fi].$2,
+                                  fontSize: 16,
+                                  color: sel == fonts[fi].$1 ? _ink : _inkSoft,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ],
+                ],
+              );
+            },
           ),
         ],
       ),

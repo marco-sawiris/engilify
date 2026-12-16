@@ -84,10 +84,10 @@ const List<HostedBook> kHostedBarsoum = [
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PRO', 'opus', '1-31', bookIndex: 19),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'ECC', 'opus', '0-12', bookIndex: 20),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'SNG', 'opus', '0-8', bookIndex: 21),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'gospels', 'MAT', 'opus', '1-28', bookIndex: 39),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'gospels', 'MRK', 'opus', '1-16', bookIndex: 40),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'gospels', 'LUK', 'opus', '1-24', bookIndex: 41),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'gospels', 'JHN', 'opus', '1-21', bookIndex: 42),
+  HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'MAT', 'opus', '1-28', bookIndex: 39),
+  HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'MRK', 'opus', '1-16', bookIndex: 40),
+  HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'LUK', 'opus', '1-24', bookIndex: 41),
+  HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'JHN', 'opus', '1-21', bookIndex: 42),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'ACT', 'opus', '1-28', bookIndex: 43),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'GAL', 'opus', '1-6', bookIndex: 47),
   HostedBook('https://engilify-barsoum.pages.dev/', 'books', 'EPH', 'opus', '1-6', bookIndex: 48),
@@ -292,6 +292,7 @@ const Map<String, List<int>> kAgpeyaMeasuredStarts = {
   // 17 من 19 حد واقعين على سكتة مقاسة (±1.5 ث). الجزء 19 (القطع) مالوش سكتة قبله،
   // والجزء 20 (كيريي) اتحط على أقوى سكتة بعده.
   'barsoum/02': [
+    -1, // 0 مقدمة الساعة (سطر تعريفي مش في التسجيل) — الساعة التالتة بيفضل فيها القسم ده معروض
     -1, // 1 مقدمة كل ساعة — مش في التسجيل
     -1, // 2 الصلاة الربانية
     -1, // 3 صلاة الشكر

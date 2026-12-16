@@ -130,6 +130,11 @@ class NxGlassSheet extends StatelessWidget {
   }
 }
 
+/// الحجم الأساسي بالنقط اللي الشيت بيتحسب عليه. `AppState.fontScale` معامل
+/// (١.٠ = ١٠٠٪)، والشيت بيتكلم نقط (١٤..٣٠)، فالتحويل بينهم لازم يعدي من هنا
+/// في كل مكان بيفتح الشيت — وإلا المعاينة بتبقى بخط ١.٤ نقطة (مش باينة خالص).
+const double kNxFontBase = 21;
+
 /// شيت حجم ووزن الخط: سلايدرين بنفس شكل الصورة المرجعية (A صغير شمال، A كبير يمين،
 /// والقيمة الحالية مكتوبة فوق السلايدر)، + معاينة مباشرة + اختيار الخط.
 class NxFontSheet extends StatefulWidget {
@@ -467,7 +472,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
 
 /// شيت الخلفيات: شبكة ٣ أعمدة من خلفيات التطبيق الموجودة نفسها، والخلفية النشطة
 /// عليها حد سماوي واضح، وتحتها سويتش ألوان مخصصة وشرائح الخط.
-class NxBackgroundSheet extends StatelessWidget {
+class NxBackgroundSheet extends StatefulWidget {
   final String activeId;
   final bool customColors;
   final String family;
@@ -483,6 +488,13 @@ class NxBackgroundSheet extends StatelessWidget {
     this.onCustomColors,
     this.onFamily,
   });
+
+  @override
+  State<NxBackgroundSheet> createState() => _NxBackgroundSheetState();
+}
+
+class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
+  late String _active = widget.activeId;
 
   /// العائلات بتيجي من سجل `AppState.scriptureFonts` بالترتيب، فأي عيلة
   /// جديدة بتظهر هنا لوحدها. الليبل موضعي: النمط الأول/الثاني/الثالث/…
@@ -537,9 +549,15 @@ class NxBackgroundSheet extends StatelessWidget {
               ),
               itemBuilder: (context, i) {
                 final b = list[i];
-                final on = b.id == activeId;
+                final on = b.id == _active;
                 return NxPressable(
-                  onTap: () => onPick?.call(b.id),
+                  onTap: () {
+                    // الاختيار يتسجل ويتطبق فورًا، والشيت يقفل عشان المستخدم
+                    // يشوف النتيجة بدل ما تفضل متغطية.
+                    setState(() => _active = b.id);
+                    widget.onPick?.call(b.id);
+                    Navigator.of(context).maybePop();
+                  },
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Nx.rBtn),
@@ -640,8 +658,8 @@ class NxBackgroundSheet extends StatelessWidget {
                     ),
                   ),
                   Switch(
-                    value: customColors,
-                    onChanged: onCustomColors,
+                    value: widget.customColors,
+                    onChanged: widget.onCustomColors,
                     activeThumbColor: Nx.cyan,
                     activeTrackColor: Nx.cyan.withValues(alpha: 0.35),
                     inactiveThumbColor: Colors.white70,
@@ -666,17 +684,17 @@ class NxBackgroundSheet extends StatelessWidget {
                 for (final f in _familyFont.keys) ...[
                   Expanded(
                     child: NxPressable(
-                      onTap: () => onFamily?.call(f),
+                      onTap: () => widget.onFamily?.call(f),
                       child: Container(
                         height: 42,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
-                          color: family == f
+                          color: widget.family == f
                               ? Nx.cyan.withValues(alpha: 0.14)
                               : Colors.white.withValues(alpha: 0.04),
                           border: Border.all(
-                            color: family == f
+                            color: widget.family == f
                                 ? Nx.cyan.withValues(alpha: 0.55)
                                 : Colors.white.withValues(alpha: 0.10),
                             width: 0.9,
@@ -691,7 +709,7 @@ class NxBackgroundSheet extends StatelessWidget {
                               maxLines: 1,
                               style: TextStyle(
                                 fontFamily: _familyFont[f],
-                                color: family == f ? Nx.cyan : Nx.ink70,
+                                color: widget.family == f ? Nx.cyan : Nx.ink70,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -846,13 +864,33 @@ class NxAmbientSheet extends StatelessWidget {
 /// يفتح شيت الخط مربوط بإعدادات التطبيق نفسها: الحجم والوزن وعائلة الخط.
 /// الاختيار بيتحفظ في AppState (`font_family`)، فالخط المختار بيفضل بعد قفل التطبيق.
 /// الافتراضي Amiri، والمستخدم بيختار من التلاتة اللي في التطبيق (Cairo / Amiri / Almarai).
-Future<void> nxShowFontSheet(BuildContext context, {double baseSize = 21}) {
-  return showModalBottomSheet<void>(
-    context: context,
+/// شيت واحد بس في نفس الوقت لشاشة الإعدادات. أي شيت جديد بيقفل اللي قبله
+/// بدل ما يتكدس فوقه (باج ماركو ١٥ ديسمبر: شيت الخلفية فتح فوق شيت الخط
+/// والاتنين فضلوا مفتوحين).
+Route<void>? _settingsSheet;
+
+Future<void> nxShowSettingsSheet(BuildContext context, WidgetBuilder builder) async {
+  final nav = Navigator.of(context);
+  final prev = _settingsSheet;
+  if (prev != null && prev.isActive) {
+    _settingsSheet = null;
+    nav.removeRoute(prev);
+  }
+  final route = ModalBottomSheetRoute<void>(
+    builder: builder,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x8A02091A),
-    builder: (_) => NxFontSheet(
+    capturedThemes: InheritedTheme.capture(from: context, to: nav.context),
+  );
+  _settingsSheet = route;
+  await nav.push(route);
+  if (identical(_settingsSheet, route)) _settingsSheet = null;
+}
+
+Future<void> nxShowFontSheet(BuildContext context, {double baseSize = kNxFontBase}) {
+  return nxShowSettingsSheet(
+    context,
+    (_) => NxFontSheet(
       size: (baseSize * AppState.fontScale.value).clamp(14.0, 30.0),
       weightStep: AppState.fontWeightStep.value,
       family: AppState.fontFamily.value,
