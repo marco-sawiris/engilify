@@ -256,6 +256,10 @@ class V3Settings extends StatelessWidget {
   final ValueChanged<int>? onItem;
   final int navActive;
   final ValueChanged<int>? onNav;
+  final ValueChanged<int>? onFontStep;
+  final ValueChanged<String>? onFontFamily;
+  final void Function(String key, bool value)? onToggle;
+  final VoidCallback? onBackground;
   final int fontStep; // 0 صغير، 1 عادي، 2 كبير
   final String fontId; // amiri / cairo / almarai
   final bool tashkeel;
@@ -267,6 +271,10 @@ class V3Settings extends StatelessWidget {
     this.onItem,
     this.navActive = 4,
     this.onNav,
+    this.onFontStep,
+    this.onFontFamily,
+    this.onToggle,
+    this.onBackground,
     super.key,
     this.fontStep = 1,
     this.fontId = 'amiri',
@@ -292,12 +300,15 @@ class V3Settings extends StatelessWidget {
         child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
       );
 
-  Widget _toggle(String t, bool v) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(children: [
-          Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-          V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
-        ]),
+  Widget _toggle(String t, bool v, {String? key}) => GestureDetector(
+        onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(children: [
+            Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
+            V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
+          ]),
+        ),
       );
 
   @override
@@ -327,25 +338,31 @@ class V3Settings extends StatelessWidget {
                   const SizedBox(height: 12),
                   _group('القراءة', [
                     _label('حجم الخط'),
-                    V3ClaudeSeg(items: const ['صغير', 'عادي', 'كبير'], active: fontStep),
+                    V3ClaudeSeg(
+                        items: const ['صغير', 'عادي', 'كبير'],
+                        active: fontStep,
+                        onPick: onFontStep),
                     const SizedBox(height: 12),
                     _label('خط نص الآيات'),
                     Row(children: [
-                      V3SelectChip('أميري', on: fontId == 'amiri'),
+                      V3SelectChip('أميري', on: fontId == 'amiri',
+                          onTap: onFontFamily == null ? null : () => onFontFamily!('amiri')),
                       const SizedBox(width: 7),
-                      V3SelectChip('القاهرة', on: fontId == 'cairo'),
+                      V3SelectChip('القاهرة', on: fontId == 'cairo',
+                          onTap: onFontFamily == null ? null : () => onFontFamily!('cairo')),
                       const SizedBox(width: 7),
-                      V3SelectChip('المراعي', on: fontId == 'almarai'),
+                      V3SelectChip('المراعي', on: fontId == 'almarai',
+                          onTap: onFontFamily == null ? null : () => onFontFamily!('almarai')),
                     ]),
                     const SizedBox(height: 12),
-                    _toggle('تشكيل النص العربي', tashkeel),
-                    _toggle('وضع التركيز', focusMode),
-                    _toggle('فقرة واحدة في المرة', paraMode),
+                    _toggle('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
+                    _toggle('وضع التركيز', focusMode, key: 'focus'),
+                    _toggle('فقرة واحدة في المرة', paraMode, key: 'para'),
                   ]),
                   _group('الخلفية', [
                     Row(children: [
                       Expanded(child: Text(bgName, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-                      const V3Claude(text: 'تغيير', icon: Icons.image_outlined, height: 34),
+                      V3Claude(text: 'تغيير', icon: Icons.image_outlined, height: 34, onTap: onBackground),
                     ]),
                   ]),
                   _group('الصوت', [

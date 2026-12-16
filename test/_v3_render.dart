@@ -560,6 +560,10 @@ void main() {
         reason: 'kAppVersion في version.g.dart لازم يساوي نسخة pubspec');
   });
 
+  testWidgets('live_reader', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), 'live_reader');
+  });
+
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });

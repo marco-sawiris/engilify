@@ -20,9 +20,9 @@ import 'books_v3.dart';
 import 'entries_v3.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
-import '../plan_screen.dart';
-import '../settings_screen.dart';
+import '../sheets.dart';
 import 'more_v3.dart';
+import 'reader_v3.dart';
 import 'readings_v3.dart';
 import 'v3.dart';
 
@@ -110,10 +110,7 @@ class _V3HomePageState extends State<V3HomePage> {
       _push(context, const V3BooksPage());
       return;
     }
-    _push(
-      context,
-      ReaderScreen(bookIndex: i, chapter: _contChapter),
-    );
+    _push(context, V3ReaderPage(bookIndex: i, chapter: _contChapter));
   }
 
   @override
@@ -127,7 +124,7 @@ class _V3HomePageState extends State<V3HomePage> {
         onSearch: () => _push(context, const SearchNxScreen()),
         onListenVerse: () => _push(
           context,
-          const ReaderScreen(bookIndex: 42, chapter: 8),
+          const V3ReaderPage(bookIndex: 42, chapter: 8),
         ),
         onContinue: _openLast,
         onSection: (i) {
@@ -335,7 +332,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
         if (Bible.books[k].ot == ot) k,
     ];
     if (i < 0 || i >= idx.length) return;
-    _push(context, ReaderScreen(bookIndex: idx[i], chapter: 1));
+    _push(context, V3ReaderPage(bookIndex: idx[i], chapter: 1));
   }
 
   @override
@@ -409,8 +406,8 @@ class V3MorePage extends StatelessWidget {
           'تقدّمي' => const V3ProgressPage(),
           // خطة القراءة والإعدادات: الشكل الجديد لسه من غير أفعال، فبنرجّع
           // الشاشة القديمة الشغالة لحد ما يتربطوا (ماركو ١٦ ديسمبر).
-          'خطة القراءة' => const PlanNxScreen(),
-          'الإعدادات' => const SettingsNxScreen(),
+          'خطة القراءة' => const V3PlanPage(),
+          'الإعدادات' => const V3SettingsPage(),
           'عن التطبيق' => const V3AboutPage(),
           _ => null,
         };
@@ -500,7 +497,7 @@ class V3BookmarksPage extends StatelessWidget {
       onItem: (i) {
         final p = _parse(AppState.bookmarks[i]);
         if (p == null) return;
-        _push(context, ReaderScreen(bookIndex: p.$1, chapter: p.$2));
+        _push(context, V3ReaderPage(bookIndex: p.$1, chapter: p.$2));
       },
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
@@ -567,6 +564,21 @@ class V3SettingsPage extends StatelessWidget {
       focusMode: AppState.focusMode.value,
       paraMode: AppState.paraMode.value,
       bgName: bg.label,
+      onFontStep: (i) => AppState.setFontScale(
+          i == 0 ? 0.9 : (i == 2 ? 1.15 : 1.0)),
+      onFontFamily: AppState.setFontFamily,
+      onToggle: (key, v) => switch (key) {
+        'tashkeel' => AppState.setTashkeel(v),
+        'focus' => AppState.setFocusMode(v),
+        _ => AppState.setParaMode(v),
+      },
+      onBackground: () => nxShowSettingsSheet(
+        context,
+        (_) => NxBackgroundSheet(
+          activeId: AppState.bgId.value,
+          onPick: AppState.setBg,
+        ),
+      ),
       onBack: () => Navigator.maybePop(context),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
@@ -612,6 +624,86 @@ class V3ModulePage extends StatelessWidget {
       onItem: (i) => _push(context, EntryScreen(entry: module.entries[i])),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── القارئ
+class V3ReaderPage extends StatefulWidget {
+  const V3ReaderPage({super.key, required this.bookIndex, required this.chapter});
+
+  final int bookIndex;
+  final int chapter;
+
+  @override
+  State<V3ReaderPage> createState() => _V3ReaderPageState();
+}
+
+class _V3ReaderPageState extends State<V3ReaderPage> {
+  late int _book = widget.bookIndex;
+  late int _chapter = widget.chapter;
+
+  List<String> get _verses {
+    final ch = Bible.books[_book].chapters;
+    if (_chapter - 1 < 0 || _chapter - 1 >= ch.length) return const [];
+    return ch[_chapter - 1];
+  }
+
+  String get _ref => '${Bible.books[_book].name} $_chapter';
+
+  void _go(int chapter) {
+    if (chapter < 1 || chapter > Bible.books[_book].chapters.length) return;
+    setState(() => _chapter = chapter);
+    AppState.savePosition(Bible.books[_book].name, chapter);
+  }
+
+  /// الاستماع بيفتح مشغّل الشاشة القديمة بالتراك الحقيقي للإصحاح (لو موجود).
+  void _listen() {
+    final name = Bible.books[_book].name;
+    Track? t;
+    for (final x in tracks) {
+      if (x.bookName == name && x.chapter == _chapter) {
+        t = x;
+        break;
+      }
+    }
+    _push(context,
+        ReaderScreen(bookIndex: _book, chapter: _chapter, track: t));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final book = Bible.books[_book];
+    final marked = AppState.bookmarks.contains(_ref);
+    return V3Reader(
+      book: book.name,
+      chapter: _chapter,
+      chapters: book.chapterCount,
+      verses: _verses,
+      playing: false,
+      bookmarked: marked,
+      onBack: () => Navigator.maybePop(context),
+      onChapter: _go,
+      onBookmark: () => setState(() => AppState.toggleBookmark(_ref)),
+      onListen: _listen,
+      onCommentary: () => _push(
+        context,
+        ReaderScreen(bookIndex: _book, chapter: _chapter),
+      ),
+      onHighlight: () => _push(context, const V3BookmarksPage()),
+      onFont: () => nxShowSettingsSheet(
+        context,
+        (_) => NxFontSheet(
+          size: (kNxFontBase * AppState.fontScale.value).clamp(14.0, 30.0),
+          weightStep: AppState.fontWeightStep.value,
+          family: AppState.fontFamily.value,
+          onSize: (v) => AppState.setFontScale(v / kNxFontBase),
+          onWeightStep: AppState.setFontWeightStep,
+          onFamily: AppState.setFontFamily,
+        ),
+      ),
+      navActive: 1,
+      onNav: (i) => V3NavRoute.open(context, i),
     );
   }
 }
