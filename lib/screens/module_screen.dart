@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../agpeya_player.dart';
+import '../agpeya/agpeya_timeline.dart';
 import '../hosted_audio.dart';
 import '../app_state.dart';
 import '../offline.dart';
@@ -17,7 +18,7 @@ import 'daily_readings_screen.dart';
 import 'psalmody_screen.dart';
 import '../widgets/prayer_options.dart';
 import '../newui/glass_button.dart';
-import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
+import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard, NxGlowBackdrop;
 import '../newui/widgets.dart' show NxPressable;
 import '../newui/tokens.dart' show Nx;
 
@@ -48,19 +49,12 @@ const Map<String, double> _headerAnchorY = {
   'agpeya-night1': -1.0, 'agpeya-night2': -0.6, 'agpeya-night3': -0.2,
 };
 
-/// هيدرات مصمّمة كاملة (الاسم والنص جوّه الصورة): بتتعرض بعرض الشريط بدون نص فوقها.
-const Map<String, String> _fullBanner = {
-  'agpeya-prime': 'assets/img/hdr_prime_full.jpg',
-  'agpeya-terce': 'assets/img/hdr_terce_full.jpg',
-  'agpeya-sext': 'assets/img/hdr_sext_full.jpg',
-  'agpeya-none': 'assets/img/hdr_none_full.jpg',
-  'agpeya-vespers': 'assets/img/hdr_vespers_full.jpg',
-  'agpeya-compline': 'assets/img/hdr_compline_full.jpg',
-  'agpeya-veil': 'assets/img/hdr_veil_full.jpg',
-  'agpeya-night1': 'assets/img/hdr_night1_full.jpg',
-  'agpeya-night2': 'assets/img/hdr_night2_full.jpg',
-  'agpeya-night3': 'assets/img/hdr_night3_full.jpg',
-};
+/// هيدرات مصمّمة كاملة (الاسم والنص جوّه الصورة).
+/// فاضية عن قصد: الملفات (assets/img/hdr_*_full.jpg) مش موجودة في المستودع
+/// ولا في البناء، فالهيدر كان بيطلع مربع فاضي بعرض الشريط. كل ساعة بقت
+/// تستخدم هيدر النص (الاسم + العنوان الفرعي). لو ماركو رجّع البانرات،
+/// ترجع القايمة زي ما كانت وخلاص.
+const Map<String, String> _fullBanner = {};
 
 class EntryRow extends StatelessWidget {
   final ContentEntry entry;
@@ -148,8 +142,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
     final q = _q.text.trim();
     final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)).toList();
     return Scaffold(
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -342,8 +335,46 @@ class _EntryScreenState extends State<EntryScreen> {
   List<GlobalKey> _keys = [];
   final _scroll = ScrollController();
 
+  /// مفتاح البلوك المظلل الحالي، عشان نقدر نوديه نص الشاشة.
+  final _activeBlockKey = GlobalKey();
+
+  /// آخر مرة المستخدم سحب/لمس بنفسه. المتابعة التلقائية بتقف ٣ ثواني بعدها
+  /// وبعدين ترجع لوحدها (ماركو، ١٣ ديسمبر).
+  DateTime? _userScrollAt;
+  static const Duration _followPause = Duration(seconds: 3);
+  bool get _followAllowed =>
+      _userScrollAt == null ||
+      DateTime.now().difference(_userScrollAt!) >= _followPause;
+
+  /// أي سحب بإيد المستخدم بيوقف متابعة الصوت شوية، عشان الشاشة ما تخطفش منه
+  /// مكانه (شكوى ماركو، ١٣ ديسمبر).
+  void _onUserScroll() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.userScrollDirection != ScrollDirection.idle) {
+      _userScrollAt = DateTime.now();
+    }
+  }
+
+  /// البلوك المظلل في نص الشاشة، بحركة ناعمة ومقصوصة على مدى السكرول.
+  void _centerActiveBlock() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final ro = _activeBlockKey.currentContext?.findRenderObject();
+      if (ro == null) return;
+      final vp = RenderAbstractViewport.of(ro);
+      if (vp == null) return;
+      final off = vp.getOffsetToReveal(ro, 0.5).offset;
+      final max = _scroll.position.maxScrollExtent;
+      final target = off.clamp(0.0, max);
+      if ((target - _scroll.position.pixels).abs() < 1) return;
+      _scroll.animateTo(target,
+          duration: const Duration(milliseconds: 420), curve: Curves.easeOut);
+    });
+  }
+
   /// ينزل على الجزء i بموضع محسوب من الـRenderObject بتاعه (مش ensureVisible):
   /// بنجيب إزاحة الجزء جوه الـviewport ونحرّك الـcontroller عليها مباشرة.
+  /// ولو الجزء ظاهر بالكامل في الشاشة أصلًا، مفيش حركة خالص — أقل تحريك ممكن.
   void _reveal(int i) {
     if (!mounted || i < 0 || i >= _keys.length) return;
     final ro = _keys[i].currentContext?.findRenderObject();
@@ -351,8 +382,14 @@ class _EntryScreenState extends State<EntryScreen> {
     final vp = RenderAbstractViewport.of(ro);
     if (vp == null) return;
     final off = vp.getOffsetToReveal(ro, 0.0).offset;
-    final max = _scroll.position.maxScrollExtent;
+    final pos = _scroll.position;
+    final h = ro is RenderBox ? ro.size.height : 0.0;
+    final fullyVisible =
+        pos.pixels <= off + 0.5 && pos.pixels + pos.viewportDimension >= off + h - 0.5;
+    if (fullyVisible) return;
+    final max = pos.maxScrollExtent;
     final target = off.clamp(0.0, max);
+    if ((target - pos.pixels).abs() < 1) return;
     _scroll.animateTo(target,
         duration: const Duration(milliseconds: 240), curve: Curves.easeOut);
   }
@@ -362,6 +399,7 @@ class _EntryScreenState extends State<EntryScreen> {
   void initState() {
     super.initState();
     ContentStore.setLast(widget.entry.moduleId, widget.entry.id);
+    _scroll.addListener(_onUserScroll);
     _load();
     if (widget.entry.moduleId == 'agpeya') {
       AgpeyaTimings.load();
@@ -387,6 +425,11 @@ class _EntryScreenState extends State<EntryScreen> {
 
   int _audioPart = -1;
 
+  /// المستخدم سحب بإيده أو دوس على بلوك: بنوقف متابعة الصوت فورًا، لأن
+  /// المتابعة كانت بترجّعه لأول المزمور كل ما الصوت يدخل جزء جديد
+  /// (شكوى ماركو، ١٣ ديسمبر). بترجع تلقائي أول ما الصوت يتشغّل من جديد.
+  bool _wasPlaying = false;
+
   /// آخر جزء الشاشة نزلت عليه مع الصوت (عشان مايتنزّلش لنفس الجزء مرتين).
   int _followed = -1;
 
@@ -394,17 +437,59 @@ class _EntryScreenState extends State<EntryScreen> {
   /// المصدر: توقيتات مقاسة للتسجيل اللي شغال، وإلا قايمة agpeya_timings.json
   /// (الشكل الجديد: عنصر لكل فقرة). الشرط في الحالتين: الطول = عدد الفقرات
   /// المعروضة بالظبط، وإلا مفيش بلوكات ومفيش تظليل ولا نقل صوت.
-  List<int>? get _blockStarts {
+  /// خط زمني كامل للساعة: كل جملة ليها بداية. المصدر: مراسي الأقسام المقاسة
+  /// + توقيتات الجمل المقاسة، والباقي بيتحسب بالتناسب مع طول النص بينهم.
+  /// (lib/agpeya/agpeya_timeline.dart)
+  ResolvedTimeline? _tl;
+  String _tlKey = '';
+
+  ResolvedTimeline? get _timeline {
     final secs = _loaded ?? widget.entry.sections;
     if (secs.isEmpty) return null;
-    final count = AgpeyaSentenceBlocks.of(secs).length;
-    if (count == 0) return null;
-    final url = AgpeyaPlayer.instance.url.value ?? '';
-    return agpeyaBlockStarts(
-      paragraphCount: count,
-      byAudio: agpeyaMeasuredStarts(url),
-      fromFile: AgpeyaTimings.blockStartsFor(widget.entry.id, url),
+    final p = AgpeyaPlayer.instance;
+    final url = p.url.value ?? '';
+    final dur = p.duration.value.inMilliseconds;
+    final key = '${widget.entry.id}|$url|$dur|${secs.length}';
+    if (key == _tlKey) return _tl;
+    _tlKey = key;
+    final tl = resolveTimeline(
+      sections: AgpeyaSentenceBlocks.perSection(secs),
+      sectionStarts: url.isEmpty ? null : agpeyaMeasuredStarts(url),
+      blockStarts: url.isEmpty ? null : AgpeyaTimings.blockStartsFor(widget.entry.id, url),
+      durationMs: dur > 0 ? dur : null,
     );
+    // الأقسام المتكررة (كيريي إليسون ٤١ مرة: نص قصير ووقت طويل): وزن الحروف
+    // مالوش معنى فيها، فبنلغى تلوين الجملة ونظلل القسم كله.
+    if (tl != null) {
+      final offs = AgpeyaSentenceBlocks.of(secs).sectionOffsets;
+      for (var i = 0; i < secs.length && i < offs.length; i++) {
+        if (secs[i].repeat <= 0) continue;
+        final end = i + 1 < offs.length ? offs[i + 1] : tl.starts.length;
+        for (var k = offs[i]; k < end && k < tl.starts.length; k++) {
+          tl.quality[k] = BlockQuality.interpolated;
+          tl.errMs[k] = -1;
+        }
+      }
+    }
+    _tl = tl;
+    return _tl;
+  }
+
+  /// التسجيل الحالي للساعة دي (لو القارئ الحالي عنده تسجيل لها).
+  String? get _entryLink {
+    final p = AgpeyaPlayer.instance;
+    return p.links[widget.entry.id] ??
+        (p.readerName.isEmpty ? null : agpeyaUrlFor(p.readerName, widget.entry.id));
+  }
+
+  /// البانر يظهر لما التسجيل اللي شغال مالوش جدول مقاس — حتى قبل ما المدة
+  /// تتحمّل، لأن انتظار المدة كان بيخلي المستخدم يشوف الشاشة من غير أي إشارة
+  /// إن التوقيت تقديري.
+  bool get _needsEstimateBanner {
+    if (_timeline?.estimated ?? false) return true;
+    final l = _entryLink;
+    if (l == null) return false; // مفيش تسجيل خالص: مفيش كلام عن توقيت
+    return AgpeyaTimings.blockStartsFor(widget.entry.id, l) == null;
   }
 
   int _activeBlock = -1;
@@ -423,16 +508,36 @@ class _EntryScreenState extends State<EntryScreen> {
   /// الدوس على بلوك = نقل الصوت لبدايته. البلوك اللي مالوش توقيت (-1)
   /// مش بينقل لمكان غلط.
   void _tapBlock(int block) {
-    final bs = _blockStarts;
-    if (bs == null || block < 0 || block >= bs.length) return;
+    if (block < 0) return;
+    final tl = _timeline;
+    if (tl == null || block >= tl.starts.length) return;
     final sec = _sectionOfBlock(block);
+    // وضع تقديري (تسجيل من غير أي قياس): بننقل لبداية القسم بس.
+    final idx = tl.estimated ? (sec >= 0 ? _firstBlockOfSection(sec) : -1) : block;
+    final target = (idx >= 0 && idx < tl.starts.length) ? tl.starts[idx] : -1;
+    // الدوس على بلوك بيظلله وينقل الصوت لبدايته وبس — مفيش أي سكرول.
+    // (باج ماركو ١٣ ديسمبر: الصفحة كانت بتطلع لفوق لأول الجزء/الساعة، لأن
+    // الدوس كان بينده jumpTo اللي بيعمل animateTo لموضع الجزء من أوله.)
+    _userScrollAt = DateTime.now();
+    if (sec >= 0) _followed = sec;
+    if (target < 0) {
+      // الجزء ده مش موجود في التلاوة دي (زي المقدمة في تسجيل بيبدأ من المزمور الأول).
+      setState(() => _cur = sec >= 0 ? sec : _cur);
+      if (sec >= 0) _acc.currentState?.jumpTo(sec);
+      _notRecordedHint();
+      if (!AgpeyaPlayer.instance.playing.value &&
+          AgpeyaPlayer.instance.downloading.value == null &&
+          sec >= 0) {
+        _startFromPart(sec);
+      }
+      return;
+    }
+    var ms = target;
+    if (!tl.estimated && tl.quality[block] == BlockQuality.interpolated && ms > 400) ms -= 400;
     setState(() {
-      _activeBlock = block;
+      _activeBlock = tl.colorBlock(block) ? block : -1;
       if (sec >= 0) _cur = sec;
     });
-    if (sec >= 0) _acc.currentState?.jumpTo(sec);
-    final ms = bs[block];
-    if (ms < 0) return;
     _pendingPart = sec >= 0 ? sec : null;
     final p = AgpeyaPlayer.instance;
     if (p.isThis(widget.entry.id)) {
@@ -440,6 +545,23 @@ class _EntryScreenState extends State<EntryScreen> {
     } else {
       p.startAtMs = ms;
     }
+    // جملة اتلمست ومفيش صوت شغال: القراءة تبدأ من الجزء اللي فيه الجملة دي.
+    if (!p.playing.value && p.downloading.value == null && sec >= 0) _startFromPart(sec);
+  }
+
+  int _firstBlockOfSection(int sec) {
+    final secs = _loaded ?? widget.entry.sections;
+    if (secs.isEmpty || sec < 0 || sec >= secs.length) return 0;
+    return AgpeyaSentenceBlocks.of(secs).sectionOffsets[sec];
+  }
+
+  bool _hintShown = false;
+  void _notRecordedHint() {
+    if (_hintShown || !mounted) return;
+    _hintShown = true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('الجزء ده مش موجود في التلاوة دي'), duration: Duration(seconds: 3)),
+    );
   }
 
   // حدود الأجزاء التقديرية (من طول النص على مدة الملف) وكاش على المفتاح.
@@ -522,12 +644,31 @@ class _EntryScreenState extends State<EntryScreen> {
     final e = widget.entry;
     final p = AgpeyaPlayer.instance;
     if (!p.isThis(e.id)) return;
-    final bs = _blockStarts;
-    if (bs != null) {
-      final b = AgpeyaTimings.indexIn(bs, p.position.value.inMilliseconds);
-      if (b != _activeBlock) {
-        _activeBlock = b;
+    // جزء مطلوب من لمس المستخدم: أول ما مدة الملف تبقى معروفة بنحسب بداية
+    // الجزء وننقل الصوت عليها مرة واحدة.
+    final want = _wantPart;
+    if (want != null) {
+      final wantSt = _partStarts;
+      if (wantSt != null && want < wantSt.length) {
+        _wantPart = null;
+        if (wantSt[want] > 0 &&
+            (p.position.value.inMilliseconds - wantSt[want]).abs() > 2500) {
+          p.seekTo(Duration(milliseconds: wantSt[want]));
+          return;
+        }
+      }
+    }
+    final tl = _timeline;
+    if (tl != null && !tl.estimated) {
+      final b = tl.indexAt(p.position.value.inMilliseconds);
+      // سياسة التظليل: الجملة بتتلوّن بس لو هامش خطأها ≤ ٢٥ ثانية. غير كده
+      // بنظلل القسم كله (playingIndex) وما بنأكدش إن جملة معيّنة بتتقال.
+      final shown = (b >= 0 && tl.colorBlock(b)) ? b : -1;
+      if (shown != _activeBlock) {
+        _activeBlock = shown;
         if (mounted) setState(() {});
+        // البلوك الجديد يتودّي نص الشاشة — إلا لو المستخدم لسه بيسحب.
+        if (mounted && shown >= 0 && _followAllowed) _centerActiveBlock();
       }
     }
     final i = _partAt(p.position.value);
@@ -542,7 +683,9 @@ class _EntryScreenState extends State<EntryScreen> {
     // الشاشة تتابع اللي بيتقرأ: أول ما الصوت يدخل جزء جديد، الجزء ده بيتفتح
     // والصف بيتنزّل عليه لوحده — ماركو ماينزلش يدوس على اللي بعده.
     // آخر جزء في الصلاة مفيش بعده، فالتشغيل بيقف عنده ومابيكمّلش للساعة اللي بعدها.
-    if (p.playing.value && i != _followed) {
+    final playing = p.playing.value;
+    _wasPlaying = playing;
+    if (playing && i != _followed && _followAllowed) {
       _followed = i;
       _acc.currentState?.jumpTo(i);
       // الجسم المفتوح بياخد حجمه على AnimatedSize (240ms) فالضبط الأول بيطلع
@@ -964,21 +1107,49 @@ class _EntryScreenState extends State<EntryScreen> {
     );
   }
 
-  /// الضغط على جزء بينقل الصوت لبدايته — على التقدير من نص الجزء.
+  /// الضغط على جزء بينقل الصوت لبدايته — على التقدير من نص الجزء —
+  /// ولو مفيش صوت شغال بيبدأ يقرأ من الجزء ده (زي الإنجيل).
   void _seekToPart(int i) {
     if (i < 0) return;
     setState(() => _cur = i);
     _pendingPart = i;
     final st = _partStarts;
-    if (st == null || i >= st.length) return;
     final p = AgpeyaPlayer.instance;
-    if (!p.isThis(widget.entry.id)) {
-      // لسه مفيش صوت للساعة دي: بنسجّل الجزء اللي المستخدم فتحه، والتشغيل
-      // هيبدأ من أول الجزء ده بدل ما يكمّل من آخر موضع محفوظ.
-      p.startAtMs = st[i] > 0 ? st[i] : null;
-      return;
+    if (st != null && i < st.length) {
+      if (!p.isThis(widget.entry.id)) {
+        // لسه مفيش صوت للساعة دي: بنسجّل الجزء اللي المستخدم فتحه، والتشغيل
+        // هيبدأ من أول الجزء ده بدل ما يكمّل من آخر موضع محفوظ.
+        p.startAtMs = st[i] > 0 ? st[i] : null;
+      } else if (st[i] >= 0) {
+        p.seekTo(Duration(milliseconds: st[i]));
+      }
     }
-    if (st[i] >= 0) p.seekTo(Duration(milliseconds: st[i]));
+    if (!p.playing.value && p.downloading.value == null) _startFromPart(i);
+  }
+
+  /// جزء مطلوب بعد ما الصوت يحمّل: بدايات الأجزاء مابتتحسبش قبل ما مدة
+  /// الملف تبقى معروفة، فالبداية بتتسجّل هنا وتتنفّذ أول ما المدة توصل.
+  int? _wantPart;
+
+  /// يبدأ قراءة الساعة من الجزء [i]: نفس اللي بيحصل لما تدوس على جزء في
+  /// الإنجيل — الصوت يشتغل من الجزء ده والنص يتفتح عليه.
+  Future<void> _startFromPart(int i) async {
+    final e = widget.entry;
+    final p = AgpeyaPlayer.instance;
+    final link =
+        p.links[e.id] ?? (p.readerName.isEmpty ? null : agpeyaUrlFor(p.readerName, e.id));
+    if (link == null) return; // مفيش تسجيل للقارئ المختار: الشريط بيقولها
+    _wantPart = i;
+    final measured = agpeyaMeasuredStarts(link);
+    final st = _partStarts;
+    final ms = measured != null && i < measured.length
+        ? measured[i]
+        : (st != null && i < st.length ? st[i] : -1);
+    if (ms > 0) {
+      p.startAtMs = ms;
+      _wantPart = null;
+    }
+    await _playAgpeya(e, link);
   }
 
   /// الجزء اللي المستخدم فتحه قبل ما الصوت يشتغل — التظليل بيفضل عليه لحد
@@ -1137,8 +1308,7 @@ class _EntryScreenState extends State<EntryScreen> {
     return Scaffold(
       floatingActionButton: showFab ? _PartsFab(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)) : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      body: BgBackdrop(
-        bg: bg,
+      body: NxGlowBackdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -1172,7 +1342,10 @@ class _EntryScreenState extends State<EntryScreen> {
               Expanded(
                 child: ListView(
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+                  // مسافة تحت المحتوى قد نص الشاشة عشان آخر بلوك يقدر يطلع
+                  // يقف في نص الشاشة (ماركو، ١٣ ديسمبر).
+                  padding: EdgeInsets.fromLTRB(
+                      16, 8, 16, 90 + MediaQuery.sizeOf(context).height * 0.5),
                   // الأجزاء كلها مبنية (كلها عناوين مقفولة إلا اللي بيتقرأ)، عشان
                   // الشاشة تقدر تنزل على الجزء اللي الصوت دخل فيه وهي مقفولة.
                   cacheExtent: 6000,
@@ -1189,7 +1362,9 @@ class _EntryScreenState extends State<EntryScreen> {
                               : -1,
                           onPick: e.moduleId == 'agpeya' ? _seekToPart : null,
                           onReveal: _reveal,
+                          onUserTouch: () => _userScrollAt = DateTime.now(),
                           activeBlock: _activeBlock,
+                          activeBlockKey: _activeBlockKey,
                           onTapBlock: e.moduleId == 'agpeya' ? _tapBlock : null,
                           onOpenChanged: (i) => setState(() => _cur = i < 0 ? _cur : i))
                     else
@@ -1212,6 +1387,21 @@ class _EntryScreenState extends State<EntryScreen> {
                   ],
                 ),
               ),
+              // وضع تقريبي: التسجيل ده مالوش أي قياسات، فالتنقل على مستوى
+              // الأقسام بس — بنقولها للمستخدم بدل ما نوهمه بدقة مش موجودة.
+              if (e.moduleId == 'agpeya' && _needsEstimateBanner)
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  color: const Color(0xFF3A2A05).withValues(alpha: 0.9),
+                  child: const Row(children: [
+                    Icon(Icons.info_outline_rounded, color: Color(0xFFFFD166), size: 18),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text('توقيت التلاوة دي تقريبي: مفيش قياسات للتسجيل ده، فالتنقل بين الأجزاء تقديري لحد ما يتقاس.',
+                          style: TextStyle(color: Color(0xFFFFE9AE), fontSize: 12.5, height: 1.5)),
+                    ),
+                  ]),
+                ),
               if (e.moduleId == 'agpeya') _agpeyaBar(e, secs, fg, showFab),
               if (secs.length > 1) _pager(secs, fg, showFab),
             ],
@@ -1239,6 +1429,9 @@ class SectionAccordion extends StatefulWidget {
   /// الدوس على بلوك = نقل الصوت لبدايته.
   final ValueChanged<int>? onTapBlock;
 
+  /// مفتاح البلوك المظلل — بيتحط على البلوك النشط بس، عشان نقدر نوديه نص الشاشة.
+  final Key? activeBlockKey;
+
   /// لما المستخدم يفتح جزء: ننقل الصوت لبدايته لو التوقيتات موجودة.
   final ValueChanged<int>? onPick;
 
@@ -1246,7 +1439,10 @@ class SectionAccordion extends StatefulWidget {
   /// الـScrollController بتاعها، فبنسيب النزول ليها.
   final ValueChanged<int>? onReveal;
 
-  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick, this.activeBlock = -1, this.onTapBlock, this.onReveal});
+  /// المستخدم دوس على جزء بنفسه — مش عايزين الشاشة تنطّ لأول الجزء.
+  final VoidCallback? onUserTouch;
+
+  const SectionAccordion({super.key, required this.sections, this.initiallyOpen = 0, this.keys, this.onOpenChanged, this.emphasize = false, this.playingIndex = -1, this.onPick, this.activeBlock = -1, this.activeBlockKey, this.onTapBlock, this.onReveal, this.onUserTouch});
 
   @override
   State<SectionAccordion> createState() => SectionAccordionState();
@@ -1264,6 +1460,7 @@ List<Widget> _body(
   bool emphasize = false,
   int blockOffset = 0,
   int activeBlock = -1,
+  Key? activeKey,
   ValueChanged<int>? onTapBlock,
 }) {
   // حجم ونوع الخط من نفس إعدادات قارئ الكتاب، عشان الاختيار يفضل واحد في الاتنين.
@@ -1307,7 +1504,9 @@ List<Widget> _body(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var k = 0; k < parts.length; k++) ...[
-              NxPressable(
+              KeyedSubtree(
+                key: first + k == activeBlock ? activeKey : null,
+                child: NxPressable(
                 behavior: HitTestBehavior.opaque,
                 onTap: onTapBlock == null ? null : () => onTapBlock(first + k),
                 child: Container(
@@ -1350,6 +1549,7 @@ List<Widget> _body(
                           ),
                   ),
                 ),
+              ),
               ),
             ],
           ],
@@ -1448,10 +1648,18 @@ class SectionAccordionState extends State<SectionAccordion> {
   }
 
   /// افتح الجزء i وانزل له على طول.
-  void jumpTo(int i) {
+  Future<void> jumpTo(int i) async {
     setState(() => open = i);
     widget.onOpenChanged?.call(i);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _ensure(i));
+    // القسم اللي قبله بيتقفل بحركة AnimatedSize، والقياس قبل ما الحركة تخلص
+    // بيطلّع مكان غلط (بينزل ناقص فتظهر آخر جملة من القسم اللي قبله).
+    await Future<void>.delayed(const Duration(milliseconds: 290));
+    if (!mounted) return;
+    final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
+    if (k != null) {
+      await Scrollable.ensureVisible(k,
+          alignment: 0.0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    }
   }
 
   void _ensure(int i) {
@@ -1481,6 +1689,8 @@ class SectionAccordionState extends State<SectionAccordion> {
           NxPressable(ripple: true, 
             key: widget.keys != null && i < widget.keys!.length ? widget.keys![i] : null,
             onTap: () {
+              // الضغط بيوقّف متابعة الصوت بس، ومابيعملش سكرول بنفسه.
+              widget.onUserTouch?.call();
               setState(() => open = open == i ? -1 : i);
               widget.onOpenChanged?.call(open);
               if (open == i) widget.onPick?.call(i);
@@ -1537,6 +1747,7 @@ class SectionAccordionState extends State<SectionAccordion> {
                   emphasize: widget.emphasize,
                   blockOffset: i < offs.length ? offs[i] : 0,
                   activeBlock: widget.activeBlock,
+                  activeKey: widget.activeBlockKey,
                   onTapBlock: widget.onTapBlock,
                 ),
               ),
@@ -1664,9 +1875,24 @@ class FlatEntryHeader extends StatelessWidget {
     if (full != null) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: AspectRatio(aspectRatio: 985 / 400, child: Image.asset(full, fit: BoxFit.fill, width: double.infinity)),
+        child: AspectRatio(
+          aspectRatio: 985 / 400,
+          // البانرات المصمّمة (hdr_*_full.jpg) مش موجودة في المستودع ولا في
+          // البناء، فبدل ما الهيدر يطلع مربع فاضي بنرجع لهيدر النص.
+          child: Image.asset(
+            full,
+            fit: BoxFit.fill,
+            width: double.infinity,
+            errorBuilder: (context, _, __) => _textHeader(context),
+          ),
+        ),
       );
     }
+    return _textHeader(context);
+  }
+
+  /// هيدر النص: الاسم والعنوان الفرعي على سطح مسطّح (البديل لما مفيش بانر).
+  Widget _textHeader(BuildContext context) {
     final img = entryHeaderImage(entry);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
