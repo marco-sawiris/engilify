@@ -252,6 +252,10 @@ class V3More extends StatelessWidget {
 
 /// الإعدادات بالشكل الجديد.
 class V3Settings extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   final int fontStep; // 0 صغير، 1 عادي، 2 كبير
   final String fontId; // amiri / cairo / almarai
   final bool tashkeel;
@@ -259,6 +263,10 @@ class V3Settings extends StatelessWidget {
   final bool paraMode;
   final String bgName;
   const V3Settings({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,
     super.key,
     this.fontStep = 1,
     this.fontId = 'amiri',
@@ -306,7 +314,11 @@ class V3Settings extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     const V3PillHead(title: 'الإعدادات', sub: 'القراءة والصوت'),
                     const Spacer(),
@@ -345,7 +357,7 @@ class V3Settings extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -355,8 +367,16 @@ class V3Settings extends StatelessWidget {
 
 /// عن التطبيق.
 class V3About extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   final String version;
-  const V3About({super.key, this.version = '0.1.36'});
+  const V3About({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,super.key, this.version = '0.1.36'});
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +392,11 @@ class V3About extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(title: 'عن التطبيق', sub: isolateDigits('إصدار $version')),
                     const Spacer(),
@@ -409,7 +433,7 @@ class V3About extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

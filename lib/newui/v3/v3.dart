@@ -11,6 +11,9 @@ import '../widgets.dart' show NxPressable;
 /// عزل الأرقام والرموز في سطر عربي (LRI…PDI) عشان الترتيب ما ينقلبش.
 const String kAppName = 'إنجليفاي';
 
+/// نسخة التطبيق اللي بتتعرض في «عن التطبيق». بتتحدّث مع `pubspec.yaml`.
+const String kAppVersion = '0.1.38';
+
 String isolateDigits(String s) => s.replaceAllMapped(
       // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل
       // عشان الترتيب الطبيعي للكلام العربي ما يتلخبطش.

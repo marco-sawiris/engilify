@@ -4,11 +4,19 @@ import 'v3.dart';
 
 /// الأصحاحات: شبكة أرقام بستايل كلود، والمقروء منها معلّم.
 class V3Chapters extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   final String bookName;
   final int chapterCount;
   final Set<int> read;
   final int? resumeAt;
   const V3Chapters({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,
     super.key,
     this.bookName = '',
     this.chapterCount = 0,
@@ -32,7 +40,11 @@ class V3Chapters extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(
                       title: bookName,
@@ -71,7 +83,7 @@ class V3Chapters extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 1),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -102,12 +114,20 @@ class _ChapterTile extends StatelessWidget {
 
 /// الدخول للموديول: عنوان الموديول وصفوف مداخله.
 class V3Module extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   final String title;
   final String sub;
   final IconData icon;
   /// (العنوان، السطر التحتي، فيه نص؟)
   final List<(String, String, bool)> rows;
   const V3Module({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,
     super.key,
     this.title = '',
     this.sub = '',
@@ -129,7 +149,11 @@ class V3Module extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
@@ -164,7 +188,9 @@ class V3Module extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < rows.length; i++) ...[
-                    Container(
+                    GestureDetector(
+                      onTap: onItem == null ? null : () => onItem!(i),
+                      child: Container(
                       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
@@ -201,12 +227,13 @@ class V3Module extends StatelessWidget {
                         const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                       ]),
                     ),
+                    ),
                     const SizedBox(height: 7),
                   ],
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -216,10 +243,18 @@ class V3Module extends StatelessWidget {
 
 /// التسبيحات: أقسام الإبصلمودية بعدد ألحانها.
 class V3Psalmody extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   /// (العنوان، العدد، الأيقونة)
   final List<(String, int, IconData)> cats;
   final String dayLabel;
-  const V3Psalmody({super.key, this.cats = const [], this.dayLabel = ''});
+  const V3Psalmody({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,super.key, this.cats = const [], this.dayLabel = ''});
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +270,11 @@ class V3Psalmody extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(title: 'التسبيحات', sub: dayLabel.isEmpty ? 'الإبصلمودية' : dayLabel),
                     const Spacer(),
@@ -292,7 +331,7 @@ class V3Psalmody extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

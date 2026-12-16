@@ -4,9 +4,15 @@ import 'v3.dart';
 
 /// الآيات الملوّنة (Highlights) بالشكل الجديد.
 class V3Highlights extends StatelessWidget {
+  final VoidCallback? onBack;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   /// (المرجع، نص الآية، لون العلامة)
   final List<(String, String, Color)> items;
-  const V3Highlights({super.key, this.items = const []});
+  const V3Highlights({
+    this.onBack,
+    this.navActive = 4,
+    this.onNav,super.key, this.items = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,11 @@ class V3Highlights extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(
                       title: 'الآيات الملوّنة',
@@ -80,7 +90,7 @@ class V3Highlights extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -90,11 +100,17 @@ class V3Highlights extends StatelessWidget {
 
 /// «تقدمي»: إجمالي القراءة وتقدّم كل سفر.
 class V3Progress extends StatelessWidget {
+  final VoidCallback? onBack;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   final int readChapters;
   final int totalChapters;
   /// (اسم السفر، مقروء، إجمالي، صورة السفر)
   final List<(String, int, int, String)> books;
   const V3Progress({
+    this.onBack,
+    this.navActive = 4,
+    this.onNav,
     super.key,
     this.readChapters = 0,
     this.totalChapters = 0,
@@ -116,7 +132,11 @@ class V3Progress extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     const V3PillHead(title: 'تقدّمي', sub: 'القراءة الكاملة'),
                     const Spacer(),
@@ -192,7 +212,7 @@ class V3Progress extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

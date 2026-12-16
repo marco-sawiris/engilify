@@ -6,23 +6,20 @@ import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
+import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../screens/module_screen.dart' show EntryScreen;
 import '../../tracks.dart';
 import '../../screens/reader_screen.dart';
-import '../bible_books.dart';
-import '../about.dart';
-import '../bookmarks.dart';
 import '../katameros_screen.dart';
 import '../module_screen.dart';
-import '../plan_screen.dart';
-import '../progress_screen.dart';
-import '../statistics.dart';
 import '../search_screen.dart';
-import '../settings_screen.dart';
 import '../../listen_stats.dart';
 import 'agpeya_v3.dart';
 import 'books_v3.dart';
+import 'entries_v3.dart';
+import 'library_v3.dart';
+import 'progress_v3.dart';
 import 'more_v3.dart';
 import 'readings_v3.dart';
 import 'v3.dart';
@@ -384,7 +381,7 @@ class V3MangaliaPage extends StatelessWidget {
     return V3Mangalia(
       rows: rows,
       onBack: () => Navigator.maybePop(context),
-      onRow: (i) => _push(context, NxModuleScreen(module: mods[i])),
+      onRow: (i) => _push(context, V3ModulePage(module: mods[i])),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
     );
@@ -404,13 +401,13 @@ class V3MorePage extends StatelessWidget {
         final Widget? dest = switch (title) {
           'المنجلية' => const V3MangaliaPage(),
           'التسبيحات' => const _PsalmodyModule(),
-          'العلامات' => NxBookmarksScreen(items: AppState.bookmarks),
+          'العلامات' => const V3BookmarksPage(),
           'الآيات الملونة' => const _HighlightsModule(),
-          'الإحصائيات' => const NxStatisticsScreen(),
-          'تقدّمي' => const ProgressNxScreen(),
-          'خطة القراءة' => const PlanNxScreen(),
-          'الإعدادات' => const SettingsNxScreen(),
-          'عن التطبيق' => const NxAboutScreen(),
+          'الإحصائيات' => const V3StatsPage(),
+          'تقدّمي' => const V3ProgressPage(),
+          'خطة القراءة' => const V3PlanPage(),
+          'الإعدادات' => const V3SettingsPage(),
+          'عن التطبيق' => const V3AboutPage(),
           _ => null,
         };
         if (dest != null) _push(context, dest);
@@ -433,6 +430,184 @@ class _PsalmodyModule extends StatelessWidget {
 class _HighlightsModule extends StatelessWidget {
   const _HighlightsModule();
   @override
-  Widget build(BuildContext context) =>
-      NxBookmarksScreen(items: AppState.bookmarks);
+  Widget build(BuildContext context) => V3Highlights(
+        items: const [],
+        onBack: () => Navigator.maybePop(context),
+        navActive: 4,
+        onNav: (n) => V3NavRoute.open(context, n),
+      );
+}
+
+/// تقدّمي = القراءة حسب السفر (V3Progress).
+class V3ProgressPage extends StatelessWidget {
+  const V3ProgressPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(String, int, int, String)>[];
+    var read = 0, total = 0;
+    for (var i = 0; i < Bible.books.length; i++) {
+      final b = Bible.books[i];
+      total += b.chapterCount;
+      final r = AppState.readCountInBook(i);
+      read += r;
+      if (r == 0) continue;
+      rows.add((
+        b.name,
+        r,
+        b.chapterCount,
+        bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.webp',
+      ));
+    }
+    return V3Progress(
+      readChapters: read,
+      totalChapters: total,
+      books: rows,
+      onBack: () => Navigator.maybePop(context),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── العلامات
+class V3BookmarksPage extends StatelessWidget {
+  const V3BookmarksPage({super.key});
+
+  /// «يوحنا 3:16» → (فهرس السفر، الإصحاح). بيرجع null لو الاسم مش معروف.
+  (int, int)? _parse(String ref) {
+    final t = ref.trim();
+    final i = t.lastIndexOf(' ');
+    if (i <= 0) return null;
+    final name = t.substring(0, i).trim();
+    final tail = t.substring(i + 1);
+    final ch = int.tryParse(RegExp(r'^([0-9]+)').firstMatch(tail)?.group(1) ?? '');
+    final b = Bible.indexOfBook(name);
+    if (b < 0 || ch == null) return null;
+    return (b, ch);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [for (final b in AppState.bookmarks) (b, '')];
+    return V3Bookmarks(
+      items: items,
+      onBack: () => Navigator.maybePop(context),
+      onItem: (i) {
+        final p = _parse(AppState.bookmarks[i]);
+        if (p == null) return;
+        _push(context, ReaderScreen(bookIndex: p.$1, chapter: p.$2));
+      },
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── الإحصائيات
+class V3StatsPage extends StatelessWidget {
+  const V3StatsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var read = 0;
+    for (var i = 0; i < Bible.books.length; i++) {
+      read += AppState.readCountInBook(i);
+    }
+    var total = 0;
+    for (final b in Bible.books) {
+      total += b.chapterCount;
+    }
+    return V3Stats(
+      todayMinutes: ListenStats.todayMinutes(),
+      totalHours: ListenStats.totalHours(),
+      streakDays: ListenStats.streakDays(),
+      readChapters: read,
+      totalChapters: total,
+      onBack: () => Navigator.maybePop(context),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── خطة القراءة
+class V3PlanPage extends StatelessWidget {
+  const V3PlanPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Plans.build();
+    final plans = Plans.all;
+    return V3Plan(
+      plans: [for (final p in plans) (p.title, p.subtitle, p.total)],
+      onBack: () => Navigator.maybePop(context),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── الإعدادات
+class V3SettingsPage extends StatelessWidget {
+  const V3SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final fs = AppState.fontScale.value;
+    final bg = AppState.bgById(AppState.bgId.value);
+    return V3Settings(
+      fontStep: fs < 0.95 ? 0 : (fs > 1.05 ? 2 : 1),
+      fontId: AppState.fontFamily.value,
+      tashkeel: AppState.tashkeel.value,
+      focusMode: AppState.focusMode.value,
+      paraMode: AppState.paraMode.value,
+      bgName: bg.label,
+      onBack: () => Navigator.maybePop(context),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── عن التطبيق
+class V3AboutPage extends StatelessWidget {
+  const V3AboutPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => V3About(
+        version: kAppVersion,
+        onBack: () => Navigator.maybePop(context),
+        navActive: 4,
+        onNav: (n) => V3NavRoute.open(context, n),
+      );
+}
+
+// ───────────────────────────────────────────────────────────── شاشة موديول
+class V3ModulePage extends StatelessWidget {
+  const V3ModulePage({super.key, required this.module});
+
+  final ContentModule module;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(String, String, bool)>[
+      for (final e in module.entries)
+        (
+          e.title,
+          e.subtitle ?? '',
+          e.sections.isNotEmpty || e.localContent,
+        ),
+    ];
+    return V3Module(
+      title: module.title,
+      sub: module.subtitle,
+      icon: module.icon,
+      rows: rows,
+      onBack: () => Navigator.maybePop(context),
+      onItem: (i) => _push(context, EntryScreen(entry: module.entries[i])),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
 }

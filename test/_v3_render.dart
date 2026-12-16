@@ -530,6 +530,26 @@ void main() {
     await shoot(t, const V3MorePage(), 'live_more');
   });
 
+  testWidgets('live_bookmarks', (t) async {
+    await shoot(t, const V3BookmarksPage(), 'live_bookmarks');
+  });
+
+  testWidgets('live_stats', (t) async {
+    await shoot(t, const V3StatsPage(), 'live_stats');
+  });
+
+  testWidgets('live_settings', (t) async {
+    await shoot(t, const V3SettingsPage(), 'live_settings');
+  });
+
+  testWidgets('live_about', (t) async {
+    await shoot(t, const V3AboutPage(), 'live_about');
+  });
+
+  testWidgets('live_module', (t) async {
+    await shoot(t, V3ModulePage(module: ContentRegistry.byId('khulagy')), 'live_module');
+  });
+
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });

@@ -4,9 +4,17 @@ import 'v3.dart';
 
 /// العلامات: حالة فاضية أو قائمة محفوظات.
 class V3Bookmarks extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   /// (المرجع، السطر التحتي)
   final List<(String, String)> items;
-  const V3Bookmarks({super.key, this.items = const []});
+  const V3Bookmarks({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,super.key, this.items = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +30,11 @@ class V3Bookmarks extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(
                       title: 'العلامات',
@@ -50,8 +62,10 @@ class V3Bookmarks extends StatelessWidget {
                       ]),
                     )
                   else
-                    for (final it in items) ...[
-                      Container(
+                    for (var bi = 0; bi < items.length; bi++) ...[
+                      GestureDetector(
+                        onTap: onItem == null ? null : () => onItem!(bi),
+                        child: Container(
                         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
                         decoration: V3Claude.row(radius: 16),
                         child: Row(children: [
@@ -68,20 +82,21 @@ class V3Bookmarks extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(western(it.$1), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+                              Text(western(items[bi].$1), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
                               const SizedBox(height: 2),
-                              Text(western(it.$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                              Text(western(items[bi].$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                           ),
                           const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
                         ]),
+                      ),
                       ),
                       const SizedBox(height: 8),
                     ],
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -91,12 +106,20 @@ class V3Bookmarks extends StatelessWidget {
 
 /// الإحصائيات: أرقام السمع والقراءة.
 class V3Stats extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   final int todayMinutes;
   final double totalHours;
   final int streakDays;
   final int readChapters;
   final int totalChapters;
   const V3Stats({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,
     super.key,
     this.todayMinutes = 0,
     this.totalHours = 0,
@@ -143,7 +166,11 @@ class V3Stats extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     const V3PillHead(title: 'الإحصائيات', sub: 'السمع والقراءة'),
                     const Spacer(),
@@ -195,7 +222,7 @@ class V3Stats extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -205,9 +232,17 @@ class V3Stats extends StatelessWidget {
 
 /// خطة القراءة: كروت الخطط الحقيقية.
 class V3Plan extends StatelessWidget {
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onItem;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   /// (العنوان، السطر التحتي، عدد الأيام)
   final List<(String, String, int)> plans;
-  const V3Plan({super.key, this.plans = const []});
+  const V3Plan({
+    this.onBack,
+    this.onItem,
+    this.navActive = 4,
+    this.onNav,super.key, this.plans = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +258,11 @@ class V3Plan extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(
                         title: 'خطة القراءة',
@@ -271,7 +310,7 @@ class V3Plan extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
