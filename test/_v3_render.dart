@@ -542,12 +542,47 @@ void main() {
     await shoot(t, const V3SettingsPage(), 'live_settings');
   });
 
+  testWidgets('live_plan', (t) async {
+    await shoot(t, const V3PlanPage(), 'live_plan');
+  });
+
   testWidgets('live_about', (t) async {
     await shoot(t, const V3AboutPage(), 'live_about');
   });
 
   testWidgets('live_module', (t) async {
     await shoot(t, V3ModulePage(module: ContentRegistry.byId('khulagy')), 'live_module');
+  });
+
+  testWidgets('settings_actions', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3SettingsPage()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pump();
+    await t.tap(find.text('أميري'));
+    await t.pump();
+    expect(AppState.fontFamily.value, 'amiri', reason: 'زر خط النص لازم يغيّر الخط');
+    await t.tap(find.text('كبير'));
+    await t.pump();
+    expect(AppState.fontScale.value, greaterThan(1.0),
+        reason: 'خطوة حجم الخط «كبير» لازم تكبّر النص');
+    final before = AppState.tashkeel.value;
+    await t.tap(find.text('تشكيل النص العربي'));
+    await t.pump();
+    expect(AppState.tashkeel.value, !before,
+        reason: 'مفتاح التشكيل لازم يقلب الحالة');
   });
 
   testWidgets('version_matches_pubspec', (t) async {

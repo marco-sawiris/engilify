@@ -404,8 +404,6 @@ class V3MorePage extends StatelessWidget {
           'الآيات الملونة' => const _HighlightsModule(),
           'الإحصائيات' => const V3StatsPage(),
           'تقدّمي' => const V3ProgressPage(),
-          // خطة القراءة والإعدادات: الشكل الجديد لسه من غير أفعال، فبنرجّع
-          // الشاشة القديمة الشغالة لحد ما يتربطوا (ماركو ١٦ ديسمبر).
           'خطة القراءة' => const V3PlanPage(),
           'الإعدادات' => const V3SettingsPage(),
           'عن التطبيق' => const V3AboutPage(),
@@ -536,12 +534,32 @@ class V3StatsPage extends StatelessWidget {
 class V3PlanPage extends StatelessWidget {
   const V3PlanPage({super.key});
 
+  /// «ابدأ الخطة» بيفتح أول يوم لسه ما اتقراش في القارئ الجديد.
+  void _start(BuildContext context, ReadingPlan plan) {
+    PlanDay? next;
+    for (final d in plan.days) {
+      if (!AppState.isPlanDayDone(plan.id, d.day)) {
+        next = d;
+        break;
+      }
+    }
+    final day = next ?? (plan.days.isEmpty ? null : plan.days.first);
+    if (day == null || day.refs.isEmpty) return;
+    _push(
+      context,
+      V3ReaderPage(bookIndex: day.refs.first.book, chapter: day.refs.first.chapter),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Plans.build();
     final plans = Plans.all;
     return V3Plan(
       plans: [for (final p in plans) (p.title, p.subtitle, p.total)],
+      onItem: (i) {
+        if (i >= 0 && i < plans.length) _start(context, plans[i]);
+      },
       onBack: () => Navigator.maybePop(context),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),

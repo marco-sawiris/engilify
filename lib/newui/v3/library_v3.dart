@@ -271,8 +271,10 @@ class V3Plan extends StatelessWidget {
                     const SizedBox(width: 38),
                   ]),
                   const SizedBox(height: 14),
-                  for (final p in plans) ...[
-                    Container(
+                  for (var pi = 0; pi < plans.length; pi++) ...[
+                    Builder(builder: (ctx) {
+                      final p = plans[pi];
+                      return Container(
                       padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
                       decoration: V3.card(radius: 18),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -299,12 +301,18 @@ class V3Plan extends StatelessWidget {
                         ]),
                         const SizedBox(height: 11),
                         Row(children: [
-                          const V3Claude(text: 'ابدأ الخطة', icon: Icons.play_arrow_rounded, height: 34),
+                          V3Claude(
+                            text: 'ابدأ الخطة',
+                            icon: Icons.play_arrow_rounded,
+                            height: 34,
+                            onTap: onItem == null ? null : () => onItem!(pi),
+                          ),
                           const SizedBox(width: 8),
                           V3ClaudeChip(arCount(p.$3, 'يوم واحد', 'يومان', 'أيام', 'يومًا')),
                         ]),
                       ]),
-                    ),
+                    );
+                    }),
                     const SizedBox(height: 10),
                   ],
                 ],
