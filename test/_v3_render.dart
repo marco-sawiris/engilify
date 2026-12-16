@@ -15,6 +15,8 @@ import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/search_v3.dart';
 import 'package:engilify/newui/v3/more_v3.dart';
 import 'package:engilify/newui/v3/library_v3.dart';
+import 'package:engilify/newui/v3/entries_v3.dart';
+import 'package:engilify/screens/psalmody_screen.dart' show kPsalmodyCategoryIcon;
 import 'package:engilify/newui/v3/player_v3.dart';
 import 'package:engilify/content/registry.dart';
 import 'package:engilify/listen_stats.dart';
@@ -282,5 +284,50 @@ void main() {
       );
     });
     await shoot(t, screen, 'player');
+  });
+  testWidgets('chapters', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      final bi = Bible.books.indexWhere((b) => b.name.contains('يوحنا'));
+      final book = Bible.books[bi];
+      final read = <int>{
+        for (var c = 1; c <= book.chapterCount; c++)
+          if (AppState.isRead(bi, c)) c
+      };
+      screen = V3Chapters(bookName: book.name, chapterCount: book.chapterCount, read: read);
+    });
+    await shoot(t, screen, 'chapters');
+  });
+
+  testWidgets('module', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      final m = ContentRegistry.byId('khulagy');
+      screen = V3Module(
+        title: m.title,
+        sub: m.subtitle,
+        icon: m.icon,
+        rows: [for (final e in m.entries) (e.title, e.subtitle ?? '', e.hasText)],
+      );
+    });
+    await shoot(t, screen, 'module');
+  });
+
+  testWidgets('psalmody', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      final m = ContentRegistry.byId('psalmody');
+      final cats = <(String, int, IconData)>[
+        for (final c in m.categories)
+          (c.title, m.entries.where((e) => e.category == c.id).length,
+              kPsalmodyCategoryIcon[c.id] ?? Icons.music_note),
+      ];
+      screen = V3Psalmody(cats: cats);
+    });
+    await shoot(t, screen, 'psalmody');
   });
 }

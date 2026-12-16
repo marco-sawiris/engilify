@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 /// كحلي غامق جدًا كأرضية، كروت كحلية أفتح بحدود سماوية خفيفة، أكسنت سماوي،
 /// Cairo للواجهة، وخط نسخي (Naskh) للنص الكتابي.
 /// عزل الأرقام والرموز في سطر عربي (LRI…PDI) عشان الترتيب ما ينقلبش.
+const String kAppName = 'إنجليفاي';
+
 String isolateDigits(String s) => s.replaceAllMapped(
       // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل
       // عشان الترتيب الطبيعي للكلام العربي ما يتلخبطش.
@@ -469,7 +471,7 @@ class V3Home extends StatelessWidget {
                   Row(children: [
                     const V3Cross(size: 19),
                     const SizedBox(width: 6),
-                    Text('إنجليفاي', style: V3.ui(21, FontWeight.w800, V3.ink)),
+                    Text(kAppName, style: V3.ui(21, FontWeight.w800, V3.ink)),
                     const SizedBox(width: 10),
                     Flexible(
                       child: FittedBox(
