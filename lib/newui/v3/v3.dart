@@ -12,7 +12,7 @@ import '../widgets.dart' show NxPressable;
 const String kAppName = 'إنجليفاي';
 
 /// نسخة التطبيق اللي بتتعرض في «عن التطبيق». بتتحدّث مع `pubspec.yaml`.
-const String kAppVersion = '0.1.38';
+const String kAppVersion = '0.1.39';
 
 String isolateDigits(String s) => s.replaceAllMapped(
       // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل
