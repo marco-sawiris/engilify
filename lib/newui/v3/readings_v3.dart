@@ -60,23 +60,13 @@ class V3Readings extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 76),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
-                    GestureDetector(
-                    onTap: onSearch,
-                    child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                  ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
-                    GestureDetector(
-                    onTap: onBookmarks,
-                    child: const Icon(Icons.bookmark_border_rounded, size: 21, color: V3.ink2),
-                  ),
+                    V3IconBtn(Icons.bookmark_border_rounded, onTap: onBookmarks),
                   ]),
                   const SizedBox(height: 14),
                   // سيجمنت بشكل كلود

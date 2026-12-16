@@ -578,6 +578,7 @@ class V3BookmarksPage extends StatelessWidget {
     final items = [for (final b in AppState.bookmarks) (b, '')];
     return V3Bookmarks(
       items: items,
+      onOpenBible: () => V3NavRoute.open(context, 1),
       onBack: () => Navigator.maybePop(context),
       onItem: (i) {
         final p = _parse(AppState.bookmarks[i]);

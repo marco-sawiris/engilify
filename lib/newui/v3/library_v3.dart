@@ -8,13 +8,15 @@ class V3Bookmarks extends StatelessWidget {
   final ValueChanged<int>? onItem;
   final int navActive;
   final ValueChanged<int>? onNav;
+  /// زرار «افتح الكتاب المقدس» في الحالة الفاضية.
+  final VoidCallback? onOpenBible;
   /// (المرجع، السطر التحتي)
   final List<(String, String)> items;
   const V3Bookmarks({
     this.onBack,
     this.onItem,
     this.navActive = 4,
-    this.onNav,super.key, this.items = const []});
+    this.onNav, this.onOpenBible, super.key, this.items = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -27,14 +29,10 @@ class V3Bookmarks extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(
                       title: 'العلامات',
@@ -49,7 +47,8 @@ class V3Bookmarks extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
                       decoration: V3.card(strong: true),
                       child: Column(children: [
-                        const V3ClaudeRound(Icons.bookmark_border_rounded, size: 52),
+                        V3ClaudeRound(Icons.bookmark_border_rounded,
+                            size: 52, onTap: onOpenBible),
                         const SizedBox(height: 12),
                         Text('لسه مفيش علامات', style: V3.ui(15, FontWeight.w700, V3.ink)),
                         const SizedBox(height: 5),
@@ -58,7 +57,11 @@ class V3Bookmarks extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: V3.ui(11.5, FontWeight.w500, V3.ink2, h: 1.75)),
                         const SizedBox(height: 14),
-                        const V3Claude(text: 'افتح الكتاب المقدس', icon: Icons.menu_book_rounded, height: 38),
+                        V3Claude(
+                            text: 'افتح الكتاب المقدس',
+                            icon: Icons.menu_book_rounded,
+                            height: 38,
+                            onTap: onOpenBible),
                       ]),
                     )
                   else
@@ -163,14 +166,10 @@ class V3Stats extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     const V3PillHead(title: 'الإحصائيات', sub: 'السمع والقراءة'),
                     const Spacer(),
@@ -255,14 +254,10 @@ class V3Plan extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(
                         title: 'خطة القراءة',

@@ -60,26 +60,16 @@ class V3Agpeya extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     const V3PillHead(title: 'الأجبية — صلوات السواعي', sub: 'صوت مسموع', sound: true),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
-                    GestureDetector(
-                      onTap: onSettings,
-                      child: const Icon(Icons.settings_outlined, size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.settings_outlined, onTap: onSettings),
                   ]),
                   const SizedBox(height: 14),
                   Center(child: Text('شريط السواعي', style: V3.ui(13, FontWeight.w700, V3.ink))),
@@ -146,7 +136,9 @@ class V3Agpeya extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         if (rows[ri].$3 == 0)
-                          const V3ClaudeRound(Icons.play_arrow_rounded, size: 32)
+                          V3ClaudeRound(Icons.play_arrow_rounded,
+                              size: 32,
+                              onTap: onRow == null ? null : () => onRow!(ri))
                         else if (rows[ri].$3 == 1)
                           const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
                         else

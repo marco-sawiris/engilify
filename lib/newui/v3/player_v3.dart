@@ -38,7 +38,7 @@ class V3Player extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
                     const Icon(Icons.keyboard_arrow_down_rounded, size: 28, color: V3.ink2),

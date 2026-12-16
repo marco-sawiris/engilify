@@ -34,21 +34,14 @@ class V3Mangalia extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     const V3PillHead(title: 'المنجلية', sub: 'مكتبة الكنيسة'),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
 
                   ]),
                   const SizedBox(height: 12),
@@ -224,7 +217,7 @@ class V3More extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
                     const Spacer(),
@@ -329,14 +322,10 @@ class V3Settings extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     const V3PillHead(title: 'الإعدادات', sub: 'القراءة والصوت'),
                     const Spacer(),
@@ -424,14 +413,10 @@ class V3About extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(title: 'عن التطبيق', sub: isolateDigits('إصدار $version')),
                     const Spacer(),

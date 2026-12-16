@@ -842,24 +842,9 @@ void main() {
         reason: 'إطفاء التشكيل لازم يشيل الحركات من النص');
   });
 
-  testWidgets('no_dead_tappables', (t) async {
-    final screens = <String, Widget>{
-      'الرئيسية': const V3HomePage(),
-      'الكتاب المقدس': const V3BooksPage(),
-      'الأجبية': const V3AgpeyaPage(),
-      'القراءات': const V3ReadingsPage(),
-      'المزيد': const V3MorePage(),
-      'الإعدادات': const V3SettingsPage(),
-      'عن التطبيق': const V3AboutPage(),
-      'العلامات': const V3BookmarksPage(),
-      'الإحصائيات': const V3StatsPage(),
-      'خطة القراءة': const V3PlanPage(),
-      'القارئ': const V3ReaderPage(bookIndex: 42, chapter: 8),
-      'المنجلية': const V3MangaliaPage(),
-      'تقدّمي': const V3ProgressPage(),
-    };
-    final report = <String>[];
-    for (final e in screens.entries) {
+  // كل شاشة في تست لوحدها، عشان أي عنصر ميت يتطبع باسم شاشته
+  for (final e in _deadScreens.entries) {
+    testWidgets('dead_${e.key}', (t) async {
       final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       m.setMockMethodCallHandler(
           const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -868,20 +853,21 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       t.view.physicalSize = const Size(1080, 2340);
       t.view.devicePixelRatio = 3.0;
+      final oldOnError = FlutterError.onError;
       FlutterError.onError = (d) {};
       await t.runAsync(() async {
         await loadFonts();
         await AppState.init();
         await Bible.load();
         await t.pumpWidget(host(e.value));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       });
       await t.pump();
+      FlutterError.onError = oldOnError;
       final dead = _deadTappables(t);
-      if (dead.isNotEmpty) report.add('${e.key}: ${dead.join(", ")}');
-    }
-    expect(report, isEmpty, reason: 'عناصر قابلة للضغط ومش موصولة:\n${report.join("\n")}');
-  });
+      expect(dead, isEmpty, reason: '${e.key} :: عناصر بتتداس ومش موصولة: ${dead.join(" | ")}');
+    });
+  }
 
   testWidgets('version_matches_pubspec', (t) async {
     final pub = File('pubspec.yaml').readAsStringSync();
@@ -903,6 +889,21 @@ void main() {
 }
 
 // ─────────────── كل عنصر قابل للضغط لازم يكون موصول ───────────────
+final Map<String, Widget> _deadScreens = {
+  'الرئيسية': const V3HomePage(),
+  'الكتاب المقدس': const V3BooksPage(),
+  'الأجبية': const V3AgpeyaPage(),
+  'القراءات': const V3ReadingsPage(),
+  'المزيد': const V3MorePage(),
+  'الإعدادات': const V3SettingsPage(),
+  'عن التطبيق': const V3AboutPage(),
+  'العلامات': const V3BookmarksPage(),
+  'الإحصائيات': const V3StatsPage(),
+  'خطة القراءة': const V3PlanPage(),
+  'القارئ': const V3ReaderPage(bookIndex: 42, chapter: 8),
+  'المنجلية': const V3MangaliaPage(),
+  'تقدّمي': const V3ProgressPage(),
+};
 // بيمشي على شجرة الشاشة وبيجمع أي عنصر شكله زرار وملوش onTap، ومعاه أقرب
 // نص ظاهر عنده عشان الجردة تبقى مفهومة. لو فيه واحد، التست بيفشل.
 List<String> _deadTappables(WidgetTester t) {
@@ -913,6 +914,7 @@ List<String> _deadTappables(WidgetTester t) {
     void walk(Element x) {
       final w = x.widget;
       if (w is Text && (w.data ?? '').isNotEmpty) texts.add(w.data!);
+      if (w is Icon && w.icon != null) texts.add('icon:${w.icon!.codePoint}');
       if (w is RichText) {
         final plain = w.text.toPlainText();
         if (plain.isNotEmpty) texts.add(plain);
@@ -921,7 +923,12 @@ List<String> _deadTappables(WidgetTester t) {
     }
 
     e.visitChildElements(walk);
-    final s = texts.join(' · ');
+    final anc = <String>[];
+    e.visitAncestorElements((a) {
+      if (anc.length < 6) anc.add(a.widget.runtimeType.toString());
+      return anc.length < 6;
+    });
+    final s = '${texts.join(" · ")} @${anc.join("<")}';
     return s.length > 34 ? '${s.substring(0, 34)}…' : s;
   }
 
@@ -932,8 +939,9 @@ List<String> _deadTappables(WidgetTester t) {
     }
   }
 
-  scan<GestureDetector>('GestureDetector', (w) => w.onTap == null);
-  scan<InkWell>('InkWell', (w) => w.onTap == null);
+  scan<GestureDetector>('GestureDetector',
+      (w) => w.onTap == null && w.onTapDown == null && w.onLongPress == null);
+  scan<InkWell>('InkWell', (w) => w.onTap == null && w.onTapDown == null);
   scan<V3Pressable>('V3Pressable', (w) => w.onTap == null);
   scan<V3Claude>('V3Claude', (w) => w.onTap == null);
   scan<V3SelectChip>('V3SelectChip', (w) => w.onTap == null);

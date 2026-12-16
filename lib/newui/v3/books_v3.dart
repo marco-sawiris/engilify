@@ -53,27 +53,16 @@ class V3Books extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded,
-                          size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
-                    GestureDetector(
-                    onTap: onBookmarks,
-                    child: const Icon(Icons.bookmark_border_rounded, size: 21, color: V3.ink2),
-                  ),
+                    V3IconBtn(Icons.bookmark_border_rounded, onTap: onBookmarks),
                   ]),
                   const SizedBox(height: 12),
                   // خانة بحث بشكل كلود
@@ -115,7 +104,9 @@ extension _BooksBody on V3Books {
         for (var bi = 0; bi < books.length; bi++) ...[
           V3Pressable(
             onTap: onBook == null ? null : () => onBook!(bi),
-            builder: (pressed) => _BookRow(books[bi], pressed: pressed),
+            builder: (pressed) => _BookRow(books[bi],
+                pressed: pressed,
+                onTap: onBook == null ? null : () => onBook!(bi)),
           ),
           const SizedBox(height: 8),
         ],
@@ -231,7 +222,8 @@ class _GlyphPainter extends CustomPainter {
 class _BookRow extends StatelessWidget {
   final (String, int, bool, String) b;
   final bool pressed;
-  const _BookRow(this.b, {this.pressed = false});
+  final VoidCallback? onTap;
+  const _BookRow(this.b, {this.pressed = false, this.onTap});
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -271,7 +263,7 @@ class _BookRow extends StatelessWidget {
         const SizedBox(width: 8),
         if (b.$3) const V3ClaudeChip('صوت', icon: Icons.graphic_eq_rounded),
         const SizedBox(width: 8),
-        const V3ClaudeRound(Icons.chevron_right_rounded, size: 30),
+        V3ClaudeRound(Icons.chevron_right_rounded, size: 30, onTap: onTap),
       ]),
     );
   }
@@ -315,16 +307,16 @@ class _BookTile extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  V3.ground.withValues(alpha: 0.10),
-                  V3.ground.withValues(alpha: 0.88),
+                  V3.ground.withValues(alpha: 0.45),
+                  V3.ground.withValues(alpha: 0.93),
                 ],
-                stops: const [0.45, 0.7, 1],
+                stops: const [0.38, 0.62, 1],
               ),
             ),
           ),
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 5),
+              padding: EdgeInsets.fromLTRB(8, 0, 8, cols >= 4 ? 8 : 7),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,7 +326,13 @@ class _BookTile extends StatelessWidget {
                         softWrap: true,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.start,
-                        style: V3.ui(nameSize, FontWeight.w700, V3.ink, h: 1.3)),
+                        style: V3.ui(nameSize, FontWeight.w700, V3.ink, h: 1.3)
+                            .copyWith(shadows: const [
+                          Shadow(
+                              color: Color(0xCC000000),
+                              blurRadius: 6,
+                              offset: Offset(0, 1)),
+                        ])),
                     if (cols <= 3)
                       Row(children: [
                         Text(

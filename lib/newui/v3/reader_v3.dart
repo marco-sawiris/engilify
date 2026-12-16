@@ -70,14 +70,10 @@ class V3Reader extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 96),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 96),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(title: book, sub: 'الأصحاح ${isolateDigits('$chapter')}', sound: true),
                     const Spacer(),

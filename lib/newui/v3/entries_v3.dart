@@ -39,24 +39,17 @@ class V3Chapters extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(
                       title: bookName,
                       sub: arCount(chapterCount, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
                     ),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
                   Container(
@@ -153,21 +146,14 @@ class V3Module extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
                   Container(
@@ -279,21 +265,14 @@ class V3Psalmody extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     V3PillHead(title: 'التسبيحات', sub: dayLabel.isEmpty ? 'الإبصلمودية' : dayLabel),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
                   Container(

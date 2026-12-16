@@ -598,7 +598,7 @@ class V3Home extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 6, 14, 88),
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 88),
                 children: [
                   // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
                   // كل جزء مرن عشان مايحصلش تراكب على أي عرض شاشة.
@@ -629,11 +629,7 @@ class V3Home extends StatelessWidget {
                     const SizedBox(width: 9),
                     const Icon(Icons.notifications_none_rounded, size: 20, color: V3.ink2),
                     const SizedBox(width: 9),
-                    GestureDetector(
-                      onTap: onSearch,
-                      child: const Icon(Icons.search_rounded,
-                          size: 21, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 12),
                   // كارت آية اليوم
@@ -760,6 +756,31 @@ class _SectionCard extends StatelessWidget {
         V3ClaudeChip(s.$4 ? 'مسموع' : 'نصي',
             icon: s.$4 ? Icons.graphic_eq_rounded : Icons.text_fields_rounded),
       ]),
+    );
+  }
+}
+
+
+/// زرار أيقونة بمادة كلود: ٣٦×٣٦، تعبئة داكنة + حافة ١px + ظل، وscale 0.97 عند الضغط.
+class V3IconBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double iconSize;
+  final Color color;
+  const V3IconBtn(this.icon,
+      {super.key, this.onTap, this.iconSize = 18, this.color = V3.ink2});
+
+  @override
+  Widget build(BuildContext context) {
+    return V3Pressable(
+      onTap: onTap,
+      builder: (p) => Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: V3Claude.shell(radius: 12, pressed: p),
+        child: Icon(icon, size: iconSize, color: color),
+      ),
     );
   }
 }

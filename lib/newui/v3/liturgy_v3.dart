@@ -22,7 +22,7 @@ class V3Liturgy extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
                 children: [
                   Row(children: [
                     const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),

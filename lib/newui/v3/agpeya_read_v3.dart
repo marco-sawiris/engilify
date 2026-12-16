@@ -164,7 +164,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           bottom: false,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
               child: Column(children: [
                 // سطر ١: رجوع + عنوان الساعة في النص
                 Row(children: [
@@ -217,7 +217,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                               style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
                       : SingleChildScrollView(
                           controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -256,7 +256,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
             ),
             // التنقل بين الأجزاء
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
               child: Row(children: [
                 Expanded(
                   child: V3Claude(

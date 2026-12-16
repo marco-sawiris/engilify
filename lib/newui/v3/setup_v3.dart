@@ -51,11 +51,7 @@ class V3Setup extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
                 children: [
                   Row(children: [
-                    GestureDetector(
-                      onTap: onBack,
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 26, color: V3.ink2),
-                    ),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
                     const V3PillHead(
                         title: 'إعداد القراءة', sub: 'كل حاجة جاهزة'),
