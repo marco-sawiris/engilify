@@ -11,6 +11,22 @@ String isolateDigits(String s) => s.replaceAllMapped(
       (m) => '\u2066${m.group(0)!}\u2069',
     );
 
+/// أرقام غربية دايمًا: أي نص جاي من بيانات التطبيق بأرقام هندية بيتحوّل قبل العرض.
+String western(String s) => s.replaceAllMapped(
+      RegExp(r'[\u0660-\u0669]'),
+      (m) => '${m.group(0)!.codeUnitAt(0) - 0x0660}',
+    );
+
+/// سطر لاتيني جوه نص عربي: بيتعزل LTR كوحدة واحدة عشان ما يتقلبش.
+String ltr(String s) => '\u2066$s\u2069';
+
+/// شكل الوحدة حسب العدد (من غير الرقم): 0/1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد.
+String unitOf(int n, String one, String two, String few) {
+  if (n == 2) return two;
+  if (n >= 3 && n <= 10) return few;
+  return one;
+}
+
 /// عدّ عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع قلة، 11+ تمييز مفرد منصوب.
 String arCount(int n, String one, String two, String few, String many) {
   if (n == 1) return one;
@@ -585,9 +601,9 @@ class _SectionCard extends StatelessWidget {
           child: Icon(s.$1, size: 19, color: V3.cyan),
         ),
         const SizedBox(height: 6),
-        Text(s.$2, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+        Text(western(s.$2), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
         const SizedBox(height: 2),
-        Text(s.$3, style: V3.ui(10, FontWeight.w500, V3.ink3), textAlign: TextAlign.center),
+        Text(western(s.$3), style: V3.ui(10, FontWeight.w500, V3.ink3), textAlign: TextAlign.center),
         const SizedBox(height: 6),
         V3ClaudeChip(s.$4 ? 'مسموع' : 'نصي',
             icon: s.$4 ? Icons.graphic_eq_rounded : Icons.text_fields_rounded),

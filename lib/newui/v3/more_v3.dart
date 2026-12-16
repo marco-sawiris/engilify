@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../about_content.dart';
 import 'v3.dart';
 
 /// المنجلية (مكتبة الكنيسة) بالشكل الجديد: pill، كارت تعريفي، وصفوف الكتب.
@@ -77,9 +78,9 @@ class V3Mangalia extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(r.$2, style: V3.ui(14, FontWeight.w700, V3.ink)),
+                            Text(western(r.$2), style: V3.ui(14, FontWeight.w700, V3.ink)),
                             const SizedBox(height: 2),
-                            Text(r.$3,
+                            Text(western(r.$3),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
@@ -147,9 +148,9 @@ class V3More extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.$2, style: V3.ui(14, FontWeight.w700, V3.ink)),
+              Text(western(r.$2), style: V3.ui(14, FontWeight.w700, V3.ink)),
               const SizedBox(height: 2),
-              Text(r.$3,
+              Text(western(r.$3),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
@@ -319,8 +320,7 @@ class V3Settings extends StatelessWidget {
 /// عن التطبيق.
 class V3About extends StatelessWidget {
   final String version;
-  final List<(String, String)> credits; // (المصدر، الترخيص)
-  const V3About({super.key, this.version = '0.1.36', this.credits = const []});
+  const V3About({super.key, this.version = '0.1.36'});
 
   @override
   Widget build(BuildContext context) {
@@ -345,35 +345,29 @@ class V3About extends StatelessWidget {
                   const SizedBox(height: 16),
                   Center(child: const V3Cross(size: 34)),
                   const SizedBox(height: 10),
-                  Center(child: Text('إنجليفاي', style: V3.ui(22, FontWeight.w800, V3.ink))),
+                  Center(child: Text('إنجليفي', style: V3.ui(22, FontWeight.w800, V3.ink))),
                   const SizedBox(height: 4),
                   Center(
-                      child: Text('كل ما يجمعك بالكتاب المقدس، في مكان واحد',
+                      child: Text(kNxAboutTagline,
+                          textAlign: TextAlign.center,
                           style: V3.ui(11.5, FontWeight.w500, V3.ink2))),
                   const SizedBox(height: 16),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     decoration: V3.card(radius: 18),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('المصادر والتراخيص', style: V3.ui(13, FontWeight.w700, V3.ink)),
-                      const SizedBox(height: 8),
-                      for (final c in credits) ...[
-                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 3, left: 6),
-                            child: Icon(Icons.circle, size: 5, color: V3.cyan),
-                          ),
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(c.$1, style: V3.ui(11.5, FontWeight.w600, V3.ink)),
-                              const SizedBox(height: 2),
-                              Text(c.$2,
-                                  style: V3.ui(10, FontWeight.w500, V3.ink3, h: 1.6)),
-                            ]),
-                          ),
-                        ]),
-                        const SizedBox(height: 8),
-                      ],
+                    child: Column(children: [
+                      Text(ltr(kNxAboutOwner),
+                          textAlign: TextAlign.center,
+                          style: V3.ui(12.5, FontWeight.w700, V3.ink)),
+                      const SizedBox(height: 4),
+                      Text('جميع الحقوق محفوظة.',
+                          textAlign: TextAlign.center,
+                          style: V3.ui(11.5, FontWeight.w600, V3.ink2)),
+                      const SizedBox(height: 10),
+                      Text(kNxAboutIntro,
+                          textAlign: TextAlign.center,
+                          style: V3.ui(10.5, FontWeight.w500, V3.ink3, h: 1.7)),
                     ]),
                   ),
                 ],

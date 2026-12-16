@@ -94,7 +94,7 @@ class _BookRow extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(b.$1, style: V3.ui(14, FontWeight.w700, V3.ink)),
+            Text(western(b.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
             const SizedBox(height: 2),
             Text(isolateDigits('${b.$2} أصحاحًا'),
                 style: V3.ui(10.5, FontWeight.w500, V3.ink3)),

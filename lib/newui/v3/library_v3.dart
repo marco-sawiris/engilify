@@ -68,9 +68,9 @@ class V3Bookmarks extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(it.$1, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+                              Text(western(it.$1), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
                               const SizedBox(height: 2),
-                              Text(it.$2, style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                              Text(western(it.$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                           ),
                           const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
@@ -151,15 +151,19 @@ class V3Stats extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   Row(children: [
-                    _tile('دقايق النهاردة', '$todayMinutes', Icons.timer_outlined),
+                    _tile(unitOf(todayMinutes, 'دقيقة النهاردة', 'دقيقتان النهاردة', 'دقائق النهاردة'),
+                        '$todayMinutes', Icons.timer_outlined),
                     const SizedBox(width: 10),
-                    _tile('ساعات السمع', '$totalHours', Icons.headphones_rounded),
+                    _tile(unitOf(totalHours.round(), 'ساعة السمع', 'ساعتان السمع', 'ساعات السمع'),
+                        '${totalHours.round()}', Icons.headphones_rounded),
                   ]),
                   const SizedBox(height: 10),
                   Row(children: [
-                    _tile('أيام متتالية', '$streakDays', Icons.local_fire_department_rounded),
+                    _tile(unitOf(streakDays, 'يوم متتالي', 'يومان متتاليان', 'أيام متتالية'),
+                        '$streakDays', Icons.local_fire_department_rounded),
                     const SizedBox(width: 10),
-                    _tile('أصحاحات مقروءة', '$readChapters', Icons.menu_book_rounded),
+                    _tile(unitOf(readChapters, 'إصحاح مقروء', 'إصحاحان مقروءان', 'إصحاحات مقروءة'),
+                        '$readChapters', Icons.menu_book_rounded),
                   ]),
                   const SizedBox(height: 12),
                   Container(
@@ -248,9 +252,9 @@ class V3Plan extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(p.$1, style: V3.ui(14.5, FontWeight.w700, V3.ink)),
+                              Text(western(p.$1), style: V3.ui(14.5, FontWeight.w700, V3.ink)),
                               const SizedBox(height: 3),
-                              Text(p.$2, style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                              Text(western(p.$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                           ),
                         ]),

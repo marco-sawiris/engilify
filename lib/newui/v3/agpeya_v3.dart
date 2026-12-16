@@ -98,9 +98,9 @@ class V3Agpeya extends StatelessWidget {
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(r.$1, style: V3.ui(14, FontWeight.w700, V3.ink)),
+                            Text(western(r.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
                             const SizedBox(height: 3),
-                            Text(r.$2,
+                            Text(western(r.$2),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: V3.ui(10.5, FontWeight.w500, V3.ink3)),

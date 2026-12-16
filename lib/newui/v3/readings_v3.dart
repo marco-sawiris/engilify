@@ -117,7 +117,7 @@ class V3Readings extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(r.$1, style: V3.ui(13, FontWeight.w700, V3.ink)),
+                            Text(western(r.$1), style: V3.ui(13, FontWeight.w700, V3.ink)),
                             if (r.$2.isNotEmpty) ...[
                               const SizedBox(height: 3),
                               Text(isolateDigits(r.$2),

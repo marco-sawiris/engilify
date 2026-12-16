@@ -12,6 +12,8 @@ class V3Player extends StatelessWidget {
   final bool playing;
   final String speed; // 1.0 / 1.25 ...
   final List<(String, String, bool)> queue; // (العنوان، المدة، شغال؟)
+  /// التاب اللي المستخدم جاي منه (0 الرئيسية، 1 الكتاب المقدس، 2 الأجبية، 3 القراءات، 4 المزيد).
+  final int navIndex;
   const V3Player({
     super.key,
     this.title = '',
@@ -22,6 +24,7 @@ class V3Player extends StatelessWidget {
     this.playing = true,
     this.speed = '1.0',
     this.queue = const [],
+    this.navIndex = 1,
   });
 
   @override
@@ -53,9 +56,9 @@ class V3Player extends StatelessWidget {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         const V3Cross(size: 30),
                         const SizedBox(height: 10),
-                        Text(title, style: V3.ui(16, FontWeight.w800, V3.ink)),
+                        Text(western(title), style: V3.ui(16, FontWeight.w800, V3.ink)),
                         const SizedBox(height: 4),
-                        Text(sub, style: V3.ui(11, FontWeight.w500, V3.ink2)),
+                        Text(western(sub), style: V3.ui(11, FontWeight.w500, V3.ink2)),
                       ]),
                     ),
                   ),
@@ -117,7 +120,7 @@ class V3Player extends StatelessWidget {
                         ),
                         const SizedBox(width: 9),
                         Expanded(
-                          child: Text(q.$1,
+                          child: Text(western(q.$1),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: V3.ui(12.5, FontWeight.w600,
@@ -132,7 +135,7 @@ class V3Player extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 2),
+            V3Nav(active: navIndex),
           ]),
         ),
       ),
