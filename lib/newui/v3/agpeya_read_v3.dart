@@ -184,7 +184,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     title: widget.title,
                     sub: _loading
                         ? 'بيتحمّل…'
-                        : arCount(total, 'جزء واحد', 'جزءان', 'أجزاء', 'جزءًا'),
+                        : 'جزء ${_i + 1} من $total',
                     sound: true,
                   ),
                   const Spacer(),
@@ -201,8 +201,17 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     onTap: total == 0 ? null : () => _openIndex(context, total),
                   ),
                   const Spacer(),
+                  Flexible(
+                    child: Text(
+                        total == 0 ? '' : _short(_sections[_i]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: V3.ui(11.5, FontWeight.w700, V3.cyan)),
+                  ),
+                  const SizedBox(width: 8),
                   Text(ltr('${_i + 1} / $total'),
-                      style: V3.ui(11.5, FontWeight.w700, V3.cyan)),
+                      style: V3.ui(11.5, FontWeight.w700, V3.ink3)),
                 ]),
               ]),
             ),
@@ -215,7 +224,14 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       ? Center(
                           child: Text('مفيش أجزاء للساعة دي',
                               style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
-                      : SingleChildScrollView(
+                      : GestureDetector(
+                          onHorizontalDragEnd: (d) {
+                            final v = d.primaryVelocity ?? 0;
+                            // سحب لليسار = التالي، لليمين = السابق (اتجاه RTL).
+                            if (v < -180 && _i + 1 < total) _goTo(_i + 1);
+                            if (v > 180 && _i > 0) _goTo(_i - 1);
+                          },
+                          child: SingleChildScrollView(
                           controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                           child: Column(
@@ -253,6 +269,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             ),
                           ]),
                           ),
+                        ),
             ),
             // التنقل بين الأجزاء
             Padding(

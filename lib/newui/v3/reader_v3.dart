@@ -22,6 +22,10 @@ class V3Reader extends StatelessWidget {
 
   /// السحب على شريط التقدم.
   final ValueChanged<double>? onSeek;
+  /// أصوات القراءة المتاحة للإصحاح (اسم القارئ لكل صوت).
+  final List<String> voices;
+  final String? voice;
+  final ValueChanged<String>? onVoice;
   const V3Reader({
     super.key,
     required this.book,
@@ -35,6 +39,9 @@ class V3Reader extends StatelessWidget {
     this.verseStyle,
     this.activeVerse = -1,
     this.onSeek,
+    this.voices = const [],
+    this.voice,
+    this.onVoice,
     this.bookmarked = false,
     this.onBack,
     this.onChapter,
@@ -70,7 +77,7 @@ class V3Reader extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 96),
+                padding: EdgeInsets.fromLTRB(18, 4, 18, voices.length > 1 ? 132 : 96),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -167,7 +174,37 @@ class V3Reader extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               decoration: V3Claude.row(radius: 18),
-              child: Row(children: [
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (voices.length > 1) ...[
+                  SizedBox(
+                    height: 32,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      reverse: true,
+                      itemCount: voices.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, i) {
+                        final v = voices[i];
+                        final sel = v == voice;
+                        return V3Pressable(
+                          onTap: onVoice == null ? null : () => onVoice!(v),
+                          builder: (p) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            alignment: Alignment.center,
+                            decoration:
+                                V3Claude.shell(radius: 16, on: sel, pressed: p),
+                            child: Text(v,
+                                style: V3.ui(11,
+                                    sel ? FontWeight.w700 : FontWeight.w500,
+                                    sel ? V3.cyan : V3.ink2)),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Row(children: [
                 V3ClaudeRound(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     size: 40, on: playing, onTap: onListen),
                 const SizedBox(width: 10),
@@ -211,6 +248,7 @@ class V3Reader extends StatelessWidget {
                     ],
                   ),
                 ),
+              ]),
               ]),
             ),
             V3Nav(active: navActive, onPick: onNav),

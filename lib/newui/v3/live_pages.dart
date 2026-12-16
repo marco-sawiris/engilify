@@ -775,19 +775,58 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   @override
   void dispose() {
-    _audio?.dispose();
+    // سايب الصفحة = الصوت يقف (مفيش تشغيل في الخلفية في الواجهة الجديدة).
+    _audio?.stop();
     super.dispose();
   }
 
-  /// تراك الإصحاح الحالي من نفس قايمة [tracks] اللي الشاشة القديمة بتستخدمها.
-  Track? _trackFor(int book, int chapter) {
+  /// كل الأصوات المتاحة للإصحاح الحالي (قارئ واحد لكل صوت).
+  List<String> _voicesFor(int book, int chapter) {
     final name = Bible.books[book].name;
+    final seen = <String>[];
     for (final t in tracks) {
       if (t.chapter == chapter && (t.bookIndex == book || t.bookName == name)) {
+        if (!seen.contains(t.subtitle)) seen.add(t.subtitle);
+      }
+    }
+    return seen;
+  }
+
+  String? _voice;
+
+  /// تراك الإصحاح الحالي — بالصوت المختار لو موجود، وإلا أول صوت متاح.
+  Track? _trackFor(int book, int chapter) {
+    final name = Bible.books[book].name;
+    final voices = _voicesFor(book, chapter);
+    if (voices.isEmpty) return null;
+    final want = (_voice != null && voices.contains(_voice)) ? _voice : voices.first;
+    _voice = want;
+    for (final t in tracks) {
+      if (t.chapter == chapter &&
+          t.subtitle == want &&
+          (t.bookIndex == book || t.bookName == name)) {
         return t;
       }
     }
     return null;
+  }
+
+  /// تغيير القارئ: نوقف اللي شغال ونحمّل الصوت الجديد من نفس الموقف.
+  Future<void> _pickVoice(String v) async {
+    if (v == _voice) return;
+    setState(() {
+      _voice = v;
+      _track = _trackFor(_book, _chapter);
+      _pos = Duration.zero;
+      _dur = Duration.zero;
+      _playing = false;
+      _activeVerse = -1;
+      _estStarts = null;
+      _estKey = -1;
+    });
+    await _audio?.stop();
+    _audio = null;
+    await _ensureAudio();
   }
 
   /// بداية كل آية: التوقيتات الحقيقية لو موجودة، وإلا تقدير بنسبة طول النص
@@ -893,8 +932,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   void _go(int chapter) {
     if (chapter < 1 || chapter > Bible.books[_book].chapters.length) return;
-    _audio?.pause();
-    _audio?.dispose();
+    _audio?.stop();
     _audio = null;
     setState(() {
       _chapter = chapter;
@@ -963,6 +1001,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onChapter: _go,
       onBookmark: () => setState(() => AppState.toggleBookmark(_ref)),
       onListen: _toggle,
+      voices: _voicesFor(_book, _chapter),
+      voice: _voice,
+      onVoice: _pickVoice,
       onCommentary: () => _push(
         context,
         ReaderScreen(bookIndex: _book, chapter: _chapter),

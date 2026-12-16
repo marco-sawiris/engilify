@@ -73,6 +73,12 @@ class AmbientEngine {
 }
 
 class ReaderAudio {
+  // مشغّل واحد لكل التطبيق: أي تحميل جديد بيوقف اللي قبله، فمستحيل يشتغل
+  // صوتين مع بعض (باج ماركو ١٦ ديسمبر: متى + لوقا شغالين في نفس الوقت).
+  ReaderAudio._();
+  static final ReaderAudio instance = ReaderAudio._();
+  factory ReaderAudio() => instance;
+
   final AudioPlayer player = AudioPlayer();
   bool _statsAttached = false;
   String? _loaded;
@@ -85,6 +91,10 @@ class ReaderAudio {
     }
     if (ready && _loaded == asset) return;
     ready = false;
+    // أوقف أي حاجة شغالة قبل ما نحمّل ملف جديد.
+    try {
+      await player.stop();
+    } catch (_) {}
     await player.setAudioContext(mixingContext());
     await player.setReleaseMode(ReleaseMode.stop);
     final local = asset.startsWith('http') ? await OfflineStore.existing(asset) : null;
@@ -105,5 +115,14 @@ class ReaderAudio {
 
   Future<void> seek(Duration d) async => player.seek(d);
 
-  Future<void> dispose() async => player.dispose();
+  /// إيقاف فوري (بيستخدم لما المستخدم يسيب شاشة القراءة).
+  Future<void> stop() async {
+    try {
+      await player.stop();
+    } catch (_) {}
+    ready = false;
+    _loaded = null;
+  }
+
+  Future<void> dispose() async => stop();
 }

@@ -946,6 +946,58 @@ void main() {
     print('AUDIT_END');
   });
 
+  testWidgets('agp_next_moves', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3AgpeyaReadPage(
+          title: 'صلاة الساعة السادسة', entryId: 'agpeya-sext')));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await t.pump();
+    String snap() {
+      final texts = find
+          .byType(Text)
+          .evaluate()
+          .map((e) => (e.widget as Text).data ?? '')
+          .where((x) => x.contains('/'))
+          .toList();
+      final heads = find
+          .byType(Text)
+          .evaluate()
+          .map((e) => (e.widget as Text).data ?? '')
+          .where((x) => x.length > 3 && !x.contains('/'))
+          .take(2)
+          .toList();
+      return '${texts.join("|")} :: ${heads.join(" / ")}';
+    }
+    // ignore: avoid_print
+    print('AGP_BEFORE|${snap()}');
+    final nx = find.text('التالي');
+    // ignore: avoid_print
+    print('AGP_NEXT_COUNT|${nx.evaluate().length}');
+    await t.tap(nx.first, warnIfMissed: false);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    // ignore: avoid_print
+    print('AGP_AFTER|${snap()}');
+    final secs = await AgpeyaContent.sections('agpeya-sext') ?? const [];
+    for (var i = 0; i < secs.length && i < 8; i++) {
+      // ignore: avoid_print
+      print('SEC|$i|${secs[i].title}|${secs[i].paragraphs.length}|'
+          '${secs[i].paragraphs.isEmpty ? "" : secs[i].paragraphs.first.substring(0, secs[i].paragraphs.first.length.clamp(0, 40))}');
+    }
+  });
+
   testWidgets('version_matches_pubspec', (t) async {
     final pub = File('pubspec.yaml').readAsStringSync();
     final want = RegExp(r'^version:\s*([^+\s]+)', multiLine: true)
