@@ -7,7 +7,18 @@ import 'v3.dart';
 class V3Mangalia extends StatelessWidget {
   /// (الأيقونة، العنوان، السطر التحتي، عدد العناصر، فيه نص؟)
   final List<(IconData, String, String, int, bool)> rows;
-  const V3Mangalia({super.key, this.rows = const []});
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onRow;
+  final int navActive;
+  final ValueChanged<int>? onNav;
+  const V3Mangalia({
+    super.key,
+    this.rows = const [],
+    this.onBack,
+    this.onRow,
+    this.navActive = 4,
+    this.onNav,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +34,11 @@ class V3Mangalia extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     const V3PillHead(title: 'المنجلية', sub: 'مكتبة الكنيسة'),
                     const Spacer(),
@@ -60,8 +75,10 @@ class V3Mangalia extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 12),
-                  for (final r in rows) ...[
-                    Container(
+                  for (var mi = 0; mi < rows.length; mi++) ...[
+                    GestureDetector(
+                      onTap: onRow == null ? null : () => onRow!(mi),
+                      child: Container(
                       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
@@ -73,34 +90,35 @@ class V3Mangalia extends StatelessWidget {
                             color: V3.cyan.withValues(alpha: 0.10),
                             border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
                           ),
-                          child: Icon(r.$1, size: 18, color: V3.cyan),
+                          child: Icon(rows[mi].$1, size: 18, color: V3.cyan),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(western(r.$2), style: V3.ui(14, FontWeight.w700, V3.ink)),
+                            Text(western(rows[mi].$2), style: V3.ui(14, FontWeight.w700, V3.ink)),
                             const SizedBox(height: 2),
-                            Text(western(r.$3),
+                            Text(western(rows[mi].$3),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                           ]),
                         ),
                         const SizedBox(width: 8),
-                        if (r.$4 > 0)
+                        if (rows[mi].$4 > 0)
                           V3ClaudeChip(
-                              arCount(r.$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
-                              icon: r.$5 ? Icons.subject_rounded : null),
+                              arCount(rows[mi].$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
+                              icon: rows[mi].$5 ? Icons.subject_rounded : null),
                         const SizedBox(width: 8),
                         const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
                       ]),
+                    ),
                     ),
                     const SizedBox(height: 8),
                   ],
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -112,7 +130,19 @@ class V3Mangalia extends StatelessWidget {
 class V3More extends StatelessWidget {
   final int bookmarkCount;
   final int todayMinutes;
-  const V3More({super.key, this.bookmarkCount = 0, this.todayMinutes = 0});
+
+  /// بيدّي عنوان الصف اللي اتضغط (نفس نص العرض).
+  final void Function(String title)? onRow;
+  final int navActive;
+  final ValueChanged<int>? onNav;
+  const V3More({
+    super.key,
+    this.bookmarkCount = 0,
+    this.todayMinutes = 0,
+    this.onRow,
+    this.navActive = 4,
+    this.onNav,
+  });
 
   static const _library = <(IconData, String, String)>[
     (Icons.library_books_rounded, 'المنجلية', 'الخولاجي والقطمارس والسنكسار والإبصلمودية'),
@@ -130,7 +160,13 @@ class V3More extends StatelessWidget {
     (Icons.info_outline_rounded, 'عن التطبيق', 'الإصدار والمصادر'),
   ];
 
-  Widget _row(BuildContext c, (IconData, String, String) r, {String? badge}) => Container(
+  Widget _row(BuildContext c, (IconData, String, String) r, {String? badge}) =>
+      GestureDetector(
+        onTap: onRow == null ? null : () => onRow!(r.$2),
+        child: _rowBody(r, badge: badge),
+      );
+
+  Widget _rowBody((IconData, String, String) r, {String? badge}) => Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
         decoration: V3Claude.row(radius: 16),
@@ -206,7 +242,7 @@ class V3More extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

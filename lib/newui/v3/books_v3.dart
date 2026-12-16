@@ -18,7 +18,21 @@ class V3Books extends StatelessWidget {
     this.books = const [],
     this.tab = 1,
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
+    this.onBack,
+    this.onTab,
+    this.onBook,
+    this.onSearch,
+    this.navActive = 1,
+    this.onNav,
   });
+
+  /// الأفعال (فاضي = العنصر مش بيتضغط).
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onTab;
+  final ValueChanged<int>? onBook;
+  final VoidCallback? onSearch;
+  final int navActive;
+  final ValueChanged<int>? onNav;
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +48,19 @@ class V3Books extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded,
+                          size: 21, color: V3.ink2),
+                    ),
                     const SizedBox(width: 12),
                     const Icon(Icons.bookmark_border_rounded, size: 21, color: V3.ink2),
                   ]),
@@ -55,16 +77,22 @@ class V3Books extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 12),
-                  V3ClaudeSeg(items: const ['العهد القديم', 'العهد الجديد'], active: tab),
+                  V3ClaudeSeg(
+                      items: const ['العهد القديم', 'العهد الجديد'],
+                      active: tab,
+                      onPick: onTab),
                   const SizedBox(height: 14),
-                  for (final b in books) ...[
-                    _BookRow(b),
+                  for (var bi = 0; bi < books.length; bi++) ...[
+                    GestureDetector(
+                      onTap: onBook == null ? null : () => onBook!(bi),
+                      child: _BookRow(books[bi]),
+                    ),
                     const SizedBox(height: 8),
                   ],
                 ],
               ),
             ),
-            const V3Nav(active: 1),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -108,7 +136,7 @@ class _BookRow extends StatelessWidget {
             Text(western(b.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
             const SizedBox(height: 2),
             Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
-                style: V3.ui(10.5, FontWeight.w500, V3.ink3, h: 1.9)),
+                style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
           ]),
         ),
         const SizedBox(width: 8),

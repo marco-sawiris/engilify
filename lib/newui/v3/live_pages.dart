@@ -4,15 +4,26 @@ import '../../app_state.dart';
 import '../../bible.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
-import '../../content/models.dart' show ContentEntry;
+import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
+import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../screens/module_screen.dart' show EntryScreen;
+import '../../tracks.dart';
 import '../../screens/reader_screen.dart';
 import '../bible_books.dart';
+import '../about.dart';
+import '../bookmarks.dart';
 import '../katameros_screen.dart';
+import '../module_screen.dart';
+import '../plan_screen.dart';
+import '../progress_screen.dart';
+import '../statistics.dart';
 import '../search_screen.dart';
 import '../settings_screen.dart';
+import '../../listen_stats.dart';
 import 'agpeya_v3.dart';
+import 'books_v3.dart';
+import 'more_v3.dart';
 import 'readings_v3.dart';
 import 'v3.dart';
 
@@ -97,7 +108,7 @@ class _V3HomePageState extends State<V3HomePage> {
   void _openLast() {
     final i = _contBook;
     if (i == null) {
-      _push(context, const NxBibleBooksScreen());
+      _push(context, const V3BooksPage());
       return;
     }
     _push(
@@ -123,7 +134,7 @@ class _V3HomePageState extends State<V3HomePage> {
         onSection: (i) {
           switch (i) {
             case 0:
-              _push(context, const NxBibleBooksScreen());
+              _push(context, const V3BooksPage());
             case 1:
               _push(context, const V3AgpeyaPage());
             case 2:
@@ -279,11 +290,149 @@ class V3NavRoute {
       return;
     }
     final Widget screen = switch (i) {
-      1 => const NxBibleBooksScreen(),
+      1 => const V3BooksPage(),
       2 => const V3AgpeyaPage(),
       3 => const V3ReadingsPage(),
-      _ => const SettingsNxScreen(),
+      _ => const V3MorePage(),
     };
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
+}
+
+// ───────────────────────────────────────────────────────────── الكتاب المقدس
+class V3BooksPage extends StatefulWidget {
+  const V3BooksPage({super.key, this.tab = 1});
+
+  final int tab;
+
+  @override
+  State<V3BooksPage> createState() => _V3BooksPageState();
+}
+
+class _V3BooksPageState extends State<V3BooksPage> {
+  late int _tab = widget.tab;
+
+  /// الأسفار من [Bible.books] نفسها: الاسم، عدد الأصحاحات، فيه صوت؟، صورة السفر.
+  List<(String, int, bool, String)> _books({required bool ot}) {
+    final out = <(String, int, bool, String)>[];
+    for (var i = 0; i < Bible.books.length; i++) {
+      final b = Bible.books[i];
+      if (b.ot != ot) continue;
+      final hasAudio = tracks.any((t) => t.bookName == b.name);
+      out.add((
+        b.name,
+        b.chapterCount,
+        hasAudio,
+        bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.webp',
+      ));
+    }
+    return out;
+  }
+
+  void _openBook(int i) {
+    final ot = _tab == 0;
+    final idx = <int>[
+      for (var k = 0; k < Bible.books.length; k++)
+        if (Bible.books[k].ot == ot) k,
+    ];
+    if (i < 0 || i >= idx.length) return;
+    _push(context, ReaderScreen(bookIndex: idx[i], chapter: 1));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ot = _tab == 0;
+    final books = _books(ot: ot);
+    final count = books.length;
+    return V3Books(
+      title: 'الكتاب المقدس',
+      sub: arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا') +
+          (ot ? ' · العهد القديم' : ' · العهد الجديد'),
+      books: books,
+      tab: _tab,
+      onBack: () => Navigator.maybePop(context),
+      onTab: (i) => setState(() => _tab = i),
+      onBook: _openBook,
+      onSearch: () => _push(context, const SearchNxScreen()),
+      navActive: 1,
+      onNav: (i) => V3NavRoute.open(context, i),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── المكتبة
+class V3MangaliaPage extends StatelessWidget {
+  const V3MangaliaPage({super.key});
+
+  /// الموديولات اللي بتتعرض في المكتبة — الأجبية ليها شاشتها.
+  List<ContentModule> _modules() =>
+      [for (final m in ContentRegistry.modules) if (m.id != 'agpeya') m];
+
+  @override
+  Widget build(BuildContext context) {
+    final mods = _modules();
+    final rows = <(IconData, String, String, int, bool)>[
+      for (final m in mods)
+        (
+          m.icon,
+          m.title,
+          m.subtitle,
+          m.entries.length,
+          m.entries.any((e) => e.sections.isNotEmpty || e.localContent),
+        ),
+    ];
+    return V3Mangalia(
+      rows: rows,
+      onBack: () => Navigator.maybePop(context),
+      onRow: (i) => _push(context, NxModuleScreen(module: mods[i])),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+// ───────────────────────────────────────────────────────────── المزيد
+class V3MorePage extends StatelessWidget {
+  const V3MorePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return V3More(
+      bookmarkCount: AppState.bookmarks.length,
+      todayMinutes: ListenStats.todayMinutes(),
+      onRow: (title) {
+        final Widget? dest = switch (title) {
+          'المنجلية' => const V3MangaliaPage(),
+          'التسبيحات' => const _PsalmodyModule(),
+          'العلامات' => NxBookmarksScreen(items: AppState.bookmarks),
+          'الآيات الملونة' => const _HighlightsModule(),
+          'الإحصائيات' => const NxStatisticsScreen(),
+          'تقدّمي' => const ProgressNxScreen(),
+          'خطة القراءة' => const PlanNxScreen(),
+          'الإعدادات' => const SettingsNxScreen(),
+          'عن التطبيق' => const NxAboutScreen(),
+          _ => null,
+        };
+        if (dest != null) _push(context, dest);
+      },
+      navActive: 4,
+      onNav: (i) => V3NavRoute.open(context, i),
+    );
+  }
+}
+
+/// التسبيحات = موديول «psalmody» من السجل نفسه.
+class _PsalmodyModule extends StatelessWidget {
+  const _PsalmodyModule();
+  @override
+  Widget build(BuildContext context) =>
+      NxModuleScreen(module: ContentRegistry.byId('psalmody'));
+}
+
+/// الآيات الملونة = قائمة العلامات بلون الآيات (Highlights).
+class _HighlightsModule extends StatelessWidget {
+  const _HighlightsModule();
+  @override
+  Widget build(BuildContext context) =>
+      NxBookmarksScreen(items: AppState.bookmarks);
 }

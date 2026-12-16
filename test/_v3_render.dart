@@ -518,6 +518,18 @@ void main() {
     await shoot(t, screen, 'refcheck');
   });
 
+  testWidgets('live_books', (t) async {
+    await shoot(t, const V3BooksPage(), 'live_books');
+  });
+
+  testWidgets('live_mangalia', (t) async {
+    await shoot(t, const V3MangaliaPage(), 'live_mangalia');
+  });
+
+  testWidgets('live_more', (t) async {
+    await shoot(t, const V3MorePage(), 'live_more');
+  });
+
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });
