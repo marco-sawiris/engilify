@@ -27,6 +27,33 @@ String western(String s) => s.replaceAllMapped(
 /// سطر لاتيني جوه نص عربي: بيتعزل LTR كوحدة واحدة عشان ما يتقلبش.
 String ltr(String s) => '\u2066$s\u2069';
 
+/// مرجع قراءة بشكل موحّد للعرض: «مزامير 6: 11-32».
+///
+/// الداتا محفوظة بصيغة «السفر إصحاح : آيات» بمسافات حوالين النقطتين والشرطة
+/// (مثال "مزامير 6 : 11 - 32" و"مزامير 92 : 10 , 14 , 15"). الإصلاح في طبقة
+/// العرض بس: بنقسم على أول ":"، بننضّف الآيات (الشرطة بدون مسافات، والفواصل
+/// عربية)، وبنعزل «الإصحاح: الآيات» كوحدة LTR عشان الترتيب مايتقلبش جوه سطر
+/// عربي. المصدر ما بيتلمسش.
+String formatRef(String raw) {
+  final s = western(raw).trim();
+  if (s.isEmpty) return s;
+  final i = s.indexOf(':');
+  if (i < 0) return s.replaceAll(RegExp(r'\s+'), ' ');
+  final head = s.substring(0, i).replaceAll(RegExp(r'\s+'), ' ').trim();
+  final tail = s
+      .substring(i + 1)
+      .replaceAll(RegExp(r'\s*,\s*'), '\u060c ')
+      .replaceAll(RegExp(r'\s*-\s*'), '-')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (tail.isEmpty) return head;
+  final m = RegExp(r'^(.*?)\s*([0-9]+)$').firstMatch(head);
+  final book = (m?.group(1) ?? '').trim();
+  final chapter = m?.group(2);
+  if (chapter == null || book.isEmpty) return '$head: $tail';
+  return '$book ${ltr('$chapter: $tail')}';
+}
+
 /// شكل الوحدة حسب العدد (من غير الرقم): 0/1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد.
 String unitOf(int n, String one, String two, String few) {
   if (n == 2) return two;

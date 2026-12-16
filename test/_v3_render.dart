@@ -25,6 +25,7 @@ import 'package:engilify/newui/v3/setup_v3.dart';
 import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/hub.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
+import 'package:engilify/newui/v3/v3.dart' show formatRef;
 import 'package:engilify/tracks.dart';
 import 'package:engilify/highlights.dart';
 import 'package:engilify/commentary.dart';
@@ -486,6 +487,35 @@ void main() {
 
   testWidgets('live_readings', (t) async {
     await shoot(t, const V3ReadingsPage(), 'live_readings');
+  });
+
+  testWidgets('refcheck', (t) async {
+    final raws = <String>[
+      'مزامير 32 : 11 , 6',
+      'مزامير 33 : 1 , 12',
+      'لوقا 22 : 24 - 30',
+      'مزامير 92 : 10 , 14 , 15',
+      'اعمال 17 : 16 - 34',
+    ];
+    final screen = Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        color: const Color(0xFF040A17),
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final r in raws) ...[
+            Text('RAW  $r',
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 17, color: Color(0xFF9FB2CC))),
+            Text('FMT  ${formatRef(r)}',
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 17, color: Color(0xFFFFFFFF))),
+            const SizedBox(height: 10),
+          ],
+        ]),
+      ),
+    );
+    await shoot(t, screen, 'refcheck');
   });
 
   testWidgets('splash', (t) async {

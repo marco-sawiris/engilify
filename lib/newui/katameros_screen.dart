@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../content/daily_readings.dart';
 import 'tokens.dart';
+import 'v3/v3.dart' show formatRef;
 import 'widgets.dart';
 
 /// القطمارس باللغة الجديدة: قراءات اليوم من المخزّن المحلي.
@@ -104,7 +105,7 @@ class _Service extends StatelessWidget {
               Text(r.type, style: Nx.uiSmall.copyWith(color: Nx.cyan, fontSize: 11.5, fontWeight: FontWeight.w700)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(Nx.arDigits(r.ref), style: Nx.uiSmall.copyWith(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(Nx.arDigits(formatRef(r.ref)), style: Nx.uiSmall.copyWith(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ]),
             const SizedBox(height: 6),

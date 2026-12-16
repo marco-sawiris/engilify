@@ -144,7 +144,7 @@ class V3Readings extends StatelessWidget {
                             Text(western(readings[ri].$1), style: V3.ui(13, FontWeight.w700, V3.ink)),
                             if (readings[ri].$2.isNotEmpty) ...[
                               const SizedBox(height: 3),
-                              Text(western(readings[ri].$2),
+                              Text(formatRef(readings[ri].$2),
                                   style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ],
                           ]),
