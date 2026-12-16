@@ -290,7 +290,7 @@ class _BookTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
-    final nameSize = switch (cols) { 2 => 13.0, 3 => 11.0, _ => 9.0 };
+    final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
     final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
     return Container(
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
@@ -322,24 +322,32 @@ class _BookTile extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            left: 8,
-            right: 8,
-            bottom: 5,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(b.$1,
-                  maxLines: cols >= 4 ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: V3.ui(nameSize, FontWeight.w700, V3.ink, h: 1.35)),
-              if (cols <= 3)
-                Row(children: [
-                  Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
-                      style: V3.ui(chapSize, FontWeight.w500, V3.ink3)),
-                  const Spacer(),
-                  if (b.$3)
-                    const Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
-                ]),
-            ]),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 5),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(b.$1,
+                        maxLines: cols >= 3 ? 2 : 1,
+                        softWrap: true,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.start,
+                        style: V3.ui(nameSize, FontWeight.w700, V3.ink, h: 1.3)),
+                    if (cols <= 3)
+                      Row(children: [
+                        Text(
+                            arCount(b.$2, 'أصحاح واحد', 'أصحاحان',
+                                'أصحاحات', 'أصحاحًا'),
+                            style: V3.ui(chapSize, FontWeight.w500, V3.ink3)),
+                        const Spacer(),
+                        if (b.$3)
+                          const Icon(Icons.graphic_eq_rounded,
+                              size: 12, color: V3.cyan),
+                      ]),
+                  ]),
+            ),
           ),
         ]),
       ),
