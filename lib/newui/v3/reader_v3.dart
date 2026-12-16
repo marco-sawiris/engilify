@@ -66,6 +66,13 @@ class V3Reader extends StatelessWidget {
   final int navActive;
   final ValueChanged<int>? onNav;
 
+  /// الأصوات والمختار أولهم (RTL: أول عنصر = يمين).
+  List<String> get _orderedVoices {
+    final v = voice;
+    if (v == null || !voices.contains(v)) return voices;
+    return [v, ...voices.where((x) => x != v)];
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -176,30 +183,33 @@ class V3Reader extends StatelessWidget {
               decoration: V3Claude.row(radius: 18),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 if (voices.length > 1) ...[
-                  SizedBox(
-                    height: 32,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      reverse: true,
-                      itemCount: voices.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, i) {
-                        final v = voices[i];
-                        final sel = v == voice;
-                        return V3Pressable(
-                          onTap: onVoice == null ? null : () => onVoice!(v),
-                          builder: (p) => Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            alignment: Alignment.center,
-                            decoration:
-                                V3Claude.shell(radius: 16, on: sel, pressed: p),
-                            child: Text(v,
-                                style: V3.ui(11,
-                                    sel ? FontWeight.w700 : FontWeight.w500,
-                                    sel ? V3.cyan : V3.ink2)),
+                  // كل الأصوات ظاهرة كاملة في Wrap (مفيش قص في نص شريحة).
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.start,
+                      children: [
+                        for (final v in _orderedVoices)
+                          V3Pressable(
+                            onTap: onVoice == null ? null : () => onVoice!(v),
+                            builder: (p) {
+                              final sel = v == voice;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                decoration: V3Claude.shell(
+                                    radius: 16, on: sel, pressed: p),
+                                child: Text(v,
+                                    maxLines: 1,
+                                    style: V3.ui(10,
+                                        sel ? FontWeight.w700 : FontWeight.w500,
+                                        sel ? V3.cyan : V3.ink2)),
+                              );
+                            },
                           ),
-                        );
-                      },
+                      ],
                     ),
                   ),
                   const SizedBox(height: 8),
