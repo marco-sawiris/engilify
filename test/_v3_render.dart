@@ -16,6 +16,8 @@ import 'package:engilify/newui/v3/search_v3.dart';
 import 'package:engilify/newui/v3/more_v3.dart';
 import 'package:engilify/newui/v3/library_v3.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
+import 'package:engilify/newui/v3/coptic_v3.dart';
+import 'package:engilify/commentary.dart';
 import 'package:engilify/screens/psalmody_screen.dart' show kPsalmodyCategoryIcon;
 import 'package:engilify/newui/v3/player_v3.dart';
 import 'package:engilify/content/registry.dart';
@@ -329,5 +331,34 @@ void main() {
       screen = V3Psalmody(cats: cats);
     });
     await shoot(t, screen, 'psalmody');
+  });
+
+  testWidgets('synaxarium', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      final d = await DailyReadingsStore.forDate(DateTime(2026, 12, 16));
+      screen = V3Synaxarium(
+        datePill: d == null ? '' : d.coptic.replaceAll(' 1743', ''),
+        memorials: d?.synaxariumMemorials ?? const [],
+        entries: d?.synaxariumEntries ?? const [],
+      );
+    });
+    await shoot(t, screen, 'synaxarium');
+  });
+
+  testWidgets('commentary', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      await Bible.load();
+      final segs = await Commentary.chapter(42, 8);
+      screen = V3Commentary(
+        ref: 'يوحنا 8',
+        author: Commentary.has(42) ? 'تفسير القمص تادرس يعقوب ملطي' : '',
+        segments: [for (final s in segs.take(3)) (s.v, s.p.join(' '))],
+      );
+    });
+    await shoot(t, screen, 'commentary');
   });
 }

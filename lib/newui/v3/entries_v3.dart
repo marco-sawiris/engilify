@@ -46,17 +46,6 @@ class V3Chapters extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(13),
-                          color: V3.cyan.withValues(alpha: 0.12),
-                          border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-                        ),
-                        child: const Icon(Icons.play_arrow_rounded, size: 20, color: V3.cyan),
-                      ),
-                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(western('كمّل من الإصحاح $safeNext'),
@@ -67,7 +56,7 @@ class V3Chapters extends StatelessWidget {
                               style: V3.ui(10, FontWeight.w500, V3.ink3)),
                         ]),
                       ),
-                      V3Claude(text: 'افتح', height: 34),
+                      V3Claude(text: 'كمّل', height: 36, icon: Icons.play_arrow_rounded),
                     ]),
                   ),
                   const SizedBox(height: 14),

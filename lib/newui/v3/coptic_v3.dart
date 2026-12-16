@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+
+import 'v3.dart';
+
+/// السنكسار: سير القديسين في اليوم القبطي، بتذكارات اليوم الحقيقية.
+class V3Synaxarium extends StatelessWidget {
+  final String datePill;
+  final List<String> memorials;
+  final List<(String, String)> entries; // (العنوان، النص)
+  const V3Synaxarium({
+    super.key,
+    this.datePill = '',
+    this.memorials = const [],
+    this.entries = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    V3PillHead(
+                      title: 'السنكسار',
+                      sub: datePill.isEmpty ? null : western(datePill),
+                    ),
+                    const Spacer(),
+                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                  ]),
+                  const SizedBox(height: 14),
+                  if (memorials.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      decoration: V3.card(strong: true),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          const Icon(Icons.auto_stories_rounded, size: 16, color: V3.cyan),
+                          const SizedBox(width: 6),
+                          Text('تذكارات النهاردة', style: V3.ui(12.5, FontWeight.w700, V3.ink)),
+                          const Spacer(),
+                          V3ClaudeChip(arCount(
+                              memorials.length, 'تذكار واحد', 'تذكاران', 'تذكارات', 'تذكارًا')),
+                        ]),
+                        const SizedBox(height: 9),
+                        for (final m in memorials) ...[
+                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 5, left: 6),
+                              child: Icon(Icons.circle, size: 5, color: V3.cyan),
+                            ),
+                            Expanded(
+                              child: Text(western(m),
+                                  style: V3.ui(11.5, FontWeight.w600, V3.ink, h: 1.7)),
+                            ),
+                          ]),
+                          const SizedBox(height: 4),
+                        ],
+                      ]),
+                    ),
+                  const SizedBox(height: 12),
+                  for (final e in entries) ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+                      decoration: V3.card(radius: 16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(
+                            child: Text(western(e.$1),
+                                style: V3.ui(13, FontWeight.w700, V3.ink)),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                        ]),
+                        const SizedBox(height: 7),
+                        Text(western(e.$2),
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: V3.ui(11, FontWeight.w500, V3.ink2, h: 1.85)),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// التفاسير: شروح الآباء لإصحاح واحد.
+class V3Commentary extends StatelessWidget {
+  final String ref;
+  final String author;
+  /// (رقم الآية، النص)
+  final List<(int, String)> segments;
+  const V3Commentary({
+    super.key,
+    this.ref = '',
+    this.author = '',
+    this.segments = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
+                children: [
+                  Row(children: [
+                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    const Spacer(),
+                    V3PillHead(title: 'التفسير', sub: western(ref)),
+                    const Spacer(),
+                    const SizedBox(width: 26),
+                  ]),
+                  const SizedBox(height: 14),
+                  if (author.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+                      decoration: V3.card(strong: true),
+                      child: Row(children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(11),
+                            color: V3.cyan.withValues(alpha: 0.10),
+                            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+                          ),
+                          child: const Icon(Icons.menu_book_rounded, size: 17, color: V3.cyan),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(western(author),
+                              style: V3.ui(12, FontWeight.w700, V3.ink, h: 1.5)),
+                        ),
+                        V3ClaudeChip(
+                            arCount(segments.length, 'آية', 'آيتان', 'آيات', 'آية')),
+                      ]),
+                    ),
+                  const SizedBox(height: 12),
+                  for (final s in segments) ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+                      decoration: V3.card(radius: 16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: V3.cyan.withValues(alpha: 0.12),
+                              border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+                            ),
+                            child: Text('آية ${isolateDigits('${s.$1}')}',
+                                style: V3.ui(10, FontWeight.w700, V3.cyan)),
+                          ),
+                          const Spacer(),
+                          const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                        ]),
+                        const SizedBox(height: 8),
+                        Text(western(s.$2),
+                            maxLines: 5,
+                            overflow: TextOverflow.ellipsis,
+                            style: V3.ui(11.5, FontWeight.w500, V3.ink2, h: 1.9)),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
+        ),
+      ),
+    );
+  }
+}
