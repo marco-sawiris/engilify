@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +20,7 @@ import 'package:engilify/newui/v3/library_v3.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/coptic_v3.dart';
 import 'package:engilify/newui/v3/progress_v3.dart';
+import 'package:engilify/newui/v3/liturgy_v3.dart';
 import 'package:engilify/highlights.dart';
 import 'package:engilify/commentary.dart';
 import 'package:engilify/screens/psalmody_screen.dart' show kPsalmodyCategoryIcon;
@@ -413,5 +415,31 @@ void main() {
       );
     });
     await shoot(t, screen, 'progress');
+  });
+
+  testWidgets('liturgy', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await AppState.init();
+      final raw = await rootBundle.loadString('assets/local_content/khulagy.json');
+      final root = jsonDecode(raw) as Map<String, dynamic>;
+      final e = (root['entries'] as Map<String, dynamic>)['kh-basil'] as Map<String, dynamic>;
+      final secs = (e['sections'] as List).cast<Map<String, dynamic>>();
+      screen = V3Liturgy(
+        title: e['title'] as String,
+        sub: 'للقديس باسيليوس الكبير',
+        parts: [
+          for (final s in secs)
+            ((s['t'] as String?) ?? '', ((s['p'] as List?) ?? const []).isEmpty
+                ? ''
+                : (s['p'] as List).first as String)
+        ],
+      );
+    });
+    await shoot(t, screen, 'liturgy');
+  });
+
+  testWidgets('splash', (t) async {
+    await shoot(t, const V3Splash(), 'splash');
   });
 }
