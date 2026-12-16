@@ -6,7 +6,6 @@ import 'app_state.dart';
 import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-import 'newui/hub.dart';
 import 'newui/v3/live_pages.dart';
 import 'screens/splash_screen.dart';
 

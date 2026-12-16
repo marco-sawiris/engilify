@@ -450,43 +450,67 @@ class V3Nav extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: V3.cardLine.withValues(alpha: 0.7)),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < _items.length; i++)
-            Expanded(
-              child: V3Pressable(
-                onTap: onPick == null ? null : () => onPick!(i),
-                builder: (pressed) => Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
+      child: Stack(children: [
+        // مؤشر واحد بيتحرك مع التاب المختار (٥ أقسام)
+        Positioned(
+          top: 7,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional(
+                  _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
+                  -1),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _items.length,
+                child: Center(
+                  child: Container(
                     width: 18,
                     height: 2.5,
                     decoration: BoxDecoration(
-                      color: i == active ? V3.cyan : Colors.transparent,
+                      color: V3.cyan,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Icon(_items[i].$1, size: 21,
-                      color: i == active ? V3.cyan : V3.ink3),
-                  const SizedBox(height: 3),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(_items[i].$2,
-                          maxLines: 1,
-                          style: V3.ui(9.5, i == active ? FontWeight.w700 : FontWeight.w500,
-                              i == active ? V3.cyan : V3.ink3)),
-                    ),
-                  ),
-                ],
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+        ),
+        Row(
+          children: [
+            for (var i = 0; i < _items.length; i++)
+              Expanded(
+                child: V3Pressable(
+                  onTap: onPick == null ? null : () => onPick!(i),
+                  builder: (pressed) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 10),
+                      Icon(_items[i].$1,
+                          size: 21, color: i == active ? V3.cyan : V3.ink3),
+                      const SizedBox(height: 3),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(_items[i].$2,
+                              maxLines: 1,
+                              style: V3.ui(
+                                  9.5,
+                                  i == active ? FontWeight.w700 : FontWeight.w500,
+                                  i == active ? V3.cyan : V3.ink3)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ]),
     );
   }
 }

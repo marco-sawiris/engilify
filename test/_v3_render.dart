@@ -509,10 +509,6 @@ void main() {
     await shoot(t, const SettingsNxScreen(), 'settings_live');
   });
 
-  testWidgets('live_hub', (t) async {
-    await shoot(t, const NxHubScreen(), 'live_hub');
-  });
-
   testWidgets('live_home', (t) async {
     await shoot(t, const V3HomePage(), 'live_home');
   });
