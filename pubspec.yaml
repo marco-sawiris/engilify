@@ -1,7 +1,7 @@
 name: engilify
 description: "Engilify - بدل ما تسمع سبوتيفاي اسمع الانجيل"
 publish_to: 'none'
-version: 0.1.30+47
+version: 0.1.36+53
 
 environment:
   sdk: ^3.9.0
@@ -60,6 +60,9 @@ flutter:
           weight: 700
         - asset: assets/fonts/Cairo-800.ttf
           weight: 800
+    - family: Naskh
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

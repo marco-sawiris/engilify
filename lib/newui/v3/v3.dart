@@ -1,0 +1,564 @@
+import 'package:flutter/material.dart';
+
+/// الاتجاه البصري الجديد (من صور ماركو المرجعية، ١٦ ديسمبر):
+/// كحلي غامق جدًا كأرضية، كروت كحلية أفتح بحدود سماوية خفيفة، أكسنت سماوي،
+/// Cairo للواجهة، وخط نسخي (Naskh) للنص الكتابي.
+/// عزل الأرقام والرموز في سطر عربي (LRI…PDI) عشان الترتيب ما ينقلبش.
+String isolateDigits(String s) => s.replaceAllMapped(
+      // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل
+      // عشان الترتيب الطبيعي للكلام العربي ما يتلخبطش.
+      RegExp(r'[0-9\u0660-\u0669]+(?:\s*[:.,\u060c\-\u2013]\s*[0-9\u0660-\u0669]+)*%?'),
+      (m) => '\u2066${m.group(0)!}\u2069',
+    );
+
+class V3 {
+  const V3._();
+
+  static const ground = Color(0xFF040A17);
+  static const cardTop = Color(0xFF0B1D38);
+  static const cardBottom = Color(0xFF081428);
+  static const cardLine = Color(0xFF17395F);
+  static const chip = Color(0xFF12233F);
+  static const cyan = Color(0xFF20C7E8);
+  static const cyanDeep = Color(0xFF123FCE);
+  static const ink = Color(0xFFFFFFFF);
+  static const ink2 = Color(0xFF9FB2CC);
+  static const ink3 = Color(0xFF6D8099);
+
+  static const rCard = 20.0;
+  static const rSmall = 16.0;
+
+  static TextStyle ui(double s, FontWeight w, Color c, {double h = 1.35}) =>
+      TextStyle(fontFamily: 'Cairo', fontSize: s, fontWeight: w, color: c, height: h);
+
+  static const TextStyle scripture = TextStyle(
+    fontFamily: 'Naskh',
+    fontSize: 21,
+    height: 1.95,
+    color: ink,
+  );
+
+  static BoxDecoration card({double radius = rCard, bool strong = false}) => BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: strong
+              ? [const Color(0xFF0E2A4A), const Color(0xFF0A1B33)]
+              : [cardTop, cardBottom],
+        ),
+        border: Border.all(color: cardLine.withValues(alpha: strong ? 0.9 : 0.6)),
+      );
+}
+
+/// صليب بسيط مرسوم (زي الهيدر في الصورة).
+class V3Cross extends StatelessWidget {
+  final double size;
+  final Color color;
+  const V3Cross({super.key, this.size = 22, this.color = V3.cyan});
+  @override
+  Widget build(BuildContext context) {
+    final t = size * 0.26;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(alignment: Alignment.center, children: [
+        Container(width: t, height: size, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(t / 2))),
+        Container(width: size, height: t, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(t / 2))),
+      ]),
+    );
+  }
+}
+
+class V3Chip extends StatelessWidget {
+  final String text;
+  final bool audio;
+  const V3Chip(this.text, {super.key, this.audio = false});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          color: V3.cyan.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (audio) ...[
+            const Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
+            const SizedBox(width: 4),
+          ],
+          Text(text, style: V3.ui(10.5, FontWeight.w600, V3.cyan)),
+        ]),
+      );
+}
+
+/// شيب اختيار (مرجع ماركو ١٦/١٢): أسود، حدود رفيعة فاتحة، نص أبيض.
+class V3SelectChip extends StatelessWidget {
+  final String text;
+  final bool on;
+  final VoidCallback? onTap;
+  const V3SelectChip(this.text, {super.key, this.on = false, this.onTap});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF050505),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: on ? V3.cyan : Colors.white.withValues(alpha: 0.28),
+            width: on ? 1.4 : 1,
+          ),
+        ),
+        child: Text(text,
+            style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
+                on ? V3.cyan : V3.ink)),
+      );
+}
+
+/// زر كلود (مرجع ماركو المعتمد ١٦/١٢): تعبئة شبه سودا، حافة فاتحة رفيعة، نص أبيض.
+/// ده الشكل الافتراضي لأي عنصر تفاعلي في التطبيق.
+class V3Claude extends StatelessWidget {
+  final String text;
+  final IconData? icon;
+  final bool on;
+  final double height;
+  final double fontSize;
+  final EdgeInsets padding;
+  final bool fill;
+  final VoidCallback? onTap;
+  const V3Claude({
+    super.key,
+    this.text = '',
+    this.icon,
+    this.on = false,
+    this.height = 40,
+    this.fontSize = 12.5,
+    this.padding = const EdgeInsets.symmetric(horizontal: 18),
+    this.fill = false,
+    this.onTap,
+  });
+
+  static BoxDecoration shell({double radius = 22, bool on = false}) => BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF0C0D10), Color(0xFF030405)],
+        ),
+        border: Border.all(
+          color: on ? V3.cyan.withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.32),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: (on ? V3.cyan : const Color(0xFF8FA6C4)).withValues(alpha: 0.10),
+            blurRadius: 12,
+            spreadRadius: 1,
+          ),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = on ? V3.cyan : V3.ink;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: height,
+        padding: padding,
+        decoration: shell(radius: height / 2, on: on),
+        child: Row(
+          mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: fontSize + 5, color: fg),
+              if (text.isNotEmpty) const SizedBox(width: 7),
+            ],
+            if (text.isNotEmpty)
+              Text(text, style: V3.ui(fontSize, FontWeight.w600, fg)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// دايرة كلود: نفس التعبئة والحافة، للأيقونة لوحدها (تشغيل/سهم/قفل).
+class V3ClaudeRound extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final bool on;
+  final VoidCallback? onTap;
+  const V3ClaudeRound(this.icon, {super.key, this.size = 40, this.on = false, this.onTap});
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: V3Claude.shell(radius: size / 2, on: on),
+          child: Icon(icon, size: size * 0.46, color: on ? V3.cyan : V3.ink),
+        ),
+      );
+}
+
+/// شيب صغير بشكل كلود (بدل الشيب السماوي القديم).
+class V3ClaudeChip extends StatelessWidget {
+  final String text;
+  final IconData? icon;
+  final bool on;
+  const V3ClaudeChip(this.text, {super.key, this.icon, this.on = false});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: V3Claude.shell(radius: 20, on: on),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: on ? V3.cyan : V3.ink2),
+            const SizedBox(width: 5),
+          ],
+          Text(text, style: V3.ui(10.5, FontWeight.w600, on ? V3.cyan : V3.ink)),
+        ]),
+      );
+}
+
+/// سيجمنت بشكل كلود: إطار واحد، والمختار بيل أسود بحافة أفتح.
+class V3ClaudeSeg extends StatelessWidget {
+  final List<String> items;
+  final int active;
+  final ValueChanged<int>? onPick;
+  const V3ClaudeSeg({super.key, required this.items, this.active = 0, this.onPick});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: const Color(0xFF060A12),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  onTap: onPick == null ? null : () => onPick!(i),
+                  child: Container(
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: i == active
+                        ? V3Claude.shell(radius: 18, on: true)
+                        : null,
+                    child: Text(items[i],
+                        style: V3.ui(12, i == active ? FontWeight.w700 : FontWeight.w500,
+                            i == active ? V3.cyan : V3.ink2)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+/// بار التنقل السفلي: ٥ تابات، النشِط سماوي بخط فوقه.
+class V3Nav extends StatelessWidget {
+  final int active;
+  const V3Nav({super.key, this.active = 0});
+
+  static const _items = <(IconData, String)>[
+    (Icons.home_rounded, 'الرئيسية'),
+    (Icons.menu_book_rounded, 'الكتاب المقدس'),
+    (Icons.wine_bar_rounded, 'الأجبية'),
+    (Icons.auto_stories_rounded, 'القراءات'),
+    (Icons.more_horiz_rounded, 'المزيد'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+      height: 62,
+      decoration: BoxDecoration(
+        color: const Color(0xFF071427),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: V3.cardLine.withValues(alpha: 0.7)),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < _items.length; i++)
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 18,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color: i == active ? V3.cyan : Colors.transparent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Icon(_items[i].$1, size: 21,
+                      color: i == active ? V3.cyan : V3.ink3),
+                  const SizedBox(height: 3),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(_items[i].$2,
+                          maxLines: 1,
+                          style: V3.ui(9.5, i == active ? FontWeight.w700 : FontWeight.w500,
+                              i == active ? V3.cyan : V3.ink3)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// هيدر دائري صغير (pill) في وسط الشاشات الداخلية.
+class V3PillHead extends StatelessWidget {
+  final String title;
+  final String? sub;
+  final bool sound;
+  const V3PillHead({super.key, required this.title, this.sub, this.sound = false});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0C1F39),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: V3.cardLine.withValues(alpha: 0.8)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(title, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+            const SizedBox(width: 5),
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.ink2),
+          ]),
+          if (sub != null) ...[
+            const SizedBox(height: 2),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              if (sound) ...[
+                const Icon(Icons.graphic_eq_rounded, size: 10, color: V3.cyan),
+                const SizedBox(width: 3),
+              ],
+              Text(sub!, style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
+            ]),
+          ],
+        ]),
+      );
+}
+
+/// زر دائري/مسطح للسماوي.
+class V3Round extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final double iconSize;
+  final bool filled;
+  const V3Round(this.icon, {super.key, this.size = 38, this.iconSize = 18, this.filled = true});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: filled
+              ? const LinearGradient(colors: [V3.cyan, Color(0xFF1FA8C8)])
+              : null,
+          color: filled ? null : V3.cyan.withValues(alpha: 0.12),
+          border: filled ? null : Border.all(color: V3.cyan.withValues(alpha: 0.5)),
+        ),
+        child: Icon(icon, size: iconSize, color: filled ? const Color(0xFF04121F) : V3.cyan),
+      );
+}
+
+/// الشاشة الرئيسية.
+class V3Home extends StatelessWidget {
+  final String datePill;
+  final String verse;
+  final String verseRef;
+  final String continueTitle;
+  final String continueMeta;
+  final double continueProgress;
+  const V3Home({
+    super.key,
+    this.datePill = '24 كيهك — 3 يناير',
+    this.verse = '«أَنَا هُوَ نُورُ الْعَالَمِ. مَنْ يَتْبَعُنِي فَلَا يَمْشِي فِي الظُّلْمَةِ بَلْ يَكُونُ لَهُ نُورُ الْحَيَاةِ»',
+    this.verseRef = 'يوحنا 8:12',
+    this.continueTitle = 'إنجيل يوحنا — الأصحاح 1',
+    this.continueMeta = 'آية 14 من 51 · 45%',
+    this.continueProgress = 0.45,
+  });
+
+  static const _sections = <(IconData, String, String, bool)>[
+    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
+    (Icons.wine_bar_rounded, 'الأجبية', 'صلوات السواعي · بالصوت', true),
+    (Icons.account_balance_rounded, 'السنكسار', 'سير القديسين', false),
+    (Icons.auto_stories_rounded, 'القطمارس', 'القراءات اليومية', false),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 88),
+                children: [
+                  // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
+                  // كل جزء مرن عشان مايحصلش تراكب على أي عرض شاشة.
+                  Row(children: [
+                    const V3Cross(size: 19),
+                    const SizedBox(width: 6),
+                    Text('إنجليفاي', style: V3.ui(21, FontWeight.w800, V3.ink)),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: V3.chip,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: V3.cardLine.withValues(alpha: 0.7)),
+                          ),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.calendar_month_rounded, size: 13, color: V3.cyan),
+                            const SizedBox(width: 6),
+                            Text(isolateDigits(datePill), style: V3.ui(11.5, FontWeight.w600, V3.ink)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    const Icon(Icons.notifications_none_rounded, size: 20, color: V3.ink2),
+                    const SizedBox(width: 9),
+                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                  ]),
+                  const SizedBox(height: 12),
+                  // كارت آية اليوم
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(13, 8, 13, 8),
+                    decoration: V3.card(strong: true),
+                    child: Column(children: [
+                      Row(children: [
+                        const V3ClaudeChip('مسموع', icon: Icons.graphic_eq_rounded),
+                        const Spacer(),
+                        const Icon(Icons.wb_sunny_rounded, size: 14, color: V3.cyan),
+                        const SizedBox(width: 5),
+                        Text('آية اليوم', style: V3.ui(14, FontWeight.w700, V3.ink)),
+                      ]),
+                      const SizedBox(height: 6),
+                      Text(verse,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: V3.scripture.copyWith(fontSize: 15.5, height: 1.52)),
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(isolateDigits(verseRef), style: V3.ui(10.5, FontWeight.w600, V3.cyan)),
+                      ),
+                      const SizedBox(height: 6),
+                      const V3Claude(
+                        text: 'استمع للآية بصوت مسموع',
+                        icon: Icons.play_arrow_rounded,
+                        height: 36,
+                        fontSize: 11.5,
+                        fill: true,
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 11),
+                  Text('أقسام التطبيق الرئيسية',
+                      style: V3.ui(15, FontWeight.w700, V3.ink)),
+                  const SizedBox(height: 9),
+                  for (var r = 0; r < 2; r++) ...[
+                    Row(children: [
+                      for (var c = 0; c < 2; c++) ...[
+                        Expanded(child: _SectionCard(_sections[r * 2 + c])),
+                        if (c == 0) const SizedBox(width: 10),
+                      ],
+                    ]),
+                    if (r == 0) const SizedBox(height: 10),
+                  ],
+                  const SizedBox(height: 11),
+                  Text('تابع الاستماع والقراءة',
+                      style: V3.ui(15, FontWeight.w700, V3.ink)),
+                  const SizedBox(height: 9),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                    decoration: V3.card(),
+                    child: Row(children: [
+                      const V3ClaudeRound(Icons.play_arrow_rounded, size: 38),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(continueTitle, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              value: continueProgress,
+                              minHeight: 4,
+                              backgroundColor: const Color(0xFF12325A),
+                              valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(isolateDigits(continueMeta), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+            const V3Nav(active: 0),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  final (IconData, String, String, bool) s;
+  const _SectionCard(this.s);
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      decoration: V3.card(radius: 18),
+      child: Column(children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13),
+            color: V3.cyan.withValues(alpha: 0.10),
+            border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
+          ),
+          child: Icon(s.$1, size: 19, color: V3.cyan),
+        ),
+        const SizedBox(height: 6),
+        Text(s.$2, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+        const SizedBox(height: 2),
+        Text(s.$3, style: V3.ui(10, FontWeight.w500, V3.ink3), textAlign: TextAlign.center),
+        const SizedBox(height: 6),
+        V3ClaudeChip(s.$4 ? 'مسموع' : 'نصي',
+            icon: s.$4 ? Icons.graphic_eq_rounded : Icons.text_fields_rounded),
+      ]),
+    );
+  }
+}
