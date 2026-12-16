@@ -24,6 +24,7 @@ import 'package:engilify/newui/v3/liturgy_v3.dart';
 import 'package:engilify/newui/v3/setup_v3.dart';
 import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/hub.dart';
+import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/tracks.dart';
 import 'package:engilify/highlights.dart';
 import 'package:engilify/commentary.dart';
@@ -473,6 +474,18 @@ void main() {
 
   testWidgets('live_hub', (t) async {
     await shoot(t, const NxHubScreen(), 'live_hub');
+  });
+
+  testWidgets('live_home', (t) async {
+    await shoot(t, const V3HomePage(), 'live_home');
+  });
+
+  testWidgets('live_agpeya', (t) async {
+    await shoot(t, const V3AgpeyaPage(), 'live_agpeya');
+  });
+
+  testWidgets('live_readings', (t) async {
+    await shoot(t, const V3ReadingsPage(), 'live_readings');
   });
 
   testWidgets('splash', (t) async {

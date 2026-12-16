@@ -12,6 +12,14 @@ class V3Readings extends StatelessWidget {
   final String saintText;
   final String? saintImage;
   final List<(String, String)> readings; // (العنوان، المرجع)
+
+  /// الأفعال (فاضي = العنصر مش بيتضغط).
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onTab;
+  final ValueChanged<int>? onReading;
+  final VoidCallback? onSaint;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   const V3Readings({
     super.key,
     this.title = 'القراءات اليومية — 24 كيهك',
@@ -20,6 +28,12 @@ class V3Readings extends StatelessWidget {
     this.saintTitle = 'تذكار نياحة القديس تكلا هيمانوت الحبشي',
     this.saintText = 'في مثل هذا اليوم، تُذكارُ نياحة القدّيس العظيم الأنبا تكلا هيمانوت الحبشيّ. كان رجلًا مُمتلئًا من النعمة والروح القدس، جال مُبشِّرًا…',
     this.saintImage,
+    this.onBack,
+    this.onTab,
+    this.onReading,
+    this.onSaint,
+    this.navActive = 3,
+    this.onNav,
     this.readings = const [
       ('البولس (رسالة العبرانيين 11: 1-1)', ''),
       ('الكاثوليكون (1 بطرس 1: 1-9)', ''),
@@ -42,7 +56,11 @@ class V3Readings extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 76),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     V3PillHead(title: title, sub: sub),
                     const Spacer(),
@@ -55,6 +73,7 @@ class V3Readings extends StatelessWidget {
                   V3ClaudeSeg(
                     items: const ['السنكسار', 'القطمارس'],
                     active: tab,
+                    onPick: onTab,
                   ),
                   const SizedBox(height: 16),
                   Text('السنكسار اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
@@ -91,7 +110,9 @@ class V3Readings extends StatelessWidget {
                           textDirection: TextDirection.rtl,
                           style: V3.scripture.copyWith(fontSize: 16.5, height: 1.85)),
                       const SizedBox(height: 10),
-                      Container(
+                      GestureDetector(
+                        onTap: onSaint,
+                        child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
                           color: V3.cyan.withValues(alpha: 0.13),
@@ -103,13 +124,16 @@ class V3Readings extends StatelessWidget {
                           Text('قراءة السيرة كاملة', style: V3.ui(11.5, FontWeight.w600, V3.cyan)),
                         ]),
                       ),
+                      ),
                     ]),
                   ),
                   const SizedBox(height: 16),
                   Text('القطمارس — قراءات اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 10),
-                  for (final r in readings) ...[
-                    Container(
+                  for (var ri = 0; ri < readings.length; ri++) ...[
+                    GestureDetector(
+                      onTap: onReading == null ? null : () => onReading!(ri),
+                      child: Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3.card(radius: 14),
                       child: Row(children: [
@@ -117,10 +141,10 @@ class V3Readings extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(western(r.$1), style: V3.ui(13, FontWeight.w700, V3.ink)),
-                            if (r.$2.isNotEmpty) ...[
+                            Text(western(readings[ri].$1), style: V3.ui(13, FontWeight.w700, V3.ink)),
+                            if (readings[ri].$2.isNotEmpty) ...[
                               const SizedBox(height: 3),
-                              Text(isolateDigits(r.$2),
+                              Text(western(readings[ri].$2),
                                   style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ],
                           ]),
@@ -129,12 +153,13 @@ class V3Readings extends StatelessWidget {
                         const V3ClaudeChip('نصي', icon: Icons.text_fields_rounded),
                       ]),
                     ),
+                    ),
                     const SizedBox(height: 9),
                   ],
                 ],
               ),
             ),
-            const V3Nav(active: 3),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

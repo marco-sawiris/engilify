@@ -7,6 +7,7 @@ import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import 'newui/hub.dart';
+import 'newui/v3/live_pages.dart';
 import 'screens/splash_screen.dart';
 
 void main() {
@@ -177,7 +178,7 @@ class _BootState extends State<_Boot> {
             builder: (_, v, __) => SplashScreen(progress: v),
           );
         }
-        return const NxHubScreen();
+        return const V3HomePage();
       },
     );
   }

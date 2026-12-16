@@ -15,6 +15,14 @@ class V3Agpeya extends StatelessWidget {
   final String nowPos;
   final String totalPos;
   final double progress;
+
+  /// الأفعال (فاضي = العنصر مش بيتضغط).
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onHour;
+  final VoidCallback? onPlay;
+  final ValueChanged<int>? onRow;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   const V3Agpeya({
     super.key,
     this.hours = const ['باكر', 'الثالثة', 'السادسة', 'التاسعة', 'الغروب', 'النوم', 'نصف الليل'],
@@ -27,6 +35,12 @@ class V3Agpeya extends StatelessWidget {
     this.nowPos = '04:12',
     this.totalPos = '18:24',
     this.progress = 0.23,
+    this.onBack,
+    this.onHour,
+    this.onPlay,
+    this.onRow,
+    this.navActive = 2,
+    this.onNav,
   });
 
   @override
@@ -43,7 +57,11 @@ class V3Agpeya extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 92),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: const Icon(Icons.chevron_left_rounded,
+                          size: 26, color: V3.ink2),
+                    ),
                     const Spacer(),
                     const V3PillHead(title: 'الأجبية — صلوات السواعي', sub: 'صوت مسموع', sound: true),
                     const Spacer(),
@@ -60,7 +78,9 @@ class V3Agpeya extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       itemCount: hours.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) => V3SelectChip(hours[i], on: i == selectedHour),
+                      itemBuilder: (_, i) => V3SelectChip(hours[i],
+                          on: i == selectedHour,
+                          onTap: onHour == null ? null : () => onHour!(i)),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -73,12 +93,13 @@ class V3Agpeya extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(hourSub, style: V3.ui(11.5, FontWeight.w500, V3.ink2)),
                       const SizedBox(height: 12),
-                      const V3Claude(
+                      V3Claude(
                         text: 'تشغيل الصلاة كاملة بصوت مسموع',
                         icon: Icons.play_arrow_rounded,
                         height: 46,
                         fontSize: 12.5,
                         fill: true,
+                        onTap: onPlay,
                       ),
                       const SizedBox(height: 8),
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -91,29 +112,32 @@ class V3Agpeya extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 12),
-                  for (final r in rows) ...[
-                    Container(
+                  for (var ri = 0; ri < rows.length; ri++) ...[
+                    GestureDetector(
+                      onTap: onRow == null ? null : () => onRow!(ri),
+                      child: Container(
                       padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(western(r.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
+                            Text(western(rows[ri].$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
                             const SizedBox(height: 3),
-                            Text(western(r.$2),
+                            Text(western(rows[ri].$2),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                           ]),
                         ),
                         const SizedBox(width: 10),
-                        if (r.$3 == 0)
+                        if (rows[ri].$3 == 0)
                           const V3ClaudeRound(Icons.play_arrow_rounded, size: 32)
-                        else if (r.$3 == 1)
+                        else if (rows[ri].$3 == 1)
                           const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
                         else
                           const Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
                       ]),
+                    ),
                     ),
                     const SizedBox(height: 9),
                   ],
@@ -152,7 +176,7 @@ class V3Agpeya extends StatelessWidget {
                   const V3ClaudeRound(Icons.pause_rounded, size: 34),
                 ]),
               ),
-            const V3Nav(active: 2),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

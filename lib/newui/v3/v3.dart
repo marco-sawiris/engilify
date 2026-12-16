@@ -338,7 +338,8 @@ class V3ClaudeSeg extends StatelessWidget {
 /// بار التنقل السفلي: ٥ تابات، النشِط سماوي بخط فوقه.
 class V3Nav extends StatelessWidget {
   final int active;
-  const V3Nav({super.key, this.active = 0});
+  final ValueChanged<int>? onPick;
+  const V3Nav({super.key, this.active = 0, this.onPick});
 
   static const _items = <(IconData, String)>[
     (Icons.home_rounded, 'الرئيسية'),
@@ -460,6 +461,14 @@ class V3Home extends StatelessWidget {
   final String continueTitle;
   final String continueMeta;
   final double continueProgress;
+
+  /// الأفعال. أي واحد فاضي = العنصر بيتعرض زي ما هو ومش بيتضغط.
+  final VoidCallback? onSearch;
+  final ValueChanged<int>? onSection;
+  final VoidCallback? onContinue;
+  final VoidCallback? onListenVerse;
+  final int navActive;
+  final ValueChanged<int>? onNav;
   const V3Home({
     super.key,
     this.datePill = '24 كيهك — 3 يناير',
@@ -468,6 +477,12 @@ class V3Home extends StatelessWidget {
     this.continueTitle = 'إنجيل يوحنا — الأصحاح 1',
     this.continueMeta = 'آية 14 من 51 · 45%',
     this.continueProgress = 0.45,
+    this.onSearch,
+    this.onSection,
+    this.onContinue,
+    this.onListenVerse,
+    this.navActive = 0,
+    this.onNav,
   });
 
   static const _sections = <(IconData, String, String, bool)>[
@@ -519,7 +534,11 @@ class V3Home extends StatelessWidget {
                     const SizedBox(width: 9),
                     const Icon(Icons.notifications_none_rounded, size: 20, color: V3.ink2),
                     const SizedBox(width: 9),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    GestureDetector(
+                      onTap: onSearch,
+                      child: const Icon(Icons.search_rounded,
+                          size: 21, color: V3.ink2),
+                    ),
                   ]),
                   const SizedBox(height: 12),
                   // كارت آية اليوم
@@ -545,12 +564,13 @@ class V3Home extends StatelessWidget {
                         child: Text(isolateDigits(verseRef), style: V3.ui(10.5, FontWeight.w600, V3.cyan)),
                       ),
                       const SizedBox(height: 6),
-                      const V3Claude(
+                      V3Claude(
                         text: 'استمع للآية بصوت مسموع',
                         icon: Icons.play_arrow_rounded,
                         height: 36,
                         fontSize: 11.5,
                         fill: true,
+                        onTap: onListenVerse,
                       ),
                     ]),
                   ),
@@ -561,7 +581,14 @@ class V3Home extends StatelessWidget {
                   for (var r = 0; r < 2; r++) ...[
                     Row(children: [
                       for (var c = 0; c < 2; c++) ...[
-                        Expanded(child: _SectionCard(_sections[r * 2 + c])),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: onSection == null
+                                ? null
+                                : () => onSection!(r * 2 + c),
+                            child: _SectionCard(_sections[r * 2 + c]),
+                          ),
+                        ),
                         if (c == 0) const SizedBox(width: 10),
                       ],
                     ]),
@@ -571,11 +598,14 @@ class V3Home extends StatelessWidget {
                   Text('تابع الاستماع والقراءة',
                       style: V3.ui(15, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 9),
-                  Container(
+                  GestureDetector(
+                    onTap: onContinue,
+                    child: Container(
                     padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                     decoration: V3.card(),
                     child: Row(children: [
-                      const V3ClaudeRound(Icons.play_arrow_rounded, size: 38),
+                      V3ClaudeRound(Icons.play_arrow_rounded,
+                          size: 38, onTap: onContinue),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -596,10 +626,11 @@ class V3Home extends StatelessWidget {
                       ),
                     ]),
                   ),
+                  ),
                 ],
               ),
             ),
-            const V3Nav(active: 0),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
