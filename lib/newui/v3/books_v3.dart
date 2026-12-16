@@ -67,7 +67,7 @@ class V3Books extends StatelessWidget {
                   // خانة بحث بشكل كلود
                   Container(
                     height: 42,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: V3Claude.shell(radius: 21),
                     child: Row(children: [
                       const Icon(Icons.search_rounded, size: 18, color: V3.ink2),
@@ -160,12 +160,7 @@ class _LayoutBar extends StatelessWidget {
             width: 38,
             height: 32,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: layout == k ? V3.cyan.withValues(alpha: 0.14) : null,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                  color: layout == k ? V3.cyan.withValues(alpha: 0.55) : V3.cardLine),
-            ),
+            decoration: V3Claude.shell(radius: 10, on: layout == k, pressed: p),
             child: CustomPaint(
               size: const Size(16, 16),
               painter: _GlyphPainter(k, layout == k ? V3.cyan : V3.ink3),
@@ -226,7 +221,7 @@ class _BookRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       decoration: V3Claude.shell(radius: 16, pressed: pressed),
       child: Row(children: [
         Container(
@@ -315,7 +310,7 @@ class _BookTile extends StatelessWidget {
           ),
           Positioned.fill(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(8, 0, 8, cols >= 4 ? 8 : 7),
+              padding: EdgeInsets.fromLTRB(8, 0, 8, cols >= 4 ? 8 : 8),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

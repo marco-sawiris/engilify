@@ -227,7 +227,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
           children: [
             // معاينة مباشرة للنص الكتابي
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Nx.rCard),
                 color: Colors.white.withValues(alpha: 0.04),
@@ -334,7 +334,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                               fit: BoxFit.scaleDown,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
+                                  horizontal: 8,
                                 ),
                                 child: Text(
                                   _familyLabel[f] ?? f,
@@ -388,7 +388,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
         ),
         const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Nx.rCard),
             color: Colors.white.withValues(alpha: 0.04),
@@ -636,7 +636,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
             ),
             const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Nx.rBtn),
                 color: Colors.white.withValues(alpha: 0.04),
@@ -703,7 +703,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               _familyLabel[f]!,
                               maxLines: 1,
@@ -826,7 +826,7 @@ class NxAmbientSheet extends StatelessWidget {
           colors: [tint, tint.withValues(alpha: 0.55)],
         ),
       ),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

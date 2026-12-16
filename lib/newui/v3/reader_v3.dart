@@ -77,15 +77,13 @@ class V3Reader extends StatelessWidget {
                     const Spacer(),
                     V3PillHead(title: book, sub: 'الأصحاح ${isolateDigits('$chapter')}', sound: true),
                     const Spacer(),
-                    GestureDetector(
-                      onTap: onBookmark,
-                      child: Icon(
-                          bookmarked
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          size: 21,
-                          color: bookmarked ? V3.cyan : V3.ink2),
-                    ),
+                    V3IconBtn(
+                        bookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        onTap: onBookmark,
+                        iconSize: 19,
+                        color: bookmarked ? V3.cyan : V3.ink2),
 
                   ]),
                   const SizedBox(height: 12),
@@ -103,7 +101,7 @@ class V3Reader extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                     decoration: V3.card(strong: true),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text('$book $chapter', style: V3.ui(16, FontWeight.w800, V3.ink)),
@@ -111,8 +109,8 @@ class V3Reader extends StatelessWidget {
                       for (var i = 0; i < verses.length; i++)
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                           decoration: BoxDecoration(
                             color: i == activeVerse
                                 ? V3.cyan.withValues(alpha: 0.10)
@@ -130,7 +128,7 @@ class V3Reader extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(top: 6),
+                                padding: const EdgeInsets.only(top: 8),
                                 child: Text(isolateDigits('${i + 1}'),
                                     style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
                               ),
@@ -166,8 +164,8 @@ class V3Reader extends StatelessWidget {
             ),
             // مشغّل الصوت جوه نفس الصفحة: تشغيل/إيقاف + شريط تقدم + الوقت.
             Container(
-              margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-              padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               decoration: V3Claude.row(radius: 18),
               child: Row(children: [
                 V3ClaudeRound(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,

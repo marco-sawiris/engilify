@@ -176,7 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     VoidCallback? onTap,
   }) {
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 15),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         children: [
           Icon(icon, color: cyan, size: 20),

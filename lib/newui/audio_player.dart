@@ -240,7 +240,7 @@ class NxAudioPlayer extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), child: child),
+                Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 12), child: child),
               ]),
             ),
           ),

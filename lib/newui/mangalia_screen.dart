@@ -134,7 +134,7 @@ class NxMangaliaScreen extends StatelessWidget {
       subtitle: 'مكتبة الكنيسة',
       showBack: showBack,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 30),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 30),
         children: [
           _VerseCard(text: verseText, ref: verseRef),
           const SizedBox(height: 12),
@@ -309,7 +309,7 @@ class _VerseCard extends StatelessWidget {
         '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
     return NxGlassCard(
       radius: Nx.rCardBig,
-      padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Stack(
         children: [
           Positioned(
@@ -404,7 +404,7 @@ class _ReadingsCard extends StatelessWidget {
     return NxGlassCard(
       onTap: onTap,
       radius: Nx.rCard,
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Row(
         children: [
           const _IconTile(icon: Icons.today_outlined, size: 42),
@@ -498,7 +498,7 @@ class _SectionCard extends StatelessWidget {
       return NxGlassCard(
         onTap: onTap,
         radius: Nx.rCard,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: row,
       );
     }
@@ -506,7 +506,7 @@ class _SectionCard extends StatelessWidget {
     return NxGlassCard(
       onTap: onTap,
       radius: Nx.rCardBig,
-      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
       child: Stack(
         children: [
           PositionedDirectional(
@@ -552,7 +552,7 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.4),
     decoration: BoxDecoration(
       color: Nx.cyan.withValues(alpha: filled ? 0.18 : 0.10),
       borderRadius: BorderRadius.circular(7),
@@ -608,7 +608,7 @@ class _GroupScreen extends StatelessWidget {
       title: title,
       showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 24),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 24),
         children: [
           for (var i = 0; i < entries.length; i++) ...[
             NxGlassCard(
@@ -618,7 +618,7 @@ class _GroupScreen extends StatelessWidget {
                   builder: (_) => EntryScreen(entry: entries[i]),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
               child: Row(
                 children: [
                   _IconTile(icon: Icons.article_rounded, size: 44),

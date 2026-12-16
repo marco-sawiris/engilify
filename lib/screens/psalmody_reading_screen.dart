@@ -90,7 +90,7 @@ class _PsalmodyReadingScreenState extends State<PsalmodyReadingScreen> {
                     }
                     return Container(
                       color: i.isEven ? _paper : _paperAlt,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       child: showAr && showMa && line.hasMa3rab
                           ? _Pair(line: line)
                           : showAr
@@ -115,7 +115,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Text(
         title,
         textDirection: TextDirection.rtl,
@@ -149,7 +149,7 @@ class _Toggles extends StatelessWidget {
     return GestureDetector(
       onTap: tap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
         child: Text(label,
             textDirection: TextDirection.rtl,
@@ -204,7 +204,7 @@ class _Pair extends StatelessWidget {
         ),
         Container(
           width: 1,
-          margin: const EdgeInsets.symmetric(horizontal: 10),
+          margin: const EdgeInsets.symmetric(horizontal: 12),
           color: _paperLine,
         ),
         Expanded(

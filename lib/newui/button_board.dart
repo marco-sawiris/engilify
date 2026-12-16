@@ -443,7 +443,7 @@ class NxButtonsBoard extends StatelessWidget {
       height: h,
       width: wide ? null : null,
       alignment: Alignment.center,
-      padding: EdgeInsets.symmetric(horizontal: type == 2 ? 10 : 8),
+      padding: EdgeInsets.symmetric(horizontal: type == 2 ? 12 : 8),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(radius),
@@ -719,7 +719,7 @@ class NxGlassButtonBoard extends StatelessWidget {
             ),
             Positioned.fill(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(Nx.gutter, 40, Nx.gutter, 6),
+                padding: const EdgeInsets.fromLTRB(Nx.gutter, 40, Nx.gutter, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -759,7 +759,7 @@ class NxGlassButtonBoard extends StatelessWidget {
       Container(
         width: double.infinity,
         color: _deep,
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 14),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -953,7 +953,7 @@ class NxGlassCompareBoard extends StatelessWidget {
             ),
             Positioned.fill(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(Nx.gutter, 38, Nx.gutter, 6),
+                padding: const EdgeInsets.fromLTRB(Nx.gutter, 38, Nx.gutter, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -971,7 +971,7 @@ class NxGlassCompareBoard extends StatelessWidget {
         flex: 28,
         child: Container(
           color: Nx.navy,
-          padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 6),
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -985,7 +985,7 @@ class NxGlassCompareBoard extends StatelessWidget {
       Container(
         width: double.infinity,
         color: _deep,
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 12),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1201,7 +1201,7 @@ class NxCircleGlassBoard extends StatelessWidget {
       Positioned.fill(child: Image.asset(_photo, fit: BoxFit.cover)),
       Positioned.fill(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Nx.gutter, 36, Nx.gutter, 14),
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 36, Nx.gutter, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1253,7 +1253,7 @@ class NxCircleGlassBoard extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Container(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFF030711).withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(12),

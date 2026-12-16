@@ -387,7 +387,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
   /// شريط تنقّل الإصحاحات: إصحاح قبل، الحالي في النص، إصحاح بعد.
   Widget _chapterStrip() => NxGlassCard(
     radius: Nx.rBtn,
-    padding: const EdgeInsets.symmetric(horizontal: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 8),
     child: SizedBox(
       height: 40,
       child: Row(
@@ -430,7 +430,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
 
   Widget _list() => ListView.builder(
     controller: _scroll,
-    padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 24),
+    padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 24),
     itemCount: widget.verses.length + 1,
     itemBuilder: (_, i) {
       if (i == widget.verses.length) return _chapterEnd();
@@ -457,7 +457,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
             : () => widget.onLongPressVerse!(i),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: picked
@@ -477,7 +477,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
             children: [
               // رقم الآية: سماوي هادي في أول السطر.
               Padding(
-                padding: const EdgeInsets.only(top: 7, left: 8),
+                padding: const EdgeInsets.only(top: 8, left: 8),
                 child: Container(
                   width: 21,
                   height: 21,
@@ -588,7 +588,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
   // -------------------------------------------------------------- الأسفل
 
   Widget _bottom(bool selecting) => Padding(
-    padding: const EdgeInsets.fromLTRB(Nx.gutter, 6, Nx.gutter, 14),
+    padding: const EdgeInsets.fromLTRB(Nx.gutter, 8, Nx.gutter, 12),
     child: Directionality(
       textDirection: TextDirection.rtl,
       child: Column(
@@ -723,7 +723,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
                     ),
               child: Container(
                 height: 14,
-                margin: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+                margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 alignment: Alignment.center,
                 child: Stack(
                   children: [
@@ -814,7 +814,7 @@ class _NxReaderScreenState extends State<NxReaderScreen> {
     onTap: onTap,
     child: Container(
       height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.center,
       child: icon != null
           ? Icon(icon, size: 14, color: active ? Nx.cyan : Nx.ink70)

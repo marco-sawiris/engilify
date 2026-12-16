@@ -157,7 +157,7 @@ class V3Module extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
                       Container(
@@ -187,7 +187,7 @@ class V3Module extends StatelessWidget {
                     GestureDetector(
                       onTap: onItem == null ? null : () => onItem!(i),
                       child: Container(
-                      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(
@@ -276,7 +276,7 @@ class V3Psalmody extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
                       const V3ClaudeRound(Icons.play_arrow_rounded, size: 42),

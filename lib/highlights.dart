@@ -66,7 +66,7 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
         duration: motion(context, 180),
         curve: Curves.easeOutCubic,
         margin: const EdgeInsets.only(left: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: on ? (dot ?? primary).withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.06),
@@ -175,7 +175,7 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
                                       ),
                                       Expanded(
                                         child: Padding(
-                                          padding: const EdgeInsets.fromLTRB(8, 12, 14, 14),
+                                          padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
                                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                             Row(children: [
                                               Text('${book.name} ${arNum(it.c)}:${arNum(it.v)}',

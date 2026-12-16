@@ -148,7 +148,7 @@ class HomeVerseCard extends StatelessWidget {
         if (i < 0) return const SizedBox(height: 0);
         final text = Bible.books[i].chapters[(ref[1] as int) - 1][(ref[2] as int) - 1];
         final content = Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

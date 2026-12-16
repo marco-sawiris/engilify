@@ -25,7 +25,7 @@ class HomeDirG extends StatelessWidget {
                         color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 2.2)),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     border: Border.all(color: _bd),
                     borderRadius: BorderRadius.circular(6),
@@ -144,7 +144,7 @@ class HomeDirG extends StatelessWidget {
             ]),
           ),
           const Padding(
-            padding: EdgeInsets.only(top: 6),
+            padding: EdgeInsets.only(top: 8),
             child: Icon(Icons.chevron_left, color: Color(0x4DFFFFFF), size: 22),
           ),
         ]),

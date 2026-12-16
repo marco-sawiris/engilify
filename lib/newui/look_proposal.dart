@@ -350,7 +350,7 @@ class _Tile extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -413,7 +413,7 @@ class LookReader extends StatelessWidget {
                     children: [
                     for (final v in verses)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.only(bottom: 12),
                         child: Text.rich(
                           TextSpan(children: [
                             TextSpan(
@@ -530,7 +530,7 @@ class LookAgpeya extends StatelessWidget {
                       child: Text(title, style: _cairo(26, FontWeight.w700, Look.t1, h: 1.3)),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
                       child: Text('${sections.length} قسمًا', style: _cairo(14, FontWeight.w400, Look.t2)),
                     ),
                     for (var i = 0; i < sections.length; i++) ...[
@@ -565,7 +565,7 @@ class LookAgpeya extends StatelessWidget {
                       ),
                       if (i == open)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 6, 24, 12),
+                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
                           child: Text.rich(
                             TextSpan(children: [
                               for (var k = 0; k < body.length; k++)

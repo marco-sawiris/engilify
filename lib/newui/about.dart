@@ -78,7 +78,7 @@ class NxAboutScreen extends StatelessWidget {
                 ]),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 decoration: BoxDecoration(
                   color: Nx.cyan.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
@@ -132,7 +132,7 @@ class NxAboutScreen extends StatelessWidget {
             const SizedBox(height: Nx.space12),
             for (final line in lines)
               Padding(
-                padding: const EdgeInsets.only(bottom: 9),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 8, left: 8),
@@ -222,7 +222,7 @@ class NxAboutCompare extends StatelessWidget {
           right: 0,
           child: Center(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                   color: Nx.navy.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(8)),
               child: Text(ambient ? 'بعد' : 'قبل',

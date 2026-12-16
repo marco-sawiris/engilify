@@ -114,7 +114,7 @@ class _Testament extends StatelessWidget {
   Widget build(BuildContext context) {
     return NxGlassCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -142,7 +142,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     return NxGlassCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(children: [
         Icon(icon, size: 22, color: Nx.cyan),
         const SizedBox(width: 12),
@@ -169,7 +169,7 @@ class _Mini extends StatelessWidget {
   Widget build(BuildContext context) {
     return NxGlassCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Column(children: [
         Icon(icon, size: 21, color: Nx.ink70),
         const SizedBox(height: 7),

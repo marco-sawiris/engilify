@@ -82,7 +82,7 @@ class _NxModuleScreenState extends State<NxModuleScreen> {
       showBack: widget.showBack,
       child: ListView(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 28),
+        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 28),
         children: [
           _Hero(module: m),
           if (m.searchable) ...[
@@ -114,9 +114,9 @@ class _NxModuleScreenState extends State<NxModuleScreen> {
           if (m.entries.isEmpty) ...[
             for (final c in m.categories)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: NxGlassCard(
-                  padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                   child: Row(
                     children: [
                       Expanded(
@@ -248,7 +248,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(9),
@@ -300,7 +300,7 @@ class _SearchField extends StatelessWidget {
                 border: InputBorder.none,
                 hintText: 'بحث',
                 hintStyle: Nx.uiSmall.copyWith(fontSize: 13),
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
@@ -404,7 +404,7 @@ class _EntryCard extends StatelessWidget {
     final img = entryHeaderImage(entry);
     return NxGlassCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Row(
         children: [
           SizedBox(
@@ -504,7 +504,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
       color: filled ? Nx.cyan.withValues(alpha: 0.18) : Colors.transparent,
       borderRadius: BorderRadius.circular(7),

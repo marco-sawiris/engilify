@@ -40,7 +40,7 @@ class V3Synaxarium extends StatelessWidget {
                   const SizedBox(height: 14),
                   if (memorials.isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3.card(strong: true),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
@@ -55,7 +55,7 @@ class V3Synaxarium extends StatelessWidget {
                         for (final m in memorials) ...[
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             const Padding(
-                              padding: EdgeInsets.only(top: 5, left: 6),
+                              padding: EdgeInsets.only(top: 4, left: 8),
                               child: Icon(Icons.circle, size: 5, color: V3.cyan),
                             ),
                             Expanded(
@@ -70,7 +70,7 @@ class V3Synaxarium extends StatelessWidget {
                   const SizedBox(height: 12),
                   for (final e in entries) ...[
                     Container(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
@@ -136,7 +136,7 @@ class V3Commentary extends StatelessWidget {
                   const SizedBox(height: 14),
                   if (author.isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3.card(strong: true),
                       child: Row(children: [
                         Container(
@@ -161,7 +161,7 @@ class V3Commentary extends StatelessWidget {
                   const SizedBox(height: 12),
                   for (final s in segments) ...[
                     Container(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [

@@ -158,7 +158,7 @@ class HomeDirE extends StatelessWidget {
         // كروت كحلي غامقة شبه معتمة على الفسيفساء: النص الأبيض يتقرا من غير
         // ما نلغي لون كل كارت (اللمسة اللونية بقت في الأيقونة والهالة حوالين الكارت).
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           decoration: BoxDecoration(
             color: hot ? const Color(0xF70C1626) : const Color(0xF7071120),
             borderRadius: BorderRadius.circular(18),

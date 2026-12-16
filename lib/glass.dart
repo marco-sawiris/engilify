@@ -103,7 +103,7 @@ class GlassSheetPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: GlassPanel(
         radius: const BorderRadius.all(Radius.circular(RefGlass.radius)),
         sigma: 22,

@@ -118,7 +118,7 @@ class NxGlassPill extends StatelessWidget {
         child ??
         Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: 1.5 * em,
+            horizontal: 1.4 * em,
             vertical: 0.875 * em,
           ),
           child: Row(
@@ -796,7 +796,7 @@ class NxGlassButtonPortBoard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Nx.gutter, 30, Nx.gutter, 10),
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 30, Nx.gutter, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -853,7 +853,7 @@ class NxGlassButtonPortBoard extends StatelessWidget {
         const Spacer(),
         Container(
           margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           decoration: BoxDecoration(
             color: const Color(0xFF030711).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
@@ -1049,7 +1049,7 @@ class NxGlassSimple extends StatelessWidget {
           filter: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
           child: Container(
             padding: EdgeInsets.symmetric(
-              horizontal: 1.5 * em,
+              horizontal: 1.4 * em,
               vertical: 0.875 * em,
             ),
             decoration: BoxDecoration(
@@ -1121,7 +1121,7 @@ class NxGlassBothBoard extends StatelessWidget {
         const Spacer(),
         Container(
           margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           decoration: BoxDecoration(
             color: const Color(0xFF030711).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
@@ -1232,7 +1232,7 @@ class NxGlassBare extends StatelessWidget {
           filter: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
           child: Container(
             padding: EdgeInsets.symmetric(
-              horizontal: 1.5 * em,
+              horizontal: 1.4 * em,
               vertical: 0.875 * em,
             ),
             decoration: BoxDecoration(
@@ -1276,7 +1276,7 @@ class NxGlassBareBoard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 10),
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1296,7 +1296,7 @@ class NxGlassBareBoard extends StatelessWidget {
         const Spacer(),
         Container(
           margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           decoration: BoxDecoration(
             color: const Color(0xFF030711).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
@@ -1346,7 +1346,7 @@ class NxGlassBareBoard extends StatelessWidget {
         padding: const EdgeInsets.only(
           right: Nx.gutter,
           left: Nx.gutter,
-          bottom: 6,
+          bottom: 8,
         ),
         child: _t(caption, size: 9.5, color: Nx.ink70),
       ),
@@ -1424,7 +1424,7 @@ class NxGlassMultiplyBoard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 10),
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1443,7 +1443,7 @@ class NxGlassMultiplyBoard extends StatelessWidget {
         const Spacer(),
         Container(
           margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           decoration: BoxDecoration(
             color: const Color(0xFF030711).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
@@ -1496,7 +1496,7 @@ class NxGlassMultiplyBoard extends StatelessWidget {
         padding: const EdgeInsets.only(
           right: Nx.gutter,
           left: Nx.gutter,
-          bottom: 6,
+          bottom: 8,
         ),
         child: _t(caption, size: 9.5, color: Nx.ink70),
       ),
@@ -1574,7 +1574,7 @@ class NxGlassGlossBoard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 10),
+          padding: const EdgeInsets.fromLTRB(Nx.gutter, 28, Nx.gutter, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1593,7 +1593,7 @@ class NxGlassGlossBoard extends StatelessWidget {
         const Spacer(),
         Container(
           margin: const EdgeInsets.fromLTRB(Nx.gutter, 0, Nx.gutter, 12),
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           decoration: BoxDecoration(
             color: const Color(0xFF030711).withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
@@ -1642,7 +1642,7 @@ class NxGlassGlossBoard extends StatelessWidget {
         padding: const EdgeInsets.only(
           right: Nx.gutter,
           left: Nx.gutter,
-          bottom: 6,
+          bottom: 8,
         ),
         child: _t(caption, size: 9.5, color: Nx.ink70),
       ),

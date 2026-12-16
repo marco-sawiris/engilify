@@ -125,7 +125,7 @@ class NxToolsSheet extends StatelessWidget {
     final (icon, label, ready) = t;
     return Container(
       height: 92,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Nx.rBtn),
         color: Colors.white.withValues(alpha: ready ? 0.06 : 0.03),

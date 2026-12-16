@@ -105,7 +105,7 @@ class _NxAgpeyaBlocksScreenState extends State<NxAgpeyaBlocksScreen> {
     final rows = <Widget>[];
     for (final s in _sections) {
       rows.add(Padding(
-        padding: const EdgeInsets.only(top: 14, bottom: 8),
+        padding: const EdgeInsets.only(top: 12, bottom: 8),
         child: Row(children: [
           Container(
             width: 3,

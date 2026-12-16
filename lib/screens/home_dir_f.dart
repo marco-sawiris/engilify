@@ -15,12 +15,12 @@ class HomeDirF extends StatelessWidget {
       backgroundColor: _midnight,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(6, 2, 6, 14),
+                padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
                 child: Row(children: [
                   Container(
                     width: 38,

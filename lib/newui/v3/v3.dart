@@ -208,7 +208,7 @@ class V3Chip extends StatelessWidget {
   const V3Chip(this.text, {super.key, this.audio = false});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: V3.cyan.withValues(alpha: 0.13),
           borderRadius: BorderRadius.circular(20),
@@ -242,7 +242,7 @@ class V3SelectChip extends StatelessWidget {
           pressed: pressed,
           child: Padding(
             padding: dense
-                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
                 : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Text(text,
                 style: V3.ui(dense ? 10 : 11.5,
@@ -255,6 +255,21 @@ class V3SelectChip extends StatelessWidget {
 
 /// زر كلود (مرجع ماركو المعتمد ١٦/١٢): تعبئة شبه سودا، حافة فاتحة رفيعة، نص أبيض.
 /// ده الشكل الافتراضي لأي عنصر تفاعلي في التطبيق.
+/// مادة كلود كنوع مخصّص، عشان الجردة تقدر تتعرف عليها من الشجرة.
+class V3ClaudeDeco extends BoxDecoration {
+  V3ClaudeDeco({
+    required BorderRadius borderRadius,
+    required Gradient gradient,
+    required Border border,
+    required List<BoxShadow> boxShadow,
+  }) : super(
+          borderRadius: borderRadius,
+          gradient: gradient,
+          border: border,
+          boxShadow: boxShadow,
+        );
+}
+
 class V3Claude extends StatelessWidget {
   final String text;
   final IconData? icon;
@@ -281,7 +296,7 @@ class V3Claude extends StatelessWidget {
   /// الجانبين (لمعة زجاج)، ظل خارجي صغير. مش شفاف ومش بلور.
   static BoxDecoration shell({double radius = 22, bool on = false, bool pressed = false}) {
     final rim = on ? 0.34 : (pressed ? 0.42 : 0.24);
-    return BoxDecoration(
+    return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
       // التدرّج نفسه هو اللمعة: أفتح عند الطرف العلوي وبعدين سودا تقريبًا.
       gradient: LinearGradient(
@@ -377,7 +392,7 @@ class V3ClaudeChip extends StatelessWidget {
   const V3ClaudeChip(this.text, {super.key, this.icon, this.on = false});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: V3Claude.shell(radius: 20, on: on),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
@@ -398,11 +413,7 @@ class V3ClaudeSeg extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: const Color(0xFF060A12),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-        ),
+        decoration: V3Claude.shell(radius: 24),
         child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
@@ -443,13 +454,9 @@ class V3Nav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       height: 62,
-      decoration: BoxDecoration(
-        color: const Color(0xFF071427),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: V3.cardLine.withValues(alpha: 0.7)),
-      ),
+      decoration: V3Claude.shell(radius: 26),
       child: Stack(children: [
         // مؤشر واحد بيتحرك مع التاب المختار (٥ أقسام)
         Positioned(
@@ -523,7 +530,7 @@ class V3PillHead extends StatelessWidget {
   const V3PillHead({super.key, required this.title, this.sub, this.sound = false});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         decoration: BoxDecoration(
           color: const Color(0xFF0C1F39),
           borderRadius: BorderRadius.circular(22),
@@ -643,7 +650,7 @@ class V3Home extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: V3.chip,
                             borderRadius: BorderRadius.circular(16),
@@ -665,7 +672,7 @@ class V3Home extends StatelessWidget {
                   const SizedBox(height: 12),
                   // كارت آية اليوم
                   Container(
-                    padding: const EdgeInsets.fromLTRB(13, 8, 13, 8),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
                       Row(children: [
@@ -723,7 +730,7 @@ class V3Home extends StatelessWidget {
                   GestureDetector(
                     onTap: onContinue,
                     child: Container(
-                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(),
                     child: Row(children: [
                       V3ClaudeRound(Icons.play_arrow_rounded,
@@ -766,7 +773,7 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       decoration: V3.card(radius: 18),
       child: Column(children: [
         Container(

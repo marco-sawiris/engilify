@@ -342,8 +342,8 @@ class CommentaryScreen extends StatelessWidget {
                     itemBuilder: (context, i) {
                       final it = items[i];
                       return Container(
-                        margin: const EdgeInsets.only(bottom: 14),
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
                           color: Colors.white.withValues(alpha: 0.06),
@@ -358,7 +358,7 @@ class CommentaryScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                           for (final p in it.p)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.only(bottom: 12),
                               child: Text(p, style: TextStyle(color: fg, fontSize: 16, height: 1.9)),
                             ),
                           Divider(color: Colors.white.withValues(alpha: 0.12), height: 18),
@@ -533,7 +533,7 @@ void showCommentarySheet(BuildContext context, {required int bookIndex, required
                               if (it.title != null && it.title!.isNotEmpty) const SizedBox(height: 6),
                               for (final p in it.paras)
                                 Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.only(bottom: 12),
                                   child: Text(p, style: const TextStyle(color: Colors.white, fontSize: 15.5, height: 1.9)),
                                 ),
                               const SizedBox(height: 6),

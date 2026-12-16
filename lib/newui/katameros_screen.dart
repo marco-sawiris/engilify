@@ -66,7 +66,7 @@ class _KatamerosNxScreenState extends State<KatamerosNxScreen> {
                         children: [
                           for (final m in d.synaxariumMemorials)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.only(bottom: 8),
                               child: Text(m, style: Nx.ui.copyWith(fontSize: 13, height: 1.8, color: Nx.ink70)),
                             ),
                         ],
@@ -111,7 +111,7 @@ class _Service extends StatelessWidget {
             const SizedBox(height: 6),
             if (r.hasText)
               Padding(
-                padding: const EdgeInsets.only(right: 11, bottom: 12),
+                padding: const EdgeInsets.only(right: 12, bottom: 12),
                 child: Text(
                   r.verses.map((v) => v.t).join(' '),
                   textAlign: TextAlign.right,

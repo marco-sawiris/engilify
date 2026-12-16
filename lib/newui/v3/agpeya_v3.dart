@@ -94,7 +94,7 @@ class V3Agpeya extends StatelessWidget {
                   const SizedBox(height: 14),
                   // كارت الساعة
                   Container(
-                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+                    padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
                       Text(hourTitle, style: V3.ui(21, FontWeight.w800, V3.ink)),
@@ -124,7 +124,7 @@ class V3Agpeya extends StatelessWidget {
                     GestureDetector(
                       onTap: onRow == null ? null : () => onRow!(ri),
                       child: Container(
-                      padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Expanded(
@@ -156,8 +156,8 @@ class V3Agpeya extends StatelessWidget {
             ),
             if (playing)
               Container(
-                margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0E2138),
                   borderRadius: BorderRadius.circular(18),

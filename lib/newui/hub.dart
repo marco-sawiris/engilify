@@ -329,7 +329,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
                       bottom: 0,
                       child: Padding(
                         key: const ValueKey('hubpill'),
-                        padding: const EdgeInsets.all(5),
+                        padding: const EdgeInsets.all(4),
                         child: DecoratedBox(
                           // ماركو ١٦ ديسمبر: الزرار الزجاج مش تعبئة سادة —
                           // نفس مادة RefGlass بتاعة كل زرار في التطبيق.
@@ -405,7 +405,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
           ),
           const SizedBox(height: 5),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               label,
               textAlign: TextAlign.center,
@@ -796,7 +796,7 @@ class _SlimRow extends StatelessWidget {
               if (here) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
                   decoration: BoxDecoration(
                     color: const Color(0x1A20C7E8),
                     borderRadius: BorderRadius.circular(6),

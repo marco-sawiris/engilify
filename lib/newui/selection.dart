@@ -47,7 +47,7 @@ class NxSelectionToolbar extends StatelessWidget {
             type: MaterialType.transparency,
             child: Container(
             height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
               gradient: LinearGradient(

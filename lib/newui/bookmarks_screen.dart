@@ -52,7 +52,7 @@ class BookmarksNxScreen extends StatelessWidget {
                     final chapter = parts.length > 1 ? int.tryParse(parts[1]) ?? 1 : 1;
                     return NxGlassCard(
                       onTap: () {},
-                      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
                       child: Row(children: [
                         Icon(Icons.bookmark_rounded, size: 20, color: Nx.cyan),
                         const SizedBox(width: 12),

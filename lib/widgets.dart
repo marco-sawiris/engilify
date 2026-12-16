@@ -86,7 +86,7 @@ class GlassButton extends StatelessWidget {
           child: Container(
             height: height,
             width: width,
-            padding: EdgeInsets.fromLTRB(height * 0.42, 0, 14, 0),
+            padding: EdgeInsets.fromLTRB(height * 0.42, 0, 12, 0),
             decoration: BoxDecoration(
               borderRadius: r,
               gradient: LinearGradient(
@@ -280,7 +280,7 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     // مسافة فوق البار: كان لازق في شريط الحالة (ماركو ١٥ ديسمبر: «فوق مافيش جاب»).
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
       child: Row(
         children: [
           NxGlassIconButton(
@@ -1296,7 +1296,7 @@ class GlassLens extends StatelessWidget {
                         child: ImageFiltered(
                           imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
                           child: Padding(
-                            padding: const EdgeInsets.all(7),
+                            padding: const EdgeInsets.all(8),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 borderRadius: inner,
@@ -1374,7 +1374,7 @@ class GlassLens extends StatelessWidget {
                         child: ImageFiltered(
                           imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
                           child: Padding(
-                            padding: const EdgeInsets.all(3.5),
+                            padding: const EdgeInsets.all(3.4),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 borderRadius: inner,

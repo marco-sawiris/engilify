@@ -284,7 +284,7 @@ class NxAgpeyaScreen extends StatelessWidget {
   // ---------------------------------------------------------------- الهيدر
 
   Widget _header(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Nx.gutter, 4, Nx.gutter, 6),
+    padding: const EdgeInsets.fromLTRB(Nx.gutter, 4, Nx.gutter, 8),
     child: Row(
       children: [
         if (showBack)
@@ -351,7 +351,7 @@ class NxAgpeyaScreen extends StatelessWidget {
       height: 64,
       child: NxGlassCard(
         radius: Nx.rCard,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         onTap: () => _tapPrayer(context, p),
         child: Row(
           children: [
@@ -421,7 +421,7 @@ class NxAgpeyaScreen extends StatelessWidget {
   Widget _section(String text, int count) => SizedBox(
     height: 24,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Row(
         children: [
           Text(
@@ -467,7 +467,7 @@ class NxAgpeyaScreen extends StatelessWidget {
                         bottom: BorderSide(color: Nx.hair, width: 0.7),
                       ),
               ),
-              padding: const EdgeInsets.fromLTRB(10, 2, 8, 2),
+              padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
               child: InkWell(
                 onTap: () => _tapPrayer(context, p),
                 child: Row(
@@ -603,7 +603,7 @@ class NxAgpeyaScreen extends StatelessWidget {
   );
 
   Widget _timeChip(String time) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(7),
@@ -659,7 +659,7 @@ class NxAgpeyaVoiceSheet extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: ClipRRect(
           borderRadius: br,
           child: BackdropFilter(
@@ -697,7 +697,7 @@ class NxAgpeyaVoiceSheet extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

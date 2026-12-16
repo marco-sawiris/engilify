@@ -177,7 +177,7 @@ class NxHomeScreen extends StatelessWidget {
 
   Widget _topBar(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Nx.gutter, 10, Nx.gutter, 12),
+      padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 12),
       child: Row(
         children: [
           ClipRRect(
@@ -203,14 +203,14 @@ class NxHomeScreen extends StatelessWidget {
           const Spacer(),
           NxGlassCard(
             radius: 20,
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(8),
             onTap: () => _openSearch(context),
             child: const Icon(Icons.search_rounded, size: 20, color: Nx.ink),
           ),
           const SizedBox(width: 8),
           NxGlassCard(
             radius: 20,
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(8),
             onTap: () => _openSettings(context),
             child: const Icon(Icons.settings_rounded, size: 20, color: Nx.ink),
           ),
@@ -388,7 +388,7 @@ class NxHomeScreen extends StatelessWidget {
         Expanded(
           child: NxGlassCard(
             radius: Nx.rCard,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             onTap: () => _openAgpeya(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +415,7 @@ class NxHomeScreen extends StatelessWidget {
         Expanded(
           child: NxGlassCard(
             radius: Nx.rCard,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             onTap: () => _openBible(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +455,7 @@ class NxHomeScreen extends StatelessWidget {
         Expanded(
           child: NxGlassCard(
             radius: Nx.rCard,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             onTap: onTap,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,7 +510,7 @@ class NxHomeScreen extends StatelessWidget {
   /// مكتبة المحتوى: المنجلية.
   Widget _library(BuildContext context) => NxGlassCard(
         radius: Nx.rCard,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         onTap: () => _openMangalia(context),
         child: Row(
           children: [
@@ -543,7 +543,7 @@ class NxHomeScreen extends StatelessWidget {
     final marks = AppState.bookmarks.length;
     return NxGlassCard(
       radius: Nx.rCard,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,7 +589,7 @@ class NxHomeScreen extends StatelessWidget {
         if (compact) {
           return NxGlassCard(
             radius: Nx.rCard,
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: Row(
               children: [
                 const Text('آية اليوم', style: Nx.label),
@@ -613,7 +613,7 @@ class NxHomeScreen extends StatelessWidget {
         }
         return NxGlassCard(
           radius: Nx.rCardBig,
-          padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

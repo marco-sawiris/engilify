@@ -78,7 +78,7 @@ class BiblePage extends StatelessWidget {
                   Row(children: [
                     const Expanded(child: Divider(color: Color(0x55B8862B), thickness: 2)),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Transform.rotate(
                         angle: 0.7853981634,
                         child: Container(width: 11, height: 11, color: _goldSoft),
@@ -113,7 +113,7 @@ class BiblePage extends StatelessWidget {
     final on = highlight == n;
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
-      padding: EdgeInsets.fromLTRB(14, on ? 16 : 4, 14, on ? 16 : 4),
+      padding: EdgeInsets.fromLTRB(12, on ? 16 : 4, 12, on ? 16 : 4),
       decoration: on
           ? const BoxDecoration(
               color: _hi,
@@ -128,7 +128,7 @@ class BiblePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(
               arabicDigits(n),
               style: TextStyle(

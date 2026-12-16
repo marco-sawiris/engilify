@@ -873,7 +873,7 @@ class NxBottomBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Nx.gutter,
-            vertical: 10,
+            vertical: 12,
           ),
           child: Row(children: children),
         ),

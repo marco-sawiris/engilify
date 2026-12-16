@@ -93,7 +93,7 @@ class HomeScreen extends StatelessWidget {
         final ch = Bible.books[i].chapters[(ref[1] as int) - 1];
         final text = ch[(ref[2] as int) - 1];
         return GlassCard(
-          padding: const EdgeInsets.fromLTRB(18, 17, 18, 17),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
           radius: 24,
           strength: 0.65,
           child: Column(
@@ -151,7 +151,7 @@ class _LedgerLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(children: [
         Text(text, style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
         const SizedBox(width: 12),
@@ -180,7 +180,7 @@ class _LedgerRow extends StatelessWidget {
           child: GlassCard(
             radius: 24,
             strength: 0.7,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               children: [
                 Container(
@@ -229,7 +229,7 @@ class _ContinueRow extends StatelessWidget {
       child: GlassCard(
         radius: 20,
         strength: 0.55,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(children: [
           Container(
             width: 42,

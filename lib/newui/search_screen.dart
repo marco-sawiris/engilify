@@ -50,10 +50,10 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Nx.gutter, 14, Nx.gutter, 10),
+            padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 12),
             child: Container(
               height: Nx.btn,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: Nx.glass(radius: Nx.rBtn, alpha: 0.06),
               child: Row(children: [
                 const Icon(Icons.search_rounded, size: 20, color: Nx.ink45),
@@ -91,7 +91,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                       final book = Bible.books[h.book].name;
                       return NxGlassCard(
                         onTap: () {},
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

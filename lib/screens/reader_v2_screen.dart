@@ -99,7 +99,7 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
   Widget _topBar() {
     return Container(
       height: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x1AFFFFFF)))),
       child: Row(
         children: [
@@ -148,8 +148,8 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
         if (i >= widget.verses.length) return const SizedBox.shrink();
         final sel = widget.selectionMode && i == _selected;
         return Container(
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: sel ? readerCyan.withValues(alpha: 0.10) : null,
             borderRadius: BorderRadius.circular(16),
@@ -196,7 +196,7 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
           child: Icon(i, size: 20, color: const Color(0xF2FFFFFF)),
         );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10, top: 2),
+      padding: const EdgeInsets.only(bottom: 12, top: 2),
       child: Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -223,7 +223,7 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
-            padding: pad ?? const EdgeInsets.all(14),
+            padding: pad ?? const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               gradient: LinearGradient(
@@ -251,7 +251,7 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
         );
 
     Widget chip(IconData i, String t) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(12),
@@ -267,9 +267,9 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
         );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: _glass(
-        pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        pad: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -341,7 +341,7 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
 
   Widget _sheetShell({required String title, required IconData icon, required List<Widget> children}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: _glass(
         radius: 24,
         child: Column(
@@ -523,7 +523,7 @@ class _ReaderV2ScreenState extends State<ReaderV2Screen> {
     return _sheetShell(title: 'أدوات القراءة', icon: Icons.tune_rounded, children: [
       for (final r in rows)
         Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Row(children: [
             Icon(r.$1, size: 19, color: const Color(0xB3FFFFFF)),
             const SizedBox(width: 10),

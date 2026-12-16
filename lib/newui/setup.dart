@@ -144,7 +144,7 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
                           key: ValueKey(_step),
                           padding: const EdgeInsets.fromLTRB(
                             Nx.gutter,
-                            6,
+                            8,
                             Nx.gutter,
                             16,
                           ),
@@ -437,7 +437,7 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
           widget.onAmbient?.call(id);
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: on
@@ -541,8 +541,8 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
                 right: 12,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
+                    horizontal: 12,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xCC071B3B),
@@ -623,7 +623,7 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
       const SizedBox(height: 10),
       NxGlassCard(
         radius: Nx.rCard,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Column(
           children: [
             _summary(
@@ -653,7 +653,7 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
         const SizedBox(height: 10),
         NxGlassCard(
           radius: Nx.rCard,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Row(
             children: [
               const Icon(Icons.text_fields_rounded, size: 17, color: Nx.cyan),
@@ -682,7 +682,7 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
     String value, {
     bool last = false,
   }) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 11),
+    padding: const EdgeInsets.symmetric(vertical: 12),
     decoration: last
         ? null
         : const BoxDecoration(
@@ -724,7 +724,7 @@ class _NxSetupScreenState extends State<NxSetupScreen> {
   Widget _bottom() {
     final last = _step == 2;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Nx.gutter, 6, Nx.gutter, 14),
+      padding: const EdgeInsets.fromLTRB(Nx.gutter, 8, Nx.gutter, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

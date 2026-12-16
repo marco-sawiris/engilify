@@ -46,7 +46,7 @@ class V3Mangalia extends StatelessWidget {
                   ]),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
@@ -77,7 +77,7 @@ class V3Mangalia extends StatelessWidget {
                     GestureDetector(
                       onTap: onRow == null ? null : () => onRow!(mi),
                       child: Container(
-                      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(
@@ -168,7 +168,7 @@ class V3More extends StatelessWidget {
 
   Widget _rowBody((IconData, String, String) r, {String? badge}) => Container(
         margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: V3Claude.row(radius: 16),
         child: Row(children: [
           Container(
@@ -202,7 +202,7 @@ class V3More extends StatelessWidget {
       );
 
   Widget _head(String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 8, top: 6),
+        padding: const EdgeInsets.only(bottom: 8, top: 8),
         child: Text(t, style: V3.ui(14, FontWeight.w700, V3.ink)),
       );
 
@@ -285,8 +285,8 @@ class V3Settings extends StatelessWidget {
   });
 
   Widget _group(String title, List<Widget> kids) => Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: V3.card(radius: 18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: V3.ui(13, FontWeight.w700, V3.ink)),
@@ -296,14 +296,14 @@ class V3Settings extends StatelessWidget {
       );
 
   Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 7),
+        padding: const EdgeInsets.only(bottom: 8),
         child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
       );
 
   Widget _toggle(String t, bool v, {String? key}) => GestureDetector(
         onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Row(children: [
             Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
             V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
@@ -434,7 +434,7 @@ class V3About extends StatelessWidget {
                   const SizedBox(height: 16),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     decoration: V3.card(radius: 18),
                     child: Column(children: [
                       Text(ltr(kNxAboutOwner),

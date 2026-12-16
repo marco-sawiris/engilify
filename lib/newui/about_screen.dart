@@ -54,7 +54,7 @@ class AboutNxScreen extends StatelessWidget {
                   ]),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
                     color: Nx.cyan.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(10),
@@ -97,18 +97,18 @@ class _Block extends StatelessWidget {
         NxSectionLabel(title),
         const SizedBox(height: 10),
         NxGlassCard(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final s in sources)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        margin: const EdgeInsets.only(top: 7),
+                        margin: const EdgeInsets.only(top: 8),
                         width: 4,
                         height: 4,
                         decoration: const BoxDecoration(color: Nx.cyan, shape: BoxShape.circle),
@@ -134,12 +134,12 @@ class _Block extends StatelessWidget {
                 ),
               for (final t in items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        margin: const EdgeInsets.only(top: 7),
+                        margin: const EdgeInsets.only(top: 8),
                         width: 4,
                         height: 4,
                         decoration: const BoxDecoration(color: Nx.cyan, shape: BoxShape.circle),

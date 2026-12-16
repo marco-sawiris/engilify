@@ -78,7 +78,7 @@ class V3Readings extends StatelessWidget {
                   Text('السنكسار اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 10),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -112,11 +112,8 @@ class V3Readings extends StatelessWidget {
                       GestureDetector(
                         onTap: onSaint,
                         child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: V3.cyan.withValues(alpha: 0.13),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: V3Claude.shell(radius: 20),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.cyan),
                           const SizedBox(width: 4),

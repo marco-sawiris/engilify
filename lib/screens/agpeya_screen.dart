@@ -277,7 +277,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                     ),
                   ),
@@ -286,7 +286,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                   // القارئ اللي عنده تسجيلات كاملة بس (مش تسجيل لكل صلاة): سطر واضح بدل قايمة من غير أزرار صوت.
                   if (byEntry.isEmpty && extra.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 7),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Row(children: [
                         const Icon(Icons.info_outline_rounded, color: cyan, size: 14),
                         const SizedBox(width: 6),
@@ -346,7 +346,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
 
   // ===== الهيدر: رجوع + الاسم + الصلاة اللي وقتها دلوقتي =====
   Widget _header(Color fg, String nowTitle) => Padding(
-        padding: const EdgeInsets.fromLTRB(6, 2, appScreenGutter, 6),
+        padding: const EdgeInsets.fromLTRB(8, 2, appScreenGutter, 8),
         child: Row(children: [
           NxGlassIconButton(
             icon: Icon(Icons.arrow_back_ios_new, color: fg, size: 20),
@@ -507,7 +507,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
     final img = entryHeaderImage(e);
     final hour = _hourLabel[e.id];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 8),
       // ماركو (١٢ ديسمبر): التحديد مالوش لون. الصلاة الحالية كارتاها أغمق
       // من الباقي، فبنحط لوح غامق تحت الزجاج بدل أي سيان.
       child: Container(
@@ -571,7 +571,7 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
                       Row(children: [
                         if (isNow) ...[
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: RefGlass.glassSurface(100),
                             child: Text('دلوقتي',
                                 style: TextStyle(

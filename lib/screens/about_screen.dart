@@ -42,7 +42,7 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
       GlassCard(
         radius: 24,
         strength: 0.62,
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             // أيقونة التطبيق الحقيقية (نفس أيقونة اللانشر) مش أيقونة كتاب.
@@ -65,7 +65,7 @@ List<Widget> aboutBodyChildren(Color fg, {bool includeStats = true}) => [
               ]),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               decoration: RefGlass.glassSurface(10, edge: cyan.withValues(alpha: 0.22)),
               child: const Text('نسخة تجريبية',
                   style: TextStyle(color: cyan, fontSize: 9.5, fontWeight: FontWeight.w700)),
@@ -135,7 +135,7 @@ Widget listenStatsCard(Color fg) {
       ),
       for (var i = 0; i < rows.length; i++)
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
             border: i + 1 < rows.length ? Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))) : null,
           ),
@@ -154,7 +154,7 @@ Widget aboutP(Color fg, String t) =>
     Text(t, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 13.5, height: 1.8));
 
 Widget aboutSection(Color fg, String title, List<String> items, {bool numbered = false}) => GlassCard(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -185,7 +185,7 @@ Widget aboutSection(Color fg, String title, List<String> items, {bool numbered =
           const SizedBox(height: 10),
           for (var i = 0; i < items.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 12),
               child: numbered
                   ? Text.rich(
                       TextSpan(

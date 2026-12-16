@@ -690,7 +690,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             SizedBox(
               width: 34,
               child: Padding(
-                padding: const EdgeInsets.only(top: 9),
+                padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   _en ? '${i + 1}' : arNum(i + 1),
                   style: TextStyle(
@@ -731,7 +731,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 2),
+          padding: const EdgeInsets.only(top: 8, bottom: 2),
           child: Text(
             'فقرة ${uiNum(_paraPage + 1)} من ${uiNum(total)}',
             style: TextStyle(
@@ -904,7 +904,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _hintBanner() => IgnorePointer(
     child: Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFF0B2247),
         borderRadius: BorderRadius.circular(14),
@@ -1086,9 +1086,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       padding: focus
                                           ? EdgeInsets.fromLTRB(
                                               appScreenGutter,
-                                              vh * 0.5,
+                                              vh * 0.4,
                                               appScreenGutter,
-                                              vh * 0.5,
+                                              vh * 0.4,
                                             )
                                           : EdgeInsets.fromLTRB(
                                               appScreenGutter,
@@ -1096,7 +1096,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                               appScreenGutter,
                                               // مسافة تحت المحتوى قد نص الشاشة عشان
                                               // آخر آية تقدر تطلع تقف في النص
-                                              // (ماركو، ١٣ ديسمبر).
+                                              // (ماركو، 12 ديسمبر).
                                               16 + vh * 0.5,
                                             ),
                                       itemCount: _verses.length,
@@ -1201,7 +1201,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                         color: const Color(0xFF071B3B),
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 22,
-                                          vertical: 10,
+                                          vertical: 12,
                                         ),
                                         child: Row(
                                           children: [
@@ -1249,10 +1249,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       ? Padding(
                                           key: const ValueKey('sel'),
                                           padding: EdgeInsets.fromLTRB(
-                                            14,
+                                            12,
                                             0,
-                                            14,
-                                            widget.track != null ? 8 : 14,
+                                            12,
+                                            widget.track != null ? 8 : 12,
                                           ),
                                           child: _selectionBar(),
                                         )
@@ -1313,7 +1313,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       }
                                     },
                                     child: Padding(
-                                      padding: const EdgeInsets.only(bottom: 10),
+                                      padding: const EdgeInsets.only(bottom: 12),
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -1363,7 +1363,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       16,
                                       0,
                                       16,
-                                      10,
+                                      12,
                                     ),
                                     child: GlassLens(
                                       caustic: false,
@@ -1508,7 +1508,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     child: Container(
       width: 46,
       height: 5,
-      margin: const EdgeInsets.only(bottom: 6),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(3),
@@ -1543,7 +1543,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       key: const ValueKey('mini'),
       padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
             NxPressable(
@@ -1653,7 +1653,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         padding: const EdgeInsets.symmetric(horizontal: appScreenGutter),
         child: GlassCard(
           radius: Nx.rCard, // السبيك: Cards 18–24dp.
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
           child: Column(
             children: [
               Row(
@@ -1870,7 +1870,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _ctlChip(IconData icon, String label, VoidCallback onTap) {
     final inner = Container(
       constraints: const BoxConstraints(minHeight: 48, minWidth: 76),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.center,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2390,7 +2390,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _selBtn(IconData icon, String label, VoidCallback onTap) => PressScale(
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2422,7 +2422,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
         child: NxGlassCard(
           radius: 34,
-                                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -2561,7 +2561,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               child: NxGlassCard(
                 radius: 34,
                                                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
+                  horizontal: 12,
                   vertical: 12,
                 ),
                 child: SafeArea(
@@ -2688,7 +2688,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           color: Colors.transparent,
           child: GlassSheetPanel(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2806,8 +2806,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         );
                       },
                       child: NxGlassCard(radius: 16, padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
+                          horizontal: 12,
+                          vertical: 12,
                         ), child: Row(
                           children: [
                             Container(
@@ -2862,8 +2862,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         );
                       },
                       child: NxGlassCard(radius: 16, padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
+                          horizontal: 12,
+                          vertical: 12,
                         ), child: Row(
                           children: [
                             Container(
@@ -2936,8 +2936,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           : null,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 13,
+                          horizontal: 12,
+                          vertical: 12,
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
@@ -3007,8 +3007,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ]) ...[
                           Expanded(
                             child: NxGlassCard(radius: 16, padding: const EdgeInsets.symmetric(
-                                vertical: 11,
-                                horizontal: 6,
+                                vertical: 12,
+                                horizontal: 8,
                               ), child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -3139,7 +3139,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
@@ -3167,7 +3167,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// عنوان لوحة الخلفية كلها ووصفه.
   Widget _liveHeader() => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
+    padding: const EdgeInsets.only(bottom: 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3507,8 +3507,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       child: NxPressable(
         onTap: tap,
         child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: on

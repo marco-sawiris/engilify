@@ -63,7 +63,7 @@ class NxBookmarksScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 28),
                     children: [
                       NxGlassCard(
-                        padding: const EdgeInsets.fromLTRB(17, 16, 17, 15),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                         child: Directionality(
                           textDirection: TextDirection.rtl,
                           child: Row(children: [
@@ -115,7 +115,7 @@ class NxBookmarksScreen extends StatelessWidget {
     final chapter = parts.length > 1 ? int.tryParse(parts[1]) ?? 1 : 1;
     return NxGlassCard(
       radius: 19,
-      padding: const EdgeInsets.fromLTRB(13, 12, 9, 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
       onTap: onOpen == null ? null : () => onOpen!(ref),
       child: Directionality(
         textDirection: TextDirection.rtl,

@@ -60,7 +60,7 @@ class V3Highlights extends StatelessWidget {
                   else
                     for (final it in items) ...[
                       Container(
-                        padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                         decoration: V3Claude.row(radius: 16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
@@ -160,7 +160,7 @@ class V3Progress extends StatelessWidget {
                   const SizedBox(height: 12),
                   for (final b in books) ...[
                     Container(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(

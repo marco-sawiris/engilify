@@ -48,7 +48,7 @@ class V3Setup extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -62,7 +62,7 @@ class V3Setup extends StatelessWidget {
                   _preview(),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     decoration: V3.card(),
                     child: Column(children: [
                       _row(Icons.wallpaper_rounded, 'الخلفية', bgLabel, onBg),
@@ -78,7 +78,7 @@ class V3Setup extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     decoration: V3.card(),
                     child: _row(Icons.text_fields_rounded, 'حجم الخط',
                         ltr('$fontPercent%'), onFont),
@@ -87,7 +87,7 @@ class V3Setup extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               child: Center(
                 child: V3Claude(
                   text: 'ابدأ القراءة الآن',
@@ -171,7 +171,7 @@ class V3Setup extends StatelessWidget {
       GestureDetector(
         onTap: tap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: V3Claude.row(radius: 14),
           child: Row(children: [
             Container(
@@ -201,7 +201,7 @@ class V3Setup extends StatelessWidget {
       );
 
   Widget _sep() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Divider(
             height: 8, thickness: 1, color: Colors.white.withValues(alpha: 0.06)),
       );

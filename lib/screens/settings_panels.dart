@@ -111,7 +111,7 @@ class FontOptions extends StatelessWidget {
                 },
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: f.id == font.id
                         ? BoxDecoration(
                             color: cyan.withValues(alpha: 0.20),
@@ -155,7 +155,7 @@ class FontOptions extends StatelessWidget {
                 },
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: i == step
                         ? BoxDecoration(
                             color: cyan.withValues(alpha: 0.20),
@@ -330,7 +330,7 @@ class SoundOptions extends StatelessWidget {
       },
       child: Container(
         constraints: const BoxConstraints(minHeight: appButtonHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: on
             ? BoxDecoration(
                 color: cyan.withValues(alpha: 0.22),

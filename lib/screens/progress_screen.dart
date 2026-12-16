@@ -15,7 +15,7 @@ class _ProgressMetric extends StatelessWidget {
   Widget build(BuildContext context) => GlassCard(
     radius: 17,
     strength: 0.42,
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(icon, color: cyan, size: 18),
       const SizedBox(height: 9),
@@ -70,7 +70,7 @@ class ProgressScreen extends StatelessWidget {
                                           color: cyan, fontSize: 34, fontWeight: FontWeight.w800)),
                                   const SizedBox(width: 10),
                                   Padding(
-                                    padding: const EdgeInsets.only(bottom: 6),
+                                    padding: const EdgeInsets.only(bottom: 8),
                                     child: Text('من الكتاب المقدس',
                                         style: TextStyle(
                                             color: fg.withValues(alpha: 0.7), fontSize: 12.5)),
@@ -128,9 +128,9 @@ class ProgressScreen extends StatelessWidget {
       }
       final bv = b.chapterCount == 0 ? 0.0 : r / b.chapterCount;
       rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 9),
+        padding: const EdgeInsets.only(bottom: 8),
         child: GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           strength: 0.42,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

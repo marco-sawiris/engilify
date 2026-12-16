@@ -213,7 +213,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(
                   Nx.gutter,
-                  10,
+                  12,
                   Nx.gutter,
                   28,
                 ),
@@ -289,7 +289,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
     }
 
     return NxGlassCard(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(8),
       child: Row(
         children: [
           seg('العهد القديم', '${uiNum(otCount)} سفر', true),
@@ -301,7 +301,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
   }
 
   Widget _searchRow() => NxGlassCard(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     onTap: () => Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SearchScreen()),
@@ -615,7 +615,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                   left: 5,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
+                      horizontal: 4,
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
@@ -911,7 +911,7 @@ class _NxBibleBooksScreenState extends State<NxBibleBooksScreen> {
                   // الكتابة في نص الكارت اليمين بس، عشان تفضل على الفاضي من
                   // الصورة وما تركزش على وش القديس.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: FractionallySizedBox(

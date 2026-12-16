@@ -77,8 +77,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
         child: Container(
-          margin: const EdgeInsets.all(10),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
             borderRadius: BorderRadius.circular(24),
@@ -222,7 +222,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                             Container(
-                              padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                              padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
                               decoration: V3.card(strong: true),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -232,7 +232,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                   const SizedBox(height: 10),
                                   for (final p in cur.paragraphs)
                                     Padding(
-                                      padding: const EdgeInsets.only(bottom: 10),
+                                      padding: const EdgeInsets.only(bottom: 12),
                                       child: Text(
                                         tidyPunct(p),
                                         textDirection: TextDirection.rtl,

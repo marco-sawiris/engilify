@@ -453,7 +453,7 @@ class _PsalmodyDaysScreenState extends State<PsalmodyDaysScreen> {
                   padding: const EdgeInsets.fromLTRB(18, Nx.space4, 18, Nx.space24),
                   children: [
                     Container(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: cyan.withValues(alpha: 0.35)),
@@ -1018,7 +1018,7 @@ class _PsalmodyEntryScreenState extends State<PsalmodyEntryScreen> {
                                                 // وبينه وبين النص مسافة من الناحيتين.
                                                 Container(
                                                   width: 1.5,
-                                                  margin: const EdgeInsets.symmetric(horizontal: 14),
+                                                  margin: const EdgeInsets.symmetric(horizontal: 12),
                                                   color: _paperDivider,
                                                 ),
                                                 Expanded(
@@ -1120,7 +1120,7 @@ class _Ma3rabToggle extends StatelessWidget {
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: _paper,
             borderRadius: BorderRadius.circular(12),

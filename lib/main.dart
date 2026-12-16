@@ -52,7 +52,7 @@ class EngilifyApp extends StatelessWidget {
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             minimumSize: const Size(0, appButtonHeight),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             foregroundColor: cyan,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(appControlRadius)),
             textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700),
@@ -66,7 +66,7 @@ class EngilifyApp extends StatelessWidget {
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           hintStyle: TextStyle(color: lbni.withValues(alpha: 0.48)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(appControlRadius),

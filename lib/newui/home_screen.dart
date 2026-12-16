@@ -134,7 +134,7 @@ class _SearchEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: Nx.btn,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: Nx.glass(radius: Nx.rBtn, alpha: 0.06),
       child: Row(
         children: [
@@ -179,7 +179,7 @@ class _Continue extends StatelessWidget {
   Widget build(BuildContext context) {
     return NxGlassCard(
       onTap: () {},
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         children: [
           const Icon(Icons.play_arrow_rounded, size: 24, color: Nx.cyan),

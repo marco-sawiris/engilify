@@ -43,7 +43,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           child: Column(children: [
             TopBar(title: 'مكتبتي', color: fg),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: NxIconBar(
                 activeIndex: _tab,
                 items: [
@@ -156,7 +156,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         borderRadius: BorderRadius.circular(10),
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: bi, chapter: ch))),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Icon(Icons.menu_book_rounded, color: gold.withValues(alpha: 0.85), size: 19),
@@ -189,7 +189,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(children: [
               Icon(icon, color: gold.withValues(alpha: 0.85), size: 19),
               const SizedBox(width: 10),

@@ -33,7 +33,7 @@ class _PlaceholderScreen extends StatelessWidget {
               TopBar(title: title, color: fg),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(appScreenGutter, 14, appScreenGutter, 32),
+                  padding: EdgeInsets.fromLTRB(appScreenGutter, 12, appScreenGutter, 32),
                   children: [
                     GlassCard(
                       padding: const EdgeInsets.all(18),
@@ -75,11 +75,11 @@ class _PlaceholderScreen extends StatelessWidget {
                     ),
                     for (final it in items)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.only(bottom: 12),
                         child: GlassCard(
                           radius: 19,
                           strength: 0.52,
-                          padding: const EdgeInsets.fromLTRB(13, 14, 13, 14),
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -110,7 +110,7 @@ class _PlaceholderScreen extends StatelessWidget {
                                             height: 1.65)),
                                     const SizedBox(height: 9),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: accent.withValues(alpha: 0.11),
                                         borderRadius: BorderRadius.circular(20),

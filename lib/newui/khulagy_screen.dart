@@ -37,7 +37,7 @@ class KhulagyNxScreen extends StatelessWidget {
           for (var i = 0; i < _items.length; i++) ...[
             NxGlassCard(
               onTap: () {},
-              padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               child: Row(children: [
                 Icon(i == 2 || i == 3 || i == 4 ? Icons.dark_mode_rounded : Icons.menu_book_rounded,
                     size: 21, color: Nx.cyan),

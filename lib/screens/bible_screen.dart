@@ -211,7 +211,7 @@ class _TestamentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: _bigH,
-      child: NxGlassCard(radius: _r, padding: const EdgeInsets.fromLTRB(14, 12, 14, 8), child: Column(
+      child: NxGlassCard(radius: _r, padding: const EdgeInsets.fromLTRB(12, 12, 12, 8), child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
@@ -274,7 +274,7 @@ class _TestamentRow extends StatelessWidget {
 borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: selected == null
@@ -398,7 +398,7 @@ class _GlassGloss extends StatelessWidget {
         ),
         Positioned.fill(
           child: Padding(
-            padding: const EdgeInsets.all(3.5),
+            padding: const EdgeInsets.all(3.4),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24.5),
@@ -458,7 +458,7 @@ class _ReaderSquare extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -563,7 +563,7 @@ class ReaderChoiceScreen extends StatelessWidget {
                     children: [
                       Container(
                         alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: ot ? [indigo, violet] : [royal, cyan],
@@ -792,7 +792,7 @@ class BookListScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.fromLTRB(2, 5, 2, 6),
+                                  padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -837,7 +837,7 @@ class BookListScreen extends StatelessWidget {
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
                                   16,
-                                  14,
+                                  12,
                                   16,
                                   4,
                                 ),
@@ -860,8 +860,8 @@ class BookListScreen extends StatelessWidget {
                                     else
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 6,
+                                        horizontal: 12,
+                                        vertical: 8,
                                       ),
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
@@ -1113,7 +1113,7 @@ class _ChapterRow extends StatelessWidget {
     return NxPressable(
       onTap: onTap,
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: [
             Container(
@@ -1406,7 +1406,7 @@ class _ReaderHero extends StatelessWidget {
                         radius: 16,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
-                          vertical: 10,
+                          vertical: 12,
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1521,7 +1521,7 @@ class _RowCard extends StatelessWidget {
         child: NxPressable(
           borderRadius: BorderRadius.circular(_r),
           onTap: onTap,
-          child: NxGlassCard(radius: _r, padding: const EdgeInsets.symmetric(horizontal: 14), child: Center(child: child)),
+          child: NxGlassCard(radius: _r, padding: const EdgeInsets.symmetric(horizontal: 12), child: Center(child: child)),
         ),
       ),
     );

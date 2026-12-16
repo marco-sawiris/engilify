@@ -55,7 +55,7 @@ class V3Liturgy extends StatelessWidget {
                   const SizedBox(height: 12),
                   for (var i = 0; i < parts.length; i++) ...[
                     Container(
-                      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         V3ClaudeChip(isolateDigits('${i + 1}')),

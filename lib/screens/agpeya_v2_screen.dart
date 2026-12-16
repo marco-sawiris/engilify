@@ -85,7 +85,7 @@ class AgpeyaV2Screen extends StatelessWidget {
     };
     return Container(
       height: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x1AFFFFFF)))),
       child: Row(children: [
         _icon(Icons.arrow_forward_rounded),
@@ -135,7 +135,7 @@ class AgpeyaV2Screen extends StatelessWidget {
       ('الغروب', 'الساعة الحادية عشر', '٦ م', Icons.nights_stay_outlined),
     ];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
       children: [
         SizedBox(
           height: 96,
@@ -181,7 +181,7 @@ class AgpeyaV2Screen extends StatelessWidget {
         const SizedBox(height: 16),
         _glass(
           radius: 18,
-          pad: const EdgeInsets.symmetric(horizontal: 14),
+          pad: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(children: [
             const Icon(Icons.search_rounded, color: readerCyan, size: 20),
             const SizedBox(width: 10),
@@ -210,10 +210,10 @@ class AgpeyaV2Screen extends StatelessWidget {
         const SizedBox(height: 12),
         for (var i = 0; i < prayers.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 12),
             child: _glass(
               radius: 18,
-              pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              pad: const EdgeInsets.fromLTRB(12, 12, 12, 12),
               child: Row(children: [
                 Container(
                   width: 44,
@@ -260,13 +260,13 @@ class AgpeyaV2Screen extends StatelessWidget {
   // ---------------------------------------------------------------- Parts
   Widget _parts() {
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
       itemCount: sections.length,
       separatorBuilder: (_, __) => const SizedBox(height: 6),
       itemBuilder: (_, i) {
         final on = i == current;
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
             color: on ? readerCyan.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.03),
             borderRadius: BorderRadius.circular(16),
@@ -335,10 +335,10 @@ class AgpeyaV2Screen extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: _glass(
         radius: 20,
-        pad: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        pad: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             Container(
@@ -403,7 +403,7 @@ class AgpeyaV2Screen extends StatelessWidget {
 
   Widget _bottomNav() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: Row(children: [
         // العداد كأجزاء منفصلة عشان الأرقام العربية ماتتقلبش في سياق RTL.
         SizedBox(
@@ -469,7 +469,7 @@ class AgpeyaV2Screen extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
             child: Container(
-              padding: pad ?? const EdgeInsets.all(14),
+              padding: pad ?? const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(radius),
                 gradient: LinearGradient(

@@ -865,6 +865,87 @@ void main() {
     });
   }
 
+  testWidgets('audit_all', (t) async {
+    final rows = <String>[];
+    final padCount = <String, int>{};
+    for (final e in _auditScreens.entries) {
+      final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      m.setMockMethodCallHandler(
+          const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+      m.setMockMethodCallHandler(
+          const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+      SharedPreferences.setMockInitialValues({});
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 3.0;
+      final oldOnError = FlutterError.onError;
+      FlutterError.onError = (d) {};
+      await t.runAsync(() async {
+        await loadFonts();
+        await AppState.init();
+        await Bible.load();
+        await t.pumpWidget(host(e.value));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await t.pump();
+      FlutterError.onError = oldOnError;
+
+      final all = find
+          .byWidgetPredicate((w) =>
+              (w is GestureDetector &&
+                  (w.onTap != null || w.onTapDown != null)) ||
+              (w is InkWell && w.onTap != null) ||
+              w is IconButton ||
+              (w is V3Pressable && w.onTap != null) ||
+              (w is V3Claude && w.onTap != null) ||
+              (w is V3ClaudeRound && w.onTap != null) ||
+              (w is V3SelectChip && w.onTap != null))
+          .evaluate()
+          .toList();
+
+      // سيب الأبعد بس (V3Claude جواه V3Pressable جواه GestureDetector = عنصر واحد)
+      final set = all.toSet();
+      final outer = <Element>[];
+      for (final el in all) {
+        var nested = false;
+        el.visitAncestorElements((a) {
+          if (set.contains(a)) {
+            nested = true;
+            return false;
+          }
+          return true;
+        });
+        if (!nested) outer.add(el);
+      }
+
+      final missing = <String>[];
+      for (final el in outer) {
+        if (!_hasClaudeMaterial(el)) {
+          missing.add('${el.widget.runtimeType}:${_label(el)}');
+        }
+      }
+      final pads = _paddings(t);
+      for (final x in pads) {
+        padCount[x] = (padCount[x] ?? 0) + 1;
+      }
+      rows.add('SCREEN|${e.key}|${outer.length}|${outer.length - missing.length}|'
+          '${missing.join(" , ")}|${pads.length}');
+    }
+    // ignore: avoid_print
+    print('AUDIT_BEGIN');
+    for (final r in rows) {
+      // ignore: avoid_print
+      print(r);
+    }
+    final entries = padCount.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    for (final x in entries) {
+      // ignore: avoid_print
+      print('PAD|${x.key}|${x.value}');
+    }
+    // ignore: avoid_print
+    print('AUDIT_END');
+  });
+
   testWidgets('version_matches_pubspec', (t) async {
     final pub = File('pubspec.yaml').readAsStringSync();
     final want = RegExp(r'^version:\s*([^+\s]+)', multiLine: true)
@@ -884,7 +965,121 @@ void main() {
   });
 }
 
+
+// ─────────────── جردة: عناصر قابلة للضغط + مادة كلود + الحشو ───────────────
+final _scale = <double>{0, 4, 8, 12, 16, 18, 20, 24};
+final _seenPad = <String>{};
+
+bool _hasClaudeMaterial(Element e) {
+  // المادة بتحسب لو العنصر نفسه جواه مادة كلود، أو هو قاعد على سطح عليه مادة
+  var found = false;
+  var level = 0;
+  Element? anc = e;
+  while (!found && anc != null && level < 6) {
+    Element? parent;
+    anc.visitAncestorElements((a) {
+      parent = a;
+      return false;
+    });
+    anc = parent;
+    if (anc == null) break;
+    level++;
+    final w = anc.widget;
+    if ((w is DecoratedBox && w.decoration is V3ClaudeDeco) ||
+        (w is Container && w.decoration is V3ClaudeDeco)) {
+      found = true;
+    }
+  }
+  if (found) return true;
+  void walk(Element x) {
+    if (found) return;
+    final w = x.widget;
+    if (w is DecoratedBox && w.decoration is V3ClaudeDeco) {
+      found = true;
+      return;
+    }
+    if (w is Container && w.decoration is V3ClaudeDeco) {
+      found = true;
+      return;
+    }
+    x.visitChildElements(walk);
+  }
+
+  e.visitChildElements(walk);
+  return found;
+}
+
+String _label(Element e) {
+  final bits = <String>[];
+  void walk(Element x) {
+    final w = x.widget;
+    if (bits.length > 2) return;
+    if (w is Text && (w.data ?? '').isNotEmpty) bits.add(w.data!);
+    if (w is Icon && w.icon != null) bits.add('icon:${w.icon!.codePoint}');
+    x.visitChildElements(walk);
+  }
+
+  e.visitChildElements(walk);
+  final s = bits.join('/');
+  return s.isEmpty ? e.widget.runtimeType.toString() : s;
+}
+
+/// أعمق عناصر الحشو الأفقي في الشجرة
+List<String> _paddings(WidgetTester t) {
+  final out = <String>[];
+  for (final e in find.byType(Padding).evaluate()) {
+    final p = (e.widget as Padding).padding;
+    if (p is! EdgeInsets) continue;
+    final l = p.left, r = p.right;
+    if (l == 0 && r == 0) continue;
+    if (!_scale.contains(l) || !_scale.contains(r)) {
+      final tag = 'Padding(${l.toStringAsFixed(0)}/${r.toStringAsFixed(0)})';
+      out.add(tag);
+      if (!_seenPad.contains(tag) && _seenPad.length < 6) {
+        _seenPad.add(tag);
+        // ignore: avoid_print
+        print('WHICH|$tag|${e.debugGetCreatorChain(5)}');
+      }
+    }
+  }
+  for (final e in find.byType(Container).evaluate()) {
+    final w = e.widget as Container;
+    final pad = w.padding;
+    if (pad is! EdgeInsets) continue;
+    final l = pad.left, r = pad.right;
+    if (l == 0 && r == 0) continue;
+    if (!_scale.contains(l) || !_scale.contains(r)) {
+      final tag = 'Container(${l.toStringAsFixed(0)}/${r.toStringAsFixed(0)})';
+      out.add(tag);
+      if (!_seenPad.contains(tag) && _seenPad.length < 8) {
+        _seenPad.add(tag);
+        // ignore: avoid_print
+        print('WHICH|$tag|${e.debugGetCreatorChain(5)}');
+      }
+    }
+  }
+  return out;
+}
+
 // ─────────────── كل عنصر قابل للضغط لازم يكون موصول ───────────────
+final Map<String, Widget> _auditScreens = {
+  'الرئيسية': const V3HomePage(),
+  'الكتاب المقدس-قائمة': const V3BooksPage(),
+  'الأجبية': const V3AgpeyaPage(),
+  'قراءة الأجبية': const V3AgpeyaReadPage(title: 'صلاة الساعة السادسة', entryId: 'sixth'),
+  'القراءات': const V3ReadingsPage(),
+  'المزيد': const V3MorePage(),
+  'الإعدادات': const V3SettingsPage(),
+  'عن التطبيق': const V3AboutPage(),
+  'العلامات': const V3BookmarksPage(),
+  'الإحصائيات': const V3StatsPage(),
+  'خطة القراءة': const V3PlanPage(),
+  'القارئ': const V3ReaderPage(bookIndex: 42, chapter: 8),
+  'المنجلية': const V3MangaliaPage(),
+  'تقدّمي': const V3ProgressPage(),
+  'شيت الخط': const V3FontSheet(),
+};
+
 final Map<String, Widget> _deadScreens = {
   'الرئيسية': const V3HomePage(),
   'الكتاب المقدس': const V3BooksPage(),

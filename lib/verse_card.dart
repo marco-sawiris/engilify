@@ -47,7 +47,7 @@ class VerseCard extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: gold.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(20),
@@ -132,7 +132,7 @@ Future<void> showVerseShareSheet(
                   style: FilledButton.styleFrom(
                     backgroundColor: gold,
                     foregroundColor: const Color(0xFF0B1030),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   onPressed: () async {

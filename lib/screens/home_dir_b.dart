@@ -19,7 +19,7 @@ class HomeDirB extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
             color: cream,
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 22),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 22),
             child: Row(children: [
               const Icon(Icons.auto_stories_rounded, color: ink, size: 26),
               const SizedBox(width: 10),

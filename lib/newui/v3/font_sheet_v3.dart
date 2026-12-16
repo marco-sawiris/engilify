@@ -80,7 +80,7 @@ class V3FontSheet extends StatelessWidget {
             type: MaterialType.transparency,
             child: Container(
             margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: BoxDecoration(
               color: const Color(0xFF07080A),
               borderRadius: BorderRadius.circular(26),
@@ -117,7 +117,7 @@ class V3FontSheet extends StatelessWidget {
               // المعاينة الحقيقية
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
                 decoration: V3Claude.row(radius: 16),
                 child: RichText(
                   textDirection: TextDirection.rtl,

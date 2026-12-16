@@ -80,7 +80,7 @@ class HomeDirD extends StatelessWidget {
       highlightColor: Colors.transparent,
       child: Container(
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _bd))),
-        padding: const EdgeInsets.fromLTRB(22, 19, 22, 19),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
         child: Row(children: [
           Icon(icon, color: accent ? _accent : _primary, size: 24),
           const SizedBox(width: 14),

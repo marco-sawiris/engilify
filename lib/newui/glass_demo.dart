@@ -100,7 +100,7 @@ class NxGlassDemo extends StatelessWidget {
                                 decoration: TextDecoration.none)),
                         const Spacer(),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                               color: Nx.cyan.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(9)),
@@ -148,7 +148,7 @@ class NxGlassDemo extends StatelessWidget {
                         right: 12,
                         bottom: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: NxGlass.button(radius: 14),
                           child: const Text('صورة داخل إطار زجاجي',
                               textDirection: TextDirection.rtl,
@@ -419,7 +419,7 @@ class NxGlassRecipe extends StatelessWidget {
                               decoration: TextDecoration.none)),
                       const Spacer(),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                             color: Nx.cyan.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(9)),
