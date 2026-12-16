@@ -71,7 +71,7 @@ class V3Synaxarium extends StatelessWidget {
                   for (final e in entries) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Expanded(
@@ -162,7 +162,7 @@ class V3Commentary extends StatelessWidget {
                   for (final s in segments) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Container(
@@ -172,7 +172,8 @@ class V3Commentary extends StatelessWidget {
                               color: V3.cyan.withValues(alpha: 0.12),
                               border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
                             ),
-                            child: Text('آية ${isolateDigits('${s.$1}')}',
+                            child: Text(
+                                s.$1 > 0 ? 'آية ${isolateDigits('${s.$1}')}' : 'مقدمة',
                                 style: V3.ui(10, FontWeight.w700, V3.cyan)),
                           ),
                           const Spacer(),

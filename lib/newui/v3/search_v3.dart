@@ -71,7 +71,7 @@ class V3Search extends StatelessWidget {
                   for (final h in hits) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Text(h.$1, style: V3.ui(12.5, FontWeight.w700, V3.cyan)),

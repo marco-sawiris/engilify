@@ -63,7 +63,7 @@ class V3Mangalia extends StatelessWidget {
                   for (final r in rows) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(
                           width: 34,
@@ -133,7 +133,7 @@ class V3More extends StatelessWidget {
   Widget _row(BuildContext c, (IconData, String, String) r, {String? badge}) => Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-        decoration: V3.card(radius: 16),
+        decoration: V3Claude.row(radius: 16),
         child: Row(children: [
           Container(
             width: 34,

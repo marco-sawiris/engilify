@@ -8,7 +8,7 @@ class V3Books extends StatelessWidget {
   final String title;
   final String sub;
   /// (اسم السفر، عدد الأصحاحات، متاح بالصوت)
-  final List<(String, int, bool)> books;
+  final List<(String, int, bool, String)> books; // (الاسم، الأصحاحات، فيه صوت؟، صورة السفر)
   final int tab; // 0 العهد القديم، 1 العهد الجديد
   final String searchHint;
   const V3Books({
@@ -73,31 +73,42 @@ class V3Books extends StatelessWidget {
 }
 
 class _BookRow extends StatelessWidget {
-  final (String, int, bool) b;
+  final (String, int, bool, String) b;
   const _BookRow(this.b);
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: V3.card(radius: 16),
+      decoration: V3Claude.row(radius: 16),
       child: Row(children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(11),
-            color: V3.cyan.withValues(alpha: 0.10),
-            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+            border: Border.all(color: V3.cardLine),
           ),
-          child: const Icon(Icons.menu_book_rounded, size: 18, color: V3.cyan),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              b.$4,
+              fit: BoxFit.cover,
+              // فن السفر الشخصية على شمال الصورة، فبناخد المربع الشمال
+              alignment: Alignment.centerLeft,
+              errorBuilder: (_, __, ___) => Container(
+                color: V3.cyan.withValues(alpha: 0.10),
+                child: const Icon(Icons.menu_book_rounded, size: 18, color: V3.cyan),
+              ),
+            ),
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(western(b.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
             const SizedBox(height: 2),
-            Text(isolateDigits('${b.$2} أصحاحًا'),
-                style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+            Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
+                style: V3.ui(10.5, FontWeight.w500, V3.ink3, h: 1.9)),
           ]),
         ),
         const SizedBox(width: 8),

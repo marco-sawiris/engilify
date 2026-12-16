@@ -208,6 +208,10 @@ class V3Claude extends StatelessWidget {
         ],
       );
 
+  /// نفس إحساس الزر لكن للصفوف التفاعلية والأرقام.
+  static BoxDecoration row({double radius = 16, bool on = false}) =>
+      shell(radius: radius, on: on);
+
   @override
   Widget build(BuildContext context) {
     final fg = on ? V3.cyan : V3.ink;

@@ -11,6 +11,7 @@ import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/agpeya_v3.dart';
 import 'package:engilify/newui/v3/readings_v3.dart';
 import 'package:engilify/newui/v3/books_v3.dart';
+import 'package:engilify/screens/bible_screen.dart' show bookHeaderAsset;
 import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/search_v3.dart';
 import 'package:engilify/newui/v3/more_v3.dart';
@@ -119,11 +120,12 @@ void main() {
     late Widget screen;
     await t.runAsync(() async {
       await Bible.load();
-      final nt = <(String, int, bool)>[];
+      final nt = <(String, int, bool, String)>[];
       for (var i = 0; i < Bible.books.length; i++) {
         final b = Bible.books[i];
         if (b.ot) continue;
-        nt.add((b.name, b.chapterCount, i < 66));
+        nt.add((b.name, b.chapterCount, i < 66,
+            bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg'));
       }
       screen = V3Books(
         sub: '${nt.length} سفرًا · العهد الجديد',
@@ -352,7 +354,11 @@ void main() {
     await t.runAsync(() async {
       await AppState.init();
       await Bible.load();
-      final segs = await Commentary.chapter(42, 8);
+      final all = await Commentary.chapter(42, 8);
+      // الرندر بياخد قطع الآيات الحقيقية (v>0) مش المقدمات
+      final segs = all.where((s) => s.v > 0).take(3).toList();
+      // ignore: avoid_print
+      print('commentary verses: ${all.map((s) => s.v).take(12).toList()}');
       screen = V3Commentary(
         ref: 'يوحنا 8',
         author: Commentary.has(42) ? 'تفسير القمص تادرس يعقوب ملطي' : '',

@@ -94,7 +94,7 @@ class V3Agpeya extends StatelessWidget {
                   for (final r in rows) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

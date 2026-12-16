@@ -53,7 +53,7 @@ class V3Chapters extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                               'مقروء: ${arCount(read.length, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا')}',
-                              style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                              style: V3.ui(10, FontWeight.w500, V3.ink3, h: 1.9)),
                         ]),
                       ),
                       V3Claude(text: 'كمّل', height: 36, icon: Icons.play_arrow_rounded),
@@ -91,27 +91,10 @@ class _ChapterTile extends StatelessWidget {
     return Container(
       width: 50,
       height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        gradient: isRead
-            ? const LinearGradient(colors: [Color(0xFF0E2A4C), Color(0xFF0A1D36)])
-            : null,
-        color: isRead ? null : const Color(0xFF0A1526),
-        border: Border.all(
-          color: accent
-              ? V3.cyan
-              : isRead
-                  ? V3.cyan.withValues(alpha: 0.45)
-                  : V3.cardLine,
-          width: accent ? 1.4 : 1,
-        ),
-        boxShadow: accent
-            ? [BoxShadow(color: V3.cyan.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: 1)]
-            : null,
-      ),
+      decoration: V3Claude.row(radius: 15, on: accent),
       child: Center(
         child: Text(isolateDigits('$n'),
-            style: V3.ui(14, FontWeight.w800, accent || isRead ? V3.ink : V3.ink2)),
+            style: V3.ui(14, FontWeight.w800, accent ? V3.cyan : V3.ink)),
       ),
     );
   }
@@ -183,7 +166,7 @@ class V3Module extends StatelessWidget {
                   for (var i = 0; i < rows.length; i++) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(
                           width: 28,
@@ -280,7 +263,7 @@ class V3Psalmody extends StatelessWidget {
                   for (final c in cats) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(
                           width: 34,

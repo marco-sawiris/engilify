@@ -105,7 +105,7 @@ class V3Player extends StatelessWidget {
                   for (final q in queue) ...[
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                      decoration: V3.card(radius: 16),
+                      decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
                         Container(
                           width: 30,

@@ -53,7 +53,7 @@ class V3Bookmarks extends StatelessWidget {
                     for (final it in items) ...[
                       Container(
                         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-                        decoration: V3.card(radius: 16),
+                        decoration: V3Claude.row(radius: 16),
                         child: Row(children: [
                           Container(
                             width: 34,
