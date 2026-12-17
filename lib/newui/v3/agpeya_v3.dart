@@ -121,11 +121,11 @@ class V3Agpeya extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var ri = 0; ri < rows.length; ri++) ...[
-                    GestureDetector(
+                    V3Pressable(
                       onTap: onRow == null ? null : () => onRow!(ri),
-                      child: Container(
+                      builder: (p) => Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      decoration: V3Claude.row(radius: 16, pressed: p),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
