@@ -339,7 +339,8 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       // مفيش سطر إسناد ولا اسم مصدر (قرار ماركو ١٧/١٢):
                       // النص لوحده، والنطاق بس للتمييز بين الأجزاء.
-                      if (e.from > 0)
+                      if (e.from > 0 &&
+                          !(items.length == 1 && _rangeLabel(e.from, e.to) == oneRange))
                         Text(_rangeLabel(e.from, e.to),
                             style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
                       if (e.title != null) ...[

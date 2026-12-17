@@ -855,6 +855,22 @@ class V3SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // الشاشة بتقرا الحالة من AppState، فلازم تسمع للتغيير وإلا الزر بيفضل
+    // زي ما هو بعد ما القيمة اتخزنت (ماركو ١٧/١٢).
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        AppState.fontScale,
+        AppState.fontFamily,
+        AppState.tashkeel,
+        AppState.focusMode,
+        AppState.paraMode,
+        AppState.bgId,
+      ]),
+      builder: (context, _) => _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     final fs = AppState.fontScale.value;
     final bg = AppState.bgById(AppState.bgId.value);
     return V3Settings(

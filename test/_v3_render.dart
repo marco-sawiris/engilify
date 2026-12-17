@@ -1410,6 +1410,34 @@ void main() {
     FlutterError.onError = prevOnError;
   });
 
+  // الإعدادات بتعكس الحالة: الضغط على «تشكيل النص» لازم يبان فورًا.
+  testWidgets('settings_reacts', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3SettingsPage()));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('تشكيل النص العربي'), warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump(const Duration(milliseconds: 300));
+    t.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/settings_reacts.png'));
+  });
+
   // الأسفار الخمسة اللي كانت ناقصة: كل سفر بيفتح تفسير فعلي من جوّه التطبيق.
   for (final c in const [
     (35, 1, 1, 'comm_zephaniah'),   // صفنيا

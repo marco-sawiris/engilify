@@ -275,7 +275,12 @@ class AgpeyaPlayer {
   /// تبديل القارئ من جوه الصلاة: نفس الصلاة، ونفس الموضع اللي واقف فيه.
   Future<void> switchReader(String name) async {
     final entry = entryId.value;
-    if (entry.isEmpty) return;
+    // قبل أول تشغيل مفيش عنصر شغال: بنحفظ اختيار القارئ بس، والتشغيل الجاي
+    // بيستخدمه. قبل كده كان بيرجع ويسيب الاختيار على القارئ القديم.
+    if (entry.isEmpty) {
+      readerName = name;
+      return;
+    }
     final next = agpeyaUrlFor(name, entry);
     if (next == null) return;
     final wasPlaying = playing.value;
