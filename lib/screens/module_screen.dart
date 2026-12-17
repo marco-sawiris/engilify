@@ -1077,28 +1077,28 @@ class _EntryScreenState extends State<EntryScreen> {
                 const SizedBox(height: 8),
                 for (final name in kAgpeyaReaderSlug.keys)
                   DecoratedBox(
-                decoration: V3Claude.row(radius: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    title: Text(name,
-                        style: TextStyle(
-                            color: name == p.readerName ? cyan : Colors.white,
-                            fontSize: 15,
-                            fontWeight: name == p.readerName ? FontWeight.w800 : FontWeight.w500)),
-                    trailing: name == p.readerName
-                        ? const Icon(Icons.check_rounded, color: cyan, size: 18)
-                        : null,
-                    onTap: () async {
-                      Navigator.pop(ctx);
-                      await p.switchReader(name);
-                      if (mounted) setState(() {});
-                    },
+                    decoration: V3Claude.row(radius: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                        title: Text(name,
+                            style: TextStyle(
+                                color: name == p.readerName ? cyan : Colors.white,
+                                fontSize: 15,
+                                fontWeight: name == p.readerName ? FontWeight.w800 : FontWeight.w500)),
+                        trailing: name == p.readerName
+                            ? const Icon(Icons.check_rounded, color: cyan, size: 18)
+                            : null,
+                        onTap: () async {
+                          Navigator.pop(ctx);
+                          await p.switchReader(name);
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    ),
                   ),
-                ),
-              ),
               ],
             ),
           ),
@@ -1799,38 +1799,38 @@ class _PartsFab extends StatelessWidget {
                         border: Border(right: BorderSide(color: i == current ? cyan : Colors.transparent, width: 3)),
                       ),
                       child: DecoratedBox(
-                decoration: V3Claude.row(radius: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: ListTile(
-                        dense: true,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        leading: Text(uiNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
-                        title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          onPick(i);
-                        },
-                      ),
-                ),
-              ),
+                               decoration: V3Claude.row(radius: 16),
+                               child: ClipRRect(
+                                 borderRadius: BorderRadius.circular(16),
+                                 child: ListTile(
+                            dense: true,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            leading: Text(uiNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
+                            title: Text(sections[i].title, style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w500)),
+                            onTap: () {
+                              Navigator.pop(ctx);
+                              onPick(i);
+                            },
+                          ),
+                               ),
+                             ),
                     ),
                   const Divider(color: Colors.white12),
                   DecoratedBox(
-                decoration: V3Claude.row(radius: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.list, color: cyan, size: 20),
-                    title: const Text('قايمة الساعات', style: TextStyle(color: Colors.white, fontSize: 15.5)),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.pop(context);
-                    },
+                    decoration: V3Claude.row(radius: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.list, color: cyan, size: 20),
+                        title: const Text('قايمة الساعات', style: TextStyle(color: Colors.white, fontSize: 15.5)),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
                   ),
-                ),
-              ),
                 ]),
               ),
             ]),
