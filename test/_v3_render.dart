@@ -879,7 +879,12 @@ void main() {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    FlutterError.onError = (d) {};
+    final prevErr = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prevErr);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('READER-ERR ${d.exceptionAsString()}');
+    };
     await t.runAsync(() async {
       await loadFonts();
       await AppState.init();
