@@ -1032,6 +1032,10 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // التلوين المحفوظ يترجع في الذاكرة عشان يبان على الآيات فورًا.
     Highlights.load();
     _track = _trackFor(_book, _chapter);
+    // أي فتح للإصحاح (حتى من الفهرس من غير ما تغيّر رقمه) بيحفظ الموضع،
+    // وإلا «تابع القراءة» في الهوم بيفضل على موضع قديم.
+    AppState.savePosition(Bible.books[_book].name, _chapter);
+    _markRead();
     // فتح على آية معيّنة (نتيجة بحث): تتعلّم عليها وتتظلل وتنزل لها.
     if (widget.startVerse > 0) {
       _selVerse = widget.startVerse;
@@ -1042,6 +1046,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         if (mounted) _toggle();
       });
     }
+  }
+
+  /// تسجيل إن الإصحاح ده اتقري (القارئ القديم كان بينادي markRead، v3 مكنش).
+  void _markRead() {
+    try {
+      AppState.markRead(_book, _chapter);
+    } catch (_) {}
   }
 
   /// بينزل للآية المطلوبة. الليستة بتبني الآيات اللي على الشاشة بس، فلو الآية

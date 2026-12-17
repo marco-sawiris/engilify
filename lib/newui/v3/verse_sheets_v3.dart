@@ -300,7 +300,11 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                   shrinkWrap: true,
                   padding: const EdgeInsets.only(bottom: 8),
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 14),
+                  // فاصل رفيع بين أجزاء المفسّرين — بدون أسماء ولا ترقيم.
+                  separatorBuilder: (_, __) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Container(height: 1, color: V3.ink3.withValues(alpha: 0.18)),
+                  ),
                   itemBuilder: (_, i) {
                     final e = items[i];
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
