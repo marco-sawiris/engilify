@@ -7,6 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
 import 'package:engilify/content/agpeya_content.dart';
+import 'package:engilify/content/agpeya_sentences.dart';
+import 'package:engilify/agpeya_player.dart';
+import 'package:engilify/hosted_audio.dart' show agpeyaUrlFor;
 import 'package:engilify/content/daily_readings.dart';
 import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/agpeya_v3.dart';
@@ -1499,6 +1502,53 @@ void main() {
     t.takeException();
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_before_play.png'));
+  });
+
+  // تظليل الأجبية مع الصوت: الصفحة بتمشي على الجزء اللي الصوت واقف فيه،
+  // والجزء ده بيتعلّم، وشريط الصوت بيبان تحت.
+  testWidgets('agpeya_read_audio', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {};
+    final p = AgpeyaPlayer.instance;
+    addTearDown(() {
+      p.playing.value = false;
+      p.url.value = null;
+      p.entryId.value = '';
+      p.position.value = Duration.zero;
+      p.duration.value = Duration.zero;
+    });
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await AgpeyaTimings.load();
+      await t.pumpWidget(host(const V3AgpeyaReadPage(
+          entryId: 'agpeya-night2', title: 'نصف الليل — الخدمة الثانية')));
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    // الصوت شغال في نفس الساعة على القارئ اللي ليه توقيتات مقاسة.
+    final url = agpeyaUrlFor('بولس ملاك', 'agpeya-night2')!;
+    // ignore: avoid_print
+    p.readerName = 'بولس ملاك';
+    p.url.value = url;
+    p.entryId.value = 'agpeya-night2';
+    p.duration.value = const Duration(minutes: 22);
+    p.playing.value = true;
+    p.position.value = const Duration(minutes: 7, seconds: 20);
+    await t.pump(const Duration(milliseconds: 400));
+    t.takeException();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_read_audio.png'));
   });
 
   // الإعدادات بتعكس الحالة: الضغط على «تشكيل النص» لازم يبان فورًا.

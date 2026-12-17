@@ -4,6 +4,8 @@ import '../../app_state.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/local_content.dart';
 import '../../content/models.dart' show ContentSection;
+import '../../content/agpeya_sentences.dart' show AgpeyaSentenceBlocks;
+import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../agpeya_player.dart';
 import '../../audio.dart';
 import 'v3.dart';
@@ -39,14 +41,118 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   final _scroll = ScrollController();
   final _indexScroll = ScrollController();
 
+  /// بدايات الأجزاء بالميلي ثانية: توقيتات مقاسة للساعة لو موجودة، وإلا
+  /// تقدير بالتناسب مع طول نص كل جزء (بيتحسب أول ما تبقى مدة التسجيل معروفة).
+  List<int>? _starts;
+
+  /// الأجبية بس هي اللي ليها تسجيل؛ الإبصلمودية/الخولاجي محتوى محلي.
+  bool get _audioOn => widget.moduleId.isEmpty;
+
+  AgpeyaPlayer get _p => AgpeyaPlayer.instance;
+
+  String get _reader {
+    final n = _p.readerName;
+    if (n.isNotEmpty && kAgpeyaReaderSlug.containsKey(n)) return n;
+    return kAgpeyaReaderSlug.keys.first;
+  }
+
+  String? get _url => agpeyaUrlFor(_reader, widget.entryId);
+
+  void _syncStarts() {
+    if (!_audioOn || _sections.isEmpty) return;
+    // ١) توقيتات مقاسة للجمل مربوطة بالتسجيل الشغال: بناخد بداية أول جملة
+    //    في كل جزء، فالتظليل يمشي على التسجيل الحقيقي.
+    final url = _p.isThis(widget.entryId) ? (_p.url.value ?? '') : (_url ?? '');
+    final blocks = AgpeyaTimings.blockStartsFor(widget.entryId, url);
+    final offs = AgpeyaSentenceBlocks.of(_sections).sectionOffsets;
+    if (blocks != null && offs.length == _sections.length && offs.isNotEmpty) {
+      final out = <int>[];
+      for (final o in offs) {
+        if (o < 0 || o >= blocks.length || blocks[o] < 0) {
+          out.clear();
+          break;
+        }
+        out.add(blocks[o]);
+      }
+      if (out.length == _sections.length) {
+        _starts = out;
+        return;
+      }
+    }
+    // ٢) مفيش قياسات: تقدير بالتناسب مع طول نص كل جزء (بيحتاج مدة التسجيل).
+    final dur = _p.isThis(widget.entryId) ? _p.duration.value.inMilliseconds : 0;
+    _starts = AgpeyaTimings.estimateStarts(
+        [for (final s in _sections) s.paragraphs.join().length], dur);
+  }
+
+  /// الجزء المعروض هو نفسه اللي الصوت واقف فيه؟
+  bool get _playingHere =>
+      _audioOn && _p.isThis(widget.entryId) && _p.playing.value;
+
+  /// الصوت بيتحرك → الشاشة تروح للجزء اللي الصوت واقف فيه.
+  void _onPlayer() {
+    if (!mounted || !_audioOn) return;
+    if (!_p.isThis(widget.entryId)) return;
+    if (!_p.playing.value) {
+      setState(() {}); // وقف الصوت: نشيل تظليل الجزء
+      return;
+    }
+    if (_starts == null) _syncStarts();
+    final st = _starts;
+    if (st == null) return;
+    final idx = AgpeyaTimings.indexIn(st, _p.position.value.inMilliseconds);
+    if (idx < 0 || idx >= _sections.length || idx == _i) return;
+    setState(() => _i = idx);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  static String _mmss(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  /// تشغيل/إيقاف الساعة من جوه القراءة، والبداية من الجزء المعروض.
+  Future<void> _playPause() async {
+    final mine = _p.isThis(widget.entryId);
+    if (mine && _p.playing.value) {
+      await _p.audio.pause();
+      return;
+    }
+    if (mine) {
+      await _p.audio.play();
+      return;
+    }
+    final url = _url;
+    if (url == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('مفيش تسجيل للساعة دي بصوت $_reader')));
+      return;
+    }
+    await AgpeyaTimings.load();
+    _syncStarts();
+    final st = _starts;
+    _p.readerName = _reader;
+    _p.links[widget.entryId] = url;
+    _p.startAtMs =
+        (st != null && _i > 0 && _i < st.length) ? st[_i] : null;
+    await _p.toggle(link: url, entry: widget.entryId, name: widget.title);
+    _syncStarts();
+  }
+
   @override
   void initState() {
     super.initState();
+    _p.position.addListener(_onPlayer);
+    _p.playing.addListener(_onPlayer);
     _load();
   }
 
   @override
   void dispose() {
+    _p.position.removeListener(_onPlayer);
+    _p.playing.removeListener(_onPlayer);
     _scroll.dispose();
     _indexScroll.dispose();
     super.dispose();
@@ -67,6 +173,10 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         _i = widget.startSection;
       }
     });
+    if (_audioOn) {
+      await AgpeyaTimings.load();
+      _syncStarts();
+    }
   }
 
   void _goTo(int i) {
@@ -264,7 +374,11 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             children: [
                             Container(
                               padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                              decoration: V3.card(strong: true),
+                              decoration: _playingHere
+                                  ? V3.card(strong: true).copyWith(
+                                      border: Border.all(
+                                          color: V3.cyan.withValues(alpha: 0.55)))
+                                  : V3.card(strong: true),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -296,6 +410,77 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           ),
                         ),
             ),
+            // شريط الصوت: تشغيل الساعة من جوه القراءة، والصفحة بتمشي مع الصوت
+            if (_audioOn && !_loading && total > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+                child: AnimatedBuilder(
+                  animation: Listenable.merge(
+                      [_p.position, _p.playing, _p.duration, _p.entryId]),
+                  builder: (context, _) {
+                    final mine = _p.isThis(widget.entryId);
+                    final playing = mine && _p.playing.value;
+                    final pos = mine ? _p.position.value : Duration.zero;
+                    final dur = mine ? _p.duration.value : Duration.zero;
+                    final prog = dur.inMilliseconds == 0
+                        ? 0.0
+                        : (pos.inMilliseconds / dur.inMilliseconds)
+                            .clamp(0.0, 1.0);
+                    return Row(children: [
+                      V3Pressable(
+                        onTap: _playPause,
+                        builder: (pressed) => Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: V3Claude.shell(
+                              radius: 20, on: playing, pressed: pressed),
+                          child: Icon(
+                              playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              size: 22,
+                              color: playing ? V3.cyan : V3.ink),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                                playing
+                                    ? 'بيتقرأ: ${_short(_sections[_i])}'
+                                    : 'اسمع الساعة والصفحة بتمشي مع الصوت',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: V3.ui(11,
+                                    playing ? FontWeight.w700 : FontWeight.w500,
+                                    playing ? V3.cyan : V3.ink3)),
+                            const SizedBox(height: 5),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: LinearProgressIndicator(
+                                value: prog,
+                                minHeight: 3,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.10),
+                                valueColor:
+                                    const AlwaysStoppedAnimation(V3.cyan),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (dur.inMilliseconds > 0) ...[
+                        const SizedBox(width: 8),
+                        Text(ltr('${_mmss(pos)} / ${_mmss(dur)}'),
+                            style: V3.ui(10.5, FontWeight.w600, V3.ink3)),
+                      ],
+                    ]);
+                  },
+                ),
+              ),
             // التنقل بين الأجزاء
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
