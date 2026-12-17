@@ -444,9 +444,12 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                         Text(e.title!, style: V3.ui(13, FontWeight.w700, V3.ink)),
                       ],
                       const SizedBox(height: 6),
-                      for (final p in (_expanded.contains(i) && e.full != null
-                          ? e.full!
-                          : e.paras))
+                      // مفيش أي نص بيتفتح لوحده: المقطع غير المقسّم يفضل مقفول
+                      // لحد ما المستخدم يدوس.
+                      if (!e.unsplit || _expanded.contains(i))
+                        for (final p in (_expanded.contains(i) && e.full != null
+                            ? e.full!
+                            : e.paras))
                         for (final chunk in _splitVerses(p))
                           Builder(builder: (_) {
                             // الجزء اللي بيشرح الآية المختارة بيتلوّن، والشيت بيفتح عليه.
@@ -507,8 +510,40 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                       else if (e.unsplit && e.from > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: Text('التفسير غير مقسّم على الآيات',
-                              style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                    'التفسير غير مقسّم على الآيات (${_rangeLabel(e.from, e.to)})',
+                                    style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                                const SizedBox(height: 4),
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: V3Pressable(
+                                    onTap: () => setState(() {
+                                      if (!_expanded.remove(i)) _expanded.add(i);
+                                    }),
+                                    builder: (pressed) => Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 5),
+                                      decoration: V3Claude.shell(
+                                          radius: 12,
+                                          on: _expanded.contains(i),
+                                          pressed: pressed),
+                                      child: Text(
+                                          _expanded.contains(i)
+                                              ? 'إخفاء النص'
+                                              : 'عرض النص (${_rangeLabel(e.from, e.to)})',
+                                          style: V3.ui(
+                                              10.5,
+                                              FontWeight.w700,
+                                              _expanded.contains(i)
+                                                  ? V3.cyan
+                                                  : V3.ink2)),
+                                    ),
+                                  ),
+                                ),
+                              ]),
                         ),
                     ]);
                   },
