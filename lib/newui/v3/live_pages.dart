@@ -11,10 +11,11 @@ import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
 import '../../highlights.dart';
-import '../../hosted_audio.dart' show agpeyaUrlFor;
+import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
-import '../../screens/module_screen.dart' show EntryScreen;
+import '../../screens/module_screen.dart'
+    show EntryScreen, showAgpeyaReaderSheet;
 import '../../tracks.dart';
 import '../katameros_screen.dart';
 import '../module_screen.dart';
@@ -164,11 +165,26 @@ class V3AgpeyaPage extends StatefulWidget {
 }
 
 class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
-  static const _labels = ['باكر', 'الثالثة', 'السادسة', 'التاسعة', 'الغروب', 'النوم', 'نصف الليل'];
-  static const _ids = [
-    'agpeya-prime', 'agpeya-terce', 'agpeya-sext', 'agpeya-none',
-    'agpeya-vespers', 'agpeya-compline', 'agpeya-night1',
-  ];
+  /// كل ساعات الأجبية من الريجستري نفسه، مش قايمة مكتوبة بالإيد:
+  /// باكر، الثالثة، السادسة، التاسعة، الغروب، النوم، الستار، نصف الليل ١/٢/٣.
+  static final List<ContentEntry> _hourEntries =
+      ContentRegistry.byId('agpeya').entries;
+  static List<String> get _ids => [for (final e in _hourEntries) e.id];
+  static List<String> get _labels =>
+      [for (final e in _hourEntries) _shortLabel(e.title)];
+
+  /// اسم مختصر للشيبس: «صلاة الساعة الثالثة» ← «الثالثة»،
+  /// «نصف الليل: الخدمة الثانية» ← «نصف الليل ٢».
+  static String _shortLabel(String title) {
+    if (title.startsWith('نصف الليل')) {
+      const ord = {'الأولى': '١', 'الثانية': '٢', 'الثالثة': '٣'};
+      for (final e in ord.entries) {
+        if (title.contains(e.key)) return 'نصف الليل ${e.value}';
+      }
+      return 'نصف الليل';
+    }
+    return title.replaceFirst('صلاة ', '').replaceFirst('الساعة ', '');
+  }
 
   late int _hour = widget.startHour;
   List<(String, String, int)> _rows = const [];
@@ -211,8 +227,16 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
   }
 
   // ── الصوت: نفس مشغّل الأجبية المشترك اللي الشاشة القديمة كانت بتستخدمه ──
-  /// القارئ الافتراضي = أول قارئ في الشاشة القديمة (برسوم القمص إسحق).
-  static const _reader = 'برسوم القمص إسحق';
+  /// القارئ اللي المستخدم اختاره (نفس اختيار الشاشة القديمة) — مش قارئ ثابت.
+  String get _reader {
+    final n = _p.readerName;
+    if (n.isNotEmpty && kAgpeyaReaderSlug.containsKey(n)) return n;
+    return kAgpeyaReaderSlug.keys.first;
+  }
+
+  /// القارئ مالوش تسجيل للساعة دي → بنفتح اختيار القارئ بدل ما نختار من عندنا.
+  void _openReaderSheet() =>
+      showAgpeyaReaderSheet(context, onChanged: () => setState(() {}));
 
   AgpeyaPlayer get _p => AgpeyaPlayer.instance;
 
@@ -235,7 +259,8 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
     if (url == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مفيش تسجيل للساعة دي')));
+          SnackBar(content: Text('مفيش تسجيل للساعة دي بصوت $_reader — اختار قارئ تاني')));
+      _openReaderSheet();
       return;
     }
     await AgpeyaTimings.load();
@@ -265,13 +290,15 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
         return V3Agpeya(
           hours: _labels,
           selectedHour: _hour,
-          hourTitle: 'صلاة الساعة ${_labels[_hour]}',
+          hourTitle: _agpeyaEntry(_ids[_hour])?.title ?? _labels[_hour],
           // سطر تحت العنوان: وصف العنصر نفسه، وإلا عدد الأجزاء الحقيقي.
           hourSub: _loading
               ? 'بيتحمّل…'
               : (_agpeyaEntry(_ids[_hour])?.subtitle ??
                   arCount(_rows.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزء')),
           fullDuration: dur.inMilliseconds > 0 ? ltr(_mmss(dur)) : '',
+          reader: _reader,
+          onReader: _openReaderSheet,
           rows: _rows,
           playing: mine && _p.playing.value,
           nowPos: _mmss(pos),
@@ -839,10 +866,14 @@ class V3ModulePage extends StatelessWidget {
 
 // ───────────────────────────────────────────────────────────── القارئ
 class V3ReaderPage extends StatefulWidget {
-  const V3ReaderPage({super.key, required this.bookIndex, required this.chapter});
+  const V3ReaderPage(
+      {super.key, required this.bookIndex, required this.chapter, this.startVerse = 0});
 
   final int bookIndex;
   final int chapter;
+
+  /// رقم الآية اللي الصفحة تفتح عليها وتبقى مختارة (١ = أول آية، 0 = مفيش).
+  final int startVerse;
 
   @override
   State<V3ReaderPage> createState() => _V3ReaderPageState();
@@ -864,6 +895,18 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   /// الآية المختارة بالضغط في القارئ (رقمها من ١) — null = مفيش اختيار.
   int? _selVerse;
+
+  /// مفاتيح الآيات + كونترولر السكرول: القفز لآية جاية من نتيجة بحث/مرجع.
+  final Map<int, GlobalKey> _verseKeys = {};
+
+  /// مفتاح ثابت لكل آية (بيتعمل مرة واحدة لكل رقم).
+  Map<int, GlobalKey> get _verseKeysAll {
+    for (var v = 1; v <= _verses.length; v++) {
+      _verseKeys.putIfAbsent(v, () => GlobalKey());
+    }
+    return _verseKeys;
+  }
+  final ScrollController _readerScroll = ScrollController();
 
   /// ألوان التلوين المحفوظة للإصحاح اللي على الشاشة.
   Map<int, String> get _highlightMap {
@@ -918,11 +961,38 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // التلوين المحفوظ يترجع في الذاكرة عشان يبان على الآيات فورًا.
     Highlights.load();
     _track = _trackFor(_book, _chapter);
+    // فتح على آية معيّنة (نتيجة بحث): تتعلّم عليها وتتظلل وتنزل لها.
+    if (widget.startVerse > 0) {
+      _selVerse = widget.startVerse;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToVerse(widget.startVerse));
+    }
+  }
+
+  /// بينزل للآية المطلوبة. الليستة بتبني الآيات اللي على الشاشة بس، فلو الآية
+  /// لسه مش مبنية بننزل شاشة شاشة لحد ما تتبني وبعدها بنظبّطها في النص.
+  void _jumpToVerse(int v, [int attempt = 0]) {
+    if (!mounted) return;
+    final ctx = _verseKeys[v]?.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          alignment: 0.12,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOut);
+      return;
+    }
+    if (attempt > 60 || !_readerScroll.hasClients) return;
+    final pos = _readerScroll.position;
+    final next = (pos.pixels + pos.viewportDimension * 0.9)
+        .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    if (next <= pos.pixels) return;
+    _readerScroll.jumpTo(next);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToVerse(v, attempt + 1));
   }
 
   @override
   void dispose() {
     // سايب الصفحة = الصوت يقف (مفيش تشغيل في الخلفية في الواجهة الجديدة).
+    _readerScroll.dispose();
     _audio?.stop();
     super.dispose();
   }
@@ -1171,6 +1241,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onFont: () => showV3FontSheet(context),
       // اختيار آية بالضغط + شريط أدوات صغير (تلوين/تفسير/نسخ).
       selectedVerse: _selVerse,
+      verseKeys: _verseKeysAll,
+      controller: _readerScroll,
       onVerseTap: (v) => setState(() => _selVerse = _selVerse == v ? null : v),
       highlights: _highlightMap,
       onHighlight: _pickHighlight,

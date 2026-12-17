@@ -92,7 +92,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shoot(WidgetTester tester, Widget screen, String name,
-      {Future<void> Function()? setup}) async {
+      {Future<void> Function()? setup, int extraPumps = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
     m.setMockMethodCallHandler(
@@ -111,6 +111,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 400));
     });
     await tester.pump(const Duration(milliseconds: 250));
+    for (var i = 0; i < extraPumps; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
   }
@@ -544,6 +547,18 @@ void main() {
 
   testWidgets('live_agpeya', (t) async {
     await shoot(t, const V3AgpeyaPage(), 'live_agpeya');
+  });
+
+  // كل ساعات الأجبية (بما فيها الستار ونصف الليل ٢ و٣) + القارئ المختار.
+  testWidgets('agpeya_all_hours', (t) async {
+    await shoot(t, const V3AgpeyaPage(startHour: 7), 'agpeya_all_hours');
+  });
+
+  // فتح القارئ على آية جاية من نتيجة بحث (يوحنا ٨:٣١).
+  testWidgets('reader_verse_jump', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8, startVerse: 31),
+        'reader_verse_jump',
+        extraPumps: 60);
   });
 
   testWidgets('live_readings', (t) async {

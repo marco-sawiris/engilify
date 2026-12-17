@@ -16,6 +16,10 @@ class V3Agpeya extends StatelessWidget {
   final String totalPos;
   final double progress;
 
+  /// القارئ المختار اللي الصوت هيشتغل بيه — والضغط عليه بيفتح اختيار القارئ.
+  final String reader;
+  final VoidCallback? onReader;
+
   /// الأفعال (فاضي = العنصر مش بيتضغط).
   final VoidCallback? onBack;
   final ValueChanged<int>? onHour;
@@ -38,6 +42,8 @@ class V3Agpeya extends StatelessWidget {
     this.nowPos = '04:12',
     this.totalPos = '18:24',
     this.progress = 0.23,
+    this.reader = '',
+    this.onReader,
     this.onBack,
     this.onHour,
     this.onPlay,
@@ -100,6 +106,28 @@ class V3Agpeya extends StatelessWidget {
                       Text(hourTitle, style: V3.ui(21, FontWeight.w800, V3.ink)),
                       const SizedBox(height: 6),
                       Text(hourSub, style: V3.ui(11.5, FontWeight.w500, V3.ink2)),
+                      if (reader.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Center(
+                          child: V3Pressable(
+                            onTap: onReader,
+                            builder: (p) => Container(
+                              padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
+                              decoration: V3Claude.row(radius: 14, pressed: p),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                const Icon(Icons.record_voice_over_rounded,
+                                    size: 13, color: V3.cyan),
+                                const SizedBox(width: 5),
+                                Text('القارئ: $reader',
+                                    style: V3.ui(11, FontWeight.w600, V3.ink2)),
+                                const SizedBox(width: 3),
+                                const Icon(Icons.expand_more_rounded,
+                                    size: 15, color: V3.ink3),
+                              ]),
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       V3Claude(
                         text: 'تشغيل الصلاة كاملة بصوت مسموع',

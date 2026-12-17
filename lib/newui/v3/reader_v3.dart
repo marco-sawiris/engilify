@@ -62,6 +62,8 @@ class V3Reader extends StatelessWidget {
     this.onCopy,
     this.navActive = 1,
     this.onNav,
+    this.verseKeys = const {},
+    this.controller,
   });
 
   /// الأفعال (فاضي = العنصر مش بيتضغط).
@@ -84,6 +86,11 @@ class V3Reader extends StatelessWidget {
   final VoidCallback? onCopy;
   final int navActive;
   final ValueChanged<int>? onNav;
+
+  /// مفاتيح الآيات — بتستخدمها الشاشة عشان تقفز لآية معيّنة (نتيجة بحث/مرجع).
+  final Map<int, GlobalKey> verseKeys;
+  /// كونترولر سكرول الآيات (القفز لآية بيحرّكه).
+  final ScrollController? controller;
 
   /// ترتيب الأصوات: الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢).
   /// الترتيب من الاسم المعروض نفسه، والاسمين اللي بنفس الطول بيفضلوا بترتيبهم
@@ -146,6 +153,7 @@ class V3Reader extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
+                controller: controller,
                 padding: EdgeInsets.fromLTRB(18, 4, 18, voices.length > 1 ? 132 : 96),
                 children: [
                   Row(children: [
@@ -194,6 +202,7 @@ class V3Reader extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: onVerseTap == null ? null : () => onVerseTap!(i + 1),
                           child: AnimatedContainer(
+                          key: verseKeys[i + 1],
                           duration: const Duration(milliseconds: 220),
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),

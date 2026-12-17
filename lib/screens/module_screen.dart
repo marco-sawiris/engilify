@@ -1057,71 +1057,10 @@ class _EntryScreenState extends State<EntryScreen> {
 
   /// قايمة القرّاء: التبديل بيحافظ على نفس الصلاة ونفس الموضع.
   /// القراء مرتبين بطول الاسم المعروض: الأقصر الأول.
-  static List<String> _readersByLength() {
-    final names = kAgpeyaReaderSlug.keys.toList();
-    final order = <String, int>{for (var i = 0; i < names.length; i++) names[i]: i};
-    names.sort((a, b) {
-      final byLen = a.length.compareTo(b.length);
-      if (byLen != 0) return byLen;
-      return (order[a] ?? 0).compareTo(order[b] ?? 0);
-    });
-    return names;
-  }
+  static List<String> _readersByLength() => agpeyaReadersByLength();
 
-  void _showReaderSheet() {
-    final p = AgpeyaPlayer.instance;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
-      builder: (ctx) => GlassSheet(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('قارئ الصلاة',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                const Text('التبديل بيحافظ على نفس الصلاة ونفس الموضع اللي واقف فيه.',
-                    style: TextStyle(color: Colors.white60, fontSize: 12)),
-                const SizedBox(height: 8),
-                // الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢)، والاسمين
-                // اللي بنفس الطول بيفضلوا بترتيبهم الأصلي.
-                for (final name in _readersByLength())
-                  DecoratedBox(
-                    decoration: V3Claude.row(radius: 16),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: ListTile(
-                        dense: true,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                        leading: ReaderAvatar(name: name, size: 34),
-                        title: Text(name,
-                            style: TextStyle(
-                                color: name == p.readerName ? cyan : Colors.white,
-                                fontSize: 15,
-                                fontWeight: name == p.readerName ? FontWeight.w800 : FontWeight.w500)),
-                        trailing: name == p.readerName
-                            ? const Icon(Icons.check_rounded, color: cyan, size: 18)
-                            : null,
-                        onTap: () async {
-                          Navigator.pop(ctx);
-                          await p.switchReader(name);
-                          if (mounted) setState(() {});
-                        },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  void _showReaderSheet() =>
+      showAgpeyaReaderSheet(context, onChanged: () => setState(() {}));
 
   /// الضغط على جزء بينقل الصوت لبدايته — على التقدير من نص الجزء —
   /// ولو مفيش صوت شغال بيبدأ يقرأ من الجزء ده (زي الإنجيل).
@@ -2030,4 +1969,73 @@ class _V3TopBar extends StatelessWidget {
           ...actions,
         ]),
       );
+}
+
+/// القرّاء مرتبين بطول الاسم المعروض: الأقصر الأول (ماركو ١٧/١٢).
+/// الترتيب من الاسم نفسه مش من الـid، والاسمين اللي بنفس الطول بيفضلوا
+/// بترتيبهم الأصلي عشان مايتنقلوش مع كل رسم.
+List<String> agpeyaReadersByLength() {
+  final names = kAgpeyaReaderSlug.keys.toList();
+  final order = <String, int>{for (var i = 0; i < names.length; i++) names[i]: i};
+  names.sort((a, b) {
+    final byLen = a.length.compareTo(b.length);
+    if (byLen != 0) return byLen;
+    return (order[a] ?? 0).compareTo(order[b] ?? 0);
+  });
+  return names;
+}
+
+void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
+  final p = AgpeyaPlayer.instance;
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.35),
+    builder: (ctx) => GlassSheet(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('قارئ الصلاة',
+                  style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              const Text('التبديل بيحافظ على نفس الصلاة ونفس الموضع اللي واقف فيه.',
+                  style: TextStyle(color: Colors.white60, fontSize: 12)),
+              const SizedBox(height: 8),
+              // الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢)، والاسمين
+              // اللي بنفس الطول بيفضلوا بترتيبهم الأصلي.
+              for (final name in agpeyaReadersByLength())
+                DecoratedBox(
+                  decoration: V3Claude.row(radius: 16),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      leading: ReaderAvatar(name: name, size: 34),
+                      title: Text(name,
+                          style: TextStyle(
+                              color: name == p.readerName ? cyan : Colors.white,
+                              fontSize: 15,
+                              fontWeight: name == p.readerName ? FontWeight.w800 : FontWeight.w500)),
+                      trailing: name == p.readerName
+                          ? const Icon(Icons.check_rounded, color: cyan, size: 18)
+                          : null,
+                      onTap: () async {
+                        Navigator.pop(ctx);
+                        await p.switchReader(name);
+                        onChanged?.call();
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

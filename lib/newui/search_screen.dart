@@ -127,7 +127,10 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                         return V3Pressable(
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => V3ReaderPage(bookIndex: h.book, chapter: h.chapter),
+                              builder: (_) => V3ReaderPage(
+                                  bookIndex: h.book,
+                                  chapter: h.chapter,
+                                  startVerse: h.verse),
                             ),
                           ),
                           builder: (pressed) => Container(
