@@ -777,11 +777,11 @@ class V3Home extends StatelessWidget {
                     Row(children: [
                       for (var c = 0; c < 2; c++) ...[
                         Expanded(
-                          child: GestureDetector(
+                          child: V3Pressable(
                             onTap: onSection == null
                                 ? null
                                 : () => onSection!(r * 2 + c),
-                            child: _SectionCard(_sections[r * 2 + c]),
+                            builder: (p) => _SectionCard(_sections[r * 2 + c]),
                           ),
                         ),
                         if (c == 0) const SizedBox(width: 10),
@@ -793,11 +793,11 @@ class V3Home extends StatelessWidget {
                   Text('تابع الاستماع والقراءة',
                       style: V3.ui(15, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 8),
-                  GestureDetector(
+                  V3Pressable(
                     onTap: onContinue,
-                    child: Container(
+                    builder: (p) => Container(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                    decoration: V3Claude.shell(radius: 18),
+                    decoration: V3Claude.shell(radius: 18, pressed: p),
                     child: Row(children: [
                       V3ClaudeRound(Icons.play_arrow_rounded,
                           size: 38, onTap: onContinue),
