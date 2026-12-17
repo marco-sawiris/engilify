@@ -1410,6 +1410,18 @@ void main() {
     FlutterError.onError = prevOnError;
   });
 
+  // السنكسار: بيفتح بمدخلات اليوم الحقيقية (مش فاضي).
+  testWidgets('synaxarium_page', (t) async {
+    await shoot(t, const V3SynaxariumPage(), 'synaxarium_page', settleMs: 900);
+  });
+
+  // موديول «التقويم القبطي»: كان بيفتح فاضي، بقى يفتح شاشته الحقيقية.
+  testWidgets('module_calendar', (t) async {
+    await shoot(t, V3ModulePage(module: ContentRegistry.byId('calendar')),
+        'module_calendar',
+        settleMs: 700);
+  });
+
   // اختيار القارئ قبل أول تشغيل: بيتحفظ ويظهر، مش بيرجع لبرسوم.
   testWidgets('agpeya_reader_before_play', (t) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

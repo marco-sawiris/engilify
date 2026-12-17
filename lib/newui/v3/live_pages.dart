@@ -15,6 +15,7 @@ import '../../highlights.dart';
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
+import '../../screens/coptic_screens.dart' show CopticCalendarScreen;
 import '../../screens/module_screen.dart'
     show EntryScreen, showAgpeyaReaderSheet;
 import '../../tracks.dart';
@@ -34,6 +35,7 @@ import 'font_sheet_v3.dart';
 import 'more_v3.dart';
 import 'reader_v3.dart';
 import 'readings_v3.dart';
+import 'coptic_v3.dart' show V3Synaxarium;
 import 'v3.dart';
 
 /// الصفحات الحقيقية للشكل الجديد: كل رقم ونص هنا جاي من حالة التطبيق أو من
@@ -166,7 +168,7 @@ class _V3HomePageState extends State<V3HomePage> {
             case 1:
               _push(context, const V3AgpeyaPage());
             case 2:
-              _push(context, const V3ReadingsPage(tab: 0));
+              _push(context, const V3SynaxariumPage());
             default:
               _push(context, const KatamerosNxScreen());
           }
@@ -394,7 +396,7 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
       readings: rows,
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
-      onSaint: () => _push(context, const KatamerosNxScreen()),
+      onSaint: () => _push(context, const V3SynaxariumPage()),
       onSearch: () => _push(context, const SearchNxScreen()),
       onBookmarks: () => _push(context, const V3BookmarksPage()),
       onReading: (_) => _push(context, const KatamerosNxScreen()),
@@ -405,6 +407,45 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
 }
 
 // ───────────────────────────────────────────── التنقل السفلي الموحّد
+/// السنكسار: مدخلات اليوم من نفس مصدر القراءات، مع إمكانية فتح قديس واحد.
+class V3SynaxariumPage extends StatefulWidget {
+  const V3SynaxariumPage({super.key, this.only});
+
+  /// عنوان قديس معيّن (من شاشة القراءات) — فاضي = كل سنكسار اليوم.
+  final String? only;
+
+  @override
+  State<V3SynaxariumPage> createState() => _V3SynaxariumPageState();
+}
+
+class _V3SynaxariumPageState extends State<V3SynaxariumPage> {
+  List<(String, String)> _entries = const [];
+  String _datePill = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _datePill = '${now.day} ${_months[now.month - 1]}';
+    DailyReadingsStore.forDate(now).then((d) {
+      if (!mounted) return;
+      final all = d?.synaxariumEntries ?? const <(String, String)>[];
+      final only = widget.only;
+      setState(() {
+        _entries = only == null || only.isEmpty
+            ? all
+            : all.where((e) => e.$1.contains(only)).toList();
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => V3Synaxarium(
+        datePill: _datePill,
+        entries: _entries,
+      );
+}
+
 class V3NavRoute {
   const V3NavRoute._();
 
@@ -921,8 +962,19 @@ class V3ModulePage extends StatelessWidget {
 
   final ContentModule module;
 
+  /// الموديولات دي مالهاش مدخلات في السجل (محتواها بيتحسب من اليوم)، فكانت
+  /// بتفتح فاضية. بنوجّهها لشاشتها الحقيقية.
+  static Widget? _realScreen(String id) => switch (id) {
+        'calendar' => const CopticCalendarScreen(),
+        'readings' => const V3ReadingsPage(tab: 0),
+        'synaxarium' => const V3SynaxariumPage(),
+        _ => null,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final real = _realScreen(module.id);
+    if (real != null) return real;
     final rows = <(String, String, bool)>[
       for (final e in module.entries)
         (
