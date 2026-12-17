@@ -184,11 +184,11 @@ class V3Module extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < rows.length; i++) ...[
-                    GestureDetector(
+                    V3Pressable(
                       onTap: onItem == null ? null : () => onItem!(i),
-                      child: Container(
+                      builder: (p) => Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      decoration: V3Claude.row(radius: 16, pressed: p),
                       child: Row(children: [
                         Container(
                           width: 28,
