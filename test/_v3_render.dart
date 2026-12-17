@@ -875,6 +875,8 @@ void main() {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
         const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
     SharedPreferences.setMockInitialValues({});
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
@@ -894,13 +896,23 @@ void main() {
     });
     await t.pump();
 
-    TextStyle verseStyle() {
-      final rt = t.widgetList<RichText>(find.byType(RichText)).firstWhere((w) {
+    // نص الآية هو أطول RichText على الشاشة — مش عنوان الهيدر (خط ثابت).
+    RichText longestRichText() {
+      RichText? best;
+      var bestLen = 0;
+      for (final w in t.widgetList<RichText>(find.byType(RichText))) {
         final ts = w.text;
-        return ts is TextSpan && (ts.text ?? '').isNotEmpty;
-      });
-      return (rt.text as TextSpan).style!;
+        if (ts is! TextSpan) continue;
+        final n = (ts.text ?? '').length;
+        if (n > bestLen) {
+          bestLen = n;
+          best = w;
+        }
+      }
+      return best!;
     }
+
+    TextStyle verseStyle() => (longestRichText().text as TextSpan).style!;
 
     final base = verseStyle();
     await t.runAsync(() async {
@@ -925,10 +937,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
     await t.pump();
-    final ts = (t.widgetList<RichText>(find.byType(RichText)).firstWhere((w) {
-      final s = w.text;
-      return s is TextSpan && (s.text ?? '').isNotEmpty;
-    }).text as TextSpan);
+    final ts = (longestRichText().text as TextSpan);
     expect((ts.text ?? '').contains('\u064B') || (ts.text ?? '').contains('\u064F'),
         isFalse,
         reason: 'إطفاء التشكيل لازم يشيل الحركات من النص');
