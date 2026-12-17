@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart' show PlayerState;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../agpeya_player.dart';
 import '../../audio.dart';
@@ -9,15 +10,16 @@ import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
+import '../../highlights.dart';
 import '../../hosted_audio.dart' show agpeyaUrlFor;
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../screens/module_screen.dart' show EntryScreen;
 import '../../tracks.dart';
-import '../../screens/reader_screen.dart';
 import '../katameros_screen.dart';
 import '../module_screen.dart';
 import '../search_screen.dart';
+import 'verse_sheets_v3.dart';
 import '../../listen_stats.dart';
 import 'agpeya_read_v3.dart';
 import 'agpeya_v3.dart';
@@ -622,23 +624,6 @@ class V3StatsPage extends StatelessWidget {
 class V3PlanPage extends StatelessWidget {
   const V3PlanPage({super.key});
 
-  /// «ابدأ الخطة» بيفتح أول يوم لسه ما اتقراش في القارئ الجديد.
-  void _start(BuildContext context, ReadingPlan plan) {
-    PlanDay? next;
-    for (final d in plan.days) {
-      if (!AppState.isPlanDayDone(plan.id, d.day)) {
-        next = d;
-        break;
-      }
-    }
-    final day = next ?? (plan.days.isEmpty ? null : plan.days.first);
-    if (day == null || day.refs.isEmpty) return;
-    _push(
-      context,
-      V3ReaderPage(bookIndex: day.refs.first.book, chapter: day.refs.first.chapter),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     Plans.build();
@@ -646,11 +631,129 @@ class V3PlanPage extends StatelessWidget {
     return V3Plan(
       plans: [for (final p in plans) (p.title, p.subtitle, p.total)],
       onItem: (i) {
-        if (i >= 0 && i < plans.length) _start(context, plans[i]);
+        if (i >= 0 && i < plans.length) _push(context, V3PlanDaysPage(plan: plans[i]));
       },
       onBack: () => Navigator.maybePop(context),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+/// قايمة أيام الخطة: يوم ١، يوم ٢… كل يوم بيفتح القارئ على أول إصحاح فيه،
+/// واللي اتقرأ عليه علامة، وتقدر تعلمه أو تشيل العلامة.
+class V3PlanDaysPage extends StatefulWidget {
+  final ReadingPlan plan;
+  const V3PlanDaysPage({super.key, required this.plan});
+
+  @override
+  State<V3PlanDaysPage> createState() => _V3PlanDaysPageState();
+}
+
+class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
+  late final List<bool> _done = [
+    for (final d in widget.plan.days) AppState.isPlanDayDone(widget.plan.id, d.day)
+  ];
+
+  int? get _next {
+    for (var i = 0; i < _done.length; i++) {
+      if (!_done[i]) return i;
+    }
+    return null;
+  }
+
+  /// أرقام الواجهة لاتينية (زي باقي v3): «متى ١» تبقى «متى 1».
+  String _western(String t) => t.replaceAllMapped(
+      RegExp('[٠-٩]'), (m) => '${'٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]!)}');
+
+  void _open(int i) {
+    final d = widget.plan.days[i];
+    if (d.refs.isEmpty) return;
+    _push(context, V3ReaderPage(bookIndex: d.refs.first.book, chapter: d.refs.first.chapter));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = _done.where((x) => x).length;
+    final next = _next;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
+              child: Row(children: [
+                V3IconBtn(Icons.chevron_left_rounded, onTap: () => Navigator.maybePop(context)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(widget.plan.title, style: V3.ui(16, FontWeight.w800, V3.ink)),
+                    Text('${widget.plan.total} يوم · $n اتقرأوا',
+                        style: V3.ui(11, FontWeight.w500, V3.ink2)),
+                  ]),
+                ),
+              ]),
+            ),
+            if (next != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: V3Claude(
+                    text: 'كمّل من يوم ${uiNum(widget.plan.days[next].day)}',
+                    icon: Icons.play_arrow_rounded,
+                    height: 36,
+                    onTap: () => _open(next),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+                itemCount: widget.plan.days.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (_, i) {
+                  final d = widget.plan.days[i];
+                  final done = _done[i];
+                  return V3Pressable(
+                    onTap: () => _open(i),
+                    builder: (p) => Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      decoration: V3Claude.shell(radius: 18, pressed: p),
+                      child: Row(children: [
+                        Text('يوم ${uiNum(d.day)}',
+                            style: V3.ui(13, FontWeight.w800, done ? V3.cyan : V3.ink)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(_western(d.label),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: V3.ui(12, FontWeight.w500, V3.ink2)),
+                        ),
+                        const SizedBox(width: 8),
+                        V3Pressable(
+                          onTap: () {
+                            setState(() => _done[i] = !_done[i]);
+                            AppState.togglePlanDay(widget.plan.id, d.day);
+                          },
+                          builder: (q) => Icon(
+                            done ? Icons.check_circle_rounded : Icons.circle_outlined,
+                            size: 20,
+                            color: done ? V3.cyan : V3.ink2,
+                          ),
+                        ),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -759,6 +862,46 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   List<int>? _estStarts;
   int _estKey = -1;
 
+  /// الآية المختارة بالضغط في القارئ (رقمها من ١) — null = مفيش اختيار.
+  int? _selVerse;
+
+  /// ألوان التلوين المحفوظة للإصحاح اللي على الشاشة.
+  Map<int, String> get _highlightMap {
+    final pre = '$_book:$_chapter:';
+    final out = <int, String>{};
+    for (final e in Highlights.map.value.entries) {
+      if (e.key.startsWith(pre)) {
+        final v = int.tryParse(e.key.substring(pre.length));
+        if (v != null) out[v] = e.value;
+      }
+    }
+    return out;
+  }
+
+  void _pickHighlight() {
+    final v = _selVerse;
+    if (v == null) return;
+    showV3HighlightSheet(
+      context,
+      current: _highlightMap[v],
+      onPick: (color) {
+        Highlights.set([Highlights.key(_book, _chapter, v)], color);
+        setState(() {});
+      },
+    );
+  }
+
+  void _copyVerse() {
+    final v = _selVerse;
+    if (v == null) return;
+    final verses = _verses;
+    if (v < 1 || v > verses.length) return;
+    Clipboard.setData(ClipboardData(text: verses[v - 1]));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('اتنسخت الآية'), duration: Duration(seconds: 2)),
+    );
+  }
+
   List<String> get _verses {
     final ch = Bible.books[_book].chapters;
     if (_chapter - 1 < 0 || _chapter - 1 >= ch.length) return const [];
@@ -772,6 +915,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     super.initState();
     // أي صوت شغال من شاشة تانية يتوقف: الصوت لازم يكون هو اللي على الشاشة.
     ReaderAudio.instance.stop();
+    // التلوين المحفوظ يترجع في الذاكرة عشان يبان على الآيات فورًا.
+    Highlights.load();
     _track = _trackFor(_book, _chapter);
   }
 
@@ -950,6 +1095,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     _audio = null;
     setState(() {
       _chapter = chapter;
+      _selVerse = null;
       _pos = Duration.zero;
       _dur = Duration.zero;
       _playing = false;
@@ -1019,13 +1165,18 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       voiceFallback: _voiceFallback,
       voice: _effective,
       onVoice: _pickVoice,
-      onCommentary: () => _push(
-        context,
-        ReaderScreen(bookIndex: _book, chapter: _chapter),
-      ),
-      onHighlight: () => _push(context, const V3BookmarksPage()),
+      // التفسير بقى بواجهة v3 جوه شيت، مش الشاشة القديمة.
+      onCommentary: () => showV3CommentarySheet(context, bookIndex: _book, chapter: _chapter),
       // شيت الخط الجديد (حجم/عائلة/وزن/تشكيل) — بيغيّر النص وانت لسه فاتحه.
       onFont: () => showV3FontSheet(context),
+      // اختيار آية بالضغط + شريط أدوات صغير (تلوين/تفسير/نسخ).
+      selectedVerse: _selVerse,
+      onVerseTap: (v) => setState(() => _selVerse = _selVerse == v ? null : v),
+      highlights: _highlightMap,
+      onHighlight: _pickHighlight,
+      onCommentaryVerse: () =>
+          showV3CommentarySheet(context, bookIndex: _book, chapter: _chapter, verse: _selVerse),
+      onCopy: _copyVerse,
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
     );

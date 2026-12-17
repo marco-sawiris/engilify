@@ -28,6 +28,9 @@ import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/hub.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/search_screen.dart';
+import 'package:engilify/newui/v3/verse_sheets_v3.dart';
+import 'package:engilify/highlights.dart';
+import 'package:engilify/reading_plan.dart';
 import 'package:engilify/newui/widgets.dart';
 import 'package:engilify/newui/v3/v3.dart' show formatRef;
 import 'package:engilify/tracks.dart';
@@ -1087,6 +1090,84 @@ void main() {
         'live_reader_fallback', setup: () async {
       AppState.setBibleVoice('د. عادل نصحي');
     });
+  });
+
+
+  // ── اختيار آية بالضغط + شريط تلوين/تفسير/نسخ ──
+  testWidgets('reader_verse_selected', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3ReaderPage(bookIndex: 42, chapter: 8)));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await t.pump(const Duration(milliseconds: 250));
+    final verse =
+        find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText().contains('حَضَرَ')).first;
+    await t.tap(verse);
+    await t.pump(const Duration(milliseconds: 320));
+    t.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/reader_verse_selected.png'));
+  });
+
+  // ── آية ملونة محفوظة بترجع تبان لما تفتح الإصحاح تاني ──
+  testWidgets('reader_highlighted', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({'highlights_v1': '{"42:8:2":"cyan"}'});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      Highlights.load();
+      await t.pumpWidget(host(const V3ReaderPage(bookIndex: 42, chapter: 8)));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await t.pump(const Duration(milliseconds: 250));
+    t.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/reader_highlighted.png'));
+  });
+
+  test('highlight_persists_across_restart', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.init();
+    Highlights.set([Highlights.key(42, 8, 2)], 'violet');
+    expect(Highlights.map.value['42:8:2'], 'violet');
+    Highlights.map.value = {};
+    Highlights.load();
+    expect(Highlights.map.value['42:8:2'], 'violet',
+        reason: 'التلوين لازم يرجع بعد ما التطبيق يقفل ويفتح');
+    print('HIGHLIGHT_PERSIST|${Highlights.map.value['42:8:2']}');
+  });
+
+  testWidgets('commentary_sheet', (t) async {
+    await shoot(t, const V3CommentarySheet(bookIndex: 42, chapter: 8), 'commentary_sheet');
+  });
+
+  testWidgets('plan_days', (t) async {
+    await shoot(
+        t,
+        Builder(builder: (_) {
+          Plans.build();
+          return V3PlanDaysPage(plan: Plans.all.first);
+        }),
+        'plan_days');
   });
 
   testWidgets('splash', (t) async {

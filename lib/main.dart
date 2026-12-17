@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'highlights.dart';
 import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
 
@@ -130,6 +131,7 @@ class _BootState extends State<_Boot> {
     });
     try {
       await AppState.init();
+      Highlights.load();
       await Bible.load();
       await tone.timeout(Duration(milliseconds: _clipMs + 2000), onTimeout: () {});
       await Future<void>.delayed(const Duration(seconds: 1));

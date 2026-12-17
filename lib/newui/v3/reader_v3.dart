@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../highlights.dart' show kHighlightColors;
 import 'v3.dart';
 
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
@@ -53,6 +54,11 @@ class V3Reader extends StatelessWidget {
     this.onCommentary,
     this.onHighlight,
     this.onFont,
+    this.selectedVerse,
+    this.onVerseTap,
+    this.highlights = const {},
+    this.onCommentaryVerse,
+    this.onCopy,
     this.navActive = 1,
     this.onNav,
   });
@@ -66,6 +72,15 @@ class V3Reader extends StatelessWidget {
   final VoidCallback? onCommentary;
   final VoidCallback? onHighlight;
   final VoidCallback? onFont;
+
+  /// الآية المختارة بالضغط (رقمها من ١) — null يعني مفيش اختيار.
+  final int? selectedVerse;
+  final ValueChanged<int>? onVerseTap;
+
+  /// ألوان التلوين المحفوظة للإصحاح ده: رقم الآية → اسم اللون.
+  final Map<int, String> highlights;
+  final VoidCallback? onCommentaryVerse;
+  final VoidCallback? onCopy;
   final int navActive;
   final ValueChanged<int>? onNav;
 
@@ -74,6 +89,41 @@ class V3Reader extends StatelessWidget {
     final v = voice;
     if (v == null || !voices.contains(v)) return voices;
     return [v, ...voices.where((x) => x != v)];
+  }
+
+  /// خلفية الآية: التلوين المحفوظ، أو الآية المختارة، أو الآية الشغالة في الصوت.
+  Color _tileTint(int v) {
+    if (selectedVerse == v) return V3.cyan.withValues(alpha: 0.16);
+    final c = kHighlightColors[highlights[v]];
+    if (c != null) return c.withValues(alpha: 0.20);
+    if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.10);
+    return Colors.transparent;
+  }
+
+  Color _tileBorder(int v) {
+    if (selectedVerse == v) return V3.cyan.withValues(alpha: 0.85);
+    final c = kHighlightColors[highlights[v]];
+    if (c != null) return c.withValues(alpha: 0.55);
+    if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.45);
+    return Colors.transparent;
+  }
+
+  /// شريط صغير بيطلع مع اختيار آية: تلوين / تفسير / نسخ.
+  Widget _verseBar() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: V3Claude.row(radius: 18),
+      child: Row(children: [
+        V3Claude(text: 'تلوين', icon: Icons.brush_rounded, height: 34, onTap: onHighlight),
+        const SizedBox(width: 8),
+        V3Claude(text: 'تفسير', icon: Icons.menu_book_rounded, height: 34, onTap: onCommentaryVerse),
+        const SizedBox(width: 8),
+        V3Claude(text: 'نسخ', icon: Icons.copy_rounded, height: 34, onTap: onCopy),
+        const Spacer(),
+        Text('آية ${isolateDigits('$selectedVerse')}', style: V3.ui(11, FontWeight.w700, V3.cyan)),
+      ]),
+    );
   }
 
   @override
@@ -91,9 +141,6 @@ class V3Reader extends StatelessWidget {
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
-                    const SizedBox(width: 8),
-                    // زرار الخط ثابت فوق في هيدر القراءة — ظاهر من غير سكرول.
-                    V3Claude(text: 'الخط', icon: Icons.text_fields_rounded, height: 34, onTap: onFont),
                     const Spacer(),
                     V3PillHead(title: book, sub: 'الأصحاح ${isolateDigits('$chapter')}', sound: true),
                     const Spacer(),
@@ -105,6 +152,13 @@ class V3Reader extends StatelessWidget {
                         iconSize: 19,
                         color: bookmarked ? V3.cyan : V3.ink2),
 
+                  ]),
+                  const SizedBox(height: 10),
+                  // أدوات القراءة ثابتة في الهيدر: الخط والتفسير ظاهرين من غير سكرول.
+                  Row(children: [
+                    V3Claude(text: 'الخط', icon: Icons.text_fields_rounded, height: 34, onTap: onFont),
+                    const SizedBox(width: 8),
+                    V3Claude(text: 'التفسير', icon: Icons.menu_book_rounded, height: 34, onTap: onCommentary),
                   ]),
                   const SizedBox(height: 12),
                   // شريط الأصحاحات بشكل كلود
@@ -127,19 +181,19 @@ class V3Reader extends StatelessWidget {
                       Text('$book $chapter', style: V3.ui(16, FontWeight.w800, V3.ink)),
                       const SizedBox(height: 10),
                       for (var i = 0; i < verses.length; i++)
-                        AnimatedContainer(
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onVerseTap == null ? null : () => onVerseTap!(i + 1),
+                          child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                           decoration: BoxDecoration(
-                            color: i == activeVerse
-                                ? V3.cyan.withValues(alpha: 0.10)
-                                : Colors.transparent,
+                            color: _tileTint(i + 1),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: i == activeVerse
-                                  ? V3.cyan.withValues(alpha: 0.45)
-                                  : Colors.transparent,
+                              color: _tileBorder(i + 1),
+                              width: selectedVerse == i + 1 ? 1.4 : 1.0,
                             ),
                           ),
                           // الرقم في أول الآية على اليمين (زي المطبوع)، والنص
@@ -169,20 +223,14 @@ class V3Reader extends StatelessWidget {
                             ],
                           ),
                         ),
+                        ),
+
                     ]),
                   ),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    V3Claude(text: 'التفسير', icon: Icons.menu_book_rounded, height: 38, onTap: onCommentary),
-                    const SizedBox(width: 8),
-                    V3Claude(text: 'تلوين', icon: Icons.brush_rounded, height: 38, onTap: onHighlight),
-                    const Spacer(),
-                    // خيارات الكتابة (الخط/الحجم/الوزن/التشكيل) ظاهرة بالاسم، مش أيقونة مخبية.
-                    V3Claude(text: 'الخط', icon: Icons.text_fields_rounded, height: 38, onTap: onFont),
-                  ]),
                 ],
               ),
             ),
+            if (selectedVerse != null) _verseBar(),
             // مشغّل الصوت جوه نفس الصفحة: تشغيل/إيقاف + شريط تقدم + الوقت.
             Container(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
