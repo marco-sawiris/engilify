@@ -120,10 +120,14 @@ class _CommPart {
   /// المقطع كامل — بيتعرض لما المستخدم يطلب «عرض المقطع كامل».
   final List<String>? full;
 
+  /// نطاق المقطع الكامل (للعنوان بتاع سطر «عرض المقطع كامل»).
+  final int? fullFrom;
+  final int? fullTo;
+
   /// المقطع مش متقسّم على أرقام آيات، فبنعرضه كله ونقول كده.
   final bool unsplit;
   const _CommPart(this.author, this.from, this.to, this.paras, this.title,
-      {this.full, this.unsplit = false});
+      {this.full, this.fullFrom, this.fullTo, this.unsplit = false});
 }
 
 class _V3CommentarySheetState extends State<V3CommentarySheet> {
@@ -260,35 +264,42 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     return null;
   }
 
-  /// تقسيم فقرات المقطع على أرقام الآيات: رقم الآية → فقراته.
-  /// بترجع null لو المقطع مش متقسّم (مفيش ولا علامة رقم).
+  /// تقسيم فقرات المقطع على أرقام الآيات.
+  ///
+  /// الرقم ممكن يكون في أول الفقرة («٤ لِكَيْ يَتِمَّ…»)، أو جوّه فقرة واحدة
+  /// فيها كل الآيات («الآيات (1-6): "١ أما يسوع… ٢ ثم حضر…"»). الاتنين
+  /// بيتقسّموا، والفقرات اللي مالهاش رقم (شرح) بتتبع الآية اللي قبلها.
+  /// بترجع null لو المقطع مش متقسّم خالص.
   static Map<int, List<String>>? _splitByMarkers(List<String> paras) {
     final out = <int, List<String>>{};
-    int? curFrom;
-    int? curTo;
+    int? cur;
     var any = false;
-    final buf = <String>[];
-    void flush() {
-      if (curFrom == null) return;
-      for (var v = curFrom!; v <= (curTo ?? curFrom!); v++) {
-        out.putIfAbsent(v, () => [...buf]);
-      }
-      buf.clear();
-    }
-
     for (final p in paras) {
+      final chunks = _splitVerses(p);
+      final numbered = [for (final c in chunks) if (c.v != null) c];
+      if (numbered.isNotEmpty) {
+        any = true;
+        for (final c in numbered) {
+          final v = c.v!;
+          out.putIfAbsent(v, () => <String>[]).add(c.text);
+          cur = v;
+        }
+        for (final c in chunks) {
+          if (c.v == null && cur != null && c.text.trim().isNotEmpty) {
+            out[cur]!.add(c.text);
+          }
+        }
+        continue;
+      }
       final mk = _markerAt(p);
-      // المقطع اللي بيلخّص نطاق آيات («الآيات 1-6») مش تقسيم للآيات، فمش
-      // بيعمل مجموعة. التقسيم الحقيقي هو اللي بيبدأ برقم آية واحدة.
       if (mk != null && mk.$1 == mk.$2) {
         any = true;
-        flush();
-        curFrom = mk.$1;
-        curTo = mk.$2;
+        cur = mk.$1;
+        out.putIfAbsent(cur, () => <String>[]).add(p);
+        continue;
       }
-      buf.add(p);
+      if (cur != null) out[cur]!.add(p);
     }
-    flush();
     if (!any || out.isEmpty) return null;
     return out;
   }
@@ -325,7 +336,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
         final mine = split?[verse];
         if (mine != null && mine.isNotEmpty) {
           out.add(_CommPart(a, verse, verse, mine, seg.title,
-              full: seg.paras));
+              full: seg.paras, fullFrom: from, fullTo: to));
         } else {
           out.add(_CommPart(a, from, to, seg.paras, seg.title,
               unsplit: true));
@@ -487,7 +498,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                               child: Text(
                                   _expanded.contains(i)
                                       ? 'اقصر على تفسير الآية'
-                                      : 'عرض المقطع كامل (${_rangeLabel(e.from, e.to)})',
+                                      : 'عرض المقطع كامل (${_rangeLabel(e.fullFrom ?? e.from, e.fullTo ?? e.to)})',
                                   style: V3.ui(10.5, FontWeight.w700,
                                       _expanded.contains(i) ? V3.cyan : V3.ink2)),
                             ),
