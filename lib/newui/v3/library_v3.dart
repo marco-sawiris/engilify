@@ -70,11 +70,11 @@ class V3Bookmarks extends StatelessWidget {
                     )
                   else
                     for (var bi = 0; bi < items.length; bi++) ...[
-                      GestureDetector(
+                      V3Pressable(
                         onTap: onItem == null ? null : () => onItem!(bi),
-                        child: Container(
+                        builder: (p) => Container(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                        decoration: V3Claude.row(radius: 16),
+                        decoration: V3Claude.row(radius: 16, pressed: p),
                         child: Row(children: [
                           Container(
                             width: 34,
