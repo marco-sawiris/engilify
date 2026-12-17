@@ -397,8 +397,8 @@ class V3Claude extends StatelessWidget {
       );
 
   /// نفس إحساس الزر لكن للصفوف التفاعلية والأرقام.
-  static BoxDecoration row({double radius = 16, bool on = false}) =>
-      shell(radius: radius, on: on);
+  static BoxDecoration row({double radius = 16, bool on = false, bool pressed = false}) =>
+      shell(radius: radius, on: on, pressed: pressed);
 
   @override
   Widget build(BuildContext context) {

@@ -304,6 +304,7 @@ void main() {
 
   testWidgets('bookmarks', (t) async {
     late Widget screen;
+    SharedPreferences.setMockInitialValues({});
     await t.runAsync(() async {
       await AppState.init();
       await Bible.load();
@@ -380,6 +381,7 @@ void main() {
 
   testWidgets('module', (t) async {
     late Widget screen;
+    SharedPreferences.setMockInitialValues({});
     await t.runAsync(() async {
       await AppState.init();
       final m = ContentRegistry.byId('khulagy');
