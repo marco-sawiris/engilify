@@ -177,35 +177,14 @@ class V3Pressable extends StatefulWidget {
   State<V3Pressable> createState() => _V3PressableState();
 }
 
-class _V3PressableState extends State<V3Pressable> with SingleTickerProviderStateMixin {
+class _V3PressableState extends State<V3Pressable> {
   bool _down = false;
-
-  /// وميض الإطلاق: بيفضل مشتعل ١٥٠ مللي بعد ما الصباع يتشال
-  /// (ماركو: «مش شايف أثر الكلاود» — الأثر لازم يفضل بعد اللمس، مش لحظته بس).
-  late final AnimationController _glow = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 150),
-  );
 
   bool get _on => widget.onTap != null;
 
-  @override
-  void dispose() {
-    _glow.dispose();
-    super.dispose();
-  }
-
   void _set(bool v) {
     if (!_on || _down == v) return;
-    if (v) {
-      HapticFeedback.selectionClick();
-      _glow.stop();
-      _glow.value = 1.0;
-    } else {
-      _glow.value = 1.0;
-      _glow.animateTo(0.0,
-          duration: const Duration(milliseconds: 150), curve: Curves.easeOut);
-    }
+    if (v) HapticFeedback.selectionClick();
     setState(() => _down = v);
   }
 
@@ -218,53 +197,12 @@ class _V3PressableState extends State<V3Pressable> with SingleTickerProviderStat
       onTapUp: _on ? (_) => _set(false) : null,
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _glow,
-        builder: (context, child) {
-          // lit = شدة الإضاءة: ١ وانت ضاغط، وبتنزل لصفر في ١٥٠ مللي بعد الإطلاق.
-          final lit = pressed ? 1.0 : _glow.value;
-          return AnimatedScale(
-            scale: pressed ? 0.96 : 1.0,
-            duration: const Duration(milliseconds: 90),
-            curve: Curves.easeOut,
-            child: DecoratedBox(
-              // الهالة تحت العنصر — ظل سماوي واضح بيبان على الأرضية الغامقة.
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                // حلقة سماوية + هالة تحت العنصر: الاتنين بيقووا مع بعض
-                // عشان الأثر يبان في لمحة على الأرضية الغامقة.
-                border: lit <= 0.01
-                    ? null
-                    : Border.all(
-                        color: V3.cyan.withValues(alpha: 0.85 * lit), width: 1.6 * lit),
-                boxShadow: lit <= 0.01
-                    ? const []
-                    : [
-                        BoxShadow(
-                          color: V3.cyan.withValues(alpha: 0.90 * lit),
-                          blurRadius: 30 * lit + 6,
-                          spreadRadius: 3 * lit,
-                          offset: Offset(0, 4 * lit),
-                        ),
-                      ],
-              ),
-              child: Stack(children: [
-                child!,
-                if (lit > 0.01)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12 * lit),
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                      ),
-                    ),
-                  ),
-              ]),
-            ),
-          );
-        },
+      // إحساس الضغط = تصغير بسيط بس. مفيش أي هالة أو حلقة أو تلوين
+      // (ماركو ١٧/١٢: «التطبيق كله تدوس عليه ينور أزرق، أنا مش بحب ده»).
+      child: AnimatedScale(
+        scale: pressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOut,
         child: widget.builder(pressed),
       ),
     );
