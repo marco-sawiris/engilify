@@ -1185,6 +1185,38 @@ void main() {
         'plan_days');
   });
 
+  // ── أثر الكلاود: زرار «الخط» قبل اللمس وبعد الإطلاق (وميض ١٥٠ مللي) ──
+  testWidgets('font_btn_before_after', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3ReaderPage(bookIndex: 42, chapter: 8)));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await t.pump(const Duration(milliseconds: 250));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/font_btn_before.png'));
+    // ضغط على «الخط» وبعدين سحب بره (الشيت ما يتفتحش) — الهالة بتفضل بعد الإطلاق
+    final c = t.getCenter(find.text('الخط'));
+    final g = await t.startGesture(c);
+    await t.pump(const Duration(milliseconds: 120));
+    await g.moveBy(const Offset(0, 260));
+    await g.up();
+    await t.pump();
+    // ٤٠ مللي بعد الإطلاق: الوميض لسه في قوته (بينطفي على ١٥٠ مللي)
+    await t.pump(const Duration(milliseconds: 40));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/font_btn_after.png'));
+  });
+
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });
