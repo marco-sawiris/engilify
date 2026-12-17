@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../liquid_glass.dart';
 import '../widgets.dart' show NxPressable;
@@ -183,6 +184,7 @@ class _V3PressableState extends State<V3Pressable> {
 
   void _set(bool v) {
     if (!_on || _down == v) return;
+    if (v) HapticFeedback.selectionClick();
     setState(() => _down = v);
   }
 
