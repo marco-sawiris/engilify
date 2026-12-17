@@ -198,3 +198,93 @@ class V3Commentary extends StatelessWidget {
     );
   }
 }
+
+/// التقويم القبطي بواجهة v3: تاريخ اليوم بالقبطي + الأعياد والمناسبات الجاية.
+class V3Calendar extends StatelessWidget {
+  final String copticDate;
+  final String gregorianLine;
+  final List<(String, String, String)> feasts; // (الاسم، التاريخ القبطي، اليوم)
+  final VoidCallback? onBack;
+  final int navActive;
+  final ValueChanged<int>? onNav;
+  const V3Calendar({
+    super.key,
+    this.copticDate = '',
+    this.gregorianLine = '',
+    this.feasts = const [],
+    this.onBack,
+    this.navActive = 4,
+    this.onNav,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                children: [
+                  Row(children: [
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
+                    const Spacer(),
+                    V3PillHead(title: 'التقويم القبطي', sub: 'تاريخ اليوم والمناسبات'),
+                    const Spacer(),
+                    const SizedBox(width: 34),
+                  ]),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                    decoration: V3.card(strong: true),
+                    child: Column(children: [
+                      Text(copticDate, style: V3.ui(26, FontWeight.w800, V3.ink)),
+                      const SizedBox(height: 6),
+                      Text(gregorianLine, style: V3.ui(12, FontWeight.w500, V3.ink2)),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('الأعياد والمناسبات الجاية',
+                      style: V3.ui(13, FontWeight.w700, V3.ink)),
+                  const SizedBox(height: 8),
+                  for (final f in feasts) ...[
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                      decoration: V3Claude.row(radius: 16),
+                      child: Row(children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                              color: V3.cyan, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(f.$1, style: V3.ui(13, FontWeight.w700, V3.ink)),
+                              const SizedBox(height: 3),
+                              Text('${f.$2}  ·  ${f.$3}',
+                                  style: V3.ui(11, FontWeight.w500, V3.ink2)),
+                            ],
+                          ),
+                        ),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+              ),
+            ),
+            V3Nav(active: navActive, onPick: onNav),
+          ]),
+        ),
+      ),
+    );
+  }
+}

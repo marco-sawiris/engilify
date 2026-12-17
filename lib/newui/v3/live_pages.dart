@@ -11,11 +11,11 @@ import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
 import '../../daily_verse.dart';
+import '../../feasts.dart';
 import '../../highlights.dart';
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
-import '../../screens/coptic_screens.dart' show CopticCalendarScreen;
 import '../../screens/module_screen.dart'
     show EntryScreen, showAgpeyaReaderSheet;
 import '../../tracks.dart';
@@ -35,7 +35,7 @@ import 'font_sheet_v3.dart';
 import 'more_v3.dart';
 import 'reader_v3.dart';
 import 'readings_v3.dart';
-import 'coptic_v3.dart' show V3Synaxarium;
+import 'coptic_v3.dart' show V3Calendar, V3Synaxarium;
 import 'v3.dart';
 
 /// الصفحات الحقيقية للشكل الجديد: كل رقم ونص هنا جاي من حالة التطبيق أو من
@@ -444,6 +444,33 @@ class _V3SynaxariumPageState extends State<V3SynaxariumPage> {
         datePill: _datePill,
         entries: _entries,
       );
+}
+
+/// التقويم القبطي بواجهة v3 — نفس حساب feasts.dart اللي الشاشة القديمة بتستخدمه.
+class V3CalendarPage extends StatelessWidget {
+  const V3CalendarPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final t = DateTime.utc(now.year, now.month, now.day);
+    final c = gregToCoptic(t);
+    final rows = <(String, String, String)>[
+      for (final f in [...feastsOfYear(t.year), ...feastsOfYear(t.year + 1)]
+          .where((f) => !f.g.isBefore(t))
+          .take(14))
+        (f.name, f.coptic, f.weekday),
+    ];
+    return V3Calendar(
+      copticDate: '${c.$1} ${FeastDay.copticMonths[c.$2 - 1]} ${c.$3}',
+      gregorianLine:
+          '${FeastDay.weekdays[t.weekday % 7]}  ·  ${t.day} / ${t.month} / ${t.year}',
+      feasts: rows,
+      onBack: () => Navigator.maybePop(context),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
 }
 
 class V3NavRoute {
@@ -965,7 +992,7 @@ class V3ModulePage extends StatelessWidget {
   /// الموديولات دي مالهاش مدخلات في السجل (محتواها بيتحسب من اليوم)، فكانت
   /// بتفتح فاضية. بنوجّهها لشاشتها الحقيقية.
   static Widget? _realScreen(String id) => switch (id) {
-        'calendar' => const CopticCalendarScreen(),
+        'calendar' => const V3CalendarPage(),
         'readings' => const V3ReadingsPage(tab: 0),
         'synaxarium' => const V3SynaxariumPage(),
         _ => null,
