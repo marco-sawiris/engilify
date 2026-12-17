@@ -1350,6 +1350,17 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_sheet.png'));
     FlutterError.onError = prevOnError;
   });
+
+  // التفسير لما المستخدم يدوس على آية: لازم تفسير الآية (الجزء اللي بيغطيها) بس.
+  testWidgets('commentary_verse_only', (t) async {
+    await shoot(
+        t,
+        const Scaffold(
+          backgroundColor: V3.ground,
+          body: V3CommentarySheet(bookIndex: 42, chapter: 8, verse: 4),
+        ),
+        'commentary_verse_only');
+  });
 }
 
 

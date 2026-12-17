@@ -108,8 +108,18 @@ class V3CommentarySheet extends StatefulWidget {
   State<V3CommentarySheet> createState() => _V3CommentarySheetState();
 }
 
+/// جزء تفسير جاهز للعرض: مفسّر + نطاق الآيات اللي بيغطيه + فقراته.
+class _CommPart {
+  final String author;
+  final int from;
+  final int? to;
+  final List<String> paras;
+  final String? title;
+  const _CommPart(this.author, this.from, this.to, this.paras, this.title);
+}
+
 class _V3CommentarySheetState extends State<V3CommentarySheet> {
-  List<({String a, int v, List<String> p, String? t})>? _items;
+  List<_CommPart>? _items;
   bool _noBook = false;
 
   @override
@@ -122,8 +132,40 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     }
     Commentary.chapter(widget.bookIndex, widget.chapter).then((l) {
       if (!mounted) return;
-      setState(() => _items = widget.verse == null ? l : l.where((e) => e.v == widget.verse).toList());
+      setState(() => _items = _partsFor(l, widget.verse));
     });
+  }
+
+  /// أجزاء التفسير اللي بتغطي الآية المختارة بس.
+  ///
+  /// الملفات بتخزّن التفسير على أجزاء، وكل جزء بيغطي نطاق آيات (مثلًا الآيات
+  /// ١-١١). قبل كده كان الفلتر بيقارن بداية الجزء بالآية، فالآية اللي جوّه
+  /// الجزء مكانت بتلاقي حاجة، ولما مفيش جزء بيغطيها كان بيرجع للإصحاح كله.
+  /// دلوقتي: نطاق الجزء هو اللي بيحدد، ومفيش رجوع للإصحاح.
+  static List<_CommPart> _partsFor(
+      List<({String a, int v, List<String> p, String? t})> all, int? verse) {
+    final authors = <String>[
+      for (final a in const ['m', 'f'])
+        if (all.any((e) => e.a == a)) a
+    ];
+    if (verse == null) {
+      // من غير آية مختارة: كل التفسير زي ما هو.
+      return [
+        for (final e in all)
+          _CommPart(e.a, e.v, null, e.p, e.t),
+      ];
+    }
+    final out = <_CommPart>[];
+    for (final a in authors) {
+      final r = commentarySegments(all, a);
+      for (final seg in r.segs) {
+        final from = seg.from;
+        if (from == null || seg.to == null) continue;
+        if (verse < from || verse > seg.to!) continue;
+        out.add(_CommPart(a, from, seg.to, seg.paras, seg.title));
+      }
+    }
+    return out;
   }
 
   @override
@@ -163,7 +205,11 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
-                  _noBook ? 'مفيش تفسير للسفر ده' : 'مفيش تفسير للجزء ده',
+                  _noBook
+                      ? 'مفيش تفسير للسفر ده'
+                      : (widget.verse == null
+                          ? 'مفيش تفسير للإصحاح ده'
+                          : 'مفيش تفسير للآية ${isolateDigits('${widget.verse}')} عند المفسّرين'),
                   style: V3.ui(12.5, FontWeight.w500, V3.ink2),
                 ),
               )
@@ -178,20 +224,23 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                     final e = items[i];
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
-                        Text(kCommentaryAuthors[e.a] ?? e.a,
+                        Text(kCommentaryAuthors[e.author] ?? e.author,
                             style: V3.ui(11.5, FontWeight.w800, V3.cyan)),
-                        if (e.v > 0) ...[
+                        if (e.from > 0) ...[
                           const SizedBox(width: 8),
-                          Text('آية ${isolateDigits('${e.v}')}',
+                          Text(
+                              e.to != null && e.to != e.from
+                                  ? 'الآيات ${isolateDigits('${e.from}')}-${isolateDigits('${e.to}')}'
+                                  : 'آية ${isolateDigits('${e.from}')}',
                               style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
                         ],
                       ]),
-                      if (e.t != null) ...[
+                      if (e.title != null) ...[
                         const SizedBox(height: 4),
-                        Text(e.t!, style: V3.ui(13, FontWeight.w700, V3.ink)),
+                        Text(e.title!, style: V3.ui(13, FontWeight.w700, V3.ink)),
                       ],
                       const SizedBox(height: 6),
-                      for (final p in e.p)
+                      for (final p in e.paras)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Text(p,
