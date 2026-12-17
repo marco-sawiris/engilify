@@ -237,7 +237,9 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
   /// أو «الآيات (1-6)». بترجع (من، إلى) أو null.
   static (int, int)? _markerAt(String p) {
     final t = p.trimLeft();
-    var m = RegExp(r'^(\d{1,3})\s*[\.\)]\s').firstMatch(t);
+    // «4.» أو «4)» أو «4- » — التلاتة مستخدمين في الملفات.
+    var m = RegExp(r'^(\d{1,3})\s*[\.\)]\s').firstMatch(t) ??
+        RegExp(r'^(\d{1,3})\s*[-–]\s+').firstMatch(t);
     if (m != null) {
       final v = int.parse(m.group(1)!);
       return (v, v);

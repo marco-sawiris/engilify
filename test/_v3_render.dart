@@ -1753,6 +1753,17 @@ void main() {
     await shoot(t, const V3ReaderPage(bookIndex: 2, chapter: 6), 'live_reader_lev6');
   });
 
+  // رومية ٨: ٤ — التفسير هنا متقسّم بأرقام آيات، فلازم يعرض فقرة ٤ بس.
+  testWidgets('commentary_verse_romans', (t) async {
+    await shoot(
+        t,
+        const Scaffold(
+          backgroundColor: V3.ground,
+          body: V3CommentarySheet(bookIndex: 44, chapter: 8, verse: 4),
+        ),
+        'commentary_verse_romans');
+  });
+
   // مزمور ٢٣: ٤ — نفس الفلتر على سفر تاني.
   testWidgets('commentary_verse_psalm', (t) async {
     await shoot(
