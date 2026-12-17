@@ -140,7 +140,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(title: m.title, color: fg),
+              _V3TopBar(title: m.title),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -1306,9 +1306,8 @@ class _EntryScreenState extends State<EntryScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              TopBar(
+              _V3TopBar(
                 title: e.title,
-                color: fg,
                 actions: [
                   if (secs.length > 1)
                     _V3IconButton(
@@ -1971,4 +1970,28 @@ class _V3Backdrop extends StatelessWidget {
   const _V3Backdrop({required this.child});
   @override
   Widget build(BuildContext context) => ColoredBox(color: V3.ground, child: child);
+}
+
+/// هيدر v3: رجوع على اليمين، العنوان جنبه، والأفعال على الشمال،
+/// بمسافة 18dp من حرف الشاشة (ماركو ١٧ ديسمبر: العنوان كان لازق في الحرف).
+class _V3TopBar extends StatelessWidget {
+  final String title;
+  final List<Widget> actions;
+  const _V3TopBar({required this.title, this.actions = const []});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+        child: Row(children: [
+          V3IconBtn(Icons.chevron_left_rounded, onTap: () => Navigator.maybePop(context)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: V3.ui(16, FontWeight.w800, V3.ink)),
+          ),
+          ...actions,
+        ]),
+      );
 }

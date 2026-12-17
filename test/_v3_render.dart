@@ -1272,7 +1272,12 @@ void main() {
         ),
       ],
     );
-    await shoot(t, const ModuleScreen(module: mod), 'module_screen_glass');
+    // التطبيق كله RTL من main.dart — لازم نفس الاتجاه عشان الرندر يمثل الواقع.
+    await shoot(
+        t,
+        const Directionality(
+            textDirection: TextDirection.rtl, child: ModuleScreen(module: mod)),
+        'module_screen_glass');
   });
 
   // ── صف عنصر المحتوى (EntryRow) على مادة كلود ──
