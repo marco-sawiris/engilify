@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../bible.dart';
 import '../../commentary.dart';
 import '../../highlights.dart' show kHighlightColors;
 import '../sheets.dart' show nxShowSettingsSheet;
@@ -175,6 +176,16 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
         alignment: 0.05, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
   }
 
+  /// عدد آيات الإصحاح الحالي — بيستخدمه fallback النطاق الأقرب.
+  int get _verseCount {
+    final b = widget.bookIndex;
+    final c = widget.chapter;
+    if (b < 0 || b >= Bible.books.length) return 0;
+    final chs = Bible.books[b].chapters;
+    if (c < 1 || c > chs.length) return 0;
+    return chs[c - 1].length;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -185,7 +196,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     }
     Commentary.chapter(widget.bookIndex, widget.chapter).then((l) {
       if (!mounted) return;
-      setState(() => _items = _partsFor(l, widget.verse));
+      setState(() => _items = _partsFor(l, widget.verse, _verseCount));
       if (widget.verse != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToTarget());
       }
@@ -213,7 +224,8 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
   /// الجزء مكانت بتلاقي حاجة، ولما مفيش جزء بيغطيها كان بيرجع للإصحاح كله.
   /// دلوقتي: نطاق الجزء هو اللي بيحدد، ومفيش رجوع للإصحاح.
   static List<_CommPart> _partsFor(
-      List<({String a, int v, List<String> p, String? t})> all, int? verse) {
+      List<({String a, int v, List<String> p, String? t})> all, int? verse,
+      [int versesInChapter = 0]) {
     final authors = <String>[
       for (final a in const ['m', 'f'])
         if (all.any((e) => e.a == a)) a
@@ -235,6 +247,21 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
         out.add(_CommPart(a, from, seg.to, seg.paras, seg.title));
       }
     }
+    if (out.isEmpty) {
+      // السفر ده مقسّم بالعناوين مش بالآيات (يهوديت): مفيش نطاق يغطي الآية،
+      // فبنعرض الجزء الأقرب بترتيبه نسبةً لموقع الآية في الإصحاح — بدل ما
+      // الشيت يطلع فاضي.
+      for (final a in authors) {
+        final r = commentarySegments(all, a);
+        if (r.tied || r.segs.isEmpty) continue;
+        final n = r.segs.length;
+        final k = versesInChapter <= 1
+            ? 0
+            : (((verse - 1) * n) ~/ versesInChapter).clamp(0, n - 1);
+        final seg = r.segs[k];
+        out.add(_CommPart(a, 0, null, seg.paras, seg.title));
+      }
+    }
     return out;
   }
 
@@ -248,7 +275,9 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     String? oneRange;
     if (widget.verse != null && items0 != null && items0.length == 1) {
       final e = items0.first;
-      oneRange = e.from > 0 ? _rangeLabel(e.from, e.to) : null;
+      // لو النطاق هو نفس الآية بالظبط، العنوان مايكررهاش («الآية 1 — آية 1»).
+      final same = e.from == widget.verse && (e.to == null || e.to == e.from);
+      oneRange = (e.from > 0 && !same) ? _rangeLabel(e.from, e.to) : null;
     }
     final name = widget.verse == null
         ? 'الإصحاح ${isolateDigits('${widget.chapter}')}'

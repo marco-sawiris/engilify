@@ -92,7 +92,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shoot(WidgetTester tester, Widget screen, String name,
-      {Future<void> Function()? setup, int extraPumps = 0}) async {
+      {Future<void> Function()? setup, int extraPumps = 0, int settleMs = 400}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
     m.setMockMethodCallHandler(
@@ -101,6 +101,8 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    final prevOnError = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prevOnError);
     FlutterError.onError = (d) {};
     await tester.runAsync(() async {
       await loadFonts();
@@ -108,7 +110,7 @@ void main() {
       await Bible.load();
       if (setup != null) await setup();
       await tester.pumpWidget(host(screen));
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await Future<void>.delayed(Duration(milliseconds: settleMs));
     });
     await tester.pump(const Duration(milliseconds: 250));
     for (var i = 0; i < extraPumps; i++) {
@@ -1407,6 +1409,26 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_sheet.png'));
     FlutterError.onError = prevOnError;
   });
+
+  // الأسفار الخمسة اللي كانت ناقصة: كل سفر بيفتح تفسير فعلي من جوّه التطبيق.
+  for (final c in const [
+    (35, 1, 1, 'comm_zephaniah'),   // صفنيا
+    (51, 1, 1, 'comm_1thess'),      // تسالونيكي الأولى
+    (60, 1, 1, 'comm_2peter'),      // بطرس الثانية
+    (67, 1, 3, 'comm_judith'),      // يهوديت (بالعناوين → fallback)
+    (69, 1, 1, 'comm_sirach'),      // يشوع بن سيراخ
+  ]) {
+    testWidgets(c.$4, (t) async {
+      await shoot(
+          t,
+          Scaffold(
+            backgroundColor: V3.ground,
+            body: V3CommentarySheet(bookIndex: c.$1, chapter: c.$2, verse: c.$3),
+          ),
+          c.$4,
+          settleMs: 1600);
+    });
+  }
 
   // التفسير لما المستخدم يدوس على آية: لازم تفسير الآية (الجزء اللي بيغطيها) بس.
   testWidgets('commentary_verse_only', (t) async {

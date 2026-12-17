@@ -71,6 +71,13 @@ class Commentary {
       'assets/local_content/commentary_deuteronomy_malaty.json',
       'assets/local_content/commentary_deuteronomy_fekry.json',
     ],
+    // الأسفار الخمسة اللي كانت ناقصة (وصلت ١٧/١٢): صفنيا، ١تسالونيكي،
+    // ٢بطرس، يهوديت، سيراخ. ملفات سانت تكلا بنفس صيغة القارئ.
+    35: ['assets/local_content/commentary_zephaniah_fekry.json'],
+    51: ['assets/local_content/commentary_1thess_fekry.json'],
+    60: ['assets/local_content/commentary_2peter_fekry.json'],
+    67: ['assets/local_content/commentary_judith_malaty.json'],
+    69: ['assets/local_content/commentary_sirach_fekry.json'],
     5: [
       'assets/local_content/commentary_joshua_malaty.json',
       'assets/local_content/commentary_joshua_fekry.json',
