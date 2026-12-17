@@ -514,7 +514,7 @@ class V3Nav extends StatelessWidget {
 
   static const _items = <(IconData, String)>[
     (Icons.home_rounded, 'الرئيسية'),
-    (Icons.menu_book_rounded, 'الكتاب المقدس'),
+    (Icons.menu_book_rounded, 'الكتاب'),
     (Icons.wine_bar_rounded, 'الأجبية'),
     (Icons.auto_stories_rounded, 'القراءات'),
     (Icons.more_horiz_rounded, 'المزيد'),
@@ -579,7 +579,7 @@ class V3Nav extends StatelessWidget {
                               maxLines: 1,
                               textAlign: TextAlign.center,
                               style: V3.ui(
-                                  9.5,
+                                  8.5,
                                   i == active ? FontWeight.w700 : FontWeight.w500,
                                   i == active ? V3.ink : V3.ink3)),
                         ),

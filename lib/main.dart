@@ -23,7 +23,12 @@ class EngilifyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Engilify',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo').copyWith(
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Cairo')
+          .copyWith(
+        // مفيش أي تلوين عند اللمس (ماركو ١٧/١٢): لا ink splash ولا highlight.
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
         primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(fontFamily: 'Cairo'),
         scaffoldBackgroundColor: deepNavy,
         colorScheme: const ColorScheme.dark(
@@ -79,7 +84,7 @@ class EngilifyApp extends StatelessWidget {
           ),
         ),
         pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: QuietTransition(), TargetPlatform.iOS: QuietTransition(), TargetPlatform.windows: QuietTransition(), TargetPlatform.macOS: QuietTransition(), TargetPlatform.linux: QuietTransition()}),
-        splashFactory: InkSparkle.splashFactory,
+        splashFactory: NoSplash.splashFactory,
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
       ),
       builder: (context, child) => Directionality(
