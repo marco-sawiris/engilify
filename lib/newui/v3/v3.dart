@@ -600,11 +600,8 @@ class V3PillHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0C1F39),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: V3.cardLine.withValues(alpha: 0.8)),
-        ),
+        // نفس مادة زرار كلود المرجعية (التدرّج + الحافة) بدل التعبئة الكحلية المسطحة.
+        decoration: V3Claude.shell(radius: 22),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.

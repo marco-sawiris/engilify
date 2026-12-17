@@ -186,6 +186,26 @@ void main() {
     await shoot(t, screen, 'books');
   });
 
+  testWidgets('books_list', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await Bible.load();
+      final nt = <(String, int, bool, String)>[];
+      for (var i = 0; i < Bible.books.length; i++) {
+        final b = Bible.books[i];
+        if (b.ot) continue;
+        nt.add((b.name, b.chapterCount, i < 66,
+            bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg'));
+      }
+      screen = V3Books(
+        layout: 'list',
+        sub: '${nt.length} سفرًا · العهد الجديد',
+        books: nt.take(6).toList(),
+      );
+    });
+    await shoot(t, screen, 'books_list');
+  });
+
   testWidgets('reader', (t) async {
     late Widget screen;
     await t.runAsync(() async {
@@ -1215,6 +1235,12 @@ void main() {
     // ٤٠ مللي بعد الإطلاق: الوميض لسه في قوته (بينطفي على ١٥٠ مللي)
     await t.pump(const Duration(milliseconds: 40));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/font_btn_after.png'));
+  });
+
+  testWidgets('bookmarks_three', (t) async {
+    await shoot(t, const V3BookmarksPage(), 'bookmarks_three', setup: () async {
+      AppState.bookmarks = ['التكوين 1', 'يوحنا 1', 'لوقا 1'];
+    });
   });
 
   testWidgets('splash', (t) async {
