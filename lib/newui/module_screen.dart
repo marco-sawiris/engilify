@@ -5,6 +5,7 @@ import '../content/store.dart';
 import '../screens/module_screen.dart' show EntryScreen, entryHeaderImage;
 import 'tokens.dart';
 import 'widgets.dart';
+import 'v3/v3.dart';
 
 /// شاشة الوحدة بالتصميم الجديد: هيدر واضح للوحدة، بحث لو الوحدة بتبحث،
 /// شرايط أقسام بتنقلك للقسم، وكروت للعناصر فيها ترتيبها وحالتها.
@@ -316,17 +317,12 @@ class _CategoryChip extends StatelessWidget {
   const _CategoryChip({required this.label, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(11),
+  Widget build(BuildContext context) => V3Pressable(
     onTap: onTap,
-    child: Container(
+    builder: (p) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Nx.cyan.withValues(alpha: 0.22), width: 0.8),
-      ),
+      decoration: V3Claude.shell(radius: 11, pressed: p),
       child: Text(
         label,
         style: TextStyle(
