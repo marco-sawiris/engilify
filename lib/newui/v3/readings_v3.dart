@@ -109,11 +109,11 @@ class V3Readings extends StatelessWidget {
                           textDirection: TextDirection.rtl,
                           style: V3.scripture.copyWith(fontSize: 16.5, height: 1.85)),
                       const SizedBox(height: 10),
-                      GestureDetector(
+                      V3Pressable(
                         onTap: onSaint,
-                        child: Container(
+                        builder: (p) => Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: V3Claude.shell(radius: 20),
+                        decoration: V3Claude.shell(radius: 20, pressed: p),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.cyan),
                           const SizedBox(width: 4),
@@ -127,11 +127,11 @@ class V3Readings extends StatelessWidget {
                   Text('القطمارس — قراءات اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 10),
                   for (var ri = 0; ri < readings.length; ri++) ...[
-                    GestureDetector(
+                    V3Pressable(
                       onTap: onReading == null ? null : () => onReading!(ri),
-                      child: Container(
+                      builder: (p) => Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.shell(radius: 14),
+                      decoration: V3Claude.shell(radius: 14, pressed: p),
                       child: Row(children: [
                         const Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
                         const SizedBox(width: 10),
