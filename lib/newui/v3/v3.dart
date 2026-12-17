@@ -797,7 +797,7 @@ class V3Home extends StatelessWidget {
                     onTap: onContinue,
                     child: Container(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                    decoration: V3.card(),
+                    decoration: V3Claude.shell(radius: 18),
                     child: Row(children: [
                       V3ClaudeRound(Icons.play_arrow_rounded,
                           size: 38, onTap: onContinue),
@@ -840,7 +840,7 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      decoration: V3.card(radius: 18),
+      decoration: V3Claude.shell(radius: 18),
       child: Column(children: [
         Container(
           width: 34,

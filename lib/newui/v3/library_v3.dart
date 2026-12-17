@@ -281,7 +281,7 @@ class V3Plan extends StatelessWidget {
                       final p = plans[pi];
                       return Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3.card(radius: 18),
+                      decoration: V3Claude.shell(radius: 18),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Container(

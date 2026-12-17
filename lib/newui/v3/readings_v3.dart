@@ -131,7 +131,7 @@ class V3Readings extends StatelessWidget {
                       onTap: onReading == null ? null : () => onReading!(ri),
                       child: Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3.card(radius: 14),
+                      decoration: V3Claude.shell(radius: 14),
                       child: Row(children: [
                         const Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
                         const SizedBox(width: 10),

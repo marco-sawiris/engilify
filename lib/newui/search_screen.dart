@@ -6,6 +6,7 @@ import '../bible.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 import 'v3/live_pages.dart';
+import 'v3/v3.dart';
 
 /// البحث باللغة الجديدة: نفس محرك البحث المحلي (Bible.search).
 class SearchNxScreen extends StatefulWidget {
@@ -106,14 +107,17 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                     itemBuilder: (context, i) {
                       final h = _hits[i];
                       final book = Bible.books[h.book].name;
-                      return NxGlassCard(
+                      // نتيجة البحث على مادة كلود زي كل عنصر قابل للضغط.
+                      return V3Pressable(
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => V3ReaderPage(
                                 bookIndex: h.book, chapter: h.chapter),
                           ),
                         ),
+                        builder: (pressed) => Container(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        decoration: V3Claude.shell(radius: 18, pressed: pressed),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -132,6 +136,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                               style: Nx.scripture(size: 16.5, height: 1.85),
                             ),
                           ],
+                        ),
                         ),
                       );
                     },
