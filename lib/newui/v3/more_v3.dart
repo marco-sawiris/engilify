@@ -74,11 +74,11 @@ class V3Mangalia extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var mi = 0; mi < rows.length; mi++) ...[
-                    GestureDetector(
+                    V3Pressable(
                       onTap: onRow == null ? null : () => onRow!(mi),
-                      child: Container(
+                      builder: (p) => Container(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      decoration: V3Claude.shell(radius: 16, pressed: p),
                       child: Row(children: [
                         Container(
                           width: 34,
@@ -161,15 +161,15 @@ class V3More extends StatelessWidget {
   ];
 
   Widget _row(BuildContext c, (IconData, String, String) r, {String? badge}) =>
-      GestureDetector(
+      V3Pressable(
         onTap: onRow == null ? null : () => onRow!(r.$2),
-        child: _rowBody(r, badge: badge),
+        builder: (p) => _rowBody(r, badge: badge, pressed: p),
       );
 
-  Widget _rowBody((IconData, String, String) r, {String? badge}) => Container(
+  Widget _rowBody((IconData, String, String) r, {String? badge, bool pressed = false}) => Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        decoration: V3Claude.row(radius: 16),
+        decoration: V3Claude.shell(radius: 16, pressed: pressed),
         child: Row(children: [
           Container(
             width: 34,
@@ -300,9 +300,9 @@ class V3Settings extends StatelessWidget {
         child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
       );
 
-  Widget _toggle(String t, bool v, {String? key}) => GestureDetector(
+  Widget _toggle(String t, bool v, {String? key}) => V3Pressable(
         onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
-        child: Padding(
+        builder: (p) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(children: [
             Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
