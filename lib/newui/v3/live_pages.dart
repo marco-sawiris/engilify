@@ -792,7 +792,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     return seen;
   }
 
-  String? _voice;
+  String? _voice; // اختيار المستخدم (بيفضل محفوظ)
+  String? _effective; // الصوت اللي بيشتغل فعلاً للإصحاح الحالي
+  bool _voiceFallback = false;
 
   /// تراك الإصحاح الحالي — بالصوت المختار لو موجود، وإلا أول صوت متاح.
   Track? _trackFor(int book, int chapter) {
@@ -801,12 +803,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     if (voices.isEmpty) return null;
     // الأولوية: اختيار المستخدم في الشاشة، وبعده الصوت المحفوظ، وبعده أول صوت.
     final saved = AppState.bibleVoice.value;
-    final want = (_voice != null && voices.contains(_voice))
-        ? _voice
-        : (saved.isNotEmpty && voices.contains(saved))
-            ? saved
-            : voices.first;
-    _voice = want;
+    final wanted = (_voice != null && _voice!.isNotEmpty) ? _voice : saved;
+    final hasWanted = wanted != null && wanted.isNotEmpty && voices.contains(wanted);
+    // الصوت المختار مش موجود للإصحاح ده → ONAV (أول صوت) مع تنبيه صغير.
+    _voiceFallback = wanted != null && wanted.isNotEmpty && !hasWanted;
+    final want = hasWanted ? wanted : voices.first;
+    // بنسيب _voice زي ما هو (اختيار المستخدم)، ونسجّل اللي شغال في _effective.
+    _effective = want;
     for (final t in tracks) {
       if (t.chapter == chapter &&
           t.subtitle == want &&
@@ -1010,7 +1013,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onBookmark: () => setState(() => AppState.toggleBookmark(_ref)),
       onListen: _toggle,
       voices: _voicesFor(_book, _chapter),
-      voice: _voice,
+      voiceFallback: _voiceFallback,
+      voice: _effective,
       onVoice: _pickVoice,
       onCommentary: () => _push(
         context,

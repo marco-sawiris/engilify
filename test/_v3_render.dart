@@ -998,6 +998,36 @@ void main() {
     }
   });
 
+  testWidgets('voice_fallback', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      // ماركو مختار نصحي، وبنفتح يوحنا ٢١ (نصحي مش متسجّل فيها)
+      AppState.setBibleVoice('د. عادل نصحي');
+      await t.pumpWidget(host(const V3ReaderPage(bookIndex: 42, chapter: 21)));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await t.pump();
+    final notice = find.text('الصوت ده مش متاح للإصحاح ده').evaluate().length;
+    final chips = find
+        .byType(Text)
+        .evaluate()
+        .map((e) => (e.widget as Text).data ?? '')
+        .where((x) => x.contains('الترجمة') || x.contains('نصحي') || x.contains('الدرامي'))
+        .toList();
+    // ignore: avoid_print
+    print('FALLBACK_NOTICE|$notice|CHIPS|${chips.join(",")}');
+  });
+
   testWidgets('version_matches_pubspec', (t) async {
     final pub = File('pubspec.yaml').readAsStringSync();
     final want = RegExp(r'^version:\s*([^+\s]+)', multiLine: true)
@@ -1010,6 +1040,13 @@ void main() {
 
   testWidgets('live_reader', (t) async {
     await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), 'live_reader');
+  });
+
+  testWidgets('live_reader_fallback', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 21),
+        'live_reader_fallback', setup: () async {
+      AppState.setBibleVoice('د. عادل نصحي');
+    });
   });
 
   testWidgets('splash', (t) async {

@@ -25,6 +25,8 @@ class V3Reader extends StatelessWidget {
   /// أصوات القراءة المتاحة للإصحاح (اسم القارئ لكل صوت).
   final List<String> voices;
   final String? voice;
+  /// الصوت المختار مش متاح للإصحاح ده فبنشغّل صوت تاني.
+  final bool voiceFallback;
   final ValueChanged<String>? onVoice;
   const V3Reader({
     super.key,
@@ -41,6 +43,7 @@ class V3Reader extends StatelessWidget {
     this.onSeek,
     this.voices = const [],
     this.voice,
+    this.voiceFallback = false,
     this.onVoice,
     this.bookmarked = false,
     this.onBack,
@@ -212,6 +215,15 @@ class V3Reader extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (voiceFallback)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text('الصوت ده مش متاح للإصحاح ده',
+                            style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                      ),
+                    ),
                   const SizedBox(height: 8),
                 ],
                 Row(children: [
