@@ -65,6 +65,14 @@ class V3Reader extends StatelessWidget {
     this.verseKeys = const {},
     this.controller,
     this.allVersesActive = false,
+    this.focus = false,
+    this.para = false,
+    this.paraCtl,
+    this.paraPage = 0,
+    this.onParaPage,
+    this.downloadProgress,
+    this.offline = false,
+    this.onDownload,
   });
 
   /// الأفعال (فاضي = العنصر مش بيتضغط).
@@ -95,6 +103,20 @@ class V3Reader extends StatelessWidget {
   final Map<int, GlobalKey> verseKeys;
   /// كونترولر سكرول الآيات (القفز لآية بيحرّكه).
   final ScrollController? controller;
+
+  /// وضع التركيز: النص في وسط الشاشة والكارت شفاف عشان الخلفية تبان.
+  final bool focus;
+
+  /// فقرة واحدة في المرة: PageView بفقرة لكل صفحة.
+  final bool para;
+  final PageController? paraCtl;
+  final int paraPage;
+  final ValueChanged<int>? onParaPage;
+
+  /// زر التنزيل: نسبة التحميل الشغال، ومحمّل على الجهاز ولا لأ.
+  final double? downloadProgress;
+  final bool offline;
+  final VoidCallback? onDownload;
 
   /// ترتيب الأصوات: الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢).
   /// الترتيب من الاسم المعروض نفسه، والاسمين اللي بنفس الطول بيفضلوا بترتيبهم
@@ -157,101 +179,27 @@ class V3Reader extends StatelessWidget {
           bottom: false,
           child: Column(children: [
             Expanded(
-              child: ListView(
-                controller: controller,
-                padding: EdgeInsets.fromLTRB(18, 4, 18, voices.length > 1 ? 132 : 96),
-                children: [
-                  Row(children: [
-                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
-                    const Spacer(),
-                    V3PillHead(title: book, sub: 'الأصحاح ${isolateDigits('$chapter')}', sound: true),
-                    const Spacer(),
-                    V3IconBtn(
-                        bookmarked
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        onTap: onBookmark,
-                        iconSize: 19,
-                        color: bookmarked ? V3.cyan : V3.ink2),
-
-                  ]),
-                  const SizedBox(height: 10),
-                  // أدوات القراءة ثابتة في الهيدر: الخط والتفسير ظاهرين من غير سكرول.
-                  Row(children: [
-                    V3Claude(text: 'الخط', icon: Icons.text_fields_rounded, height: 34, onTap: onFont),
-                    const SizedBox(width: 8),
-                    V3Claude(text: 'التفسير', icon: Icons.menu_book_rounded, height: 34, onTap: onCommentary),
-                  ]),
-                  const SizedBox(height: 12),
-                  // شريط الأصحاحات بشكل كلود
-                  SizedBox(
-                    height: 34,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: chapters,
-                      separatorBuilder: (_, __) => const SizedBox(width: 7),
-                      itemBuilder: (_, i) => V3SelectChip('${i + 1}',
-                          on: i + 1 == chapter,
-                          onTap: onChapter == null ? null : () => onChapter!(i + 1)),
+              child: para
+                  ? Column(children: [
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+                          child: _header(context)),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+                          child: _verseArea(context),
+                        ),
+                      ),
+                    ])
+                  : ListView(
+                      controller: controller,
+                      padding: EdgeInsets.fromLTRB(
+                          18, 4, 18, voices.length > 1 ? 132 : 96),
+                      children: [
+                        _header(context),
+                        _verseArea(context),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    decoration: V3.card(strong: true),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text('$book $chapter', style: V3.ui(16, FontWeight.w800, V3.ink)),
-                      const SizedBox(height: 10),
-                      for (var i = 0; i < verses.length; i++)
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onVerseTap == null ? null : () => onVerseTap!(i + 1),
-                          child: AnimatedContainer(
-                          key: verseKeys[i + 1],
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                          decoration: BoxDecoration(
-                            color: _tileTint(i + 1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: _tileBorder(i + 1),
-                              width: selectedVerse == i + 1 ? 1.4 : 1.0,
-                            ),
-                          ),
-                          // الرقم في أول الآية على اليمين (زي المطبوع)، والنص
-                          // بعدّه مضبوط الطرفين. Row أضمن من WidgetSpan في الـbidi.
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(isolateDigits('${i + 1}'),
-                                    style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: RichText(
-                                  textDirection: TextDirection.rtl,
-                                  // من غير justify: مفيش فراغات واسعة بين
-                                  // الكلمات (ملاحظة ماركو ١٦ ديسمبر).
-                                  textAlign: TextAlign.start,
-                                  text: TextSpan(
-                                    style: (verseStyle ?? V3.scripture)
-                                        .copyWith(height: 1.95),
-                                    text: tidyPunct(verses[i]),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ),
-
-                    ]),
-                  ),
-                ],
-              ),
             ),
             if (selectedVerse != null) _verseBar(),
             // مشغّل الصوت جوه نفس الصفحة: تشغيل/إيقاف + شريط تقدم + الوقت.
@@ -307,6 +255,39 @@ class V3Reader extends StatelessWidget {
                 Row(children: [
                 V3ClaudeRound(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     size: 40, on: playing, onTap: onListen),
+                // تنزيل الأصحاح للاستماع أوفلاين (المستضاف بس).
+                if (onDownload != null) ...[
+                  const SizedBox(width: 8),
+                  V3Pressable(
+                    onTap: onDownload,
+                    builder: (pressed) {
+                      final dl = downloadProgress;
+                      return Container(
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: V3Claude.shell(
+                            radius: 17, on: offline, pressed: pressed),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(
+                              dl != null
+                                  ? Icons.downloading_rounded
+                                  : (offline
+                                      ? Icons.download_done_rounded
+                                      : Icons.download_rounded),
+                              size: 16,
+                              color: offline ? V3.cyan : V3.ink2),
+                          const SizedBox(width: 6),
+                          Text(
+                              dl != null
+                                  ? '${(dl * 100).round()}%'
+                                  : (offline ? 'محمّل' : 'تحميل'),
+                              style: V3.ui(11, FontWeight.w700,
+                                  offline ? V3.cyan : V3.ink2)),
+                        ]),
+                      );
+                    },
+                  ),
+                ],
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -357,4 +338,188 @@ class V3Reader extends StatelessWidget {
       ),
     );
   }
+
+  /// هيدر الشاشة: رجوع/علامة، أدوات القراءة، وشريط الأصحاحات.
+  /// في وضع التركيز الأدوات والشريط بيتخفوا والنص يبقى هو الشاشة.
+  Widget _header(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
+          const Spacer(),
+          V3PillHead(
+              title: book,
+              sub: 'الأصحاح ${isolateDigits('$chapter')}',
+              sound: true),
+          const Spacer(),
+          V3IconBtn(
+              bookmarked
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+              onTap: onBookmark,
+              iconSize: 19,
+              color: bookmarked ? V3.cyan : V3.ink2),
+        ]),
+        const SizedBox(height: 10),
+        if (!focus) ...[
+          // أدوات القراءة ثابتة في الهيدر: الخط والتفسير ظاهرين من غير سكرول.
+          Row(children: [
+            V3Claude(
+                text: 'الخط',
+                icon: Icons.text_fields_rounded,
+                height: 34,
+                onTap: onFont),
+            const SizedBox(width: 8),
+            V3Claude(
+                text: 'التفسير',
+                icon: Icons.menu_book_rounded,
+                height: 34,
+                onTap: onCommentary),
+          ]),
+          const SizedBox(height: 12),
+          // شريط الأصحاحات بشكل كلود
+          SizedBox(
+            height: 34,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: chapters,
+              separatorBuilder: (_, __) => const SizedBox(width: 7),
+              itemBuilder: (_, i) => V3SelectChip('${i + 1}',
+                  on: i + 1 == chapter,
+                  onTap: onChapter == null ? null : () => onChapter!(i + 1)),
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+      ],
+    );
+  }
+
+  /// آية واحدة: رقمها على اليمين والنص بعدّه، بالتلوين والاختيار والآية
+  /// اللي الصوت واقف عليها.
+  Widget _verseTile(int v) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onVerseTap == null ? null : () => onVerseTap!(v),
+      child: AnimatedContainer(
+        key: verseKeys[v],
+        duration: const Duration(milliseconds: 220),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+        decoration: BoxDecoration(
+          color: _tileTint(v),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _tileBorder(v),
+            width: selectedVerse == v ? 1.4 : 1.0,
+          ),
+        ),
+        // الرقم في أول الآية على اليمين (زي المطبوع)، والنص بعدّه.
+        // Row أضمن من WidgetSpan في الـbidi.
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(isolateDigits('$v'),
+                  style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: RichText(
+                textDirection: TextDirection.rtl,
+                // من غير justify: مفيش فراغات واسعة بين الكلمات.
+                textAlign: TextAlign.start,
+                text: TextSpan(
+                  style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
+                  text: tidyPunct(verses[v - 1]),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<List<int>> get _paras => v3Paragraphs(verses);
+
+  /// كارت النص: كل الآيات، أو فقرة واحدة في المرة، مع وضع التركيز.
+  Widget _verseArea(BuildContext context) {
+    if (para) {
+      final paras = _paras;
+      final page = paraPage.clamp(0, paras.length - 1);
+      return Column(children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+              'فقرة ${isolateDigits('${page + 1}')} من ${isolateDigits('${paras.length}')}',
+              style: V3.ui(11, FontWeight.w700, V3.ink3)),
+        ),
+        Expanded(
+          child: PageView.builder(
+            controller: paraCtl,
+            itemCount: paras.length,
+            onPageChanged: onParaPage,
+            itemBuilder: (context, p) => SingleChildScrollView(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                decoration: V3.card(strong: true),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [for (final v in paras[p]) _verseTile(v)]),
+              ),
+            ),
+          ),
+        ),
+      ]);
+    }
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          vertical: focus ? MediaQuery.sizeOf(context).height * 0.12 : 0),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        // في وضع التركيز الكارت شفاف عشان خلفية التطبيق تبان.
+        decoration: focus
+            ? BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: Colors.transparent),
+              )
+            : V3.card(strong: true),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!focus)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text('$book $chapter',
+                    style: V3.ui(16, FontWeight.w800, V3.ink)),
+              ),
+            for (var i = 0; i < verses.length; i++) _verseTile(i + 1),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// تقسيم الأصحاح لفقرات: لحد ٥ آيات أو ~٧٠ كلمة للفقرة (نفس تقسيم الشاشة
+/// القديمة). بترجع أرقام الآيات (من ١).
+List<List<int>> v3Paragraphs(List<String> verses) {
+  final out = <List<int>>[];
+  var cur = <int>[];
+  var words = 0;
+  for (var i = 0; i < verses.length; i++) {
+    cur.add(i + 1);
+    words += verses[i].split(RegExp(r'\s+')).length;
+    if (cur.length >= 5 || words >= 70) {
+      out.add(cur);
+      cur = <int>[];
+      words = 0;
+    }
+  }
+  if (cur.isNotEmpty) out.add(cur);
+  return out.isEmpty ? [<int>[]] : out;
 }

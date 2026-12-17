@@ -1164,6 +1164,30 @@ void main() {
     await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), 'live_reader');
   });
 
+  // وضع التركيز: النص في وسط الشاشة من غير أدوات ولا شريط أصحاحات،
+  // والكارت شفاف عشان الخلفية تبان.
+  testWidgets('reader_focus', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), 'reader_focus',
+        setup: () async => AppState.setFocusMode(true));
+    AppState.setFocusMode(false);
+  });
+
+  // زر تنزيل الأصحاح: بيبان للأصوات المستضافة (اللي ليها ملف أوفلاين).
+  testWidgets('reader_download', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8),
+        'reader_download', setup: () async {
+      AppState.setBibleVoice('د. عادل نصحي');
+    });
+    AppState.setBibleVoice('الترجمة العربية الجديدة');
+  });
+
+  // «فقرة واحدة في المرة»: فقرة في كل صفحة، والسحب بيقلّب.
+  testWidgets('reader_para', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), 'reader_para',
+        setup: () async => AppState.setParaMode(true));
+    AppState.setParaMode(false);
+  });
+
   testWidgets('live_pressed_demo', (t) async {
     await shoot(t, const V3BooksPage(), 'live_pressed_demo', setup: () async {
       V3Pressable.debugForcePressed = true;

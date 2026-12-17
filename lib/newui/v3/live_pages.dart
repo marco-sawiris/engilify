@@ -14,6 +14,7 @@ import '../../daily_verse.dart';
 import '../../feasts.dart';
 import '../../highlights.dart';
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
+import '../../offline.dart';
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../screens/module_screen.dart'
@@ -1142,6 +1143,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   }
   final ScrollController _readerScroll = ScrollController();
 
+  /// فقرة واحدة في المرة: كونترولر وصفحة حالية (بتتعمل أول ما الوضع يتفتح).
+  PageController? _paraCtl;
+  int _paraPage = 0;
+
+  /// تنزيل الأصحاح أوفلاين: محمّل على الجهاز؟ (null = لسه بيتفحص)
+  bool? _offline;
+
   /// ألوان التلوين المحفوظة للإصحاح اللي على الشاشة.
   Map<int, String> get _highlightMap {
     final pre = '$_book:$_chapter:';
@@ -1195,6 +1203,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // التلوين المحفوظ يترجع في الذاكرة عشان يبان على الآيات فورًا.
     Highlights.load();
     _track = _trackFor(_book, _chapter);
+    _refreshOffline();
     // أي فتح للإصحاح (حتى من الفهرس من غير ما تغيّر رقمه) بيحفظ الموضع،
     // وإلا «تابع القراءة» في الهوم بيفضل على موضع قديم.
     AppState.savePosition(Bible.books[_book].name, _chapter);
@@ -1211,6 +1220,38 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     }
   }
 
+  /// رابط الصوت الحالي لو ينفع يتنزّل أوفلاين.
+  String get _dlUrl {
+    final u = _track?.audio ?? '';
+    return OfflineStore.allowed(u) ? u : '';
+  }
+
+  Future<void> _refreshOffline() async {
+    final url = _dlUrl;
+    if (url.isEmpty) return;
+    final f = await OfflineStore.existing(url);
+    if (mounted) setState(() => _offline = f != null);
+  }
+
+  /// زر التنزيل: تحميل / مسح التحميل.
+  Future<void> _toggleDownload() async {
+    final url = _dlUrl;
+    if (url.isEmpty) return;
+    if (_offline == true) {
+      await OfflineStore.delete(url);
+      if (!mounted) return;
+      setState(() => _offline = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('اتمسح التحميل')));
+      return;
+    }
+    final ok = await OfflineStore.download(url);
+    if (!mounted) return;
+    setState(() => _offline = ok);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
+  }
+
   /// تسجيل إن الإصحاح ده اتقري (القارئ القديم كان بينادي markRead، v3 مكنش).
   void _markRead() {
     try {
@@ -1222,6 +1263,21 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   /// لسه مش مبنية بننزل شاشة شاشة لحد ما تتبني وبعدها بنظبّطها في النص.
   void _jumpToVerse(int v, [int attempt = 0]) {
     if (!mounted) return;
+    // وضع «فقرة فقرة»: نوديه صفحة الفقرة اللي فيها الآية بدل السكرول.
+    if (AppState.paraMode.value) {
+      final paras = v3Paragraphs(_verses);
+      var page = 0;
+      for (var i = 0; i < paras.length; i++) {
+        if (paras[i].contains(v)) {
+          page = i;
+          break;
+        }
+      }
+      setState(() => _paraPage = page);
+      final ctl = _paraCtl;
+      if (ctl != null && ctl.hasClients) ctl.jumpToPage(page);
+      return;
+    }
     final ctx = _verseKeys[v]?.currentContext;
     if (ctx != null) {
       Scrollable.ensureVisible(ctx,
@@ -1243,6 +1299,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   void dispose() {
     // سايب الصفحة = الصوت يقف (مفيش تشغيل في الخلفية في الواجهة الجديدة).
     _readerScroll.dispose();
+    _paraCtl?.dispose();
     _audio?.stop();
     super.dispose();
   }
@@ -1435,6 +1492,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       _estKey = -1;
       _track = _trackFor(_book, chapter);
     });
+    _refreshOffline();
     AppState.savePosition(Bible.books[_book].name, chapter);
   }
 
@@ -1463,6 +1521,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         AppState.fontWeightStep,
         AppState.verseWeightValue,
         AppState.tashkeel,
+        AppState.focusMode,
+        AppState.paraMode,
       ]),
       builder: (context, _) => _buildReader(context),
     );
@@ -1475,6 +1535,20 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         ? _verses
         : [for (final v in _verses) AppState.stripTashkeel(v)];
     final durMs = _dur.inMilliseconds;
+    final paraOn = AppState.paraMode.value;
+    if (paraOn && _paraCtl == null) {
+      _paraCtl = PageController(initialPage: _paraPage);
+    }
+    final dlUrl = _dlUrl;
+    return ValueListenableBuilder<double?>(
+      valueListenable: OfflineStore.progressOf(dlUrl),
+      builder: (context, dlProg, _) => _reader(verses, book, marked, durMs,
+          paraOn: paraOn, dlUrl: dlUrl, dlProg: dlProg),
+    );
+  }
+
+  Widget _reader(List<String> verses, Book book, bool marked, int durMs,
+      {required bool paraOn, required String dlUrl, required double? dlProg}) {
     return V3Reader(
       book: book.name,
       chapter: _chapter,
@@ -1513,6 +1587,16 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onCopy: _copyVerse,
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
+      // وضع التركيز و«فقرة فقرة» من الإعدادات.
+      focus: AppState.focusMode.value,
+      para: paraOn,
+      paraCtl: _paraCtl,
+      paraPage: _paraPage,
+      onParaPage: (p) => setState(() => _paraPage = p),
+      // تنزيل الأصحاح للاستماع أوفلاين (الصوت المستضاف بس).
+      downloadProgress: dlUrl.isEmpty ? null : dlProg,
+      offline: _offline == true,
+      onDownload: dlUrl.isEmpty ? null : _toggleDownload,
     );
   }
 }
