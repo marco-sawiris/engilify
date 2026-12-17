@@ -304,15 +304,11 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                   itemBuilder: (_, i) {
                     final e = items[i];
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Row(children: [
-                        Text(kCommentaryAuthors[e.author] ?? e.author,
-                            style: V3.ui(11.5, FontWeight.w800, V3.cyan)),
-                        if (e.from > 0) ...[
-                          const SizedBox(width: 8),
-                          Text(_rangeLabel(e.from, e.to),
-                              style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
-                        ],
-                      ]),
+                      // مفيش سطر إسناد ولا اسم مصدر (قرار ماركو ١٧/١٢):
+                      // النص لوحده، والنطاق بس للتمييز بين الأجزاء.
+                      if (e.from > 0)
+                        Text(_rangeLabel(e.from, e.to),
+                            style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
                       if (e.title != null) ...[
                         const SizedBox(height: 4),
                         Text(e.title!, style: V3.ui(13, FontWeight.w700, V3.ink)),

@@ -554,6 +554,11 @@ void main() {
     await shoot(t, const V3AgpeyaPage(startHour: 7), 'agpeya_all_hours');
   });
 
+  // الهوم: آية اليوم الحقيقية (مش يوحنا ٨ ثابت) و«استمع» بيفتح نفس الآية.
+  testWidgets('live_home', (t) async {
+    await shoot(t, const V3HomePage(), 'live_home');
+  });
+
   // «المزيد ← الآيات الملونة» لازم يعرض التلوين المحفوظ فعلاً.
   testWidgets('highlights_list', (t) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

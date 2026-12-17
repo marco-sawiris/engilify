@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../daily_verse.dart';
+
 import '../app_state.dart';
 import '../bible.dart';
 import 'tokens.dart';
@@ -12,16 +14,8 @@ class HomeNxScreen extends StatelessWidget {
   final BgTheme? bg;
   const HomeNxScreen({super.key, this.bg});
 
-  static const _verses = [
-    ['يوحنا', 3, 16],
-    ['المزامير', 23, 1],
-    ['متى', 11, 28],
-    ['فيلبي', 4, 13],
-    ['رومية', 8, 28],
-    ['إشعياء', 41, 10],
-    ['الأمثال', 3, 5],
-    ['يوحنا', 14, 27],
-  ];
+  // نفس القايمة المشتركة (lib/daily_verse.dart) — مصدر واحد لآية اليوم.
+  static const _verses = kDailyVerses;
 
   @override
   Widget build(BuildContext context) {

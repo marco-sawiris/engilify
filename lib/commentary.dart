@@ -12,7 +12,9 @@ import 'widgets.dart';
 /// تفسير الإنجيل للقمص تادرس يعقوب ملطي، من موقع الأنبا تكلا هيمانوت.
 /// المصدر موثق بموافقة مارك على مسؤوليته الشخصية (تفسير فقط).
 const kCommentaryAuthors = {'m': 'تفسير القمص تادرس يعقوب ملطي', 'f': 'تفسير القمص أنطونيوس فكري'};
-const kCommentarySource = 'المصدر: موقع الأنبا تكلا هيمانوت (St-Takla.org)';
+/// سطر الإسناد اتشال من الواجهة بقرار ماركو ١٧/١٢ — الثابت باقي للاستخدام
+/// الداخلي بس ومش بيتعرض في أي شاشة.
+const kCommentarySource = '';
 
 Future<Map<String, dynamic>?> _loadCommentaryAsset(String path) async {
   try {
@@ -362,7 +364,7 @@ class CommentaryScreen extends StatelessWidget {
                               child: Text(p, style: TextStyle(color: fg, fontSize: 16, height: 1.9)),
                             ),
                           Divider(color: Colors.white.withValues(alpha: 0.12), height: 18),
-                          Text(kCommentaryAuthors[it.a] ?? '', style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12, fontWeight: FontWeight.w600)),
+                          const SizedBox.shrink(),
                         ]),
                       );
                     },

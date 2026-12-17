@@ -10,6 +10,7 @@ import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
 import '../../content/registry.dart';
+import '../../daily_verse.dart';
 import '../../highlights.dart';
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../reading_plan.dart';
@@ -84,11 +85,20 @@ class _V3HomePageState extends State<V3HomePage> {
   Future<void> _load() async {
     final now = DateTime.now();
     final d = await DailyReadingsStore.forDate(now);
-    // آية اليوم: نفس اللي التطبيق بيعرضه — يوحنا ٨:١٢ من نص الكتاب المحمّل.
+    // آية اليوم: نفس قايمة الشاشة القديمة (lib/daily_verse.dart) — مش رقم ثابت.
     var verse = '';
+    var ref = '';
+    final dv = dailyVerseRef(now);
     try {
-      final ch = Bible.books[42].chapters[7];
-      if (ch.length > 11) verse = '«${ch[11]}»';
+      final i = Bible.indexOfBook(dv.book);
+      if (i >= 0) {
+        final ch = Bible.books[i].chapters;
+        if (dv.chapter >= 1 && dv.chapter <= ch.length) {
+          final vs = ch[dv.chapter - 1];
+          if (dv.verse >= 1 && dv.verse <= vs.length) verse = '«${vs[dv.verse - 1]}»';
+        }
+        ref = '${dv.book} ${ltr('${dv.chapter}:${dv.verse}')}';
+      }
     } catch (_) {}
     if (!mounted) return;
     setState(() {
@@ -96,7 +106,7 @@ class _V3HomePageState extends State<V3HomePage> {
           ? '${now.day} ${_monthName(now.month)}'
           : '${d.coptic.replaceAll(' 1743', '')} — ${now.day} ${_monthName(now.month)}';
       _verse = verse.isEmpty ? 'آية اليوم لسه مش محمّلة' : verse;
-      _verseRef = 'يوحنا 8:12';
+      _verseRef = ref;
       // «تابع» من آخر موضع محفوظ في AppState نفسه.
       final book = AppState.lastBook;
       final idx = book.isEmpty ? -1 : Bible.indexOfBook(book);
@@ -131,10 +141,23 @@ class _V3HomePageState extends State<V3HomePage> {
         continueMeta: _contMeta,
         continueProgress: _contProgress,
         onSearch: () => _push(context, const SearchNxScreen()),
-        onListenVerse: () => _push(
-          context,
-          const V3ReaderPage(bookIndex: 42, chapter: 8),
-        ),
+        // «استمع للآية» = يفتح آية اليوم نفسها ويشغّل الصوت فورًا.
+        onListenVerse: () {
+          final dv = dailyVerseRef();
+          final i = Bible.indexOfBook(dv.book);
+          if (i < 0) {
+            _push(context, const V3BooksPage());
+            return;
+          }
+          _push(
+            context,
+            V3ReaderPage(
+                bookIndex: i,
+                chapter: dv.chapter,
+                startVerse: dv.verse,
+                autoPlay: true),
+          );
+        },
         onContinue: _openLast,
         onSection: (i) {
           switch (i) {
@@ -908,13 +931,20 @@ class V3ModulePage extends StatelessWidget {
 // ───────────────────────────────────────────────────────────── القارئ
 class V3ReaderPage extends StatefulWidget {
   const V3ReaderPage(
-      {super.key, required this.bookIndex, required this.chapter, this.startVerse = 0});
+      {super.key,
+      required this.bookIndex,
+      required this.chapter,
+      this.startVerse = 0,
+      this.autoPlay = false});
 
   final int bookIndex;
   final int chapter;
 
   /// رقم الآية اللي الصفحة تفتح عليها وتبقى مختارة (١ = أول آية، 0 = مفيش).
   final int startVerse;
+
+  /// يبدأ الصوت لوحده (زرار «استمع للآية» من الهوم).
+  final bool autoPlay;
 
   @override
   State<V3ReaderPage> createState() => _V3ReaderPageState();
@@ -1006,6 +1036,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     if (widget.startVerse > 0) {
       _selVerse = widget.startVerse;
       WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToVerse(widget.startVerse));
+    }
+    if (widget.autoPlay) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _toggle();
+      });
     }
   }
 
