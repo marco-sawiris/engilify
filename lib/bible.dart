@@ -93,6 +93,94 @@ class Bible {
 
   static int indexOfBook(String name) => books.indexWhere((b) => b.name == name);
 
+  /// أسماء بديلة للأسفار زي ما بتيجي في القطمارس والقراءات («اعمال» بدل
+  /// «أعمال الرسل»، «عب» بدل «عبرانيين»…). المفتاح والمقصود بعد التطبيع.
+  static const Map<String, String> _bookAliases = {
+    'اعمال': 'اعمالالرسل',
+    'اع': 'اعمالالرسل',
+    'مزمور': 'مزامير',
+    'مز': 'مزامير',
+    'عب': 'عبرانيين',
+    'روما': 'روميه',
+    'رؤ': 'رؤيايوحنا',
+    'رؤيا': 'رؤيايوحنا',
+    'نشيد': 'نشيدالانشاد',
+    'جا': 'الجامعه',
+  };
+
+  static const Map<String, String> _arDigits = {
+    '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+    '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+    '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+    '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+  };
+
+  /// مفتاح مقارنة لاسم سفر: من غير حركات ولا همزات ولا «ال» ولا مسافات.
+  static String refKey(String s) {
+    var out = normalizeArabic(s).replaceAll(' ', '');
+    if (out.startsWith('ال')) out = out.substring(2);
+    return out;
+  }
+
+  static final List<String> _bookKeys = [for (final b in books) refKey(b.name)];
+
+  /// فهرس السفر من اسم مكتوب في مرجع — مطابقة متسامحة (تطبيع + أسماء بديلة
+  /// + بادئة/احتواء). بترجع -1 لو مفيش تطابق.
+  static int bookIndexForRef(String raw) {
+    var k = refKey(raw);
+    if (k.isEmpty) return -1;
+    k = _bookAliases[k] ?? k;
+    for (var i = 0; i < _bookKeys.length; i++) {
+      if (_bookKeys[i] == k) return i;
+    }
+    var hits = <int>[
+      for (var i = 0; i < _bookKeys.length; i++)
+        if (_bookKeys[i].startsWith(k) || k.startsWith(_bookKeys[i])) i
+    ];
+    if (hits.length == 1) return hits.first;
+    hits = [
+      for (var i = 0; i < _bookKeys.length; i++)
+        if (_bookKeys[i].contains(k)) i
+    ];
+    if (hits.length == 1) return hits.first;
+    return -1;
+  }
+
+  /// مرجع قطمارس → (فهرس السفر، الإصحاح، الآية).
+  ///
+  /// بيتعامل مع: الأرقام العربية-الهندية («٧١٤»)، الهمزات والتاء المربوطة،
+  /// «ال» التعريف، الأسماء البديلة، والمراجع المكتوبة من غير نقطتين
+  /// («مزامير ٧١٤» = مزامير ٧١: ٤، «اعمال ٢٨٩» = أعمال ٢٨: ٩).
+  static (int, int, int)? parseRef(String ref) {
+    var r = ref;
+    for (final e in _arDigits.entries) {
+      r = r.replaceAll(e.key, e.value);
+    }
+    final m = RegExp(r'^\s*(.+?)\s+(\d+)\s*(?::\s*(\d+))?').firstMatch(r);
+    if (m == null) return null;
+    final bi = bookIndexForRef(m.group(1)!);
+    if (bi < 0) return null;
+    final n = int.parse(m.group(2)!);
+    final vRaw = m.group(3);
+    final chapters = books[bi].chapters;
+    int ch;
+    int vs;
+    if (vRaw != null) {
+      ch = n;
+      vs = int.parse(vRaw);
+    } else if (n >= 1 && n <= chapters.length) {
+      ch = n;
+      vs = 1;
+    } else {
+      // رقم واحد من غير نقطتين: خانة الآية هي الأخيرة.
+      ch = n ~/ 10;
+      vs = n % 10;
+    }
+    if (ch < 1 || ch > chapters.length) return null;
+    if (vs < 1 || vs > chapters[ch - 1].length) vs = 1;
+    return (bi, ch, vs);
+  }
+
   static List<SearchHit> search(String query, {int limit = 300}) {
     final q = normalizeArabic(query);
     if (q.length < 2) return const [];

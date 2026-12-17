@@ -58,7 +58,8 @@ assets/bible.json
 assets/timings.json
 
 # Private converted content and raw liturgical corpora
-assets/local_content/
+# (assets/local_content/ بقى متتبَّع بأمر ماركو: «هنحط كل حاجه في الريبو
+#  للي عايز يطلع عليها».)
 assets/liturgical/
 
 # Local golden reference renders (generated, kept out of public git)

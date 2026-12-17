@@ -1193,6 +1193,16 @@ void main() {
     AppState.setFocusMode(false);
   });
 
+  // زرار التنزيل في صفحة قراءة الأجبية (كان في القارئ بس).
+  testWidgets('agpeya_read_download', (t) async {
+    await shoot(
+        t,
+        const V3AgpeyaReadPage(
+            entryId: 'agpeya-sext', title: 'صلاة الساعة السادسة'),
+        'agpeya_read_download',
+        settleMs: 900);
+  });
+
   // زر تنزيل الأصحاح: بيبان للأصوات المستضافة (اللي ليها ملف أوفلاين).
   testWidgets('reader_download', (t) async {
     await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8),
@@ -1547,6 +1557,40 @@ void main() {
     t.takeException();
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_before_play.png'));
+  });
+
+  // كل مرجع في القطمارس لازم يتطابق مع سفر حقيقي (تطبيع + أسماء بديلة +
+  // أرقام عربية). الاختبار بيقرا الملف نفسه ويعدّ.
+  testWidgets('katameros_refs', (t) async {
+    await t.runAsync(() async {
+      await Bible.load();
+    });
+    final raw = await t.runAsync(
+        () => rootBundle.loadString('assets/local_content/daily_readings.json'));
+    final map = jsonDecode(raw!) as Map<String, dynamic>;
+    var rows = 0, withRef = 0, ok = 0;
+    final failed = <String>[];
+    for (final d in (map['days'] as List)) {
+      final day = d as Map<String, dynamic>;
+      for (final sv in (day['services'] as List? ?? const [])) {
+        for (final r in ((sv as Map<String, dynamic>)['readings'] as List? ?? const [])) {
+          rows++;
+          final ref = ((r as Map<String, dynamic>)['ref'] as String?) ?? '';
+          if (ref.trim().isEmpty) continue;
+          withRef++;
+          if (Bible.parseRef(ref) != null) {
+            ok++;
+          } else if (failed.length < 10) {
+            failed.add(ref);
+          }
+        }
+      }
+    }
+    // ignore: avoid_print
+    print('KAT_REFS rows=$rows withRef=$withRef ok=$ok fail=${withRef - ok}');
+    // ignore: avoid_print
+    if (failed.isNotEmpty) print('KAT_REFS_FAIL $failed');
+    expect(ok, withRef, reason: 'كل مرجع في القطمارس لازم يفتح');
   });
 
   // تظليل الأجبية مع الصوت: الصفحة بتمشي على الجزء اللي الصوت واقف فيه،

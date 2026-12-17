@@ -43,10 +43,16 @@ import 'v3.dart';
 /// ملفات المحتوى المحلية، وكل عنصر بيتضغط بيفتح الشاشة اللي كانت بتفتح من
 /// الشكل القديم (مفيش وجهة مخترعة).
 
-void _push(BuildContext context, Widget screen) => Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => screen),
-    );
+/// فتح شاشة، ولما ترجع بنحدّث الرئيسية (كارت «تابع القراءة» بيتحرك
+/// بعد أي قراءة في نفس الجلسة، مش بعد إعادة تشغيل بس).
+Future<void> _push(BuildContext context, Widget screen) async {
+  await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => screen),
+  );
+  final s = context.findAncestorStateOfType<_V3HomePageState>();
+  if (s != null && s.mounted) await s._load();
+}
 
 const _months = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -127,12 +133,15 @@ class _V3HomePageState extends State<V3HomePage> {
   static String _monthName(int m) => _months[m - 1];
 
   void _openLast() {
-    final i = _contBook;
-    if (i == null) {
+    // بنقرا آخر موضع من AppState وقت الضغط نفسه، مش من قيمة محفوظة وقت
+    // بناء الكارت (كانت بتفضل قديمة في نفس الجلسة).
+    final book = AppState.lastBook;
+    final i = book.isEmpty ? -1 : Bible.indexOfBook(book);
+    if (i < 0) {
       _push(context, const V3BooksPage());
       return;
     }
-    _push(context, V3ReaderPage(bookIndex: i, chapter: _contChapter));
+    _push(context, V3ReaderPage(bookIndex: i, chapter: AppState.lastChapter));
   }
 
   @override
@@ -524,13 +533,9 @@ class _V3KatamerosPageState extends State<V3KatamerosPage> {
   }
 
   /// «مزامير 23 : 1 - 6» → (فهرس السفر، الإصحاح، أول آية).
-  (int, int, int)? _parseRef(String ref) {
-    final m = RegExp(r'^\s*(.+?)\s+(\d+)\s*:\s*(\d+)').firstMatch(ref);
-    if (m == null) return null;
-    final i = Bible.indexOfBook(m.group(1)!.trim());
-    if (i < 0) return null;
-    return (i, int.parse(m.group(2)!), int.parse(m.group(3)!));
-  }
+  /// المطابقة نفسها في Bible.parseRef (متسامحة مع الأرقام العربية والهمزات
+  /// و«ال» والأسماء البديلة).
+  (int, int, int)? _parseRef(String ref) => Bible.parseRef(ref);
 }
 
 class V3NavRoute {
@@ -1215,7 +1220,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     }
     if (widget.autoPlay) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _toggle();
+        if (!mounted) return;
+        // «استمع للآية» لازم يبدأ من الآية نفسها مش من أول الأصحاح.
+        if (widget.startVerse > 1) {
+          _playFromVerse(widget.startVerse);
+        } else {
+          _toggle();
+        }
       });
     }
   }
@@ -1465,6 +1476,28 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     }
   }
 
+  /// يشغّل الأصحاح ويقف على الآية المطلوبة (بعد ما توقيتات الآيات تبقى
+  /// معروفة — التقدير محتاج مدة التسجيل).
+  Future<void> _playFromVerse(int v) async {
+    await _toggle();
+    for (var i = 0; i < 60; i++) {
+      if (!mounted) return;
+      final starts = _startsFor(_track);
+      if (starts != null && v >= 1 && v <= starts.length) {
+        final a = _audio;
+        if (a != null) {
+          final target = Duration(milliseconds: starts[v - 1]);
+          await a.seek(target);
+          if (!mounted) return;
+          setState(() => _pos = target);
+          _verseFromPosition();
+        }
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+  }
+
   Future<void> _seekTo(double fraction) async {
     final a = _audio;
     if (a == null || _dur.inMilliseconds == 0) return;
@@ -1494,6 +1527,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     });
     _refreshOffline();
     AppState.savePosition(Bible.books[_book].name, chapter);
+    // التنقل جوه القارئ بيسجّل قراءة زي الفتح بالظبط.
+    _markRead();
   }
 
   static String _mmss(Duration d) {

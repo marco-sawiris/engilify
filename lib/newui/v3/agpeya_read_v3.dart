@@ -6,6 +6,7 @@ import '../../content/local_content.dart';
 import '../../content/models.dart' show ContentSection;
 import '../../content/agpeya_sentences.dart' show AgpeyaSentenceBlocks;
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
+import '../../offline.dart';
 import '../../agpeya_player.dart';
 import '../../audio.dart';
 import 'v3.dart';
@@ -41,6 +42,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   final _scroll = ScrollController();
   final _indexScroll = ScrollController();
 
+  /// محمّل على الجهاز؟ (null = لسه بيتفحص)
+  bool? _offline;
+
   /// بدايات الأجزاء بالميلي ثانية: توقيتات مقاسة للساعة لو موجودة، وإلا
   /// تقدير بالتناسب مع طول نص كل جزء (بيتحسب أول ما تبقى مدة التسجيل معروفة).
   List<int>? _starts;
@@ -60,21 +64,57 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
 
   void _syncStarts() {
     if (!_audioOn || _sections.isEmpty) return;
+    // (المنطق تحت) التوقيتات المقاسة للجمل: بداية كل جزء = بداية أول جملة فيه،
+    // والجمل اللي توقيتها ناقص (-1) بتتملى من الجيران بالتناسب مع طول النص،
+    // بدل ما نرمي الخريطة كلها ونرجع للتقدير.
     // ١) توقيتات مقاسة للجمل مربوطة بالتسجيل الشغال: بناخد بداية أول جملة
     //    في كل جزء، فالتظليل يمشي على التسجيل الحقيقي.
     final url = _p.isThis(widget.entryId) ? (_p.url.value ?? '') : (_url ?? '');
     final blocks = AgpeyaTimings.blockStartsFor(widget.entryId, url);
     final offs = AgpeyaSentenceBlocks.of(_sections).sectionOffsets;
     if (blocks != null && offs.length == _sections.length && offs.isNotEmpty) {
-      final out = <int>[];
-      for (final o in offs) {
-        if (o < 0 || o >= blocks.length || blocks[o] < 0) {
-          out.clear();
-          break;
+      final raw = <int?>[
+        for (final o in offs)
+          (o >= 0 && o < blocks.length && blocks[o] >= 0) ? blocks[o] : null
+      ];
+      if (raw.any((e) => e != null)) {
+        final out = <int>[];
+        for (var i = 0; i < raw.length; i++) {
+          final v = raw[i];
+          if (v != null) {
+            out.add(v);
+            continue;
+          }
+          int? prev;
+          int? next;
+          var prevI = -1;
+          var nextI = -1;
+          for (var j = i - 1; j >= 0; j--) {
+            if (raw[j] != null) {
+              prev = raw[j];
+              prevI = j;
+              break;
+            }
+          }
+          for (var j = i + 1; j < raw.length; j++) {
+            if (raw[j] != null) {
+              next = raw[j];
+              nextI = j;
+              break;
+            }
+          }
+          if (prev != null && next != null && nextI > prevI) {
+            final f = (i - prevI) / (nextI - prevI);
+            out.add((prev + (next - prev) * f).round());
+          } else if (prev != null) {
+            out.add(prev);
+          } else {
+            out.add(next ?? 0);
+          }
         }
-        out.add(blocks[o]);
-      }
-      if (out.length == _sections.length) {
+        for (var i = 1; i < out.length; i++) {
+          if (out[i] < out[i - 1]) out[i] = out[i - 1];
+        }
         _starts = out;
         return;
       }
@@ -176,7 +216,34 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     if (_audioOn) {
       await AgpeyaTimings.load();
       _syncStarts();
+      await _refreshOffline();
     }
+  }
+
+  Future<void> _refreshOffline() async {
+    final url = _url;
+    if (url == null || !OfflineStore.allowed(url)) return;
+    final f = await OfflineStore.existing(url);
+    if (mounted) setState(() => _offline = f != null);
+  }
+
+  /// تنزيل الساعة للاستماع أوفلاين — نفس سلوك زرار القارئ.
+  Future<void> _toggleDownload() async {
+    final url = _url;
+    if (url == null) return;
+    if (_offline == true) {
+      await OfflineStore.delete(url);
+      if (!mounted) return;
+      setState(() => _offline = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('اتمسح التحميل')));
+      return;
+    }
+    final ok = await OfflineStore.download(url);
+    if (!mounted) return;
+    setState(() => _offline = ok);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
   }
 
   void _goTo(int i) {
@@ -443,6 +510,53 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                               color: playing ? V3.cyan : V3.ink),
                         ),
                       ),
+                      // تنزيل الساعة أوفلاين (نفس سلوك زرار القارئ).
+                      if (_url != null && OfflineStore.allowed(_url!))
+                        ValueListenableBuilder<double?>(
+                          valueListenable: OfflineStore.progressOf(_url!),
+                          builder: (context, dl, _) => Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: V3Pressable(
+                              onTap: _toggleDownload,
+                              builder: (pressed) => Container(
+                                height: 34,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10),
+                                decoration: V3Claude.shell(
+                                    radius: 17,
+                                    on: _offline == true,
+                                    pressed: pressed),
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                          dl != null
+                                              ? Icons.downloading_rounded
+                                              : (_offline == true
+                                                  ? Icons.download_done_rounded
+                                                  : Icons.download_rounded),
+                                          size: 16,
+                                          color: _offline == true
+                                              ? V3.cyan
+                                              : V3.ink2),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                          dl != null
+                                              ? '${(dl * 100).round()}%'
+                                              : (_offline == true
+                                                  ? 'محمّل'
+                                                  : 'تحميل'),
+                                          style: V3.ui(
+                                              11,
+                                              FontWeight.w700,
+                                              _offline == true
+                                                  ? V3.cyan
+                                                  : V3.ink2)),
+                                    ]),
+                              ),
+                            ),
+                          ),
+                        ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
