@@ -288,3 +288,131 @@ class V3Calendar extends StatelessWidget {
     );
   }
 }
+
+/// القطمارس بواجهة v3: قراءات اليوم مقسّمة على الخدمات + تذكارات السنكسار.
+class V3Katameros extends StatelessWidget {
+  /// (اسم الخدمة، [(نوع القراءة، المرجع، النص أو '')])
+  final List<(String, List<(String, String, String)>)> services;
+  final List<String> memorials;
+  final String sub;
+  final void Function(String ref)? onReading;
+  final VoidCallback? onBack;
+  final int navActive;
+  final ValueChanged<int>? onNav;
+  const V3Katameros({
+    super.key,
+    this.services = const [],
+    this.memorials = const [],
+    this.sub = '',
+    this.onReading,
+    this.onBack,
+    this.navActive = 3,
+    this.onNav,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                children: [
+                  Row(children: [
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
+                    const Spacer(),
+                    V3PillHead(title: 'قراءات اليوم', sub: sub.isEmpty ? null : western(sub)),
+                    const Spacer(),
+                    const SizedBox(width: 34),
+                  ]),
+                  const SizedBox(height: 14),
+                  if (services.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                      decoration: V3.card(strong: true),
+                      child: Text('قراءات اليوم مش متخزنة على الجهاز.',
+                          style: V3.ui(12.5, FontWeight.w500, V3.ink2)),
+                    ),
+                  for (final sv in services) ...[
+                    Text(sv.$1, style: V3.ui(13, FontWeight.w700, V3.ink)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                      decoration: V3.card(strong: true),
+                      child: Column(children: [
+                        for (final r in sv.$2)
+                          V3Pressable(
+                            onTap: onReading == null ? null : () => onReading!(r.$2),
+                            builder: (p) => Container(
+                              padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                    bottom: BorderSide(
+                                        color: V3.ink3.withValues(alpha: 0.12))),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(children: [
+                                    Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                            color: V3.cyan, shape: BoxShape.circle)),
+                                    const SizedBox(width: 7),
+                                    Text(r.$1,
+                                        style: V3.ui(11, FontWeight.w700, V3.cyan)),
+                                    const Spacer(),
+                                    Text(formatRef(r.$2),
+                                        style: V3.ui(11, FontWeight.w600, V3.ink2)),
+                                  ]),
+                                  if (r.$3.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(r.$3,
+                                        maxLines: 3,
+                                        overflow: TextOverflow.ellipsis,
+                                        textDirection: TextDirection.rtl,
+                                        style: V3.ui(11.5, FontWeight.w500, V3.ink, h: 1.85)),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                      ]),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (memorials.isNotEmpty) ...[
+                    Text('السنكسار', style: V3.ui(13, FontWeight.w700, V3.ink)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                      decoration: V3Claude.row(radius: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final m in memorials)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Text(western(m),
+                                  style: V3.ui(11, FontWeight.w500, V3.ink2, h: 1.8)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            V3Nav(active: navActive, onPick: onNav),
+          ]),
+        ),
+      ),
+    );
+  }
+}

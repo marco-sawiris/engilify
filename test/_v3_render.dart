@@ -1410,6 +1410,20 @@ void main() {
     FlutterError.onError = prevOnError;
   });
 
+  // القطمارس بواجهة v3.
+  testWidgets('katameros_v3', (t) async {
+    await shoot(t, const V3KatamerosPage(), 'katameros_v3', settleMs: 900);
+  });
+
+  // جزء فيه نص طويل من الإبصلمودية: لازم يتعرض كله (مش مقصوص).
+  testWidgets('psalmody_long_section', (t) async {
+    await shoot(t,
+        const V3AgpeyaReadPage(
+            entryId: 'ps-01', moduleId: 'psalmody', title: 'التسبحة السنوية', startSection: 10),
+        'psalmody_long_section',
+        settleMs: 1200);
+  });
+
   // الإبصلمودية: مدخل الموديول بيفتح بواجهة v3 (مش الشاشة القديمة).
   testWidgets('module_psalmody_entry', (t) async {
     final m = ContentRegistry.byId('psalmody');

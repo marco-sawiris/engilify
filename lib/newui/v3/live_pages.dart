@@ -35,7 +35,7 @@ import 'font_sheet_v3.dart';
 import 'more_v3.dart';
 import 'reader_v3.dart';
 import 'readings_v3.dart';
-import 'coptic_v3.dart' show V3Calendar, V3Synaxarium;
+import 'coptic_v3.dart' show V3Calendar, V3Katameros, V3Synaxarium;
 import 'v3.dart';
 
 /// الصفحات الحقيقية للشكل الجديد: كل رقم ونص هنا جاي من حالة التطبيق أو من
@@ -170,7 +170,7 @@ class _V3HomePageState extends State<V3HomePage> {
             case 2:
               _push(context, const V3SynaxariumPage());
             default:
-              _push(context, const KatamerosNxScreen());
+              _push(context, const V3KatamerosPage());
           }
         },
         navActive: 0,
@@ -399,7 +399,7 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
       onSaint: () => _push(context, const V3SynaxariumPage()),
       onSearch: () => _push(context, const SearchNxScreen()),
       onBookmarks: () => _push(context, const V3BookmarksPage()),
-      onReading: (_) => _push(context, const KatamerosNxScreen()),
+      onReading: (_) => _push(context, const V3KatamerosPage()),
       navActive: 3,
       onNav: (i) => V3NavRoute.open(context, i),
     );
@@ -470,6 +470,65 @@ class V3CalendarPage extends StatelessWidget {
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
     );
+  }
+}
+
+/// القطمارس بواجهة v3 — نفس بيانات DailyReadings اللي الشاشة القديمة بتقراها.
+class V3KatamerosPage extends StatefulWidget {
+  const V3KatamerosPage({super.key});
+
+  @override
+  State<V3KatamerosPage> createState() => _V3KatamerosPageState();
+}
+
+class _V3KatamerosPageState extends State<V3KatamerosPage> {
+  DailyReadings? _day;
+
+  @override
+  void initState() {
+    super.initState();
+    DailyReadingsStore.forDate(DateTime.now()).then((d) {
+      if (mounted) setState(() => _day = d);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _day;
+    final services = <(String, List<(String, String, String)>)>[];
+    for (final sv in d?.services ?? const <DailyService>[]) {
+      services.add((
+        sv.name,
+        [
+          for (final r in sv.readings)
+            (r.type, r.ref, r.hasText ? r.verses.map((v) => v.t).join(' ') : ''),
+        ]
+      ));
+    }
+    final now = DateTime.now();
+    return V3Katameros(
+      services: services,
+      memorials: d?.synaxariumMemorials ?? const <String>[],
+      sub: '${now.day} ${_months[now.month - 1]}',
+      onReading: (ref) {
+        final p = _parseRef(ref);
+        if (p == null) return;
+        _push(context,
+            V3ReaderPage(bookIndex: p.$1, chapter: p.$2, startVerse: p.$3));
+      },
+      onBack: () => Navigator.maybePop(context),
+      navActive: 3,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+
+  /// «مزامير 23 : 1 - 6» → (فهرس السفر، الإصحاح، أول آية).
+  (int, int, int)? _parseRef(String ref) {
+    final m = RegExp(r'^\s*(.+?)\s+(\d+)\s*:\s*(\d+)').firstMatch(ref);
+    if (m == null) return null;
+    final i = Bible.indexOfBook(m.group(1)!.trim());
+    if (i < 0) return null;
+    return (i, int.parse(m.group(2)!), int.parse(m.group(3)!));
   }
 }
 
