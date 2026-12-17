@@ -1016,7 +1016,16 @@ class V3ModulePage extends StatelessWidget {
       icon: module.icon,
       rows: rows,
       onBack: () => Navigator.maybePop(context),
-      onItem: (i) => _push(context, EntryScreen(entry: module.entries[i])),
+      // مدخل الموديول بقى بيتفتح بواجهة v3 (نفس صفحة قراءة الأجبية) بدل
+      // الشاشة القديمة.
+      onItem: (i) {
+        final e = module.entries[i];
+        _push(
+          context,
+          V3AgpeyaReadPage(
+              entryId: e.id, moduleId: module.id, title: e.title),
+        );
+      },
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
     );
@@ -1268,7 +1277,18 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     return out;
   }
 
+  /// مفيش توقيتات حقيقية للمزمور ده (نصحي مثلاً): بنظلل المزمور كله بدل
+  /// ما نخترع تزامن آية بآية.
+  bool get _wholePsalmActive {
+    if (!_playing || _book != 18) return false;
+    final key = _track?.syncKey;
+    if (key == null) return true;
+    final real = AppState.timings[key];
+    return real == null || real.isEmpty || real.any((v) => v < 0);
+  }
+
   void _verseFromPosition() {
+    if (_wholePsalmActive) return;
     final starts = _startsFor(_track);
     if (starts == null) return;
     var idx = -1;
@@ -1423,6 +1443,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onFont: () => showV3FontSheet(context),
       // اختيار آية بالضغط + شريط أدوات صغير (تلوين/تفسير/نسخ).
       selectedVerse: _selVerse,
+      allVersesActive: _wholePsalmActive,
       verseKeys: _verseKeysAll,
       controller: _readerScroll,
       onVerseTap: (v) => setState(() => _selVerse = _selVerse == v ? null : v),

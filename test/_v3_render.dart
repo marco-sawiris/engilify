@@ -1410,6 +1410,37 @@ void main() {
     FlutterError.onError = prevOnError;
   });
 
+  // الإبصلمودية: مدخل الموديول بيفتح بواجهة v3 (مش الشاشة القديمة).
+  testWidgets('module_psalmody_entry', (t) async {
+    final m = ContentRegistry.byId('psalmody');
+    await shoot(t,
+        V3AgpeyaReadPage(entryId: m.entries.first.id, moduleId: 'psalmody', title: m.entries.first.title),
+        'module_psalmody_entry',
+        settleMs: 1200);
+  });
+
+  // المزمور كله متظلل أثناء التشغيل (نصحي مالوش توقيتات آية بآية).
+  testWidgets('psalm_whole_highlight', (t) async {
+    await shoot(
+        t,
+        Scaffold(
+          backgroundColor: V3.ground,
+          body: Builder(builder: (_) {
+            final vs = Bible.books[18].chapters[22]; // مزمور ٢٣
+            return V3Reader(
+              book: 'المزامير',
+              chapter: 23,
+              chapters: 150,
+              verses: vs,
+              playing: true,
+              allVersesActive: true,
+              navActive: 1,
+            );
+          }),
+        ),
+        'psalm_whole_highlight');
+  });
+
   // السنكسار: بيفتح بمدخلات اليوم الحقيقية (مش فاضي).
   testWidgets('synaxarium_page', (t) async {
     await shoot(t, const V3SynaxariumPage(), 'synaxarium_page', settleMs: 900);

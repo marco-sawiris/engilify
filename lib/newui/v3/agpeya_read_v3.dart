@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
 import '../../content/agpeya_content.dart';
+import '../../content/local_content.dart';
 import '../../content/models.dart' show ContentSection;
 import '../../agpeya_player.dart';
 import '../../audio.dart';
@@ -12,10 +13,17 @@ import 'v3.dart';
 /// الفهرس بيعلّم الجزء اللي واقف فيه، والضغط على أي بند يوديه على طول.
 class V3AgpeyaReadPage extends StatefulWidget {
   const V3AgpeyaReadPage(
-      {super.key, required this.entryId, required this.title, this.startSection = 0});
+      {super.key,
+      required this.entryId,
+      required this.title,
+      this.startSection = 0,
+      this.moduleId = ''});
 
   final String entryId;
   final String title;
+
+  /// موديول المحتوى (psalmody/khulagy) لو المحتوى محلي مش أجبية.
+  final String moduleId;
 
   /// بند البداية (مثلًا المستخدم دوس على صف «المزمور ٥٠» في شاشة الأجبية).
   final int startSection;
@@ -45,7 +53,12 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   }
 
   Future<void> _load() async {
-    final secs = await AgpeyaContent.sections(widget.entryId) ?? const <ContentSection>[];
+    // محتوى محلي (إبصلمودية/خولاجي) أو أجبية — نفس الشكل في الحالتين.
+    final mid = widget.moduleId;
+    final secs = (mid.isNotEmpty && LocalContent.has(mid)
+            ? await LocalContent.sections(mid, widget.entryId)
+            : await AgpeyaContent.sections(widget.entryId)) ??
+        const <ContentSection>[];
     if (!mounted) return;
     setState(() {
       _sections = secs;

@@ -64,6 +64,7 @@ class V3Reader extends StatelessWidget {
     this.onNav,
     this.verseKeys = const {},
     this.controller,
+    this.allVersesActive = false,
   });
 
   /// الأفعال (فاضي = العنصر مش بيتضغط).
@@ -87,6 +88,9 @@ class V3Reader extends StatelessWidget {
   final int navActive;
   final ValueChanged<int>? onNav;
 
+  /// المزمور بيتظلل كله أثناء التشغيل (التسجيل مزمور كامل مش مقسّم على آيات).
+  final bool allVersesActive;
+
   /// مفاتيح الآيات — بتستخدمها الشاشة عشان تقفز لآية معيّنة (نتيجة بحث/مرجع).
   final Map<int, GlobalKey> verseKeys;
   /// كونترولر سكرول الآيات (القفز لآية بيحرّكه).
@@ -109,6 +113,7 @@ class V3Reader extends StatelessWidget {
   /// خلفية الآية: التلوين المحفوظ، أو الآية المختارة، أو الآية الشغالة في الصوت.
   Color _tileTint(int v) {
     if (selectedVerse == v) return V3.cyan.withValues(alpha: 0.16);
+    if (allVersesActive) return V3.cyan.withValues(alpha: 0.10);
     final c = kHighlightColors[highlights[v]];
     if (c != null) return c.withValues(alpha: 0.30);
     if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.10);
