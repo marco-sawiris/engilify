@@ -1313,6 +1313,43 @@ void main() {
   testWidgets('splash', (t) async {
     await shoot(t, const V3Splash(), 'splash');
   });
+
+  // شيت «قارئ الصلاة» بصور القراء (مفتوح بالدوس على زرار تغيير القارئ).
+  testWidgets('agpeya_reader_sheet', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final prevOnError = FlutterError.onError;
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      final e = ContentRegistry.byId('agpeya').entries.firstWhere((x) => x.id == 'agpeya-sext');
+      await t.pumpWidget(host(EntryScreen(entry: e)));
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    var btn = find.byIcon(Icons.record_voice_over_outlined);
+    if (btn.evaluate().isEmpty) btn = find.text('اختار قارئ تاني');
+    if (btn.evaluate().isEmpty) {
+      print('SHEET|button not found');
+    } else {
+      await t.tap(btn.first, warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 400));
+      // صور القراء بتتحمّل لا متزامنة، فلازم وقت حقيقي عشان تظهر في الرندر.
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    t.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_sheet.png'));
+    FlutterError.onError = prevOnError;
+  });
 }
 
 

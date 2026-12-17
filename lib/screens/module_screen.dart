@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import '../agpeya_player.dart';
 import '../agpeya/agpeya_timeline.dart';
 import '../hosted_audio.dart';
+import '../reader_images.dart';
 import '../app_state.dart';
 import '../offline.dart';
 import '../bible.dart';
@@ -1083,6 +1084,7 @@ class _EntryScreenState extends State<EntryScreen> {
                       child: ListTile(
                         dense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                        leading: ReaderAvatar(name: name, size: 34),
                         title: Text(name,
                             style: TextStyle(
                                 color: name == p.readerName ? cyan : Colors.white,

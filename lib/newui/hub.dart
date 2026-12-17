@@ -10,6 +10,7 @@ import '../screens/mangalia_screen.dart';
 import '../screens/psalmody_screen.dart';
 import '../screens/reader_screen.dart';
 import '../liquid_glass.dart';
+import '../reader_images.dart';
 import '../tracks.dart';
 import 'about.dart';
 import 'bible_books.dart';
@@ -73,17 +74,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
     (Icons.info_rounded, 'عن التطبيق'),
   ];
 
-  static const _readerImages = <String, String>{
-    kReaderBarsoumName: 'assets/img/reader_barsoum.jpg',
-    kReaderNosshyName: 'assets/img/nasshi.jpg',
-    kReaderDramaName: 'assets/img/reader_drama.png',
-    kReaderOnav: 'assets/img/reader_onav.jpg',
-    'بولس ملاك': 'assets/img/reader_boles.jpg',
-    'عادل ماهر': 'assets/img/reader_adel.jpg',
-    'فريق الشهيد العظيم أبو فام': 'assets/img/reader_abofam.jpg',
-    'جرجس فلتاؤس': 'assets/img/reader_gergis.jpg',
-    'ساتر ميخائيل': 'assets/img/reader_sater.jpg',
-  };
+  static const _readerImages = kReaderImages;
 
   /// (عنوان الصلاة، entryId، الساعة)
   static const _hours = <(String, String, String)>[

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../highlights.dart' show kHighlightColors;
+import '../../reader_images.dart';
 import 'v3.dart';
 
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
@@ -253,15 +254,18 @@ class V3Reader extends StatelessWidget {
                             builder: (p) {
                               final sel = v == voice;
                               return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
+                                padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
                                 decoration: V3Claude.shell(
                                     radius: 16, on: sel, pressed: p),
-                                child: Text(v,
-                                    maxLines: 1,
-                                    style: V3.ui(12.5,
-                                        sel ? FontWeight.w700 : FontWeight.w500,
-                                        sel ? V3.cyan : V3.ink2)),
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  ReaderAvatar(name: v, size: 26),
+                                  const SizedBox(width: 8),
+                                  Text(v,
+                                      maxLines: 1,
+                                      style: V3.ui(12.5,
+                                          sel ? FontWeight.w700 : FontWeight.w500,
+                                          sel ? V3.cyan : V3.ink2)),
+                                ]),
                               );
                             },
                           ),
