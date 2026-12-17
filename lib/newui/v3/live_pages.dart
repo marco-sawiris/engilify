@@ -132,16 +132,24 @@ class _V3HomePageState extends State<V3HomePage> {
 
   static String _monthName(int m) => _months[m - 1];
 
+  /// فتح شاشة من الرئيسية، ولما ترجع بنعيد تحميل الكارت (آخر موضع قراءة).
+  /// (الدالة العامة _push مش عارفة حاجة عن حالة الرئيسية، فمكانتش بتحدّثها.)
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => screen));
+    if (mounted) await _load();
+  }
+
   void _openLast() {
     // بنقرا آخر موضع من AppState وقت الضغط نفسه، مش من قيمة محفوظة وقت
     // بناء الكارت (كانت بتفضل قديمة في نفس الجلسة).
     final book = AppState.lastBook;
     final i = book.isEmpty ? -1 : Bible.indexOfBook(book);
     if (i < 0) {
-      _push(context, const V3BooksPage());
+      _open(const V3BooksPage());
       return;
     }
-    _push(context, V3ReaderPage(bookIndex: i, chapter: AppState.lastChapter));
+    _open(V3ReaderPage(bookIndex: i, chapter: AppState.lastChapter));
   }
 
   @override
@@ -152,17 +160,16 @@ class _V3HomePageState extends State<V3HomePage> {
         continueTitle: _contTitle,
         continueMeta: _contMeta,
         continueProgress: _contProgress,
-        onSearch: () => _push(context, const SearchNxScreen()),
+        onSearch: () => _open(const SearchNxScreen()),
         // «استمع للآية» = يفتح آية اليوم نفسها ويشغّل الصوت فورًا.
         onListenVerse: () {
           final dv = dailyVerseRef();
           final i = Bible.indexOfBook(dv.book);
           if (i < 0) {
-            _push(context, const V3BooksPage());
+            _open(const V3BooksPage());
             return;
           }
-          _push(
-            context,
+          _open(
             V3ReaderPage(
                 bookIndex: i,
                 chapter: dv.chapter,
@@ -174,13 +181,13 @@ class _V3HomePageState extends State<V3HomePage> {
         onSection: (i) {
           switch (i) {
             case 0:
-              _push(context, const V3BooksPage());
+              _open(const V3BooksPage());
             case 1:
-              _push(context, const V3AgpeyaPage());
+              _open(const V3AgpeyaPage());
             case 2:
-              _push(context, const V3SynaxariumPage());
+              _open(const V3SynaxariumPage());
             default:
-              _push(context, const V3KatamerosPage());
+              _open(const V3KatamerosPage());
           }
         },
         navActive: 0,

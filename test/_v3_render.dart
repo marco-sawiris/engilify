@@ -33,6 +33,7 @@ import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/search_screen.dart';
 import 'package:engilify/newui/v3/verse_sheets_v3.dart';
 import 'package:engilify/highlights.dart';
+import 'package:engilify/daily_verse.dart' show dailyVerseRef;
 import 'package:engilify/reading_plan.dart';
 import 'package:engilify/screens/module_screen.dart';
 import 'package:engilify/content/models.dart';
@@ -1559,6 +1560,8 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_before_play.png'));
   });
 
+  // المسار الحقيقي: الرئيسية ← الكتاب ← متى ١ ← رجوع ← رجوع، والكارت لازم
+  // يقول «متى» بدل «لسه ما بدأتش قراءة».
   // تسجيل القراءة لازم يحصل على التنقل جوه القارئ كمان، مش على الفتح بس،
   // وكارت «تابع القراءة» في الرئيسية لازم يعكس آخر موضع في نفس الجلسة.
   testWidgets('read_progress_nav', (t) async {

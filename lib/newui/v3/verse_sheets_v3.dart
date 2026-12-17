@@ -116,13 +116,23 @@ class _CommPart {
   final int? to;
   final List<String> paras;
   final String? title;
-  const _CommPart(this.author, this.from, this.to, this.paras, this.title);
+
+  /// المقطع كامل — بيتعرض لما المستخدم يطلب «عرض المقطع كامل».
+  final List<String>? full;
+
+  /// المقطع مش متقسّم على أرقام آيات، فبنعرضه كله ونقول كده.
+  final bool unsplit;
+  const _CommPart(this.author, this.from, this.to, this.paras, this.title,
+      {this.full, this.unsplit = false});
 }
 
 class _V3CommentarySheetState extends State<V3CommentarySheet> {
   List<_CommPart>? _items;
   bool _noBook = false;
   final _scroll = ScrollController();
+
+  /// أجزاء اتفتحت بالكامل («عرض المقطع كامل»).
+  final Set<int> _expanded = {};
   final _targetKey = GlobalKey();
   bool _scrolled = false;
 
@@ -223,6 +233,64 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
   /// ١-١١). قبل كده كان الفلتر بيقارن بداية الجزء بالآية، فالآية اللي جوّه
   /// الجزء مكانت بتلاقي حاجة، ولما مفيش جزء بيغطيها كان بيرجع للإصحاح كله.
   /// دلوقتي: نطاق الجزء هو اللي بيحدد، ومفيش رجوع للإصحاح.
+  /// علامات أرقام الآيات جوّه نص التفسير: «١.» أو «2)» أو «في آية (4)»
+  /// أو «الآيات (1-6)». بترجع (من، إلى) أو null.
+  static (int, int)? _markerAt(String p) {
+    final t = p.trimLeft();
+    var m = RegExp(r'^(\d{1,3})\s*[\.\)]\s').firstMatch(t);
+    if (m != null) {
+      final v = int.parse(m.group(1)!);
+      return (v, v);
+    }
+    m = RegExp(r'^(?:في\s+)?الآيات\s*\(\s*(\d{1,3})\s*[-–]\s*(\d{1,3})\s*\)')
+        .firstMatch(t);
+    if (m != null) {
+      final a = int.parse(m.group(1)!);
+      final b = int.parse(m.group(2)!);
+      return a <= b ? (a, b) : (b, a);
+    }
+    m = RegExp(r'^(?:في\s+)?(?:آية|الآية)\s*\(?\s*(\d{1,3})\s*\)?')
+        .firstMatch(t);
+    if (m != null) {
+      final v = int.parse(m.group(1)!);
+      return (v, v);
+    }
+    return null;
+  }
+
+  /// تقسيم فقرات المقطع على أرقام الآيات: رقم الآية → فقراته.
+  /// بترجع null لو المقطع مش متقسّم (مفيش ولا علامة رقم).
+  static Map<int, List<String>>? _splitByMarkers(List<String> paras) {
+    final out = <int, List<String>>{};
+    int? curFrom;
+    int? curTo;
+    var any = false;
+    final buf = <String>[];
+    void flush() {
+      if (curFrom == null) return;
+      for (var v = curFrom!; v <= (curTo ?? curFrom!); v++) {
+        out.putIfAbsent(v, () => [...buf]);
+      }
+      buf.clear();
+    }
+
+    for (final p in paras) {
+      final mk = _markerAt(p);
+      // المقطع اللي بيلخّص نطاق آيات («الآيات 1-6») مش تقسيم للآيات، فمش
+      // بيعمل مجموعة. التقسيم الحقيقي هو اللي بيبدأ برقم آية واحدة.
+      if (mk != null && mk.$1 == mk.$2) {
+        any = true;
+        flush();
+        curFrom = mk.$1;
+        curTo = mk.$2;
+      }
+      buf.add(p);
+    }
+    flush();
+    if (!any || out.isEmpty) return null;
+    return out;
+  }
+
   static List<_CommPart> _partsFor(
       List<({String a, int v, List<String> p, String? t})> all, int? verse,
       [int versesInChapter = 0]) {
@@ -240,11 +308,26 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     final out = <_CommPart>[];
     for (final a in authors) {
       final r = commentarySegments(all, a);
-      for (final seg in r.segs) {
-        final from = seg.from;
-        if (from == null || seg.to == null) continue;
-        if (verse < from || verse > seg.to!) continue;
-        out.add(_CommPart(a, from, seg.to, seg.paras, seg.title));
+      // لو أكتر من مقطع بيغطي الآية، بناخد الأضيق (كان بيطلع مقطعين مع بعض).
+      final covering = <CommentarySegment>[
+        for (final seg in r.segs)
+          if (seg.from != null && seg.to != null && verse >= seg.from! && verse <= seg.to!)
+            seg
+      ]..sort((x, y) => (x.to! - x.from!).compareTo(y.to! - y.from!));
+      for (final seg in covering.take(1)) {
+        final from = seg.from!;
+        final to = seg.to!;
+        // الافتراضي: تفسير الآية بس. لو المقطع متقسّم بأرقام آيات بنعرض
+        // فقرة الآية المطلوبة، والمقطع الكامل يبقى متاح بسطر تحتها.
+        final split = _splitByMarkers(seg.paras);
+        final mine = split?[verse];
+        if (mine != null && mine.isNotEmpty) {
+          out.add(_CommPart(a, verse, verse, mine, seg.title,
+              full: seg.paras));
+        } else {
+          out.add(_CommPart(a, from, to, seg.paras, seg.title,
+              unsplit: true));
+        }
       }
     }
     if (out.isEmpty) {
@@ -348,7 +431,9 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                         Text(e.title!, style: V3.ui(13, FontWeight.w700, V3.ink)),
                       ],
                       const SizedBox(height: 6),
-                      for (final p in e.paras)
+                      for (final p in (_expanded.contains(i) && e.full != null
+                          ? e.full!
+                          : e.paras))
                         for (final chunk in _splitVerses(p))
                           Builder(builder: (_) {
                             // الجزء اللي بيشرح الآية المختارة بيتلوّن، والشيت بيفتح عليه.
@@ -383,6 +468,35 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                             return Padding(
                                 padding: const EdgeInsets.only(bottom: 6), child: row);
                           }),
+                      // سياق إضافي عند الطلب: المقطع كامل، أو تنبيه إن المقطع
+                      // مش متقسّم على الآيات.
+                      if (e.full != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: V3Pressable(
+                            onTap: () => setState(() {
+                              if (!_expanded.remove(i)) _expanded.add(i);
+                            }),
+                            builder: (pressed) => Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                              decoration: V3Claude.shell(
+                                  radius: 12, on: _expanded.contains(i), pressed: pressed),
+                              child: Text(
+                                  _expanded.contains(i)
+                                      ? 'اقصر على تفسير الآية'
+                                      : 'عرض المقطع كامل (${_rangeLabel(e.from, e.to)})',
+                                  style: V3.ui(10.5, FontWeight.w700,
+                                      _expanded.contains(i) ? V3.cyan : V3.ink2)),
+                            ),
+                          ),
+                        )
+                      else if (e.unsplit && e.from > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text('التفسير غير مقسّم على الآيات',
+                              style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                        ),
                     ]);
                   },
                 ),

@@ -45,6 +45,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// محمّل على الجهاز؟ (null = لسه بيتفحص)
   bool? _offline;
 
+  /// مفتاح موضع القراءة (الساعة + السكرول) — بترجع لنفس المكان.
+  String get _posKey => 'agpeya_read_${widget.moduleId}_${widget.entryId}';
+
   /// بدايات الأجزاء بالميلي ثانية: توقيتات مقاسة للساعة لو موجودة، وإلا
   /// تقدير بالتناسب مع طول نص كل جزء (بيتحسب أول ما تبقى مدة التسجيل معروفة).
   List<int>? _starts;
@@ -189,8 +192,14 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     _load();
   }
 
+  void _saveScroll() {
+    if (!_scroll.hasClients) return;
+    AppState.prefs.setDouble('${_posKey}_off', _scroll.offset);
+  }
+
   @override
   void dispose() {
+    _saveScroll();
     _p.position.removeListener(_onPlayer);
     _p.playing.removeListener(_onPlayer);
     _scroll.dispose();
@@ -211,12 +220,25 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       _loading = false;
       if (widget.startSection > 0 && widget.startSection < secs.length) {
         _i = widget.startSection;
+      } else if (secs.isNotEmpty) {
+        // رجوع لنفس الساعة: نفس الجزء اللي كان مفتوح.
+        final saved = AppState.prefs.getInt(_posKey) ?? 0;
+        if (saved > 0 && saved < secs.length) _i = saved;
       }
     });
     if (_audioOn) {
       await AgpeyaTimings.load();
       _syncStarts();
       await _refreshOffline();
+    }
+    // نرجع لنفس موضع السكرول اللي كان مفتوح.
+    final off = AppState.prefs.getDouble('${_posKey}_off') ?? 0;
+    if (off > 0 && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients) {
+          _scroll.jumpTo(off.clamp(0.0, _scroll.position.maxScrollExtent));
+        }
+      });
     }
   }
 
@@ -252,6 +274,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     AgpeyaPlayer.instance.stopForOther();
     ReaderAudio.instance.stop();
     setState(() => _i = i);
+    AppState.prefs.setInt(_posKey, i);
+    AppState.prefs.setDouble('${_posKey}_off', 0);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     // الفهرس بيتزحزح عشان البند الحالي يبقى باين.
     if (_indexScroll.hasClients) {
@@ -613,12 +637,17 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   flex: 2,
                   child: V3Claude(
                     text: _i + 1 < total ? 'التالي' : 'خلصت الساعة',
-                    icon: Icons.chevron_left_rounded,
+                    icon: _i + 1 < total
+                        ? Icons.chevron_left_rounded
+                        : Icons.check_rounded,
                     height: 44,
                     fontSize: 13.5,
                     fill: true,
                     on: true,
-                    onTap: _i + 1 < total ? () => _goTo(_i + 1) : null,
+                    // آخر جزء: بنقفل الساعة ونرجع للمكان اللي جيت منه.
+                    onTap: _i + 1 < total
+                        ? () => _goTo(_i + 1)
+                        : () => Navigator.maybePop(context),
                   ),
                 ),
               ]),
