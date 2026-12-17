@@ -68,7 +68,8 @@ Widget _label(String t) => Align(
     );
 
 // ── الحجم ────────────────────────────────────────────────────────────────
-const List<double> _sizeSteps = [0.85, 1.0, 1.15, 1.3, 1.5];
+const List<double> kV3SizeSteps = [0.85, 1.0, 1.15, 1.3, 1.5];
+const List<double> _sizeSteps = kV3SizeSteps;
 
 int _sizeIndex() {
   final cur = AppState.fontScale.value;
@@ -132,7 +133,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                     height: 44,
                     alignment: Alignment.center,
                     decoration: V3Claude.row(radius: 22),
-                    child: Text('${(fs * 100).round()}%',
+                    child: Text(ltr('${(fs * 100).round()}%'),
                         style: V3.ui(14, FontWeight.w700, V3.cyan)),
                   ),
                 ),
@@ -161,7 +162,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                             radius: 17,
                             on: i == _sizeIndex(),
                             pressed: pressed),
-                        child: Text('${(_sizeSteps[i] * 100).round()}%',
+                        child: Text(ltr('${(_sizeSteps[i] * 100).round()}%'),
                             style: V3.ui(
                                 11,
                                 i == _sizeIndex()

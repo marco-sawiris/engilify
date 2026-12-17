@@ -19,7 +19,7 @@ class V3Synaxarium extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -118,7 +118,7 @@ class V3Commentary extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -222,7 +222,7 @@ class V3Calendar extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -315,7 +315,7 @@ class V3Katameros extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [

@@ -22,7 +22,7 @@ class V3Highlights extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -124,7 +124,7 @@ class V3Progress extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [

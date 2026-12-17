@@ -112,7 +112,13 @@ void main() {
     addTearDown(tester.view.reset);
     final prevOnError = FlutterError.onError;
     addTearDown(() => FlutterError.onError = prevOnError);
-    FlutterError.onError = (d) {};
+    Object? firstErr;
+    FlutterError.onError = (d) {
+      firstErr ??= d.exception;
+      // ignore: avoid_print
+      print('WIDGET-ERROR: ${d.exception}');
+      print('STACK: ${d.stack?.toString().split('\n').take(14).join(' | ')}');
+    };
     await tester.runAsync(() async {
       await loadFonts();
       await AppState.init();

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'widgets.dart' show BgBackdrop;
 import 'highlights.dart';
 import 'bible.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -89,7 +90,20 @@ class EngilifyApp extends StatelessWidget {
       ),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox(),
+        // الخلفية المختارة من الإعدادات بترسم ورا كل الشاشات (مش القارئ بس).
+        child: ValueListenableBuilder<String>(
+          valueListenable: AppState.bgId,
+          builder: (context, id, __) {
+            final bg = AppState.bgById(id);
+            final body = child ?? const SizedBox();
+            if (bg.id == AppState.defaultBg) return body;
+            return Stack(fit: StackFit.expand, children: [
+              Positioned.fill(
+                  child: BgBackdrop(bg: bg, child: const SizedBox.expand())),
+              body,
+            ]);
+          },
+        ),
       ),
       home: const _Boot(),
     );

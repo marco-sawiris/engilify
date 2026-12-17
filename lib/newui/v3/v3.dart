@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app_state.dart';
 import '../../liquid_glass.dart';
 import '../widgets.dart' show NxPressable;
 
@@ -84,6 +85,13 @@ class V3 {
   const V3._();
 
   static const ground = Color(0xFF040A17);
+
+  /// أرضية الشاشة: لو المستخدم مختار خلفية، بتبقى شفافة عشان الخلفية تبان
+  /// من ورا كل الشاشات (قرار ماركو ١٨/١٢: الخلفية على التطبيق كله).
+  static Color get pageBg =>
+      AppState.bgById(AppState.bgId.value).id == AppState.defaultBg
+          ? ground
+          : const Color(0x00000000);
   static const cardTop = Color(0xFF0B1D38);
   static const cardBottom = Color(0xFF081428);
   static const cardLine = Color(0xFF17395F);
@@ -188,36 +196,14 @@ class V3Pressable extends StatefulWidget {
   State<V3Pressable> createState() => _V3PressableState();
 }
 
-class _V3PressableState extends State<V3Pressable>
-    with SingleTickerProviderStateMixin {
+class _V3PressableState extends State<V3Pressable> {
   bool _down = false;
-
-  /// شدة الإفكت: ١ وانت ضاغط، وبتنزل لصفر في ١٥٠ مللي بعد ما تشيل صباعك.
-  /// (نفس إحساس زرار الزجاج في 1.html اللي ماركو طلب نحافظ عليه.)
-  late final AnimationController _lit = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 150),
-  );
 
   bool get _on => widget.onTap != null;
 
-  @override
-  void dispose() {
-    _lit.dispose();
-    super.dispose();
-  }
-
   void _set(bool v) {
     if (!_on || _down == v) return;
-    if (v) {
-      HapticFeedback.selectionClick();
-      _lit.stop();
-      _lit.value = 1.0;
-    } else {
-      _lit.value = 1.0;
-      _lit.animateTo(0.0,
-          duration: const Duration(milliseconds: 150), curve: Curves.easeOut);
-    }
+    if (v) HapticFeedback.selectionClick();
     setState(() => _down = v);
   }
 
@@ -297,15 +283,95 @@ class V3SelectChip extends StatelessWidget {
 /// ده الشكل الافتراضي لأي عنصر تفاعلي في التطبيق.
 /// مادة كلود كنوع مخصّص، عشان الجردة تقدر تتعرف عليها من الشجرة.
 class V3ClaudeDeco extends BoxDecoration {
+  /// حلقة داخلية رفيعة (٠٫١em) — حافة بيضا خفيفة حوالين العنصر.
+  final double ringAlpha;
+  final double ringWidth;
+
+  /// قوس اللمعة فوق: تدرّج أبيض ٠ → [arcAlpha] → ٠ بيتقوّس مع الحافة العلوية.
+  final double arcAlpha;
+  final double arcWidth;
+
   V3ClaudeDeco({
     required BorderRadius borderRadius,
     required Gradient gradient,
     required List<BoxShadow> boxShadow,
+    this.ringAlpha = 0.42,
+    this.ringWidth = 0.7,
+    this.arcAlpha = 0.55,
+    this.arcWidth = 1.0,
   }) : super(
           borderRadius: borderRadius,
           gradient: gradient,
           boxShadow: boxShadow,
         );
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _V3GlossPainter(this, super.createBoxPainter(onChanged));
+}
+
+/// بيرسم التعبئة والظلال زي أي BoxDecoration، وبعدين:
+/// ١) حلقة داخلية رفيعة بيضا، ٢) قوس لمعة فوق بيتقوّس مع الحافة العلوية
+/// وبيخف على الجناب ويختفي تحت (زي span::after في 1.html).
+class _V3GlossPainter extends BoxPainter {
+  _V3GlossPainter(this.deco, this.inner);
+  final V3ClaudeDeco deco;
+  final BoxPainter inner;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    inner.paint(canvas, offset, configuration);
+    final size = configuration.size;
+    if (size == null || size.isEmpty) return;
+    final br = deco.borderRadius?.resolve(configuration.textDirection) ??
+        BorderRadius.zero;
+    final rect = offset & size;
+    final rrect = br.toRRect(rect);
+
+    // ١) الحلقة الداخلية — بتدرّج رأسي: أوضح فوق وبتهدى تحت (زي المرجع).
+    if (deco.ringAlpha > 0 && deco.ringWidth > 0) {
+      final ringShader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.white.withValues(alpha: deco.ringAlpha),
+          Colors.white.withValues(alpha: deco.ringAlpha * 0.55),
+        ],
+      ).createShader(rect);
+      canvas.drawRRect(
+        rrect.deflate(deco.ringWidth / 2),
+        Paint()
+          ..shader = ringShader
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = deco.ringWidth,
+      );
+    }
+
+    // ٢) قوس اللمعة: مقصوص على الشريط العلوي، بتدرّج أفقي ٠ → ٠٫٥ → ٠.
+    if (deco.arcAlpha > 0 && deco.arcWidth > 0) {
+      canvas.save();
+      canvas.clipRect(
+          Rect.fromLTWH(rect.left, rect.top, rect.width, size.height * 0.46));
+      final shader = LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [
+          Colors.white.withValues(alpha: 0),
+          Colors.white.withValues(alpha: deco.arcAlpha),
+          Colors.white.withValues(alpha: 0),
+        ],
+        stops: const [0.0, 0.5, 1.0],
+      ).createShader(rect);
+      canvas.drawRRect(
+        rrect.deflate(deco.arcWidth / 2),
+        Paint()
+          ..shader = shader
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = deco.arcWidth,
+      );
+      canvas.restore();
+    }
+  }
 }
 
 class V3Claude extends StatelessWidget {
@@ -329,38 +395,38 @@ class V3Claude extends StatelessWidget {
     this.onTap,
   });
 
-  /// الزرار المرجعي — القيم مأخوذة من ملف 1.html نفسه (ماركو ١٨/١٢):
-  /// تدرّج أبيض ٥٪ ← ٢٠٪ ← ٥٪، pill كاملة، ومفيش border خالص. الإحساس كله
-  /// من أربع ظلال: غامق داخلي من فوق، **إضاءة داخلية من تحت**، ظل خارجي تحت،
-  /// وحلقة داخلية خفيفة.
+  /// الزرار المرجعي — صورة ماركو + 1.html (١٨/١٢):
+  /// تعبئة سودا شبه مصمتة، حلقة داخلية بيضا ٠٫٢٨، قوس لمعة فوق بيتقوّس مع
+  /// الحافة العلوية، غامق داخلي من فوق وإضاءة داخلية من تحت، وظل خارجي تحت.
   static BoxDecoration shell(
       {double radius = 22, bool on = false, bool pressed = false}) {
-    // em في الـHTML ≈ ١٤px على زرار ٤٤px.
-    const em = 14.0;
+    const em = 14.0; // em في الـHTML ≈ ١٤px على زرار ٤٤px
     return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
+      // سودا شبه مصمتة: فرق بسيط جدًا بين فوق وتحت (٠٫٠٢–٠٫٠٦ أبيض).
       gradient: LinearGradient(
-        // -75° ≈ من فوق لتحت مع ميل بسيط.
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        // نفس التدرّج لكن مركّب على تعبئة سودا (أبيض ٥٪/٢٠٪ فوق #07080A)
-        // عشان الزرار يفضل غامق زي الصورة، مش رمادي.
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
         colors: on
-            ? const [Color(0xFF22333D), Color(0xFF3A4A55), Color(0xFF1B2A33)]
+            ? const [Color(0xFF12202A), Color(0xFF0A1218)]
             : (pressed
-                ? const [Color(0xFF1B1D21), Color(0xFF2A2D33), Color(0xFF171A1D)]
-                : const [Color(0xFF15171B), Color(0xFF23262B), Color(0xFF121417)]),
-        stops: const [0.0, 0.48, 1.0],
+                ? const [Color(0xFF0B0D10), Color(0xFF07080A)]
+                : const [Color(0xFF08090B), Color(0xFF040506)]),
+        stops: const [0.0, 1.0],
       ),
+      ringAlpha: pressed ? 0.62 : (on ? 0.55 : 0.46),
+      ringWidth: 0.035 * em,
+      arcAlpha: pressed ? 0.58 : 0.44,
+      arcWidth: 0.042 * em,
       boxShadow: [
-        // ١) ظل داخلي غامق من فوق
+        // ١) غامق داخلي من فوق
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.05),
+          color: Colors.black.withValues(alpha: 0.10),
           offset: const Offset(0, 0.125 * em),
           blurRadius: 0.125 * em,
           blurStyle: BlurStyle.inner,
         ),
-        // ٢) إضاءة داخلية من تحت — أهم واحدة
+        // ٢) إضاءة داخلية من تحت
         BoxShadow(
           color: Colors.white.withValues(alpha: pressed ? 0.55 : 0.50),
           offset: const Offset(0, -0.125 * em),
@@ -373,13 +439,6 @@ class V3Claude extends StatelessWidget {
           offset: Offset(0, (pressed ? 0.15 : 0.25) * em),
           blurRadius: (pressed ? 0.05 : 0.125) * em,
           spreadRadius: (pressed ? -0.10 : -0.125) * em,
-        ),
-        // ٤) حلقة داخلية خفيفة
-        BoxShadow(
-          color: Colors.white.withValues(alpha: pressed ? 0.50 : 0.20),
-          blurRadius: (pressed ? 0.05 : 0.10) * em,
-          spreadRadius: (pressed ? 0.10 : 0.25) * em,
-          blurStyle: BlurStyle.inner,
         ),
       ],
     );
@@ -701,7 +760,7 @@ class V3Home extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [

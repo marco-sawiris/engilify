@@ -912,7 +912,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [

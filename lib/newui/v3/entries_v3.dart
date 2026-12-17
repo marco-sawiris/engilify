@@ -33,7 +33,7 @@ class V3Chapters extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -140,7 +140,7 @@ class V3Module extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -259,7 +259,7 @@ class V3Psalmody extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [

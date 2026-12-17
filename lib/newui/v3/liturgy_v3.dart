@@ -16,7 +16,7 @@ class V3Liturgy extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -101,7 +101,7 @@ class V3Splash extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             const V3Cross(size: 54),

@@ -11,6 +11,8 @@ import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../offline.dart';
 import '../../agpeya_player.dart';
 import '../../audio.dart';
+import 'font_sheet_v3.dart';
+import 'reader_tools_v3.dart';
 import 'v3.dart';
 
 /// قراءة ساعة من الأجبية في الشكل الجديد: فهرس أجزاء الساعة فوق (كل مزمور
@@ -414,7 +416,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -446,8 +448,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   const SizedBox(width: 36),
                 ]),
                 const SizedBox(height: 8),
-                // سطر ٢: الفهرس + موقفك
-                Row(children: [
+                // سطر ٢: أدوات القراءة (الفهرس/الخط/الحجم) — بتلف لو ضاقت.
+                Wrap(spacing: 6, runSpacing: 6, children: [
                   V3Claude(
                     text: 'الفهرس',
                     icon: Icons.list_rounded,
@@ -455,18 +457,36 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     fontSize: 11.5,
                     onTap: total == 0 ? null : () => _openIndex(context, total),
                   ),
-                  const Spacer(),
+                  // الخط والحجم من جوه الأجبية كمان (قرار ماركو ١٨/١٢).
+                  V3Claude(
+                    text: 'الخط',
+                    icon: Icons.text_fields_rounded,
+                    height: 34,
+                    fontSize: 11.5,
+                    onTap: () => showV3FontSheet(context),
+                  ),
+                  V3Claude(
+                    text: 'الحجم',
+                    icon: Icons.format_size_rounded,
+                    height: 34,
+                    fontSize: 11.5,
+                    onTap: () => showV3SizeSheet(context),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                Row(children: [
                   Flexible(
                     child: Text(
                         total == 0 ? '' : _short(_sections[_i]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
+                        textAlign: TextAlign.start,
                         style: V3.ui(11.5, FontWeight.w700, V3.cyan)),
                   ),
                   const SizedBox(width: 8),
                   Text(ltr('${_i + 1} / $total'),
                       style: V3.ui(11.5, FontWeight.w700, V3.ink3)),
+                  const Spacer(),
                 ]),
               ]),
             ),

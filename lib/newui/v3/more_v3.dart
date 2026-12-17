@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../about_content.dart';
 import '../../app_state.dart';
+import 'reader_tools_v3.dart';
 import 'v3.dart';
 
 /// المنجلية (مكتبة الكنيسة) بالشكل الجديد: pill، كارت تعريفي، وصفوف الكتب.
@@ -28,7 +29,7 @@ class V3Mangalia extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -211,7 +212,7 @@ class V3More extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -319,7 +320,7 @@ class V3Settings extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -337,10 +338,43 @@ class V3Settings extends StatelessWidget {
                   const SizedBox(height: 12),
                   _group('القراءة', [
                     _label('حجم الخط'),
-                    V3ClaudeSeg(
-                        items: const ['صغير', 'عادي', 'كبير'],
-                        active: fontStep,
-                        onPick: onFontStep),
+                    // خمس درجات — نفس درجات شيت القارئ بالظبط (قرار ماركو ١٨/١٢).
+                    AnimatedBuilder(
+                      animation: AppState.fontScale,
+                      builder: (context, _) => Row(children: [
+                        for (var i = 0; i < kV3SizeSteps.length; i++) ...[
+                          Expanded(
+                            child: V3Pressable(
+                              onTap: () => AppState.setFontScale(kV3SizeSteps[i]),
+                              builder: (pressed) => Container(
+                                height: 34,
+                                alignment: Alignment.center,
+                                decoration: V3Claude.shell(
+                                    radius: 17,
+                                    on: (AppState.fontScale.value -
+                                                kV3SizeSteps[i])
+                                            .abs() <
+                                        0.01,
+                                    pressed: pressed),
+                                child: Text(
+                                    ltr('${(kV3SizeSteps[i] * 100).round()}%'),
+                                    style: V3.ui(
+                                        10.5,
+                                        FontWeight.w600,
+                                        (AppState.fontScale.value -
+                                                    kV3SizeSteps[i])
+                                                .abs() <
+                                                0.01
+                                            ? V3.cyan
+                                            : V3.ink)),
+                              ),
+                            ),
+                          ),
+                          if (i != kV3SizeSteps.length - 1)
+                            const SizedBox(width: 6),
+                        ],
+                      ]),
+                    ),
                     const SizedBox(height: 12),
                     _label('خط نص الآيات'),
                     // مفيش أسماء خطوط (ماركو ١٨/١٢): «نمط ١» … «نمط ٦»، كل
@@ -395,6 +429,19 @@ class V3Settings extends StatelessWidget {
                     ]),
                   ]),
                   _group('الصوت', [
+                    // الصوت المحيط: نفس شيت القارئ (قرار ماركو ١٨/١٢).
+                    Row(children: [
+                      Expanded(
+                          child: Text('الصوت المحيط',
+                              style:
+                                  V3.ui(12.5, FontWeight.w600, V3.ink))),
+                      V3Claude(
+                          text: 'تغيير',
+                          icon: Icons.graphic_eq_rounded,
+                          height: 34,
+                          onTap: () => showV3AmbientSheet(context)),
+                    ]),
+                    const SizedBox(height: 10),
                     Row(children: [
                       Expanded(child: Text('قارئ الإصحاحات', style: V3.ui(12.5, FontWeight.w600, V3.ink))),
                       const V3ClaudeChip('الترجمة العربية الجديدة'),
@@ -429,7 +476,7 @@ class V3About extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: V3.pageBg,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
