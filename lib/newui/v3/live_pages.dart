@@ -547,9 +547,9 @@ class _PsalmodyModule extends StatelessWidget {
 class _HighlightsModule extends StatelessWidget {
   const _HighlightsModule();
 
-  /// مفتاح التلوين «سفر:إصحاح:آية» → (المرجع، نص الآية، اللون).
-  List<(String, String, Color)> _rows() {
-    final out = <(String, String, Color)>[];
+  /// مفتاح التلوين «سفر:إصحاح:آية» → (المرجع، نص الآية، اللون، السفر، الإصحاح، الآية).
+  List<({String ref, String text, Color color, int book, int chapter, int verse})> _rows() {
+    final out = <({String ref, String text, Color color, int book, int chapter, int verse})>[];
     for (final e in Highlights.map.value.entries) {
       final p = e.key.split(':');
       if (p.length != 3) continue;
@@ -563,18 +563,35 @@ class _HighlightsModule extends StatelessWidget {
       if (c < 1 || c > chs.length) continue;
       final vs = chs[c - 1];
       if (v < 1 || v > vs.length) continue;
-      out.add(('${Bible.books[b].name} $c:${isolateDigits('$v')}', vs[v - 1], col));
+      // المرجع معزول LTR كوحدة، وإلا «8:1» بيتقلب «1:8» في العربي.
+      out.add((
+        ref: '${Bible.books[b].name} ${ltr('$c:${isolateDigits('$v')}')}',
+        text: vs[v - 1],
+        color: col,
+        book: b,
+        chapter: c,
+        verse: v,
+      ));
     }
     return out;
   }
 
   @override
-  Widget build(BuildContext context) => V3Highlights(
-        items: _rows(),
+  Widget build(BuildContext context) {
+    final rows = _rows();
+    return V3Highlights(
+        items: [for (final r in rows) (r.ref, r.text, r.color)],
+        onItem: (i) => _push(
+            context,
+            V3ReaderPage(
+                bookIndex: rows[i].book,
+                chapter: rows[i].chapter,
+                startVerse: rows[i].verse)),
         onBack: () => Navigator.maybePop(context),
         navActive: 4,
         onNav: (n) => V3NavRoute.open(context, n),
       );
+  }
 }
 
 /// تقدّمي = القراءة حسب السفر (V3Progress).

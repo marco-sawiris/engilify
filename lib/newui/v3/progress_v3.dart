@@ -9,8 +9,11 @@ class V3Highlights extends StatelessWidget {
   final ValueChanged<int>? onNav;
   /// (المرجع، نص الآية، لون العلامة)
   final List<(String, String, Color)> items;
+  /// الضغط على صف = يفتح الآية نفسها.
+  final ValueChanged<int>? onItem;
   const V3Highlights({
     this.onBack,
+    this.onItem,
     this.navActive = 4,
     this.onNav,super.key, this.items = const []});
 
@@ -58,29 +61,31 @@ class V3Highlights extends StatelessWidget {
                       ]),
                     )
                   else
-                    for (final it in items) ...[
-                      Container(
+                    for (var ii = 0; ii < items.length; ii++) ...[
+                      V3Pressable(
+                        onTap: onItem == null ? null : () => onItem!(ii),
+                        builder: (pressed) => Container(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                        decoration: V3Claude.row(radius: 16),
+                        decoration: V3Claude.row(radius: 16, pressed: pressed),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             Container(
                               width: 7,
                               height: 7,
-                              decoration: BoxDecoration(color: it.$3, shape: BoxShape.circle),
+                              decoration: BoxDecoration(color: items[ii].$3, shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 6),
-                            Text(western(it.$1), style: V3.ui(11.5, FontWeight.w700, V3.ink)),
+                            Text(western(items[ii].$1), style: V3.ui(11.5, FontWeight.w700, V3.ink)),
                             const Spacer(),
                             const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                           ]),
                           const SizedBox(height: 8),
-                          Text(western(it.$2),
+                          Text(western(items[ii].$2),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: V3.ui(11.5, FontWeight.w500, V3.ink2, h: 1.9)),
                         ]),
-                      ),
+                      )),
                       const SizedBox(height: 8),
                     ],
                 ],
