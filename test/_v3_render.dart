@@ -554,6 +554,35 @@ void main() {
     await shoot(t, const V3AgpeyaPage(startHour: 7), 'agpeya_all_hours');
   });
 
+  // «المزيد ← الآيات الملونة» لازم يعرض التلوين المحفوظ فعلاً.
+  testWidgets('highlights_list', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({
+      'highlights_v1': jsonEncode({'42:3:16': 'cyan', '1:1:1': 'indigo'}),
+    });
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      Highlights.load();
+      await t.pumpWidget(host(const V3MorePage()));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await t.pump(const Duration(milliseconds: 250));
+    await t.tap(find.text('الآيات الملونة'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 400));
+    t.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/highlights_list.png'));
+  });
+
   // صف في شاشة الأجبية بيفتح بنده هو (مش العنصر المختار في الشريط).
   testWidgets('agpeya_row_open', (t) async {
     await shoot(t,

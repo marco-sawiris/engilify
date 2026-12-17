@@ -137,18 +137,30 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
   /// (عشان «1 - 11.» في العناوين مايتحسبش آية).
   static final _verseNum = RegExp(r'(?<=^|[.،؛:\s])(\d{1,3})(?=\s+[\u0621-\u064A])');
 
-  static List<({int? v, String text})> _splitVerses(String p) {
-    final out = <({int? v, String text})>[];
+  /// «الآيات (3، 4)» أو «الآية (4)» في أول فقرة: المصدر ساعات بيجمع
+  /// أكتر من آية تحت نطاق مكتوب بين قوسين، من غير رقم قبل نص كل آية.
+  static final _rangeHead = RegExp(
+      r'^\s*(?:الآيات|الآية|آيات|آية)\s*\(\s*(\d+)\s*(?:[-–،,]\s*(\d+))?\s*\)');
+
+  static List<({int? v, int? from, int? to, String text})> _splitVerses(String p) {
+    final out = <({int? v, int? from, int? to, String text})>[];
     final ms = _verseNum.allMatches(p).toList();
-    if (ms.isEmpty) return [(v: null, text: p)];
+    if (ms.isEmpty) {
+      // مفيش أرقام جوّه النص: لو الفقرة بادئة بنطاق «الآيات (3، 4)» يبقى
+      // النطاق ده بيغطي الآيات اللي في الفقرة (زي مزمور ٢٣:٣-٤).
+      final r = _rangeHead.firstMatch(p);
+      final a = r == null ? null : int.tryParse(r.group(1)!);
+      final b = r == null ? null : int.tryParse(r.group(2) ?? r.group(1)!);
+      return [(v: null, from: a, to: b, text: p)];
+    }
     if (ms.first.start > 0) {
-      out.add((v: null, text: p.substring(0, ms.first.start).trim()));
+      out.add((v: null, from: null, to: null, text: p.substring(0, ms.first.start).trim()));
     }
     for (var i = 0; i < ms.length; i++) {
       final start = ms[i].start;
       final end = i + 1 < ms.length ? ms[i + 1].start : p.length;
       final num = int.tryParse(ms[i].group(1)!);
-      out.add((v: num, text: p.substring(start, end).trim()));
+      out.add((v: num, from: null, to: null, text: p.substring(start, end).trim()));
     }
     return out.where((x) => x.text.isNotEmpty).toList();
   }
@@ -310,8 +322,14 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                         for (final chunk in _splitVerses(p))
                           Builder(builder: (_) {
                             // الجزء اللي بيشرح الآية المختارة بيتلوّن، والشيت بيفتح عليه.
-                            final hit =
-                                widget.verse != null && chunk.v == widget.verse;
+                            // الآية المطلوبة: إما رقم قبل النص، أو جوّه نطاق
+                            // مكتوب في أول الفقرة «الآيات (3، 4)».
+                            final hit = widget.verse != null &&
+                                (chunk.v == widget.verse ||
+                                    (chunk.from != null &&
+                                        chunk.to != null &&
+                                        widget.verse! >= chunk.from! &&
+                                        widget.verse! <= chunk.to!));
                             final firstHit = hit && _targetKey.currentContext == null;
                             Widget row = Container(
                               padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),

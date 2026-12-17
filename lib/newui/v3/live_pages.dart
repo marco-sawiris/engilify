@@ -543,12 +543,34 @@ class _PsalmodyModule extends StatelessWidget {
       NxModuleScreen(module: ContentRegistry.byId('psalmody'));
 }
 
-/// الآيات الملونة = قائمة العلامات بلون الآيات (Highlights).
+/// الآيات الملونة = قائمة العلامات بلون الآيات (Highlights) المحفوظة فعلاً.
 class _HighlightsModule extends StatelessWidget {
   const _HighlightsModule();
+
+  /// مفتاح التلوين «سفر:إصحاح:آية» → (المرجع، نص الآية، اللون).
+  List<(String, String, Color)> _rows() {
+    final out = <(String, String, Color)>[];
+    for (final e in Highlights.map.value.entries) {
+      final p = e.key.split(':');
+      if (p.length != 3) continue;
+      final b = int.tryParse(p[0]);
+      final c = int.tryParse(p[1]);
+      final v = int.tryParse(p[2]);
+      final col = kHighlightColors[e.value];
+      if (b == null || c == null || v == null || col == null) continue;
+      if (b < 0 || b >= Bible.books.length) continue;
+      final chs = Bible.books[b].chapters;
+      if (c < 1 || c > chs.length) continue;
+      final vs = chs[c - 1];
+      if (v < 1 || v > vs.length) continue;
+      out.add(('${Bible.books[b].name} $c:${isolateDigits('$v')}', vs[v - 1], col));
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) => V3Highlights(
-        items: const [],
+        items: _rows(),
         onBack: () => Navigator.maybePop(context),
         navActive: 4,
         onNav: (n) => V3NavRoute.open(context, n),
