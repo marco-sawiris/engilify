@@ -31,6 +31,8 @@ import 'package:engilify/newui/search_screen.dart';
 import 'package:engilify/newui/v3/verse_sheets_v3.dart';
 import 'package:engilify/highlights.dart';
 import 'package:engilify/reading_plan.dart';
+import 'package:engilify/screens/module_screen.dart';
+import 'package:engilify/content/models.dart';
 import 'package:engilify/newui/widgets.dart';
 import 'package:engilify/newui/v3/v3.dart' show formatRef;
 import 'package:engilify/tracks.dart';
@@ -1241,6 +1243,64 @@ void main() {
     await shoot(t, const V3BookmarksPage(), 'bookmarks_three', setup: () async {
       AppState.bookmarks = ['التكوين 1', 'يوحنا 1', 'لوقا 1'];
     });
+  });
+
+  // ── شاشة الموديول القديمة على مادة كلود (بعد التحويل) ──
+  testWidgets('module_screen_glass', (t) async {
+    const mod = ContentModule(
+      id: 'demo',
+      title: 'السنكسار',
+      subtitle: 'قصص القديسين',
+      icon: Icons.auto_stories_rounded,
+      status: ModuleStatus.listReady,
+      searchable: false,
+      categories: [],
+      entries: [
+        ContentEntry(
+          id: 'demo-1',
+          moduleId: 'demo',
+          title: 'نياحة القديس أنبا مقار',
+          subtitle: 'كيهك',
+          category: 'سنكسار',
+        ),
+        ContentEntry(
+          id: 'demo-2',
+          moduleId: 'demo',
+          title: 'استشهاد القديس مار مرقس',
+          subtitle: 'بشنس',
+          category: 'سنكسار',
+        ),
+      ],
+    );
+    await shoot(t, const ModuleScreen(module: mod), 'module_screen_glass');
+  });
+
+  // ── صف عنصر المحتوى (EntryRow) على مادة كلود ──
+  testWidgets('entry_rows_glass', (t) async {
+    const rows = [
+      ContentEntry(
+          id: 'a', moduleId: 'demo', title: 'نياحة القديس أنبا مقار', subtitle: 'كيهك', category: 'سنكسار'),
+      ContentEntry(
+          id: 'b', moduleId: 'demo', title: 'استشهاد القديس مار مرقس', subtitle: 'بشنس', category: 'سنكسار'),
+    ];
+    await shoot(
+        t,
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: V3.ground,
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(18),
+                children: [
+                  for (final e in rows)
+                    EntryRow(entry: e, onTap: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+        'entry_rows_glass');
   });
 
   testWidgets('splash', (t) async {

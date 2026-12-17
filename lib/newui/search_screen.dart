@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../bible.dart';
-import 'tokens.dart';
-import 'widgets.dart';
 import 'v3/live_pages.dart';
 import 'v3/v3.dart';
 
@@ -60,89 +58,108 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return NxScaffold(
-      title: 'البحث',
-      subtitle: _hits.isEmpty ? null : '${Nx.ar(_hits.length)} نتيجة',
-      showBack: true,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 12),
-            child: Container(
-              height: Nx.btn,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: Nx.glass(radius: Nx.rBtn, alpha: 0.06),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.ground,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
               child: Row(children: [
-                const Icon(Icons.search_rounded, size: 20, color: Nx.ink45),
+                V3IconBtn(Icons.chevron_left_rounded, onTap: () => Navigator.maybePop(context)),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: TextField(
-                    controller: _ctl,
-                    textDirection: TextDirection.rtl,
-                    style: Nx.ui.copyWith(fontSize: 13.5),
-                    cursorColor: Nx.cyan,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      hintText: 'اكتب كلمة أو جزء من آية',
-                      hintStyle: Nx.uiSmall.copyWith(fontSize: 13),
-                    ),
-                    onChanged: _onChanged,
-                    onSubmitted: (v) {
-                      if (v.trim().length >= 2) _run(v);
-                    },
-                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('البحث', style: V3.ui(16, FontWeight.w800, V3.ink)),
+                    if (_hits.isNotEmpty)
+                      Text('${_hits.length} نتيجة', style: V3.ui(11, FontWeight.w500, V3.ink2)),
+                  ]),
                 ),
-                if (_searching) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Nx.cyan)),
               ]),
             ),
-          ),
-          Expanded(
-            child: _hits.isEmpty
-                ? Center(child: Text('اكتب حرفين على الأقل', style: Nx.uiSmall.copyWith(fontSize: 12.5)))
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(Nx.gutter, 4, Nx.gutter, 24),
-                    itemCount: _hits.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      final h = _hits[i];
-                      final book = Bible.books[h.book].name;
-                      // نتيجة البحث على مادة كلود زي كل عنصر قابل للضغط.
-                      return V3Pressable(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => V3ReaderPage(
-                                bookIndex: h.book, chapter: h.chapter),
-                          ),
-                        ),
-                        builder: (pressed) => Container(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                        decoration: V3Claude.shell(radius: 18, pressed: pressed),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(children: [
-                              Text(book, style: Nx.uiSmall.copyWith(color: Nx.cyan, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                              const SizedBox(width: 6),
-                              Nx.digits(Nx.arDigits('${h.chapter}:${h.verse}'), style: Nx.uiSmall.copyWith(color: Nx.ink45, fontSize: 11)),
-                            ]),
-                            const SizedBox(height: 8),
-                            Text(
-                              h.text,
-                              textAlign: TextAlign.right,
-                              textDirection: TextDirection.rtl,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: Nx.scripture(size: 16.5, height: 1.85),
-                            ),
-                          ],
-                        ),
-                        ),
-                      );
-                    },
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+              child: Container(
+                height: 46,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: V3Claude.shell(radius: 16),
+                child: Row(children: [
+                  const Icon(Icons.search_rounded, size: 20, color: V3.cyan),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _ctl,
+                      textDirection: TextDirection.rtl,
+                      style: V3.ui(13.5, FontWeight.w500, V3.ink),
+                      cursorColor: V3.cyan,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        hintText: 'اكتب كلمة أو جزء من آية',
+                        hintStyle: V3.ui(13, FontWeight.w400, V3.ink3),
+                      ),
+                      onChanged: _onChanged,
+                      onSubmitted: (v) {
+                        if (v.trim().length >= 2) _run(v);
+                      },
+                    ),
                   ),
-          ),
-        ],
+                  if (_searching)
+                    const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: V3.cyan)),
+                ]),
+              ),
+            ),
+            Expanded(
+              child: _hits.isEmpty
+                  ? Center(child: Text('اكتب حرفين على الأقل', style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                      itemCount: _hits.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) {
+                        final h = _hits[i];
+                        final book = Bible.books[h.book].name;
+                        return V3Pressable(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => V3ReaderPage(bookIndex: h.book, chapter: h.chapter),
+                            ),
+                          ),
+                          builder: (pressed) => Container(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                            decoration: V3Claude.shell(radius: 18, pressed: pressed),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(children: [
+                                  Text(book, style: V3.ui(11.5, FontWeight.w700, V3.cyan)),
+                                  const SizedBox(width: 6),
+                                  Text(isolateDigits('${h.chapter}:${h.verse}'),
+                                      style: V3.ui(11, FontWeight.w500, V3.ink2)),
+                                ]),
+                                const SizedBox(height: 8),
+                                Text(
+                                  h.text,
+                                  textAlign: TextAlign.right,
+                                  textDirection: TextDirection.rtl,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: V3.scripture.copyWith(fontSize: 16.5, height: 1.85),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ]),
+        ),
       ),
     );
   }

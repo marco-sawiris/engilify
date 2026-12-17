@@ -18,7 +18,7 @@ import 'daily_readings_screen.dart';
 import 'psalmody_screen.dart';
 import '../widgets/prayer_options.dart';
 import '../newui/glass_button.dart';
-import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard, NxGlowBackdrop;
+import '../newui/v3/v3.dart';
 import '../newui/widgets.dart' show NxPressable;
 import '../newui/tokens.dart' show Nx;
 
@@ -67,16 +67,11 @@ class EntryRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Colors.transparent,
-        child: NxPressable(
-          borderRadius: BorderRadius.circular(18),
-          splashColor: cyan.withValues(alpha: 0.08),
-          highlightColor: Colors.white.withValues(alpha: 0.035),
+      child: V3Pressable(
           onTap: onTap,
-          child: FlatSurface(
-            radius: 18,
+          builder: (pressed) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: V3Claude.shell(radius: 18, pressed: pressed),
             child: Row(
           children: [
             if (entryHeaderImage(entry) != null)
@@ -109,7 +104,6 @@ class EntryRow extends StatelessWidget {
           ],
             ),
           ),
-        ),
       ),
     );
   }
@@ -142,7 +136,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
     final q = _q.text.trim();
     final list = m.entries.where((e) => q.isEmpty || e.title.contains(q) || (e.subtitle?.contains(q) ?? false)).toList();
     return Scaffold(
-      body: NxGlowBackdrop(
+      body: _V3Backdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -151,7 +145,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   children: [
-                    NxGlassCard(
+                    _V3GlassCard(
                       radius: Nx.rCard,
                       strength: 0.65,
                       padding: const EdgeInsets.all(16),
@@ -229,7 +223,7 @@ class _ModuleScreenState extends State<ModuleScreen> {
                       if (m.searchable)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: NxGlassCard(
+                          child: _V3GlassCard(
                             radius: Nx.rCard,
                             strength: 0.55,
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -1033,7 +1027,7 @@ class _EntryScreenState extends State<EntryScreen> {
                         onTap: () => p.retryDownload(),
                       )
                     else
-                      NxGlassIconButton(
+                      _V3IconButton(
                         tooltip: 'تغيير القارئ',
                         icon: const Icon(Icons.record_voice_over_outlined, color: Colors.white70, size: 20),
                         onPressed: _showReaderSheet,
@@ -1308,7 +1302,7 @@ class _EntryScreenState extends State<EntryScreen> {
     return Scaffold(
       floatingActionButton: showFab ? _PartsFab(sections: secs, current: _cur, onPick: (i) => _acc.currentState?.jumpTo(i)) : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      body: NxGlowBackdrop(
+      body: _V3Backdrop(
         child: SafeArea(
           child: Column(
             children: [
@@ -1317,18 +1311,18 @@ class _EntryScreenState extends State<EntryScreen> {
                 color: fg,
                 actions: [
                   if (secs.length > 1)
-                    NxGlassIconButton(
+                    _V3IconButton(
                       tooltip: 'طريقة التنقل بين الأجزاء',
                       icon: Icon(nav == 'fab' ? Icons.view_list_outlined : Icons.linear_scale, color: fg),
                       onPressed: () => setState(() => AppState.setPartNav(nav == 'fab' ? 'chips' : 'fab')),
                     ),
                   if (e.moduleId == 'agpeya')
-                    NxGlassIconButton(
+                    _V3IconButton(
                       tooltip: 'عِش الأجواء: الخط والخلفية والأصوات',
                       icon: Icon(Icons.spa_outlined, color: fg),
                       onPressed: () => showPrayerOptionsSheet(context),
                     ),
-                  NxGlassIconButton(
+                  _V3IconButton(
                     icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border, color: marked ? cyan : fg),
                     onPressed: () async {
                       await ContentStore.toggleMark(e.id);
@@ -1916,4 +1910,65 @@ class FlatEntryHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// كارت على مادة زرار كلود (V3Claude.shell) — بديل NxGlassCard القديم.
+/// نفس بارامترات النداء القديمة عشان الاستبدال يبقى آمن.
+class _V3GlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+  final VoidCallback? onTap;
+
+  /// مش مستخدمة — محفوظة عشان نداءات NxGlassCard القديمة (strength: 0.65) تفضل شغالة.
+  final double strength;
+  const _V3GlassCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 18,
+    this.onTap,
+    this.strength = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) => V3Pressable(
+        onTap: onTap,
+        builder: (p) => Container(
+          padding: padding,
+          decoration: V3Claude.shell(radius: radius, pressed: p),
+          child: child,
+        ),
+      );
+}
+
+/// زرار أيقونة على نفس مادة كلود — بديل NxGlassIconButton القديم.
+class _V3IconButton extends StatelessWidget {
+  final Widget icon;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  const _V3IconButton({required this.icon, this.onPressed, this.tooltip});
+
+  @override
+  Widget build(BuildContext context) {
+    final btn = V3Pressable(
+      onTap: onPressed,
+      builder: (p) => Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: V3Claude.shell(radius: 12, pressed: p),
+        child: icon,
+      ),
+    );
+    return tooltip == null ? btn : Tooltip(message: tooltip!, child: btn);
+  }
+}
+
+/// خلفية v3 الموحّدة (أرضية غامقة) بدل تدرّج Nx القديم.
+class _V3Backdrop extends StatelessWidget {
+  final Widget child;
+  const _V3Backdrop({required this.child});
+  @override
+  Widget build(BuildContext context) => ColoredBox(color: V3.ground, child: child);
 }
