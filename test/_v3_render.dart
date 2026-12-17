@@ -1156,8 +1156,22 @@ void main() {
     print('HIGHLIGHT_PERSIST|${Highlights.map.value['42:8:2']}');
   });
 
+  testWidgets('highlight_sheet', (t) async {
+    await shoot(
+        t,
+        Scaffold(
+            backgroundColor: V3.ground,
+            body: V3HighlightSheet(onPick: (_) {}, current: 'cyan')),
+        'highlight_sheet');
+  });
+
   testWidgets('commentary_sheet', (t) async {
-    await shoot(t, const V3CommentarySheet(bookIndex: 42, chapter: 8), 'commentary_sheet');
+    await shoot(
+        t,
+        const Scaffold(
+            backgroundColor: V3.ground,
+            body: V3CommentarySheet(bookIndex: 42, chapter: 8)),
+        'commentary_sheet');
   });
 
   testWidgets('plan_days', (t) async {

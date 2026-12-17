@@ -32,7 +32,9 @@ class V3HighlightSheet extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Material(
         type: MaterialType.transparency,
-        child: Container(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
           decoration: V3.card(strong: true),
@@ -78,6 +80,7 @@ class V3HighlightSheet extends StatelessWidget {
               ],
             ]),
           ]),
+        ),
         ),
       ),
     );
@@ -133,7 +136,9 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
       textDirection: TextDirection.rtl,
       child: Material(
         type: MaterialType.transparency,
-        child: Container(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           decoration: V3.card(strong: true),
@@ -198,6 +203,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                 ),
               ),
           ]),
+        ),
         ),
       ),
     );
