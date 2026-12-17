@@ -1076,7 +1076,11 @@ class _EntryScreenState extends State<EntryScreen> {
                     style: TextStyle(color: Colors.white60, fontSize: 12)),
                 const SizedBox(height: 8),
                 for (final name in kAgpeyaReaderSlug.keys)
-                  ListTile(
+                  DecoratedBox(
+                decoration: V3Claude.row(radius: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: ListTile(
                     dense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                     title: Text(name,
@@ -1093,6 +1097,8 @@ class _EntryScreenState extends State<EntryScreen> {
                       if (mounted) setState(() {});
                     },
                   ),
+                ),
+              ),
               ],
             ),
           ),
@@ -1761,11 +1767,13 @@ class _PartsFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton(
-      backgroundColor: cyan,
-      foregroundColor: deepNavy,
-      tooltip: 'أجزاء الصلاة',
-      onPressed: () => showModalBottomSheet<void>(
+    return Tooltip(
+      message: 'أجزاء الصلاة',
+      child: V3ClaudeRound(
+        Icons.format_list_bulleted,
+        size: 56,
+        on: true,
+        onTap: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         backgroundColor: const Color(0xFF0B2247),
@@ -1790,7 +1798,11 @@ class _PartsFab extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         border: Border(right: BorderSide(color: i == current ? cyan : Colors.transparent, width: 3)),
                       ),
-                      child: ListTile(
+                      child: DecoratedBox(
+                decoration: V3Claude.row(radius: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: ListTile(
                         dense: true,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         leading: Text(uiNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
@@ -1800,9 +1812,15 @@ class _PartsFab extends StatelessWidget {
                           onPick(i);
                         },
                       ),
+                ),
+              ),
                     ),
                   const Divider(color: Colors.white12),
-                  ListTile(
+                  DecoratedBox(
+                decoration: V3Claude.row(radius: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: ListTile(
                     dense: true,
                     leading: const Icon(Icons.list, color: cyan, size: 20),
                     title: const Text('قايمة الساعات', style: TextStyle(color: Colors.white, fontSize: 15.5)),
@@ -1811,13 +1829,15 @@ class _PartsFab extends StatelessWidget {
                       Navigator.pop(context);
                     },
                   ),
+                ),
+              ),
                 ]),
               ),
             ]),
           ),
         ),
       ),
-      child: const Icon(Icons.format_list_bulleted),
+      ),
     );
   }
 }
