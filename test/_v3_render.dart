@@ -1753,6 +1753,26 @@ void main() {
     await shoot(t, const V3ReaderPage(bookIndex: 2, chapter: 6), 'live_reader_lev6');
   });
 
+  // التفسير لأسفار مختلفة: لازم يفتح من غير استثناء.
+  testWidgets('commentary_books_smoke', (t) async {
+    for (final c in [
+      (39, 5, 3), // متى
+      (0, 1, 1), // التكوين
+      (18, 23, 4), // مزامير
+      (42, 8, 4), // يوحنا
+      (44, 8, 4), // رومية
+    ]) {
+      await shoot(
+          t,
+          Scaffold(
+            backgroundColor: V3.ground,
+            body: V3CommentarySheet(
+                bookIndex: c.$1, chapter: c.$2, verse: c.$3),
+          ),
+          'comm_smoke_${c.$1}_${c.$2}_${c.$3}');
+    }
+  });
+
   // رومية ٨: ٤ — التفسير هنا متقسّم بأرقام آيات، فلازم يعرض فقرة ٤ بس.
   testWidgets('commentary_verse_romans', (t) async {
     await shoot(
