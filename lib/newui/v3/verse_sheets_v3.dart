@@ -182,6 +182,20 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
 
   /// أجزاء التفسير اللي بتغطي الآية المختارة بس.
   ///
+  /// نص النطاق: «الآيات ١-٦» أو «آية ٤». الرقم-شرطة-رقم لازم يكونوا معزولين
+  /// LTR كوحدة، وإلا العربي بيقلبهم لـ«٦-١»، والبداية دايمًا الأصغر.
+  static String _rangeLabel(int from, int? to) {
+    var a = from;
+    var b = to ?? from;
+    if (b < a) {
+      final t = a;
+      a = b;
+      b = t;
+    }
+    if (b == a) return 'آية ${isolateDigits('$a')}';
+    return 'الآيات ${ltr('${isolateDigits('$a')}-${isolateDigits('$b')}')}';
+  }
+
   /// الملفات بتخزّن التفسير على أجزاء، وكل جزء بيغطي نطاق آيات (مثلًا الآيات
   /// ١-١١). قبل كده كان الفلتر بيقارن بداية الجزء بالآية، فالآية اللي جوّه
   /// الجزء مكانت بتلاقي حاجة، ولما مفيش جزء بيغطيها كان بيرجع للإصحاح كله.
@@ -216,19 +230,17 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
   Widget build(BuildContext context) {
     // العنوان بيقول النطاق الحقيقي اللي بيتعرض، مش بس رقم الآية المختارة.
     final items0 = _items;
-    final ranges = <String>[];
-    if (widget.verse != null && items0 != null) {
-      for (final e in items0) {
-        final r = e.to != null && e.to != e.from
-            ? '${isolateDigits('${e.from}')}-${isolateDigits('${e.to}')}'
-            : isolateDigits('${e.from}');
-        final label = 'الآيات $r';
-        if (!ranges.contains(label)) ranges.add(label);
-      }
+    // نطاق واحد نضيف بس: نطاق المفسّر المعروض لما يكون مفسّر واحد.
+    // لو فيه أكتر من مفسّر، العنوان بيفضل «الآية ٤» وكل مفسّر بيبان
+    // بسطره ونطاقه لوحده — ممنوع نطاقات ملزوقة في العنوان (ماركو ١٧/١٢).
+    String? oneRange;
+    if (widget.verse != null && items0 != null && items0.length == 1) {
+      final e = items0.first;
+      oneRange = e.from > 0 ? _rangeLabel(e.from, e.to) : null;
     }
     final name = widget.verse == null
         ? 'الإصحاح ${isolateDigits('${widget.chapter}')}'
-        : 'الآية ${isolateDigits('${widget.verse}')}${ranges.isEmpty ? '' : ' — ${ranges.join(' · ')}'}';
+        : 'الآية ${isolateDigits('${widget.verse}')}${oneRange == null ? '' : ' — $oneRange'}';
     final items = _items;
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -285,10 +297,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                             style: V3.ui(11.5, FontWeight.w800, V3.cyan)),
                         if (e.from > 0) ...[
                           const SizedBox(width: 8),
-                          Text(
-                              e.to != null && e.to != e.from
-                                  ? 'الآيات ${isolateDigits('${e.from}')}-${isolateDigits('${e.to}')}'
-                                  : 'آية ${isolateDigits('${e.from}')}',
+                          Text(_rangeLabel(e.from, e.to),
                               style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
                         ],
                       ]),

@@ -11,10 +11,14 @@ import 'v3.dart';
 /// بند لوحده، وبعده الإنجيل، وبعده باقي الأجزاء)، والنص تحت، وزرار «التالي».
 /// الفهرس بيعلّم الجزء اللي واقف فيه، والضغط على أي بند يوديه على طول.
 class V3AgpeyaReadPage extends StatefulWidget {
-  const V3AgpeyaReadPage({super.key, required this.entryId, required this.title});
+  const V3AgpeyaReadPage(
+      {super.key, required this.entryId, required this.title, this.startSection = 0});
 
   final String entryId;
   final String title;
+
+  /// بند البداية (مثلًا المستخدم دوس على صف «المزمور ٥٠» في شاشة الأجبية).
+  final int startSection;
 
   @override
   State<V3AgpeyaReadPage> createState() => _V3AgpeyaReadPageState();
@@ -46,6 +50,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     setState(() {
       _sections = secs;
       _loading = false;
+      if (widget.startSection > 0 && widget.startSection < secs.length) {
+        _i = widget.startSection;
+      }
     });
   }
 

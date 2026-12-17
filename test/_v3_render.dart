@@ -554,6 +554,14 @@ void main() {
     await shoot(t, const V3AgpeyaPage(startHour: 7), 'agpeya_all_hours');
   });
 
+  // صف في شاشة الأجبية بيفتح بنده هو (مش العنصر المختار في الشريط).
+  testWidgets('agpeya_row_open', (t) async {
+    await shoot(t,
+        const V3AgpeyaReadPage(
+            entryId: 'agpeya-terce', title: 'صلاة الساعة الثالثة', startSection: 3),
+        'agpeya_row_open');
+  });
+
   // فتح القارئ على آية جاية من نتيجة بحث (يوحنا ٨:٣١).
   testWidgets('reader_verse_jump', (t) async {
     await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8, startVerse: 31),

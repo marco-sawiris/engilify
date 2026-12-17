@@ -215,13 +215,15 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
     });
   }
 
-  void _openHour() {
+  /// فتح ساعة معيّنة (والعنصر بتاعها) — وبيبدأ من البند اللي المستخدم دوس عليه.
+  void _openHour(int hour, {int section = 0}) {
     // قراءة الساعة في الشكل الجديد: فهرس الأجزاء + النص + «التالي».
     _push(
       context,
       V3AgpeyaReadPage(
-        entryId: _ids[_hour],
-        title: 'صلاة الساعة ${_labels[_hour]}',
+        entryId: _ids[hour],
+        title: _agpeyaEntry(_ids[hour])?.title ?? _labels[hour],
+        startSection: section,
       ),
     );
   }
@@ -313,7 +315,7 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
           },
           onPlay: _play,
           onPause: _pause,
-          onRow: (_) => _openHour(),
+          onRow: (i) => _openHour(_hour, section: i),
           onSearch: () => _push(context, const SearchNxScreen()),
           onSettings: () => _push(context, const V3SettingsPage()),
           navActive: 2,
