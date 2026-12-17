@@ -174,7 +174,8 @@ class V3Reader extends StatelessWidget {
                     const SizedBox(width: 8),
                     V3Claude(text: 'تلوين', icon: Icons.brush_rounded, height: 38, onTap: onHighlight),
                     const Spacer(),
-                    V3ClaudeRound(Icons.text_fields_rounded, size: 38, onTap: onFont),
+                    // خيارات الكتابة (الخط/الحجم/الوزن/التشكيل) ظاهرة بالاسم، مش أيقونة مخبية.
+                    V3Claude(text: 'الخط', icon: Icons.text_fields_rounded, height: 38, onTap: onFont),
                   ]),
                 ],
               ),
@@ -190,8 +191,8 @@ class V3Reader extends StatelessWidget {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: 12,
+                      runSpacing: 12,
                       alignment: WrapAlignment.start,
                       children: [
                         for (final v in _orderedVoices)
@@ -201,12 +202,12 @@ class V3Reader extends StatelessWidget {
                               final sel = v == voice;
                               return Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
+                                    horizontal: 16, vertical: 12),
                                 decoration: V3Claude.shell(
                                     radius: 16, on: sel, pressed: p),
                                 child: Text(v,
                                     maxLines: 1,
-                                    style: V3.ui(10,
+                                    style: V3.ui(12.5,
                                         sel ? FontWeight.w700 : FontWeight.w500,
                                         sel ? V3.cyan : V3.ink2)),
                               );

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app_state.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/models.dart' show ContentSection;
+import '../../agpeya_player.dart';
+import '../../audio.dart';
 import 'v3.dart';
 
 /// قراءة ساعة من الأجبية في الشكل الجديد: فهرس أجزاء الساعة فوق (كل مزمور
@@ -49,6 +51,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
 
   void _goTo(int i) {
     if (i < 0 || i >= _sections.length || i == _i) return;
+    // الصوت يتبع الشاشة: أي تنقل يوقف اللي شغال.
+    AgpeyaPlayer.instance.stopForOther();
+    ReaderAudio.instance.stop();
     setState(() => _i = i);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     // الفهرس بيتزحزح عشان البند الحالي يبقى باين.

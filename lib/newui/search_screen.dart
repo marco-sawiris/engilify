@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../bible.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import 'v3/live_pages.dart';
 
 /// البحث باللغة الجديدة: نفس محرك البحث المحلي (Bible.search).
 class SearchNxScreen extends StatefulWidget {
@@ -17,6 +20,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
   late final TextEditingController _ctl = TextEditingController(text: widget.initialQuery);
   List<SearchHit> _hits = const [];
   bool _searching = false;
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -26,8 +30,20 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _ctl.dispose();
     super.dispose();
+  }
+
+  /// بحث أثناء الكتابة (مش بس عند ضغط Enter) — باج ماركو ١٧ ديسمبر.
+  void _onChanged(String v) {
+    _debounce?.cancel();
+    final q = v.trim();
+    if (q.length < 2) {
+      if (_hits.isNotEmpty) setState(() => _hits = const []);
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 280), () => _run(q));
   }
 
   Future<void> _run(String q) async {
@@ -70,6 +86,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                       hintText: 'اكتب كلمة أو جزء من آية',
                       hintStyle: Nx.uiSmall.copyWith(fontSize: 13),
                     ),
+                    onChanged: _onChanged,
                     onSubmitted: (v) {
                       if (v.trim().length >= 2) _run(v);
                     },
@@ -90,7 +107,12 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                       final h = _hits[i];
                       final book = Bible.books[h.book].name;
                       return NxGlassCard(
-                        onTap: () {},
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => V3ReaderPage(
+                                bookIndex: h.book, chapter: h.chapter),
+                          ),
+                        ),
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

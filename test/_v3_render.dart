@@ -27,6 +27,8 @@ import 'package:engilify/newui/v3/setup_v3.dart';
 import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/hub.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
+import 'package:engilify/newui/search_screen.dart';
+import 'package:engilify/newui/widgets.dart';
 import 'package:engilify/newui/v3/v3.dart' show formatRef;
 import 'package:engilify/tracks.dart';
 import 'package:engilify/highlights.dart';
@@ -1028,6 +1030,37 @@ void main() {
     print('FALLBACK_NOTICE|$notice|CHIPS|${chips.join(",")}');
   });
 
+  testWidgets('live_search', (t) async {
+    await shoot(t, const SearchNxScreen(initialQuery: 'المحبة'), 'live_search');
+  });
+
+  testWidgets('search_typing_works', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const SearchNxScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.enterText(find.byType(TextField), 'المحبة');
+    await t.pump(const Duration(milliseconds: 400));
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await t.pump();
+    final cards = find.byType(NxGlassCard).evaluate().length;
+    // ignore: avoid_print
+    print('SEARCH_RESULTS|$cards');
+  });
+
   testWidgets('version_matches_pubspec', (t) async {
     final pub = File('pubspec.yaml').readAsStringSync();
     final want = RegExp(r'^version:\s*([^+\s]+)', multiLine: true)
@@ -1040,6 +1073,13 @@ void main() {
 
   testWidgets('live_reader', (t) async {
     await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), 'live_reader');
+  });
+
+  testWidgets('live_pressed_demo', (t) async {
+    await shoot(t, const V3BooksPage(), 'live_pressed_demo', setup: () async {
+      V3Pressable.debugForcePressed = true;
+    });
+    V3Pressable.debugForcePressed = false;
   });
 
   testWidgets('live_reader_fallback', (t) async {

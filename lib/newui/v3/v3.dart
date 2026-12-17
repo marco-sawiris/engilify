@@ -168,6 +168,8 @@ class _CrossPainter extends CustomPainter {
 class V3Pressable extends StatefulWidget {
   final Widget Function(bool pressed) builder;
   final VoidCallback? onTap;
+  /// للاختبارات بس: يجبر حالة الضغط عشان نقدر نصوّر الفرق.
+  static bool debugForcePressed = false;
   const V3Pressable({super.key, required this.builder, this.onTap});
 
   @override
@@ -193,10 +195,17 @@ class _V3PressableState extends State<V3Pressable> {
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _down ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 110),
+        scale: (_down || V3Pressable.debugForcePressed) ? 0.94 : 1.0,
+        duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
-        child: widget.builder(_down),
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(
+            Colors.white.withValues(
+                alpha: (_down || V3Pressable.debugForcePressed) ? 0.10 : 0.0),
+            BlendMode.srcATop,
+          ),
+          child: widget.builder(_down || V3Pressable.debugForcePressed),
+        ),
       ),
     );
   }

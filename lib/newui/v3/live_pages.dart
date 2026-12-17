@@ -770,6 +770,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   @override
   void initState() {
     super.initState();
+    // أي صوت شغال من شاشة تانية يتوقف: الصوت لازم يكون هو اللي على الشاشة.
+    ReaderAudio.instance.stop();
     _track = _trackFor(_book, _chapter);
   }
 
@@ -860,7 +862,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final out = <int>[];
     var acc = 0;
     for (final l in lens) {
-      out.add((acc * durMs / total).round());
+      // تقدير مش توقيت حقيقي: بنأخّره شوية عشان التمييز مايسبقش الصوت.
+      out.add((acc * durMs / total).round() + 350);
       acc += l;
     }
     _estStarts = out;
