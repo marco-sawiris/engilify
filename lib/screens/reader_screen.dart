@@ -32,6 +32,7 @@ import '../newui/widgets.dart' show NxGlassIconButton, NxGlassCard;
 import '../newui/widgets.dart' show NxPressable;
 import '../liquid_glass.dart' show RefGlass;
 import '../book_abbr.dart';
+import '../newui/v3/v3.dart';
 
 /// للرندر بس: يفرض مجموعة قراء متاحين.
 Set<String>? debugReaderAvailable;
@@ -1939,21 +1940,33 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                   const SizedBox(height: 10),
                   for (final m in [10, 15, 30, 45, 60])
-                    ListTile(
-                      dense: true,
-                      title: Text('$m دقيقة'),
-                      onTap: () {
-                        _setSleep(m);
-                        Navigator.pop(context);
-                      },
+                    DecoratedBox(
+                      decoration: V3Claude.row(radius: 16),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: ListTile(
+                          dense: true,
+                          title: Text('$m دقيقة'),
+                          onTap: () {
+                            _setSleep(m);
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
                     ),
-                  ListTile(
-                    dense: true,
-                    title: const Text('إيقاف المؤقت'),
-                    onTap: () {
-                      _setSleep(null);
-                      Navigator.pop(context);
-                    },
+                  DecoratedBox(
+                    decoration: V3Claude.row(radius: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: ListTile(
+                        dense: true,
+                        title: const Text('إيقاف المؤقت'),
+                        onTap: () {
+                          _setSleep(null);
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -2239,13 +2252,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 ],
                               ),
                             ),
-                            Switch(
-                              value: on,
-                              activeThumbColor: accentNow(),
-                              inactiveThumbColor: Colors.white70,
-                              activeTrackColor: accentNow().withValues(alpha: 0.35),
-                              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
-                              onChanged: AppState.setTashkeel,
+                            V3Switch(
+                              on: on,
+                              onTap: () => AppState.setTashkeel(!on),
                             ),
                           ],
                         ),
@@ -2276,13 +2285,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 ],
                               ),
                             ),
-                            Switch(
-                              value: on,
-                              activeThumbColor: accentNow(),
-                              inactiveThumbColor: Colors.white70,
-                              activeTrackColor: accentNow().withValues(alpha: 0.35),
-                              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
-                              onChanged: AppState.setFocusMode,
+                            V3Switch(
+                              on: on,
+                              onTap: () => AppState.setFocusMode(!on),
                             ),
                           ],
                         ),
@@ -3870,13 +3875,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                   ],
                                                 ),
                                               ),
-                                              Switch(
-                                                value: on,
-                                                activeThumbColor: accentNow(),
-                              inactiveThumbColor: Colors.white70,
-                              activeTrackColor: accentNow().withValues(alpha: 0.35),
-                              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
-                                                onChanged: AppState.setTashkeel,
+                                              V3Switch(
+                                                on: on,
+                                                onTap: () => AppState.setTashkeel(!on),
                                               ),
                                             ],
                                           ),
