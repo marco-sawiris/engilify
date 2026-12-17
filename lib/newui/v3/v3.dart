@@ -295,10 +295,10 @@ class V3ClaudeDeco extends BoxDecoration {
     required BorderRadius borderRadius,
     required Gradient gradient,
     required List<BoxShadow> boxShadow,
-    this.ringAlpha = 0.42,
-    this.ringWidth = 0.7,
-    this.arcAlpha = 0.55,
-    this.arcWidth = 1.0,
+    this.ringAlpha = 0.82,
+    this.ringWidth = 0.4,
+    this.arcAlpha = 0.0,
+    this.arcWidth = 0.0,
   }) : super(
           borderRadius: borderRadius,
           gradient: gradient,
@@ -328,15 +328,18 @@ class _V3GlossPainter extends BoxPainter {
     final rect = offset & size;
     final rrect = br.toRRect(rect);
 
-    // ١) الحلقة الداخلية — بتدرّج رأسي: أوضح فوق وبتهدى تحت (زي المرجع).
+    // ١) الحلقة الداخلية: خط حاد من غير أي blur، أبيض قوي فوق وبيخفت لحد
+    //    ٠٫١ عند التلت السفلي (زي حافة صورة ماركو المرجعية).
     if (deco.ringAlpha > 0 && deco.ringWidth > 0) {
       final ringShader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
           Colors.white.withValues(alpha: deco.ringAlpha),
-          Colors.white.withValues(alpha: deco.ringAlpha * 0.55),
+          Colors.white.withValues(alpha: deco.ringAlpha * 0.45),
+          Colors.white.withValues(alpha: 0.10),
         ],
+        stops: const [0.0, 0.45, 0.72],
       ).createShader(rect);
       canvas.drawRRect(
         rrect.deflate(deco.ringWidth / 2),
@@ -414,10 +417,10 @@ class V3Claude extends StatelessWidget {
                 : const [Color(0xFF08090B), Color(0xFF040506)]),
         stops: const [0.0, 1.0],
       ),
-      ringAlpha: pressed ? 0.62 : (on ? 0.55 : 0.46),
-      ringWidth: 0.035 * em,
-      arcAlpha: pressed ? 0.58 : 0.44,
-      arcWidth: 0.042 * em,
+      ringAlpha: pressed ? 0.95 : (on ? 0.90 : 0.82),
+      ringWidth: 0.029 * em,
+      arcAlpha: 0.0,
+      arcWidth: 0.0,
       boxShadow: [
         // ١) غامق داخلي من فوق
         BoxShadow(
