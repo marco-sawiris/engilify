@@ -354,7 +354,6 @@ class V3Settings extends StatelessWidget {
                           builder: (pressed) => Container(
                             height: 36,
                             padding: const EdgeInsets.symmetric(horizontal: 14),
-                            alignment: Alignment.center,
                             decoration: V3Claude.shell(
                                 radius: 18,
                                 on: fontId == AppState.scriptureFonts[i].id,
