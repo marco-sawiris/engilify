@@ -1366,6 +1366,17 @@ void main() {
   testWidgets('live_reader_lev6', (t) async {
     await shoot(t, const V3ReaderPage(bookIndex: 2, chapter: 6), 'live_reader_lev6');
   });
+
+  // مزمور ٢٣: ٤ — نفس الفلتر على سفر تاني.
+  testWidgets('commentary_verse_psalm', (t) async {
+    await shoot(
+        t,
+        const Scaffold(
+          backgroundColor: V3.ground,
+          body: V3CommentarySheet(bookIndex: 18, chapter: 23, verse: 4),
+        ),
+        'commentary_verse_psalm');
+  });
 }
 
 

@@ -121,6 +121,47 @@ class _CommPart {
 class _V3CommentarySheetState extends State<V3CommentarySheet> {
   List<_CommPart>? _items;
   bool _noBook = false;
+  final _scroll = ScrollController();
+  final _targetKey = GlobalKey();
+  bool _scrolled = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// أرقام الآيات مكتوبة جوّه الفقرة نفسها (زي «… 4 أَقُولُ لَكُمْ …»)،
+  /// فبنقسّم الفقرة على الأرقام دي عشان نقدر نلوّن الآية المطلوبة لوحدها
+  /// وننزل عليها. الرقم لازم يكون بعد بداية أو مسافة أو نقطة، وبعده كلمة عربية
+  /// (عشان «1 - 11.» في العناوين مايتحسبش آية).
+  static final _verseNum = RegExp(r'(?<=^|[.،؛:\s])(\d{1,3})(?=\s+[\u0621-\u064A])');
+
+  static List<({int? v, String text})> _splitVerses(String p) {
+    final out = <({int? v, String text})>[];
+    final ms = _verseNum.allMatches(p).toList();
+    if (ms.isEmpty) return [(v: null, text: p)];
+    if (ms.first.start > 0) {
+      out.add((v: null, text: p.substring(0, ms.first.start).trim()));
+    }
+    for (var i = 0; i < ms.length; i++) {
+      final start = ms[i].start;
+      final end = i + 1 < ms.length ? ms[i + 1].start : p.length;
+      final num = int.tryParse(ms[i].group(1)!);
+      out.add((v: num, text: p.substring(start, end).trim()));
+    }
+    return out.where((x) => x.text.isNotEmpty).toList();
+  }
+
+  /// الشيت يفتح على مكان الآية المطلوبة، مش على أول النطاق.
+  void _scrollToTarget() {
+    if (_scrolled) return;
+    final ctx = _targetKey.currentContext;
+    if (ctx == null) return;
+    _scrolled = true;
+    Scrollable.ensureVisible(ctx,
+        alignment: 0.05, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+  }
 
   @override
   void initState() {
@@ -133,6 +174,9 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     Commentary.chapter(widget.bookIndex, widget.chapter).then((l) {
       if (!mounted) return;
       setState(() => _items = _partsFor(l, widget.verse));
+      if (widget.verse != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToTarget());
+      }
     });
   }
 
@@ -170,9 +214,21 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
 
   @override
   Widget build(BuildContext context) {
+    // العنوان بيقول النطاق الحقيقي اللي بيتعرض، مش بس رقم الآية المختارة.
+    final items0 = _items;
+    final ranges = <String>[];
+    if (widget.verse != null && items0 != null) {
+      for (final e in items0) {
+        final r = e.to != null && e.to != e.from
+            ? '${isolateDigits('${e.from}')}-${isolateDigits('${e.to}')}'
+            : isolateDigits('${e.from}');
+        final label = 'الآيات $r';
+        if (!ranges.contains(label)) ranges.add(label);
+      }
+    }
     final name = widget.verse == null
         ? 'الإصحاح ${isolateDigits('${widget.chapter}')}'
-        : 'الآية ${isolateDigits('${widget.verse}')}';
+        : 'الآية ${isolateDigits('${widget.verse}')}${ranges.isEmpty ? '' : ' — ${ranges.join(' · ')}'}';
     final items = _items;
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -216,6 +272,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
             else
               Flexible(
                 child: ListView.separated(
+                  controller: _scroll,
                   shrinkWrap: true,
                   padding: const EdgeInsets.only(bottom: 8),
                   itemCount: items.length,
@@ -241,12 +298,34 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                       ],
                       const SizedBox(height: 6),
                       for (final p in e.paras)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Text(p,
-                              textDirection: TextDirection.rtl,
-                              style: V3.ui(12.5, FontWeight.w400, V3.ink).copyWith(height: 1.7)),
-                        ),
+                        for (final chunk in _splitVerses(p))
+                          Builder(builder: (_) {
+                            // الجزء اللي بيشرح الآية المختارة بيتلوّن، والشيت بيفتح عليه.
+                            final hit =
+                                widget.verse != null && chunk.v == widget.verse;
+                            final firstHit = hit && _targetKey.currentContext == null;
+                            Widget row = Container(
+                              padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+                              decoration: hit
+                                  ? BoxDecoration(
+                                      color: V3.cyan.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border(
+                                          right: BorderSide(color: V3.cyan, width: 3)),
+                                    )
+                                  : null,
+                              child: Text(chunk.text,
+                                  textDirection: TextDirection.rtl,
+                                  style: V3.ui(12.5,
+                                          hit ? FontWeight.w700 : FontWeight.w400, V3.ink)
+                                      .copyWith(height: 1.7)),
+                            );
+                            if (firstHit) {
+                              row = KeyedSubtree(key: _targetKey, child: row);
+                            }
+                            return Padding(
+                                padding: const EdgeInsets.only(bottom: 6), child: row);
+                          }),
                     ]);
                   },
                 ),
