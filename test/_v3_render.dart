@@ -1559,6 +1559,52 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_before_play.png'));
   });
 
+  // تسجيل القراءة لازم يحصل على التنقل جوه القارئ كمان، مش على الفتح بس،
+  // وكارت «تابع القراءة» في الرئيسية لازم يعكس آخر موضع في نفس الجلسة.
+  testWidgets('read_progress_nav', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3ReaderPage(bookIndex: 39, chapter: 1)));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await t.pump(const Duration(milliseconds: 200));
+    // متى ١ اتسجّل بالفتح
+    // ignore: avoid_print
+    print('READ_OPEN 39:1=${AppState.isRead(39, 1)} last=${AppState.lastBook} ${AppState.lastChapter}');
+    // التنقل لمتى ٢ من جوه القارئ
+    await t.tap(find.text('2').first, warnIfMissed: false);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    // ignore: avoid_print
+    print('READ_NAV 39:2=${AppState.isRead(39, 2)} last=${AppState.lastBook} ${AppState.lastChapter}');
+    expect(AppState.isRead(39, 2), isTrue,
+        reason: 'التنقل لمتى ٢ لازم يسجّل قراءة');
+    // الرئيسية بعد الرجوع: الكارت يعرض آخر موضع
+    await t.runAsync(() async {
+      await t.pumpWidget(host(const V3HomePage()));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await t.pump(const Duration(milliseconds: 200));
+    final cont = find.textContaining('متى');
+    // ignore: avoid_print
+    print('HOME_CONT=${cont.evaluate().length}');
+    expect(cont, findsWidgets, reason: 'كارت تابع القراءة لازم يقول متى');
+  });
+
   // كل مرجع في القطمارس لازم يتطابق مع سفر حقيقي (تطبيع + أسماء بديلة +
   // أرقام عربية). الاختبار بيقرا الملف نفسه ويعدّ.
   testWidgets('katameros_refs', (t) async {
