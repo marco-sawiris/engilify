@@ -91,6 +91,9 @@ class V3Reader extends StatelessWidget {
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
+                    const SizedBox(width: 8),
+                    // زرار الخط ثابت فوق في هيدر القراءة — ظاهر من غير سكرول.
+                    V3Claude(text: 'الخط', icon: Icons.text_fields_rounded, height: 34, onTap: onFont),
                     const Spacer(),
                     V3PillHead(title: book, sub: 'الأصحاح ${isolateDigits('$chapter')}', sound: true),
                     const Spacer(),
