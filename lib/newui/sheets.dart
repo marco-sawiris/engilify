@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import 'tokens.dart';
 import 'widgets.dart' show NxPressable;
+import 'v3/v3.dart';
 
 /// شيت زجاجي موحّد لكل شيتات القراءة (حجم الخط، الخلفية، غيرها).
 /// نفس مادة المشغل: بلور حقيقي + حافة فاتحة من فوق + ظل خفيف.
@@ -657,13 +658,11 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
                       ),
                     ),
                   ),
-                  Switch(
-                    value: widget.customColors,
-                    onChanged: widget.onCustomColors,
-                    activeThumbColor: Nx.cyan,
-                    activeTrackColor: Nx.cyan.withValues(alpha: 0.35),
-                    inactiveThumbColor: Colors.white70,
-                    inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+                  V3Switch(
+                    on: widget.customColors,
+                    onTap: widget.onCustomColors == null
+                        ? null
+                        : () => widget.onCustomColors!(!widget.customColors),
                   ),
                 ],
               ),
