@@ -197,7 +197,6 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
                   builder: (pressed) => Container(
                     height: 38,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
                     decoration: V3Claude.shell(
                         radius: 19, on: active == 'none', pressed: pressed),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -220,7 +219,6 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
                     builder: (pressed) => Container(
                       height: 38,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      alignment: Alignment.center,
                       decoration: V3Claude.shell(
                           radius: 19, on: active == a.id, pressed: pressed),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [

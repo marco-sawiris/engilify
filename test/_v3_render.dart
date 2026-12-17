@@ -100,6 +100,7 @@ void main() {
       int extraPumps = 0,
       int settleMs = 400,
       String? tap,
+      Key? tapKey,
       int waitMs = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -123,6 +124,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     for (var i = 0; i < extraPumps; i++) {
       await tester.pump(const Duration(milliseconds: 120));
+    }
+    if (tapKey != null) {
+      await tester.tap(find.byKey(tapKey), warnIfMissed: false);
+      await tester.pump();
+      await tester.runAsync(
+          () => Future<void>.delayed(Duration(milliseconds: waitMs == 0 ? 700 : waitMs)));
+      await tester.pump(const Duration(milliseconds: 400));
     }
     if (tap != null) {
       await tester.tap(find.text(tap).first, warnIfMissed: false);
@@ -1847,13 +1855,13 @@ void main() {
 
   // شيتات القارئ: الحجم، الأصوات المحيطة، الخلفية.
   for (final e in [
-    ('الحجم', 'sheet_size'),
-    ('الصوت', 'sheet_ambient'),
-    ('الخلفية', 'sheet_bg'),
+    ('tool_size', 'sheet_size'),
+    ('tool_ambient', 'sheet_ambient'),
+    ('tool_bg', 'sheet_bg'),
   ]) {
     testWidgets('reader_sheet_${e.$2}', (t) async {
       await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), e.$2,
-          settleMs: 900, tap: e.$1, waitMs: 900);
+          settleMs: 900, tapKey: ValueKey(e.$1), waitMs: 900);
     });
   }
 

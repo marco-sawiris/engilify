@@ -385,46 +385,45 @@ class V3Reader extends StatelessWidget {
         // (قبل كده كانوا بيختفوا، وماركو شافهم «اختفوا تمامًا» لأن الإعداد
         //  كان محفوظ من تجربة قديمة.)
         ...[
-          // أدوات القراءة ثابتة في الهيدر: الحجم والخط والتفسير والصوت
-          // والخلفية — ظاهرين من غير سكرول، والشريط بيتزحلق لو الشاشة ضيقة.
-          SizedBox(
-            height: 34,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.zero,
-              children: [
-                V3Claude(
-                    text: 'الحجم',
-                    icon: Icons.format_size_rounded,
-                    height: 34,
-                    onTap: onSize ?? onFont),
-                const SizedBox(width: 8),
-                V3Claude(
-                    text: 'الخط',
-                    icon: Icons.text_fields_rounded,
-                    height: 34,
-                    onTap: onFont),
-                const SizedBox(width: 8),
-                V3Claude(
-                    text: 'التفسير',
-                    icon: Icons.menu_book_rounded,
-                    height: 34,
-                    onTap: onCommentary),
-                const SizedBox(width: 8),
-                V3Claude(
-                    text: 'الصوت',
-                    icon: Icons.graphic_eq_rounded,
-                    height: 34,
-                    onTap: onAmbient),
-                const SizedBox(width: 8),
-                V3Claude(
-                    text: 'الخلفية',
-                    icon: Icons.wallpaper_rounded,
-                    height: 34,
-                    onTap: onBackground),
-              ],
-            ),
-          ),
+          // أدوات القراءة الخمسة ظاهرين مع بعض من غير سحب (ماركو ١٨/١٢):
+          // أيقونة فوق وليبل تحتها، خمسة أعمدة بعرض الشاشة.
+          Row(children: [
+            for (final t in const [
+              ('الحجم', Icons.format_size_rounded, 'tool_size'),
+              ('الخط', Icons.text_fields_rounded, 'tool_font'),
+              ('التفسير', Icons.menu_book_rounded, 'tool_comm'),
+              ('الصوت', Icons.graphic_eq_rounded, 'tool_ambient'),
+              ('الخلفية', Icons.wallpaper_rounded, 'tool_bg'),
+            ])
+              Expanded(
+                child: V3Pressable(
+                  key: ValueKey(t.$3),
+                  onTap: switch (t.$3) {
+                    'tool_size' => onSize ?? onFont,
+                    'tool_font' => onFont,
+                    'tool_comm' => onCommentary,
+                    'tool_ambient' => onAmbient,
+                    _ => onBackground,
+                  },
+                  radius: 14,
+                  builder: (pressed) => Container(
+                    height: 44,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: V3Claude.shell(radius: 14, pressed: pressed),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(t.$2, size: 15, color: V3.ink),
+                        const SizedBox(height: 2),
+                        Text(t.$1,
+                            maxLines: 1,
+                            style: V3.ui(8.5, FontWeight.w600, V3.ink2)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ]),
           const SizedBox(height: 12),
           // شريط الأصحاحات بشكل كلود
           SizedBox(
