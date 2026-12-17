@@ -1056,6 +1056,18 @@ class _EntryScreenState extends State<EntryScreen> {
   }
 
   /// قايمة القرّاء: التبديل بيحافظ على نفس الصلاة ونفس الموضع.
+  /// القراء مرتبين بطول الاسم المعروض: الأقصر الأول.
+  static List<String> _readersByLength() {
+    final names = kAgpeyaReaderSlug.keys.toList();
+    final order = <String, int>{for (var i = 0; i < names.length; i++) names[i]: i};
+    names.sort((a, b) {
+      final byLen = a.length.compareTo(b.length);
+      if (byLen != 0) return byLen;
+      return (order[a] ?? 0).compareTo(order[b] ?? 0);
+    });
+    return names;
+  }
+
   void _showReaderSheet() {
     final p = AgpeyaPlayer.instance;
     showModalBottomSheet(
@@ -1076,7 +1088,9 @@ class _EntryScreenState extends State<EntryScreen> {
                 const Text('التبديل بيحافظ على نفس الصلاة ونفس الموضع اللي واقف فيه.',
                     style: TextStyle(color: Colors.white60, fontSize: 12)),
                 const SizedBox(height: 8),
-                for (final name in kAgpeyaReaderSlug.keys)
+                // الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢)، والاسمين
+                // اللي بنفس الطول بيفضلوا بترتيبهم الأصلي.
+                for (final name in _readersByLength())
                   DecoratedBox(
                     decoration: V3Claude.row(radius: 16),
                     child: ClipRRect(

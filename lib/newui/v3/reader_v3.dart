@@ -85,11 +85,18 @@ class V3Reader extends StatelessWidget {
   final int navActive;
   final ValueChanged<int>? onNav;
 
-  /// الأصوات والمختار أولهم (RTL: أول عنصر = يمين).
+  /// ترتيب الأصوات: الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢).
+  /// الترتيب من الاسم المعروض نفسه، والاسمين اللي بنفس الطول بيفضلوا بترتيبهم
+  /// الأصلي عشان مايتنقلوش مع كل رسم. المختار بيتميّز باللون مش بالمكان.
   List<String> get _orderedVoices {
-    final v = voice;
-    if (v == null || !voices.contains(v)) return voices;
-    return [v, ...voices.where((x) => x != v)];
+    final order = <String, int>{for (var i = 0; i < voices.length; i++) voices[i]: i};
+    final list = [...voices];
+    list.sort((a, b) {
+      final byLen = a.length.compareTo(b.length);
+      if (byLen != 0) return byLen;
+      return (order[a] ?? 0).compareTo(order[b] ?? 0);
+    });
+    return list;
   }
 
   /// خلفية الآية: التلوين المحفوظ، أو الآية المختارة، أو الآية الشغالة في الصوت.

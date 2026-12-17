@@ -1361,6 +1361,11 @@ void main() {
         ),
         'commentary_verse_only');
   });
+
+  // اللاويين ٦: صوت نصحي لازم يظهر بعد ما اتضاف للإصحاحات المستضافة.
+  testWidgets('live_reader_lev6', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 2, chapter: 6), 'live_reader_lev6');
+  });
 }
 
 

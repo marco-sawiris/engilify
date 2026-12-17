@@ -13,7 +13,7 @@ const kHostedMissing = <String>[];
 const List<HostedBook> kHostedNosshy = [
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'GEN', 'opus', '1-50', bookIndex: 0),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'EXO', 'opus', '1-40', bookIndex: 1),
-  HostedBook('https://engilify-nosshy.pages.dev/', '', 'LEV', 'opus', '1-5,7-26', bookIndex: 2),
+  HostedBook('https://engilify-nosshy.pages.dev/', '', 'LEV', 'opus', '1-27', bookIndex: 2),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'NUM', 'opus', '1-36', bookIndex: 3),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'DEU', 'opus', '1-34', bookIndex: 4),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'JOS', 'opus', '1-24', bookIndex: 5),
@@ -53,7 +53,7 @@ const List<HostedBook> kHostedNosshy = [
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'MAT', 'opus', '1-28', bookIndex: 39),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'MRK', 'opus', '1-16', bookIndex: 40),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'LUK', 'opus', '1-24', bookIndex: 41),
-  HostedBook('https://engilify-nosshy.pages.dev/', '', 'JHN', 'opus', '1-20', bookIndex: 42),
+  HostedBook('https://engilify-nosshy.pages.dev/', '', 'JHN', 'opus', '1-21', bookIndex: 42),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'ACT', 'opus', '1-28', bookIndex: 43),
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'ROM', 'opus', '1-16', bookIndex: 44),
   HostedBook('https://engilify-nosshy.pages.dev/', '', '1CO', 'opus', '1-16', bookIndex: 45),
