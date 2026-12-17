@@ -563,10 +563,13 @@ class V3Nav extends StatelessWidget {
                   onTap: onPick == null ? null : () => onPick!(i),
                   builder: (pressed) => Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const SizedBox(height: 10),
+                      // التاب النشط أبيض مش أزرق (ماركو ١٧/١٢: مش بيحب
+                      // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
                       Icon(_items[i].$1,
-                          size: 21, color: i == active ? V3.cyan : V3.ink3),
+                          size: 21, color: i == active ? V3.ink : V3.ink3),
                       const SizedBox(height: 3),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -574,10 +577,11 @@ class V3Nav extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(_items[i].$2,
                               maxLines: 1,
+                              textAlign: TextAlign.center,
                               style: V3.ui(
                                   9.5,
                                   i == active ? FontWeight.w700 : FontWeight.w500,
-                                  i == active ? V3.cyan : V3.ink3)),
+                                  i == active ? V3.ink : V3.ink3)),
                         ),
                       ),
                     ],
