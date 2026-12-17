@@ -1410,6 +1410,40 @@ void main() {
     FlutterError.onError = prevOnError;
   });
 
+  // اختيار القارئ قبل أول تشغيل: بيتحفظ ويظهر، مش بيرجع لبرسوم.
+  testWidgets('agpeya_reader_before_play', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {};
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await t.pumpWidget(host(const V3AgpeyaPage()));
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    // نفتح شيت القرّاء ونختار «بولس ملاك» قبل أي تشغيل.
+    await t.tap(find.textContaining('القارئ:'), warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 400));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.text('بولس ملاك').first, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 300));
+    t.takeException();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('v3/agpeya_reader_before_play.png'));
+  });
+
   // الإعدادات بتعكس الحالة: الضغط على «تشكيل النص» لازم يبان فورًا.
   testWidgets('settings_reacts', (t) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
