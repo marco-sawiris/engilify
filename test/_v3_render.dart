@@ -498,6 +498,7 @@ void main() {
 
   testWidgets('liturgy', (t) async {
     late Widget screen;
+    SharedPreferences.setMockInitialValues({});
     await t.runAsync(() async {
       await AppState.init();
       final raw = await rootBundle.loadString('assets/local_content/khulagy.json');
@@ -850,9 +851,14 @@ void main() {
     await t.pump(const Duration(milliseconds: 250));
 
     Future<void> tapNav(String label) async {
-      await t.tap(find.descendant(
-          of: find.byType(V3Nav), matching: find.text(label)));
-      await t.pump();
+      // التنقل بيفتح شاشات بتحمّل من الأصول (زي الأجبية): بنسيب التحميل
+      // يخلص في وقت حقيقي، وإلا بيفضل معلّق ويلخبط الاختبار اللي بعده.
+      await t.runAsync(() async {
+        await t.tap(find.descendant(
+            of: find.byType(V3Nav), matching: find.text(label)));
+        await t.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+      });
       await t.pump(const Duration(milliseconds: 400));
     }
 
@@ -1066,7 +1072,8 @@ void main() {
       await Bible.load();
       await t.pumpWidget(host(const V3AgpeyaReadPage(
           title: 'صلاة الساعة السادسة', entryId: 'agpeya-sext')));
-      await Future<void>.delayed(const Duration(milliseconds: 600));
+      // الساعة بتتحمّل من الأصول؛ ٦٠٠ مللي مكانتش كفاية لما الجهاز مشغول.
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
     });
     await t.pump();
     String snap() {
