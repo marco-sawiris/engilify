@@ -55,6 +55,11 @@ class V3Reader extends StatelessWidget {
     this.onCommentary,
     this.onHighlight,
     this.onFont,
+    this.onSize,
+    this.onAmbient,
+    this.onBackground,
+    this.transparentBg = false,
+    this.backdrop,
     this.selectedVerse,
     this.onVerseTap,
     this.highlights = const {},
@@ -84,6 +89,15 @@ class V3Reader extends StatelessWidget {
   final VoidCallback? onCommentary;
   final VoidCallback? onHighlight;
   final VoidCallback? onFont;
+  final VoidCallback? onSize;
+  final VoidCallback? onAmbient;
+  final VoidCallback? onBackground;
+
+  /// الخلفية بتترسم من برّه (صورة/فيديو من اختيار ماركو)، فالأرضية تبقى شفافة.
+  final bool transparentBg;
+
+  /// طبقة الخلفية (صورة/فيديو) اللي بتترسم ورا المحتوى.
+  final Widget? backdrop;
 
   /// الآية المختارة بالضغط (رقمها من ١) — null يعني مفيش اختيار.
   final int? selectedVerse;
@@ -171,10 +185,10 @@ class V3Reader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
+    final page = Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.ground,
+        backgroundColor: transparentBg ? Colors.transparent : V3.ground,
         body: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -337,6 +351,11 @@ class V3Reader extends StatelessWidget {
         ),
       ),
     );
+    if (backdrop == null) return page;
+    return Stack(fit: StackFit.expand, children: [
+      Positioned.fill(child: backdrop!),
+      page,
+    ]);
   }
 
   /// هيدر الشاشة: رجوع/علامة، أدوات القراءة، وشريط الأصحاحات.
@@ -366,20 +385,46 @@ class V3Reader extends StatelessWidget {
         // (قبل كده كانوا بيختفوا، وماركو شافهم «اختفوا تمامًا» لأن الإعداد
         //  كان محفوظ من تجربة قديمة.)
         ...[
-          // أدوات القراءة ثابتة في الهيدر: الخط والتفسير ظاهرين من غير سكرول.
-          Row(children: [
-            V3Claude(
-                text: 'الخط',
-                icon: Icons.text_fields_rounded,
-                height: 34,
-                onTap: onFont),
-            const SizedBox(width: 8),
-            V3Claude(
-                text: 'التفسير',
-                icon: Icons.menu_book_rounded,
-                height: 34,
-                onTap: onCommentary),
-          ]),
+          // أدوات القراءة ثابتة في الهيدر: الحجم والخط والتفسير والصوت
+          // والخلفية — ظاهرين من غير سكرول، والشريط بيتزحلق لو الشاشة ضيقة.
+          SizedBox(
+            height: 34,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.zero,
+              children: [
+                V3Claude(
+                    text: 'الحجم',
+                    icon: Icons.format_size_rounded,
+                    height: 34,
+                    onTap: onSize ?? onFont),
+                const SizedBox(width: 8),
+                V3Claude(
+                    text: 'الخط',
+                    icon: Icons.text_fields_rounded,
+                    height: 34,
+                    onTap: onFont),
+                const SizedBox(width: 8),
+                V3Claude(
+                    text: 'التفسير',
+                    icon: Icons.menu_book_rounded,
+                    height: 34,
+                    onTap: onCommentary),
+                const SizedBox(width: 8),
+                V3Claude(
+                    text: 'الصوت',
+                    icon: Icons.graphic_eq_rounded,
+                    height: 34,
+                    onTap: onAmbient),
+                const SizedBox(width: 8),
+                V3Claude(
+                    text: 'الخلفية',
+                    icon: Icons.wallpaper_rounded,
+                    height: 34,
+                    onTap: onBackground),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           // شريط الأصحاحات بشكل كلود
           SizedBox(

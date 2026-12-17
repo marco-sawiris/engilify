@@ -295,6 +295,9 @@ class V3Settings extends StatelessWidget {
         ]),
       );
 
+  static String _arNum(int n) =>
+      n >= 0 && n < 10 ? '٠١٢٣٤٥٦٧٨٩'[n] : '$n';
+
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
@@ -340,15 +343,35 @@ class V3Settings extends StatelessWidget {
                         onPick: onFontStep),
                     const SizedBox(height: 12),
                     _label('خط نص الآيات'),
-                    Row(children: [
-                      V3SelectChip('أميري', on: fontId == 'amiri',
-                          onTap: onFontFamily == null ? null : () => onFontFamily!('amiri')),
-                      const SizedBox(width: 7),
-                      V3SelectChip('القاهرة', on: fontId == 'cairo',
-                          onTap: onFontFamily == null ? null : () => onFontFamily!('cairo')),
-                      const SizedBox(width: 7),
-                      V3SelectChip('المراعي', on: fontId == 'almarai',
-                          onTap: onFontFamily == null ? null : () => onFontFamily!('almarai')),
+                    // مفيش أسماء خطوط (ماركو ١٨/١٢): «نمط ١» … «نمط ٦»، كل
+                    // واحد مكتوب بخطه نفسه، والاختيار بيتعرف من اللون والعلامة.
+                    Wrap(spacing: 7, runSpacing: 7, children: [
+                      for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                        V3Pressable(
+                          onTap: onFontFamily == null
+                              ? null
+                              : () => onFontFamily!(AppState.scriptureFonts[i].id),
+                          builder: (pressed) => Container(
+                            height: 36,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            alignment: Alignment.center,
+                            decoration: V3Claude.shell(
+                                radius: 18,
+                                on: fontId == AppState.scriptureFonts[i].id,
+                                pressed: pressed),
+                            child: Text(
+                              'نمط ${_arNum(i + 1)}',
+                              style: TextStyle(
+                                fontFamily: AppState.scriptureFonts[i].family,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: fontId == AppState.scriptureFonts[i].id
+                                    ? V3.cyan
+                                    : V3.ink,
+                              ),
+                            ),
+                          ),
+                        ),
                     ]),
                     const SizedBox(height: 12),
                     _label('عرض الأسفار'),

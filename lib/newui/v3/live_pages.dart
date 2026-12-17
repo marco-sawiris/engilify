@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../agpeya_player.dart';
 import '../../audio.dart';
 import '../../app_state.dart';
+import '../../widgets.dart' show BgBackdrop;
 import '../../bible.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
@@ -24,6 +25,7 @@ import '../katameros_screen.dart';
 import '../module_screen.dart';
 import '../search_screen.dart';
 import 'verse_sheets_v3.dart';
+import 'reader_tools_v3.dart';
 import '../../listen_stats.dart';
 import 'agpeya_read_v3.dart';
 import 'agpeya_v3.dart';
@@ -1565,6 +1567,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         AppState.tashkeel,
         AppState.focusMode,
         AppState.paraMode,
+        AppState.bgId,
       ]),
       builder: (context, _) => _buildReader(context),
     );
@@ -1588,6 +1591,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
           paraOn: paraOn, dlUrl: dlUrl, dlProg: dlProg),
     );
   }
+
+  bool get _bgActive => AppState.bgById(AppState.bgId.value).id != AppState.defaultBg;
+
+  Widget _bgLayer() => BgBackdrop(
+        bg: AppState.bgById(AppState.bgId.value),
+        child: const SizedBox.expand(),
+      );
 
   Widget _reader(List<String> verses, Book book, bool marked, int durMs,
       {required bool paraOn, required String dlUrl, required double? dlProg}) {
@@ -1616,6 +1626,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onCommentary: () => showV3CommentarySheet(context, bookIndex: _book, chapter: _chapter),
       // شيت الخط الجديد (حجم/عائلة/وزن/تشكيل) — بيغيّر النص وانت لسه فاتحه.
       onFont: () => showV3FontSheet(context),
+      onSize: () => showV3SizeSheet(context),
+      onAmbient: () => showV3AmbientSheet(context),
+      onBackground: () => showV3BackgroundSheet(context),
+      transparentBg: _bgActive,
+      backdrop: _bgActive ? _bgLayer() : null,
       // اختيار آية بالضغط + شريط أدوات صغير (تلوين/تفسير/نسخ).
       selectedVerse: _selVerse,
       allVersesActive: _wholePsalmActive,

@@ -1,0 +1,377 @@
+import 'package:flutter/material.dart';
+
+import '../../app_state.dart';
+import '../../audio.dart';
+import '../sheets.dart' show nxShowSettingsSheet;
+import 'v3.dart';
+
+/// أدوات القارئ بالشكل الجديد: الحجم، الأصوات المحيطة، والخلفيات/الفيديوهات.
+/// كلهم شيتات بنفس ستايل شيت الخط (أسود، إطار رفيع، عناصر كلود).
+
+Widget _shell(BuildContext context,
+    {required String title,
+    required String sub,
+    required List<Widget> children}) {
+  return Directionality(
+    textDirection: TextDirection.rtl,
+    child: Material(
+      type: MaterialType.transparency,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF07080A),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.86),
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(3)),
+              ),
+              const SizedBox(height: 10),
+              Row(children: [
+                V3PillHead(title: title, sub: sub),
+                const Spacer(),
+                V3Pressable(
+                  onTap: () => Navigator.maybePop(context),
+                  builder: (pressed) => Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.shell(radius: 15, pressed: pressed),
+                    child:
+                        const Icon(Icons.close_rounded, size: 17, color: V3.ink),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              ...children,
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _label(String t) => Align(
+      alignment: Alignment.centerRight,
+      child: Text(t, style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+    );
+
+// ── الحجم ────────────────────────────────────────────────────────────────
+const List<double> _sizeSteps = [0.85, 1.0, 1.15, 1.3, 1.5];
+
+int _sizeIndex() {
+  final cur = AppState.fontScale.value;
+  var i = 1;
+  var diff = 999.0;
+  for (var k = 0; k < _sizeSteps.length; k++) {
+    final d = (_sizeSteps[k] - cur).abs();
+    if (d < diff) {
+      diff = d;
+      i = k;
+    }
+  }
+  return i;
+}
+
+void _bumpSize(int dir) {
+  final next = (_sizeIndex() + dir).clamp(0, _sizeSteps.length - 1);
+  AppState.setFontScale(_sizeSteps[next]);
+}
+
+Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
+    context,
+    (ctx) => AnimatedBuilder(
+          animation: Listenable.merge(
+              [AppState.fontScale, AppState.fontFamily, AppState.tashkeel]),
+          builder: (context, _) {
+            final fs = AppState.fontScale.value;
+            return _shell(context, title: 'حجم الخط', sub: 'بيتطبّق على النص فورًا', children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+                decoration: V3Claude.row(radius: 16),
+                child: Text(
+                  'فِي الْبَدْءِ كَانَ الْكَلِمَةُ',
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: AppState.verseFontFamily,
+                    fontSize: 19 * fs,
+                    fontWeight: AppState.verseWeight,
+                    height: 1.7,
+                    color: V3.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(children: [
+                V3Pressable(
+                  onTap: () => _bumpSize(-1),
+                  builder: (pressed) => Container(
+                    width: 52,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.shell(radius: 22, pressed: pressed),
+                    child: const Icon(Icons.remove_rounded, size: 20, color: V3.ink),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.row(radius: 22),
+                    child: Text('${(fs * 100).round()}%',
+                        style: V3.ui(14, FontWeight.w700, V3.cyan)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                V3Pressable(
+                  onTap: () => _bumpSize(1),
+                  builder: (pressed) => Container(
+                    width: 52,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.shell(radius: 22, pressed: pressed),
+                    child: const Icon(Icons.add_rounded, size: 20, color: V3.ink),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                for (var i = 0; i < _sizeSteps.length; i++) ...[
+                  Expanded(
+                    child: V3Pressable(
+                      onTap: () => AppState.setFontScale(_sizeSteps[i]),
+                      builder: (pressed) => Container(
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: V3Claude.shell(
+                            radius: 17,
+                            on: i == _sizeIndex(),
+                            pressed: pressed),
+                        child: Text('${(_sizeSteps[i] * 100).round()}%',
+                            style: V3.ui(
+                                11,
+                                i == _sizeIndex()
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                i == _sizeIndex() ? V3.cyan : V3.ink)),
+                      ),
+                    ),
+                  ),
+                  if (i != _sizeSteps.length - 1) const SizedBox(width: 6),
+                ],
+              ]),
+            ]);
+          },
+        ));
+
+// ── الأصوات المحيطة ──────────────────────────────────────────────────────
+Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
+    context,
+    (ctx) => AnimatedBuilder(
+          animation:
+              Listenable.merge([AppState.ambientId, AppState.ambientVolume]),
+          builder: (context, _) {
+            final active = AppState.ambientId.value;
+            final items = AppState.ambients;
+            return _shell(context, title: 'الأصوات المحيطة', sub: 'صوت واحد بس في المرة', children: [
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                V3Pressable(
+                  onTap: () {
+                    AppState.setAmbient('none');
+                    AmbientEngine.instance.stop();
+                  },
+                  builder: (pressed) => Container(
+                    height: 38,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    alignment: Alignment.center,
+                    decoration: V3Claude.shell(
+                        radius: 19, on: active == 'none', pressed: pressed),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.volume_off_rounded,
+                          size: 15,
+                          color: active == 'none' ? V3.cyan : V3.ink2),
+                      const SizedBox(width: 6),
+                      Text('بدون صوت',
+                          style: V3.ui(11.5, FontWeight.w600,
+                              active == 'none' ? V3.cyan : V3.ink)),
+                    ]),
+                  ),
+                ),
+                for (final a in items)
+                  V3Pressable(
+                    onTap: () {
+                      AppState.setAmbient(a.id);
+                      AmbientEngine.instance.play(a.id);
+                    },
+                    builder: (pressed) => Container(
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: Alignment.center,
+                      decoration: V3Claude.shell(
+                          radius: 19, on: active == a.id, pressed: pressed),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.graphic_eq_rounded,
+                            size: 15,
+                            color: active == a.id ? V3.cyan : V3.ink2),
+                        const SizedBox(width: 6),
+                        Text(a.label,
+                            style: V3.ui(11.5, FontWeight.w600,
+                                active == a.id ? V3.cyan : V3.ink)),
+                      ]),
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: 16),
+              _label('مستوى الصوت'),
+              const SizedBox(height: 6),
+              Row(children: [
+                V3Pressable(
+                  onTap: () {
+                    final v = (AppState.ambientVolume.value - 0.15).clamp(0.0, 1.0);
+                    AppState.setVolume(v);
+                    AmbientEngine.instance.setVolume(v);
+                  },
+                  builder: (pressed) => Container(
+                    width: 46,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
+                    child: const Icon(Icons.remove_rounded, size: 18, color: V3.ink),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.row(radius: 19),
+                    child: Text('${(AppState.ambientVolume.value * 100).round()}%',
+                        style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                V3Pressable(
+                  onTap: () {
+                    final v = (AppState.ambientVolume.value + 0.15).clamp(0.0, 1.0);
+                    AppState.setVolume(v);
+                    AmbientEngine.instance.setVolume(v);
+                  },
+                  builder: (pressed) => Container(
+                    width: 46,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
+                    child: const Icon(Icons.add_rounded, size: 18, color: V3.ink),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                    items.isEmpty
+                        ? 'مفيش أصوات محيطة محمّلة في النسخة دي'
+                        : '${items.length} صوت متاح',
+                    style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+              ),
+            ]);
+          },
+        ));
+
+// ── الخلفيات والفيديوهات ─────────────────────────────────────────────────
+Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
+    context,
+    (ctx) => ValueListenableBuilder<String>(
+          valueListenable: AppState.bgId,
+          builder: (context, bgId, _) {
+            final items = AppState.backgrounds;
+            return _shell(context, title: 'الخلفية', sub: 'صورة أو فيديو ورا النص', children: [
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: items.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 0.82,
+                ),
+                itemBuilder: (context, i) {
+                  final b = items[i];
+                  final on = b.id == bgId;
+                  final thumb = b.preview ?? b.asset;
+                  return V3Pressable(
+                    onTap: () => AppState.setBg(b.id),
+                    radius: 16,
+                    builder: (pressed) => Container(
+                      decoration: V3Claude.shell(
+                          radius: 16, on: on, pressed: pressed),
+                      child: Column(children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(15)),
+                            child: Stack(fit: StackFit.expand, children: [
+                              if (thumb != null)
+                                Image.asset(thumb,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => ColoredBox(
+                                        color: b.color ?? V3.ground))
+                              else
+                                ColoredBox(color: b.color ?? V3.ground),
+                              if (b.video != null)
+                                const Center(
+                                  child: Icon(Icons.play_circle_outline_rounded,
+                                      size: 22, color: Colors.white70),
+                                ),
+                              if (on)
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: Icon(Icons.check_circle_rounded,
+                                      size: 15, color: V3.cyan),
+                                ),
+                            ]),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 4, vertical: 5),
+                          child: Text(
+                            b.label.replaceAll(' (فيديو)', ''),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: V3.ui(9.5,
+                                on ? FontWeight.w700 : FontWeight.w500,
+                                on ? V3.cyan : V3.ink2),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text('${items.length} خلفية متاحة',
+                    style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+              ),
+            ]);
+          },
+        ));

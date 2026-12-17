@@ -200,7 +200,7 @@ class V3FontSheet extends StatelessWidget {
                 V3Pressable(
                   onTap: () => AppState.setFontFamily(f.id),
                   builder: (pressed) => Container(
-                    height: 44,
+                    height: 38,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.centerRight,
                     decoration: V3Claude.shell(
@@ -232,7 +232,7 @@ class V3FontSheet extends StatelessWidget {
                     ]),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
               ],
               const SizedBox(height: 4),
               V3Pressable(

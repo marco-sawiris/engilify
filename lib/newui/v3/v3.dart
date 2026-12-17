@@ -171,38 +171,100 @@ class V3Pressable extends StatefulWidget {
   final VoidCallback? onTap;
   /// للاختبارات بس: يجبر حالة الضغط عشان نقدر نصوّر الفرق.
   static bool debugForcePressed = false;
-  const V3Pressable({super.key, required this.builder, this.onTap});
+
+  /// يجبر الضغط على العنصر ده لوحده (للرندرات: زرار مضغوط جنب زرار عادي).
+  final bool forcePressed;
+
+  /// نصف قطر حواف العنصر — الإطار والوهج بيرسموا بنفس الحواف.
+  final double radius;
+  const V3Pressable(
+      {super.key,
+      required this.builder,
+      this.onTap,
+      this.forcePressed = false,
+      this.radius = 20});
 
   @override
   State<V3Pressable> createState() => _V3PressableState();
 }
 
-class _V3PressableState extends State<V3Pressable> {
+class _V3PressableState extends State<V3Pressable>
+    with SingleTickerProviderStateMixin {
   bool _down = false;
+
+  /// شدة الإفكت: ١ وانت ضاغط، وبتنزل لصفر في ١٥٠ مللي بعد ما تشيل صباعك.
+  /// (نفس إحساس زرار الزجاج في 1.html اللي ماركو طلب نحافظ عليه.)
+  late final AnimationController _lit = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 150),
+  );
 
   bool get _on => widget.onTap != null;
 
+  @override
+  void dispose() {
+    _lit.dispose();
+    super.dispose();
+  }
+
   void _set(bool v) {
     if (!_on || _down == v) return;
-    if (v) HapticFeedback.selectionClick();
+    if (v) {
+      HapticFeedback.selectionClick();
+      _lit.stop();
+      _lit.value = 1.0;
+    } else {
+      _lit.value = 1.0;
+      _lit.animateTo(0.0,
+          duration: const Duration(milliseconds: 150), curve: Curves.easeOut);
+    }
     setState(() => _down = v);
   }
 
   @override
   Widget build(BuildContext context) {
-    final pressed = _down || V3Pressable.debugForcePressed;
+    final pressed =
+        _down || widget.forcePressed || V3Pressable.debugForcePressed;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: _on ? (_) => _set(true) : null,
       onTapUp: _on ? (_) => _set(false) : null,
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
-      // إحساس الضغط = تصغير بسيط بس. مفيش أي هالة أو حلقة أو تلوين
-      // (ماركو ١٧/١٢: «التطبيق كله تدوس عليه ينور أزرق، أنا مش بحب ده»).
-      child: AnimatedScale(
-        scale: pressed ? 0.96 : 1.0,
-        duration: const Duration(milliseconds: 90),
-        curve: Curves.easeOut,
+      child: AnimatedBuilder(
+        animation: _lit,
+        builder: (context, child) {
+          final lit = pressed ? 1.0 : _lit.value;
+          final r = BorderRadius.circular(widget.radius);
+          // إفكت الزجاج الأبيض من 1.html: إطار أبيض رفيع فوق العنصر + وهج
+          // أبيض ناعم حواليه. مفيش أي تعبئة ولا تغيير في الحجم أو الموضع.
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              boxShadow: lit <= 0.01
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: Colors.white.withValues(alpha: 0.18 * lit),
+                        blurRadius: 16 * lit,
+                        spreadRadius: 1.0 * lit,
+                      ),
+                    ],
+            ),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: r,
+                border: lit <= 0.01
+                    ? null
+                    : Border.all(
+                        color: Colors.white.withValues(alpha: 0.60 * lit),
+                        width: 1.1),
+              ),
+              child: child,
+            ),
+          );
+        },
         child: widget.builder(pressed),
       ),
     );
@@ -293,16 +355,18 @@ class V3Claude extends StatelessWidget {
     this.on = false,
     this.height = 40,
     this.fontSize = 12.5,
-    this.padding = const EdgeInsets.symmetric(horizontal: 18),
+    this.padding = const EdgeInsets.symmetric(horizontal: 22),
     this.fill = false,
     this.onTap,
   });
 
-  /// مادة الزرار المرجعية (assets/design_refs/ref-pill-button.jpg):
-  /// تعبئة سودا تقريبًا #08090B، حافة ١px أبيض ~٠.٢٤ بتبان أقوى فوق/على
-  /// الجانبين (لمعة زجاج)، ظل خارجي صغير. مش شفاف ومش بلور.
+  /// مادة الزرار المرجعية (صورة ماركو: تلات أزرار pill سودا):
+  /// تعبئة سودا تقريبًا، إطار أبيض واضح ١٫٦px (أفتح فوق، أهدى تحت)،
+  /// لمعة داخلية من فوق، وظل خارجي ناعم تحت. مش شفاف ومش بلور.
   static BoxDecoration shell({double radius = 22, bool on = false, bool pressed = false}) {
-    final rim = on ? 0.34 : (pressed ? 0.42 : 0.24);
+    final top = on ? 0.98 : (pressed ? 1.0 : 0.94);
+    final side = on ? 0.90 : (pressed ? 0.95 : 0.84);
+    final bot = on ? 0.78 : (pressed ? 0.86 : 0.72);
     return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
       // التدرّج نفسه هو اللمعة: أفتح عند الطرف العلوي وبعدين سودا تقريبًا.
@@ -310,14 +374,19 @@ class V3Claude extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: on
-            ? [const Color(0xFF12242F), const Color(0xFF070A0C)]
-            : [const Color(0xFF15181D), const Color(0xFF07080A)],
-        stops: const [0.0, 0.55],
+            ? [const Color(0xFF16262F), const Color(0xFF06090B)]
+            : (pressed
+                ? [const Color(0xFF1C2026), const Color(0xFF080A0C)]
+                : [const Color(0xFF101216), const Color(0xFF050607)]),
+        stops: const [0.0, 0.62],
       ),
+      // إطار موحّد ١٫٦px — الفرق بين فوق وتحت بييجي من تدرّج التعبئة نفسه
+      // (BoxDecoration مايسمحش بحدود مختلفة السماكة مع حواف مدوّرة).
       border: Border.all(
-          color: Colors.white.withValues(alpha: rim), width: 1),
+          color: Colors.white.withValues(alpha: (top + side + bot) / 3),
+          width: 1.8),
       boxShadow: const [
-        BoxShadow(color: Color(0x73000000), blurRadius: 12, offset: Offset(0, 4)),
+        BoxShadow(color: Color(0x8C000000), blurRadius: 12, offset: Offset(0, 4)),
       ],
     );
   }
@@ -781,9 +850,14 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      // كل الأربعة كروت بنفس المقاس بالظبط.
+      height: 150,
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       decoration: V3Claude.shell(radius: 18),
-      child: Column(children: [
+      child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
         Container(
           width: 34,
           height: 34,

@@ -96,7 +96,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shoot(WidgetTester tester, Widget screen, String name,
-      {Future<void> Function()? setup, int extraPumps = 0, int settleMs = 400}) async {
+      {Future<void> Function()? setup,
+      int extraPumps = 0,
+      int settleMs = 400,
+      String? tap,
+      int waitMs = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
     m.setMockMethodCallHandler(
@@ -119,6 +123,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     for (var i = 0; i < extraPumps; i++) {
       await tester.pump(const Duration(milliseconds: 120));
+    }
+    if (tap != null) {
+      await tester.tap(find.text(tap).first, warnIfMissed: false);
+      await tester.pump();
+      await tester.runAsync(
+          () => Future<void>.delayed(Duration(milliseconds: waitMs == 0 ? 700 : waitMs)));
+      await tester.pump(const Duration(milliseconds: 400));
     }
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
@@ -1752,6 +1763,99 @@ void main() {
   testWidgets('live_reader_lev6', (t) async {
     await shoot(t, const V3ReaderPage(bookIndex: 2, chapter: 6), 'live_reader_lev6');
   });
+
+  // إفكت الضغط (زجاج أبيض): زرار عادي وزرار مضغوط جنب بعض، وبعده شاشات
+  // حقيقية في الحالتين.
+  testWidgets('press_states', (t) async {
+    // مقارنة مباشرة: نفس الزرار مرتين.
+    await shoot(
+        t,
+        Scaffold(
+          backgroundColor: V3.ground,
+          body: Center(
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (final down in [false, true])
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: V3Pressable(
+                    forcePressed: down,
+                    onTap: () {},
+                    builder: (p) => Container(
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      alignment: Alignment.center,
+                      decoration: V3Claude.shell(radius: 22, pressed: p),
+                      child: Text(down ? 'مضغوط' : 'عادي',
+                          style: V3.ui(13, FontWeight.w700, V3.ink)),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+        'press_demo');
+
+    final screens = <String, Widget>{
+      'home': const V3HomePage(),
+      'reader': const V3ReaderPage(bookIndex: 42, chapter: 8),
+      'agpeya': const V3AgpeyaPage(),
+      'commentary': const Scaffold(
+        backgroundColor: V3.ground,
+        body: V3CommentarySheet(bookIndex: 42, chapter: 8, verse: 4),
+      ),
+      'settings': const V3SettingsPage(),
+    };
+    for (final e in screens.entries) {
+      await shoot(t, e.value, 'press_${e.key}_normal', settleMs: 700);
+    }
+    // الرئيسية بكل عناصرها مضغوطة — بيان إن الإفكت على الكروت كمان.
+    V3Pressable.debugForcePressed = true;
+    await shoot(t, const V3HomePage(), 'press_home_down', settleMs: 700);
+    V3Pressable.debugForcePressed = false;
+  });
+
+  // مقارنة مع صورة ماركو المرجعية: تلات أزرار pill بنفس النصوص والترتيب.
+  testWidgets('ref_pills', (t) async {
+    await shoot(
+        t,
+        Scaffold(
+          backgroundColor: Colors.black,
+          body: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final label in ['التكوين ١', 'يوحنا ١', 'لوقا ١'])
+                  V3Claude(text: label, height: 44, fontSize: 13, onTap: () {}),
+              ],
+            ),
+          ),
+        ),
+        'ref_pills');
+  });
+
+  // شيت الخط: ستة أنماط، كل واحد بخطه.
+  testWidgets('font_sheet', (t) async {
+    await shoot(
+        t,
+        const Scaffold(
+          backgroundColor: V3.ground,
+          body: V3FontSheet(),
+        ),
+        'font_sheet',
+        settleMs: 900);
+  });
+
+  // شيتات القارئ: الحجم، الأصوات المحيطة، الخلفية.
+  for (final e in [
+    ('الحجم', 'sheet_size'),
+    ('الصوت', 'sheet_ambient'),
+    ('الخلفية', 'sheet_bg'),
+  ]) {
+    testWidgets('reader_sheet_${e.$2}', (t) async {
+      await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8), e.$2,
+          settleMs: 900, tap: e.$1, waitMs: 900);
+    });
+  }
 
   // التفسير لأسفار مختلفة: لازم يفتح من غير استثناء.
   testWidgets('commentary_books_smoke', (t) async {
