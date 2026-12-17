@@ -184,6 +184,10 @@ class AppState {
   static final tashkeel = ValueNotifier<bool>(true);
   static final focusMode = ValueNotifier<bool>(false);
 
+  /// القارئ المختار لصوت الكتاب المقدس (اسم القارئ زي ما هو في tracks).
+  /// فاضي = أول صوت متاح للإصحاح.
+  static final bibleVoice = ValueNotifier<String>('');
+
   /// عرض فقرة فقرة: فقرة واحدة في المرة.
   static final paraMode = ValueNotifier<bool>(false);
 
@@ -289,6 +293,7 @@ class AppState {
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     verseWeightValue.value = prefs.getInt('verse_weight');
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
+    bibleVoice.value = prefs.getString('bible_voice') ?? '';
     focusMode.value = prefs.getBool('focus_mode') ?? false;
     paraMode.value = prefs.getBool('para_mode') ?? false;
     bgDim.value = (prefs.getInt('bg_dim') ?? 0).clamp(0, 3);
@@ -476,6 +481,11 @@ class AppState {
   static void setParaMode(bool v) {
     paraMode.value = v;
     prefs.setBool('para_mode', v);
+  }
+
+  static void setBibleVoice(String v) {
+    bibleVoice.value = v;
+    prefs.setString('bible_voice', v);
   }
 
   static void setTashkeel(bool v) {

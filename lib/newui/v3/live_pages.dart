@@ -799,7 +799,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final name = Bible.books[book].name;
     final voices = _voicesFor(book, chapter);
     if (voices.isEmpty) return null;
-    final want = (_voice != null && voices.contains(_voice)) ? _voice : voices.first;
+    // الأولوية: اختيار المستخدم في الشاشة، وبعده الصوت المحفوظ، وبعده أول صوت.
+    final saved = AppState.bibleVoice.value;
+    final want = (_voice != null && voices.contains(_voice))
+        ? _voice
+        : (saved.isNotEmpty && voices.contains(saved))
+            ? saved
+            : voices.first;
     _voice = want;
     for (final t in tracks) {
       if (t.chapter == chapter &&
@@ -814,6 +820,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   /// تغيير القارئ: نوقف اللي شغال ونحمّل الصوت الجديد من نفس الموقف.
   Future<void> _pickVoice(String v) async {
     if (v == _voice) return;
+    // اختيار ماركو يتحفظ ويبقى الافتراضي بعد كده.
+    AppState.setBibleVoice(v);
     setState(() {
       _voice = v;
       _track = _trackFor(_book, _chapter);
