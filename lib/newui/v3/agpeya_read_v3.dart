@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
@@ -182,6 +184,33 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         (st != null && _i > 0 && _i < st.length) ? st[_i] : null;
     await _p.toggle(link: url, entry: widget.entryId, name: widget.title);
     _syncStarts();
+    // مدة التسجيل مابتبقاش معروفة غير بعد التحميل، وقبلها مفيش بدايات
+    // محسوبة فالصوت كان بيرجع لأول الصلاة (شكوى ماركو ١٨/١٢). بعد التشغيل
+    // بنحسب البدایات تاني وننقل الصوت للجزء اللي المستخدم واقف عليه.
+    unawaited(_seekToCurrentSection());
+  }
+
+  /// ينقل الصوت لجزء الشاشة الحالي بعد ما تبقى مدة التسجيل معروفة.
+  Future<void> _seekToCurrentSection() async {
+    if (!_audioOn || _i <= 0) return;
+    final want = _i;
+    for (var t = 0; t < 40; t++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (!mounted) return;
+      if (!_p.isThis(widget.entryId) || !_p.playing.value) return;
+      _syncStarts();
+      final st = _starts;
+      final dur = _p.duration.value.inMilliseconds;
+      if (st == null || st.length <= want || dur <= 0) continue;
+      final target = st[want];
+      if (target <= 0) return;
+      final cur = _p.position.value.inMilliseconds;
+      // لو الصوت لسه في أول الصلاة أو بعيد عن الجزء المطلوب، ننقله.
+      if (cur < target - 1500 || cur > target + 30000) {
+        await _p.audio.seek(Duration(milliseconds: target));
+      }
+      return;
+    }
   }
 
   @override

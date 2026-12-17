@@ -231,40 +231,11 @@ class _V3PressableState extends State<V3Pressable>
       onTapUp: _on ? (_) => _set(false) : null,
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _lit,
-        builder: (context, child) {
-          final lit = pressed ? 1.0 : _lit.value;
-          final r = BorderRadius.circular(widget.radius);
-          // إفكت الزجاج الأبيض من 1.html: إطار أبيض رفيع فوق العنصر + وهج
-          // أبيض ناعم حواليه. مفيش أي تعبئة ولا تغيير في الحجم أو الموضع.
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              boxShadow: lit <= 0.01
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: Colors.white.withValues(alpha: 0.18 * lit),
-                        blurRadius: 16 * lit,
-                        spreadRadius: 1.0 * lit,
-                      ),
-                    ],
-            ),
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: r,
-                border: lit <= 0.01
-                    ? null
-                    : Border.all(
-                        color: Colors.white.withValues(alpha: 0.60 * lit),
-                        width: 1.1),
-              ),
-              child: child,
-            ),
-          );
-        },
+      child: AnimatedScale(
+        // transform: scale(0.975) عند الضغط — زي الـHTML بالظبط.
+        scale: pressed ? 0.975 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
         child: widget.builder(pressed),
       ),
     );
@@ -329,12 +300,10 @@ class V3ClaudeDeco extends BoxDecoration {
   V3ClaudeDeco({
     required BorderRadius borderRadius,
     required Gradient gradient,
-    required Border border,
     required List<BoxShadow> boxShadow,
   }) : super(
           borderRadius: borderRadius,
           gradient: gradient,
-          border: border,
           boxShadow: boxShadow,
         );
 }
@@ -360,33 +329,58 @@ class V3Claude extends StatelessWidget {
     this.onTap,
   });
 
-  /// مادة الزرار المرجعية (صورة ماركو: تلات أزرار pill سودا):
-  /// تعبئة سودا تقريبًا، إطار أبيض واضح ١٫٦px (أفتح فوق، أهدى تحت)،
-  /// لمعة داخلية من فوق، وظل خارجي ناعم تحت. مش شفاف ومش بلور.
-  static BoxDecoration shell({double radius = 22, bool on = false, bool pressed = false}) {
-    final top = on ? 0.98 : (pressed ? 1.0 : 0.94);
-    final side = on ? 0.90 : (pressed ? 0.95 : 0.84);
-    final bot = on ? 0.78 : (pressed ? 0.86 : 0.72);
+  /// الزرار المرجعي — القيم مأخوذة من ملف 1.html نفسه (ماركو ١٨/١٢):
+  /// تدرّج أبيض ٥٪ ← ٢٠٪ ← ٥٪، pill كاملة، ومفيش border خالص. الإحساس كله
+  /// من أربع ظلال: غامق داخلي من فوق، **إضاءة داخلية من تحت**، ظل خارجي تحت،
+  /// وحلقة داخلية خفيفة.
+  static BoxDecoration shell(
+      {double radius = 22, bool on = false, bool pressed = false}) {
+    // em في الـHTML ≈ ١٤px على زرار ٤٤px.
+    const em = 14.0;
     return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
-      // التدرّج نفسه هو اللمعة: أفتح عند الطرف العلوي وبعدين سودا تقريبًا.
       gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+        // -75° ≈ من فوق لتحت مع ميل بسيط.
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        // نفس التدرّج لكن مركّب على تعبئة سودا (أبيض ٥٪/٢٠٪ فوق #07080A)
+        // عشان الزرار يفضل غامق زي الصورة، مش رمادي.
         colors: on
-            ? [const Color(0xFF16262F), const Color(0xFF06090B)]
+            ? const [Color(0xFF22333D), Color(0xFF3A4A55), Color(0xFF1B2A33)]
             : (pressed
-                ? [const Color(0xFF1C2026), const Color(0xFF080A0C)]
-                : [const Color(0xFF101216), const Color(0xFF050607)]),
-        stops: const [0.0, 0.62],
+                ? const [Color(0xFF1B1D21), Color(0xFF2A2D33), Color(0xFF171A1D)]
+                : const [Color(0xFF15171B), Color(0xFF23262B), Color(0xFF121417)]),
+        stops: const [0.0, 0.48, 1.0],
       ),
-      // إطار موحّد ١٫٦px — الفرق بين فوق وتحت بييجي من تدرّج التعبئة نفسه
-      // (BoxDecoration مايسمحش بحدود مختلفة السماكة مع حواف مدوّرة).
-      border: Border.all(
-          color: Colors.white.withValues(alpha: (top + side + bot) / 3),
-          width: 1.8),
-      boxShadow: const [
-        BoxShadow(color: Color(0x8C000000), blurRadius: 12, offset: Offset(0, 4)),
+      boxShadow: [
+        // ١) ظل داخلي غامق من فوق
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.05),
+          offset: const Offset(0, 0.125 * em),
+          blurRadius: 0.125 * em,
+          blurStyle: BlurStyle.inner,
+        ),
+        // ٢) إضاءة داخلية من تحت — أهم واحدة
+        BoxShadow(
+          color: Colors.white.withValues(alpha: pressed ? 0.55 : 0.50),
+          offset: const Offset(0, -0.125 * em),
+          blurRadius: 0.125 * em,
+          blurStyle: BlurStyle.inner,
+        ),
+        // ٣) ظل خارجي تحت
+        BoxShadow(
+          color: Colors.black.withValues(alpha: pressed ? 0.25 : 0.20),
+          offset: Offset(0, (pressed ? 0.15 : 0.25) * em),
+          blurRadius: (pressed ? 0.05 : 0.125) * em,
+          spreadRadius: (pressed ? -0.10 : -0.125) * em,
+        ),
+        // ٤) حلقة داخلية خفيفة
+        BoxShadow(
+          color: Colors.white.withValues(alpha: pressed ? 0.50 : 0.20),
+          blurRadius: (pressed ? 0.05 : 0.10) * em,
+          spreadRadius: (pressed ? 0.10 : 0.25) * em,
+          blurStyle: BlurStyle.inner,
+        ),
       ],
     );
   }
