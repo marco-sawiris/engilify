@@ -95,15 +95,16 @@ class V3Reader extends StatelessWidget {
   Color _tileTint(int v) {
     if (selectedVerse == v) return V3.cyan.withValues(alpha: 0.16);
     final c = kHighlightColors[highlights[v]];
-    if (c != null) return c.withValues(alpha: 0.20);
+    if (c != null) return c.withValues(alpha: 0.30);
     if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.10);
     return Colors.transparent;
   }
 
   Color _tileBorder(int v) {
     if (selectedVerse == v) return V3.cyan.withValues(alpha: 0.85);
+    // التلوين تعبئة بس من غير حافة — الحافة معناها «مختارة».
     final c = kHighlightColors[highlights[v]];
-    if (c != null) return c.withValues(alpha: 0.55);
+    if (c != null) return Colors.transparent;
     if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.45);
     return Colors.transparent;
   }
@@ -111,7 +112,7 @@ class V3Reader extends StatelessWidget {
   /// شريط صغير بيطلع مع اختيار آية: تلوين / تفسير / نسخ.
   Widget _verseBar() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: V3Claude.row(radius: 18),
       child: Row(children: [

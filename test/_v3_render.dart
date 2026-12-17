@@ -1115,6 +1115,7 @@ void main() {
     final verse =
         find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText().contains('حَضَرَ')).first;
     await t.tap(verse);
+    await t.pump(); // الأول يبني الحالة الجديدة، والتاني يخلّص أنيميشن التحديد
     await t.pump(const Duration(milliseconds: 320));
     t.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/reader_verse_selected.png'));
