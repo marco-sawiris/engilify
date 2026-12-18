@@ -1,0 +1,149 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:engilify/app_state.dart';
+import 'package:engilify/bible.dart';
+import 'package:engilify/newui/v3/reader_v3.dart';
+import 'final_test.dart' show host;
+
+Future<void> loadFonts() async {
+  for (final w in [400, 500, 600, 700, 800]) {
+    final d = await rootBundle.load('assets/fonts/Cairo-$w.ttf');
+    await (FontLoader('Cairo')..addFont(Future.value(d))).load();
+  }
+  final n = await rootBundle.load('assets/fonts/NotoNaskhArabic.ttf');
+  await (FontLoader('Naskh')..addFont(Future.value(n))).load();
+  const fams = <String, List<(int, String)>>{
+    'Amiri': [(400, 'Amiri-Regular'), (700, 'Amiri-Bold')],
+    'Almarai': [(400, 'Almarai-Regular'), (700, 'Almarai-Bold'), (800, 'Almarai-ExtraBold')],
+    'Alexandria': [
+      (300, 'Alexandria-300'),
+      (400, 'Alexandria-400'),
+      (500, 'Alexandria-500'),
+      (800, 'Alexandria-800')
+    ],
+    'ReadexPro': [
+      (200, 'ReadexPro-200'),
+      (400, 'ReadexPro-400'),
+      (500, 'ReadexPro-500'),
+      (700, 'ReadexPro-700')
+    ],
+  };
+  for (final e in fams.entries) {
+    final loader = FontLoader(e.key);
+    for (final f in e.value) {
+      final d = await rootBundle.load('assets/fonts/${f.$2}.ttf');
+      loader.addFont(Future.value(d));
+    }
+    await loader.load();
+  }
+  try {
+    final f = File(
+        '/home/sandbox/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    final b = f.readAsBytesSync();
+    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(b.buffer))))
+        .load();
+  } catch (_) {}
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> shoot(WidgetTester tester, Widget screen, String name,
+      {int extraPumps = 0, int settleMs = 700}) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final prevOnError = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prevOnError);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR: ${d.exception}');
+    };
+    await tester.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await tester.pumpWidget(host(screen));
+      await Future<void>.delayed(Duration(milliseconds: settleMs));
+    });
+    await tester.pump(const Duration(milliseconds: 250));
+    for (var i = 0; i < extraPumps; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    tester.takeException();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
+  }
+
+  Widget phoneReader(int mode, int active, Map<int, GlobalKey> keys,
+      ScrollController ctl, {int? selected}) {
+    final vs = Bible.books[39].chapters[0];
+    return V3Reader(
+      controller: ctl,
+      verseKeys: keys,
+      book: 'متى',
+      chapter: 1,
+      chapters: 28,
+      verses: vs,
+      mode: mode,
+      activeVerse: active,
+      selectedVerse: selected,
+      playing: true,
+      nowPos: '00:08',
+      totalPos: '03:33',
+      progress: 0.04,
+      voices: const [
+        'د. عادل نصحي',
+        'برسوم القمص إسحق',
+        'الكتاب المقدس الدرامي',
+        'الترجمة العربية الجديدة'
+      ],
+      voice: 'د. عادل نصحي',
+      navActive: 1,
+    );
+  }
+
+  testWidgets('phone_full', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      // ignore: avoid_print
+      print('BOOK39=${Bible.books[39].name}');
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl1 = ScrollController();
+    await shoot(t, phoneReader(0, 0, keys, ctl1, selected: 1), 'phone_calc');
+    // ignore: avoid_print
+    print('OFFSET_FULL=${ctl1.offset}');
+    final keys2 = {for (final k in keys.keys) k: GlobalKey()};
+    final ctl2 = ScrollController(initialScrollOffset: ctl1.offset);
+    await shoot(t, phoneReader(0, 0, keys2, ctl2, selected: 1), 'phone_full');
+    final r1 = keys2[1]!.currentContext!.findRenderObject() as RenderBox;
+    // ignore: avoid_print
+    print('FULL v1.top=${r1.localToGlobal(Offset.zero).dy.toStringAsFixed(1)}');
+  });
+
+  testWidgets('phone_focus', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    await shoot(t, phoneReader(1, 0, keys, ctl, selected: 1), 'phone_focus',
+        extraPumps: 10);
+    final r1 = keys[1]!.currentContext!.findRenderObject() as RenderBox;
+    // ignore: avoid_print
+    print('FOCUS v1.top=${r1.localToGlobal(Offset.zero).dy.toStringAsFixed(1)}');
+  });
+}

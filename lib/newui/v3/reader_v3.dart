@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../highlights.dart' show kHighlightColors;
 import '../../reader_images.dart';
@@ -171,20 +172,45 @@ class V3Reader extends StatelessWidget {
     return Colors.transparent;
   }
 
+  /// زرار صغير في شريط الآية: أيقونة ١٣ ونص ١١ في مساحة ضيقة.
+  Widget _barBtn(String label, IconData icon, VoidCallback? onTap) => Expanded(
+        child: V3Pressable(
+          radius: 14,
+          onTap: onTap,
+          builder: (pressed) => Container(
+            height: 32,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: V3Claude.shell(radius: 14, pressed: pressed),
+            child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 13, color: V3.ink),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: V3.ui(11, FontWeight.w700, V3.ink)),
+                  ),
+                ]),
+          ),
+        ),
+      );
+
   /// شريط صغير بيطلع مع اختيار آية: تلوين / تفسير / نسخ.
   Widget _verseBar() {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: V3Claude.row(radius: 18),
+      // زراير صغيرة بعرض متساوي: الصف كان بيطلع منه ١٤px بره الشاشة (ماركو ١٨/١٢).
       child: Row(children: [
-        V3Claude(text: 'تلوين', icon: Icons.brush_rounded, height: 34, onTap: onHighlight),
-        const SizedBox(width: 8),
-        V3Claude(text: 'تفسير', icon: Icons.menu_book_rounded, height: 34, onTap: onCommentaryVerse),
-        const SizedBox(width: 8),
-        V3Claude(text: 'نسخ', icon: Icons.copy_rounded, height: 34, onTap: onCopy),
-        const Spacer(),
-        Text('آية ${isolateDigits('$selectedVerse')}', style: V3.ui(11, FontWeight.w700, V3.cyan)),
+        _barBtn('تلوين', Icons.brush_rounded, onHighlight),
+        _barBtn('تفسير', Icons.menu_book_rounded, onCommentaryVerse),
+        _barBtn('نسخ', Icons.copy_rounded, onCopy),
+        const SizedBox(width: 6),
+        Text('آية ${isolateDigits('$selectedVerse')}',
+            style: V3.ui(11, FontWeight.w700, V3.cyan)),
       ]),
     );
   }
@@ -529,24 +555,21 @@ class V3Reader extends StatelessWidget {
       final active = activeVerse >= 0 ? (activeVerse + 1).clamp(1, total) : 1;
       final from = (active - 1).clamp(1, total);
       final to = (active + 1).clamp(1, total);
-      return LayoutBuilder(
-        builder: (context, box) => _AutoCenterList(
-          activeVerse: activeVerse,
-          keys: verseKeys,
-          bottomPad: 8,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight - 8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var v = from; v <= to; v++) _verseTile(v),
-                ],
-              ),
-            ),
-          ],
-        ),
+      // النص بيبدأ من فوق مش في نص الشاشة (ماركو ١٨/١٢: «شيل الفراغ اللي
+      // فوق آية ١، النص يبدأ من أول مساحة القراية»). التوسيط بالتمرير بس
+      // لما تكون الآية الشغالة بعيدة عن أول الأصحاح.
+      return _AutoCenterList(
+        activeVerse: activeVerse,
+        keys: verseKeys,
+        bottomPad: 8,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var v = from; v <= to; v++) _verseTile(v),
+            ],
+          ),
+        ],
       );
     }
     if (_mode == 2) {
@@ -724,10 +747,38 @@ class _AutoCenterListState extends State<_AutoCenterList> {
             widget.keys[widget.activeVerse])
         ?.currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(ctx,
-        duration: Duration(milliseconds: animate ? 420 : 0),
-        curve: Curves.easeOutCubic,
-        alignment: 0.5);
+    final box = ctx.findRenderObject();
+    final sc = Scrollable.maybeOf(ctx);
+    if (box is! RenderBox || sc == null) return;
+    final pos = sc.position;
+    final vp = RenderAbstractViewport.of(box);
+    // الآية اللي ظاهرة كاملة من غير تمرير تفضل مكانها — الصفحة تبدأ من فوق
+    // (ماركو ١٨/١٢: مفيش فراغ فوق آية ١، والنص يبدأ من أول مساحة القراية).
+    final top = vp.getOffsetToReveal(box, 0).offset;
+    if (top >= 0 && top + box.size.height <= pos.viewportDimension) {
+      if (pos.pixels != 0) {
+        if (animate) {
+          pos.animateTo(0,
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic);
+        } else {
+          pos.jumpTo(0);
+        }
+      }
+      return;
+    }
+    final target = vp
+        .getOffsetToReveal(box, 0.5)
+        .offset
+        .clamp(0.0, pos.maxScrollExtent);
+    if ((pos.pixels - target).abs() < 1) return;
+    if (animate) {
+      pos.animateTo(target,
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic);
+    } else {
+      pos.jumpTo(target);
+    }
   }
 
   @override

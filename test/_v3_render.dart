@@ -887,6 +887,75 @@ void main() {
     await shoot(t, screen, 'mode_para', settleMs: 700, extraPumps: 10);
   });
 
+  Widget _phoneReader(int mode, int active, Map<int, GlobalKey> keys,
+      ScrollController ctl, {int? selected}) {
+    final vs = Bible.books[39].chapters[0];
+    return V3Reader(
+      controller: ctl,
+      verseKeys: keys,
+      book: 'متى',
+      chapter: 1,
+      chapters: 28,
+      verses: vs,
+      mode: mode,
+      activeVerse: active,
+      selectedVerse: selected,
+      playing: true,
+      nowPos: '00:08',
+      totalPos: '03:33',
+      progress: 0.04,
+      voices: const [
+        'د. عادل نصحي',
+        'برسوم القمص إسحق',
+        'الكتاب المقدس الدرامي',
+        'الترجمة العربية الجديدة'
+      ],
+      voice: 'د. عادل نصحي',
+      navActive: 1,
+    );
+  }
+
+  testWidgets('phone_verse1', (t) async {
+    // نفس حالة موبايل ماركو: متى ١، آية ١ شغالة (٠٠:٠٨ / ٠٣:٣٣) ومختارة.
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      // ignore: avoid_print
+      print('BOOK39=${Bible.books[39].name}');
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl1 = ScrollController();
+    await shoot(t, _phoneReader(0, 0, keys, ctl1, selected: 1), 'phone_calc',
+        settleMs: 700);
+    // ignore: avoid_print
+    print('OFFSET_FULL=${ctl1.offset}');
+    final keys2 = {for (final k in keys.keys) k: GlobalKey()};
+    final ctl2 = ScrollController(initialScrollOffset: ctl1.offset);
+    await shoot(t, _phoneReader(0, 0, keys2, ctl2, selected: 1), 'phone_full',
+        settleMs: 700);
+    final r1 = keys2[1]!.currentContext!.findRenderObject() as RenderBox;
+    final r3 = keys2[3]!.currentContext!.findRenderObject() as RenderBox;
+    // ignore: avoid_print
+    print('FULL v1.top=${r1.localToGlobal(Offset.zero).dy.toStringAsFixed(1)} '
+        'v1.h=${r1.size.height.toStringAsFixed(1)} '
+        'v3.bottom=${(r3.localToGlobal(Offset.zero).dy + r3.size.height).toStringAsFixed(1)}');
+
+    late Map<int, GlobalKey> fk;
+    await t.runAsync(() async {
+      final vs = Bible.books[39].chapters[0];
+      fk = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final fc = ScrollController();
+    await shoot(t, _phoneReader(1, 0, fk, fc, selected: 1), 'phone_focus',
+        settleMs: 700, extraPumps: 10);
+    final f1 = fk[1]!.currentContext!.findRenderObject() as RenderBox;
+    final f3 = fk[3]!.currentContext!.findRenderObject() as RenderBox;
+    // ignore: avoid_print
+    print('FOCUS v1.top=${f1.localToGlobal(Offset.zero).dy.toStringAsFixed(1)} '
+        'v3.bottom=${(f3.localToGlobal(Offset.zero).dy + f3.size.height).toStringAsFixed(1)}');
+  });
+
   testWidgets('settings_modes', (t) async {
     await shoot(t, const V3SettingsPage(), 'settings_modes',
         setup: () async => AppState.setDisplayMode(0));

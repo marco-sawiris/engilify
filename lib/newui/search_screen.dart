@@ -19,17 +19,25 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
   late final TextEditingController _ctl = TextEditingController(text: widget.initialQuery);
   List<SearchHit> _hits = const [];
   bool _searching = false;
+  bool _focused = false;
+  final FocusNode _focus = FocusNode();
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
+    _focus.addListener(() {
+      if (mounted && _focus.hasFocus != _focused) {
+        setState(() => _focused = _focus.hasFocus);
+      }
+    });
     if (widget.initialQuery.trim().length >= 2) _run(widget.initialQuery);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _focus.dispose();
     _ctl.dispose();
     super.dispose();
   }
@@ -84,19 +92,33 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
               child: Container(
                 height: 46,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: V3Claude.shell(radius: 16),
+                // إطار واحد بس: حافة الكارت نفسها بتبقى سماوية وقت الكتابة،
+                // ومفيش إطار تاني جوه على الـTextField (ماركو ١٨/١٢).
+                decoration: _focused
+                    ? V3Claude.shell(radius: 16).copyWith(
+                        border: Border.all(
+                            color: V3.cyan.withValues(alpha: 0.85), width: 1.2))
+                    : V3Claude.shell(radius: 16),
                 child: Row(children: [
                   const Icon(Icons.search_rounded, size: 20, color: V3.cyan),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
+                      key: const ValueKey('search_field'),
                       controller: _ctl,
+                      focusNode: _focus,
                       textDirection: TextDirection.rtl,
                       style: V3.ui(13.5, FontWeight.w500, V3.ink),
                       cursorColor: V3.cyan,
                       decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
                         hintText: 'اكتب كلمة أو جزء من آية',
                         hintStyle: V3.ui(13, FontWeight.w400, V3.ink3),
                       ),

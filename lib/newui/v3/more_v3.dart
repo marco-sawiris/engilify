@@ -460,15 +460,22 @@ class V3Settings extends StatelessWidget {
                                     radius: 16,
                                     on: displayMode == i,
                                     pressed: pr),
-                                child: Text(names[i],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: V3.ui(
-                                        12.5,
-                                        displayMode == i
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        displayMode == i ? V3.cyan : V3.ink2)),
+                                // خط Cairo حبره بيقعد ٣ نقط فوق نص الشريحة،
+                                // فبننزّل النص ١٫٥ نقطة عشان يتوسّط بالعين.
+                                child: Transform.translate(
+                                  offset: const Offset(0, -1.5),
+                                  child: Text(names[i],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: V3.ui(
+                                          12.5,
+                                          displayMode == i
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          displayMode == i
+                                              ? V3.cyan
+                                              : V3.ink2)),
+                                ),
                               ),
                             ),
                           ),
