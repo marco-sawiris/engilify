@@ -1671,6 +1671,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       verseKeys: _verseKeysAll,
       controller: _readerScroll,
       onVerseTap: (v) => setState(() => _selVerse = _selVerse == v ? null : v),
+      // شريط الآية بيطلع بالضغط الطويل بس، وأي ضغطة بره بتقفله (ماركو ١٨/١٢).
+      onVerseLongPress: (v) => setState(() => _selVerse = v),
+      onClearVerse: () {
+        if (_selVerse != null) setState(() => _selVerse = null);
+      },
       highlights: _highlightMap,
       onHighlight: _pickHighlight,
       onCommentaryVerse: () =>

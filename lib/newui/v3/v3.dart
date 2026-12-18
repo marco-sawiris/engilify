@@ -177,6 +177,8 @@ class _CrossPainter extends CustomPainter {
 class V3Pressable extends StatefulWidget {
   final Widget Function(bool pressed) builder;
   final VoidCallback? onTap;
+  /// ضغط طويل (بيستخدمه شريط الآية في القارئ).
+  final VoidCallback? onLongPress;
   /// للاختبارات بس: يجبر حالة الضغط عشان نقدر نصوّر الفرق.
   static bool debugForcePressed = false;
 
@@ -189,6 +191,7 @@ class V3Pressable extends StatefulWidget {
       {super.key,
       required this.builder,
       this.onTap,
+      this.onLongPress,
       this.forcePressed = false,
       this.radius = 20});
 
@@ -199,7 +202,7 @@ class V3Pressable extends StatefulWidget {
 class _V3PressableState extends State<V3Pressable> {
   bool _down = false;
 
-  bool get _on => widget.onTap != null;
+  bool get _on => widget.onTap != null || widget.onLongPress != null;
 
   void _set(bool v) {
     if (!_on || _down == v) return;
@@ -217,6 +220,7 @@ class _V3PressableState extends State<V3Pressable> {
       onTapUp: _on ? (_) => _set(false) : null,
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
       child: AnimatedScale(
         // transform: scale(0.975) عند الضغط — زي الـHTML بالظبط.
         scale: pressed ? 0.975 : 1.0,

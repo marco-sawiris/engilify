@@ -236,4 +236,16 @@ void main() {
         ),
         'nav_home');
   });
+
+  testWidgets('phone_bar_hidden', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    await shoot(t, phoneReader(0, 0, keys, ctl), 'phone_bar_hidden',
+        extraPumps: 6);
+  });
 }

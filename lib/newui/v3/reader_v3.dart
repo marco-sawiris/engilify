@@ -65,6 +65,8 @@ class V3Reader extends StatelessWidget {
     this.onVerseTap,
     this.highlights = const {},
     this.onCommentaryVerse,
+    this.onVerseLongPress,
+    this.onClearVerse,
     this.onCopy,
     this.navActive = 1,
     this.onNav,
@@ -121,6 +123,9 @@ class V3Reader extends StatelessWidget {
   /// ألوان التلوين المحفوظة للإصحاح ده: رقم الآية → اسم اللون.
   final Map<int, String> highlights;
   final VoidCallback? onCommentaryVerse;
+  /// ضغط طويل على آية = يفتح شريط (تلوين/تفسير/نسخ). ضغطة بره = يقفله.
+  final ValueChanged<int>? onVerseLongPress;
+  final VoidCallback? onClearVerse;
   final VoidCallback? onCopy;
   final int navActive;
   final ValueChanged<int>? onNav;
@@ -542,7 +547,10 @@ class V3Reader extends StatelessWidget {
           bottom: false,
           child: Column(children: [
             Expanded(
-              child: Stack(children: [
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: onClearVerse,
+                child: Stack(children: [
                 Positioned.fill(
                   child: (_mode == 1 || _mode == 2)
                   ? Column(children: [
@@ -587,8 +595,18 @@ class V3Reader extends StatelessWidget {
                   ),
                 ),
               ]),
+              ),
             ),
-            if (selectedVerse != null) _verseBar(),
+            // الشريط مخفي افتراضيًا وبيطلع بالضغط الطويل على آية، وبينزل
+            // بحركة بسيطة عشان النص ما يتنطّش (ماركو ١٨/١٢).
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional.topCenter,
+              child: selectedVerse == null
+                  ? const SizedBox(width: double.infinity)
+                  : _verseBar(),
+            ),
             _player(),
             V3Nav(active: navActive, onPick: onNav),
           ]),
@@ -693,6 +711,8 @@ class V3Reader extends StatelessWidget {
     return V3Pressable(
       radius: 12,
       onTap: onVerseTap == null ? null : () => onVerseTap!(v),
+      onLongPress:
+          onVerseLongPress == null ? null : () => onVerseLongPress!(v),
       builder: (pressed) => AnimatedContainer(
         key: verseKeys[v],
         duration: const Duration(milliseconds: 220),
