@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:audioplayers/audioplayers.dart' show PlayerState;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -1145,6 +1146,38 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   Duration _dur = Duration.zero;
   int _activeVerse = -1;
   bool _playerCollapsed = false;
+  // سرعة التشغيل ومؤقت النوم (ماركو ١٨/١٢) — زي القارئ القديم بالظبط.
+  static const _speedSteps = [0.75, 1.0, 1.25, 1.5, 2.0];
+  double _speed = 1.0;
+  Timer? _sleepTimer;
+  int? _sleepMinutes;
+
+  void _cycleSpeed() {
+    final i = _speedSteps.indexOf(_speed);
+    final n = _speedSteps[(i + 1) % _speedSteps.length];
+    _audio?.player.setPlaybackRate(n);
+    setState(() => _speed = n);
+  }
+
+  void _cycleSleep() {
+    const steps = <int?>[null, 15, 30, 45, 60];
+    final n = steps[(steps.indexOf(_sleepMinutes) + 1) % steps.length];
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    setState(() => _sleepMinutes = n);
+    if (n == null) return;
+    _sleepTimer = Timer(Duration(minutes: n), () {
+      _audio?.pause();
+      if (!mounted) return;
+      setState(() {
+        _sleepMinutes = null;
+        _playing = false;
+      });
+    });
+  }
+
+  String get _speedLabel =>
+      '${_speed.toStringAsFixed(_speed == 1.25 || _speed == 0.75 ? 2 : 1)}x';
   List<int>? _estStarts;
   int _estKey = -1;
 
@@ -1710,6 +1743,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onPlayerCollapsed: (c) => setState(() => _playerCollapsed = c),
       // مؤقت: نفس شيت الخط لحد ما لوحة «خيارات» (حجم/وزن/لون/خلفية) تخلص.
       onOptions: () => showV3OptionsSheet(context),
+      onSpeed: _cycleSpeed,
+      onSleep: _cycleSleep,
+      speedLabel: _speedLabel,
     );
   }
 }

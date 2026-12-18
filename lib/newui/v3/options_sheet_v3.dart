@@ -22,8 +22,9 @@ class V3OptionsSheet extends StatelessWidget {
   static const _sizeSteps = [0.85, 1.0, 1.15, 1.3, 1.5];
 
   /// ألوان النص: (اسم، ARGB) — أول واحد = لون الثيم الافتراضي.
-  static const _inks = <(String, int?)>[
-    ('افتراضي', null),
+  /// ألوان النص — خمسة ألوان حقيقية بس. «افتراضي» اتشال لأنه كان أبيض زي
+  /// «أبيض» بالظبط فديرتين متطابقتين (ماركو ١٨/١٢).
+  static const _inks = <(String, int)>[
     ('أبيض', 0xFFFFFFFF),
     ('كريمي', 0xFFF3E7CE),
     ('رملي', 0xFFE8D3A9),
@@ -201,9 +202,7 @@ class V3OptionsSheet extends StatelessWidget {
                       height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _inks[i].$2 == null
-                            ? V3.ink
-                            : Color(_inks[i].$2!),
+                        color: Color(_inks[i].$2),
                         border: Border.all(
                           color: AppState.verseColor.value == _inks[i].$2
                               ? V3.cyan
