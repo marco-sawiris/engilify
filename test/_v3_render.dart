@@ -30,6 +30,10 @@ import 'package:engilify/newui/v3/setup_v3.dart';
 import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/hub.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
+import 'package:engilify/newui/v3/liturgy_read_v3.dart';
+import 'package:engilify/content/local_content.dart';
+import 'package:engilify/screens/liturgy_screen.dart';
+import 'package:engilify/content/liturgy_content.dart';
 import 'package:engilify/newui/search_screen.dart';
 import 'package:engilify/newui/v3/verse_sheets_v3.dart';
 import 'package:engilify/highlights.dart';
@@ -2240,6 +2244,70 @@ void main() {
   testWidgets('real_books_reader', (t) async {
     await shoot(t, const V3BooksPage(tab: 1), 'real_books_reader',
         tap: 'مرقس');
+  });
+
+  // ── المنجلية: الحالة الحالية لصلاة القنديل / اللقان / السجدة ──
+  testWidgets('cur_qandil', (t) async {
+    await shoot(
+        t,
+        const V3AgpeyaReadPage(
+            entryId: 'kh-qandil', moduleId: 'khulagy', title: 'صلاة القنديل'),
+        'cur_qandil');
+  });
+
+  testWidgets('cur_lakan', (t) async {
+    await shoot(
+        t,
+        const LiturgyGroupScreen(title: 'صلوات اللقان', refs: [
+          LiturgyRef.doc('لقان عيد الرسل', 'اللقانات الثلاثة', LiturgyContent.lakan, 0),
+          LiturgyRef.doc('لقان خميس العهد', 'اللقانات الثلاثة', LiturgyContent.lakan, 1),
+          LiturgyRef.doc('لقان عيد الغطاس', 'اللقانات الثلاثة', LiturgyContent.lakan, 2),
+        ]),
+        'cur_lakan');
+  });
+
+  // ── المنجلية بالشكل الجديد: قنديل / لقان / سجدة (ضغط حقيقي من شبكة المنجلية) ──
+  testWidgets('new_qandil', (t) async {
+    await shoot(t, const V3MangaliaPage(), 'new_qandil', tap: 'صلاة القنديل');
+  });
+
+  testWidgets('new_lakan', (t) async {
+    await shoot(t, const V3MangaliaPage(), 'new_lakan', tap: 'صلوات اللقان');
+  });
+
+  testWidgets('new_sagda', (t) async {
+    await shoot(t, const V3MangaliaPage(), 'new_sagda', tap: 'صلاة السجدة');
+  });
+
+  testWidgets('new_qandil_read', (t) async {
+    // القارئ نفسه ببيانات حقيقية من الملف المحلي.
+    late Widget screen;
+    await t.runAsync(() async {
+      final secs = docFromContent(
+          await LocalContent.sections('khulagy', 'kh-qandil') ?? const []);
+      screen = V3DocReadPage(title: 'صلاة القنديل', sections: secs);
+    });
+    await shoot(t, screen, 'new_qandil_read');
+  });
+
+  testWidgets('new_qandil_row_opens', (t) async {
+    // الضغط على صف جزء بيفتح القارئ فعلًا.
+    await shoot(t, const V3MangaliaPage(), 'new_qandil_tap', tap: 'صلاة القنديل');
+    await t.tap(find.textContaining('الكاثوليكون').first, warnIfMissed: false);
+    await t.pump();
+    await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)));
+    for (var k = 0; k < 6; k++) {
+      await t.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.byType(V3DocReadPage), findsOneWidget);
+  });
+
+  testWidgets('cur_sagda', (t) async {
+    await shoot(
+        t,
+        const LiturgyDocScreen(title: 'صلاة السجدة', asset: LiturgyContent.sagda),
+        'cur_sagda');
   });
 }
 

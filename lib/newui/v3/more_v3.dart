@@ -14,34 +14,35 @@ class _MangaliaBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 132,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      // ماركو ١٩/١٢: البلوكات تبقى أصغر شوية — نفس التقسيمة، ارتفاع أقصر.
+      height: 116,
+      padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(10),
             color: V3.cyan.withValues(alpha: 0.10),
             border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
           ),
-          child: Icon(r.$1, size: 18, color: V3.cyan),
+          child: Icon(r.$1, size: 16, color: V3.cyan),
         ),
         const Spacer(),
         Text(western(r.$2),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: V3.ui(13, FontWeight.w700, V3.ink, h: 1.3)),
-        const SizedBox(height: 3),
+            style: V3.ui(12.5, FontWeight.w700, V3.ink, h: 1.25)),
+        const SizedBox(height: 2),
         Text(western(r.$3),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: V3.ui(10, FontWeight.w500, V3.ink3)),
+            style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
         if (r.$4 > 0) ...[
-          const SizedBox(height: 5),
+          const SizedBox(height: 3),
           Text(arCount(r.$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
-              style: V3.ui(9.5, FontWeight.w600, V3.cyan.withValues(alpha: 0.9))),
+              style: V3.ui(9, FontWeight.w600, V3.cyan.withValues(alpha: 0.9))),
         ],
       ]),
     );

@@ -38,6 +38,8 @@ import 'agpeya_read_v3.dart';
 import 'agpeya_v3.dart';
 import 'books_v3.dart';
 import 'entries_v3.dart';
+import 'liturgy_read_v3.dart';
+import '../../content/local_content.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
 import '../sheets.dart';
@@ -888,15 +890,53 @@ class V3MangaliaPage extends StatelessWidget {
           3 => const _PsalmodyGroup(
               title: 'الإبصلمودية الكيهكية', cats: {'kiahk', 'dallal'}),
           4 => const DallalScreen(),
-          5 => const V3AgpeyaReadPage(
-              entryId: 'kh-qandil', moduleId: 'khulagy', title: 'صلاة القنديل'),
-          6 => const LiturgyGroupScreen(title: 'صلوات اللقان', refs: [
-              LiturgyRef.doc('لقان عيد الرسل', 'اللقانات الثلاثة', LiturgyContent.lakan, 0),
-              LiturgyRef.doc('لقان خميس العهد', 'اللقانات الثلاثة', LiturgyContent.lakan, 1),
-              LiturgyRef.doc('لقان عيد الغطاس', 'اللقانات الثلاثة', LiturgyContent.lakan, 2),
-            ]),
-          7 => const LiturgyDocScreen(
-              title: 'صلاة السجدة', asset: LiturgyContent.sagda),
+          5 => V3DocListPage(
+              title: 'صلاة القنديل',
+              sub: 'سر مسحة المرضى',
+              icon: Icons.local_fire_department_rounded,
+              posKey: 'kh-qandil',
+              load: () async => docFromContent(
+                  await LocalContent.sections('khulagy', 'kh-qandil') ??
+                      const []),
+              onNav: (i) => V3NavRoute.open(context, i),
+            ),
+          6 => V3DocGroupPage(
+              title: 'صلوات اللقان',
+              sub: 'اللقانات الثلاثة',
+              onNav: (i) => V3NavRoute.open(context, i),
+              items: [
+                (
+                  'لقان عيد الرسل',
+                  'اللقانات الثلاثة',
+                  () async => docFromLiturgy(await LiturgyContent.sections(
+                      LiturgyContent.lakan,
+                      itemIndex: 0))
+                ),
+                (
+                  'لقان خميس العهد',
+                  'اللقانات الثلاثة',
+                  () async => docFromLiturgy(await LiturgyContent.sections(
+                      LiturgyContent.lakan,
+                      itemIndex: 1))
+                ),
+                (
+                  'لقان عيد الغطاس',
+                  'اللقانات الثلاثة',
+                  () async => docFromLiturgy(await LiturgyContent.sections(
+                      LiturgyContent.lakan,
+                      itemIndex: 2))
+                ),
+              ],
+            ),
+          7 => V3DocListPage(
+              title: 'صلاة السجدة',
+              sub: 'صلاة السجدة',
+              icon: Icons.self_improvement_rounded,
+              posKey: 'sagda',
+              load: () async => docFromLiturgy(
+                  await LiturgyContent.sections(LiturgyContent.sagda)),
+              onNav: (i) => V3NavRoute.open(context, i),
+            ),
           _ => LiturgyGroupScreen(title: 'صلوات القداس', refs: [
               LiturgyRef.entry('رفع بخور باكر', 'الخولاجي', 'kh-vespers'),
               LiturgyRef.entry('القداس الباسيلي', 'الخولاجي', 'kh-basil'),
