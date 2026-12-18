@@ -39,6 +39,7 @@ import 'agpeya_v3.dart';
 import 'books_v3.dart';
 import 'entries_v3.dart';
 import 'liturgy_read_v3.dart';
+import 'search_page_v3.dart';
 import '../../content/local_content.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
@@ -172,7 +173,7 @@ class _V3HomePageState extends State<V3HomePage> {
         continueTitle: _contTitle,
         continueMeta: _contMeta,
         continueProgress: _contProgress,
-        onSearch: () => _open(const SearchNxScreen()),
+        onSearch: () => _open(const V3SearchPage()),
         // «استمع للآية» = يفتح آية اليوم نفسها ويشغّل الصوت فورًا.
         onListenVerse: () {
           final dv = dailyVerseRef();
@@ -407,7 +408,7 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
           onPlay: _play,
           onPause: _pause,
           onRow: (i) => _openHour(_hour, section: i),
-          onSearch: () => _push(context, const SearchNxScreen()),
+          onSearch: () => _push(context, const V3SearchPage()),
           onSettings: () => _push(context, const V3SettingsPage()),
           navActive: 2,
           onNav: (i) => V3NavRoute.open(context, i),
@@ -463,7 +464,7 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
       onSaint: () => _push(context, const V3SynaxariumPage()),
-      onSearch: () => _push(context, const SearchNxScreen()),
+      onSearch: () => _push(context, const V3SearchPage()),
       onBookmarks: () => _push(context, const V3BookmarksPage()),
       onReading: (_) => _push(context, const V3KatamerosPage()),
       navActive: 3,
@@ -842,7 +843,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
       onBook: _openBook,
-      onSearch: () => _push(context, const SearchNxScreen()),
+      onSearch: () => _push(context, const V3SearchPage()),
       onBookmarks: () => _push(context, const V3BookmarksPage()),
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
@@ -947,7 +948,7 @@ class V3MangaliaPage extends StatelessWidget {
         };
         _push(context, w);
       },
-      onSearch: () => _push(context, const SearchNxScreen()),
+      onSearch: () => _push(context, const V3SearchPage()),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
     );
@@ -1008,7 +1009,7 @@ class V3MorePage extends StatelessWidget {
         };
         if (dest != null) _push(context, dest);
       },
-      onSearch: () => _push(context, const SearchNxScreen()),
+      onSearch: () => _push(context, const V3SearchPage()),
       navActive: 4,
       onNav: (i) => V3NavRoute.open(context, i),
     );

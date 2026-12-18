@@ -31,6 +31,7 @@ import 'package:engilify/newui/settings_screen.dart';
 import 'package:engilify/newui/hub.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/v3/liturgy_read_v3.dart';
+import 'package:engilify/newui/v3/search_page_v3.dart';
 import 'package:engilify/content/local_content.dart';
 import 'package:engilify/screens/liturgy_screen.dart';
 import 'package:engilify/content/liturgy_content.dart';
@@ -2288,6 +2289,12 @@ void main() {
       screen = V3DocReadPage(title: 'صلاة القنديل', sections: secs);
     });
     await shoot(t, screen, 'new_qandil_read');
+  });
+
+  testWidgets('new_search', (t) async {
+    // بحث حقيقي بمحرك التطبيق على كلمة «المسيح».
+    await shoot(t, const V3SearchPage(initialQuery: 'المسيح'), 'new_search',
+        settleMs: 1200);
   });
 
   testWidgets('new_qandil_row_opens', (t) async {
