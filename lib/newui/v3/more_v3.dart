@@ -122,6 +122,8 @@ class V3Mangalia extends StatelessWidget {
                   // أول قسم يطلع فوق على اليمين زي ما RTL بيقتضي.
                   for (var r = 0; r < (rows.length + 1) ~/ 2; r++) ...[
                     Row(children: [
+                      // العمود الأول بيتحط في آخر children عشان يطلع على اليمين
+                      // في RTL (ماركو ١٩/١٢: الشبكة كانت معكوسة).
                       for (var c = 0; c < 2; c++) ...[
                         Expanded(
                           child: r * 2 + c < rows.length
