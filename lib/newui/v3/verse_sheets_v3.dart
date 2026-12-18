@@ -1,6 +1,16 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../bible.dart';
+import '../../reading_plan.dart' show arNum;
+import '../../verse_card.dart' show VerseCard;
+
 import '../../commentary.dart';
 import '../../highlights.dart' show kHighlightColors;
 import '../sheets.dart' show nxShowSettingsSheet;
@@ -534,4 +544,95 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
       ),
     );
   }
+}
+
+
+/// مشاركة آية من القارئ بالشكل الجديد: معاينة كارت الآية + زرار مشاركة
+/// كصورة وزرار نسخ النص. (كان في الشاشة القديمة واتشال في v3.)
+Future<void> showV3VerseShareSheet(
+  BuildContext context, {
+  required int bookIndex,
+  required int chapter,
+  required int verse,
+}) async {
+  final book = Bible.books[bookIndex];
+  final text = book.chapters[chapter - 1][verse - 1];
+  final boundary = GlobalKey();
+  await showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    isScrollControlled: true,
+    builder: (ctx) => Container(
+      margin: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF07080A),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Text('مشاركة الآية', style: V3.ui(14, FontWeight.w700, V3.ink)),
+            const Spacer(),
+            Text('${book.name} ${arNum(chapter)}:${arNum(verse)}',
+                style: V3.ui(11, FontWeight.w500, V3.ink3)),
+          ]),
+          const SizedBox(height: 12),
+          RepaintBoundary(
+            key: boundary,
+            child: VerseCard(
+                bookName: book.name,
+                chapter: chapter,
+                verse: verse,
+                text: text),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(
+              child: V3ClaudeButton('مشاركة كصورة',
+                  em: 12,
+                  onTap: () async {
+                    final path = await _capturePng(boundary);
+                    if (path == null) return;
+                    await SharePlus.instance.share(ShareParams(
+                      files: [XFile(path, mimeType: 'image/png')],
+                      text:
+                          '$text — ${book.name} ${arNum(chapter)}:${arNum(verse)}',
+                    ));
+                  }),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: V3ClaudeButton('نسخ النص',
+                  em: 12,
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(
+                        text:
+                            '$text — ${book.name} ${arNum(chapter)}:${arNum(verse)}'));
+                    Navigator.maybePop(ctx);
+                  }),
+            ),
+          ]),
+        ]),
+      ),
+    ),
+  );
+}
+
+Future<String?> _capturePng(GlobalKey key) async {
+  final ctx = key.currentContext;
+  if (ctx == null) return null;
+  final boundary = ctx.findRenderObject() as RenderRepaintBoundary?;
+  if (boundary == null) return null;
+  final image = await boundary.toImage(pixelRatio: 3);
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  if (bytes == null) return null;
+  final dir = await getTemporaryDirectory();
+  final file = File(
+      '${dir.path}/engilify-verse-${DateTime.now().millisecondsSinceEpoch}.png');
+  await file.writeAsBytes(bytes.buffer.asUint8List());
+  return file.path;
 }

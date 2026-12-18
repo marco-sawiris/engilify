@@ -54,7 +54,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shoot(WidgetTester tester, Widget screen, String name,
-      {int extraPumps = 0, int settleMs = 700, Key? tapKey, int waitMs = 800}) async {
+      {int extraPumps = 0, int settleMs = 700, Key? tapKey, int waitMs = 800, double dragUp = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
         const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -88,15 +88,24 @@ void main() {
           () => Future<void>.delayed(Duration(milliseconds: waitMs)));
       await tester.pump(const Duration(milliseconds: 400));
     }
+    if (dragUp > 0) {
+      await tester.drag(
+          find.byType(SingleChildScrollView).last, Offset(0, -dragUp));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
   }
 
   Widget phoneReader(int mode, int active, Map<int, GlobalKey> keys,
-      ScrollController ctl, {int? selected, bool collapsed = false}) {
+      ScrollController ctl,
+      {int? selected, bool collapsed = false, Widget? backdrop}) {
     final vs = Bible.books[39].chapters[0];
     return V3Reader(
       controller: ctl,
+      backdrop: backdrop,
+      transparentBg: backdrop != null,
       verseKeys: keys,
       book: 'متى',
       chapter: 1,
@@ -217,11 +226,45 @@ void main() {
           Positioned.fill(child: reader),
           const Positioned.fill(
               child: ColoredBox(color: Color(0xAA000000))),
-          const Positioned(
-              left: 0, right: 0, bottom: 0, child: V3OptionsSheet()),
+          Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: V3OptionsSheet(
+                  bookIndex: 39,
+                  chapter: 1,
+                  verses: Bible.books[39].chapters[0])),
         ]),
         'options_sheet',
         extraPumps: 6);
+  });
+
+  testWidgets('options_sheet_bottom', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    final reader = phoneReader(0, 0, keys, ctl, selected: 1);
+    await shoot(
+        t,
+        Stack(children: [
+          Positioned.fill(child: reader),
+          const Positioned.fill(child: ColoredBox(color: Color(0xAA000000))),
+          Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: V3OptionsSheet(
+                  bookIndex: 39,
+                  chapter: 1,
+                  verses: Bible.books[39].chapters[0])),
+        ]),
+        'options_sheet_bottom',
+        extraPumps: 6,
+        dragUp: 700);
   });
 
   testWidgets('nav_home', (t) async {
@@ -246,6 +289,40 @@ void main() {
     });
     final ctl = ScrollController();
     await shoot(t, phoneReader(0, 0, keys, ctl), 'phone_bar_hidden',
+        extraPumps: 6);
+  });
+
+  testWidgets('verse_bar', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    await shoot(t, phoneReader(0, 0, keys, ctl, selected: 1), 'verse_bar',
+        extraPumps: 6);
+  });
+
+  testWidgets('bg_dim', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+      final photo = AppState.backgrounds
+          .firstWhere((b) => b.asset != null && !b.light && b.video == null,
+              orElse: () => AppState.backgrounds.first);
+      AppState.setBg(photo.id);
+      AppState.setBgDim(2);
+      AppState.setBgTint(0);
+    });
+    final ctl = ScrollController();
+    await shoot(
+        t,
+        phoneReader(0, 0, keys, ctl,
+            backdrop: V3Backdrop(bg: AppState.bgById(AppState.bgId.value))),
+        'bg_dim',
         extraPumps: 6);
   });
 

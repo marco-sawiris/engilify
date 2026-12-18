@@ -7,6 +7,7 @@ import '../../app_state.dart';
 import '../../liquid_glass.dart';
 import '../glass_button.dart';
 import '../widgets.dart' show NxPressable;
+import '../../widgets.dart' show BgBackdrop;
 
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
 /// وبيتحقّق منها اختبار `version_matches_pubspec` فمستحيل تفضل قديمة.
@@ -347,7 +348,7 @@ class V3ClaudeButton extends StatelessWidget {
         mode: NxGlassMode.multiply,
         gloss: NxGloss.full,
         glossOnLabel: true,
-        glossAlpha: 0.04,
+        glossAlpha: 0.0,
         rimTopWeight: 1.0,
         radius: radius,
         child: child ??
@@ -459,6 +460,30 @@ class _V3GlossPainter extends BoxPainter {
       );
       canvas.restore();
     }
+  }
+}
+
+/// طبقة الخلفية في v3: الصورة/الفيديو + تغميق المستخدم فوقها (بدون/خفيف/
+/// متوسط/قوي، أسود أو كحلي). الخلفيات الفاتحة مش بتتغمّق.
+class V3Backdrop extends StatelessWidget {
+  final BgTheme bg;
+  final Widget? child;
+  const V3Backdrop({super.key, required this.bg, this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final dim = AppState.bgDim.value.clamp(0, 3);
+    final tint = AppState.bgTint.value;
+    return Stack(fit: StackFit.expand, children: [
+      BgBackdrop(bg: bg, child: child ?? const SizedBox.expand()),
+      if (dim > 0 && !bg.light)
+        IgnorePointer(
+          child: ColoredBox(
+            color: (tint == 1 ? const Color(0xFF071226) : Colors.black)
+                .withValues(alpha: AppState.dimAlpha[dim]),
+          ),
+        ),
+    ]);
   }
 }
 

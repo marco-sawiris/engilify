@@ -292,6 +292,22 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
         ));
 
 // ── الخلفيات والفيديوهات ─────────────────────────────────────────────────
+/// شريحة اختيار مستوى/لون التغميق.
+Widget _dimChip(String label, bool on, bool enabled, VoidCallback onTap) =>
+    V3Pressable(
+      radius: 15,
+      onTap: enabled ? onTap : null,
+      builder: (pressed) => Container(
+        height: 34,
+        alignment: Alignment.center,
+        decoration: V3Claude.shell(radius: 15, on: on, pressed: pressed),
+        child: Text(label,
+            maxLines: 1,
+            style: V3.ui(11, on ? FontWeight.w700 : FontWeight.w500,
+                !enabled ? Colors.white24 : (on ? V3.cyan : V3.ink2))),
+      ),
+    );
+
 Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
     context,
     (ctx) => ValueListenableBuilder<String>(
@@ -370,6 +386,65 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
                 alignment: Alignment.centerRight,
                 child: Text('${items.length} خلفية متاحة',
                     style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+              ),
+              const SizedBox(height: 14),
+              // تغميق الخلفية (كان في الشاشة القديمة واتشال): ٤ مستويات + لون
+              // التغميق. مقفول على الخلفيات الفاتحة زي القديم بالحرف.
+              ValueListenableBuilder<int>(
+                valueListenable: AppState.bgDim,
+                builder: (context, dim, _) => ValueListenableBuilder<int>(
+                  valueListenable: AppState.bgTint,
+                  builder: (context, tint, _) {
+                    final light = AppState.bgById(bgId).light;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text('تغميق الخلفية',
+                              style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                        ),
+                        if (light) ...[
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                                'الخلفية دي فاتحة والنص عليها غامق، فالتعميق مش متاح',
+                                textAlign: TextAlign.right,
+                                style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          for (final e in const [
+                            (0, 'بدون'),
+                            (1, 'خفيف'),
+                            (2, 'متوسط'),
+                            (3, 'قوي'),
+                          ]) ...[
+                            if (e.$1 > 0) const SizedBox(width: 8),
+                            Expanded(
+                              child: _dimChip(e.$2, dim == e.$1, !light,
+                                  () => AppState.setBgDim(e.$1)),
+                            ),
+                          ],
+                        ]),
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          Expanded(
+                            child: _dimChip('أسود', tint == 0,
+                                !light && dim > 0, () => AppState.setBgTint(0)),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _dimChip('كحلي', tint == 1,
+                                !light && dim > 0, () => AppState.setBgTint(1)),
+                          ),
+                        ]),
+                      ],
+                    );
+                  },
+                ),
               ),
             ]);
           },

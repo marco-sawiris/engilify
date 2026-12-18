@@ -1617,6 +1617,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         AppState.paraMode,
         AppState.displayMode,
         AppState.bgId,
+        AppState.bgDim,
+        AppState.bgTint,
       ]),
       builder: (context, _) => _buildReader(context),
     );
@@ -1644,14 +1646,36 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   bool get _bgActive => AppState.bgById(AppState.bgId.value).id != AppState.defaultBg;
 
-  Widget _bgLayer() => BgBackdrop(
-        bg: AppState.bgById(AppState.bgId.value),
-        child: const SizedBox.expand(),
-      );
+  /// الخلفية + طبقة التغميق اللي اختارها المستخدم (بدون/خفيف/متوسط/قوي،
+  /// أسود أو كحلي). الخلفيات الفاتحة مش بتتغمّق زي الشاشة القديمة.
+  Widget _bgLayer() =>
+      V3Backdrop(bg: AppState.bgById(AppState.bgId.value));
 
   /// آية واحدة لقدام/لورا من المشغل (ماركو ١٨/١٢): بتنقل التظليل وبتنقل
   /// الصوت لبداية الآية كمان (بتوقيت الآيات الحقيقي أو التقدير لو مفيش تسجيل).
+  /// هل التنقل بين الآيات تقريبي؟ (مفيش توقيتات مسجّلة للصوت ده)
+  bool get _navApprox {
+    final t = _track;
+    if (t == null) return false;
+    final key = t.syncKey;
+    final real = key == null ? null : AppState.timings[key];
+    return real == null || real.isEmpty || real.any((v) => v < 0);
+  }
+
+  bool _approxHinted = false;
+
+  /// رسالة الشاشة القديمة اللي اتشالت: التنقل تقريبي لما مفيش توقيتات.
+  void _hintApprox() {
+    if (!_navApprox || _approxHinted || !mounted) return;
+    _approxHinted = true;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+      content: Text('التنقل تقريبي في الإصحاح ده — مفيش توقيتات مسجّلة'),
+      duration: Duration(seconds: 3),
+    ));
+  }
+
   void _stepVerse(int d) {
+    _hintApprox();
     final n = _verses.length;
     if (n == 0) return;
     final cur = _activeVerse < 0 ? 0 : _activeVerse;
@@ -1722,6 +1746,12 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onCommentaryVerse: () =>
           showV3CommentarySheet(context, bookIndex: _book, chapter: _chapter, verse: _selVerse),
       onCopy: _copyVerse,
+      onShare: () {
+        final v = _selVerse;
+        if (v == null) return;
+        showV3VerseShareSheet(context,
+            bookIndex: _book, chapter: _chapter, verse: v);
+      },
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
       // طريقة العرض من الإعدادات: نص كامل / تركيز / فقرة.
@@ -1750,7 +1780,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       playerCollapsed: _playerCollapsed,
       onPlayerCollapsed: (c) => setState(() => _playerCollapsed = c),
       // مؤقت: نفس شيت الخط لحد ما لوحة «خيارات» (حجم/وزن/لون/خلفية) تخلص.
-      onOptions: () => showV3OptionsSheet(context),
+      onOptions: () => showV3OptionsSheet(context,
+          bookIndex: _book, chapter: _chapter, verses: _verses),
       onSpeed: _cycleSpeed,
       onSleep: _cycleSleep,
       speedLabel: _speedLabel,

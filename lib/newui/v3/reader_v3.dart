@@ -68,6 +68,7 @@ class V3Reader extends StatelessWidget {
     this.onVerseLongPress,
     this.onClearVerse,
     this.onCopy,
+    this.onShare,
     this.navActive = 1,
     this.onNav,
     this.verseKeys = const {},
@@ -127,6 +128,8 @@ class V3Reader extends StatelessWidget {
   final ValueChanged<int>? onVerseLongPress;
   final VoidCallback? onClearVerse;
   final VoidCallback? onCopy;
+  /// مشاركة الآية المختارة (كارت صورة + نسخ) — كانت في الشاشة القديمة.
+  final VoidCallback? onShare;
   final int navActive;
   final ValueChanged<int>? onNav;
 
@@ -243,9 +246,10 @@ class V3Reader extends StatelessWidget {
         _barBtn('تلوين', Icons.brush_rounded, onHighlight),
         _barBtn('تفسير', Icons.menu_book_rounded, onCommentaryVerse),
         _barBtn('نسخ', Icons.copy_rounded, onCopy),
-        const SizedBox(width: 6),
+        _barBtn('مشاركة', Icons.ios_share_rounded, onShare),
+        const SizedBox(width: 4),
         Text('آية ${isolateDigits('$selectedVerse')}',
-            style: V3.ui(11, FontWeight.w700, V3.cyan)),
+            style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
       ]),
     );
   }

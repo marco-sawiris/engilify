@@ -1,18 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../app_state.dart';
+import '../../bible.dart';
+import '../../commentary.dart';
+import '../../reading_plan.dart' show arNum;
 import '../sheets.dart' show nxShowSettingsSheet, kNxFontBase;
+import 'progress_v3.dart' show V3Highlights;
+import 'verse_sheets_v3.dart' show showV3CommentarySheet;
 import 'v3.dart';
 
 /// لوحة «خيارات» في المشغل (ماركو ١٨/١٢) — نفس بنية شيت «حجم ووزن الخط»
 /// القديم اللي ماركو بعت صورته («كانت كده»): عنوان، معاينة لايف، سلايدر
 /// حجم بسلايدر وزن، وشرائح الأنماط. وبعدهم الصفين الجداد: لون النص والخلفية.
 /// مفيش أي اسم خط في الواجهة — الأنماط بس.
-Future<void> showV3OptionsSheet(BuildContext context) =>
-    nxShowSettingsSheet(context, (_) => const V3OptionsSheet());
+Future<void> showV3OptionsSheet(BuildContext context,
+        {int bookIndex = -1, int chapter = 1, List<String> verses = const []}) =>
+    nxShowSettingsSheet(
+        context,
+        (_) => V3OptionsSheet(
+            bookIndex: bookIndex, chapter: chapter, verses: verses));
 
 class V3OptionsSheet extends StatefulWidget {
-  const V3OptionsSheet({super.key});
+  /// السفر/الإصحاح اللي الشيت مفتوح عليه — أدوات الأصحاح (نسخ/تفسير/مقدمة)
+  /// محتاجة تعرفهم. -1 = من غير أدوات أصحاح.
+  final int bookIndex;
+  final int chapter;
+  final List<String> verses;
+  const V3OptionsSheet(
+      {super.key, this.bookIndex = -1, this.chapter = 1, this.verses = const []});
 
   @override
   State<V3OptionsSheet> createState() => _V3OptionsSheetState();
@@ -367,6 +383,23 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       },
                     ),
                   ),
+                  if (widget.bookIndex >= 0) ...[
+                    const SizedBox(height: 14),
+                    Text('الأصحاح',
+                        style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      _chapBtn('نسخ الأصحاح', Icons.copy_all_rounded, _copyChapter),
+                      const SizedBox(width: 8),
+                      _chapBtn('الآيات الملونة', Icons.format_color_fill_rounded,
+                          _openHighlights),
+                      const SizedBox(width: 8),
+                      _chapBtn('مقدمة السفر', Icons.info_outline_rounded,
+                          _openIntro),
+                    ]),
+                    const SizedBox(height: 8),
+                    _commentaryCard(),
+                  ],
                 ],
                   ),
                 ),
@@ -375,6 +408,114 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           ),
         );
       },
+    );
+  }
+
+  /// زرار من أدوات الأصحاح: أيقونة فوق وليبل تحت، بنفس مادة زر كلود.
+  Widget _chapBtn(String label, IconData icon, VoidCallback onTap) =>
+      Expanded(
+        child: V3Pressable(
+          radius: 16,
+          onTap: onTap,
+          builder: (pressed) => Container(
+            height: 62,
+            decoration: V3Claude.shell(radius: 16, pressed: pressed),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 18, color: V3.ink2),
+              const SizedBox(height: 4),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+            ]),
+          ),
+        ),
+      );
+
+  /// كارت التفسير: المصدر مكتوب تحت العنوان، ولو مفيش تفسير للسفر يبقى «قيد التوثيق».
+  Widget _commentaryCard() {
+    final has = widget.bookIndex >= 0 && Commentary.has(widget.bookIndex);
+    return V3Pressable(
+      radius: 18,
+      onTap: has ? _openCommentary : null,
+      builder: (pressed) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: V3Claude.shell(radius: 18, pressed: pressed),
+        child: Row(children: [
+          Icon(Icons.menu_book_outlined,
+              size: 20, color: has ? V3.cyan : Colors.white24),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('التفسير', style: V3.ui(13, FontWeight.w700, V3.ink)),
+              const SizedBox(height: 2),
+              Text(
+                  has
+                      ? 'القمص تادرس يعقوب ملطي · القمص أنطونيوس فكري'
+                      : 'قيد التوثيق',
+                  maxLines: 2,
+                  style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+            ]),
+          ),
+          if (has)
+            const Icon(Icons.chevron_left_rounded, size: 18, color: Colors.white38),
+        ]),
+      ),
+    );
+  }
+
+  Future<void> _copyChapter() async {
+    final b = Bible.books[widget.bookIndex];
+    final body = [
+      for (var i = 0; i < widget.verses.length; i++)
+        '${arNum(i + 1)} ${widget.verses[i]}'
+    ].join('\n');
+    await Clipboard.setData(
+        ClipboardData(text: '${b.name} ${arNum(widget.chapter)}\n\n$body'));
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+        content: Text('تم نسخ الأصحاح'), duration: Duration(seconds: 2)));
+  }
+
+  void _openHighlights() {
+    Navigator.maybePop(context);
+    final nav = Navigator.of(context, rootNavigator: true);
+    nav.push(MaterialPageRoute(builder: (_) => const V3Highlights()));
+  }
+
+  void _openCommentary() {
+    Navigator.maybePop(context);
+    showV3CommentarySheet(context,
+        bookIndex: widget.bookIndex, chapter: widget.chapter);
+  }
+
+  void _openIntro() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (_) => Container(
+        margin: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+        decoration: BoxDecoration(
+          color: const Color(0xFF07080A),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              Text('مقدمة السفر', style: V3.ui(14, FontWeight.w700, V3.ink)),
+              const Spacer(),
+              Text('قيد التوثيق', style: V3.ui(11, FontWeight.w500, V3.ink3)),
+            ]),
+            const SizedBox(height: 8),
+            Text('مقدمة ${Bible.books[widget.bookIndex].name} لسه مش متسجّلة.',
+                style: V3.ui(12, FontWeight.w500, V3.ink2)),
+          ]),
+        ),
+      ),
     );
   }
 }
