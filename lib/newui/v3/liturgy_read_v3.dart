@@ -453,13 +453,19 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                       child: Container(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                        // حشو أفقي 8 زي بلاطة الآية في قارئ الكتاب (مش 12):
+                        // النص بيلزق في اليمين زي ما ماركو طلب (١٩/١٢).
+                        padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
                         decoration: V3.card(strong: true),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(western(cur.title),
-                                style: V3.ui(17, FontWeight.w800, V3.ink)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Text(western(cur.title),
+                                  textAlign: TextAlign.right,
+                                  style: V3.ui(17, FontWeight.w800, V3.ink)),
+                            ),
                             const SizedBox(height: 10),
                             for (final pg in cur.pages) ...[
                               if (pg.$1.trim().isNotEmpty) ...[
@@ -473,14 +479,16 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                                   child: Text(
                                     tidyPunct(p),
                                     textDirection: TextDirection.rtl,
-                                    textAlign: TextAlign.start,
+                                    textAlign: TextAlign.right,
+                                    textWidthBasis: TextWidthBasis.parent,
                                     style: TextStyle(
                                       fontFamily: AppState.verseFontFamily,
                                       fontSize:
                                           (21 * AppState.fontScale.value)
                                               .clamp(13.0, 34.0),
                                       fontWeight: AppState.verseWeight,
-                                      height: 1.85,
+                                      // نفس تباعد أسطر قارئ الكتاب.
+                                      height: 1.95,
                                       color: V3.ink,
                                     ),
                                   ),
