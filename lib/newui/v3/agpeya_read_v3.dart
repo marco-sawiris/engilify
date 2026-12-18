@@ -434,7 +434,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       height: 36,
                       alignment: Alignment.center,
                       decoration: V3Claude.shell(radius: 18, pressed: p),
-                      child: const Icon(Icons.chevron_right_rounded,
+                      child: const Icon(Icons.chevron_left_rounded,
                           size: 22, color: V3.ink),
                     ),
                   ),
@@ -686,7 +686,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 Expanded(
                   child: V3Claude(
                     text: 'السابق',
-                    icon: Icons.chevron_right_rounded,
+                    icon: Icons.chevron_left_rounded,
                     height: 44,
                     fill: true,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -699,7 +699,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   child: V3Claude(
                     text: _i + 1 < total ? 'التالي' : 'خلصت الساعة',
                     icon: _i + 1 < total
-                        ? Icons.chevron_left_rounded
+                        ? Icons.chevron_right_rounded
                         : Icons.check_rounded,
                     height: 44,
                     fontSize: 12.5,
