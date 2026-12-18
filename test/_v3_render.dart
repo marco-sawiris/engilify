@@ -117,7 +117,8 @@ void main() {
       firstErr ??= d.exception;
       // ignore: avoid_print
       print('WIDGET-ERROR: ${d.exception}');
-      print('STACK: ${d.stack?.toString().split('\n').take(14).join(' | ')}');
+      // ignore: avoid_print
+      print('DETAIL: ${d.toString().split('\n').take(40).join(' | ')}');
     };
     await tester.runAsync(() async {
       await loadFonts();

@@ -484,7 +484,13 @@ class V3Claude extends StatelessWidget {
                 if (text.isNotEmpty) const SizedBox(width: 7),
               ],
               if (text.isNotEmpty)
-                Text(text, style: V3.ui(fontSize, FontWeight.w600, fg)),
+                Flexible(
+                  child: Text(text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: V3.ui(fontSize, FontWeight.w600, fg)),
+                ),
             ],
           ),
         ),

@@ -508,14 +508,21 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             if (v < -180 && _i + 1 < total) _goTo(_i + 1);
                             if (v > 180 && _i > 0) _goTo(_i - 1);
                           },
-                          child: SingleChildScrollView(
+                          child: LayoutBuilder(builder: (context, box) =>
+                          SingleChildScrollView(
                           controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-                          child: Column(
+                          child: ConstrainedBox(
+                            // الكارت بيملا الشاشة حتى لو النص قصير.
+                            constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+                            child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                             Container(
                               padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                              // الكارت بيملا المساحة المتاحة — مفيش فراغ ميت تحته.
+                              constraints:
+                                  BoxConstraints(minHeight: box.maxHeight - 16),
                               decoration: _playingHere
                                   ? V3.card(strong: true).copyWith(
                                       border: Border.all(
@@ -549,6 +556,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                               ),
                             ),
                           ]),
+                          ),
+                          ),
                           ),
                         ),
             ),
@@ -641,7 +650,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                 playing
                                     ? 'بيتقرأ: ${_short(_sections[_i])}'
                                     : 'اسمع الساعة والصفحة بتمشي مع الصوت',
-                                maxLines: 1,
+                                maxLines: playing ? 1 : 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: V3.ui(11,
                                     playing ? FontWeight.w700 : FontWeight.w500,
@@ -680,6 +689,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     icon: Icons.chevron_right_rounded,
                     height: 44,
                     fill: true,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     onTap: _i > 0 ? () => _goTo(_i - 1) : null,
                   ),
                 ),
@@ -692,8 +702,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         ? Icons.chevron_left_rounded
                         : Icons.check_rounded,
                     height: 44,
-                    fontSize: 13.5,
+                    fontSize: 12.5,
                     fill: true,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     on: true,
                     // آخر جزء: بنقفل الساعة ونرجع للمكان اللي جيت منه.
                     onTap: _i + 1 < total

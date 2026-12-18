@@ -384,8 +384,15 @@ class V3Settings extends StatelessWidget {
                     _label('خط نص الآيات'),
                     // مفيش أسماء خطوط (ماركو ١٨/١٢): «نمط ١» … «نمط ٦»، كل
                     // واحد مكتوب بخطه نفسه، والاختيار بيتعرف من اللون والعلامة.
-                    Wrap(spacing: 7, runSpacing: 7, children: [
+                    LayoutBuilder(
+                        builder: (context, box) {
+                      const gap = 7.0;
+                      final w = (box.maxWidth - gap * 2) / 3;
+                      return Wrap(spacing: gap, runSpacing: gap, children: [
                       for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                        SizedBox(
+                          width: w,
+                          child:
                         V3Pressable(
                           onTap: onFontFamily == null
                               ? null
@@ -410,7 +417,9 @@ class V3Settings extends StatelessWidget {
                             ),
                           ),
                         ),
-                    ]),
+                        ),
+                    ]);
+                    }),
                     const SizedBox(height: 12),
                     _label('عرض الأسفار'),
                     ValueListenableBuilder<String>(
