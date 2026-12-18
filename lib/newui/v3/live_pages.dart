@@ -254,9 +254,16 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
           (
             s.title,
             s.paragraphs.isEmpty ? '' : s.paragraphs.first.replaceAll('\n', ' '),
-            s.title.contains('مقدمة')
-                ? 0
-                : (s.title.contains('مزمور') || s.title.contains('مزامير') ? 1 : 2),
+            // زي الشاشة القديمة (سطر ٦٢٠): أيقونة الصف تتبع وجود تسجيل
+            // للقارئ المختار لهذه الصلاة. مفيش تسجيل = سهم بس، مفيش زرار صوت
+            // بيفتح على لا شيء.
+            _urlFor(_ids[hour]) == null
+                ? 1
+                : (s.title.contains('مقدمة')
+                    ? 0
+                    : (s.title.contains('مزمور') || s.title.contains('مزامير')
+                        ? 1
+                        : 2)),
           ),
       ];
       _loading = false;
