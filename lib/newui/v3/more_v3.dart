@@ -118,6 +118,8 @@ class V3Mangalia extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   // بلوكات كبيرة جنب بعض (٢ في السطر) زي شبكة أسفار الكتاب المقدس.
+                  // الشبكة بتترتب من الشمال لليمين، فبنبني الأعمدة بالعكس عشان
+                  // أول قسم يطلع فوق على اليمين زي ما RTL بيقتضي.
                   for (var r = 0; r < (rows.length + 1) ~/ 2; r++) ...[
                     Row(children: [
                       for (var c = 0; c < 2; c++) ...[
