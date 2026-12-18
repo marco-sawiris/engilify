@@ -35,6 +35,27 @@ Widget srcRow(NxGlassMode mode, {double em = 13, bool gloss = true}) => rowOf(
 
 Widget v3Row() => rowOf((t) => V3SelectChip(t, onTap: () {}));
 
+Widget angleDiag() => Container(
+      color: kBg,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final a in [-75.0, 15.0, 105.0, 195.0]) ...[
+            caption('rim angle $a'),
+            rowOf((t) => NxGlassPill(
+                  label: t,
+                  em: 13,
+                  mode: NxGlassMode.multiply,
+                  showGloss: false,
+                  rimAngleOverride: a,
+                  labelColor: Colors.white,
+                )),
+          ],
+        ],
+      ),
+    );
+
 Widget caption(String s) => Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 18),
       child: Text(s,
@@ -67,7 +88,7 @@ Widget compare() => Container(
 Widget finalRow() => Container(
       color: kBg,
       padding: const EdgeInsets.fromLTRB(14, 34, 14, 34),
-      child: rowOf((t) => V3ClaudeButton(t, em: 13, onTap: () {})),
+      child: rowOf((t) => V3ClaudeButton(t, em: 16, onTap: () {}), gap: 20),
     );
 
 void main() {
@@ -99,6 +120,8 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
   }
 
+  testWidgets('pill_angles', (t) => shot(t, angleDiag(), 'pill_angles', h: 420));
+
   testWidgets('pill_compare', (t) => shot(t, compare(), 'pill_compare', h: 620));
-  testWidgets('pill_row', (t) => shot(t, finalRow(), 'pill_row', h: 120));
+  testWidgets('pill_row', (t) => shot(t, finalRow(), 'pill_row', h: 140));
 }

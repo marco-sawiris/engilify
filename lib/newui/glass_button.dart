@@ -48,6 +48,8 @@ class NxGlassPill extends StatelessWidget {
     this.showRim = true,
     this.showGloss = true,
     this.glossOnLabel = false,
+    this.glossAlpha = 0.5,
+    this.rimTopWeight = 0.0,
     this.showSoftShadow = true,
     this.blurSigma,
     this.whiteBlend = BlendMode.srcOver,
@@ -95,6 +97,14 @@ class NxGlassPill extends StatelessWidget {
   /// اللمعة على صندوق النص بس (زي `span::after` في المصدر) بدل جسم الزر
   /// كله. من غيرها شريط اللمعة بيرسم وتد أبيض على كورنر الجسم.
   final bool glossOnLabel;
+
+  /// قوة شريط اللمعة (٠ = مقفول). المصدر ٠٫٥؛ على الجسم الأسود دي بتبان
+  /// وتد أبيض، فالتطبيق بيستخدم قيمة أخف بكتير عند السكون.
+  final double glossAlpha;
+
+  /// ميل إضافي للحافة: لمعة بيضا فوق بتخفت لحد تحت (صورة ماركو: الحافة
+  /// أفتح فوق وأغمق تحت). صفر = الكونيك لوحده زي المصدر.
+  final double rimTopWeight;
 
   /// ظل الزر الخارجي. بيتقفل في زر التطبيق عشان ما يبانش هالة حول الزر.
   final bool showSoftShadow;
@@ -193,6 +203,7 @@ class NxGlassPill extends StatelessWidget {
             child: CustomPaint(
               painter: _RimPainter(
                 border: b,
+                topWeight: rimTopWeight,
                 angle:
                     rimAngleOverride ??
                     (p != null
@@ -222,7 +233,7 @@ class NxGlassPill extends StatelessWidget {
                     sheenOverride?.posY ??
                     (p != null ? 0.50 - 0.35 * p : (pressed ? 0.15 : 0.50)),
                 alpha: gloss == NxGloss.full
-                    ? 0.5
+                    ? glossAlpha
                     : (pressed && !pressTilt ? 0.45 : 0.25),
                 rimOnly: gloss == NxGloss.rim,
                 radius: radius,
@@ -597,7 +608,11 @@ class _RimPainter extends CustomPainter {
     required this.angle,
     this.blend = BlendMode.srcOver,
     this.radius,
+    this.topWeight = 0.0,
   });
+
+  /// لمعة بيضا فوق بتخفت لتحت (٠ = مقفول).
+  final double topWeight;
 
   final double border;
 
@@ -653,6 +668,25 @@ class _RimPainter extends CustomPainter {
         ..strokeWidth = border
         ..shader = sweep,
     );
+    if (topWeight > 0) {
+      final top = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.white.withValues(alpha: 0.55 * topWeight),
+          Colors.white.withValues(alpha: 0.30 * topWeight),
+          Colors.white.withValues(alpha: 0.06 * topWeight),
+        ],
+        stops: const [0.0, 0.45, 0.85],
+      ).createShader(pill);
+      canvas.drawRRect(
+        ring,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = border
+          ..shader = top,
+      );
+    }
     // box-shadow: inset 0 0 0 (border/2) rgba(255,255,255,0.5)
     canvas.drawRRect(
       _rrOf(pill, radius),
@@ -2081,6 +2115,8 @@ class NxPressSurface extends StatefulWidget {
     this.mode = NxGlassMode.bare,
     this.gloss = NxGloss.rim,
     this.glossOnLabel = false,
+    this.glossAlpha = 0.5,
+    this.rimTopWeight = 0.0,
   });
 
   final String? label;
@@ -2093,6 +2129,12 @@ class NxPressSurface extends StatefulWidget {
 
   /// اللمعة على صندوق النص بس (زي `span::after` في المصدر).
   final bool glossOnLabel;
+
+  /// قوة شريط اللمعة (٠ = مقفول).
+  final double glossAlpha;
+
+  /// لمعة الحافة من فوق (٠ = مقفول).
+  final double rimTopWeight;
 
   /// محتوى مخصص (بلاطة/كارت). لو موجود، الاسم والأيقونة بيتجاهلوا.
   final Widget? child;
@@ -2189,6 +2231,8 @@ class _NxPressSurfaceState extends State<NxPressSurface>
                 mode: widget.mode,
                 gloss: widget.gloss,
                 glossOnLabel: widget.glossOnLabel,
+                glossAlpha: widget.glossAlpha,
+                rimTopWeight: widget.rimTopWeight,
                 showRim: true,
                 showSoftShadow: true,
                 whiteBlend: BlendMode.srcOver,

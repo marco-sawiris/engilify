@@ -347,6 +347,8 @@ class V3ClaudeButton extends StatelessWidget {
         mode: NxGlassMode.multiply,
         gloss: NxGloss.full,
         glossOnLabel: true,
+        glossAlpha: 0.04,
+        rimTopWeight: 1.0,
         radius: radius,
         child: child ??
             (padding == null
