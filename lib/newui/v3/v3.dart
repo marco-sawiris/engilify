@@ -594,8 +594,39 @@ class V3Nav extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       height: 62,
+      clipBehavior: Clip.antiAlias,
       decoration: V3Claude.shell(radius: 26),
       child: Stack(children: [
+        // سبوت لايت: نور بينزل من فوق على التاب النشط، أقوى تحت الشريط
+        // وبيتلاشى عند الليبل (ماركو ١٨/١٢). جوّه الكونتينر مش بره.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional(
+                  _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
+                  0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _items.length,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -1),
+                      radius: 1.15,
+                      colors: [
+                        V3.cyan.withValues(alpha: 0.26),
+                        V3.cyan.withValues(alpha: 0.07),
+                        V3.cyan.withValues(alpha: 0.0),
+                      ],
+                      stops: const [0.0, 0.55, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         // مؤشر واحد بيتحرك مع التاب المختار (٥ أقسام)
         Positioned(
           top: 7,

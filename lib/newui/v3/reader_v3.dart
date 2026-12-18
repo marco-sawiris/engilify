@@ -81,6 +81,15 @@ class V3Reader extends StatelessWidget {
     this.downloadProgress,
     this.offline = false,
     this.onDownload,
+    this.onPrevChapter,
+    this.onNextChapter,
+    this.onPrevVerse,
+    this.onNextVerse,
+    this.hasPrevChapter = true,
+    this.hasNextChapter = true,
+    this.playerCollapsed = false,
+    this.onPlayerCollapsed,
+    this.onOptions,
   });
 
   /// الأفعال (فاضي = العنصر مش بيتضغط).
@@ -133,6 +142,20 @@ class V3Reader extends StatelessWidget {
   final PageController? paraCtl;
   final int paraPage;
   final ValueChanged<int>? onParaPage;
+
+  /// صف التنقل في المشغل (ماركو ١٨/١٢): إصحاح السابق · آية السابقة · ▶ ·
+  /// آية التالية · الإصحاح التالي — تحت النص جنب المشغل مش فوقه.
+  final VoidCallback? onPrevChapter;
+  final VoidCallback? onNextChapter;
+  final VoidCallback? onPrevVerse;
+  final VoidCallback? onNextVerse;
+  final bool hasPrevChapter;
+  final bool hasNextChapter;
+  /// المشغل مطوي؟ (بار رفيع) — السحب لتحت يطوي ولفوق يفتح.
+  final bool playerCollapsed;
+  final ValueChanged<bool>? onPlayerCollapsed;
+  /// زر «خيارات»: بيفتح لوحة النص (حجم/وزن/لون/خلفية).
+  final VoidCallback? onOptions;
 
   /// زر التنزيل: نسبة التحميل الشغال، ومحمّل على الجهاز ولا لأ.
   final double? downloadProgress;
@@ -215,6 +238,271 @@ class V3Reader extends StatelessWidget {
     );
   }
 
+  /// زرار في صف التنقل: أيقونة في دايرة صغيرة وليبل تحتها (إصحاح / آية).
+  Widget _transportBtn(IconData icon, String label, VoidCallback? onTap) {
+    final dim = onTap == null;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      V3Pressable(
+        radius: 18,
+        onTap: onTap,
+        builder: (pressed) => Container(
+          width: 36,
+          height: 36,
+          decoration: V3Claude.shell(radius: 18, pressed: pressed),
+          child: Icon(icon,
+              size: 18,
+              color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
+        ),
+      ),
+      const SizedBox(height: 3),
+      Text(label,
+          style: V3.ui(9,
+              FontWeight.w700, dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink2)),
+    ]);
+  }
+
+  /// صف التنقل: إصحاح السابق · آية السابقة · ▶ · آية التالية · الإصحاح التالي.
+  Widget _transport() => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _transportBtn(Icons.chevron_left_rounded, 'إصحاح',
+              hasPrevChapter ? onPrevChapter : null),
+          _transportBtn(Icons.skip_previous_rounded, 'آية', onPrevVerse),
+          V3ClaudeRound(
+              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              size: 48,
+              on: playing,
+              onTap: onListen),
+          _transportBtn(Icons.skip_next_rounded, 'آية', onNextVerse),
+          _transportBtn(Icons.chevron_right_rounded, 'إصحاح',
+              hasNextChapter ? onNextChapter : null),
+        ],
+      );
+
+  Widget _progressRow() {
+    return Row(children: [
+      Expanded(
+        child: LayoutBuilder(
+          builder: (context, box) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: onSeek == null
+                ? null
+                : (d) => onSeek!(
+                    (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
+            child: SizedBox(
+              height: 16,
+              child: Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 4,
+                    backgroundColor: const Color(0xFF12325A),
+                    valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      if (onDownload != null) ...[
+        const SizedBox(width: 6),
+        V3Pressable(
+          radius: 14,
+          onTap: onDownload,
+          builder: (pressed) {
+            final dl = downloadProgress;
+            return Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration:
+                  V3Claude.shell(radius: 14, on: offline, pressed: pressed),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(
+                    dl != null
+                        ? Icons.downloading_rounded
+                        : (offline
+                            ? Icons.download_done_rounded
+                            : Icons.download_rounded),
+                    size: 14,
+                    color: offline ? V3.cyan : V3.ink2),
+                const SizedBox(width: 4),
+                Text(
+                    dl != null
+                        ? '${(dl * 100).round()}%'
+                        : (offline ? 'محمّل' : 'تحميل'),
+                    style: V3.ui(10, FontWeight.w700,
+                        offline ? V3.cyan : V3.ink2)),
+              ]),
+            );
+          },
+        ),
+      ],
+      const SizedBox(width: 6),
+      V3Pressable(
+        key: const ValueKey('player_options'),
+        radius: 14,
+        onTap: onOptions,
+        builder: (pressed) => Container(
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: V3Claude.shell(radius: 14, pressed: pressed),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.tune_rounded, size: 14, color: V3.ink2),
+            const SizedBox(width: 4),
+            Text('خيارات', style: V3.ui(10, FontWeight.w700, V3.ink2)),
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  /// شريط الصوت: ٢×٢ عشان الأربع قراء ما ياخدوش نص الشاشة.
+  Widget _voiceGrid() {
+    final list = _orderedVoices;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = (box.maxWidth - 8) / 2;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.start,
+          children: [
+            for (final v in list)
+              SizedBox(
+                width: w,
+                child: V3Pressable(
+                  onTap: onVoice == null ? null : () => onVoice!(v),
+                  builder: (pressed) {
+                    final sel = v == voice;
+                    return Container(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
+                      decoration:
+                          V3Claude.shell(radius: 15, on: sel, pressed: pressed),
+                      child: Row(children: [
+                        ReaderAvatar(name: v, size: 22),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(v,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: V3.ui(
+                                  11,
+                                  sel ? FontWeight.w700 : FontWeight.w500,
+                                  sel ? V3.cyan : V3.ink2)),
+                        ),
+                      ]),
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// المشغل مطوي: بار رفيع — تشغيل، الصوت، الوقت، وسهم يفتحه.
+  Widget _collapsedPlayer() => GestureDetector(
+        onVerticalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v < -140) onPlayerCollapsed?.call(false);
+        },
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+          decoration: V3Claude.row(radius: 18),
+          child: Row(children: [
+            V3ClaudeRound(
+                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                size: 34,
+                on: playing,
+                onTap: onListen),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                  voice == null ? 'استمع لهذا الأصحاح' : 'بصوت $voice',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: V3.ui(11.5, FontWeight.w700, V3.ink)),
+            ),
+            Text('\u2066$nowPos / $totalPos\u2069',
+                style: V3.ui(10, FontWeight.w600, V3.ink2)),
+            const SizedBox(width: 6),
+            V3Pressable(
+              key: const ValueKey('player_expand'),
+              radius: 14,
+              onTap: () => onPlayerCollapsed?.call(false),
+              builder: (pressed) => Container(
+                width: 30,
+                height: 26,
+                decoration: V3Claude.shell(radius: 13, pressed: pressed),
+                child: const Icon(Icons.keyboard_arrow_up_rounded,
+                    size: 16, color: V3.ink2),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  /// المشغل المفتوح: شريط الصوت + صف التنقل + التقدم و«خيارات».
+  Widget _player() {
+    if (playerCollapsed) return _collapsedPlayer();
+    return GestureDetector(
+      onVerticalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v > 140) onPlayerCollapsed?.call(true);
+      },
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+        decoration: V3Claude.row(radius: 18),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            V3Pressable(
+              key: const ValueKey('player_collapse'),
+              radius: 14,
+              onTap: () => onPlayerCollapsed?.call(true),
+              builder: (pressed) => Container(
+                width: 30,
+                height: 24,
+                decoration: V3Claude.shell(radius: 12, pressed: pressed),
+                child: const Icon(Icons.keyboard_arrow_down_rounded,
+                    size: 15, color: V3.ink2),
+              ),
+            ),
+            const Spacer(),
+            Text(
+                playing
+                    ? 'قيد التشغيل · \u2066$nowPos / $totalPos\u2069'
+                    : 'استمع لهذا الأصحاح',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+          ]),
+          if (voices.length > 1) ...[
+            const SizedBox(height: 6),
+            _voiceGrid(),
+          ],
+          if (voiceFallback)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('الصوت ده مش متاح للإصحاح ده',
+                    style: V3.ui(10, FontWeight.w500, V3.ink3)),
+              ),
+            ),
+          const SizedBox(height: 8),
+          _transport(),
+          const SizedBox(height: 6),
+          _progressRow(),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final page = Directionality(
@@ -225,7 +513,9 @@ class V3Reader extends StatelessWidget {
           bottom: false,
           child: Column(children: [
             Expanded(
-              child: (_mode == 1 || _mode == 2)
+              child: Stack(children: [
+                Positioned.fill(
+                  child: (_mode == 1 || _mode == 2)
                   ? Column(children: [
                       Padding(
                           padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
@@ -244,138 +534,33 @@ class V3Reader extends StatelessWidget {
                       bottomPad: voices.length > 1 ? 132 : 96,
                       children: [_header(context), _verseArea(context)],
                     ),
-            ),
-            if (selectedVerse != null) _verseBar(),
-            // مشغّل الصوت جوه نفس الصفحة: تشغيل/إيقاف + شريط تقدم + الوقت.
-            Container(
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              decoration: V3Claude.row(radius: 18),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (voices.length > 1) ...[
-                  // كل الأصوات ظاهرة كاملة في Wrap (مفيش قص في نص شريحة).
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.start,
-                      children: [
-                        for (final v in _orderedVoices)
-                          V3Pressable(
-                            onTap: onVoice == null ? null : () => onVoice!(v),
-                            builder: (p) {
-                              final sel = v == voice;
-                              return Container(
-                                padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-                                decoration: V3Claude.shell(
-                                    radius: 16, on: sel, pressed: p),
-                                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                  ReaderAvatar(name: v, size: 26),
-                                  const SizedBox(width: 8),
-                                  Text(v,
-                                      maxLines: 1,
-                                      style: V3.ui(12.5,
-                                          sel ? FontWeight.w700 : FontWeight.w500,
-                                          sel ? V3.cyan : V3.ink2)),
-                                ]),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (voiceFallback)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text('الصوت ده مش متاح للإصحاح ده',
-                            style: V3.ui(10, FontWeight.w500, V3.ink3)),
-                      ),
-                    ),
-                  const SizedBox(height: 8),
-                ],
-                Row(children: [
-                V3ClaudeRound(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    size: 40, on: playing, onTap: onListen),
-                // تنزيل الأصحاح للاستماع أوفلاين (المستضاف بس).
-                if (onDownload != null) ...[
-                  const SizedBox(width: 8),
-                  V3Pressable(
-                    onTap: onDownload,
-                    builder: (pressed) {
-                      final dl = downloadProgress;
-                      return Container(
-                        height: 34,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: V3Claude.shell(
-                            radius: 17, on: offline, pressed: pressed),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(
-                              dl != null
-                                  ? Icons.downloading_rounded
-                                  : (offline
-                                      ? Icons.download_done_rounded
-                                      : Icons.download_rounded),
-                              size: 16,
-                              color: offline ? V3.cyan : V3.ink2),
-                          const SizedBox(width: 6),
-                          Text(
-                              dl != null
-                                  ? '${(dl * 100).round()}%'
-                                  : (offline ? 'محمّل' : 'تحميل'),
-                              style: V3.ui(11, FontWeight.w700,
-                                  offline ? V3.cyan : V3.ink2)),
-                        ]),
-                      );
-                    },
-                  ),
-                ],
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                          playing
-                              ? 'قيد التشغيل · \u2066$nowPos / $totalPos\u2069'
-                              : 'استمع لهذا الأصحاح',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
-                      const SizedBox(height: 6),
-                      LayoutBuilder(
-                        builder: (context, box) => GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTapDown: onSeek == null
-                              ? null
-                              : (d) => onSeek!(
-                                  (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
-                          child: SizedBox(
-                            height: 16,
-                            child: Center(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(3),
-                                child: LinearProgressIndicator(
-                                  value: progress,
-                                  minHeight: 4,
-                                  backgroundColor: const Color(0xFF12325A),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation(V3.cyan),
-                                ),
-                              ),
-                            ),
-                          ),
+                ),
+                // تلاشي تحت مساحة القراية: السطر اللي بيطلع من تحت يتلاشى بدل
+                // ما يتقص نصه عند حافة الشريط (ماركو ١٨/١٢).
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 30,
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            V3.ground.withValues(alpha: 0),
+                            V3.ground,
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ]),
-              ]),
             ),
+            if (selectedVerse != null) _verseBar(),
+            _player(),
             V3Nav(active: navActive, onPick: onNav),
           ]),
         ),

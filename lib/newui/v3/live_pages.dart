@@ -1142,6 +1142,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   Duration _pos = Duration.zero;
   Duration _dur = Duration.zero;
   int _activeVerse = -1;
+  bool _playerCollapsed = false;
   List<int>? _estStarts;
   int _estKey = -1;
 
@@ -1611,6 +1612,23 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         child: const SizedBox.expand(),
       );
 
+  /// آية واحدة لقدام/لورا من المشغل (ماركو ١٨/١٢).
+  void _stepVerse(int d) {
+    final n = _verses.length;
+    if (n == 0) return;
+    final cur = _activeVerse < 0 ? 0 : _activeVerse;
+    final t = (cur + d).clamp(0, n - 1);
+    setState(() => _activeVerse = t);
+    final k = _verseKeysAll[t + 1] ?? _verseKeysAll[t];
+    final c = k?.currentContext;
+    if (c != null) {
+      Scrollable.ensureVisible(c,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          alignment: 0.5);
+    }
+  }
+
   Widget _reader(List<String> verses, Book book, bool marked, int durMs,
       {required bool paraOn, required String dlUrl, required double? dlProg}) {
     return V3Reader(
@@ -1671,6 +1689,18 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       downloadProgress: dlUrl.isEmpty ? null : dlProg,
       offline: _offline == true,
       onDownload: dlUrl.isEmpty ? null : _toggleDownload,
+      // صف التنقل في المشغل (ماركو ١٨/١٢): إصحاح/آية حوالين زرار التشغيل.
+      hasPrevChapter: _chapter > 1,
+      hasNextChapter: _chapter < book.chapterCount,
+      onPrevChapter: _chapter > 1 ? () => _go(_chapter - 1) : null,
+      onNextChapter:
+          _chapter < book.chapterCount ? () => _go(_chapter + 1) : null,
+      onPrevVerse: () => _stepVerse(-1),
+      onNextVerse: () => _stepVerse(1),
+      playerCollapsed: _playerCollapsed,
+      onPlayerCollapsed: (c) => setState(() => _playerCollapsed = c),
+      // مؤقت: نفس شيت الخط لحد ما لوحة «خيارات» (حجم/وزن/لون/خلفية) تخلص.
+      onOptions: () => showV3FontSheet(context),
     );
   }
 }

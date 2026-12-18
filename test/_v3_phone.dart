@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
 import 'package:engilify/newui/v3/reader_v3.dart';
+import 'package:engilify/newui/v3/v3.dart';
 import 'final_test.dart' show host;
 
 Future<void> loadFonts() async {
@@ -84,7 +85,7 @@ void main() {
   }
 
   Widget phoneReader(int mode, int active, Map<int, GlobalKey> keys,
-      ScrollController ctl, {int? selected}) {
+      ScrollController ctl, {int? selected, bool collapsed = false}) {
     final vs = Bible.books[39].chapters[0];
     return V3Reader(
       controller: ctl,
@@ -108,6 +109,12 @@ void main() {
       ],
       voice: 'د. عادل نصحي',
       navActive: 1,
+      onPrevChapter: () {},
+      onNextChapter: () {},
+      onPrevVerse: () {},
+      onNextVerse: () {},
+      onOptions: () {},
+      playerCollapsed: collapsed,
     );
   }
 
@@ -145,5 +152,45 @@ void main() {
     final r1 = keys[1]!.currentContext!.findRenderObject() as RenderBox;
     // ignore: avoid_print
     print('FOCUS v1.top=${r1.localToGlobal(Offset.zero).dy.toStringAsFixed(1)}');
+  });
+
+  testWidgets('phone_para', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    await shoot(t, phoneReader(2, 0, keys, ctl), 'phone_para', extraPumps: 10);
+  });
+
+  testWidgets('player_collapsed', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    await shoot(t, phoneReader(0, 0, keys, ctl, selected: 1, collapsed: true),
+        'player_collapsed');
+  });
+
+  testWidgets('nav_tabs', (t) async {
+    await shoot(
+        t,
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: V3.ground,
+            body: Center(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (var i = 0; i < 5; i++) V3Nav(active: i, onPick: (_) {}),
+              ]),
+            ),
+          ),
+        ),
+        'nav_tabs');
   });
 }
