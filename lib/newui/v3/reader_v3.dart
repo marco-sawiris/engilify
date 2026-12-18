@@ -512,14 +512,38 @@ class V3Reader extends StatelessWidget {
             controller: paraCtl,
             itemCount: paras.length,
             onPageChanged: onParaPage,
-            itemBuilder: (context, p) => SingleChildScrollView(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                decoration: V3.card(strong: true),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [for (final v in paras[p]) _verseTile(v)]),
-              ),
+            // الكارت بيملا المساحة الفاضية فوق شريط الصوت بالظبط، والنص بيسكرول
+            // جوّاه — فمفيش سطر بيتقص ورا الشريط (ماركو ١٨/١٢).
+            itemBuilder: (context, p) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: V3.card(strong: true),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(children: [
+                SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [for (final v in paras[p]) _verseTile(v)]),
+                ),
+                // تلاشي خفيف تحت الكارت: بيقول إن الفقرة بتكمل بالسحب جوّه الكارت.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 26,
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x000A1B33), Color(0xFF0A1B33)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
             ),
           ),
         ),
