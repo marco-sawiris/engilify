@@ -5,6 +5,19 @@ import 'v3.dart';
 
 /// قائمة الأسفار بالشكل الجديد: pill علوي، سيجمنت عهدين، وصفوف أسفار
 /// كل صف فيه اسم السفر وعدد الأصحاحات وزر اختيار بشكل كلود.
+/// إجمالي القراءة للكتاب كله — من [AppState.readChapters] نفسها.
+class V3ReadProgress {
+  final int otRead, otTotal, ntRead, ntTotal;
+  const V3ReadProgress({
+    required this.otRead,
+    required this.otTotal,
+    required this.ntRead,
+    required this.ntTotal,
+  });
+  int get read => otRead + ntRead;
+  int get total => otTotal + ntTotal;
+}
+
 class V3Books extends StatelessWidget {
   final String title;
   final String sub;
@@ -17,6 +30,9 @@ class V3Books extends StatelessWidget {
 
   /// إصحاحات مقروءة لكل سفر: اسم السفر → العدد (٠ = لسه ما اتقراش).
   final Map<String, int> read;
+
+  /// صف «تقدمك في الكتاب» فوق القايمة (زي القديم).
+  final V3ReadProgress? progress;
   final String searchHint;
 
   /// عرض الأسفار: list / compact (مستطيلات ٢ في السطر) / grid (٣) / squares (٤).
@@ -30,6 +46,7 @@ class V3Books extends StatelessWidget {
     this.tab = 1,
     this.readers = const {},
     this.read = const {},
+    this.progress,
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
     this.layout = 'list',
     this.onLayout,
@@ -95,6 +112,10 @@ class V3Books extends StatelessWidget {
                       onPick: onTab),
                   const SizedBox(height: 14),
                   _LayoutBar(layout: layout, onPick: onLayout),
+                  if (progress != null) ...[
+                    const SizedBox(height: 12),
+                    _ProgressCard(progress!),
+                  ],
                   const SizedBox(height: 12),
                   ..._booksBody(),
                 ],
@@ -297,6 +318,56 @@ class _BookRow extends StatelessWidget {
         if (readers.isNotEmpty) _ReaderBadges(readers),
         const SizedBox(width: 6),
         V3ClaudeRound(Icons.chevron_right_rounded, size: 30, onTap: onTap),
+      ]),
+    );
+  }
+}
+
+/// «تقدمك في الكتاب»: النسبة والشريط والتفصيل، زي الشاشة القديمة.
+class _ProgressCard extends StatelessWidget {
+  final V3ReadProgress p;
+  const _ProgressCard(this.p);
+
+  static String _pct(int a, int b) {
+    if (b == 0) return '0٪';
+    if (a > 0 && a * 100 < b) return 'أقل من 1٪';
+    return '${western('${(a * 100 / b).round()}')}٪';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = p.total == 0 ? 0.0 : p.read / p.total;
+    final detail = p.read == 0
+        ? 'العهد القديم ${_pct(p.otRead, p.otTotal)} · العهد الجديد ${_pct(p.ntRead, p.ntTotal)} · لسه ما بدأتش من ${western('${p.total}')} إصحاح'
+        : 'العهد القديم ${_pct(p.otRead, p.otTotal)} · العهد الجديد ${_pct(p.ntRead, p.ntTotal)} · اقرأت ${western('${p.read}')} من ${western('${p.total}')} إصحاح';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+      decoration: V3Claude.shell(radius: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(Icons.insights_rounded, size: 15, color: V3.cyan.withValues(alpha: 0.9)),
+          const SizedBox(width: 7),
+          Text('تقدمك في الكتاب', style: V3.ui(13, FontWeight.w700, V3.ink)),
+          const Spacer(),
+          Text(_pct(p.read, p.total),
+              textDirection: TextDirection.ltr,
+              style: V3.ui(13.5, FontWeight.w700, V3.cyan)),
+        ]),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: v,
+            minHeight: 5,
+            backgroundColor: V3.ink.withValues(alpha: 0.10),
+            valueColor: AlwaysStoppedAnimation(V3.cyan.withValues(alpha: 0.9)),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(detail,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
       ]),
     );
   }

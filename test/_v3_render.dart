@@ -2205,12 +2205,8 @@ void main() {
         'commentary_verse_psalm');
   });
   testWidgets('real_books_ot', (t) async {
-    await shoot(t, const V3BooksPage(tab: 0), 'real_books_ot', setup: () async {
-      // تقدم حقيقي بنفس دالة الشاشة (markRead): ٣ إصحاحات من التكوين.
-      for (var c = 1; c <= 3; c++) {
-        AppState.markRead(0, c);
-      }
-    });
+    // من غير أي علامة قراءة مزوّقة: الرندر على حالة القراءة الحقيقية.
+    await shoot(t, const V3BooksPage(tab: 0), 'real_books_ot');
   });
 
   testWidgets('real_books_deutero', (t) async {
