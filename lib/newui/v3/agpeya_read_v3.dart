@@ -199,7 +199,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     for (var t = 0; t < 40; t++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       if (!mounted) return;
-      if (!_p.isThis(widget.entryId) || !_p.playing.value) return;
+      if (!_p.isThis(widget.entryId)) return;
       _syncStarts();
       final st = _starts;
       final dur = _p.duration.value.inMilliseconds;
@@ -210,6 +210,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       // لو الصوت لسه في أول الصلاة أو بعيد عن الجزء المطلوب، ننقله.
       if (cur < target - 1500 || cur > target + 30000) {
         await _p.audio.seek(Duration(milliseconds: target));
+        // الشاشة والتظليل يمشوا مع الصوت من أول لحظة.
+        _p.position.value = Duration(milliseconds: target);
       }
       return;
     }

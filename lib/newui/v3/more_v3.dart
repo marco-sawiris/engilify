@@ -304,14 +304,19 @@ class V3Settings extends StatelessWidget {
         child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
       );
 
-  Widget _toggle(String t, bool v, {String? key}) => V3Pressable(
-        onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
-        builder: (p) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(children: [
-            Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-            V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
-          ]),
+  Widget _toggle(String t, bool v, {String? key}) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: V3Pressable(
+          onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
+          builder: (p) => Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: V3Claude.shell(radius: 16, pressed: p),
+            child: Row(children: [
+              Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
+              V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
+            ]),
+          ),
         ),
       );
 

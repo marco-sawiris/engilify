@@ -167,6 +167,7 @@ void main() {
   testWidgets('agpeya', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       final secs = (await AgpeyaContent.sections('agpeya-terce'))!;
       screen = V3Agpeya(rows: [
@@ -277,6 +278,7 @@ void main() {
   testWidgets('mangalia', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       final rows = <(IconData, String, String, int, bool)>[];
@@ -293,6 +295,7 @@ void main() {
   testWidgets('more', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       screen = V3More(
         bookmarkCount: AppState.bookmarks.length,
@@ -305,6 +308,7 @@ void main() {
   testWidgets('settings', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       final fs = AppState.fontScale.value;
       final bg = AppState.bgById(AppState.bgId.value);
@@ -323,6 +327,7 @@ void main() {
   testWidgets('about', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       var version = '';
       try {
@@ -340,6 +345,7 @@ void main() {
     late Widget screen;
     SharedPreferences.setMockInitialValues({});
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       screen = V3Bookmarks(items: [
@@ -352,6 +358,7 @@ void main() {
   testWidgets('stats', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       screen = V3Stats(
@@ -400,6 +407,7 @@ void main() {
   testWidgets('chapters', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       final bi = Bible.books.indexWhere((b) => b.name.contains('يوحنا'));
@@ -417,6 +425,7 @@ void main() {
     late Widget screen;
     SharedPreferences.setMockInitialValues({});
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       final m = ContentRegistry.byId('khulagy');
       screen = V3Module(
@@ -432,6 +441,7 @@ void main() {
   testWidgets('psalmody', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       final m = ContentRegistry.byId('psalmody');
       final cats = <(String, int, IconData)>[
@@ -447,6 +457,7 @@ void main() {
   testWidgets('synaxarium', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       final d = await DailyReadingsStore.forDate(DateTime(2026, 12, 16));
       screen = V3Synaxarium(
@@ -461,6 +472,7 @@ void main() {
   testWidgets('commentary', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       final all = await Commentary.chapter(42, 8);
@@ -480,6 +492,7 @@ void main() {
   testWidgets('highlights', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       // للعرض: نعلّم آيات حقيقية من النص عشان تبان حالة القائمة
@@ -500,6 +513,7 @@ void main() {
   testWidgets('progress', (t) async {
     late Widget screen;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       await Bible.load();
       var total = 0;
@@ -526,6 +540,7 @@ void main() {
     late Widget screen;
     SharedPreferences.setMockInitialValues({});
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
       await AppState.init();
       final raw = await rootBundle.loadString('assets/local_content/khulagy.json');
       final root = jsonDecode(raw) as Map<String, dynamic>;
@@ -626,6 +641,31 @@ void main() {
         const V3AgpeyaReadPage(
             entryId: 'agpeya-terce', title: 'صلاة الساعة الثالثة', startSection: 3),
         'agpeya_row_open');
+  });
+
+  // الأجبية: الجزء الواقف عليه المستخدم ليه بداية غير الصفر، والمشغّل بيحترمها.
+  test('agpeya_start_target', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    await AppState.init();
+    await AgpeyaTimings.load();
+    final secs = (await AgpeyaContent.sections('agpeya-terce'))!;
+    expect(secs.length, greaterThan(6));
+    // مدة حقيقية تقريبية للساعة (٢٠ دقيقة) — الحساب التناسبي مع طول النص.
+    final starts = AgpeyaTimings.estimateStarts(
+        [for (final s in secs) s.paragraphs.join().length], 20 * 60 * 1000);
+    expect(starts, isNotNull);
+    // الجزء السادس (اللي المستخدم واقف عليه) بعيد عن أول الصلاة.
+    // ignore: avoid_print
+    print('STARTS=${starts!.take(9).toList()}');
+    expect(starts[5], greaterThan(60000));
+    // المشغّل بيبدأ من الطلب لو الطلب جوه المدة.
+    expect(
+        agpeyaPlayTarget(
+            saved: 0, offset: 0, total: 20 * 60 * 1000, requested: starts[5]),
+        starts[5]);
+    // من غير طلب: بيرجع للمحفوظ (السلوك القديم).
+    expect(agpeyaPlayTarget(saved: 0, offset: 0, total: 20 * 60 * 1000), 0);
   });
 
   // فتح القارئ على آية جاية من نتيجة بحث (يوحنا ٨:٣١).

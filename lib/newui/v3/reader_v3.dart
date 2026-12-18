@@ -446,10 +446,10 @@ class V3Reader extends StatelessWidget {
   /// آية واحدة: رقمها على اليمين والنص بعدّه، بالتلوين والاختيار والآية
   /// اللي الصوت واقف عليها.
   Widget _verseTile(int v) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return V3Pressable(
+      radius: 12,
       onTap: onVerseTap == null ? null : () => onVerseTap!(v),
-      child: AnimatedContainer(
+      builder: (pressed) => AnimatedContainer(
         key: verseKeys[v],
         duration: const Duration(milliseconds: 220),
         margin: const EdgeInsets.only(bottom: 12),
@@ -457,9 +457,12 @@ class V3Reader extends StatelessWidget {
         decoration: BoxDecoration(
           color: _tileTint(v),
           borderRadius: BorderRadius.circular(12),
+          // عند الضغط: نفس مادة كلود (حافة بيضا حادة) على البلاطة نفسها.
           border: Border.all(
-            color: _tileBorder(v),
-            width: selectedVerse == v ? 1.4 : 1.0,
+            color: pressed
+                ? Colors.white.withValues(alpha: 0.82)
+                : _tileBorder(v),
+            width: pressed ? 1.2 : (selectedVerse == v ? 1.4 : 1.0),
           ),
         ),
         // الرقم في أول الآية على اليمين (زي المطبوع)، والنص بعدّه.
@@ -486,7 +489,7 @@ class V3Reader extends StatelessWidget {
             ),
           ],
         ),
-      ),
+        ),
     );
   }
 

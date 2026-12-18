@@ -349,12 +349,11 @@ class V3Katameros extends StatelessWidget {
                           V3Pressable(
                             onTap: onReading == null ? null : () => onReading!(r.$2),
                             builder: (p) => Container(
-                              padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                    bottom: BorderSide(
-                                        color: V3.ink3.withValues(alpha: 0.12))),
-                              ),
+                              margin: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                              // صفوف القراءات بتاخد مادة كلود زي أي عنصر بيتداس.
+                              decoration:
+                                  V3Claude.shell(radius: 14, pressed: p),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
