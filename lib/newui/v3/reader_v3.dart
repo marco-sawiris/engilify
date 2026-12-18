@@ -841,7 +841,16 @@ class V3Reader extends StatelessWidget {
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 10),
-              decoration: V3.card(strong: true),
+              // لو في خلفية صورة: الكارت شفاف عشان النص يقرا على الصورة نفسها
+              // زي الشاشة القديمة (BgBackdrop حوالين الـScaffold كله، من غير كارت).
+              decoration: transparentBg
+                  ? BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.03),
+                      borderRadius: BorderRadius.circular(V3.rCard),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.10)),
+                    )
+                  : V3.card(strong: true),
               clipBehavior: Clip.antiAlias,
               child: Stack(children: [
                 AnimatedSwitcher(
@@ -890,7 +899,16 @@ class V3Reader extends StatelessWidget {
             // جوّاه — فمفيش سطر بيتقص ورا الشريط (ماركو ١٨/١٢).
             itemBuilder: (context, p) => Container(
               margin: const EdgeInsets.only(bottom: 10),
-              decoration: V3.card(strong: true),
+              // لو في خلفية صورة: الكارت شفاف عشان النص يقرا على الصورة نفسها
+              // زي الشاشة القديمة (BgBackdrop حوالين الـScaffold كله، من غير كارت).
+              decoration: transparentBg
+                  ? BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.03),
+                      borderRadius: BorderRadius.circular(V3.rCard),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.10)),
+                    )
+                  : V3.card(strong: true),
               clipBehavior: Clip.antiAlias,
               child: Stack(children: [
                 SingleChildScrollView(
@@ -925,7 +943,14 @@ class V3Reader extends StatelessWidget {
     }
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: V3.card(strong: true),
+      // نفس قاعدة الخلفية: النص بيقرا على الصورة نفسها زي الشاشة القديمة.
+      decoration: transparentBg
+          ? BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.03),
+              borderRadius: BorderRadius.circular(V3.rCard),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            )
+          : V3.card(strong: true),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

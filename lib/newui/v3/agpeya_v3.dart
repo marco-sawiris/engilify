@@ -9,8 +9,24 @@ class V3Agpeya extends StatelessWidget {
   final int selectedHour;
   final String hourTitle;
   final String hourSub;
+
+  /// شرائح تحت عنوان الساعة: «دلوقتي» / «آخر ما فتحت».
+  final List<String> hourBadges;
+
+  /// سطر توضيحي تحت الشرائح (زي «تسجيل واحد بيبدأ بالغروب وبعده النوم»).
+  final String hourNote;
   final String fullDuration;
   final List<(String, String, int)> rows; // (عنوان، سطر تحت، نوع الأيقونة: 0 تشغيل، 1 سهم، 2 موجة)
+
+  /// صف الصلاة اللي وقتها دلوقتي (شريحة «دلوقتي») — -1 = مفيش.
+  final int nowRow;
+
+  /// صف آخر صلاة اتفتحت (سطر «آخر ما فتحت») — -1 = مفيش.
+  final int lastRow;
+
+  /// ملاحظات تحت الصفوف: فهرس الصف → السطر (زي «تسجيل واحد بيبدأ بالغروب
+  /// وبعده النوم»).
+  final Map<int, String> notes;
   final bool playing;
   final String nowPos;
   final String totalPos;
@@ -36,6 +52,8 @@ class V3Agpeya extends StatelessWidget {
     this.selectedHour = 1,
     this.hourTitle = 'صلاة الساعة الثالثة',
     this.hourSub = 'تذكار حلول الروح القدس · 18 دقيقة',
+    this.hourBadges = const [],
+    this.hourNote = '',
     this.fullDuration = '18:24',
     this.rows = const [],
     this.playing = true,
@@ -43,6 +61,9 @@ class V3Agpeya extends StatelessWidget {
     this.totalPos = '18:24',
     this.progress = 0.23,
     this.reader = '',
+    this.nowRow = -1,
+    this.lastRow = -1,
+    this.notes = const {},
     this.onReader,
     this.onBack,
     this.onHour,
@@ -54,6 +75,18 @@ class V3Agpeya extends StatelessWidget {
     this.navActive = 2,
     this.onNav,
   });
+
+  /// شريحة صغيرة تحت عنوان الصلاة.
+  Widget _badge(String text, Color color, {bool strong = false}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: strong ? 0.16 : 0.08),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: color.withValues(alpha: strong ? 0.5 : 0.25)),
+        ),
+        child: Text(text,
+            style: V3.ui(9.5, strong ? FontWeight.w800 : FontWeight.w600, color)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +139,21 @@ class V3Agpeya extends StatelessWidget {
                       Text(hourTitle, style: V3.ui(21, FontWeight.w800, V3.ink)),
                       const SizedBox(height: 6),
                       Text(hourSub, style: V3.ui(11.5, FontWeight.w500, V3.ink2)),
+                      if (hourBadges.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Wrap(spacing: 6, runSpacing: 4, children: [
+                            for (final b in hourBadges)
+                              _badge(b, V3.cyan, strong: b == 'دلوقتي'),
+                          ]),
+                        ),
+                      if (hourNote.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Text(western(hourNote),
+                              textAlign: TextAlign.center,
+                              style: V3.ui(10.5, FontWeight.w500, V3.cyan)),
+                        ),
                       if (reader.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Center(
@@ -163,6 +211,19 @@ class V3Agpeya extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                            if (ri == nowRow || ri == lastRow || notes[ri] != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Wrap(spacing: 6, runSpacing: 4, children: [
+                                  if (ri == nowRow)
+                                    _badge('دلوقتي', V3.cyan, strong: true),
+                                  if (ri == lastRow)
+                                    _badge('آخر ما فتحت', V3.cyan),
+                                  if (notes[ri] != null)
+                                    Text(western(notes[ri]!),
+                                        style: V3.ui(10, FontWeight.w500, V3.cyan)),
+                                ]),
+                              ),
                           ]),
                         ),
                         const SizedBox(width: 10),

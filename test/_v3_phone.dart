@@ -307,6 +307,8 @@ void main() {
   testWidgets('bg_dim', (t) async {
     late Map<int, GlobalKey> keys;
     await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      await AppState.init();
       await Bible.load();
       final vs = Bible.books[39].chapters[0];
       keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};

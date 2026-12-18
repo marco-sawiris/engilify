@@ -389,7 +389,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                     const SizedBox(height: 6),
                     Row(children: [
-                      _chapBtn('نسخ الأصحاح', Icons.copy_all_rounded, _copyChapter),
+                      _chapBtn('نسخ الأصحاح', Icons.copy_rounded, _copyChapter),
                       const SizedBox(width: 8),
                       _chapBtn('الآيات الملونة', Icons.format_color_fill_rounded,
                           _openHighlights),

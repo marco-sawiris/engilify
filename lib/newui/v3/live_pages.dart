@@ -290,6 +290,30 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
 
   String? _urlFor(String entry) => agpeyaUrlFor(_reader, entry);
 
+  /// الصلاة اللي وقتها دلوقتي (نفس جدول الشاشة القديمة بالحرف).
+  static const _hourOf = {
+    'agpeya-night1': 0,
+    'agpeya-prime': 6,
+    'agpeya-terce': 9,
+    'agpeya-sext': 12,
+    'agpeya-none': 15,
+    'agpeya-vespers': 18,
+    'agpeya-compline': 21,
+  };
+
+  static String _nowHourId() {
+    final h = DateTime.now().hour;
+    var best = 'agpeya-night1';
+    var bestHour = -1;
+    _hourOf.forEach((id, hr) {
+      if (hr <= h && hr > bestHour) {
+        bestHour = hr;
+        best = id;
+      }
+    });
+    return best;
+  }
+
   /// قايمة روابط الساعات للقارئ الحالي — نفس اللي الشاشة القديمة كانت بتظبطها.
   void _syncLinks() {
     _p.readerName = _reader;
@@ -345,6 +369,12 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
               : (_agpeyaEntry(_ids[_hour])?.subtitle ??
                   arCount(_rows.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزء')),
           fullDuration: dur.inMilliseconds > 0 ? ltr(_mmss(dur)) : '',
+          hourBadges: [
+            if (_ids[_hour] == _nowHourId()) 'دلوقتي',
+            if (_ids[_hour] == (ContentStore.lastEntry('agpeya') ?? ''))
+              'آخر ما فتحت',
+          ],
+          hourNote: kAgpeyaCombinedNote[_ids[_hour]] ?? '',
           reader: _reader,
           onReader: _openReaderSheet,
           rows: _rows,
