@@ -1774,7 +1774,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       allVersesActive: _wholePsalmActive,
       verseKeys: _verseKeysAll,
       controller: _readerScroll,
-      onVerseTap: (v) => setState(() => _selVerse = _selVerse == v ? null : v),
+      // الشريط (تلوين/تفسير/نسخ/مشاركة) مش بيظهر غير بالضغط المطوّل (ماركو ١٩/١٢).
+      onVerseTap: (v) => setState(() => _selVerse = null),
       // شريط الآية بيطلع بالضغط الطويل بس، وأي ضغطة بره بتقفله (ماركو ١٨/١٢).
       onVerseLongPress: (v) => setState(() => _selVerse = v),
       onClearVerse: () {

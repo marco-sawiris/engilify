@@ -120,11 +120,16 @@ class V3Player extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(western(q.$1),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: V3.ui(12.5, FontWeight.w600,
-                                  q.$3 ? V3.cyan : V3.ink)),
+                          // اسم القارئ لازم يبان كامل («الكتاب المقدس الدرامي»
+                          // كان بيتقصّ)، فبيتصغّر بدل ما يتقص.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(western(q.$1),
+                                maxLines: 1,
+                                style: V3.ui(12.5, FontWeight.w600,
+                                    q.$3 ? V3.cyan : V3.ink)),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Text(isolateDigits(q.$2), style: V3.ui(10, FontWeight.w500, V3.ink3)),

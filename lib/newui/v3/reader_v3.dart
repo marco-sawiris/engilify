@@ -422,13 +422,18 @@ class V3Reader extends StatelessWidget {
                         ReaderAvatar(name: v, size: 22),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(v,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: V3.ui(
-                                  11,
-                                  sel ? FontWeight.w700 : FontWeight.w500,
-                                  sel ? V3.cyan : V3.ink2)),
+                          // اسم القارئ يبان كامل — بيتصغّر بدل ما يتقص
+                          // («الكتاب المقدس الدرامي» كان بيطلع «…الدرا»).
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(v,
+                                maxLines: 1,
+                                style: V3.ui(
+                                    11,
+                                    sel ? FontWeight.w700 : FontWeight.w500,
+                                    sel ? V3.cyan : V3.ink2)),
+                          ),
                         ),
                       ]),
                     );
@@ -493,7 +498,8 @@ class V3Reader extends StatelessWidget {
         if (v > 140) onPlayerCollapsed?.call(true);
       },
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        // فاصل بين الآيات وقايمة القرّاء — الآيات كانت بتلزق في حدها (ماركو ١٩/١٢).
+        margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
         decoration: V3Claude.row(radius: 18),
         child: Column(mainAxisSize: MainAxisSize.min, children: [

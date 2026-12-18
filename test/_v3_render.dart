@@ -103,6 +103,7 @@ void main() {
       Key? tapKey,
       int tapTimes = 1,
       double scrollBy = 0,
+      Offset? longPressAt,
       int waitMs = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -148,6 +149,13 @@ void main() {
       await tester.pump();
       await tester.runAsync(
           () => Future<void>.delayed(Duration(milliseconds: waitMs == 0 ? 700 : waitMs)));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    if (longPressAt != null) {
+      await tester.longPressAt(longPressAt);
+      await tester.pump();
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 500)));
       await tester.pump(const Duration(milliseconds: 400));
     }
     if (scrollBy > 0) {
@@ -684,6 +692,27 @@ void main() {
     await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8, startVerse: 31),
         'reader_verse_jump',
         extraPumps: 60);
+  });
+
+  testWidgets('real_reader_open', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8),
+        'real_reader_open',
+        extraPumps: 40);
+  });
+
+  testWidgets('real_reader_options', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8),
+        'real_reader_options',
+        extraPumps: 40,
+        tap: 'خيارات',
+        waitMs: 900);
+  });
+
+  testWidgets('real_reader_longpress', (t) async {
+    await shoot(t, const V3ReaderPage(bookIndex: 42, chapter: 8),
+        'real_reader_longpress',
+        extraPumps: 40,
+        longPressAt: const Offset(180, 430));
   });
 
   testWidgets('live_readings', (t) async {

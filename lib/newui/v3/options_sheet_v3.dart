@@ -131,8 +131,9 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
               ),
               // لو الشاشة أقصر من اللوحة، بتسكرول بدل ما تفيض.
               child: ConstrainedBox(
+                // الشيت ميفضلش يغطي النص اللي فوقه (ماركو ١٩/١٢).
                 constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.9),
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.52),
                 child: SingleChildScrollView(
                   child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -275,45 +276,22 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   const SizedBox(height: 10),
                   Text('الخط', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                   const SizedBox(height: 6),
+                  // صفين × ٣ (ماركو ١٩/١٢): مش ٦ فوق بعض.
                   Column(children: [
-                    for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                    for (var row = 0;
+                        row < (AppState.scriptureFonts.length / 3).ceil();
+                        row++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
-                        child: V3Pressable(
-                          key: ValueKey('style_$i'),
-                          radius: 14,
-                          onTap: () =>
-                              AppState.setFontFamily(AppState.scriptureFonts[i].id),
-                          builder: (pressed) {
-                            final f = AppState.scriptureFonts[i];
-                            final on = f.id == font.id;
-                            return Container(
-                              height: 34,
-                              width: double.infinity,
-                              alignment: Alignment.center,
-                              decoration: V3Claude.shell(
-                                  radius: 14, on: on, pressed: pressed),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 8),
-                                  child: Text(
-                                    _styleNames[
-                                        i.clamp(0, _styleNames.length - 1)],
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      fontFamily: f.family,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: on ? V3.cyan : V3.ink2,
-                                    ),
-                                  ),
-                                ),
+                        child: Row(children: [
+                          for (var k = 0; k < 3; k++)
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(left: k == 2 ? 0 : 6),
+                                child: _styleCell(row * 3 + k, font),
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                        ]),
                       ),
                   ]),
                   const SizedBox(height: 10),
@@ -460,6 +438,39 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           if (has)
             const Icon(Icons.chevron_left_rounded, size: 18, color: Colors.white38),
         ]),
+      ),
+    );
+  }
+
+  /// خلية نمط واحدة: الاسم بخط النمط نفسه، بتتظبط بالحجم لو ما دخلتش.
+  Widget _styleCell(int i, dynamic font) {
+    if (i >= AppState.scriptureFonts.length) return const SizedBox.shrink();
+    final f = AppState.scriptureFonts[i];
+    final on = f.id == font.id;
+    return V3Pressable(
+      key: ValueKey('style_$i'),
+      radius: 14,
+      onTap: () => AppState.setFontFamily(f.id),
+      builder: (pressed) => Container(
+        height: 34,
+        alignment: Alignment.center,
+        decoration: V3Claude.shell(radius: 14, on: on, pressed: pressed),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              _styleNames[i.clamp(0, _styleNames.length - 1)],
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: f.family,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: on ? V3.cyan : V3.ink2,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
