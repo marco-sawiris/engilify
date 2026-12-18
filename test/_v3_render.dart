@@ -101,6 +101,8 @@ void main() {
       int settleMs = 400,
       String? tap,
       Key? tapKey,
+      int tapTimes = 1,
+      double scrollBy = 0,
       int waitMs = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -133,8 +135,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
     if (tapKey != null) {
-      await tester.tap(find.byKey(tapKey), warnIfMissed: false);
-      await tester.pump();
+      for (var k = 0; k < tapTimes; k++) {
+        await tester.tap(find.byKey(tapKey), warnIfMissed: false);
+        await tester.pump();
+      }
       await tester.runAsync(
           () => Future<void>.delayed(Duration(milliseconds: waitMs == 0 ? 700 : waitMs)));
       await tester.pump(const Duration(milliseconds: 400));
@@ -145,6 +149,12 @@ void main() {
       await tester.runAsync(
           () => Future<void>.delayed(Duration(milliseconds: waitMs == 0 ? 700 : waitMs)));
       await tester.pump(const Duration(milliseconds: 400));
+    }
+    if (scrollBy > 0) {
+      await tester.drag(find.byType(Scrollable).first, Offset(0, -scrollBy));
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+      await tester.pump(const Duration(milliseconds: 300));
     }
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
@@ -762,6 +772,124 @@ void main() {
       ),
     );
     await shoot(t, screen, 'debug_underline');
+  });
+
+  // عدّاد كِيريي إِيليسونُ: ٤١ في الأول، وآخر سطر على ٢ بعد ١٣ ضغطة.
+  testWidgets('kyrie_counter', (t) async {
+    await shoot(
+        t,
+        const V3AgpeyaReadPage(
+            entryId: 'agpeya-prime', title: 'صلاة باكر', startSection: 33),
+        'kyrie_41',
+        scrollBy: 300);
+  });
+
+  testWidgets('kyrie_counter_end', (t) async {
+    await shoot(
+        t,
+        const V3AgpeyaReadPage(
+            entryId: 'agpeya-prime', title: 'صلاة باكر', startSection: 33),
+        'kyrie_2',
+        tapKey: const ValueKey('kyrie_counter'),
+        tapTimes: 13,
+        scrollBy: 300);
+  });
+
+  // طريقة العرض: نص كامل / تركيز / فقرة — من نفس ودجت القارئ الحقيقي.
+  ScrollController? _modeCtl;
+  Map<int, GlobalKey> _modeKeys = {};
+  Widget _readerMode(int mode, int active) {
+    final vs = Bible.books[42].chapters[7];
+    final keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    _modeCtl = ScrollController();
+    _modeKeys = keys;
+    return V3Reader(
+      controller: _modeCtl,
+      verseKeys: keys,
+      book: 'يوحنا',
+      chapter: 8,
+      chapters: 21,
+      verses: vs,
+      mode: mode,
+      activeVerse: active,
+      playing: true,
+      nowPos: '02:41',
+      totalPos: '06:08',
+      progress: 0.44,
+      voices: const ['د. عادل نصحي', 'برسوم القمص إسحق', 'الكتاب المقدس الدرامي', 'الترجمة العربية الجديدة'],
+      voice: 'الترجمة العربية الجديدة',
+      navActive: 1,
+    );
+  }
+
+  Widget _modeReader(int mode, int active, Map<int, GlobalKey> keys,
+          ScrollController ctl) {
+    final vs = Bible.books[42].chapters[7];
+    return V3Reader(
+      controller: ctl,
+      verseKeys: keys,
+      book: 'يوحنا',
+      chapter: 8,
+      chapters: 21,
+      verses: vs,
+      mode: mode,
+      activeVerse: active,
+      playing: true,
+      nowPos: '02:41',
+      totalPos: '06:08',
+      progress: 0.44,
+      voices: const [
+        'د. عادل نصحي',
+        'برسوم القمص إسحق',
+        'الكتاب المقدس الدرامي',
+        'الترجمة العربية الجديدة'
+      ],
+      voice: 'الترجمة العربية الجديدة',
+      navActive: 1,
+    );
+  }
+
+  testWidgets('mode_full', (t) async {
+    // وضع «نص كامل»: الآية اللي بتتقرأ مظللة وثابتة في نص الشاشة.
+    // الرندر بياخد إزاحة التمرير اللي كود القارئ نفسه بيحسبها، وبيبدأ بيها
+    // من أول فريم (الـgolden بيلتقط أول فريم، فالتمرير اللي بعد الفريم مش بيظهر).
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[42].chapters[7];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl1 = ScrollController();
+    await shoot(t, _modeReader(0, 6, keys, ctl1), 'mode_full_calc', settleMs: 700);
+    final off = ctl1.offset;
+    // ignore: avoid_print
+    print('AUTO CENTER OFFSET=$off');
+    final keys2 = {for (final k in keys.keys) k: GlobalKey()};
+    final ctl2 = ScrollController(initialScrollOffset: off);
+    await shoot(t, _modeReader(0, 6, keys2, ctl2), 'mode_full', settleMs: 700);
+  });
+
+  testWidgets('mode_focus', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await Bible.load();
+      screen = _readerMode(1, 6);
+    });
+    await shoot(t, screen, 'mode_focus', settleMs: 700, extraPumps: 10);
+  });
+
+  testWidgets('mode_para', (t) async {
+    late Widget screen;
+    await t.runAsync(() async {
+      await Bible.load();
+      screen = _readerMode(2, 6);
+    });
+    await shoot(t, screen, 'mode_para', settleMs: 700, extraPumps: 10);
+  });
+
+  testWidgets('settings_modes', (t) async {
+    await shoot(t, const V3SettingsPage(), 'settings_modes',
+        setup: () async => AppState.setDisplayMode(0));
   });
 
   testWidgets('live_agpeya_read', (t) async {

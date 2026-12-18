@@ -182,6 +182,8 @@ class AppState {
 
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
   static final tashkeel = ValueNotifier<bool>(true);
+  /// طريقة عرض القارئ: 0 = نص كامل، 1 = تركيز، 2 = فقرة.
+  static final displayMode = ValueNotifier<int>(0);
   static final focusMode = ValueNotifier<bool>(false);
 
   /// القارئ المختار لصوت الكتاب المقدس (اسم القارئ زي ما هو في tracks).
@@ -294,8 +296,19 @@ class AppState {
     verseWeightValue.value = prefs.getInt('verse_weight');
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
     bibleVoice.value = prefs.getString('bible_voice') ?? '';
-    focusMode.value = prefs.getBool('focus_mode') ?? false;
-    paraMode.value = prefs.getBool('para_mode') ?? false;
+    // طريقة العرض: المفتاح الجديد، ولو مش موجود بنشتقها من المفتاحين القديمين.
+    final dm = prefs.getInt('display_mode');
+    if (dm != null) {
+      displayMode.value = dm.clamp(0, 2);
+    } else if (prefs.getBool('para_mode') ?? false) {
+      displayMode.value = 2;
+    } else if (prefs.getBool('focus_mode') ?? false) {
+      displayMode.value = 1;
+    } else {
+      displayMode.value = 0;
+    }
+    focusMode.value = displayMode.value == 1;
+    paraMode.value = displayMode.value == 2;
     bgDim.value = (prefs.getInt('bg_dim') ?? 0).clamp(0, 3);
     bgTint.value = (prefs.getInt('bg_tint') ?? 0).clamp(0, 1);
     fontWeightStep.value = prefs.getInt('font_weight_grade') ?? 0;
@@ -473,15 +486,20 @@ class AppState {
     prefs.setInt('bg_tint', v);
   }
 
-  static void setFocusMode(bool v) {
-    focusMode.value = v;
-    prefs.setBool('focus_mode', v);
+  static void setDisplayMode(int v) {
+    final m = v.clamp(0, 2);
+    displayMode.value = m;
+    // التوافق مع الشاشات القديمة اللي لسه بتقرا المفتاحين.
+    focusMode.value = m == 1;
+    paraMode.value = m == 2;
+    prefs.setInt('display_mode', m);
   }
 
-  static void setParaMode(bool v) {
-    paraMode.value = v;
-    prefs.setBool('para_mode', v);
-  }
+  static void setFocusMode(bool v) =>
+      setDisplayMode(v ? 1 : (paraMode.value ? 2 : 0));
+
+  static void setParaMode(bool v) =>
+      setDisplayMode(v ? 2 : (focusMode.value ? 1 : 0));
 
   static void setBibleVoice(String v) {
     bibleVoice.value = v;

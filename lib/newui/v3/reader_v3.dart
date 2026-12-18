@@ -71,6 +71,8 @@ class V3Reader extends StatelessWidget {
     this.controller,
     this.allVersesActive = false,
     this.focus = false,
+    this.mode = -1,
+    this.paraStart,
     this.para = false,
     this.paraCtl,
     this.paraPage = 0,
@@ -121,6 +123,10 @@ class V3Reader extends StatelessWidget {
   /// وضع التركيز: النص في وسط الشاشة والكارت شفاف عشان الخلفية تبان.
   final bool focus;
 
+  /// طريقة العرض: 0 = نص كامل، 1 = تركيز، 2 = فقرة. -1 = حسب focus/para.
+  final int mode;
+  /// بداية نافذة الفقرات لما المستخدم بيسحب بنفسه (null = تتبع الصوت).
+  final int? paraStart;
   /// فقرة واحدة في المرة: PageView بفقرة لكل صفحة.
   final bool para;
   final PageController? paraCtl;
@@ -193,7 +199,7 @@ class V3Reader extends StatelessWidget {
           bottom: false,
           child: Column(children: [
             Expanded(
-              child: para
+              child: (_mode == 1 || _mode == 2)
                   ? Column(children: [
                       Padding(
                           padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
@@ -205,14 +211,12 @@ class V3Reader extends StatelessWidget {
                         ),
                       ),
                     ])
-                  : ListView(
+                  : _AutoCenterList(
                       controller: controller,
-                      padding: EdgeInsets.fromLTRB(
-                          18, 4, 18, voices.length > 1 ? 132 : 96),
-                      children: [
-                        _header(context),
-                        _verseArea(context),
-                      ],
+                      activeVerse: activeVerse,
+                      keys: verseKeys,
+                      bottomPad: voices.length > 1 ? 132 : 96,
+                      children: [_header(context), _verseArea(context)],
                     ),
             ),
             if (selectedVerse != null) _verseBar(),
@@ -495,8 +499,117 @@ class V3Reader extends StatelessWidget {
 
   List<List<int>> get _paras => v3Paragraphs(verses);
 
-  /// كارت النص: كل الآيات، أو فقرة واحدة في المرة، مع وضع التركيز.
+  int get _mode => mode >= 0 ? mode : (para ? 2 : (focus ? 1 : 0));
+
+  /// تلاشي فوق وتحت: بيقول إن في نص مخفي بره النافذة.
+  Widget _fadeEdge({required bool top}) => Positioned(
+        left: 0,
+        right: 0,
+        top: top ? 0 : null,
+        bottom: top ? null : 0,
+        height: 28,
+        child: IgnorePointer(
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+                end: top ? Alignment.bottomCenter : Alignment.topCenter,
+                colors: const [Color(0xFF0A1B33), Color(0x000A1B33)],
+              ),
+            ),
+          ),
+        ),
+      );
+
+  /// كارت النص: كل الآيات، أو نافذة تركيز، أو نافذة فقرات.
   Widget _verseArea(BuildContext context) {
+    if (_mode == 1) {
+      // تركيز: الآية اللي بتتقرأ في النص + اللي قبلها واللي بعدها، والباقي مخفي.
+      final total = verses.length;
+      final active = activeVerse >= 0 ? (activeVerse + 1).clamp(1, total) : 1;
+      final from = (active - 1).clamp(1, total);
+      final to = (active + 1).clamp(1, total);
+      return LayoutBuilder(
+        builder: (context, box) => _AutoCenterList(
+          activeVerse: activeVerse,
+          keys: verseKeys,
+          bottomPad: 8,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var v = from; v <= to; v++) _verseTile(v),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_mode == 2) {
+      final paras = _paras;
+      var start = paraStart ?? 0;
+      if (paraStart == null && activeVerse >= 0) {
+        for (var i = 0; i < paras.length; i++) {
+          if (paras[i].contains(activeVerse + 1)) {
+            start = i;
+            break;
+          }
+        }
+      }
+      start = start.clamp(0, paras.length - 1);
+      final end = (start + 3).clamp(start + 1, paras.length);
+      final win = [for (var i = start; i < end; i++) i];
+      return Column(children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+              'فقرات ${isolateDigits('${start + 1}')}–${isolateDigits('${end}')} من ${isolateDigits('${paras.length}')}',
+              style: V3.ui(11, FontWeight.w700, V3.ink3)),
+        ),
+        Expanded(
+          child: GestureDetector(
+            // السحب الأفقي بين الفقرات لسه شغال (ماركو طلبه يفضل).
+            onHorizontalDragEnd: (d) {
+              final v = d.primaryVelocity ?? 0;
+              if (v < -180) onParaPage?.call((start + 1).clamp(0, paras.length - 1));
+              if (v > 180) onParaPage?.call((start - 1).clamp(0, paras.length - 1));
+            },
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: V3.card(strong: true),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  switchInCurve: Curves.easeOutCubic,
+                  transitionBuilder: (child, anim) => SlideTransition(
+                    position: Tween<Offset>(
+                            begin: const Offset(0, 0.18), end: Offset.zero)
+                        .animate(anim),
+                    child: FadeTransition(opacity: anim, child: child),
+                  ),
+                  child: SingleChildScrollView(
+                    key: ValueKey(start),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final p in win)
+                            for (final v in paras[p]) _verseTile(v),
+                        ]),
+                  ),
+                ),
+                _fadeEdge(top: false),
+              ]),
+            ),
+          ),
+        ),
+      ]);
+    }
     if (para) {
       final paras = _paras;
       final page = paraPage.clamp(0, paras.length - 1);
@@ -549,34 +662,80 @@ class V3Reader extends StatelessWidget {
         ),
       ]);
     }
-    return Padding(
-      padding: EdgeInsets.symmetric(
-          vertical: focus ? MediaQuery.sizeOf(context).height * 0.12 : 0),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        // في وضع التركيز الكارت شفاف عشان خلفية التطبيق تبان.
-        decoration: focus
-            ? BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.transparent),
-              )
-            : V3.card(strong: true),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!focus)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text('$book $chapter',
-                    style: V3.ui(16, FontWeight.w800, V3.ink)),
-              ),
-            for (var i = 0; i < verses.length; i++) _verseTile(i + 1),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      decoration: V3.card(strong: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child:
+                Text('$book $chapter', style: V3.ui(16, FontWeight.w800, V3.ink)),
+          ),
+          for (var i = 0; i < verses.length; i++) _verseTile(i + 1),
+        ],
       ),
     );
   }
+}
+
+/// قايمة الآيات في وضع «نص كامل»: بتثبّت الآية اللي بتتقرأ في منتصف الشاشة.
+class _AutoCenterList extends StatefulWidget {
+  final ScrollController? controller;
+  final int activeVerse;
+  final Map<int, GlobalKey> keys;
+  final List<Widget> children;
+  final double bottomPad;
+  const _AutoCenterList({
+    this.controller,
+    required this.activeVerse,
+    required this.keys,
+    required this.children,
+    required this.bottomPad,
+  });
+
+  @override
+  State<_AutoCenterList> createState() => _AutoCenterListState();
+}
+
+class _AutoCenterListState extends State<_AutoCenterList> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.activeVerse >= 0) {
+      // أول ما الشاشة تفتح: ننزل على طول من غير حركة.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _center(animate: false));
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _AutoCenterList old) {
+    super.didUpdateWidget(old);
+    if (widget.activeVerse != old.activeVerse && widget.activeVerse >= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _center(animate: true));
+    }
+  }
+
+  void _center({bool animate = true}) {
+    if (!mounted || widget.activeVerse < 0) return;
+    // المفاتيح مرقّمة بأرقام الآيات (من ١)، وactiveVerse فهرسه من ٠.
+    final ctx = (widget.keys[widget.activeVerse + 1] ??
+            widget.keys[widget.activeVerse])
+        ?.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(ctx,
+        duration: Duration(milliseconds: animate ? 420 : 0),
+        curve: Curves.easeOutCubic,
+        alignment: 0.5);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        controller: widget.controller,
+        padding: EdgeInsets.fromLTRB(18, 4, 18, widget.bottomPad),
+        children: widget.children,
+      );
 }
 
 /// تقسيم الأصحاح لفقرات: لحد ٥ آيات أو ~٧٠ كلمة للفقرة (نفس تقسيم الشاشة

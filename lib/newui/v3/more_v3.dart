@@ -264,6 +264,9 @@ class V3Settings extends StatelessWidget {
   final int fontStep; // 0 صغير، 1 عادي، 2 كبير
   final String fontId; // amiri / cairo / almarai
   final bool tashkeel;
+  /// طريقة العرض: 0 نص كامل، 1 تركيز، 2 فقرة.
+  final int displayMode;
+  final ValueChanged<int>? onDisplayMode;
   final bool focusMode;
   final bool paraMode;
   final String bgName;
@@ -280,6 +283,8 @@ class V3Settings extends StatelessWidget {
     this.fontStep = 1,
     this.fontId = 'amiri',
     this.tashkeel = true,
+    this.displayMode = 0,
+    this.onDisplayMode,
     this.focusMode = false,
     this.paraMode = false,
     this.bgName = 'وهج أزرق متحرك',
@@ -433,8 +438,44 @@ class V3Settings extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     _toggle('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
-                    _toggle('وضع التركيز', focusMode, key: 'focus'),
-                    _toggle('فقرة واحدة في المرة', paraMode, key: 'para'),
+                    // طريقة العرض: اختيار واحد من تلاتة بدل توگلين منفصلين.
+                    _label('طريقة العرض'),
+                    LayoutBuilder(builder: (context, box) {
+                      const gap = 7.0;
+                      final w = (box.maxWidth - gap * 2) / 3;
+                      const names = ['نص كامل', 'تركيز', 'فقرة'];
+                      return Row(children: [
+                        for (var i = 0; i < 3; i++) ...[
+                          if (i > 0) const SizedBox(width: gap),
+                          SizedBox(
+                            width: w,
+                            child: V3Pressable(
+                              onTap: onDisplayMode == null
+                                  ? null
+                                  : () => onDisplayMode!(i),
+                              builder: (pr) => Container(
+                                height: 40,
+                                alignment: Alignment.center,
+                                decoration: V3Claude.shell(
+                                    radius: 16,
+                                    on: displayMode == i,
+                                    pressed: pr),
+                                child: Text(names[i],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: V3.ui(
+                                        12.5,
+                                        displayMode == i
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        displayMode == i ? V3.cyan : V3.ink2)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ]);
+                    }),
+                    const SizedBox(height: 12),
                   ]),
                   _group('الخلفية', [
                     Row(children: [

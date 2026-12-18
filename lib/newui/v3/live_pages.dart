@@ -1006,6 +1006,7 @@ class V3SettingsPage extends StatelessWidget {
         AppState.tashkeel,
         AppState.focusMode,
         AppState.paraMode,
+        AppState.displayMode,
         AppState.bgId,
       ]),
       builder: (context, _) => _body(context),
@@ -1019,6 +1020,8 @@ class V3SettingsPage extends StatelessWidget {
       fontStep: fs < 0.95 ? 0 : (fs > 1.05 ? 2 : 1),
       fontId: AppState.fontFamily.value,
       tashkeel: AppState.tashkeel.value,
+      displayMode: AppState.displayMode.value,
+      onDisplayMode: AppState.setDisplayMode,
       focusMode: AppState.focusMode.value,
       paraMode: AppState.paraMode.value,
       bgName: bg.label,
@@ -1147,6 +1150,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   /// مفاتيح الآيات + كونترولر السكرول: القفز لآية جاية من نتيجة بحث/مرجع.
   final Map<int, GlobalKey> _verseKeys = {};
+  /// بداية نافذة «فقرة» لما المستخدم بيسحب بنفسه؛ null = تتبع الصوت.
+  int? _paraManual;
 
   /// مفتاح ثابت لكل آية (بيتعمل مرة واحدة لكل رقم).
   Map<int, GlobalKey> get _verseKeysAll {
@@ -1431,7 +1436,12 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     for (var i = 0; i < starts.length; i++) {
       if (_pos.inMilliseconds >= starts[i]) idx = i;
     }
-    if (idx != _activeVerse) setState(() => _activeVerse = idx);
+    if (idx != _activeVerse) {
+      setState(() {
+        _activeVerse = idx;
+        _paraManual = null; // النافذة ترجع تتبع الصوت
+      });
+    }
   }
 
   Future<void> _ensureAudio() async {
@@ -1567,6 +1577,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         AppState.tashkeel,
         AppState.focusMode,
         AppState.paraMode,
+        AppState.displayMode,
         AppState.bgId,
       ]),
       builder: (context, _) => _buildReader(context),
@@ -1580,7 +1591,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         ? _verses
         : [for (final v in _verses) AppState.stripTashkeel(v)];
     final durMs = _dur.inMilliseconds;
-    final paraOn = AppState.paraMode.value;
+    final mode = AppState.displayMode.value;
+    final paraOn = mode == 2;
     if (paraOn && _paraCtl == null) {
       _paraCtl = PageController(initialPage: _paraPage);
     }
@@ -1644,12 +1656,17 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onCopy: _copyVerse,
       navActive: 1,
       onNav: (i) => V3NavRoute.open(context, i),
-      // وضع التركيز و«فقرة فقرة» من الإعدادات.
+      // طريقة العرض من الإعدادات: نص كامل / تركيز / فقرة.
+      mode: AppState.displayMode.value,
+      paraStart: _paraManual,
       focus: AppState.focusMode.value,
       para: paraOn,
       paraCtl: _paraCtl,
       paraPage: _paraPage,
-      onParaPage: (p) => setState(() => _paraPage = p),
+      onParaPage: (p) => setState(() {
+        _paraPage = p;
+        _paraManual = p;
+      }),
       // تنزيل الأصحاح للاستماع أوفلاين (الصوت المستضاف بس).
       downloadProgress: dlUrl.isEmpty ? null : dlProg,
       offline: _offline == true,
