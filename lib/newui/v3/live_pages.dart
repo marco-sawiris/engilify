@@ -706,29 +706,6 @@ class _V3BooksPageState extends State<V3BooksPage> {
       .toSet()
       .length;
 
-  /// إجمالي «تقدمك في الكتاب» زي القديم: عهدين + كل الإصحاحات.
-  V3ReadProgress _progress() {
-    var otT = 0, ntT = 0, otR = 0, ntR = 0;
-    for (var i = 0; i < Bible.books.length; i++) {
-      final b = Bible.books[i];
-      if (b.ot) {
-        otT += b.chapterCount;
-      } else {
-        ntT += b.chapterCount;
-      }
-      for (var c = 1; c <= b.chapterCount; c++) {
-        if (!AppState.isRead(i, c)) continue;
-        if (b.ot) {
-          otR++;
-        } else {
-          ntR++;
-        }
-      }
-    }
-    return V3ReadProgress(
-        otRead: otR, otTotal: otT, ntRead: ntR, ntTotal: ntT);
-  }
-
   /// تقدمك لكل سفر جوه القايمة: من [AppState.isRead] نفسها.
   Map<String, int> _read() {
     final map = <String, int>{};
@@ -856,7 +833,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
       tab: _tab,
       readers: _readers(),
       read: _read(),
-      progress: _progress(),
+      progress: V3ReadProgress.fromAppState(),
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
       onBook: _openBook,

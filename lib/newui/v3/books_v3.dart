@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app_state.dart';
+import '../../bible.dart';
 import '../../reader_images.dart';
 import 'v3.dart';
 
@@ -16,6 +18,29 @@ class V3ReadProgress {
   });
   int get read => otRead + ntRead;
   int get total => otTotal + ntTotal;
+
+  /// من [AppState.readChapters] الحقيقية — نفس حساب الشاشة القديمة.
+  static V3ReadProgress fromAppState() {
+    var otT = 0, ntT = 0, otR = 0, ntR = 0;
+    for (var i = 0; i < Bible.books.length; i++) {
+      final b = Bible.books[i];
+      if (b.ot) {
+        otT += b.chapterCount;
+      } else {
+        ntT += b.chapterCount;
+      }
+      for (var c = 1; c <= b.chapterCount; c++) {
+        if (!AppState.isRead(i, c)) continue;
+        if (b.ot) {
+          otR++;
+        } else {
+          ntR++;
+        }
+      }
+    }
+    return V3ReadProgress(
+        otRead: otR, otTotal: otT, ntRead: ntR, ntTotal: ntT);
+  }
 }
 
 class V3Books extends StatelessWidget {
@@ -114,7 +139,7 @@ class V3Books extends StatelessWidget {
                   _LayoutBar(layout: layout, onPick: onLayout),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
-                    _ProgressCard(progress!),
+                    V3BooksProgress(progress!),
                   ],
                   const SizedBox(height: 12),
                   ..._booksBody(),
@@ -324,22 +349,26 @@ class _BookRow extends StatelessWidget {
 }
 
 /// «تقدمك في الكتاب»: النسبة والشريط والتفصيل، زي الشاشة القديمة.
-class _ProgressCard extends StatelessWidget {
+class V3BooksProgress extends StatelessWidget {
   final V3ReadProgress p;
-  const _ProgressCard(this.p);
+  const V3BooksProgress(this.p, {super.key});
 
+  // أرقام إنجليزي زي باقي التطبيق، وعلامة النسبة نفسها في كل الصف.
   static String _pct(int a, int b) {
-    if (b == 0) return '0٪';
-    if (a > 0 && a * 100 < b) return 'أقل من 1٪';
-    return '${western('${(a * 100 / b).round()}')}٪';
+    if (b == 0) return '0%';
+    if (a > 0 && a * 100 < b) return 'أقل من 1%';
+    return '${western('${(a * 100 / b).round()}')}%';
   }
 
   @override
   Widget build(BuildContext context) {
     final v = p.total == 0 ? 0.0 : p.read / p.total;
+    // النسبة بتتحوط LTR جوه سطر عربي، وإلا علامة % تطلع قبل الرقم.
+    final ot = ltr(_pct(p.otRead, p.otTotal));
+    final nt = ltr(_pct(p.ntRead, p.ntTotal));
     final detail = p.read == 0
-        ? 'العهد القديم ${_pct(p.otRead, p.otTotal)} · العهد الجديد ${_pct(p.ntRead, p.ntTotal)} · لسه ما بدأتش من ${western('${p.total}')} إصحاح'
-        : 'العهد القديم ${_pct(p.otRead, p.otTotal)} · العهد الجديد ${_pct(p.ntRead, p.ntTotal)} · اقرأت ${western('${p.read}')} من ${western('${p.total}')} إصحاح';
+        ? 'العهد القديم $ot · العهد الجديد $nt · لسه ما بدأتش من ${ltr(western('${p.total}'))} إصحاح'
+        : 'العهد القديم $ot · العهد الجديد $nt · اقرأت ${ltr(western('${p.read}'))} من ${ltr(western('${p.total}'))} إصحاح';
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       decoration: V3Claude.shell(radius: 16),

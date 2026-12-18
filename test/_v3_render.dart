@@ -2209,6 +2209,30 @@ void main() {
     await shoot(t, const V3BooksPage(tab: 0), 'real_books_ot');
   });
 
+  testWidgets('real_books_progress', (t) async {
+    // صف «تقدمك في الكتاب» لوحده، ببيانات AppState الحقيقية (مفيش قراءة = 0%).
+    late Widget screen;
+    await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      await AppState.init();
+      await Bible.load();
+      screen = Scaffold(
+        backgroundColor: V3.ground,
+        body: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: V3BooksProgress(V3ReadProgress.fromAppState()),
+            ),
+          ),
+        ),
+      );
+    });
+    await shoot(t, screen, 'real_books_progress');
+  });
+
   testWidgets('real_books_deutero', (t) async {
     await shoot(t, const V3BooksPage(tab: 2), 'real_books_deutero');
   });
