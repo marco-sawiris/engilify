@@ -13,6 +13,7 @@ import '../../agpeya_player.dart';
 import '../../audio.dart';
 import 'font_sheet_v3.dart';
 import 'reader_tools_v3.dart';
+import 'kyrie_v3.dart';
 import 'v3.dart';
 
 /// قراءة ساعة من الأجبية في الشكل الجديد: فهرس أجزاء الساعة فوق (كل مزمور
@@ -501,14 +502,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       ? Center(
                           child: Text('مفيش أجزاء للساعة دي',
                               style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
-                      : GestureDetector(
-                          onHorizontalDragEnd: (d) {
-                            final v = d.primaryVelocity ?? 0;
-                            // سحب لليسار = التالي، لليمين = السابق (اتجاه RTL).
-                            if (v < -180 && _i + 1 < total) _goTo(_i + 1);
-                            if (v > 180 && _i > 0) _goTo(_i - 1);
-                          },
-                          child: LayoutBuilder(builder: (context, box) =>
+                      // السحب الأفقي بين البنود اتشال (ماركو ١٨/١٢): التنقّل بزرار
+                      // «السابق»/«التالي» بس.
+                      : LayoutBuilder(builder: (context, box) =>
                           SingleChildScrollView(
                           controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
@@ -552,11 +548,13 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                         ),
                                       ),
                                     ),
+                                  if (cur.repeat > 0)
+                                    V3KyrieCounter(
+                                        total: cur.repeat, lines: cur.paragraphs),
                                 ],
                               ),
                             ),
                           ]),
-                          ),
                           ),
                           ),
                         ),
