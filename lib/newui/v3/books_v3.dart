@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../reader_images.dart';
 import 'v3.dart';
 
 /// قائمة الأسفار بالشكل الجديد: pill علوي، سيجمنت عهدين، وصفوف أسفار
@@ -9,7 +10,13 @@ class V3Books extends StatelessWidget {
   final String sub;
   /// (اسم السفر، عدد الأصحاحات، متاح بالصوت)
   final List<(String, int, bool, String)> books; // (الاسم، الأصحاحات، فيه صوت؟، صورة السفر)
-  final int tab; // 0 العهد القديم، 1 العهد الجديد
+  final int tab; // 0 العهد القديم، 1 العهد الجديد، 2 الأسفار القانونية الثانية
+
+  /// القراء المتاحين لكل سفر: اسم السفر → أسماء القراء اللي ليهم تسجيل.
+  final Map<String, List<String>> readers;
+
+  /// إصحاحات مقروءة لكل سفر: اسم السفر → العدد (٠ = لسه ما اتقراش).
+  final Map<String, int> read;
   final String searchHint;
 
   /// عرض الأسفار: list / compact (مستطيلات ٢ في السطر) / grid (٣) / squares (٤).
@@ -21,6 +28,8 @@ class V3Books extends StatelessWidget {
     this.sub = '٦٦ سفرًا · العهدان',
     this.books = const [],
     this.tab = 1,
+    this.readers = const {},
+    this.read = const {},
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
     this.layout = 'list',
     this.onLayout,
@@ -77,7 +86,11 @@ class V3Books extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   V3ClaudeSeg(
-                      items: const ['العهد القديم', 'العهد الجديد'],
+                      items: const [
+                        'العهد القديم',
+                        'العهد الجديد',
+                        'القانونية الثانية',
+                      ],
                       active: tab,
                       onPick: onTab),
                   const SizedBox(height: 14),
@@ -105,6 +118,8 @@ extension _BooksBody on V3Books {
             onTap: onBook == null ? null : () => onBook!(bi),
             builder: (pressed) => _BookRow(books[bi],
                 pressed: pressed,
+                readers: readers[books[bi].$1] ?? const [],
+                read: read[books[bi].$1] ?? 0,
                 onTap: onBook == null ? null : () => onBook!(bi)),
           ),
           const SizedBox(height: 8),
@@ -133,7 +148,10 @@ extension _BooksBody on V3Books {
                   child: V3Pressable(
                     onTap: onBook == null ? null : () => onBook!(bi),
                     builder: (pressed) => _BookTile(books[bi],
-                        pressed: pressed, cols: cols, nameOnImage: onImage),
+                        pressed: pressed,
+                        cols: cols,
+                        nameOnImage: onImage,
+                        read: read[books[bi].$1] ?? 0),
                   ),
                 ),
             ],
@@ -216,8 +234,18 @@ class _GlyphPainter extends CustomPainter {
 class _BookRow extends StatelessWidget {
   final (String, int, bool, String) b;
   final bool pressed;
+
+  /// القراء اللي ليهم تسجيل للسفر ده (شارات المتاحين).
+  final List<String> readers;
+
+  /// عدد الإصحاحات المقروءة من السفر (تقدمك لكل سفر).
+  final int read;
   final VoidCallback? onTap;
-  const _BookRow(this.b, {this.pressed = false, this.onTap});
+  const _BookRow(this.b,
+      {this.pressed = false,
+      this.readers = const [],
+      this.read = 0,
+      this.onTap});
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -250,15 +278,119 @@ class _BookRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(western(b.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
             const SizedBox(height: 2),
-            Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
-                style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
+            Row(children: [
+              Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
+                  style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
+              if (read > 0) ...[
+                Text(' · ', style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
+                Text('قريت ${western('$read')}',
+                    style: V3.ui(11.5, FontWeight.w700, V3.cyan, h: 1.9)),
+              ],
+            ]),
+            if (read > 0) ...[
+              const SizedBox(height: 5),
+              V3BookProgress(read: read, total: b.$2),
+            ],
           ]),
         ),
         const SizedBox(width: 8),
-        if (b.$3) const V3ClaudeChip('صوت', icon: Icons.graphic_eq_rounded),
-        const SizedBox(width: 8),
+        if (readers.isNotEmpty) _ReaderBadges(readers),
+        const SizedBox(width: 6),
         V3ClaudeRound(Icons.chevron_right_rounded, size: 30, onTap: onTap),
       ]),
+    );
+  }
+}
+
+/// شارات المتاحين: دواير صور القراء اللي ليهم تسجيل للسفر ده، متراكبة شوية،
+/// وتلاتة بالكتير وورا آخرهم «+N» لو فيه أكتر.
+class _ReaderBadges extends StatelessWidget {
+  final List<String> names;
+  const _ReaderBadges(this.names);
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = names.take(2).toList();
+    final extra = names.length - shown.length;
+    const d = 22.0;
+    const step = 15.0;
+    return SizedBox(
+      width: d + step * (shown.length - 1) + (extra > 0 ? step : 0),
+      height: d,
+      child: Stack(children: [
+        for (var i = 0; i < shown.length; i++)
+          Positioned(
+            // من اليمين للشمال: الشارة الأولى على اليمين
+            right: step * i,
+            top: 0,
+            child: Container(
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: V3.ground, width: 1.4),
+              ),
+              child: ClipOval(
+                child: Image.asset(
+                  readerImage(shown[i]),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: V3.cyan.withValues(alpha: 0.16),
+                    child: const Icon(Icons.person_rounded,
+                        size: 12, color: V3.cyan),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (extra > 0)
+          Positioned(
+            right: step * shown.length,
+            top: 0,
+            child: Container(
+              width: d,
+              height: d,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: V3.cyan.withValues(alpha: 0.14),
+                border: Border.all(color: V3.ground, width: 1.4),
+              ),
+              child: Text('+${western('$extra')}',
+                  style: V3.ui(8.5, FontWeight.w700, V3.cyan)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// شريط تقدم السفر: خط رفيع، الممتلئ سماوي.
+class V3BookProgress extends StatelessWidget {
+  final int read;
+  final int total;
+  const V3BookProgress({super.key, required this.read, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    final v = total <= 0 ? 0.0 : (read / total).clamp(0.0, 1.0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: SizedBox(
+        height: 3,
+        width: double.infinity,
+        child: Stack(fit: StackFit.expand, children: [
+          ColoredBox(color: V3.ink.withValues(alpha: 0.10)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: v,
+              heightFactor: 1,
+              child: ColoredBox(color: V3.cyan.withValues(alpha: 0.85)),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -270,8 +402,12 @@ class _BookTile extends StatelessWidget {
   final bool pressed;
   final int cols;
   final bool nameOnImage;
+  final int read;
   const _BookTile(this.b,
-      {this.pressed = false, this.cols = 2, this.nameOnImage = true});
+      {this.pressed = false,
+      this.cols = 2,
+      this.nameOnImage = true,
+      this.read = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -327,6 +463,11 @@ class _BookTile extends StatelessWidget {
                               blurRadius: 6,
                               offset: Offset(0, 1)),
                         ])),
+                    if (read > 0) ...[
+                      const SizedBox(height: 5),
+                      V3BookProgress(read: read, total: b.$2),
+                      const SizedBox(height: 4),
+                    ],
                     if (cols <= 3)
                       Row(children: [
                         Text(

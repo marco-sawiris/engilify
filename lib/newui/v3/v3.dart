@@ -687,9 +687,16 @@ class V3ClaudeSeg extends StatelessWidget {
                     decoration: i == active
                         ? V3Claude.shell(radius: 18, on: true, pressed: pressed)
                         : null,
-                    child: Text(items[i],
-                        style: V3.ui(12, i == active ? FontWeight.w700 : FontWeight.w500,
-                            i == active ? V3.cyan : V3.ink2)),
+                    // الليبل الطويل (زي «الأسفار القانونية الثانية») بيصغّر
+                    // بدل ما يتقطع في سيجمنت من تلاتة.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(items[i],
+                          maxLines: 1,
+                          softWrap: false,
+                          style: V3.ui(12, i == active ? FontWeight.w700 : FontWeight.w500,
+                              i == active ? V3.cyan : V3.ink2)),
+                    ),
                   ),
                 ),
               ),

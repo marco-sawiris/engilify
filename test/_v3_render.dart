@@ -2204,6 +2204,23 @@ void main() {
         ),
         'commentary_verse_psalm');
   });
+  testWidgets('real_books_ot', (t) async {
+    await shoot(t, const V3BooksPage(tab: 0), 'real_books_ot', setup: () async {
+      // تقدم حقيقي بنفس دالة الشاشة (markRead): ٣ إصحاحات من التكوين.
+      for (var c = 1; c <= 3; c++) {
+        AppState.markRead(0, c);
+      }
+    });
+  });
+
+  testWidgets('real_books_deutero', (t) async {
+    await shoot(t, const V3BooksPage(tab: 2), 'real_books_deutero');
+  });
+
+  testWidgets('real_books_reader', (t) async {
+    await shoot(t, const V3BooksPage(tab: 1), 'real_books_reader',
+        tap: 'مرقس');
+  });
 }
 
 
@@ -2340,6 +2357,7 @@ final Map<String, Widget> _deadScreens = {
 // نص ظاهر عنده عشان الجردة تبقى مفهومة. لو فيه واحد، التست بيفشل.
 List<String> _deadTappables(WidgetTester t) {
   final out = <String>[];
+
 
   String labelOf(Element e) {
     final texts = <String>[];

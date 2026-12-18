@@ -20,6 +20,7 @@ import '../../highlights.dart';
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../offline.dart';
 import '../../reading_plan.dart';
+import '../../reader_images.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../screens/module_screen.dart'
     show EntryScreen, showAgpeyaReaderSheet;
@@ -623,12 +624,42 @@ class V3BooksPage extends StatefulWidget {
 class _V3BooksPageState extends State<V3BooksPage> {
   late int _tab = widget.tab;
 
-  /// الأسفار من [Bible.books] نفسها: الاسم، عدد الأصحاحات، فيه صوت؟، صورة السفر.
-  List<(String, int, bool, String)> _books({required bool ot}) {
-    final out = <(String, int, bool, String)>[];
+  /// ترتيب القراء زي شاشة الاختيار القديمة (BibleScreen → ReaderChoiceScreen).
+  static const _readerOrder = <String>[
+    kReaderBarsoumName,
+    kReaderNosshyName,
+    kReaderOnav,
+    kReaderDramaName,
+  ];
+
+  /// ملاحظة القارئ زي القديم بالحرف: الترجمة العربية الجديدة بث أونلاين بس.
+  static String _readerNote(String r, {required bool ot}) => switch (r) {
+        kReaderOnav => 'بث مباشر أونلاين فقط',
+        kReaderDramaName => 'صوت درامي',
+        kReaderNosshyName => 'ترجمة سميث فان دايك',
+        kReaderBarsoumName => ot
+            ? 'ترتيل الأمثال والجامعة ونشيد الأنشاد والمزامير'
+            : 'البشائر الملحنة وأسفار مختارة',
+        _ => '',
+      };
+
+  /// فهرس كل سفر في [Bible.books] للتاب الحالي:
+  /// 0 العهد القديم، 1 العهد الجديد، 2 الأسفار القانونية الثانية.
+  List<int> _indexes(int tab) {
+    final out = <int>[];
     for (var i = 0; i < Bible.books.length; i++) {
       final b = Bible.books[i];
-      if (b.ot != ot) continue;
+      final kind = b.deutero ? 2 : (b.ot ? 0 : 1);
+      if (kind == tab) out.add(i);
+    }
+    return out;
+  }
+
+  /// الأسفار من [Bible.books] نفسها: الاسم، عدد الأصحاحات، فيه صوت؟، صورة السفر.
+  List<(String, int, bool, String)> _books(int tab) {
+    final out = <(String, int, bool, String)>[];
+    for (final i in _indexes(tab)) {
+      final b = Bible.books[i];
       final hasAudio = tracks.any((t) => t.bookName == b.name);
       out.add((
         b.name,
@@ -640,21 +671,154 @@ class _V3BooksPageState extends State<V3BooksPage> {
     return out;
   }
 
-  void _openBook(int i) {
-    final ot = _tab == 0;
-    final idx = <int>[
-      for (var k = 0; k < Bible.books.length; k++)
-        if (Bible.books[k].ot == ot) k,
-    ];
+  /// القراء المتاحين لكل سفر: من التركات نفسها (اسم السفر + القارئ)،
+  /// بترتيب شاشة الاختيار القديمة.
+  Map<String, List<String>> _readers() {
+    final map = <String, List<String>>{};
+    for (var i = 0; i < Bible.books.length; i++) {
+      final b = Bible.books[i];
+      final found = <String>{};
+      for (final t in tracks) {
+        // تركات الترجمة العربية الجديدة (أونلاين) مربوطة بالفهرس مش بالاسم،
+        // فبنستخدم trackIsBook زي شاشة القارئ القديمة بالظبط.
+        if (!trackIsBook(t, i, b.name)) continue;
+        if (t.subtitle.isEmpty) continue;
+        found.add(t.subtitle);
+      }
+      if (found.isEmpty) continue;
+      final ordered = [
+        for (final r in _readerOrder)
+          if (found.contains(r)) r,
+        ...found.where((r) => !_readerOrder.contains(r)),
+      ];
+      map[b.name] = ordered;
+    }
+    return map;
+  }
+
+  /// إصحاحات صوتية لكل (سفر، قارئ) — بتتعرض في شيت اختيار القارئ.
+  int _chaptersFor(int bookIndex, String reader) => tracks
+      .where((t) =>
+          trackIsBook(t, bookIndex, Bible.books[bookIndex].name) &&
+          t.subtitle == reader)
+      .map((t) => t.chapter)
+      .whereType<int>()
+      .toSet()
+      .length;
+
+  /// تقدمك لكل سفر جوه القايمة: من [AppState.isRead] نفسها.
+  Map<String, int> _read() {
+    final map = <String, int>{};
+    for (var i = 0; i < Bible.books.length; i++) {
+      final b = Bible.books[i];
+      var n = 0;
+      for (var c = 1; c <= b.chapterCount; c++) {
+        if (AppState.isRead(i, c)) n++;
+      }
+      if (n > 0) map[b.name] = n;
+    }
+    return map;
+  }
+
+  /// فتح السفر: اختيار القارئ لكل سفر، وبعده القارئ نفسه.
+  Future<void> _openBook(int i) async {
+    final idx = _indexes(_tab);
     if (i < 0 || i >= idx.length) return;
-    _push(context, V3ReaderPage(bookIndex: idx[i], chapter: 1));
+    final book = Bible.books[idx[i]];
+    final readers = _readers()[book.name] ?? const <String>[];
+    String? chosen;
+    if (readers.length > 1) {
+      chosen = await _pickReader(idx[i], book.name, readers);
+      if (chosen == null) return;
+    } else if (readers.length == 1) {
+      chosen = readers.first;
+    }
+    if (!mounted) return;
+    _push(context,
+        V3ReaderPage(bookIndex: idx[i], chapter: 1, readerName: chosen));
+  }
+
+  /// شيت اختيار القارئ للسفر: صورة القارئ، اسمه، وعدد الإصحاحات المسجّلة،
+  /// وملاحظة القارئ زي القديم (بث مباشر أونلاين فقط / صوت درامي…).
+  Future<String?> _pickReader(
+      int bookIndex, String bookName, List<String> readers) {
+    final ot = Bible.books[bookIndex].ot;
+    return showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+          decoration: V3Claude.shell(radius: 26),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: V3.ink.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text('قارئ $bookName', style: V3.ui(14, FontWeight.w700, V3.ink)),
+            const SizedBox(height: 12),
+            for (final r in readers) ...[
+              V3Pressable(
+                onTap: () => Navigator.pop(ctx, r),
+                builder: (pressed) => Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: V3Claude.shell(radius: 16, pressed: pressed),
+                  child: Row(children: [
+                    ReaderAvatar(name: r, size: 38),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(r, style: V3.ui(13, FontWeight.w700, V3.ink)),
+                            const SizedBox(height: 2),
+                            Text(
+                              [
+                                arCount(_chaptersFor(bookIndex, r), 'إصحاح واحد',
+                                    'إصحاحان', 'إصحاحات', 'إصحاحًا'),
+                                if (_readerNote(r, ot: ot).isNotEmpty)
+                                  _readerNote(r, ot: ot),
+                              ].join(' · '),
+                              maxLines: 2,
+                              style: V3.ui(10.5, FontWeight.w500, V3.ink3),
+                            ),
+                          ]),
+                    ),
+                    V3ClaudeRound(Icons.chevron_left_rounded, size: 28),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final ot = _tab == 0;
-    final books = _books(ot: ot);
+    final books = _books(_tab);
     final count = books.length;
+    final tabName = switch (_tab) {
+      0 => 'العهد القديم',
+      1 => 'العهد الجديد',
+      _ => 'الأسفار القانونية الثانية',
+    };
     // عرض الأسفار من الإعدادات (قائمة/شبكة) وبيتغيّر فورًا.
     return ValueListenableBuilder<String>(
       valueListenable: AppState.booksLayout,
@@ -662,10 +826,11 @@ class _V3BooksPageState extends State<V3BooksPage> {
       layout: layout,
       onLayout: AppState.setBooksLayout,
       title: 'الكتاب المقدس',
-      sub: arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا') +
-          (ot ? ' · العهد القديم' : ' · العهد الجديد'),
+      sub: "${arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا')} · $tabName",
       books: books,
       tab: _tab,
+      readers: _readers(),
+      read: _read(),
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
       onBook: _openBook,
@@ -1158,7 +1323,8 @@ class V3ReaderPage extends StatefulWidget {
       required this.bookIndex,
       required this.chapter,
       this.startVerse = 0,
-      this.autoPlay = false});
+      this.autoPlay = false,
+      this.readerName});
 
   final int bookIndex;
   final int chapter;
@@ -1168,6 +1334,9 @@ class V3ReaderPage extends StatefulWidget {
 
   /// يبدأ الصوت لوحده (زرار «استمع للآية» من الهوم).
   final bool autoPlay;
+
+  /// القارئ المختار للسفر من قايمة الأسفار (زي ReaderPageScreen القديمة).
+  final String? readerName;
 
   @override
   State<V3ReaderPage> createState() => _V3ReaderPageState();
