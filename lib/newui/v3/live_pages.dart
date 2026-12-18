@@ -1649,13 +1649,21 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         child: const SizedBox.expand(),
       );
 
-  /// آية واحدة لقدام/لورا من المشغل (ماركو ١٨/١٢).
+  /// آية واحدة لقدام/لورا من المشغل (ماركو ١٨/١٢): بتنقل التظليل وبتنقل
+  /// الصوت لبداية الآية كمان (بتوقيت الآيات الحقيقي أو التقدير لو مفيش تسجيل).
   void _stepVerse(int d) {
     final n = _verses.length;
     if (n == 0) return;
     final cur = _activeVerse < 0 ? 0 : _activeVerse;
     final t = (cur + d).clamp(0, n - 1);
     setState(() => _activeVerse = t);
+    final starts = _startsFor(_track);
+    final durMs = _dur.inMilliseconds;
+    if (_audio != null && durMs > 0 && starts != null && t < starts.length) {
+      final ms = starts[t].clamp(0, durMs);
+      _audio!.seek(Duration(milliseconds: ms));
+      setState(() => _pos = Duration(milliseconds: ms));
+    }
     final k = _verseKeysAll[t + 1] ?? _verseKeysAll[t];
     final c = k?.currentContext;
     if (c != null) {
