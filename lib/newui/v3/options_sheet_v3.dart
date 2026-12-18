@@ -191,8 +191,12 @@ class V3OptionsSheet extends StatelessWidget {
               const SizedBox(height: 14),
               _label('لون النص'),
               const SizedBox(height: 6),
-              Row(children: [
-                for (var i = 0; i < _inks.length; i++) ...[
+              // نص القراية أبيض افتراضيًا، فـ«أبيض» هو المحدد لحد ما يختار
+              // لون تاني، والحلقة بتتنقل مع الاختيار (ماركو ١٨/١٢).
+              Builder(builder: (context) {
+                final sel = AppState.verseColor.value ?? 0xFFFFFFFF;
+                return Row(children: [
+                  for (var i = 0; i < _inks.length; i++) ...[
                   V3Pressable(
                     key: ValueKey('ink_$i'),
                     radius: 17,
@@ -204,19 +208,18 @@ class V3OptionsSheet extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: Color(_inks[i].$2),
                         border: Border.all(
-                          color: AppState.verseColor.value == _inks[i].$2
+                          color: sel == _inks[i].$2
                               ? V3.cyan
                               : Colors.white.withValues(alpha: 0.18),
-                          width: AppState.verseColor.value == _inks[i].$2
-                              ? 2
-                              : 1,
+                          width: sel == _inks[i].$2 ? 2 : 1,
                         ),
                       ),
                     ),
                   ),
                   if (i != _inks.length - 1) const SizedBox(width: 8),
                 ],
-              ]),
+                ]);
+              }),
               const SizedBox(height: 14),
               _label('الخلفية'),
               const SizedBox(height: 6),
