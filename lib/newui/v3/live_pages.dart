@@ -1713,6 +1713,20 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     ));
   }
 
+  /// ضغط مطوّل على آية: تتحدد وتفتح شريط الأدوات، **و**تتحرك الشاشة
+  /// عشان الآية تفضل ظاهرة كاملة فوق الشريط (ماركو ١٩/١٢ — كانت بتختفي تحته).
+  void _selectVerseLong(int v) {
+    setState(() => _selVerse = v);
+    final k = _verseKeysAll[v] ?? _verseKeys[v];
+    final c = k?.currentContext;
+    if (c != null) {
+      Scrollable.ensureVisible(c,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          alignment: 0.12);
+    }
+  }
+
   void _stepVerse(int d) {
     _hintApprox();
     final n = _verses.length;
@@ -1777,7 +1791,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       // الشريط (تلوين/تفسير/نسخ/مشاركة) مش بيظهر غير بالضغط المطوّل (ماركو ١٩/١٢).
       onVerseTap: (v) => setState(() => _selVerse = null),
       // شريط الآية بيطلع بالضغط الطويل بس، وأي ضغطة بره بتقفله (ماركو ١٨/١٢).
-      onVerseLongPress: (v) => setState(() => _selVerse = v),
+      onVerseLongPress: _selectVerseLong,
       onClearVerse: () {
         if (_selVerse != null) setState(() => _selVerse = null);
       },
