@@ -290,6 +290,7 @@ class V3Settings extends StatelessWidget {
   final ValueChanged<String>? onFontFamily;
   final void Function(String key, bool value)? onToggle;
   final VoidCallback? onBackground;
+  final VoidCallback? onAbout;
   final int fontStep; // 0 صغير، 1 عادي، 2 كبير
   final String fontId; // amiri / cairo / almarai
   final bool tashkeel;
@@ -308,6 +309,7 @@ class V3Settings extends StatelessWidget {
     this.onFontFamily,
     this.onToggle,
     this.onBackground,
+    this.onAbout,
     super.key,
     this.fontStep = 1,
     this.fontId = 'amiri',
@@ -537,6 +539,40 @@ class V3Settings extends StatelessWidget {
                       Expanded(child: Text('قارئ الإصحاحات', style: V3.ui(12.5, FontWeight.w600, V3.ink))),
                       const V3ClaudeChip('الترجمة العربية الجديدة'),
                     ]),
+                  ]),
+                  _group('عن التطبيق', [
+                    V3Pressable(
+                      onTap: onAbout,
+                      builder: (p) => Row(children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            color: V3.cyan.withValues(alpha: 0.10),
+                            border:
+                                Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+                          ),
+                          child: const Icon(Icons.info_outline_rounded,
+                              size: 16, color: V3.cyan),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('عن التطبيق',
+                                    style:
+                                        V3.ui(12.5, FontWeight.w600, V3.ink)),
+                                const SizedBox(height: 2),
+                                Text(isolateDigits('الإصدار $kAppVersion'),
+                                    style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                              ]),
+                        ),
+                        const Icon(Icons.chevron_right_rounded,
+                            size: 18, color: V3.ink3),
+                      ]),
+                    ),
                   ]),
                 ],
               ),

@@ -2291,6 +2291,15 @@ void main() {
     await shoot(t, screen, 'new_qandil_read');
   });
 
+  testWidgets('new_settings', (t) async {
+    await shoot(t, const V3SettingsPage(), 'new_settings');
+  });
+
+  testWidgets('new_settings_scroll', (t) async {
+    await shoot(t, const V3SettingsPage(), 'new_settings_scroll',
+        scrollBy: 900);
+  });
+
   testWidgets('new_search', (t) async {
     // بحث حقيقي بمحرك التطبيق على كلمة «المسيح».
     await shoot(t, const V3SearchPage(initialQuery: 'المسيح'), 'new_search',

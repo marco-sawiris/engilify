@@ -1350,6 +1350,7 @@ class V3SettingsPage extends StatelessWidget {
         'focus' => AppState.setFocusMode(v),
         _ => AppState.setParaMode(v),
       },
+      onAbout: () => _push(context, const V3AboutPage()),
       onBackground: () => nxShowSettingsSheet(
         context,
         (_) => NxBackgroundSheet(
