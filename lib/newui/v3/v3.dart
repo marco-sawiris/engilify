@@ -199,6 +199,35 @@ class V3Pressable extends StatefulWidget {
   State<V3Pressable> createState() => _V3PressableState();
 }
 
+/// rotate3d(1, 0, 0, 25deg) من مرجع الزر: ميل لجوه حوالين المحور الأفقي،
+/// بأنيميشن ١٢٠ms زي باقي حالات الزر.
+class AnimatedRotation3d extends StatelessWidget {
+  final bool pressed;
+  final Duration duration;
+  final Widget child;
+  const AnimatedRotation3d(
+      {super.key,
+      required this.pressed,
+      required this.child,
+      this.duration = const Duration(milliseconds: 120)});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: pressed ? 25 * 3.1415926535 / 180 : 0.0),
+      duration: duration,
+      curve: Curves.easeOut,
+      builder: (context, angle, _) => Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.0015)
+          ..rotateX(angle),
+        child: child,
+      ),
+    );
+  }
+}
+
 class _V3PressableState extends State<V3Pressable> {
   bool _down = false;
 
@@ -221,12 +250,17 @@ class _V3PressableState extends State<V3Pressable> {
       onTapCancel: _on ? () => _set(false) : null,
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
+      // مرجع ماركو (1.html): عند :active الزرار بيكبر لـscale(0.975) والـwrapper
+      // بيلف rotate3d(1,0,0,25deg) — يعني بيميل لجوه، ومعاه ظل داخلي.
       child: AnimatedScale(
-        // transform: scale(0.975) عند الضغط — زي الـHTML بالظبط.
         scale: pressed ? 0.975 : 1.0,
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
-        child: widget.builder(pressed),
+        child: AnimatedRotation3d(
+          pressed: pressed,
+          duration: const Duration(milliseconds: 120),
+          child: widget.builder(pressed),
+        ),
       ),
     );
   }
@@ -390,6 +424,8 @@ class V3Claude extends StatelessWidget {
   final EdgeInsets padding;
   final bool fill;
   final VoidCallback? onTap;
+  /// للرندرات بس: يجبر حالة الضغط على الزرار ده لوحده.
+  final bool forcePressed;
   const V3Claude({
     super.key,
     this.text = '',
@@ -400,6 +436,7 @@ class V3Claude extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 22),
     this.fill = false,
     this.onTap,
+    this.forcePressed = false,
   });
 
   /// الزرار المرجعي — صورة ماركو + 1.html (١٨/١٢):
@@ -426,11 +463,12 @@ class V3Claude extends StatelessWidget {
       arcAlpha: 0.0,
       arcWidth: 0.0,
       boxShadow: [
-        // ١) غامق داخلي من فوق
+        // ١) غامق داخلي من فوق — في الضغط بالظبط زي المرجع:
+        // inset 0 0.25em 0.05em rgba(0,0,0,0.15)
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.10),
-          offset: const Offset(0, 0.125 * em),
-          blurRadius: 0.125 * em,
+          color: Colors.black.withValues(alpha: pressed ? 0.15 : 0.10),
+          offset: Offset(0, (pressed ? 0.25 : 0.125) * em),
+          blurRadius: (pressed ? 0.05 : 0.125) * em,
           blurStyle: BlurStyle.inner,
         ),
         // ٢) إضاءة داخلية من تحت
@@ -472,6 +510,7 @@ class V3Claude extends StatelessWidget {
     final fg = on ? V3.cyan : V3.ink;
     return V3Pressable(
       onTap: onTap,
+      forcePressed: forcePressed,
       builder: (pressed) => frosted(
         radius: height / 2,
         on: on,
@@ -493,7 +532,15 @@ class V3Claude extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,
-                      style: V3.ui(fontSize, FontWeight.w600, fg)),
+                      style: V3.ui(fontSize, FontWeight.w600, fg).copyWith(
+                          shadows: pressed
+                              ? const [
+                                  Shadow(
+                                      color: Color(0x66000000),
+                                      offset: Offset(0, 1.5),
+                                      blurRadius: 2)
+                                ]
+                              : null)),
                 ),
             ],
           ),

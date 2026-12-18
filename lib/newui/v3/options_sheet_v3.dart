@@ -1,29 +1,42 @@
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
-import '../sheets.dart' show nxShowSettingsSheet;
+import '../sheets.dart' show nxShowSettingsSheet, kNxFontBase;
 import 'v3.dart';
 
-/// لوحة «خيارات» في المشغل (ماركو ١٨/١٢): حجم النص، الوزن، لون النص،
-/// ولون الخلفية — من غير أسماء خطوط.
+/// لوحة «خيارات» في المشغل (ماركو ١٨/١٢) — نفس بنية شيت «حجم ووزن الخط»
+/// القديم اللي ماركو بعت صورته («كانت كده»): عنوان، معاينة لايف، سلايدر
+/// حجم بسلايدر وزن، وشرائح الأنماط. وبعدهم الصفين الجداد: لون النص والخلفية.
+/// مفيش أي اسم خط في الواجهة — الأنماط بس.
 Future<void> showV3OptionsSheet(BuildContext context) =>
     nxShowSettingsSheet(context, (_) => const V3OptionsSheet());
 
-class V3OptionsSheet extends StatelessWidget {
+class V3OptionsSheet extends StatefulWidget {
   const V3OptionsSheet({super.key});
 
-  static const _weights = <(String, int)>[
-    ('رفيع', 300),
-    ('عادي', 400),
-    ('سميك', 700),
-    ('سميك جدًا', 800),
+  @override
+  State<V3OptionsSheet> createState() => _V3OptionsSheetState();
+}
+
+class _V3OptionsSheetState extends State<V3OptionsSheet> {
+  static const double _minSize = 14;
+  static const double _maxSize = 30;
+
+  // معاينة قصيرة عشان تبان كاملة على سطر واحد من غير قطع.
+  static const _preview = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ.';
+
+  /// أسماء الأنماط — موضعية، من غير أي اسم خط.
+  static const _styleNames = [
+    'النمط الأول',
+    'النمط الثاني',
+    'النمط الثالث',
+    'النمط الرابع',
+    'النمط الخامس',
+    'النمط السادس',
   ];
 
-  static const _sizeSteps = [0.85, 1.0, 1.15, 1.3, 1.5];
-
-  /// ألوان النص: (اسم، ARGB) — أول واحد = لون الثيم الافتراضي.
-  /// ألوان النص — خمسة ألوان حقيقية بس. «افتراضي» اتشال لأنه كان أبيض زي
-  /// «أبيض» بالظبط فديرتين متطابقتين (ماركو ١٨/١٢).
+  /// ألوان النص — خمسة ألوان حقيقية، والأبيض هو المحدد افتراضيًا لأن نص
+  /// القراية أبيض أصلًا (ماركو ١٨/١٢).
   static const _inks = <(String, int)>[
     ('أبيض', 0xFFFFFFFF),
     ('كريمي', 0xFFF3E7CE),
@@ -32,12 +45,18 @@ class V3OptionsSheet extends StatelessWidget {
     ('لبني', 0xFF9EC8FF),
   ];
 
-  int _weightIndex() {
+  double get _size =>
+      (kNxFontBase * AppState.fontScale.value).clamp(_minSize, _maxSize);
+
+  List<(int, String)> get _grades => AppState.scriptureFont.grades;
+
+  int get _step {
     final w = AppState.verseWeightValue.value ?? AppState.verseWeight.value;
+    final g = _grades;
     var best = 0;
     var diff = 9999;
-    for (var i = 0; i < _weights.length; i++) {
-      final d = (_weights[i].$2 - w).abs();
+    for (var i = 0; i < g.length; i++) {
+      final d = (g[i].$1 - w).abs();
       if (d < diff) {
         diff = d;
         best = i;
@@ -46,227 +65,316 @@ class V3OptionsSheet extends StatelessWidget {
     return best;
   }
 
-  int _sizeIndex() {
-    final cur = AppState.fontScale.value;
-    var i = 1;
-    var diff = 999.0;
-    for (var k = 0; k < _sizeSteps.length; k++) {
-      final d = (_sizeSteps[k] - cur).abs();
-      if (d < diff) {
-        diff = d;
-        i = k;
-      }
-    }
-    return i;
+  String get _sizeLabel {
+    final v = (_size - _minSize) / (_maxSize - _minSize);
+    if (v < 0.2) return 'صغير';
+    if (v < 0.45) return 'عادي';
+    if (v < 0.7) return 'كبير';
+    return 'كبير جدًا';
   }
 
-  void _bump(int dir) {
-    final next = (_sizeIndex() + dir).clamp(0, _sizeSteps.length - 1);
-    AppState.setFontScale(_sizeSteps[next]);
-  }
+  /// الأوزان المكتوبة الأربعة (نفس اللي في شيت الخط).
+  static const _weights = <(String, int)>[
+    ('رفيع', 300),
+    ('عادي', 400),
+    ('سميك', 700),
+    ('سميك جدًا', 800),
+  ];
+
+  int get _currentWeight =>
+      AppState.verseWeightValue.value ?? AppState.verseWeight.value;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: Listenable.merge([
         AppState.fontScale,
+        AppState.fontFamily,
+        AppState.fontWeightStep,
         AppState.verseWeightValue,
         AppState.verseColor,
         AppState.bgId,
       ]),
       builder: (context, _) {
-        final fs = AppState.fontScale.value;
+        final font = AppState.scriptureFont;
+        final grades = _grades;
+        final step = _step.clamp(0, grades.length - 1);
+        final size = _size;
+        final sel = AppState.verseColor.value ?? 0xFFFFFFFF;
         return Directionality(
           textDirection: TextDirection.rtl,
           child: Material(
             type: MaterialType.transparency,
             child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF07080A),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // مقبض الشيت
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: V3.ink3.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+              margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF07080A),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
               ),
-              Row(children: [
-                Text('خيارات النص',
-                    style: V3.ui(15, FontWeight.w800, V3.ink)),
-                const Spacer(),
-                V3Pressable(
-                  radius: 14,
-                  onTap: () => Navigator.maybePop(context),
-                  builder: (pressed) => Container(
-                    width: 30,
-                    height: 30,
-                    decoration: V3Claude.shell(radius: 15, pressed: pressed),
-                    child: const Icon(Icons.close_rounded,
-                        size: 15, color: V3.ink2),
+              // لو الشاشة أقصر من اللوحة، بتسكرول بدل ما تفيض.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.9),
+                child: SingleChildScrollView(
+                  child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                   ),
-                ),
-              ]),
-              const SizedBox(height: 14),
-              _label('حجم النص'),
-              const SizedBox(height: 6),
-              Row(children: [
-                V3Pressable(
-                  onTap: () => _bump(-1),
-                  builder: (pressed) => Container(
-                    width: 44,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
-                    child:
-                        const Icon(Icons.remove_rounded, size: 18, color: V3.ink),
+                  Row(children: [
+                    Text('حجم ووزن الخط',
+                        style: V3.ui(15, FontWeight.w800, V3.ink)),
+                    const Spacer(),
+                    V3Pressable(
+                      radius: 14,
+                      onTap: () => Navigator.maybePop(context),
+                      builder: (pressed) => Container(
+                        width: 30,
+                        height: 30,
+                        decoration:
+                            V3Claude.shell(radius: 15, pressed: pressed),
+                        child: const Icon(Icons.close_rounded,
+                            size: 15, color: V3.ink2),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  // معاينة لايف: نفس النص بخط وحجم ووزن القراية الحاليين.
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      color: Colors.white.withValues(alpha: 0.04),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                          width: 0.8),
+                    ),
+                    child: Text(
+                      _preview,
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: font.family,
+                        fontSize: size.clamp(_minSize, 24),
+                        height: 1.8,
+                        fontWeight:
+                            FontWeight.values[(grades[step].$1 ~/ 100) - 1],
+                        color: sel == 0xFFFFFFFF ? V3.ink : Color(sel),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: V3Claude.row(radius: 19),
-                    child: Text('${(fs * 100).round()}%',
-                        style: V3.ui(13, FontWeight.w700, V3.cyan)),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                V3Pressable(
-                  onTap: () => _bump(1),
-                  builder: (pressed) => Container(
-                    width: 44,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
-                    child: const Icon(Icons.add_rounded, size: 18, color: V3.ink),
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 14),
-              _label('الوزن'),
-              const SizedBox(height: 6),
-              Row(children: [
-                for (var i = 0; i < _weights.length; i++) ...[
-                  Expanded(
-                    child: V3Pressable(
-                      radius: 16,
-                      onTap: () => AppState.setVerseWeight(_weights[i].$2),
-                      builder: (pressed) {
-                        final on = i == _weightIndex();
-                        return Container(
-                          height: 34,
-                          alignment: Alignment.center,
-                          decoration: V3Claude.shell(
-                              radius: 16, on: on, pressed: pressed),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(_weights[i].$1,
-                                maxLines: 1,
-                                style: V3.ui(11.5,
-                                    on ? FontWeight.w700 : FontWeight.w500,
-                                    on ? V3.cyan : V3.ink2)),
+                  const SizedBox(height: 10),
+                  Text('حجم النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    V3Pressable(
+                      key: const ValueKey('size_down'),
+                      radius: 19,
+                      onTap: () => AppState.setFontScale(
+                          (_size - 1).clamp(_minSize, _maxSize) / kNxFontBase),
+                      builder: (pressed) => Container(
+                        width: 44,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration:
+                            V3Claude.shell(radius: 19, pressed: pressed),
+                        child: const Icon(Icons.remove_rounded,
+                            size: 18, color: V3.ink),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Container(
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: V3Claude.row(radius: 19),
+                        child: Text(_sizeLabel,
+                            style: V3.ui(13, FontWeight.w700, V3.cyan)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    V3Pressable(
+                      key: const ValueKey('size_up'),
+                      radius: 19,
+                      onTap: () => AppState.setFontScale(
+                          (_size + 1).clamp(_minSize, _maxSize) / kNxFontBase),
+                      builder: (pressed) => Container(
+                        width: 44,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration:
+                            V3Claude.shell(radius: 19, pressed: pressed),
+                        child: const Icon(Icons.add_rounded,
+                            size: 18, color: V3.ink),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  Text('وزن النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    for (var i = 0; i < _weights.length; i++) ...[
+                      Expanded(
+                        child: V3Pressable(
+                          key: ValueKey('weight_$i'),
+                          radius: 16,
+                          onTap: () => AppState.setVerseWeight(_weights[i].$2),
+                          builder: (pressed) {
+                            final on = _weights[i].$2 == _currentWeight;
+                            return Container(
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: V3Claude.shell(
+                                  radius: 16, on: on, pressed: pressed),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(_weights[i].$1,
+                                    maxLines: 1,
+                                    style: V3.ui(11.5,
+                                        on ? FontWeight.w700 : FontWeight.w500,
+                                        on ? V3.cyan : V3.ink2)),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      if (i != _weights.length - 1) const SizedBox(width: 6),
+                    ],
+                  ]),
+                  const SizedBox(height: 10),
+                  Text('الخط', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                  const SizedBox(height: 6),
+                  Column(children: [
+                    for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: V3Pressable(
+                          key: ValueKey('style_$i'),
+                          radius: 14,
+                          onTap: () =>
+                              AppState.setFontFamily(AppState.scriptureFonts[i].id),
+                          builder: (pressed) {
+                            final f = AppState.scriptureFonts[i];
+                            final on = f.id == font.id;
+                            return Container(
+                              height: 34,
+                              width: double.infinity,
+                              alignment: Alignment.center,
+                              decoration: V3Claude.shell(
+                                  radius: 14, on: on, pressed: pressed),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 8),
+                                  child: Text(
+                                    _styleNames[
+                                        i.clamp(0, _styleNames.length - 1)],
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontFamily: f.family,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: on ? V3.cyan : V3.ink2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ]),
+                  const SizedBox(height: 10),
+                  Text('لون النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    for (var i = 0; i < _inks.length; i++) ...[
+                      V3Pressable(
+                        key: ValueKey('ink_$i'),
+                        radius: 17,
+                        onTap: () => AppState.setVerseColor(_inks[i].$2),
+                        builder: (pressed) => Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(_inks[i].$2),
+                            border: Border.all(
+                              color: sel == _inks[i].$2
+                                  ? V3.cyan
+                                  : Colors.white.withValues(alpha: 0.18),
+                              width: sel == _inks[i].$2 ? 2 : 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (i != _inks.length - 1) const SizedBox(width: 8),
+                    ],
+                  ]),
+                  const SizedBox(height: 10),
+                  Text('الخلفية', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: 42,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: AppState.backgrounds.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final bg = AppState.backgrounds[i];
+                        final on = bg.id == AppState.bgId.value;
+                        return V3Pressable(
+                          radius: 14,
+                          onTap: () => AppState.setBg(bg.id),
+                          builder: (pressed) => Container(
+                            width: 72,
+                            alignment: Alignment.center,
+                            decoration: V3Claude.shell(
+                                radius: 14, on: on, pressed: pressed),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                child: Text(bg.label,
+                                    maxLines: 1,
+                                    style: V3.ui(
+                                        11,
+                                        on
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        on ? V3.cyan : V3.ink2)),
+                              ),
+                            ),
                           ),
                         );
                       },
                     ),
                   ),
-                  if (i != _weights.length - 1) const SizedBox(width: 6),
                 ],
-              ]),
-              const SizedBox(height: 14),
-              _label('لون النص'),
-              const SizedBox(height: 6),
-              // نص القراية أبيض افتراضيًا، فـ«أبيض» هو المحدد لحد ما يختار
-              // لون تاني، والحلقة بتتنقل مع الاختيار (ماركو ١٨/١٢).
-              Builder(builder: (context) {
-                final sel = AppState.verseColor.value ?? 0xFFFFFFFF;
-                return Row(children: [
-                  for (var i = 0; i < _inks.length; i++) ...[
-                  V3Pressable(
-                    key: ValueKey('ink_$i'),
-                    radius: 17,
-                    onTap: () => AppState.setVerseColor(_inks[i].$2),
-                    builder: (pressed) => Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(_inks[i].$2),
-                        border: Border.all(
-                          color: sel == _inks[i].$2
-                              ? V3.cyan
-                              : Colors.white.withValues(alpha: 0.18),
-                          width: sel == _inks[i].$2 ? 2 : 1,
-                        ),
-                      ),
-                    ),
                   ),
-                  if (i != _inks.length - 1) const SizedBox(width: 8),
-                ],
-                ]);
-              }),
-              const SizedBox(height: 14),
-              _label('الخلفية'),
-              const SizedBox(height: 6),
-              SizedBox(
-                height: 54,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: AppState.backgrounds.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final bg = AppState.backgrounds[i];
-                    final on = bg.id == AppState.bgId.value;
-                    return V3Pressable(
-                      radius: 14,
-                      onTap: () => AppState.setBg(bg.id),
-                      builder: (pressed) => Container(
-                        width: 66,
-                        alignment: Alignment.center,
-                        decoration:
-                            V3Claude.shell(radius: 14, on: on, pressed: pressed),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Text(bg.label,
-                                maxLines: 1,
-                                style: V3.ui(11,
-                                    on ? FontWeight.w700 : FontWeight.w500,
-                                    on ? V3.cyan : V3.ink2)),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
                 ),
               ),
-            ],
-          ),
             ),
           ),
         );
       },
     );
   }
-
-  static Widget _label(String t) => Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(t, style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
-      );
 }

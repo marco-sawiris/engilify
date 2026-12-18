@@ -29,7 +29,6 @@ class ScriptureFont {
 /// القراءة (ماركو، ١٣ ديسمبر: «الأقرب لشكل الكتاب المقدس»)، والباقي اختيارات.
 const List<ScriptureFont> _scriptureFonts = [
   ScriptureFont('amiri', 'Amiri', [(400, 'عادي'), (700, 'عريض')]),
-  ScriptureFont('naskh', 'Naskh', [(400, 'عادي'), (700, 'عريض')]),
   ScriptureFont('cairo', 'Cairo', [
     (400, 'عادي'),
     (500, 'متوسط'),
@@ -53,6 +52,7 @@ const List<ScriptureFont> _scriptureFonts = [
     (500, 'متوسط'),
     (700, 'عريض جدًا'),
   ]),
+  ScriptureFont('naskh', 'Naskh', [(400, 'عادي'), (700, 'عريض')]),
 ];
 
 // Marco Sawiris Design System — القيم من صفحة الـ HTML الأصلية

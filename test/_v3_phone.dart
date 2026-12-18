@@ -248,4 +248,35 @@ void main() {
     await shoot(t, phoneReader(0, 0, keys, ctl), 'phone_bar_hidden',
         extraPumps: 6);
   });
+
+  testWidgets('button_press', (t) async {
+    await shoot(
+        t,
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: V3.ground,
+            body: Center(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text('في الراحة', style: V3.ui(12, FontWeight.w600, V3.ink3)),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  V3Claude(text: 'تفسير', icon: Icons.menu_book_rounded, height: 44, onTap: () {}),
+                  const SizedBox(width: 18),
+                  V3Claude(text: 'تفسير', icon: Icons.menu_book_rounded, height: 44, onTap: () {}),
+                ]),
+                const SizedBox(height: 30),
+                Text('مضغوط (ميل ٢٥° + ظل داخلي)', style: V3.ui(12, FontWeight.w600, V3.ink3)),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  V3Claude(text: 'تفسير', icon: Icons.menu_book_rounded, height: 44, onTap: () {}, forcePressed: true),
+                  const SizedBox(width: 18),
+                  V3Claude(text: 'مشاركة', height: 44, onTap: () {}, forcePressed: true),
+                ]),
+              ]),
+            ),
+          ),
+        ),
+        'button_press');
+  });
 }
