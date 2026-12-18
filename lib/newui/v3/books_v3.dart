@@ -366,9 +366,10 @@ class V3BooksProgress extends StatelessWidget {
     // النسبة بتتحوط LTR جوه سطر عربي، وإلا علامة % تطلع قبل الرقم.
     final ot = ltr(_pct(p.otRead, p.otTotal));
     final nt = ltr(_pct(p.ntRead, p.ntTotal));
-    final detail = p.read == 0
-        ? 'العهد القديم $ot · العهد الجديد $nt · لسه ما بدأتش من ${ltr(western('${p.total}'))} إصحاح'
-        : 'العهد القديم $ot · العهد الجديد $nt · اقرأت ${ltr(western('${p.read}'))} من ${ltr(western('${p.total}'))} إصحاح';
+    final line1 = 'العهد القديم $ot · العهد الجديد $nt';
+    final line2 = p.read == 0
+        ? 'لسه ما بدأتش من ${ltr(western('${p.total}'))} إصحاح'
+        : 'اقرأت ${ltr(western('${p.read}'))} من ${ltr(western('${p.total}'))} إصحاح';
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       decoration: V3Claude.shell(radius: 16),
@@ -393,9 +394,17 @@ class V3BooksProgress extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(detail,
+        // سطرين من غير قص: عهدين في سطر، والإجمالي في سطر.
+        Text(line1,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            overflow: TextOverflow.visible,
+            softWrap: false,
+            style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+        const SizedBox(height: 2),
+        Text(line2,
+            maxLines: 1,
+            overflow: TextOverflow.visible,
+            softWrap: false,
             style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
       ]),
     );
