@@ -232,6 +232,18 @@ class AppState {
   /// الوزن المختار من شيت الخط الجديد: ٣٠٠/٤٠٠/٧٠٠/٨٠٠. null = الدرجات القديمة.
   static final verseWeightValue = ValueNotifier<int?>(null);
 
+  /// لون نص القراية (ماركو ١٨/١٢): null = لون الثيم الافتراضي.
+  static final verseColor = ValueNotifier<int?>(null);
+
+  static void setVerseColor(int? argb) {
+    verseColor.value = argb;
+    if (argb == null) {
+      prefs.remove('verse_color');
+    } else {
+      prefs.setInt('verse_color', argb);
+    }
+  }
+
   static void setVerseWeight(int w) {
     verseWeightValue.value = w;
     prefs.setInt('verse_weight', w);
@@ -294,6 +306,7 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     verseWeightValue.value = prefs.getInt('verse_weight');
+    verseColor.value = prefs.getInt('verse_color');
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
     bibleVoice.value = prefs.getString('bible_voice') ?? '';
     // طريقة العرض: المفتاح الجديد، ولو مش موجود بنشتقها من المفتاحين القديمين.

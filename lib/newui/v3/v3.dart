@@ -609,17 +609,28 @@ class V3Nav extends StatelessWidget {
                   0),
               child: FractionallySizedBox(
                 widthFactor: 1 / _items.length,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -1),
-                      radius: 1.15,
-                      colors: [
-                        V3.cyan.withValues(alpha: 0.26),
-                        V3.cyan.withValues(alpha: 0.07),
-                        V3.cyan.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.55, 1.0],
+                // ShaderMask بيدوّب الجناب يمين وشمال عشان مايبقاش فيه
+                // خط رأسي حاد على حافة العمود (ماركو ١٨/١٢).
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.centerRight,
+                    end: Alignment.centerLeft,
+                    colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                    stops: [0.0, 0.28, 0.72, 1.0],
+                  ).createShader(r),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -1),
+                        radius: 1.15,
+                        colors: [
+                          V3.cyan.withValues(alpha: 0.26),
+                          V3.cyan.withValues(alpha: 0.07),
+                          V3.cyan.withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.0, 0.55, 1.0],
+                      ),
                     ),
                   ),
                 ),

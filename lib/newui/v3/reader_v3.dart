@@ -90,6 +90,9 @@ class V3Reader extends StatelessWidget {
     this.playerCollapsed = false,
     this.onPlayerCollapsed,
     this.onOptions,
+    this.onSpeed,
+    this.onSleep,
+    this.speedLabel = '1.0x',
   });
 
   /// الأفعال (فاضي = العنصر مش بيتضغط).
@@ -156,6 +159,10 @@ class V3Reader extends StatelessWidget {
   final ValueChanged<bool>? onPlayerCollapsed;
   /// زر «خيارات»: بيفتح لوحة النص (حجم/وزن/لون/خلفية).
   final VoidCallback? onOptions;
+  /// سرعة التشغيل (زي القديم: 1.0x / 1.5x) ومؤقت النوم.
+  final VoidCallback? onSpeed;
+  final VoidCallback? onSleep;
+  final String speedLabel;
 
   /// زر التنزيل: نسبة التحميل الشغال، ومحمّل على الجهاز ولا لأ.
   final double? downloadProgress;
@@ -267,16 +274,34 @@ class V3Reader extends StatelessWidget {
         children: [
           _transportBtn(Icons.chevron_left_rounded, 'إصحاح',
               hasPrevChapter ? onPrevChapter : null),
-          _transportBtn(Icons.skip_previous_rounded, 'آية', onPrevVerse),
+          _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse),
           V3ClaudeRound(
               playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               size: 48,
               on: playing,
               onTap: onListen),
-          _transportBtn(Icons.skip_next_rounded, 'آية', onNextVerse),
+          _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse),
           _transportBtn(Icons.chevron_right_rounded, 'إصحاح',
               hasNextChapter ? onNextChapter : null),
         ],
+      );
+
+  Widget _miniChip(IconData icon, String label, VoidCallback? onTap,
+          {Key? key}) =>
+      V3Pressable(
+        key: key,
+        radius: 14,
+        onTap: onTap,
+        builder: (pressed) => Container(
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: V3Claude.shell(radius: 14, pressed: pressed),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 13, color: V3.ink2),
+            const SizedBox(width: 4),
+            Text(label, style: V3.ui(10, FontWeight.w700, V3.ink2)),
+          ]),
+        ),
       );
 
   Widget _progressRow() {
@@ -339,6 +364,10 @@ class V3Reader extends StatelessWidget {
           },
         ),
       ],
+      const SizedBox(width: 6),
+      _miniChip(Icons.speed_rounded, speedLabel, onSpeed, key: const ValueKey('player_speed')),
+      const SizedBox(width: 6),
+      _miniChip(Icons.bedtime_outlined, 'نوم', onSleep, key: const ValueKey('player_sleep')),
       const SizedBox(width: 6),
       V3Pressable(
         key: const ValueKey('player_options'),

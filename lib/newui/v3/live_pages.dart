@@ -35,6 +35,7 @@ import 'library_v3.dart';
 import 'progress_v3.dart';
 import '../sheets.dart';
 import 'font_sheet_v3.dart';
+import 'options_sheet_v3.dart';
 import 'more_v3.dart';
 import 'reader_v3.dart';
 import 'readings_v3.dart';
@@ -1008,6 +1009,7 @@ class V3SettingsPage extends StatelessWidget {
         AppState.paraMode,
         AppState.displayMode,
         AppState.bgId,
+        AppState.verseColor,
       ]),
       builder: (context, _) => _body(context),
     );
@@ -1563,7 +1565,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         fontSize: (kNxFontBase * AppState.fontScale.value).clamp(13.0, 34.0),
         fontWeight: AppState.verseWeight,
         height: 1.95,
-        color: V3.ink,
+        color: AppState.verseColor.value == null
+            ? V3.ink
+            : Color(AppState.verseColor.value!),
       );
 
   @override
@@ -1700,7 +1704,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       playerCollapsed: _playerCollapsed,
       onPlayerCollapsed: (c) => setState(() => _playerCollapsed = c),
       // مؤقت: نفس شيت الخط لحد ما لوحة «خيارات» (حجم/وزن/لون/خلفية) تخلص.
-      onOptions: () => showV3FontSheet(context),
+      onOptions: () => showV3OptionsSheet(context),
     );
   }
 }

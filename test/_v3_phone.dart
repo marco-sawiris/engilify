@@ -53,7 +53,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shoot(WidgetTester tester, Widget screen, String name,
-      {int extraPumps = 0, int settleMs = 700}) async {
+      {int extraPumps = 0, int settleMs = 700, Key? tapKey, int waitMs = 800}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
         const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -79,6 +79,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     for (var i = 0; i < extraPumps; i++) {
       await tester.pump(const Duration(milliseconds: 120));
+    }
+    if (tapKey != null) {
+      await tester.tap(find.byKey(tapKey), warnIfMissed: false);
+      await tester.pump();
+      await tester.runAsync(
+          () => Future<void>.delayed(Duration(milliseconds: waitMs)));
+      await tester.pump(const Duration(milliseconds: 400));
     }
     tester.takeException();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('v3/$name.png'));
@@ -192,5 +199,30 @@ void main() {
           ),
         ),
         'nav_tabs');
+  });
+
+  testWidgets('options_sheet', (t) async {
+    late Map<int, GlobalKey> keys;
+    await t.runAsync(() async {
+      await Bible.load();
+      final vs = Bible.books[39].chapters[0];
+      keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
+    });
+    final ctl = ScrollController();
+    await shoot(t, phoneReader(0, 0, keys, ctl, selected: 1), 'options_sheet',
+        tapKey: const ValueKey('player_options'), waitMs: 900, extraPumps: 8);
+  });
+
+  testWidgets('nav_home', (t) async {
+    await shoot(
+        t,
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: V3.ground,
+            body: Center(child: V3Nav(active: 0, onPick: (_) {})),
+          ),
+        ),
+        'nav_home');
   });
 }
