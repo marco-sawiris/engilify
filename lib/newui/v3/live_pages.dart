@@ -22,6 +22,9 @@ import '../../offline.dart';
 import '../../reading_plan.dart';
 import '../../reader_images.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
+import '../../content/liturgy_content.dart';
+import '../../screens/liturgy_screen.dart'
+    show DallalScreen, LiturgyDocScreen, LiturgyGroupScreen, LiturgyRef;
 import '../../screens/module_screen.dart'
     show EntryScreen, showAgpeyaReaderSheet;
 import '../../tracks.dart';
@@ -192,9 +195,9 @@ class _V3HomePageState extends State<V3HomePage> {
             case 1:
               _open(const V3AgpeyaPage());
             case 2:
-              _open(const V3SynaxariumPage());
+              _open(const V3MangaliaPage());
             default:
-              _open(const V3KatamerosPage());
+              _open(const V3MangaliaPage());
           }
         },
         navActive: 0,
@@ -846,32 +849,95 @@ class _V3BooksPageState extends State<V3BooksPage> {
   }
 }
 
-// ───────────────────────────────────────────────────────────── المكتبة
+// ───────────────────────────────────────────────────────────── المكتبة (المنجلية)
 class V3MangaliaPage extends StatelessWidget {
   const V3MangaliaPage({super.key});
 
-  /// الموديولات اللي بتتعرض في المكتبة — الأجبية ليها شاشتها.
-  List<ContentModule> _modules() =>
-      [for (final m in ContentRegistry.modules) if (m.id != 'agpeya') m];
+  static ContentModule get _psalmody => ContentRegistry.byId('psalmody');
+  static ContentModule get _khulagy => ContentRegistry.byId('khulagy');
+
+  static int _count(ContentModule m, Set<String> cats) =>
+      m.entries.where((e) => cats.contains(e.category)).length;
 
   @override
   Widget build(BuildContext context) {
-    final mods = _modules();
+    // ٩ صفوف بالترتيب اللي ماركو حدده (١٩/١٢) — مفيش صف زيادة ومفيش ناقص.
+    final annual = _count(_psalmody, {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'});
+    final kiahk = _count(_psalmody, {'kiahk', 'dallal'});
     final rows = <(IconData, String, String, int, bool)>[
-      for (final m in mods)
-        (
-          m.icon,
-          m.title,
-          m.subtitle,
-          m.entries.length,
-          m.entries.any((e) => e.sections.isNotEmpty || e.localContent),
-        ),
+      (Icons.event_note_rounded, 'القطمارس', 'قراءات كل يوم', 0, true),
+      (Icons.auto_stories_rounded, 'السنكسار اليومي', 'سير القديسين حسب اليوم', 0, true),
+      (Icons.music_note_rounded, 'الإبصلمودية السنوية', 'التسبحة السنوية', annual, true),
+      (Icons.nightlight_round, 'الإبصلمودية الكيهكية', 'تسبحة كيهك والدلال', kiahk, true),
+      (Icons.dark_mode_rounded, 'دلل أسبوع الآلام', 'البصخة يوم بيوم', 0, true),
+      (Icons.local_fire_department_rounded, 'صلاة القنديل', 'سر مسحة المرضى', 0, true),
+      (Icons.water_drop_rounded, 'صلوات اللقان', 'اللقانات الثلاثة', 3, true),
+      (Icons.self_improvement_rounded, 'صلاة السجدة', 'صلاة السجدة', 0, true),
+      (Icons.church_rounded, 'صلوات القداس', 'رفع بخور باكر · الباسيلي · الغريغوري', 0, true),
     ];
     return V3Mangalia(
       rows: rows,
       onBack: () => Navigator.maybePop(context),
-      onRow: (i) => _push(context, V3ModulePage(module: mods[i])),
+      onRow: (i) {
+        final w = switch (i) {
+          0 => const V3KatamerosPage(),
+          1 => const V3SynaxariumPage(),
+          2 => const _PsalmodyGroup(
+              title: 'الإبصلمودية السنوية',
+              cats: {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'}),
+          3 => const _PsalmodyGroup(
+              title: 'الإبصلمودية الكيهكية', cats: {'kiahk', 'dallal'}),
+          4 => const DallalScreen(),
+          5 => const V3AgpeyaReadPage(
+              entryId: 'kh-qandil', moduleId: 'khulagy', title: 'صلاة القنديل'),
+          6 => const LiturgyGroupScreen(title: 'صلوات اللقان', refs: [
+              LiturgyRef.doc('لقان عيد الرسل', 'اللقانات الثلاثة', LiturgyContent.lakan, 0),
+              LiturgyRef.doc('لقان خميس العهد', 'اللقانات الثلاثة', LiturgyContent.lakan, 1),
+              LiturgyRef.doc('لقان عيد الغطاس', 'اللقانات الثلاثة', LiturgyContent.lakan, 2),
+            ]),
+          7 => const LiturgyDocScreen(
+              title: 'صلاة السجدة', asset: LiturgyContent.sagda),
+          _ => LiturgyGroupScreen(title: 'صلوات القداس', refs: [
+              LiturgyRef.entry('رفع بخور باكر', 'الخولاجي', 'kh-vespers'),
+              LiturgyRef.entry('القداس الباسيلي', 'الخولاجي', 'kh-basil'),
+              LiturgyRef.entry('القداس الغريغوري', 'الخولاجي', 'kh-gregory'),
+              LiturgyRef.entry('القداس الكيرلسي', 'الخولاجي', 'kh-cyril'),
+              LiturgyRef.entry('القسمة', 'الخولاجي', 'sv-kesma'),
+            ]),
+        };
+        _push(context, w);
+      },
       onSearch: () => _push(context, const SearchNxScreen()),
+      navActive: 4,
+      onNav: (n) => V3NavRoute.open(context, n),
+    );
+  }
+}
+
+/// الإبصلمودية مقسومة سنوية/كيهكية: نفس شاشة الموديول بس بفئات محددة.
+class _PsalmodyGroup extends StatelessWidget {
+  const _PsalmodyGroup({required this.title, required this.cats});
+  final String title;
+  final Set<String> cats;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = ContentRegistry.byId('psalmody');
+    final entries = [for (final e in m.entries) if (cats.contains(e.category)) e];
+    return V3Module(
+      title: title,
+      sub: arCount(entries.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
+      icon: Icons.music_note_rounded,
+      rows: [
+        for (final e in entries)
+          (e.title, e.subtitle ?? '', e.sections.isNotEmpty || e.localContent),
+      ],
+      onBack: () => Navigator.maybePop(context),
+      onItem: (i) => _push(
+        context,
+        V3AgpeyaReadPage(
+            entryId: entries[i].id, moduleId: 'psalmody', title: entries[i].title),
+      ),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
     );

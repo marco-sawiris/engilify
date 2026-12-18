@@ -929,11 +929,12 @@ class V3Home extends StatelessWidget {
     this.onNav,
   });
 
+  // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
+  // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
   static const _sections = <(IconData, String, String, bool)>[
     (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
     (Icons.wine_bar_rounded, 'الأجبية', 'صلوات السواعي · بالصوت', true),
-    (Icons.account_balance_rounded, 'السنكسار', 'سير القديسين', false),
-    (Icons.auto_stories_rounded, 'القطمارس', 'القراءات اليومية', false),
+    (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
   ];
 
   @override
@@ -1018,22 +1019,27 @@ class V3Home extends StatelessWidget {
                   Text('أقسام التطبيق الرئيسية',
                       style: V3.ui(15, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 8),
-                  for (var r = 0; r < 2; r++) ...[
-                    Row(children: [
-                      for (var c = 0; c < 2; c++) ...[
-                        Expanded(
-                          child: V3Pressable(
-                            onTap: onSection == null
-                                ? null
-                                : () => onSection!(r * 2 + c),
-                            builder: (p) => _SectionCard(_sections[r * 2 + c]),
-                          ),
+                  // الكتاب المقدس كارت كبير بعرض الشاشة، والأجبية والمنجلية جنبه تحت.
+                  V3Pressable(
+                    onTap: onSection == null ? null : () => onSection!(0),
+                    builder: (p) =>
+                        _SectionCard(_sections[0], wide: true, pressed: p),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    for (var c = 1; c <= 2; c++) ...[
+                      Expanded(
+                        child: V3Pressable(
+                          onTap: onSection == null
+                              ? null
+                              : () => onSection!(c),
+                          builder: (p) =>
+                              _SectionCard(_sections[c], pressed: p),
                         ),
-                        if (c == 0) const SizedBox(width: 10),
-                      ],
-                    ]),
-                    if (r == 0) const SizedBox(height: 10),
-                  ],
+                      ),
+                      if (c == 1) const SizedBox(width: 10),
+                    ],
+                  ]),
                   const SizedBox(height: 12),
                   Text('تابع الاستماع والقراءة',
                       style: V3.ui(15, FontWeight.w700, V3.ink)),
@@ -1080,14 +1086,51 @@ class V3Home extends StatelessWidget {
 
 class _SectionCard extends StatelessWidget {
   final (IconData, String, String, bool) s;
-  const _SectionCard(this.s);
+  final bool wide;
+  final bool pressed;
+  const _SectionCard(this.s, {this.wide = false, this.pressed = false});
   @override
   Widget build(BuildContext context) {
+    if (wide) {
+      // كارت كبير بعرض الشاشة: أيقونة ونص على اليمين، وشيب على الشمال.
+      return Container(
+        height: 104,
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+        decoration: V3Claude.shell(radius: 20, pressed: pressed),
+        child: Row(children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: V3.cyan.withValues(alpha: 0.10),
+              border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
+            ),
+            child: Icon(s.$1, size: 24, color: V3.cyan),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(western(s.$2), style: V3.ui(16, FontWeight.w700, V3.ink)),
+                  const SizedBox(height: 3),
+                  Text(western(s.$3),
+                      style: V3.ui(11, FontWeight.w500, V3.ink3)),
+                ]),
+          ),
+          const SizedBox(width: 8),
+          V3ClaudeChip(s.$4 ? 'مسموع' : 'نصي',
+              icon: s.$4 ? Icons.graphic_eq_rounded : Icons.text_fields_rounded),
+        ]),
+      );
+    }
     return Container(
-      // كل الأربعة كروت بنفس المقاس بالظبط.
+      // الكارتين اللي تحت بنفس المقاس بالظبط.
       height: 150,
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      decoration: V3Claude.shell(radius: 18),
+      decoration: V3Claude.shell(radius: 18, pressed: pressed),
       child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,

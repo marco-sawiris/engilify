@@ -5,7 +5,50 @@ import '../../app_state.dart';
 import 'reader_tools_v3.dart';
 import 'v3.dart';
 
-/// المنجلية (مكتبة الكنيسة) بالشكل الجديد: pill، كارت تعريفي، وصفوف الكتب.
+/// بلوك قسم في المنجلية: أيقونة، عنوان، سطر تحتي، وعدّاد العناصر.
+class _MangaliaBlock extends StatelessWidget {
+  final (IconData, String, String, int, bool) r;
+  final bool pressed;
+  const _MangaliaBlock(this.r, {this.pressed = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 132,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: V3Claude.shell(radius: 18, pressed: pressed),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(11),
+            color: V3.cyan.withValues(alpha: 0.10),
+            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
+          ),
+          child: Icon(r.$1, size: 18, color: V3.cyan),
+        ),
+        const Spacer(),
+        Text(western(r.$2),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: V3.ui(13, FontWeight.w700, V3.ink, h: 1.3)),
+        const SizedBox(height: 3),
+        Text(western(r.$3),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: V3.ui(10, FontWeight.w500, V3.ink3)),
+        if (r.$4 > 0) ...[
+          const SizedBox(height: 5),
+          Text(arCount(r.$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
+              style: V3.ui(9.5, FontWeight.w600, V3.cyan.withValues(alpha: 0.9))),
+        ],
+      ]),
+    );
+  }
+}
+
+/// المنجلية (مكتبة الكنيسة) بالشكل الجديد: pill، كارت تعريفي، وبلوكات الأقسام.
 class V3Mangalia extends StatelessWidget {
   /// (الأيقونة، العنوان، السطر التحتي، عدد العناصر، فيه نص؟)
   final List<(IconData, String, String, int, bool)> rows;
@@ -74,45 +117,25 @@ class V3Mangalia extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 12),
-                  for (var mi = 0; mi < rows.length; mi++) ...[
-                    V3Pressable(
-                      onTap: onRow == null ? null : () => onRow!(mi),
-                      builder: (p) => Container(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.shell(radius: 16, pressed: p),
-                      child: Row(children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(11),
-                            color: V3.cyan.withValues(alpha: 0.10),
-                            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                          ),
-                          child: Icon(rows[mi].$1, size: 18, color: V3.cyan),
-                        ),
-                        const SizedBox(width: 10),
+                  // بلوكات كبيرة جنب بعض (٢ في السطر) زي شبكة أسفار الكتاب المقدس.
+                  for (var r = 0; r < (rows.length + 1) ~/ 2; r++) ...[
+                    Row(children: [
+                      for (var c = 0; c < 2; c++) ...[
                         Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(western(rows[mi].$2), style: V3.ui(14, FontWeight.w700, V3.ink)),
-                            const SizedBox(height: 2),
-                            Text(western(rows[mi].$3),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
-                          ]),
+                          child: r * 2 + c < rows.length
+                              ? V3Pressable(
+                                  onTap: onRow == null
+                                      ? null
+                                      : () => onRow!(r * 2 + c),
+                                  builder: (p) => _MangaliaBlock(rows[r * 2 + c],
+                                      pressed: p),
+                                )
+                              : const SizedBox.shrink(),
                         ),
-                        const SizedBox(width: 8),
-                        if (rows[mi].$4 > 0)
-                          V3ClaudeChip(
-                              arCount(rows[mi].$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
-                              icon: rows[mi].$5 ? Icons.subject_rounded : null),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
-                      ]),
-                    ),
-                    ),
-                    const SizedBox(height: 8),
+                        if (c == 0) const SizedBox(width: 10),
+                      ],
+                    ]),
+                    const SizedBox(height: 10),
                   ],
                 ],
               ),
