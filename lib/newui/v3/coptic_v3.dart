@@ -106,11 +106,16 @@ class V3Commentary extends StatelessWidget {
   final String author;
   /// (رقم الآية، النص)
   final List<(int, String)> segments;
+  // التفسير بيتفتح من القارئ، فبياخد تاب «الكتاب» مش «المزيد».
+  final int navActive;
+  final ValueChanged<int>? onNav;
   const V3Commentary({
     super.key,
     this.ref = '',
     this.author = '',
     this.segments = const [],
+    this.navActive = 1,
+    this.onNav,
   });
 
   @override
@@ -191,7 +196,7 @@ class V3Commentary extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
