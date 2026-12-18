@@ -47,6 +47,7 @@ class NxGlassPill extends StatelessWidget {
     this.pressTilt = true,
     this.showRim = true,
     this.showGloss = true,
+    this.glossOnLabel = false,
     this.showSoftShadow = true,
     this.blurSigma,
     this.whiteBlend = BlendMode.srcOver,
@@ -90,6 +91,10 @@ class NxGlassPill extends StatelessWidget {
   /// الحافة واللمعة — بيتشالوا في نسخة «من غير الخط الأبيض».
   final bool showRim;
   final bool showGloss;
+
+  /// اللمعة على صندوق النص بس (زي `span::after` في المصدر) بدل جسم الزر
+  /// كله. من غيرها شريط اللمعة بيرسم وتد أبيض على كورنر الجسم.
+  final bool glossOnLabel;
 
   /// ظل الزر الخارجي. بيتقفل في زر التطبيق عشان ما يبانش هالة حول الزر.
   final bool showSoftShadow;
@@ -200,9 +205,11 @@ class NxGlassPill extends StatelessWidget {
           ),
         if (showGloss)
           Positioned.fill(
-            child: CustomPaint(
+            child: Padding(
+              padding: glossOnLabel ? EdgeInsets.all(b) : EdgeInsets.zero,
+              child: CustomPaint(
               painter: _GlossPainter(
-                border: b,
+                border: glossOnLabel ? 0 : b,
                 angle:
                     sheenOverride?.angle ??
                     (p != null ? -45 + 30 * p : (pressed ? -15 : -45)),
@@ -220,6 +227,7 @@ class NxGlassPill extends StatelessWidget {
                 rimOnly: gloss == NxGloss.rim,
                 radius: radius,
               ),
+            ),
             ),
           ),
         if (insetEdge > 0)
@@ -2072,6 +2080,7 @@ class NxPressSurface extends StatefulWidget {
     this.radius,
     this.mode = NxGlassMode.bare,
     this.gloss = NxGloss.rim,
+    this.glossOnLabel = false,
   });
 
   final String? label;
@@ -2081,6 +2090,9 @@ class NxPressSurface extends StatefulWidget {
   /// full = بجسم زجاجي أبيض باين (ماركو، ١٥ ديسمبر: أزرار القرّاء).
   final NxGlassMode mode;
   final NxGloss gloss;
+
+  /// اللمعة على صندوق النص بس (زي `span::after` في المصدر).
+  final bool glossOnLabel;
 
   /// محتوى مخصص (بلاطة/كارت). لو موجود، الاسم والأيقونة بيتجاهلوا.
   final Widget? child;
@@ -2176,6 +2188,7 @@ class _NxPressSurfaceState extends State<NxPressSurface>
                 // شفاف من غير أي تعبئة بيضاء في أي حالة، واللمعة على الحرف بس.
                 mode: widget.mode,
                 gloss: widget.gloss,
+                glossOnLabel: widget.glossOnLabel,
                 showRim: true,
                 showSoftShadow: true,
                 whiteBlend: BlendMode.srcOver,

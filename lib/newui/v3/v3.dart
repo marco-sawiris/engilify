@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
 import '../../liquid_glass.dart';
+import '../glass_button.dart';
 import '../widgets.dart' show NxPressable;
 
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
@@ -298,22 +299,66 @@ class V3SelectChip extends StatelessWidget {
   const V3SelectChip(this.text,
       {super.key, this.on = false, this.onTap, this.dense = false});
   @override
-  Widget build(BuildContext context) => V3Pressable(
+  Widget build(BuildContext context) => V3ClaudeButton(
+        text,
+        em: dense ? 10 : 11.5,
+        on: on,
         onTap: onTap,
-        builder: (pressed) => V3Claude.frosted(
-          radius: 22,
-          on: on,
-          pressed: pressed,
-          child: Padding(
-            padding: dense
-                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Text(text,
-                style: V3.ui(dense ? 10 : 11.5,
-                    on ? FontWeight.w700 : FontWeight.w600,
-                    on ? V3.cyan : V3.ink)),
-          ),
-        ),
+        padding: dense
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      );
+}
+
+/// زر كلود المرجعي — صورة ماركو (١٦/١٢) و`glass-button-ce119b35.html`.
+///
+/// الكود مش مكتوب هنا: `NxPressSurface`/`NxGlassPill` في
+/// `lib/newui/glass_button.dart` هو البورت الحرفي للمصدر (نفس الحافة الكونيك،
+/// نفس جسم -75deg، نفس شريط اللمعة، نفس الظل، نفس الميل ٢٥°). الكلاس ده بس
+/// بيثبّت الاختيارات اللي الصورة بتاعته بتفرضها: جسم multiply (بيل أسود على
+/// الغامق وشفاف على الصور)، لمعة كاملة، ونص أبيض.
+///
+/// أي زر أو كارت تفاعلي في v3 لازم يعدّي من هنا — مفيش نسخة تانية.
+class V3ClaudeButton extends StatelessWidget {
+  final String label;
+  final double em;
+  final bool on;
+  final double? radius;
+  final EdgeInsets? padding;
+  final Widget? child;
+  final VoidCallback? onTap;
+  const V3ClaudeButton(
+    this.label, {
+    super.key,
+    this.em = 12.5,
+    this.on = false,
+    this.radius,
+    this.padding,
+    this.child,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => NxPressSurface(
+        label: label,
+        em: em,
+        onTap: onTap,
+        selected: on,
+        mode: NxGlassMode.multiply,
+        gloss: NxGloss.full,
+        glossOnLabel: true,
+        radius: radius,
+        child: child ??
+            (padding == null
+                ? null
+                : Padding(
+                    padding: padding!,
+                    child: Text(label,
+                        textDirection: TextDirection.rtl,
+                        maxLines: 1,
+                        style: V3.ui(em, on ? FontWeight.w700 : FontWeight.w600,
+                            on ? V3.cyan : Colors.white)),
+                  )),
       );
 }
 
