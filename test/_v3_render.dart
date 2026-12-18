@@ -1040,6 +1040,31 @@ void main() {
         'live_agpeya_playing');
   });
 
+  testWidgets('live_agpeya_nowlast', (t) async {
+    final rows = <(String, String, int)>[
+      ('المزمور ٥٠', 'ارحمني يا الله كعظيم رحمتك', 1),
+      ('المزمور ٥١', 'لماذا تفتخر بالشر', 1),
+      ('الإنجيل', 'متى ٦: ٩-١٥', 2),
+      ('الطلبة', 'اللهم اجعلنا مستحقين', 2),
+      ('التقديس', 'قدوس قدوس قدوس', 2),
+    ];
+    await shoot(
+        t,
+        V3Agpeya(
+          hours: ['باكر', 'الثالثة', 'السادسة', 'التاسعة', 'الغروب', 'النوم', 'نصف الليل'],
+          selectedHour: 4,
+          hourTitle: 'صلاة الغروب',
+          hourSub: 'تذكار تقديم السيد للمساء',
+          hourBadges: const ['دلوقتي', 'آخر ما فتحت'],
+          hourNote: 'تسجيل واحد بيبدأ بالغروب وبعده النوم',
+          fullDuration: '\u206672:12\u2069',
+          rows: rows,
+          playing: false,
+          navActive: 2,
+        ),
+        'live_agpeya_nowlast');
+  });
+
   testWidgets('live_books_shapes', (t) async {
     for (final l in ['compact', 'grid', 'squares', 'list']) {
       await shoot(t, const V3BooksPage(), 'live_books_$l', setup: () async {

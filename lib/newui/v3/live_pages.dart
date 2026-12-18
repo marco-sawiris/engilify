@@ -11,6 +11,8 @@ import '../../bible.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
 import '../../content/models.dart' show ContentEntry, ContentModule;
+import '../../content/store.dart' show ContentStore;
+import '../../hosted_audio.dart' show kAgpeyaCombinedNote;
 import '../../content/registry.dart';
 import '../../daily_verse.dart';
 import '../../feasts.dart';
