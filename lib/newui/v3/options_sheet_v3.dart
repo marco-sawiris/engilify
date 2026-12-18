@@ -75,8 +75,18 @@ class V3OptionsSheet extends StatelessWidget {
       ]),
       builder: (context, _) {
         final fs = AppState.fontScale.value;
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Container(
+          margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: BoxDecoration(
+            color: const Color(0xFF07080A),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -245,6 +255,8 @@ class V3OptionsSheet extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+            ),
           ),
         );
       },

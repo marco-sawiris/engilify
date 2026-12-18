@@ -7,6 +7,7 @@ import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
 import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/v3.dart';
+import 'package:engilify/newui/v3/options_sheet_v3.dart';
 import 'final_test.dart' show host;
 
 Future<void> loadFonts() async {
@@ -209,8 +210,18 @@ void main() {
       keys = {for (var i = 0; i < vs.length; i++) i: GlobalKey()};
     });
     final ctl = ScrollController();
-    await shoot(t, phoneReader(0, 0, keys, ctl, selected: 1), 'options_sheet',
-        tapKey: const ValueKey('player_options'), waitMs: 900, extraPumps: 8);
+    final reader = phoneReader(0, 0, keys, ctl, selected: 1);
+    await shoot(
+        t,
+        Stack(children: [
+          Positioned.fill(child: reader),
+          const Positioned.fill(
+              child: ColoredBox(color: Color(0xAA000000))),
+          const Positioned(
+              left: 0, right: 0, bottom: 0, child: V3OptionsSheet()),
+        ]),
+        'options_sheet',
+        extraPumps: 6);
   });
 
   testWidgets('nav_home', (t) async {
