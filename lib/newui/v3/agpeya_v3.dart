@@ -118,17 +118,24 @@ class V3Agpeya extends StatelessWidget {
                   const SizedBox(height: 8),
                   // الشريط كله داخل الشاشة: Wrap مضغوط بدل سكرول بيقص
                   // أول وآخر شيبس (ملاحظة ماركو ١٦ ديسمبر).
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (var i = 0; i < hours.length; i++)
-                        V3SelectChip(hours[i],
+                  // شريط واحد بسكرول أفقي (مش Wrap): بيبدأ من باكر على اليمين
+                  // والساعة المختارة بتفضل في النص.
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      controller: ScrollController(
+                          initialScrollOffset:
+                              ((selectedHour - 1).clamp(0, hours.length) * 72.0)),
+                      itemCount: hours.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 6),
+                      itemBuilder: (_, i) => Center(
+                        child: V3SelectChip(hours[i],
                             dense: true,
                             on: i == selectedHour,
                             onTap: onHour == null ? null : () => onHour!(i)),
-                    ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   // كارت الساعة
@@ -139,20 +146,44 @@ class V3Agpeya extends StatelessWidget {
                       Text(hourTitle, style: V3.ui(21, FontWeight.w800, V3.ink)),
                       const SizedBox(height: 6),
                       Text(hourSub, style: V3.ui(11.5, FontWeight.w500, V3.ink2)),
+                      // زي الشاشة القديمة بالحرف: «دلوقتي» شيبس زجاج خفيف بلون
+                      // النص (مش سماوي)، و«آخر ما فتحت» نص سماوي من غير إطار.
                       if (hourBadges.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Wrap(spacing: 6, runSpacing: 4, children: [
-                            for (final b in hourBadges)
-                              _badge(b, V3.cyan, strong: b == 'دلوقتي'),
-                          ]),
+                          child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                for (final b in hourBadges)
+                                  if (b == 'دلوقتي')
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.06),
+                                        borderRadius: BorderRadius.circular(9),
+                                        border: Border.all(
+                                            color: Colors.white.withValues(alpha: 0.14)),
+                                      ),
+                                      child: Text(b,
+                                          style: V3.ui(9.5, FontWeight.w800,
+                                              V3.ink.withValues(alpha: 0.8))),
+                                    )
+                                  else
+                                    Text(b,
+                                        style: V3.ui(11, FontWeight.w600,
+                                            V3.cyan.withValues(alpha: 0.85))),
+                              ]),
                         ),
                       if (hourNote.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 5),
                           child: Text(western(hourNote),
                               textAlign: TextAlign.center,
-                              style: V3.ui(10.5, FontWeight.w500, V3.cyan)),
+                              style: V3.ui(11, FontWeight.w500,
+                                  V3.cyan.withValues(alpha: 0.8))),
                         ),
                       if (reader.isNotEmpty) ...[
                         const SizedBox(height: 8),
