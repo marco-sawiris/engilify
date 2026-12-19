@@ -80,6 +80,9 @@ const List<HostedBook> kHostedNosshy = [
 ];
 
 const List<HostedBook> kHostedBarsoum = [
+  // المزامير ١–٥١ بـmp3 (اترفعت على hymns/PSA/PSA_001.mp3 … PSA_051.mp3)،
+  // و٥٢–١٥١ بـopus زي ما كانت. ماركو ١٩/١٢.
+  HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PSA', 'mp3', '1-51', bookIndex: 18),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PSA', 'opus', '52-151', bookIndex: 18),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PRO', 'opus', '1-31', bookIndex: 19),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'ECC', 'opus', '0-12', bookIndex: 20),
