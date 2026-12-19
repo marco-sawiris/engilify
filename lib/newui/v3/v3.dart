@@ -98,9 +98,15 @@ class V3 {
   static const chip = Color(0xFF12233F);
   static const cyan = Color(0xFF20C7E8);
   static const cyanDeep = Color(0xFF123FCE);
-  static const ink = Color(0xFFFFFFFF);
-  static const ink2 = Color(0xFFFFFFFF);
-  static const ink3 = Color(0xFFFFFFFF);
+  /// النص: أبيض على الخلفيات الغامقة، غامق على الثيم الفاتح (ماركو ١٩/١٢).
+  static Color get ink => _onLight ? const Color(0xFF0B1220) : const Color(0xFFFFFFFF);
+  static bool get _onLight => AppState.bgById(AppState.bgId.value).light;
+  static Color get ink2 => _onLight
+      ? const Color(0xFF243044)
+      : const Color(0xFFFFFFFF);
+  static Color get ink3 => _onLight
+      ? const Color(0xFF3B4859)
+      : const Color(0xFFFFFFFF);
 
   static const rCard = 20.0;
   static const rSmall = 16.0;
@@ -130,7 +136,7 @@ class V3 {
         shadows: _kTxtShadow);
   }
 
-  static const TextStyle scripture = TextStyle(
+  static TextStyle get scripture => TextStyle(
     fontFamily: 'Naskh',
     fontSize: 21,
     height: 1.95,
@@ -978,7 +984,7 @@ class V3PillHead extends StatelessWidget {
                   style: V3.ui(15, FontWeight.w700, V3.ink, h: 1.45)),
             ),
             const SizedBox(width: 5),
-            const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.ink2),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.ink2),
           ]),
           if (sub != null) ...[
             const SizedBox(height: 2),
@@ -1137,7 +1143,7 @@ class V3Home extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.notifications_none_rounded,
+                          Icon(Icons.notifications_none_rounded,
                               size: 20, color: V3.ink2),
                           const SizedBox(width: 8),
                           V3IconBtn(Icons.search_rounded, onTap: onSearch),
@@ -1469,9 +1475,11 @@ class V3IconBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final double iconSize;
-  final Color color;
+
+  /// فاضي = لون النص الحالي (أبيض في الثيم الغامق، غامق في الفاتح).
+  final Color? color;
   const V3IconBtn(this.icon,
-      {super.key, this.onTap, this.iconSize = 18, this.color = V3.ink2});
+      {super.key, this.onTap, this.iconSize = 18, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -1482,7 +1490,7 @@ class V3IconBtn extends StatelessWidget {
         height: V3.h(36),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 12, pressed: p),
-        child: Icon(icon, size: V3.h(iconSize), color: color),
+        child: Icon(icon, size: V3.h(iconSize), color: color ?? V3.ink2),
       ),
     );
   }

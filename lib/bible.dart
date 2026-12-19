@@ -181,22 +181,33 @@ class Bible {
     return (bi, ch, vs);
   }
 
-  static List<SearchHit> search(String query, {int limit = 300}) {
+  /// بحث مع فلتر جوّه المحرك: الفلتر بيتطبق **قبل** سقف [limit]، والعدد
+  /// بيرجع على كل النتايج المطابقة مش على أول [limit] بس (ماركو ١٩/١٢).
+  static ({List<SearchHit> hits, int total}) searchPage(
+    String query, {
+    int limit = 300,
+    bool Function(SearchHit)? where,
+  }) {
     final q = normalizeArabic(query);
-    if (q.length < 2) return const [];
+    if (q.isEmpty) return (hits: const <SearchHit>[], total: 0);
     final hits = <SearchHit>[];
+    var total = 0;
     for (var b = 0; b < books.length; b++) {
       final book = books[b];
       for (var c = 0; c < book.chapters.length; c++) {
         final verses = book.chapters[c];
         for (var v = 0; v < verses.length; v++) {
-          if (normalizeArabic(verses[v]).contains(q)) {
-            hits.add(SearchHit(b, c + 1, v + 1, verses[v]));
-            if (hits.length >= limit) return hits;
-          }
+          if (!normalizeArabic(verses[v]).contains(q)) continue;
+          final h = SearchHit(b, c + 1, v + 1, verses[v]);
+          if (where != null && !where(h)) continue;
+          total++;
+          if (hits.length < limit) hits.add(h);
         }
       }
     }
-    return hits;
+    return (hits: hits, total: total);
   }
+
+  static List<SearchHit> search(String query, {int limit = 300}) =>
+      searchPage(query, limit: limit).hits;
 }

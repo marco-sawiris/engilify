@@ -41,11 +41,11 @@ class V3Player extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 28, color: V3.ink2),
+                    Icon(Icons.keyboard_arrow_down_rounded, size: 28, color: V3.ink2),
                     const Spacer(),
                     const V3PillHead(title: 'قيد التشغيل', sub: 'صوت مسموع', sound: true),
                     const Spacer(),
-                    const Icon(Icons.queue_music_rounded, size: 22, color: V3.ink2),
+                    Icon(Icons.queue_music_rounded, size: 22, color: V3.ink2),
                   ]),
                   const SizedBox(height: 18),
                   // كارت الغلاف

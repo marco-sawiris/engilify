@@ -77,7 +77,7 @@ class V3Highlights extends StatelessWidget {
                             const SizedBox(width: 6),
                             Text(western(items[ii].$1), style: V3.ui(11.5, FontWeight.w700, V3.ink)),
                             const Spacer(),
-                            const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                            Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                           ]),
                           const SizedBox(height: 8),
                           Text(western(items[ii].$2),

@@ -22,6 +22,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
   Timer? _debounce;
 
   List<SearchHit> _all = const [];
+  int _total = 0;
   bool _searching = false;
   bool _focused = false;
   int _filter = 0;
@@ -42,7 +43,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
       }
     });
     final q = widget.initialQuery.trim();
-    if (q.length >= 2) _run(q);
+    if (q.isNotEmpty) _run(q);
   }
 
   @override
@@ -57,7 +58,8 @@ class _V3SearchPageState extends State<V3SearchPage> {
   void _onChanged(String v) {
     _debounce?.cancel();
     final q = v.trim();
-    if (q.length < 2) {
+    // كلمة واحدة — وحتى حرف واحد — كفاية للبحث (ماركو ١٨/١٢).
+    if (q.isEmpty) {
       if (_all.isNotEmpty) setState(() => _all = const []);
       return;
     }
@@ -67,10 +69,12 @@ class _V3SearchPageState extends State<V3SearchPage> {
   Future<void> _run(String q) async {
     setState(() => _searching = true);
     await Bible.load();
-    final hits = Bible.search(q);
+    // الفلتر جوّه المحرك، فالسقف (٣٠٠) بيتطبق بعد الفلترة والعدد على الكل.
+    final r = Bible.searchPage(q, where: _keep);
     if (!mounted) return;
     setState(() {
-      _all = hits;
+      _all = r.hits;
+      _total = r.total;
       _searching = false;
     });
   }
@@ -87,8 +91,8 @@ class _V3SearchPageState extends State<V3SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final hits = [for (final h in _all) if (_keep(h)) h];
-    final typed = _ctl.text.trim().length >= 2;
+    final hits = _all;
+    final typed = _ctl.text.trim().isNotEmpty;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -110,11 +114,10 @@ class _V3SearchPageState extends State<V3SearchPage> {
                           ? 'بيدوّر…'
                           : (hits.isEmpty
                               ? null
-                              // المحرك بيرجع ٣٠٠ كحد أقصى — بنقولها بصراحة
-                              // بدل ما الرقم يبان إنه كل النتائج.
-                              : (hits.length >= 300
-                                  ? isolateDigits('أول 300 نتيجة')
-                                  : arCount(hits.length, 'نتيجة واحدة',
+                              : (_total > hits.length
+                                  ? isolateDigits(
+                                      '${hits.length} من $_total نتيجة')
+                                  : arCount(_total, 'نتيجة واحدة',
                                       'نتيجتان', 'نتائج', 'نتيجة'))),
                     ),
                     const Spacer(),
@@ -156,7 +159,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                           ),
                           onChanged: _onChanged,
                           onSubmitted: (v) {
-                            if (v.trim().length >= 2) _run(v);
+                            if (v.trim().isNotEmpty) _run(v);
                           },
                         ),
                       ),
@@ -172,7 +175,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                             _ctl.clear();
                             setState(() => _all = const []);
                           },
-                          builder: (p) => const Icon(Icons.close_rounded,
+                          builder: (p) => Icon(Icons.close_rounded,
                               size: 17, color: V3.ink3),
                         ),
                     ]),
@@ -185,7 +188,11 @@ class _V3SearchPageState extends State<V3SearchPage> {
                     child: Row(children: [
                       for (var i = 0; i < _filters.length; i++) ...[
                         V3Pressable(
-                          onTap: () => setState(() => _filter = i),
+                          onTap: () {
+                            setState(() => _filter = i);
+                            final q = _ctl.text.trim();
+                            if (q.isNotEmpty) _run(q);
+                          },
                           builder: (p) =>
                               V3ClaudeChip(_filters[i], on: i == _filter),
                         ),
@@ -199,10 +206,10 @@ class _V3SearchPageState extends State<V3SearchPage> {
                       padding: const EdgeInsets.only(top: 60),
                       child: Center(
                         child: Column(children: [
-                          const Icon(Icons.search_rounded,
+                          Icon(Icons.search_rounded,
                               size: 34, color: V3.ink3),
                           const SizedBox(height: 10),
-                          Text('اكتب حرفين على الأقل',
+                          Text('اكتب كلمة للبحث',
                               style: V3.ui(12.5, FontWeight.w500, V3.ink3)),
                         ]),
                       ),
@@ -238,7 +245,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                                   Text(ltr('${h.chapter}:${h.verse}'),
                                       style: V3.ui(11, FontWeight.w600, V3.ink2)),
                                   const Spacer(),
-                                  const Icon(Icons.chevron_right_rounded,
+                                  Icon(Icons.chevron_right_rounded,
                                       size: 18, color: V3.ink3),
                                 ]),
                                 const SizedBox(height: 6),

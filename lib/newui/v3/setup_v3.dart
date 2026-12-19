@@ -189,7 +189,7 @@ class V3Setup extends StatelessWidget {
                   style: V3.ui(11, FontWeight.w500, V3.ink3)),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_left_rounded, size: 18, color: V3.ink3),
+            Icon(Icons.chevron_left_rounded, size: 18, color: V3.ink3),
           ]),
         ),
       );

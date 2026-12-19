@@ -211,7 +211,7 @@ class V3More extends StatelessWidget {
             V3PlainTag(badge),
           ],
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
+          Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
         ]),
       );
 
@@ -693,6 +693,56 @@ class V3Settings extends StatelessWidget {
                     }),
                     const SizedBox(height: 12),
                   ]),
+                  // الثيم: فاتح/غامق — زي الإعدادات القديمة (ماركو ١٩/١٢).
+                  _group('الثيم', [
+                    ValueListenableBuilder<String>(
+                      valueListenable: AppState.bgId,
+                      builder: (context, id, _) {
+                        final light = AppState.bgById(id).light;
+                        Widget tile(
+                                String label, bool wantLight, IconData icon) =>
+                            V3Pressable(
+                              onTap: () {
+                                final target = AppState.backgrounds.firstWhere(
+                                  (b) => b.light == wantLight,
+                                  orElse: () => AppState.backgrounds.first,
+                                );
+                                AppState.setBg(target.id);
+                              },
+                              builder: (pr) => V3GlassBox(
+                                height: V3.h(44),
+                                alignment: Alignment.center,
+                                decoration: V3Claude.shell(
+                                    radius: 16,
+                                    on: light == wantLight,
+                                    pressed: pr),
+                                child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(icon,
+                                          size: 18,
+                                          color: light == wantLight
+                                              ? V3.cyan
+                                              : V3.ink2),
+                                      const SizedBox(width: 6),
+                                      Text(label,
+                                          style: V3.ui(12, FontWeight.w700,
+                                              V3.ink)),
+                                    ]),
+                              ),
+                            );
+                        return Row(children: [
+                          Expanded(
+                              child: tile(
+                                  'فاتح', true, Icons.light_mode_rounded)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                              child: tile(
+                                  'غامق', false, Icons.dark_mode_rounded)),
+                        ]);
+                      },
+                    ),
+                  ]),
                   _group('الخلفية', [
                     Row(children: [
                       Expanded(child: Text(bgName, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
@@ -739,7 +789,7 @@ class V3Settings extends StatelessWidget {
                                     style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                               ]),
                         ),
-                        const Icon(Icons.chevron_right_rounded,
+                        Icon(Icons.chevron_right_rounded,
                             size: 18, color: V3.ink3),
                       ]),
                     ),

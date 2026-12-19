@@ -162,7 +162,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         height: V3.h(30),
                         decoration:
                             V3Claude.shell(radius: 15, pressed: pressed),
-                        child: const Icon(Icons.close_rounded,
+                        child: Icon(Icons.close_rounded,
                             size: 15, color: V3.ink2),
                       ),
                     ),
@@ -210,7 +210,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         alignment: Alignment.center,
                         decoration:
                             V3Claude.shell(radius: 19, pressed: pressed),
-                        child: const Icon(Icons.remove_rounded,
+                        child: Icon(Icons.remove_rounded,
                             size: 18, color: V3.ink),
                       ),
                     ),
@@ -236,7 +236,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         alignment: Alignment.center,
                         decoration:
                             V3Claude.shell(radius: 19, pressed: pressed),
-                        child: const Icon(Icons.add_rounded,
+                        child: Icon(Icons.add_rounded,
                             size: 18, color: V3.ink),
                       ),
                     ),

@@ -28,14 +28,14 @@ class V3Synaxarium extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: v3Stagger([
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
                     const Spacer(),
                     V3PillHead(
                       title: 'السنكسار',
                       sub: datePill.isEmpty ? null : western(datePill),
                     ),
                     const Spacer(),
-                    const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.search_rounded, size: 21, color: V3.ink2),
                   ]),
                   const SizedBox(height: 14),
                   if (memorials.isNotEmpty)
@@ -78,7 +78,7 @@ class V3Synaxarium extends StatelessWidget {
                             child: Text(western(e.$1),
                                 style: V3.ui(13, FontWeight.w700, V3.ink)),
                           ),
-                          const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                          Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                         ]),
                         const SizedBox(height: 8),
                         Text(western(e.$2),
@@ -132,7 +132,7 @@ class V3Commentary extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: v3Stagger([
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
                     const Spacer(),
                     V3PillHead(title: 'التفسير', sub: western(ref)),
                     const Spacer(),
@@ -176,7 +176,7 @@ class V3Commentary extends StatelessWidget {
                                 style: V3.ui(10, FontWeight.w700, V3.cyan)),
                           ),
                           const Spacer(),
-                          const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                          Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                         ]),
                         const SizedBox(height: 8),
                         Text(western(s.$2),

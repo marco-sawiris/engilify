@@ -29,7 +29,7 @@ class V3Search extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
-                    const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
                     const Spacer(),
                     V3PillHead(
                       title: 'البحث',
@@ -38,9 +38,9 @@ class V3Search extends StatelessWidget {
                           : arCount(total, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة'),
                     ),
                     const Spacer(),
-                    const Icon(Icons.tune_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.tune_rounded, size: 21, color: V3.ink2),
                     const SizedBox(width: 12),
-                    const Icon(Icons.history_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.history_rounded, size: 21, color: V3.ink2),
                   ]),
                   const SizedBox(height: 12),
                   // خانة البحث بشكل كلود، بحافة سماوية لأنها في حالة كتابة
@@ -54,7 +54,7 @@ class V3Search extends StatelessWidget {
                       Expanded(
                         child: Text(query, style: V3.ui(13, FontWeight.w600, V3.ink)),
                       ),
-                      const Icon(Icons.close_rounded, size: 17, color: V3.ink3),
+                      Icon(Icons.close_rounded, size: 17, color: V3.ink3),
                     ]),
                   ),
                   const SizedBox(height: 10),
@@ -79,7 +79,7 @@ class V3Search extends StatelessWidget {
                           Text(isolateDigits('${h.$2}:${h.$3}'),
                               style: V3.ui(11, FontWeight.w600, V3.ink2)),
                           const Spacer(),
-                          const Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
+                          Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
                         ]),
                         const SizedBox(height: 4),
                         Text(h.$4,

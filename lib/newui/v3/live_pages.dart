@@ -17,7 +17,8 @@ import '../../content/registry.dart';
 import '../../daily_verse.dart';
 import '../../feasts.dart';
 import '../../highlights.dart';
-import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
+import '../../hosted_audio.dart'
+    show agpeyaUrlFor, kAgpeyaReaderSlug, kAgpeyaFiles, kAgpeyaTitleToEntry, kAgpeyaBase;
 import '../../offline.dart';
 import '../../reading_plan.dart';
 import '../../reader_images.dart';
@@ -298,6 +299,24 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
     return kAgpeyaReaderSlug.keys.first;
   }
 
+  /// تسجيلات القارئ اللي مش بتخص ساعة واحدة (زي «الغروب والنوم»).
+  List<(String, String)> get _extras {
+    final slug = kAgpeyaReaderSlug[_reader];
+    if (slug == null) return const [];
+    return [
+      for (final f in kAgpeyaFiles[slug] ?? const <(String, String)>[])
+        if (!kAgpeyaTitleToEntry.containsKey(f.$2))
+          (f.$2, '$kAgpeyaBase$slug/${f.$1}.opus'),
+    ];
+  }
+
+  /// تشغيل تسجيل من «تسجيلات أخرى».
+  Future<void> _playExtra(String url, String label) async {
+    _syncLinks();
+    await AgpeyaTimings.load();
+    await _p.toggle(link: url, entry: 'agpeya-extra', name: label);
+  }
+
   /// القارئ مالوش تسجيل للساعة دي → بنفتح اختيار القارئ بدل ما نختار من عندنا.
   void _openReaderSheet() =>
       showAgpeyaReaderSheet(context, onChanged: () => setState(() {}));
@@ -393,6 +412,8 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
           hourNote: kAgpeyaCombinedNote[_ids[_hour]] ?? '',
           reader: _reader,
           onReader: _openReaderSheet,
+          extras: _extras,
+          onExtra: _playExtra,
           rows: _rows,
           playing: mine && _p.playing.value,
           nowPos: _mmss(pos),
@@ -408,7 +429,15 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
           onPlay: _play,
           onPause: _pause,
           onRow: (i) => _openHour(_hour, section: i),
-          onSearch: () => _push(context, const V3SearchPage()),
+          // بحث الأجبية نفسه (مش بحث الكتاب المقدس) — زي الشاشة القديمة.
+          onSearch: () => _push(
+                context,
+                V3AgpeyaSearchPage(
+                    onOpen: (id, title, section) => _push(
+                        context,
+                        V3AgpeyaReadPage(
+                            entryId: id, title: title, startSection: section))),
+              ),
           onSettings: () => _push(context, const V3SettingsPage()),
           navActive: 2,
           onNav: (i) => V3NavRoute.open(context, i),
@@ -864,7 +893,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
                           ]),
                     ),
                     // نفس اتجاه سهم صفوف الأسفار (بيتعكس مع RTL)، من غير دايرة.
-                    const Icon(Icons.chevron_right_rounded,
+                    Icon(Icons.chevron_right_rounded,
                         size: 22, color: V3.ink3),
                   ]),
                 ),

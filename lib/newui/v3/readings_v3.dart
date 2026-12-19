@@ -92,7 +92,7 @@ class V3Readings extends StatelessWidget {
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: saintImage == null
-                              ? const Icon(Icons.person_rounded, size: 28, color: V3.ink3)
+                              ? Icon(Icons.person_rounded, size: 28, color: V3.ink3)
                               : Image.asset(saintImage!, fit: BoxFit.cover),
                         ),
                         const SizedBox(width: 10),
@@ -133,7 +133,7 @@ class V3Readings extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.shell(radius: 14, pressed: p),
                       child: Row(children: [
-                        const Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
+                        Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

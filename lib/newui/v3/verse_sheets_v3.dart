@@ -142,6 +142,8 @@ class _CommPart {
 
 class _V3CommentarySheetState extends State<V3CommentarySheet> {
   List<_CommPart>? _items;
+  /// المفسّر المعروض: 'all' أو 'm' (تادرس) أو 'f' (أنطونيوس).
+  String _who = 'all';
   bool _noBook = false;
   final _scroll = ScrollController();
 
@@ -399,7 +401,13 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     final name = widget.verse == null
         ? 'الإصحاح ${isolateDigits('${widget.chapter}')}'
         : 'الآية ${isolateDigits('${widget.verse}')}${oneRange == null ? '' : ' — $oneRange'}';
-    final items = _items;
+    final itemsAll = _items;
+    final items = itemsAll == null
+        ? null
+        : [
+            for (final e in itemsAll)
+              if (_who == 'all' || e.author == _who) e
+          ];
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
@@ -417,6 +425,24 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
               const Spacer(),
               V3ClaudeRound(Icons.close_rounded, size: 32, onTap: () => Navigator.maybePop(context)),
             ]),
+            // اختيار المفسّر بالاسم (ماركو ١٩/١٢): تادرس ولا أنطونيوس ولا الاتنين.
+            if (itemsAll != null && itemsAll.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(children: [
+                for (final w in const ['all', 'm', 'f']) ...[
+                  V3Pressable(
+                    onTap: () => setState(() => _who = w),
+                    builder: (p) => V3ClaudeChip(
+                      w == 'all'
+                          ? 'الاتنين'
+                          : (w == 'm' ? 'تادرس يعقوب' : 'أنطونيوس فكري'),
+                      on: _who == w,
+                    ),
+                  ),
+                  if (w != 'f') const SizedBox(width: 7),
+                ],
+              ]),
+            ],
             const SizedBox(height: 12),
             if (items == null)
               Padding(
@@ -456,6 +482,15 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       // مفيش سطر إسناد ولا اسم مصدر (قرار ماركو ١٧/١٢):
                       // النص لوحده، والنطاق بس للتمييز بين الأجزاء.
+                      // اسم المفسّر لما الاتنين معروضين — الشيت مكانش بيقول
+                      // مين صاحب التفسير (ماركو ١٩/١٢).
+                      if (_who == 'all' && items.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Text(
+                              e.author == 'm' ? 'تادرس يعقوب ملطي' : 'أنطونيوس فكري',
+                              style: V3.ui(11, FontWeight.w800, V3.ink)),
+                        ),
                       if (e.from > 0 &&
                           !(items.length == 1 && _rangeLabel(e.from, e.to) == oneRange))
                         Text(_rangeLabel(e.from, e.to),

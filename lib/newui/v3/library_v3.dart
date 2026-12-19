@@ -88,7 +88,7 @@ class V3Bookmarks extends StatelessWidget {
                               Text(western(items[bi].$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                           ),
-                          const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
+                          Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
                         ]),
                       ),
                       ),

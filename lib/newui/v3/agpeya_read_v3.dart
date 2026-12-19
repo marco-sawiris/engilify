@@ -435,7 +435,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       height: V3.h(36),
                       alignment: Alignment.center,
                       decoration: V3Claude.shell(radius: 18, pressed: p),
-                      child: const Icon(Icons.chevron_left_rounded,
+                      child: Icon(Icons.chevron_left_rounded,
                           size: 22, color: V3.ink),
                     ),
                   ),

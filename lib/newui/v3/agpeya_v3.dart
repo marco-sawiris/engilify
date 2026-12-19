@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../bible.dart' show normalizeArabic;
+import '../../content/agpeya_content.dart';
+import '../../content/registry.dart';
 import 'v3.dart';
 
 /// شاشة الأجبية بالشكل المرجعي: شريط سواعي أفقي + كارت الساعة + صفوف الأقسام
@@ -43,6 +46,10 @@ class V3Agpeya extends StatelessWidget {
   final VoidCallback? onPause;
   final VoidCallback? onSearch;
   final VoidCallback? onSettings;
+
+  /// تسجيلات مش بتخص ساعة واحدة (زي «الغروب والنوم» عند عادل ماهر وجرجس).
+  final List<(String label, String url)> extras;
+  final void Function(String url, String label)? onExtra;
   final ValueChanged<int>? onRow;
   final int navActive;
   final ValueChanged<int>? onNav;
@@ -71,6 +78,8 @@ class V3Agpeya extends StatelessWidget {
     this.onPause,
     this.onSearch,
     this.onSettings,
+    this.extras = const [],
+    this.onExtra,
     this.onRow,
     this.navActive = 2,
     this.onNav,
@@ -114,6 +123,37 @@ class V3Agpeya extends StatelessWidget {
                     V3IconBtn(Icons.settings_outlined, onTap: onSettings),
                   ]),
                   const SizedBox(height: 14),
+                  if (extras.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      const Icon(Icons.library_music_rounded,
+                          color: V3.cyan, size: 17),
+                      const SizedBox(width: 7),
+                      Text('تسجيلات أخرى',
+                          style: V3.ui(14, FontWeight.w800, V3.ink)),
+                    ]),
+                    const SizedBox(height: 8),
+                    for (final e in extras) ...[
+                      V3Pressable(
+                        onTap: onExtra == null ? null : () => onExtra!(e.$2, e.$1),
+                        builder: (p) => V3GlassBox(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                          decoration: V3Claude.shell(radius: 16, pressed: p),
+                          child: Row(children: [
+                            const Icon(Icons.play_circle_fill_rounded,
+                                color: V3.cyan, size: 22),
+                            const SizedBox(width: 10),
+                            Expanded(
+                                child: Text(e.$1,
+                                    style: V3.ui(13, FontWeight.w700, V3.ink))),
+                            Text('تسجيل واحد',
+                                style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                          ]),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
                   Center(child: Text('شريط السواعي', style: V3.ui(13, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 8),
                   // الشريط كله داخل الشاشة: Wrap مضغوط بدل سكرول بيقص
@@ -200,7 +240,7 @@ class V3Agpeya extends StatelessWidget {
                                 Text('القارئ: $reader',
                                     style: V3.ui(11, FontWeight.w600, V3.ink2)),
                                 const SizedBox(width: 3),
-                                const Icon(Icons.expand_more_rounded,
+                                Icon(Icons.expand_more_rounded,
                                     size: 15, color: V3.ink3),
                               ]),
                             ),
@@ -263,7 +303,7 @@ class V3Agpeya extends StatelessWidget {
                               size: 32,
                               onTap: onRow == null ? null : () => onRow!(ri))
                         else if (rows[ri].$3 == 1)
-                          const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
+                          Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
                         else
                           const Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
                       ]),
@@ -307,6 +347,189 @@ class V3Agpeya extends StatelessWidget {
                 ]),
               ),
             V3Nav(active: navActive, onPick: onNav),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// بحث الأجبية: بيدوّر في نصوص كل السواعي (العناوين والفقرة)، والضغط على
+/// نتيجة بيفتح الساعة على القسم نفسه. (كان في الشاشة القديمة واتشال — ماركو ١٩/١٢.)
+class V3AgpeyaSearchPage extends StatefulWidget {
+  /// فتح نتيجة: (معرّف الساعة، عنوانها، فهرس القسم).
+  final void Function(String id, String title, int section)? onOpen;
+  const V3AgpeyaSearchPage({super.key, this.onOpen});
+
+  @override
+  State<V3AgpeyaSearchPage> createState() => _V3AgpeyaSearchPageState();
+}
+
+class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
+  final TextEditingController _ctl = TextEditingController();
+  List<(String id, String hour, int section, String title, String snip)> _all =
+      const [];
+  List<(String id, String hour, int section, String title, String snip)> _hits =
+      const [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final entries = ContentRegistry.byId('agpeya').entries;
+    final out = <(String, String, int, String, String)>[];
+    for (final e in entries) {
+      final secs = await AgpeyaContent.sections(e.id) ?? const [];
+      for (var i = 0; i < secs.length; i++) {
+        final body = secs[i].paragraphs.join(' ').replaceAll('\n', ' ');
+        out.add((e.id, e.title, i, secs[i].title, body));
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _all = out;
+      _loading = false;
+    });
+    _run(_ctl.text);
+  }
+
+  void _run(String v) {
+    final q = normalizeArabic(v.trim());
+    if (q.isEmpty) {
+      setState(() => _hits = const []);
+      return;
+    }
+    final out = <(String, String, int, String, String)>[];
+    for (final s in _all) {
+      if (normalizeArabic(s.$4).contains(q) || normalizeArabic(s.$5).contains(q)) {
+        out.add(s);
+        if (out.length >= 80) break;
+      }
+    }
+    setState(() => _hits = out);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.pageBg,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), 0),
+              child: Row(children: [
+                V3IconBtn(Icons.chevron_left_rounded,
+                    onTap: () => Navigator.maybePop(context)),
+                const Spacer(),
+                V3PillHead(
+                    title: 'بحث الأجبية',
+                    sub: _loading
+                        ? 'بيتحمّل…'
+                        : (_hits.isEmpty
+                            ? 'صلوات السواعي'
+                            : arCount(_hits.length, 'نتيجة واحدة',
+                                'نتيجتان', 'نتائج', 'نتيجة'))),
+                const Spacer(),
+                const SizedBox(width: 36),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: V3.h(18)),
+              child: V3GlassBox(
+                height: V3.h(46),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: V3Claude.shell(radius: 23),
+                child: Row(children: [
+                  const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _ctl,
+                      autofocus: true,
+                      textDirection: TextDirection.rtl,
+                      style: V3.ui(13.5, FontWeight.w500, V3.ink),
+                      cursorColor: V3.cyan,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        hintText: 'ابحث في صلوات الأجبية',
+                        hintStyle: V3.ui(13, FontWeight.w400, V3.ink3),
+                      ),
+                      onChanged: _run,
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _hits.isEmpty
+                  ? Center(
+                      child: Text(
+                          _loading
+                              ? ''
+                              : (_ctl.text.trim().isEmpty
+                                  ? 'اكتب كلمة للبحث في الصلوات'
+                                  : 'مفيش نتيجة للبحث ده'),
+                          style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(V3.h(18), 0, V3.h(18), V3.h(24)),
+                      itemCount: _hits.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (_, i) {
+                        final h = _hits[i];
+                        return V3Pressable(
+                          onTap: () {
+                            final f = widget.onOpen;
+                            if (f == null) return;
+                            Navigator.maybePop(context);
+                            f(h.$1, h.$2, h.$3);
+                          },
+                          builder: (p) => V3GlassBox(
+                            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                            decoration: V3Claude.shell(radius: 16, pressed: p),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(children: [
+                                    Text(h.$2,
+                                        style: V3.ui(11.5, FontWeight.w700,
+                                            V3.cyan)),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(h.$4,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: V3.ui(12, FontWeight.w700,
+                                              V3.ink)),
+                                    ),
+                                  ]),
+                                  const SizedBox(height: 4),
+                                  Text(h.$5,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: V3.scripture.copyWith(
+                                          fontSize: 14, height: 1.7)),
+                                ]),
+                          ),
+                        );
+                      }),
+            ),
           ]),
         ),
       ),
