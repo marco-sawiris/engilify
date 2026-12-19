@@ -302,7 +302,7 @@ class _LakeGlyph extends CustomPainter {
   bool shouldRepaint(covariant _LakeGlyph old) => old.color != color;
 }
 
-Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
+Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
     nxShowSettingsSheet(
     context,
     (ctx) => AnimatedBuilder(

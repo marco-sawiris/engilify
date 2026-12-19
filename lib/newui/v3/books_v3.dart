@@ -93,10 +93,9 @@ class V3Books extends StatelessWidget {
   final V3ReadProgress? progress;
   final String searchHint;
 
-  /// عنوان قسم جوه القايمة (زي «الأسفار القانونية الثانية» جوه العهد القديم)
-  /// ورقم أول سفر فيه. null/-1 = مفيش قسم.
-  final String? sectionLabel;
-  final int sectionAt;
+  /// أقسام القايمة بترتيب ظهورها: (عنوان القسم، عدد أسفاره).
+  /// فاضية = قايمة من غير أقسام.
+  final List<(String, int)> groups;
 
   /// عرض الأسفار: list / compact (مستطيلات ٢ في السطر) / grid (٣) / squares (٤).
   final String layout;
@@ -111,8 +110,7 @@ class V3Books extends StatelessWidget {
     this.read = const {},
     this.progress,
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
-    this.sectionLabel,
-    this.sectionAt = -1,
+    this.groups = const [],
     this.layout = 'list',
     this.onLayout,
     this.onBack,
@@ -195,28 +193,45 @@ class V3Books extends StatelessWidget {
 
 
 extension _BooksBody on V3Books {
-  /// عنوان القسم (زي «الأسفار القانونية الثانية» جوه العهد القديم).
-  Widget _sectionHead() => Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 9),
+  /// بدايات الأقسام جوه القايمة (فهرس أول سفر في كل قسم).
+  List<int> get _groupStarts {
+    var acc = 0;
+    final out = <int>[];
+    for (final g in groups) {
+      out.add(acc);
+      acc += g.$2;
+    }
+    return acc == books.length ? out : const [];
+  }
+
+  int _groupOf(int bi) => _groupStarts.indexOf(bi);
+
+  /// رأس قسم: العنوان + عدد الأسفار + خط رفيع بياخد باقي السطر.
+  Widget _groupHead(int gi) => Padding(
+        padding: EdgeInsets.only(top: V3.h(6), bottom: V3.h(9)),
         child: Row(children: [
-          Container(
-            width: 3,
-            height: 14,
-            decoration: BoxDecoration(
-                color: V3.cyan, borderRadius: BorderRadius.circular(2)),
-          ),
+          Text(groups[gi].$1, style: V3.ui(12.5, FontWeight.w700, V3.ink)),
           const SizedBox(width: 7),
-          Text(sectionLabel ?? '', style: V3.ui(12, FontWeight.w700, V3.ink)),
+          Text(
+              arCount(groups[gi].$2, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا'),
+              style: V3.ui(10, FontWeight.w600, V3.cyan)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              height: 1,
+              color: Colors.white.withValues(alpha: 0.10),
+            ),
+          ),
         ]),
       );
 
-  bool _headAt(int bi) => sectionLabel != null && sectionAt >= 0 && bi == sectionAt;
+  bool _headAt(int bi) => _groupStarts.contains(bi);
 
   List<Widget> _booksBody() {
     if (layout == 'list') {
       return [
         for (var bi = 0; bi < books.length; bi++) ...[
-          if (_headAt(bi)) _sectionHead(),
+          if (_headAt(bi)) _groupHead(_groupOf(bi)),
           V3Pressable(
             onTap: onBook == null ? null : () => onBook!(bi),
             builder: (pressed) => _BookRow(books[bi],
@@ -247,7 +262,8 @@ extension _BooksBody on V3Books {
             children: [
               for (var bi = 0; bi < books.length; bi++) ...[
                 if (_headAt(bi))
-                  SizedBox(width: c.maxWidth, child: _sectionHead()),
+                  SizedBox(
+                      width: c.maxWidth, child: _groupHead(_groupOf(bi))),
                 SizedBox(
                   width: w,
                   child: V3Pressable(

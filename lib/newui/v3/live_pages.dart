@@ -661,13 +661,64 @@ class _V3BooksPageState extends State<V3BooksPage> {
     return out;
   }
 
-  /// أول سفر قانوني ثانٍ جوه قايمة العهد القديم (لعرض عنوان القسم).
-  int _deuteroAt() {
-    final idx = _indexes(0);
-    for (var k = 0; k < idx.length; k++) {
-      if (Bible.books[idx[k]].deutero) return k;
+  /// أقسام العهد القديم بأسماء أسفارها (ترتيب ماركو ١٩/١٢).
+  static const _groupsOT = <(String, List<String>)>[
+    ('أسفار موسى الخمسة', ['التكوين', 'الخروج', 'اللاويين', 'العدد', 'التثنية']),
+    ('الأسفار التاريخية', [
+      'يشوع', 'القضاة', 'راعوث', 'صموئيل الأول', 'صموئيل الثاني',
+      'الملوك الأول', 'الملوك الثاني', 'أخبار الأيام الأول',
+      'أخبار الأيام الثاني', 'عزرا', 'نحميا', 'أستير',
+    ]),
+    ('أسفار الشعر والحكمة',
+        ['أيوب', 'المزامير', 'الأمثال', 'الجامعة', 'نشيد الأنشاد']),
+    ('الأنبياء الكبار',
+        ['إشعياء', 'إرميا', 'مراثي إرميا', 'حزقيال', 'دانيال']),
+    ('الأنبياء الصغار', [
+      'هوشع', 'يوئيل', 'عاموس', 'عوبديا', 'يونان', 'ميخا',
+      'ناحوم', 'حبقوق', 'صفنيا', 'حجي', 'زكريا', 'ملاخي',
+    ]),
+    ('الأسفار القانونية الثانية', [
+      'طوبيا', 'يهوديت', 'الحكمة', 'يشوع بن سيراخ', 'باروخ',
+      'المكابيين الأول', 'المكابيين الثاني',
+    ]),
+  ];
+
+  /// أقسام العهد الجديد.
+  static const _groupsNT = <(String, List<String>)>[
+    ('الأناجيل الأربعة', ['متى', 'مرقس', 'لوقا', 'يوحنا']),
+    ('أعمال الرسل', ['أعمال الرسل']),
+    ('رسائل بولس', [
+      'رومية', 'كورنثوس الأولى', 'كورنثوس الثانية', 'غلاطية', 'أفسس',
+      'فيلبي', 'كولوسي', 'تسالونيكي الأولى', 'تسالونيكي الثانية',
+      'تيموثاوس الأولى', 'تيموثاوس الثانية', 'تيطس', 'فليمون', 'العبرانيين',
+    ]),
+    ('الرسائل الجامعة', [
+      'يعقوب', 'بطرس الأولى', 'بطرس الثانية', 'يوحنا الأولى',
+      'يوحنا الثانية', 'يوحنا الثالثة', 'يهوذا',
+    ]),
+    ('سفر الرؤيا', ['رؤيا يوحنا']),
+  ];
+
+  /// أقسام التاب الحالي بترتيب ظهورها في القايمة، وبعدد أسفار كل قسم.
+  List<(String, int)> _groupsFor(int tab) {
+    final src = tab == 0 ? _groupsOT : _groupsNT;
+    final owner = <String, int>{};
+    for (var g = 0; g < src.length; g++) {
+      for (final n in src[g].$2) {
+        owner[n] = g;
+      }
     }
-    return -1;
+    final out = <(String, int)>[];
+    int? cur;
+    for (final i in _indexes(tab)) {
+      final g = owner[Bible.books[i].name] ?? cur ?? 0;
+      if (g != cur) {
+        out.add((src[g].$1, 0));
+        cur = g;
+      }
+      out[out.length - 1] = (out.last.$1, out.last.$2 + 1);
+    }
+    return out;
   }
 
   /// الأسفار من [Bible.books] نفسها: الاسم، عدد الأصحاحات، فيه صوت؟، صورة السفر.
@@ -832,8 +883,6 @@ class _V3BooksPageState extends State<V3BooksPage> {
     final books = _books(_tab);
     final count = books.length;
     final tabName = _tab == 0 ? 'العهد القديم' : 'العهد الجديد';
-    // القانونية السبعة بقت جوه العهد القديم تحت عنوان قسم.
-    final secAt = _tab == 0 ? _deuteroAt() : -1;
     // عرض الأسفار من الإعدادات (قائمة/شبكة) وبيتغيّر فورًا.
     return ValueListenableBuilder<String>(
       valueListenable: AppState.booksLayout,
@@ -844,8 +893,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
       sub: "${arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا')} · $tabName",
       books: books,
       tab: _tab,
-      sectionLabel: secAt > 0 ? 'الأسفار القانونية الثانية' : null,
-      sectionAt: secAt,
+      groups: _groupsFor(_tab),
       readers: _readers(),
       read: _read(),
       progress: V3ReadProgress.fromAppState(),
