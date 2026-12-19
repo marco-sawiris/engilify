@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../about_content.dart';
 import '../../app_state.dart';
+import '../sheets.dart' show kNxFontBase;
 import 'reader_tools_v3.dart';
 import 'v3.dart';
 
@@ -335,6 +336,89 @@ class V3Settings extends StatelessWidget {
   static String _arNum(int n) =>
       n >= 0 && n < 10 ? '٠١٢٣٤٥٦٧٨٩'[n] : '$n';
 
+  /// حجم النص بالنقط (شيت القارئ بيتكلم نقط ١٤..٣٠، والتخزين معامل).
+  double get _sizePoints =>
+      (AppState.fontScale.value * kNxFontBase).clamp(14.0, 30.0);
+
+  /// اسم درجة الحجم اللي السلايدر واقف عليها — نفس تسميات شيت القارئ.
+  String get _sizeLabel {
+    final v = (_sizePoints - 14) / 16;
+    if (v < 0.2) return 'صغير';
+    if (v < 0.45) return 'عادي';
+    if (v < 0.7) return 'كبير';
+    return 'كبير جدًا';
+  }
+
+  /// أوزان النص الأربعة بالاسم، بالوزن الحقيقي اللي بيتبعت للخط.
+  static const _weights = <(String, int)>[
+    ('رفيع', 300),
+    ('عادي', 400),
+    ('سميك', 700),
+    ('سميك جدًا', 800),
+  ];
+
+  /// سطر سلايدر بشكل شيت «حجم ووزن الخط»: القيمة فوق، وA صغيرة يمين وA كبيرة
+  /// شمال على نفس السكة السماوية.
+  Widget _sliderRow({
+    required String value,
+    required double v,
+    required double min,
+    required double max,
+    required ValueChanged<double> onChanged,
+    required double smallA,
+    required double bigA,
+    bool weightPreview = false,
+    int? divisions,
+  }) =>
+      Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: V3Claude.shell(radius: 16),
+        child: Column(children: [
+          Text(value, style: V3.ui(11, FontWeight.w500, V3.ink2)),
+          Row(children: [
+            Text('A',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: smallA,
+                  fontWeight:
+                      weightPreview ? FontWeight.w300 : FontWeight.w600,
+                  color: V3.ink2,
+                  height: 1,
+                )),
+            Expanded(
+              child: SliderTheme(
+                data: SliderThemeData(
+                  trackHeight: 3,
+                  activeTrackColor: V3.cyan,
+                  inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
+                  thumbColor: Colors.white,
+                  overlayShape: SliderComponentShape.noOverlay,
+                  thumbShape:
+                      const RoundSliderThumbShape(enabledThumbRadius: 7),
+                  trackShape: const RoundedRectSliderTrackShape(),
+                ),
+                child: Slider(
+                  value: v.clamp(min, max),
+                  min: min,
+                  max: max,
+                  divisions: divisions,
+                  onChanged: onChanged,
+                ),
+              ),
+            ),
+            Text('A',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: bigA,
+                  fontWeight:
+                      weightPreview ? FontWeight.w900 : FontWeight.w800,
+                  color: V3.ink,
+                  height: 1,
+                )),
+          ]),
+        ]),
+      );
+
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
@@ -378,54 +462,73 @@ class V3Settings extends StatelessWidget {
                   ]),
                   const SizedBox(height: 12),
                   _group('القراءة', [
-                    _label('حجم الخط'),
-                    // خمس درجات — نفس درجات شيت القارئ بالظبط (قرار ماركو ١٨/١٢).
+                    // سلايدرين (A … A) زي شيت «حجم ووزن الخط» في القارئ
+                    // بالظبط — ماركو ١٩/١٢: الإعدادات لازم تبقى زيه،
+                    // والخمس خيارات الجاهزة كانت غلط.
+                    _label('حجم النص'),
+                    _sliderRow(
+                      value: _sizeLabel,
+                      v: _sizePoints,
+                      min: 14,
+                      max: 30,
+                      onChanged: (x) => AppState.setFontScale(x / kNxFontBase),
+                      smallA: 12,
+                      bigA: 26,
+                    ),
+                    const SizedBox(height: 12),
+                    _label('وزن النص'),
+                    // أربع درجات بالاسم (ماركو ١٩/١٢) — مش سلايدر.
                     AnimatedBuilder(
-                      animation: AppState.fontScale,
+                      animation: AppState.verseWeightValue,
                       builder: (context, _) => Row(children: [
-                        for (var i = 0; i < kV3SizeSteps.length; i++) ...[
+                        for (var i = 0; i < _weights.length; i++) ...[
                           Expanded(
                             child: V3Pressable(
-                              onTap: () => AppState.setFontScale(kV3SizeSteps[i]),
-                              builder: (pressed) => Container(
-                                height: 34,
-                                alignment: Alignment.center,
-                                decoration: V3Claude.shell(
-                                    radius: 17,
-                                    on: (AppState.fontScale.value -
-                                                kV3SizeSteps[i])
-                                            .abs() <
-                                        0.01,
-                                    pressed: pressed),
-                                child: Text(
-                                    ltr('${(kV3SizeSteps[i] * 100).round()}%'),
-                                    style: V3.ui(
-                                        10.5,
-                                        FontWeight.w600,
-                                        (AppState.fontScale.value -
-                                                    kV3SizeSteps[i])
-                                                .abs() <
-                                                0.01
-                                            ? V3.cyan
-                                            : V3.ink)),
-                              ),
+                              onTap: () =>
+                                  AppState.setVerseWeight(_weights[i].$2),
+                              builder: (pressed) {
+                                final on =
+                                    AppState.verseWeight.value == _weights[i].$2;
+                                return Container(
+                                  height: 34,
+                                  alignment: Alignment.center,
+                                  decoration: V3Claude.shell(
+                                      radius: 17, on: on, pressed: pressed),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(_weights[i].$1,
+                                        maxLines: 1,
+                                        style: V3.ui(
+                                            11,
+                                            on
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            on ? V3.cyan : V3.ink2)),
+                                  ),
+                                );
+                              },
                             ),
                           ),
-                          if (i != kV3SizeSteps.length - 1)
+                          if (i != _weights.length - 1)
                             const SizedBox(width: 6),
                         ],
                       ]),
                     ),
                     const SizedBox(height: 12),
                     _label('خط نص الآيات'),
-                    // مفيش أسماء خطوط (ماركو ١٨/١٢): «نمط ١» … «نمط ٦»، كل
-                    // واحد مكتوب بخطه نفسه، والاختيار بيتعرف من اللون والعلامة.
+                    // ستة أنماط (ماركو ١٩/١٢: «الستة زي ما عملتهم»): «نمط ١»
+                    // … «نمط ٦» في سطر واحد، كل واحد مكتوب بخطه نفسه، من غير
+                    // أسماء خطوط.
                     LayoutBuilder(
                         builder: (context, box) {
-                      const gap = 7.0;
-                      final w = (box.maxWidth - gap * 2) / 3;
-                      return Wrap(spacing: gap, runSpacing: gap, children: [
-                      for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                      const gap = 5.0;
+                      const count = 6;
+                      final w = (box.maxWidth - gap * (count - 1)) / count;
+                      return Row(children: [
+                      for (var i = 0;
+                          i < AppState.scriptureFonts.length && i < count;
+                          i++) ...[
+                        if (i > 0) const SizedBox(width: gap),
                         SizedBox(
                           width: w,
                           child:
@@ -435,25 +538,32 @@ class V3Settings extends StatelessWidget {
                               : () => onFontFamily!(AppState.scriptureFonts[i].id),
                           builder: (pressed) => Container(
                             height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            // حشو أفقي صغير: خمس شرايح في سطر واحد على ٣٦٠
+                            // نقطة، و«نمط ١» بالأميري كان بيتقطع من اليمين.
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
                             decoration: V3Claude.shell(
                                 radius: 18,
                                 on: fontId == AppState.scriptureFonts[i].id,
                                 pressed: pressed),
-                            child: Text(
-                              'نمط ${_arNum(i + 1)}',
-                              style: TextStyle(
-                                fontFamily: AppState.scriptureFonts[i].family,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: fontId == AppState.scriptureFonts[i].id
-                                    ? V3.cyan
-                                    : V3.ink,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'نمط ${_arNum(i + 1)}',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: AppState.scriptureFonts[i].family,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: fontId == AppState.scriptureFonts[i].id
+                                      ? V3.cyan
+                                      : V3.ink,
+                                ),
                               ),
                             ),
                           ),
                         ),
                         ),
+                      ],
                     ]);
                     }),
                     const SizedBox(height: 12),
