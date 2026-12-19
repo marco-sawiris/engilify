@@ -872,10 +872,10 @@ class V3Nav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      height: V3.h(62),
-      clipBehavior: Clip.antiAlias,
-      decoration: V3Claude.shell(radius: 26, css: false),
-      child: Stack(children: [
+      child: _PureGlass(
+        radius: 26,
+        height: V3.h(62),
+        child: Stack(children: [
         // سبوت لايت: نور بينزل من فوق على التاب النشط، أقوى تحت الشريط
         // وبيتلاشى عند الليبل (ماركو ١٨/١٢). جوّه الكونتينر مش بره.
         Positioned.fill(
@@ -955,15 +955,12 @@ class V3Nav extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 10),
                       // التاب النشط أبيض مش أزرق (ماركو ١٧/١٢: مش بيحب
                       // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
                       if (_items[i].$1 == null)
-                        V3PrayerBook(
-                            size: 21, color: i == active ? V3.ink : V3.ink3)
+                        V3PrayerBook(size: 21, color: V3.ink)
                       else
-                        Icon(_items[i].$1!,
-                            size: 21, color: i == active ? V3.ink : V3.ink3),
+                        Icon(_items[i].$1!, size: 21, color: V3.ink),
                       const SizedBox(height: 3),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -975,7 +972,7 @@ class V3Nav extends StatelessWidget {
                               style: V3.ui(
                                   8.5,
                                   i == active ? FontWeight.w700 : FontWeight.w500,
-                                  i == active ? V3.ink : V3.ink3)),
+                                  V3.ink)),
                         ),
                       ),
                     ],
@@ -984,7 +981,8 @@ class V3Nav extends StatelessWidget {
               ),
           ],
         ),
-      ]),
+        ]),
+      ),
     );
   }
 }
@@ -1093,160 +1091,211 @@ class V3Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final insets = MediaQuery.paddingOf(context);
+    final h = MediaQuery.sizeOf(context).height;
+    // أول كارت (آية اليوم) بيبدأ عند 56% من ارتفاع الشاشة (ماركو ١٩/١٢:
+    // «آية اليوم نزّلها تحت»)، وأول الشاشة صورة لوحدها.
+    final lead = (h * 0.56) - insets.top - V3.h(12) - V3.h(40);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.pageBg,
-        body: SafeArea(
-          bottom: false,
-          child: Column(children: [
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(16), V3.h(18), V3.h(88)),
-                children: [
-                  // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
-                  // كل جزء مرن عشان مايحصلش تراكب على أي عرض شاشة.
-                  V3Enter(
-                    index: 0,
-                    child: Row(children: [
-                    const V3Cross(size: 19),
-                    const SizedBox(width: 6),
-                    Text(kAppName, style: V3.ui(21, FontWeight.w800, V3.ink, h: 1.5)),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: V3.chip,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: V3.cardLine.withValues(alpha: 0.7)),
+        backgroundColor: const Color(0xFF071B3B),
+        body: Stack(children: [
+          // الصورة خلفية كاملة من أول بكسل لآخر بكسل، من غير أي سكام فوق.
+          Positioned.fill(
+            child: Image.asset('assets/home/hero_home.jpg',
+                fit: BoxFit.cover, alignment: Alignment.topCenter),
+          ),
+          // تدرّج كحلي واسع من تحت لفوق (٦٤% من الشاشة)، كحلي رايح على ما فيش.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: h * 0.64,
+            child: const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Color(0x85071B3B),
+                      Color(0x5C071B3B),
+                      Color(0x29071B3B),
+                      Color(0x00071B3B),
+                    ],
+                    stops: [0.0, 0.30, 0.62, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            bottom: true,
+            child: Column(children: [
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                      V3.h(18), insets.top + V3.h(12), V3.h(18), V3.h(10)),
+                  children: [
+                    // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
+                    V3Enter(
+                      index: 0,
+                      child: SizedBox(
+                        height: V3.h(40),
+                        child: Row(children: [
+                          const V3Cross(size: 19),
+                          const SizedBox(width: 6),
+                          Text(kAppName,
+                              style: V3.ui(21, FontWeight.w800, V3.ink, h: 1.5)),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: _PureGlass(
+                                radius: 16,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  const Icon(Icons.calendar_month_rounded,
+                                      size: 13, color: V3.cyan),
+                                  const SizedBox(width: 6),
+                                  Text(isolateDigits(datePill),
+                                      style: V3.ui(11.5, FontWeight.w600, V3.ink)),
+                                ]),
+                              ),
+                            ),
                           ),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.calendar_month_rounded, size: 13, color: V3.cyan),
-                            const SizedBox(width: 6),
-                            Text(isolateDigits(datePill), style: V3.ui(11.5, FontWeight.w600, V3.ink)),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.notifications_none_rounded,
+                              size: 20, color: V3.ink2),
+                          const SizedBox(width: 8),
+                          V3IconBtn(Icons.search_rounded, onTap: onSearch),
+                        ]),
+                      ),
+                    ),
+                    SizedBox(height: lead > 0 ? lead : 0),
+                    // كارت آية اليوم — زجاج صافي ببلور، مفيش تعبئة تحته.
+                    V3Enter(
+                      index: 1,
+                      child: _PureGlass(
+                        radius: 18,
+                        padding: EdgeInsets.fromLTRB(
+                            V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
+                        child: Column(children: [
+                          Row(children: [
+                            const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
+                            const Spacer(),
+                            const Icon(Icons.wb_sunny_rounded, size: 14, color: V3.cyan),
+                            const SizedBox(width: 5),
+                            Text('آية اليوم', style: V3.ui(14, FontWeight.w700, V3.ink)),
+                          ]),
+                          const SizedBox(height: 6),
+                          Text(verse,
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: V3.scripture.copyWith(fontSize: 15.5, height: 1.52)),
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(isolateDigits(verseRef),
+                                style: V3.ui(10.5, FontWeight.w600, V3.ink)),
+                          ),
+                          const SizedBox(height: 6),
+                          V3Claude(
+                            text: 'استمع للآية بصوت مسموع',
+                            icon: Icons.play_arrow_rounded,
+                            height: V3.h(36),
+                            fontSize: 11.5,
+                            fill: true,
+                            onTap: onListenVerse,
+                          ),
+                        ]),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    V3Enter(
+                        index: 2,
+                        child: Text('أقسام التطبيق الرئيسية',
+                            style: V3.ui(15, FontWeight.w700, V3.ink)
+                                .copyWith(shadows: _kTxtShadow))),
+                    const SizedBox(height: 8),
+                    V3Enter(
+                      index: 3,
+                      child: V3Pressable(
+                        onTap: onSection == null ? null : () => onSection!(0),
+                        builder: (p) => _SectionCard(_sections[0], wide: true, pressed: p),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    V3Enter(
+                      index: 4,
+                      child: Row(children: [
+                        for (var c = 1; c <= 2; c++) ...[
+                          Expanded(
+                            child: V3Pressable(
+                              onTap: onSection == null ? null : () => onSection!(c),
+                              builder: (p) => _SectionCard(_sections[c], pressed: p),
+                            ),
+                          ),
+                          if (c == 1) const SizedBox(width: 10),
+                        ],
+                      ]),
+                    ),
+                    const SizedBox(height: 12),
+                    V3Enter(
+                        index: 5,
+                        child: Text('تابع الاستماع والقراءة',
+                            style: V3.ui(15, FontWeight.w700, V3.ink)
+                                .copyWith(shadows: _kTxtShadow))),
+                    const SizedBox(height: 8),
+                    V3Enter(
+                      index: 6,
+                      child: V3Pressable(
+                        onTap: onContinue,
+                        builder: (p) => _PureGlass(
+                          radius: 18,
+                          padding: const EdgeInsets.all(12),
+                          child: Row(children: [
+                            V3ClaudeRound(Icons.play_arrow_rounded,
+                                size: 38, onTap: onContinue),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(continueTitle,
+                                        style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+                                    const SizedBox(height: 6),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(3),
+                                      child: LinearProgressIndicator(
+                                        value: continueProgress,
+                                        minHeight: 4,
+                                        backgroundColor:
+                                            Colors.white.withValues(alpha: 0.18),
+                                        valueColor:
+                                            const AlwaysStoppedAnimation(V3.cyan),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(isolateDigits(continueMeta),
+                                        style: V3.ui(10.5, FontWeight.w500, V3.ink)),
+                                  ]),
+                            ),
                           ]),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.notifications_none_rounded, size: 20, color: V3.ink2),
-                    const SizedBox(width: 8),
-                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
-                  ])),
-                  const SizedBox(height: 12),
-                  // كارت آية اليوم
-                  V3Enter(
-                    index: 1,
-                    child: Container(
-                    padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
-                    decoration: V3.card(strong: true),
-                    child: Column(children: [
-                      Row(children: [
-                        const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
-                        const Spacer(),
-                        const Icon(Icons.wb_sunny_rounded, size: 14, color: V3.cyan),
-                        const SizedBox(width: 5),
-                        Text('آية اليوم', style: V3.ui(14, FontWeight.w700, V3.ink)),
-                      ]),
-                      const SizedBox(height: 6),
-                      Text(verse,
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: V3.scripture.copyWith(fontSize: 15.5, height: 1.52)),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(isolateDigits(verseRef), style: V3.ui(10.5, FontWeight.w600, V3.cyan)),
-                      ),
-                      const SizedBox(height: 6),
-                      V3Claude(
-                        text: 'استمع للآية بصوت مسموع',
-                        icon: Icons.play_arrow_rounded,
-                        height: V3.h(36),
-                        fontSize: 11.5,
-                        fill: true,
-                        onTap: onListenVerse,
-                      ),
-                    ]),
-                  )),
-                  const SizedBox(height: 12),
-                  V3Enter(
-                    index: 2,
-                    child: Text('أقسام التطبيق الرئيسية',
-                      style: V3.ui(15, FontWeight.w700, V3.ink))),
-                  const SizedBox(height: 8),
-                  // الكتاب المقدس كارت كبير بعرض الشاشة، والأجبية والمنجلية جنبه تحت.
-                  V3Enter(
-                    index: 3,
-                    child: V3Pressable(
-                    onTap: onSection == null ? null : () => onSection!(0),
-                    builder: (p) =>
-                        _SectionCard(_sections[0], wide: true, pressed: p),
-                  )),
-                  const SizedBox(height: 10),
-                  V3Enter(
-                    index: 4,
-                    child: Row(children: [
-                    for (var c = 1; c <= 2; c++) ...[
-                      Expanded(
-                        child: V3Pressable(
-                          onTap: onSection == null
-                              ? null
-                              : () => onSection!(c),
-                          builder: (p) =>
-                              _SectionCard(_sections[c], pressed: p),
-                        ),
-                      ),
-                      if (c == 1) const SizedBox(width: 10),
-                    ],
-                  ])),
-                  const SizedBox(height: 12),
-                  V3Enter(
-                    index: 5,
-                    child: Text('تابع الاستماع والقراءة',
-                      style: V3.ui(15, FontWeight.w700, V3.ink))),
-                  const SizedBox(height: 8),
-                  V3Enter(
-                    index: 6,
-                    child: V3Pressable(
-                    onTap: onContinue,
-                    builder: (p) => Container(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                    decoration: V3Claude.shell(radius: 18, pressed: p),
-                    child: Row(children: [
-                      V3ClaudeRound(Icons.play_arrow_rounded,
-                          size: 38, onTap: onContinue),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(continueTitle, style: V3.ui(13.5, FontWeight.w700, V3.ink)),
-                          const SizedBox(height: 6),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
-                            child: LinearProgressIndicator(
-                              value: continueProgress,
-                              minHeight: 4,
-                              backgroundColor: const Color(0xFF12325A),
-                              valueColor: const AlwaysStoppedAnimation(V3.cyan),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(isolateDigits(continueMeta), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
-                        ]),
-                      ),
-                    ]),
-                  ),
-                  )),
-                ],
+                  ],
+                ),
               ),
-            ),
-            V3Nav(active: navActive, onPick: onNav),
-          ]),
-        ),
+              V3Nav(active: navActive, onPick: onNav),
+            ]),
+          ),
+        ]),
       ),
     );
   }
@@ -1260,13 +1309,13 @@ class V3PlainTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: V3.h(11), color: V3.ink3),
+          Icon(icon, size: V3.h(11), color: V3.ink),
           SizedBox(width: V3.h(3)),
         ],
         Text(text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: V3.ui(10, FontWeight.w500, V3.ink3)),
+            style: V3.ui(10, FontWeight.w500, V3.ink)),
       ]);
 }
 
@@ -1405,15 +1454,16 @@ class _SectionCard extends StatelessWidget {
     // التلاتة كروت بنفس الارتفاع ونفس الحشو الرأسي ونفس الخطوط (ماركو ١٩/١٢)،
     // والفرق بس في العرض. في الكارت العريض الشيب بيقعد على الطرف الشمال
     // عشان الصف مايبقاش فاضي من ناحية الشمال.
-    return Container(
-      height: V3.h(78),
-      padding: EdgeInsets.symmetric(vertical: V3.h(10), horizontal: V3.h(11)),
-      decoration: V3Claude.shell(radius: 18, pressed: pressed),
+    return _PureGlass(
+      radius: 18,
+      height: V3.h(58),
+      padding: EdgeInsets.symmetric(vertical: V3.h(6), horizontal: V3.h(11)),
       child: Row(children: [
         _glyph(V3.h(34)),
         SizedBox(width: V3.h(10)),
         Expanded(
           child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1422,18 +1472,18 @@ class _SectionCard extends StatelessWidget {
                     child: Text(western(s.$2),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: V3.ui(13, FontWeight.w700, V3.ink)),
+                        style: V3.ui(12.5, FontWeight.w700, V3.ink, h: 1.35)),
                   ),
                   if (!wide) ...[
                     const SizedBox(width: 5),
                     _miniChip(s.$4),
                   ],
                 ]),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(western(s.$3),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                    style: V3.ui(9.5, FontWeight.w500, V3.ink, h: 1.3)),
               ]),
         ),
         if (wide) ...[
@@ -1503,6 +1553,55 @@ class V3Switch extends StatelessWidget {
               color: on ? Colors.white : Colors.white.withValues(alpha: 0.55),
               shape: BoxShape.circle,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ظل خفيف للنص الأبيض اللي بيقع على الصورة مش جوه زجاج.
+const List<Shadow> _kTxtShadow = [
+  Shadow(color: Color(0x99000000), blurRadius: 6),
+  Shadow(color: Color(0x66000000), blurRadius: 2),
+];
+
+/// زجاج صافي: بلور حقيقي + تدرّج أبيض خفيف + حافة رقيقة. مفيش أي تعبئة
+/// كحلية أو سودا تحت الكارت (ماركو ١٩/١٢: «البلور يبان»).
+class _PureGlass extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  const _PureGlass({
+    required this.child,
+    this.radius = 18,
+    this.height,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 2.2, sigmaY: 2.2),
+        child: Container(
+          height: height,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x05FFFFFF), Color(0x14FFFFFF), Color(0x05FFFFFF)],
+              stops: [0.0, 0.5, 1.0],
+            ),
+            border: Border.all(color: Color(0x57FFFFFF), width: 0.7),
+          ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(shadows: _kTxtShadow),
+            child: child,
           ),
         ),
       ),

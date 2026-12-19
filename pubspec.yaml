@@ -47,6 +47,7 @@ flutter:
     - assets/agpeya_timings.json
     - assets/local_content/holy_week/
     - assets/headers/
+    - assets/home/
   fonts:
     - family: Cairo
       fonts:
