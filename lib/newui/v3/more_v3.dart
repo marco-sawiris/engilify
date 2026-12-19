@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../about_content.dart';
 import '../../app_state.dart';
 import '../sheets.dart' show kNxFontBase;
+import 'books_v3.dart' show V3LayoutBar;
 import 'reader_tools_v3.dart';
 import 'v3.dart';
 
@@ -369,6 +370,8 @@ class V3Settings extends StatelessWidget {
     required double bigA,
     bool weightPreview = false,
     int? divisions,
+    VoidCallback? onSmallTap,
+    VoidCallback? onBigTap,
   }) =>
       Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -376,15 +379,13 @@ class V3Settings extends StatelessWidget {
         child: Column(children: [
           Text(value, style: V3.ui(11, FontWeight.w500, V3.ink2)),
           Row(children: [
-            Text('A',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: smallA,
-                  fontWeight:
-                      weightPreview ? FontWeight.w300 : FontWeight.w600,
-                  color: V3.ink2,
-                  height: 1,
-                )),
+            // حرف A الصغير بيكبّر ويصغّر فعلاً (ماركو ١٩/١٢) — مش ديكور.
+            _aEnd(
+              size: smallA,
+              weight: weightPreview ? FontWeight.w300 : FontWeight.w600,
+              color: V3.ink2,
+              onTap: onSmallTap,
+            ),
             Expanded(
               child: SliderTheme(
                 data: SliderThemeData(
@@ -406,17 +407,45 @@ class V3Settings extends StatelessWidget {
                 ),
               ),
             ),
-            Text('A',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: bigA,
-                  fontWeight:
-                      weightPreview ? FontWeight.w900 : FontWeight.w800,
-                  color: V3.ink,
-                  height: 1,
-                )),
+            _aEnd(
+              size: bigA,
+              weight: weightPreview ? FontWeight.w900 : FontWeight.w800,
+              color: V3.ink,
+              onTap: onBigTap,
+            ),
           ]),
         ]),
+      );
+
+  /// خطوة حجم واحدة (نقطتين) — بتستخدمها أطراف السلايدر.
+  void _step(int dir) {
+    final next = (_sizePoints + dir * 2).clamp(14.0, 30.0);
+    AppState.setFontScale(next / kNxFontBase);
+  }
+
+  /// طرف السلايدر (A صغيرة / A كبيرة) كزر بمساحة لمس مريحة.
+  Widget _aEnd({
+    required double size,
+    required FontWeight weight,
+    required Color color,
+    VoidCallback? onTap,
+  }) =>
+      V3Pressable(
+        onTap: onTap,
+        builder: (pressed) => Container(
+          width: 34,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: V3Claude.shell(radius: 12, pressed: pressed),
+          child: Text('A',
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: size,
+                fontWeight: weight,
+                color: color,
+                height: 1,
+              )),
+        ),
       );
 
   /// معاينة النص فوق قسم القراءة — نفس سطر شيت «حجم ووزن الخط»،
@@ -501,7 +530,8 @@ class V3Settings extends StatelessWidget {
             decoration: V3Claude.shell(radius: 16, pressed: p),
             child: Row(children: [
               Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-              V3ClaudeChip(v ? 'مفعّل' : 'مقفول', on: v),
+              // ON / OFF (ماركو ١٩/١٢) بدل «مفعّل / مقفول».
+              V3ClaudeChip(v ? 'ON' : 'OFF', on: v),
             ]),
           ),
         ),
@@ -542,6 +572,8 @@ class V3Settings extends StatelessWidget {
                       onChanged: (x) => AppState.setFontScale(x / kNxFontBase),
                       smallA: 12,
                       bigA: 26,
+                      onSmallTap: () => _step(-1),
+                      onBigTap: () => _step(1),
                     ),
                     const SizedBox(height: 12),
                     _label('وزن النص'),
@@ -615,13 +647,15 @@ class V3Settings extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     _label('عرض الأسفار'),
+                    // أربع طرق عرض (ماركو ١٩/١٢): نفس أيقونات شريط شاشة
+                    // الكتاب، بعرض الشاشة، من غير كلام.
                     ValueListenableBuilder<String>(
                       valueListenable: AppState.booksLayout,
-                      builder: (_, v, __) => V3ClaudeSeg(
-                        items: const ['قائمة', 'شبكة'],
-                        active: v == 'grid' ? 1 : 0,
-                        onPick: (i) =>
-                            AppState.setBooksLayout(i == 1 ? 'grid' : 'list'),
+                      builder: (_, v, __) => V3LayoutBar(
+                        layout: v,
+                        onPick: AppState.setBooksLayout,
+                        expand: true,
+                        height: 40,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -631,7 +665,12 @@ class V3Settings extends StatelessWidget {
                     LayoutBuilder(builder: (context, box) {
                       const gap = 7.0;
                       final w = (box.maxWidth - gap * 2) / 3;
-                      const names = ['نص كامل', 'تركيز', 'فقرة'];
+                      const names = ['نص كامل', 'وضع التركيز', 'فقرة'];
+                      const icons = [
+                        Icons.subject_rounded,
+                        Icons.filter_center_focus_rounded,
+                        Icons.notes_rounded,
+                      ];
                       return Row(children: [
                         for (var i = 0; i < 3; i++) ...[
                           if (i > 0) const SizedBox(width: gap),
@@ -648,21 +687,15 @@ class V3Settings extends StatelessWidget {
                                     radius: 16,
                                     on: displayMode == i,
                                     pressed: pr),
-                                // خط Cairo حبره بيقعد ٣ نقط فوق نص الشريحة،
-                                // فبننزّل النص ١٫٥ نقطة عشان يتوسّط بالعين.
-                                child: Transform.translate(
-                                  offset: const Offset(0, -1.5),
-                                  child: Text(names[i],
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: V3.ui(
-                                          12.5,
-                                          displayMode == i
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          displayMode == i
-                                              ? V3.cyan
-                                              : V3.ink2)),
+                                // أيقونة بس (ماركو ١٩/١٢): «أيقونات مش
+                                // شرايح كلام».
+                                child: Tooltip(
+                                  message: names[i],
+                                  child: Icon(icons[i],
+                                      size: 19,
+                                      color: displayMode == i
+                                          ? V3.cyan
+                                          : V3.ink2),
                                 ),
                               ),
                             ),

@@ -136,7 +136,7 @@ class V3Books extends StatelessWidget {
                       active: tab,
                       onPick: onTab),
                   const SizedBox(height: 14),
-                  _LayoutBar(layout: layout, onPick: onLayout),
+                  V3LayoutBar(layout: layout, onPick: onLayout),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
                     V3BooksProgress(progress!),
@@ -209,38 +209,60 @@ extension _BooksBody on V3Books {
 }
 
 /// شريط أشكال العرض الأربعة (مستطيلات ٢ / قائمة / مربعات ٤ / مصغّرات ٣).
-class _LayoutBar extends StatelessWidget {
+class V3LayoutBar extends StatelessWidget {
   final String layout;
   final ValueChanged<String>? onPick;
-  const _LayoutBar({required this.layout, this.onPick});
+
+  /// بعرض الشاشة (الإعدادات): أربع خانات متساوية من غير كلام.
+  final bool expand;
+  final double height;
+  const V3LayoutBar({
+    super.key,
+    required this.layout,
+    this.onPick,
+    this.expand = false,
+    this.height = 32,
+  });
   static const _kinds = ['compact', 'list', 'squares', 'grid'];
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      for (final k in _kinds) ...[
+    final cells = [
+      for (final k in _kinds)
         V3Pressable(
           onTap: onPick == null ? null : () => onPick!(k),
           builder: (p) => Container(
-            width: 38,
-            height: 32,
+            width: expand ? null : 38,
+            height: height,
             alignment: Alignment.center,
             decoration: V3Claude.shell(radius: 10, on: layout == k, pressed: p),
             child: CustomPaint(
               size: const Size(16, 16),
-              painter: _GlyphPainter(k, layout == k ? V3.cyan : V3.ink3),
+              painter: V3LayoutGlyph(k, layout == k ? V3.cyan : V3.ink3),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+    ];
+    if (expand) {
+      return Row(children: [
+        for (var i = 0; i < cells.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: cells[i]),
+        ],
+      ]);
+    }
+    return Row(children: [
+      for (var i = 0; i < cells.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        cells[i],
       ],
     ]);
   }
 }
 
-class _GlyphPainter extends CustomPainter {
+class V3LayoutGlyph extends CustomPainter {
   final String kind;
   final Color color;
-  _GlyphPainter(this.kind, this.color);
+  V3LayoutGlyph(this.kind, this.color);
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()..color = color;
@@ -273,7 +295,7 @@ class _GlyphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GlyphPainter old) =>
+  bool shouldRepaint(covariant V3LayoutGlyph old) =>
       old.kind != kind || old.color != color;
 }
 
