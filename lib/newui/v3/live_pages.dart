@@ -682,72 +682,38 @@ class _V3BooksPageState extends State<V3BooksPage> {
 
   /// فهرس كل سفر في [Bible.books] للتاب الحالي:
   /// 0 العهد القديم (٤٦ سفرًا: ٣٩ + الأسفار القانونية السبعة)، 1 العهد الجديد.
+  /// فهارس أسفار التاب بترتيب الأقسام (مش بترتيب الملف)، عشان الأسفار
+  /// القانونية السبعة تظهر جوه قسمها (تاريخية/شعرية/نبوية) مش في الآخر.
   List<int> _indexes(int tab) {
+    final src = tab == 0 ? kBibleSectionsOT : kBibleSectionsNT;
     final out = <int>[];
+    for (final g in src) {
+      for (final n in g.$2) {
+        final i = Bible.books.indexWhere((b) => b.name == n);
+        if (i >= 0 && !out.contains(i)) out.add(i);
+      }
+    }
+    // أمان: أي سفر مش مذكور في الأقسام يتضاف في الآخر بدل ما يختفي.
     for (var i = 0; i < Bible.books.length; i++) {
       final b = Bible.books[i];
       final kind = (b.deutero || b.ot) ? 0 : 1;
-      if (kind == tab) out.add(i);
+      if (kind == tab && !out.contains(i)) out.add(i);
     }
     return out;
   }
 
-  /// أقسام العهد القديم بأسماء أسفارها (ترتيب ماركو ١٩/١٢).
-  static const _groupsOT = <(String, List<String>)>[
-    ('أسفار موسى الخمسة', ['التكوين', 'الخروج', 'اللاويين', 'العدد', 'التثنية']),
-    ('الأسفار التاريخية', [
-      'يشوع', 'القضاة', 'راعوث', 'صموئيل الأول', 'صموئيل الثاني',
-      'الملوك الأول', 'الملوك الثاني', 'أخبار الأيام الأول',
-      'أخبار الأيام الثاني', 'عزرا', 'نحميا', 'أستير',
-    ]),
-    ('أسفار الشعر والحكمة',
-        ['أيوب', 'المزامير', 'الأمثال', 'الجامعة', 'نشيد الأنشاد']),
-    ('الأنبياء الكبار',
-        ['إشعياء', 'إرميا', 'مراثي إرميا', 'حزقيال', 'دانيال']),
-    ('الأنبياء الصغار', [
-      'هوشع', 'يوئيل', 'عاموس', 'عوبديا', 'يونان', 'ميخا',
-      'ناحوم', 'حبقوق', 'صفنيا', 'حجي', 'زكريا', 'ملاخي',
-    ]),
-    ('الأسفار القانونية الثانية', [
-      'طوبيا', 'يهوديت', 'الحكمة', 'يشوع بن سيراخ', 'باروخ',
-      'المكابيين الأول', 'المكابيين الثاني',
-    ]),
-  ];
-
-  /// أقسام العهد الجديد.
-  static const _groupsNT = <(String, List<String>)>[
-    ('الأناجيل الأربعة', ['متى', 'مرقس', 'لوقا', 'يوحنا']),
-    ('أعمال الرسل', ['أعمال الرسل']),
-    ('رسائل بولس', [
-      'رومية', 'كورنثوس الأولى', 'كورنثوس الثانية', 'غلاطية', 'أفسس',
-      'فيلبي', 'كولوسي', 'تسالونيكي الأولى', 'تسالونيكي الثانية',
-      'تيموثاوس الأولى', 'تيموثاوس الثانية', 'تيطس', 'فليمون', 'العبرانيين',
-    ]),
-    ('الرسائل الجامعة', [
-      'يعقوب', 'بطرس الأولى', 'بطرس الثانية', 'يوحنا الأولى',
-      'يوحنا الثانية', 'يوحنا الثالثة', 'يهوذا',
-    ]),
-    ('سفر الرؤيا', ['رؤيا يوحنا']),
-  ];
-
   /// أقسام التاب الحالي بترتيب ظهورها في القايمة، وبعدد أسفار كل قسم.
   List<(String, int)> _groupsFor(int tab) {
-    final src = tab == 0 ? _groupsOT : _groupsNT;
-    final owner = <String, int>{};
-    for (var g = 0; g < src.length; g++) {
-      for (final n in src[g].$2) {
-        owner[n] = g;
-      }
-    }
+    final src = tab == 0 ? kBibleSectionsOT : kBibleSectionsNT;
+    final idx = _indexes(tab);
     final out = <(String, int)>[];
-    int? cur;
-    for (final i in _indexes(tab)) {
-      final g = owner[Bible.books[i].name] ?? cur ?? 0;
-      if (g != cur) {
-        out.add((src[g].$1, 0));
-        cur = g;
+    for (final g in src) {
+      var n = 0;
+      for (final name in g.$2) {
+        final i = Bible.books.indexWhere((b) => b.name == name);
+        if (i >= 0 && idx.contains(i)) n++;
       }
-      out[out.length - 1] = (out.last.$1, out.last.$2 + 1);
+      if (n > 0) out.add((g.$1, n));
     }
     return out;
   }

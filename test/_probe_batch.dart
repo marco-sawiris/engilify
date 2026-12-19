@@ -10,6 +10,7 @@ import 'package:engilify/newui/v3/agpeya_v3.dart';
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/v3/search_page_v3.dart';
+import 'package:engilify/newui/v3/live_pages.dart' show V3BooksPage;
 import 'package:engilify/newui/v3/verse_sheets_v3.dart';
 import 'final_test.dart' show host;
 import '_shots.dart' show loadFonts;
@@ -117,6 +118,19 @@ void main() {
         settle: 1800, seed: () async {
       AgpeyaPlayer.instance.readerName = 'عادل ماهر';
     });
+  });
+
+  testWidgets('b8 books ot', (t) async {
+    await shot(t, '47-books-ot', const V3BooksPage(tab: 0), settle: 1800);
+  });
+
+  testWidgets('b10 books ot deutero', (t) async {
+    await shot(t, '49-books-ot-deutero', const V3BooksPage(tab: 0),
+        settle: 1800, preScroll: 1500);
+  });
+
+  testWidgets('b9 books nt', (t) async {
+    await shot(t, '48-books-nt', const V3BooksPage(tab: 1), settle: 1800);
   });
 
   testWidgets('b7 dark agpeya extras', (t) async {
