@@ -335,8 +335,8 @@ class V3Settings extends StatelessWidget {
         ]),
       );
 
-  static String _arNum(int n) =>
-      n >= 0 && n < 10 ? '٠١٢٣٤٥٦٧٨٩'[n] : '$n';
+  /// أرقام الشاشة لاتينية زي باقي التطبيق (ماركو ١٩/١٢).
+  static String _num(int n) => '$n';
 
   /// حجم النص بالنقط (شيت القارئ بيتكلم نقط ١٤..٣٠، والتخزين معامل).
   double get _sizePoints =>
@@ -504,7 +504,7 @@ class V3Settings extends StatelessWidget {
         height: V3.h(42),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 21, on: on, pressed: pressed),
-        child: Text('نمط ${_arNum(i + 1)}',
+        child: Text('نمط ${_num(i + 1)}',
             maxLines: 1,
             style: TextStyle(
               fontFamily: f.family,

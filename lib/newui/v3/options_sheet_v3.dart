@@ -479,10 +479,10 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     final b = Bible.books[widget.bookIndex];
     final body = [
       for (var i = 0; i < widget.verses.length; i++)
-        '${arNum(i + 1)} ${widget.verses[i]}'
+        '${i + 1} ${widget.verses[i]}'
     ].join('\n');
     await Clipboard.setData(
-        ClipboardData(text: '${b.name} ${arNum(widget.chapter)}\n\n$body'));
+        ClipboardData(text: '${b.name} ${widget.chapter}\n\n$body'));
     if (!mounted) return;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
         content: Text('تم نسخ الأصحاح'), duration: Duration(seconds: 2)));

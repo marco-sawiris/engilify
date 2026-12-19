@@ -577,7 +577,7 @@ Future<void> showV3VerseShareSheet(
           Row(children: [
             Text('مشاركة الآية', style: V3.ui(14, FontWeight.w700, V3.ink)),
             const Spacer(),
-            Text('${book.name} ${arNum(chapter)}:${arNum(verse)}',
+            Text('${book.name} $chapter:$verse',
                 style: V3.ui(11, FontWeight.w500, V3.ink3)),
           ]),
           const SizedBox(height: 12),
@@ -600,7 +600,7 @@ Future<void> showV3VerseShareSheet(
                     await SharePlus.instance.share(ShareParams(
                       files: [XFile(path, mimeType: 'image/png')],
                       text:
-                          '$text — ${book.name} ${arNum(chapter)}:${arNum(verse)}',
+                          '$text — ${book.name} $chapter:$verse',
                     ));
                   }),
             ),
@@ -611,7 +611,7 @@ Future<void> showV3VerseShareSheet(
                   onTap: () {
                     Clipboard.setData(ClipboardData(
                         text:
-                            '$text — ${book.name} ${arNum(chapter)}:${arNum(verse)}'));
+                            '$text — ${book.name} $chapter:$verse'));
                     Navigator.maybePop(ctx);
                   }),
             ),

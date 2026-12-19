@@ -529,7 +529,9 @@ class V3CalendarPage extends StatelessWidget {
         (f.name, f.coptic, f.weekday),
     ];
     return V3Calendar(
-      copticDate: '${c.$1} ${FeastDay.copticMonths[c.$2 - 1]} ${c.$3}',
+      // أرقام لاتينية زي باقي الشاشات (ماركو ١٩/١٢).
+      copticDate:
+          '${western('${c.$1}')} ${FeastDay.copticMonths[c.$2 - 1]} ${western('${c.$3}')}',
       gregorianLine:
           '${FeastDay.weekdays[t.weekday % 7]}  ·  ${t.day} / ${t.month} / ${t.year}',
       feasts: rows,
