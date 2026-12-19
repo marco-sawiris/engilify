@@ -139,16 +139,16 @@ class V3FontSheet extends StatelessWidget {
                   Expanded(
                     child: V3Pressable(
                       onTap: () => AppState.setVerseWeight(_weights[i].$2),
-                      builder: (pressed) => Container(
+                      builder: (pressed) => V3Glass(
                         height: V3.h(34),
-                        alignment: Alignment.center,
-                        decoration: V3Claude.shell(
-                            radius: 17, on: i == wIndex, pressed: pressed),
-                        child: Text(_weights[i].$1,
+                        radius: 17,
+                        on: i == wIndex,
+                        pressed: pressed,
+                        child: Center(child: Text(_weights[i].$1,
                             maxLines: 1,
                             overflow: TextOverflow.clip,
                             style: V3.ui(11, i == wIndex ? FontWeight.w700 : FontWeight.w500,
-                                i == wIndex ? V3.cyan : V3.ink)),
+                                i == wIndex ? V3.cyan : V3.ink))),
                       ),
                     ),
                   ),

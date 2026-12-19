@@ -328,8 +328,9 @@ void paintCssSheen(
   double em,
   double angle,
   double posX,
-  double posY,
-) {
+  double posY, {
+  double alpha = 0.5,
+}) {
   final bw = (0.0625 * em).clamp(1.0, 4.0);
   final inner = rect.deflate(bw / 2);
   if (inner.width <= 0 || inner.height <= 0) return;
@@ -349,8 +350,8 @@ void paintCssSheen(
         angle,
         [
           const Color(0x00FFFFFF),
-          Colors.white.withValues(alpha: 0.5),
-          Colors.white.withValues(alpha: 0.5),
+          Colors.white.withValues(alpha: alpha),
+          Colors.white.withValues(alpha: alpha),
           const Color(0x00FFFFFF),
           const Color(0x00FFFFFF),
         ],
@@ -446,7 +447,8 @@ class _SheenPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final rect = Offset.zero & s;
-    paintCssSheen(canvas, rect, _rr(rect, radius), em, angle, posX, posY);
+    paintCssSheen(canvas, rect, _rr(rect, radius), em, angle, posX, posY,
+        alpha: 0.62);
   }
 
   @override

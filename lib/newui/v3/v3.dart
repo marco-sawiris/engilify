@@ -399,6 +399,9 @@ class V3ClaudeDeco extends BoxDecoration {
   /// هوفر الماوس 0..1 (مفيش على التاتش).
   final double hover;
 
+  /// المختار: بيتلوّن سماوي خفيف تحت الزجاج.
+  final bool on;
+
   /// true = مادة glass-button.html (زجاج + حافة conic + لمعة متحركة).
   /// false = المادة القديمة (سطح غامق + حلقة داخلية + قوس لمعة) للأسطح الكبيرة
   /// زي شريط التابات، عشان التباين مايضعفش.
@@ -420,6 +423,7 @@ class V3ClaudeDeco extends BoxDecoration {
     this.press = 0,
     this.hover = 0,
     this.css = true,
+    this.on = false,
     this.ringAlpha = 0.82,
     this.ringWidth = 0.4,
     this.arcAlpha = 0.0,
@@ -468,9 +472,17 @@ class _V3GlossPainter extends BoxPainter {
     // ١) ظل الزر (button-shadow) — ورا كل حاجة.
     paintCssShadow(canvas, rect, e, deco.press, deco.hover);
 
-    // ٢) التعبئة القديمة (تدرّج on/مضغوط) — بتبان تحت طبقة الزجاج، عشان
-    //    المختار يفضل باين، والزجاج نفسه هو اللي بيدي الشكل.
-    inner.paint(canvas, offset, configuration);
+    // ٢) مفيش تعبئة معتمة تحت الزجاج (ماركو ١٩/١٢: الزرار لازم ياخد لون
+    //    اللي وراه). المختار بس بياخد لمسة سماوي شفافة.
+    if (deco.on) {
+      canvas.save();
+      canvas.clipRRect(rrect);
+      canvas.drawRect(
+        rect,
+        Paint()..color = const Color(0xFF29B6D8).withValues(alpha: 0.16),
+      );
+      canvas.restore();
+    }
 
     // ٣) جسم الزجاج: -75° أبيض ٠٫٠٥ → ٠٫٢٠ → ٠٫٠٥ + ظلال inset.
     paintCssBody(canvas, rect, rrect, e);
@@ -487,6 +499,7 @@ class _V3GlossPainter extends BoxPainter {
       -45 + 30 * deco.press,
       0.50 * deco.press,
       0.50 - 0.35 * deco.press,
+      alpha: 0.62,
     );
   }
 
@@ -599,6 +612,7 @@ class V3Claude extends StatelessWidget {
       em: em,
       press: pressed ? 1.0 : 0.0,
       css: css,
+      on: on,
       // سودا شبه مصمتة: فرق بسيط جدًا بين فوق وتحت (٠٫٠٢–٠٫٠٦ أبيض).
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -648,8 +662,10 @@ class V3Claude extends StatelessWidget {
     bool on = false,
     bool pressed = false,
   }) =>
-      DecoratedBox(
-        decoration: shell(radius: radius, on: on, pressed: pressed),
+      V3Glass(
+        radius: radius,
+        on: on,
+        pressed: pressed,
         child: child,
       );
 
@@ -695,6 +711,56 @@ class V3Claude extends StatelessWidget {
                               : null)),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// سطح زجاج حقيقي: بيبلور اللي وراه فعلاً (BackdropFilter) وبعدين بيرسم
+/// مادة [V3ClaudeDeco] فوقه. ده اللي بيخلي الزرار ياخد لون الخلفية زي
+/// مرجع ماركو على صورة البحر.
+class V3Glass extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final bool on;
+  final bool pressed;
+  final double? height;
+  final double? width;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final AlignmentGeometry? alignment;
+  const V3Glass({
+    super.key,
+    required this.child,
+    required this.radius,
+    this.on = false,
+    this.pressed = false,
+    this.height,
+    this.width,
+    this.padding,
+    this.margin,
+    this.alignment,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const em = 14.0;
+    final sigma = (0.125 * em).clamp(1.0, 4.0) / 2;
+    return Container(
+      height: height,
+      width: width,
+      margin: margin,
+      alignment: alignment,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: DecoratedBox(
+            decoration: V3Claude.shell(
+                radius: radius, on: on, pressed: pressed),
+            child: Container(padding: padding, child: child),
           ),
         ),
       ),
