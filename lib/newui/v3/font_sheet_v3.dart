@@ -106,7 +106,7 @@ class V3FontSheet extends StatelessWidget {
                   onTap: () => Navigator.maybePop(context),
                   builder: (pressed) => Container(
                     width: 30,
-                    height: 30,
+                    height: V3.h(30),
                     alignment: Alignment.center,
                     decoration: V3Claude.shell(radius: 15, pressed: pressed),
                     child: const Icon(Icons.close_rounded, size: 17, color: V3.ink),
@@ -140,7 +140,7 @@ class V3FontSheet extends StatelessWidget {
                     child: V3Pressable(
                       onTap: () => AppState.setVerseWeight(_weights[i].$2),
                       builder: (pressed) => Container(
-                        height: 34,
+                        height: V3.h(34),
                         alignment: Alignment.center,
                         decoration: V3Claude.shell(
                             radius: 17, on: i == wIndex, pressed: pressed),
@@ -164,7 +164,7 @@ class V3FontSheet extends StatelessWidget {
                   onTap: () => _bump(-1),
                   builder: (pressed) => Container(
                     width: 44,
-                    height: 38,
+                    height: V3.h(38),
                     alignment: Alignment.center,
                     decoration: V3Claude.shell(radius: 19, pressed: pressed),
                     child: const Icon(Icons.remove_rounded, size: 18, color: V3.ink),
@@ -173,7 +173,7 @@ class V3FontSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Container(
-                    height: 38,
+                    height: V3.h(38),
                     alignment: Alignment.center,
                     decoration: V3Claude.row(radius: 19),
                     child: Text('${(fs * 100).round()}%',
@@ -185,7 +185,7 @@ class V3FontSheet extends StatelessWidget {
                   onTap: () => _bump(1),
                   builder: (pressed) => Container(
                     width: 44,
-                    height: 38,
+                    height: V3.h(38),
                     alignment: Alignment.center,
                     decoration: V3Claude.shell(radius: 19, pressed: pressed),
                     child: const Icon(Icons.add_rounded, size: 18, color: V3.ink),
@@ -200,7 +200,7 @@ class V3FontSheet extends StatelessWidget {
                 V3Pressable(
                   onTap: () => AppState.setFontFamily(f.id),
                   builder: (pressed) => Container(
-                    height: 38,
+                    height: V3.h(38),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.centerRight,
                     decoration: V3Claude.shell(
@@ -238,7 +238,7 @@ class V3FontSheet extends StatelessWidget {
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
                 builder: (pressed) => Container(
-                  height: 44,
+                  height: V3.h(44),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: V3Claude.shell(radius: 16, pressed: pressed),
                   child: Row(children: [

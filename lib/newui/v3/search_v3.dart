@@ -45,7 +45,7 @@ class V3Search extends StatelessWidget {
                   const SizedBox(height: 12),
                   // خانة البحث بشكل كلود، بحافة سماوية لأنها في حالة كتابة
                   Container(
-                    height: 46,
+                    height: V3.h(46),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: V3Claude.shell(radius: 23, on: true),
                     child: Row(children: [

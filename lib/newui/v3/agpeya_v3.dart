@@ -121,7 +121,7 @@ class V3Agpeya extends StatelessWidget {
                   // شريط واحد بسكرول أفقي (مش Wrap): بيبدأ من باكر على اليمين
                   // والساعة المختارة بتفضل في النص.
                   SizedBox(
-                    height: 40,
+                    height: V3.h(40),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       controller: ScrollController(
@@ -211,7 +211,7 @@ class V3Agpeya extends StatelessWidget {
                       V3Claude(
                         text: 'تشغيل الصلاة كاملة بصوت مسموع',
                         icon: Icons.play_arrow_rounded,
-                        height: 46,
+                        height: V3.h(46),
                         fontSize: 12.5,
                         fill: true,
                         onTap: onPlay,

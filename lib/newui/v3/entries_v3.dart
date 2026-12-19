@@ -66,7 +66,7 @@ class V3Chapters extends StatelessWidget {
                               style: V3.ui(10, FontWeight.w500, V3.ink3, h: 1.9)),
                         ]),
                       ),
-                      V3Claude(text: 'كمّل', height: 36, icon: Icons.play_arrow_rounded),
+                      V3Claude(text: 'كمّل', height: V3.h(36), icon: Icons.play_arrow_rounded),
                     ]),
                   ),
                   const SizedBox(height: 14),
@@ -100,7 +100,7 @@ class _ChapterTile extends StatelessWidget {
     final accent = isNext;
     return Container(
       width: 50,
-      height: 50,
+      height: V3.h(50),
       decoration: V3Claude.row(radius: 15, on: accent),
       child: Center(
         child: Text(isolateDigits('$n'),
@@ -162,7 +162,7 @@ class V3Module extends StatelessWidget {
                     child: Row(children: [
                       Container(
                         width: 38,
-                        height: 38,
+                        height: V3.h(38),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
                           color: V3.cyan.withValues(alpha: 0.12),
@@ -192,7 +192,7 @@ class V3Module extends StatelessWidget {
                       child: Row(children: [
                         Container(
                           width: 28,
-                          height: 28,
+                          height: V3.h(28),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             color: V3.cyan.withValues(alpha: 0.10),
@@ -289,7 +289,7 @@ class V3Psalmody extends StatelessWidget {
                               style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                         ]),
                       ),
-                      V3Claude(text: 'تشغيل', height: 34, icon: Icons.graphic_eq_rounded),
+                      V3Claude(text: 'تشغيل', height: V3.h(34), icon: Icons.graphic_eq_rounded),
                     ]),
                   ),
                   const SizedBox(height: 12),
@@ -300,7 +300,7 @@ class V3Psalmody extends StatelessWidget {
                       child: Row(children: [
                         Container(
                           width: 34,
-                          height: 34,
+                          height: V3.h(34),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(11),
                             color: V3.cyan.withValues(alpha: 0.10),

@@ -159,7 +159,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       onTap: () => Navigator.maybePop(context),
                       builder: (pressed) => Container(
                         width: 30,
-                        height: 30,
+                        height: V3.h(30),
                         decoration:
                             V3Claude.shell(radius: 15, pressed: pressed),
                         child: const Icon(Icons.close_rounded,
@@ -206,7 +206,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           (_size - 1).clamp(_minSize, _maxSize) / kNxFontBase),
                       builder: (pressed) => Container(
                         width: 44,
-                        height: 38,
+                        height: V3.h(38),
                         alignment: Alignment.center,
                         decoration:
                             V3Claude.shell(radius: 19, pressed: pressed),
@@ -217,7 +217,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Container(
-                        height: 38,
+                        height: V3.h(38),
                         alignment: Alignment.center,
                         decoration: V3Claude.row(radius: 19),
                         child: Text(_sizeLabel,
@@ -232,7 +232,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           (_size + 1).clamp(_minSize, _maxSize) / kNxFontBase),
                       builder: (pressed) => Container(
                         width: 44,
-                        height: 38,
+                        height: V3.h(38),
                         alignment: Alignment.center,
                         decoration:
                             V3Claude.shell(radius: 19, pressed: pressed),
@@ -254,7 +254,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           builder: (pressed) {
                             final on = _weights[i].$2 == _currentWeight;
                             return Container(
-                              height: 32,
+                              height: V3.h(32),
                               alignment: Alignment.center,
                               decoration: V3Claude.shell(
                                   radius: 16, on: on, pressed: pressed),
@@ -305,7 +305,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         onTap: () => AppState.setVerseColor(_inks[i].$2),
                         builder: (pressed) => Container(
                           width: 32,
-                          height: 32,
+                          height: V3.h(32),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color(_inks[i].$2),
@@ -325,7 +325,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   Text('الخلفية', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                   const SizedBox(height: 6),
                   SizedBox(
-                    height: 42,
+                    height: V3.h(42),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: AppState.backgrounds.length,
@@ -396,7 +396,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           radius: 16,
           onTap: onTap,
           builder: (pressed) => Container(
-            height: 62,
+            height: V3.h(62),
             decoration: V3Claude.shell(radius: 16, pressed: pressed),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 18, color: V3.ink2),
@@ -452,7 +452,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
       radius: 14,
       onTap: () => AppState.setFontFamily(f.id),
       builder: (pressed) => Container(
-        height: 34,
+        height: V3.h(34),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 14, on: on, pressed: pressed),
         child: FittedBox(

@@ -56,7 +56,7 @@ class V3HighlightSheet extends StatelessWidget {
               V3Claude(
                 text: 'مسح',
                 icon: Icons.format_color_reset_rounded,
-                height: 32,
+                height: V3.h(32),
                 onTap: () {
                   Navigator.maybePop(context);
                   onPick(null);
@@ -73,7 +73,7 @@ class V3HighlightSheet extends StatelessWidget {
                   },
                   builder: (p) => Container(
                     width: 56,
-                    height: 56,
+                    height: V3.h(56),
                     decoration: BoxDecoration(
                       color: kHighlightColors[e.$1],
                       shape: BoxShape.circle,
@@ -419,11 +419,11 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
             ]),
             const SizedBox(height: 12),
             if (items == null)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
                 child: SizedBox(
                   width: 22,
-                  height: 22,
+                  height: V3.h(22),
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               )

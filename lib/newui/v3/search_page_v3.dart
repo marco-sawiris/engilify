@@ -123,7 +123,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                   const SizedBox(height: 12),
                   // خانة البحث: نفس مادة كلود، والحافة سماوية وقت الكتابة.
                   Container(
-                    height: 46,
+                    height: V3.h(46),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: _focused
                         ? V3Claude.shell(radius: 23).copyWith(
@@ -161,9 +161,9 @@ class _V3SearchPageState extends State<V3SearchPage> {
                         ),
                       ),
                       if (_searching)
-                        const SizedBox(
+                        SizedBox(
                             width: 16,
-                            height: 16,
+                            height: V3.h(16),
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: V3.cyan))
                       else if (_ctl.text.isNotEmpty)

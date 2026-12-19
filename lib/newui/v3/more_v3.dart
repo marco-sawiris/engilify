@@ -206,7 +206,7 @@ class V3More extends StatelessWidget {
         child: Row(children: [
           Container(
             width: 34,
-            height: 34,
+            height: V3.h(34),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(11),
               color: V3.cyan.withValues(alpha: 0.10),
@@ -435,7 +435,7 @@ class V3Settings extends StatelessWidget {
         onTap: onTap,
         builder: (pressed) => Container(
           width: 34,
-          height: 40,
+          height: V3.h(40),
           alignment: Alignment.center,
           decoration: V3Claude.shell(radius: 12, pressed: pressed),
           child: Text('A',
@@ -467,7 +467,7 @@ class V3Settings extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: V3Claude.row(radius: 16),
             child: SizedBox(
-              height: 42,
+              height: V3.h(42),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerEnd,
@@ -501,7 +501,7 @@ class V3Settings extends StatelessWidget {
           ? AppState.setFontFamily(f.id)
           : onFontFamily!(f.id),
       builder: (pressed) => Container(
-        height: 42,
+        height: V3.h(42),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 21, on: on, pressed: pressed),
         child: Text('نمط ${_arNum(i + 1)}',
@@ -526,7 +526,7 @@ class V3Settings extends StatelessWidget {
         child: V3Pressable(
           onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
           builder: (p) => Container(
-            height: 44,
+            height: V3.h(44),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: V3Claude.shell(radius: 16, pressed: p),
             child: Row(children: [
@@ -597,7 +597,7 @@ class V3Settings extends StatelessWidget {
                                 final on = AppState.verseWeight.value ==
                                     _weights[i].$2;
                                 return Container(
-                                  height: 38,
+                                  height: V3.h(38),
                                   alignment: Alignment.center,
                                   decoration: V3Claude.shell(
                                       radius: 19, on: on, pressed: pressed),
@@ -662,7 +662,7 @@ class V3Settings extends StatelessWidget {
                         layout: v,
                         onPick: AppState.setBooksLayout,
                         expand: true,
-                        height: 40,
+                        height: V3.h(40),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -688,7 +688,7 @@ class V3Settings extends StatelessWidget {
                                   ? null
                                   : () => onDisplayMode!(i),
                               builder: (pr) => Container(
-                                height: 40,
+                                height: V3.h(40),
                                 alignment: Alignment.center,
                                 decoration: V3Claude.shell(
                                     radius: 16,
@@ -715,7 +715,7 @@ class V3Settings extends StatelessWidget {
                   _group('الخلفية', [
                     Row(children: [
                       Expanded(child: Text(bgName, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-                      V3Claude(text: 'تغيير', icon: Icons.image_outlined, height: 34, onTap: onBackground),
+                      V3Claude(text: 'تغيير', icon: Icons.image_outlined, height: V3.h(34), onTap: onBackground),
                     ]),
                   ]),
                   _group('الصوت', [
@@ -728,7 +728,7 @@ class V3Settings extends StatelessWidget {
                       V3Claude(
                           text: 'تغيير',
                           icon: Icons.graphic_eq_rounded,
-                          height: 34,
+                          height: V3.h(34),
                           onTap: () => showV3AmbientSheet(context)),
                     ]),
                     const SizedBox(height: 10),
@@ -743,7 +743,7 @@ class V3Settings extends StatelessWidget {
                       builder: (p) => Row(children: [
                         Container(
                           width: 30,
-                          height: 30,
+                          height: V3.h(30),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             color: V3.cyan.withValues(alpha: 0.10),

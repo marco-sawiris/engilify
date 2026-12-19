@@ -49,7 +49,7 @@ class V3Liturgy extends StatelessWidget {
                               style: V3.ui(10.5, FontWeight.w500, V3.ink3, h: 1.9)),
                         ]),
                       ),
-                      const V3Claude(text: 'كمّل', height: 36, icon: Icons.play_arrow_rounded),
+                      V3Claude(text: 'كمّل', height: V3.h(36), icon: Icons.play_arrow_rounded),
                     ]),
                   ),
                   const SizedBox(height: 12),

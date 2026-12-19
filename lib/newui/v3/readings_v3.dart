@@ -84,7 +84,7 @@ class V3Readings extends StatelessWidget {
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Container(
                           width: 56,
-                          height: 56,
+                          height: V3.h(56),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(color: V3.cyan.withValues(alpha: 0.7), width: 1.5),

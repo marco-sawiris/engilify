@@ -146,7 +146,7 @@ class V3Commentary extends StatelessWidget {
                       child: Row(children: [
                         Container(
                           width: 34,
-                          height: 34,
+                          height: V3.h(34),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(11),
                             color: V3.cyan.withValues(alpha: 0.10),

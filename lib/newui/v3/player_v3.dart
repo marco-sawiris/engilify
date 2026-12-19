@@ -50,7 +50,7 @@ class V3Player extends StatelessWidget {
                   const SizedBox(height: 18),
                   // كارت الغلاف
                   Container(
-                    height: 150,
+                    height: V3.h(150),
                     decoration: V3.card(strong: true),
                     child: Center(
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -109,7 +109,7 @@ class V3Player extends StatelessWidget {
                       child: Row(children: [
                         Container(
                           width: 30,
-                          height: 30,
+                          height: V3.h(30),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             color: V3.cyan.withValues(alpha: q.$3 ? 0.18 : 0.08),

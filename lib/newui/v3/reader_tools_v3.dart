@@ -44,7 +44,7 @@ Widget _shell(BuildContext context,
                   onTap: () => Navigator.maybePop(context),
                   builder: (pressed) => Container(
                     width: 30,
-                    height: 30,
+                    height: V3.h(30),
                     alignment: Alignment.center,
                     decoration: V3Claude.shell(radius: 15, pressed: pressed),
                     child:
@@ -121,7 +121,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                   onTap: () => _bumpSize(-1),
                   builder: (pressed) => Container(
                     width: 52,
-                    height: 44,
+                    height: V3.h(44),
                     alignment: Alignment.center,
                     decoration: V3Claude.shell(radius: 22, pressed: pressed),
                     child: const Icon(Icons.remove_rounded, size: 20, color: V3.ink),
@@ -130,7 +130,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                 const SizedBox(width: 10),
                 Expanded(
                   child: Container(
-                    height: 44,
+                    height: V3.h(44),
                     alignment: Alignment.center,
                     decoration: V3Claude.row(radius: 22),
                     child: Text(ltr('${(fs * 100).round()}%'),
@@ -142,7 +142,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                   onTap: () => _bumpSize(1),
                   builder: (pressed) => Container(
                     width: 52,
-                    height: 44,
+                    height: V3.h(44),
                     alignment: Alignment.center,
                     decoration: V3Claude.shell(radius: 22, pressed: pressed),
                     child: const Icon(Icons.add_rounded, size: 20, color: V3.ink),
@@ -156,7 +156,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                     child: V3Pressable(
                       onTap: () => AppState.setFontScale(_sizeSteps[i]),
                       builder: (pressed) => Container(
-                        height: 34,
+                        height: V3.h(34),
                         alignment: Alignment.center,
                         decoration: V3Claude.shell(
                             radius: 17,
@@ -453,7 +453,7 @@ Widget _dimChip(String label, bool on, bool enabled, VoidCallback onTap) =>
       radius: 15,
       onTap: enabled ? onTap : null,
       builder: (pressed) => Container(
-        height: 34,
+        height: V3.h(34),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 15, on: on, pressed: pressed),
         child: Text(label,

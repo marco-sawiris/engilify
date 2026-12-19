@@ -378,7 +378,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           _goTo(i);
                         },
                         builder: (p) => Container(
-                          height: 40,
+                          height: V3.h(40),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: V3Claude.shell(
                               radius: 14, on: on, pressed: p),
@@ -432,7 +432,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     onTap: () => Navigator.maybePop(context),
                     builder: (p) => Container(
                       width: 36,
-                      height: 36,
+                      height: V3.h(36),
                       alignment: Alignment.center,
                       decoration: V3Claude.shell(radius: 18, pressed: p),
                       child: const Icon(Icons.chevron_left_rounded,
@@ -456,7 +456,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   V3Claude(
                     text: 'الفهرس',
                     icon: Icons.list_rounded,
-                    height: 34,
+                    height: V3.h(34),
                     fontSize: 11.5,
                     onTap: total == 0 ? null : () => _openIndex(context, total),
                   ),
@@ -464,14 +464,14 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   V3Claude(
                     text: 'الخط',
                     icon: Icons.text_fields_rounded,
-                    height: 34,
+                    height: V3.h(34),
                     fontSize: 11.5,
                     onTap: () => showV3FontSheet(context),
                   ),
                   V3Claude(
                     text: 'الحجم',
                     icon: Icons.format_size_rounded,
-                    height: 34,
+                    height: V3.h(34),
                     fontSize: 11.5,
                     onTap: () => showV3SizeSheet(context),
                   ),
@@ -580,7 +580,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         onTap: _playPause,
                         builder: (pressed) => Container(
                           width: 40,
-                          height: 40,
+                          height: V3.h(40),
                           alignment: Alignment.center,
                           decoration: V3Claude.shell(
                               radius: 20, on: playing, pressed: pressed),
@@ -601,7 +601,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             child: V3Pressable(
                               onTap: _toggleDownload,
                               builder: (pressed) => Container(
-                                height: 34,
+                                height: V3.h(34),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10),
                                 decoration: V3Claude.shell(
@@ -685,7 +685,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   child: V3Claude(
                     text: 'السابق',
                     icon: Icons.chevron_left_rounded,
-                    height: 44,
+                    height: V3.h(44),
                     fill: true,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     onTap: _i > 0 ? () => _goTo(_i - 1) : null,
@@ -699,7 +699,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     icon: _i + 1 < total
                         ? Icons.chevron_right_rounded
                         : Icons.check_rounded,
-                    height: 44,
+                    height: V3.h(44),
                     fontSize: 12.5,
                     fill: true,
                     padding: const EdgeInsets.symmetric(horizontal: 10),

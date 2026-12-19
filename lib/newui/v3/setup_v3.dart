@@ -92,7 +92,7 @@ class V3Setup extends StatelessWidget {
                 child: V3Claude(
                   text: 'ابدأ القراءة الآن',
                   icon: Icons.play_arrow_rounded,
-                  height: 46,
+                  height: V3.h(46),
                   fontSize: 13.5,
                   onTap: onStart,
                 ),
@@ -107,7 +107,7 @@ class V3Setup extends StatelessWidget {
   Widget _preview() => ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: SizedBox(
-          height: 148,
+          height: V3.h(148),
           child: Stack(fit: StackFit.expand, children: [
             if (bgAsset != null)
               Image.asset(bgAsset!, fit: BoxFit.cover)
@@ -176,7 +176,7 @@ class V3Setup extends StatelessWidget {
           child: Row(children: [
             Container(
               width: 32,
-              height: 32,
+              height: V3.h(32),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 color: V3.cyan.withValues(alpha: 0.10),

@@ -170,7 +170,7 @@ class V3Progress extends StatelessWidget {
                       child: Row(children: [
                         Container(
                           width: 34,
-                          height: 34,
+                          height: V3.h(34),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: V3.cardLine),

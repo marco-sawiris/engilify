@@ -216,7 +216,7 @@ class V3Reader extends StatelessWidget {
           radius: 14,
           onTap: onTap,
           builder: (pressed) => Container(
-            height: 32,
+            height: V3.h(32),
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: V3Claude.shell(radius: 14, pressed: pressed),
             child: Row(
@@ -263,7 +263,7 @@ class V3Reader extends StatelessWidget {
         onTap: onTap,
         builder: (pressed) => Container(
           width: 36,
-          height: 36,
+          height: V3.h(36),
           decoration: V3Claude.shell(radius: 18, pressed: pressed),
           child: Icon(icon,
               size: 18,
@@ -302,7 +302,7 @@ class V3Reader extends StatelessWidget {
         radius: 14,
         onTap: onTap,
         builder: (pressed) => Container(
-          height: 28,
+          height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: V3Claude.shell(radius: 14, pressed: pressed),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -324,7 +324,7 @@ class V3Reader extends StatelessWidget {
                 : (d) => onSeek!(
                     (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
             child: SizedBox(
-              height: 16,
+              height: V3.h(16),
               child: Center(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(3),
@@ -348,7 +348,7 @@ class V3Reader extends StatelessWidget {
           builder: (pressed) {
             final dl = downloadProgress;
             return Container(
-              height: 28,
+              height: V3.h(28),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration:
                   V3Claude.shell(radius: 14, on: offline, pressed: pressed),
@@ -383,7 +383,7 @@ class V3Reader extends StatelessWidget {
         radius: 14,
         onTap: onOptions,
         builder: (pressed) => Container(
-          height: 28,
+          height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: V3Claude.shell(radius: 14, pressed: pressed),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -479,7 +479,7 @@ class V3Reader extends StatelessWidget {
               onTap: () => onPlayerCollapsed?.call(false),
               builder: (pressed) => Container(
                 width: 30,
-                height: 26,
+                height: V3.h(26),
                 decoration: V3Claude.shell(radius: 13, pressed: pressed),
                 child: const Icon(Icons.keyboard_arrow_up_rounded,
                     size: 16, color: V3.ink2),
@@ -510,7 +510,7 @@ class V3Reader extends StatelessWidget {
               onTap: () => onPlayerCollapsed?.call(true),
               builder: (pressed) => Container(
                 width: 30,
-                height: 24,
+                height: V3.h(24),
                 decoration: V3Claude.shell(radius: 12, pressed: pressed),
                 child: const Icon(Icons.keyboard_arrow_down_rounded,
                     size: 15, color: V3.ink2),
@@ -588,7 +588,7 @@ class V3Reader extends StatelessWidget {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  height: 30,
+                  height: V3.h(30),
                   child: IgnorePointer(
                     child: Container(
                       decoration: BoxDecoration(
@@ -679,7 +679,7 @@ class V3Reader extends StatelessWidget {
                   },
                   radius: 14,
                   builder: (pressed) => Container(
-                    height: 44,
+                    height: V3.h(44),
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: V3Claude.shell(radius: 14, pressed: pressed),
                     child: Column(
@@ -699,7 +699,8 @@ class V3Reader extends StatelessWidget {
           const SizedBox(height: 12),
           // شريط الأصحاحات بشكل كلود
           SizedBox(
-            height: 34,
+            // ارتفاع الشريط يكفي الشيب (نص + بادنج) بعد التصغير.
+            height: V3.h(42),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: chapters,
@@ -777,7 +778,7 @@ class V3Reader extends StatelessWidget {
         right: 0,
         top: top ? 0 : null,
         bottom: top ? null : 0,
-        height: 28,
+        height: V3.h(28),
         child: IgnorePointer(
           child: Container(
             decoration: BoxDecoration(
@@ -928,7 +929,7 @@ class V3Reader extends StatelessWidget {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  height: 26,
+                  height: V3.h(26),
                   child: IgnorePointer(
                     child: Container(
                       decoration: const BoxDecoration(

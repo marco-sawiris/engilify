@@ -143,7 +143,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                     child: Row(children: [
                       Container(
                         width: 38,
-                        height: 38,
+                        height: V3.h(38),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
                           color: V3.cyan.withValues(alpha: 0.12),
@@ -173,7 +173,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                         V3Claude(
                           text: 'كمّل',
                           icon: Icons.play_arrow_rounded,
-                          height: 34,
+                          height: V3.h(34),
                           fontSize: 11.5,
                           onTap: () => _open(_resume),
                         ),
@@ -204,7 +204,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                           child: Row(children: [
                             Container(
                               width: 28,
-                              height: 28,
+                              height: V3.h(28),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(9),
                                 color: V3.cyan.withValues(alpha: 0.10),
@@ -339,7 +339,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                           _goTo(i);
                         },
                         builder: (p) => Container(
-                          height: 40,
+                          height: V3.h(40),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration:
                               V3Claude.shell(radius: 14, on: on, pressed: p),
@@ -392,7 +392,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                     onTap: () => Navigator.maybePop(context),
                     builder: (p) => Container(
                       width: 36,
-                      height: 36,
+                      height: V3.h(36),
                       alignment: Alignment.center,
                       decoration: V3Claude.shell(radius: 18, pressed: p),
                       child: const Icon(Icons.chevron_left_rounded,
@@ -409,21 +409,21 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                   V3Claude(
                     text: 'الفهرس',
                     icon: Icons.list_rounded,
-                    height: 34,
+                    height: V3.h(34),
                     fontSize: 11.5,
                     onTap: total == 0 ? null : () => _openIndex(context),
                   ),
                   V3Claude(
                     text: 'الخط',
                     icon: Icons.text_fields_rounded,
-                    height: 34,
+                    height: V3.h(34),
                     fontSize: 11.5,
                     onTap: () => showV3FontSheet(context),
                   ),
                   V3Claude(
                     text: 'الحجم',
                     icon: Icons.format_size_rounded,
-                    height: 34,
+                    height: V3.h(34),
                     fontSize: 11.5,
                     onTap: () => showV3SizeSheet(context),
                   ),
@@ -510,7 +510,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                   child: V3Claude(
                     text: 'السابق',
                     icon: Icons.chevron_right_rounded,
-                    height: 44,
+                    height: V3.h(44),
                     fill: true,
                     onTap: _i == 0 ? null : () => _goTo(_i - 1),
                   ),
@@ -520,7 +520,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                   child: V3Claude(
                     text: 'التالي',
                     icon: Icons.chevron_left_rounded,
-                    height: 44,
+                    height: V3.h(44),
                     fill: true,
                     on: _i < total - 1,
                     onTap: _i >= total - 1 ? null : () => _goTo(_i + 1),
@@ -616,7 +616,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                     child: Row(children: [
                       Container(
                         width: 38,
-                        height: 38,
+                        height: V3.h(38),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
                           color: V3.cyan.withValues(alpha: 0.12),
@@ -662,7 +662,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                         child: Row(children: [
                           Container(
                             width: 28,
-                            height: 28,
+                            height: V3.h(28),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(9),
                               color: V3.cyan.withValues(alpha: 0.10),

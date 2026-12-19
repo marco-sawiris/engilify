@@ -112,16 +112,24 @@ class V3 {
   /// أو تكبر مع بعضها من غير ما الهيراركية تتغير.
   static const double kScale = 0.80;
 
-  /// مقاس بيدخل في المقياس (للارتفاعات والعرض والبادنج).
-  static double h(double v) => v * kScale;
+  /// الصناديق (الارتفاع والعرض والبادنج) بتصغر أكتر من الخط شوية، عشان
+  /// الزرار مايبقاش صندوق ضخم ونص صغير جواه (ماركو ١٩/١٢).
+  static const double kBox = 0.72;
 
-  static TextStyle ui(double s, FontWeight w, Color c, {double h = 1.35}) =>
-      TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: s * kScale,
-          fontWeight: w,
-          color: c,
-          height: h);
+  /// مقاس بيدخل في مقياس الصناديق (للارتفاعات والعرض والبادنج).
+  static double h(double v) => v * kBox;
+
+  static TextStyle ui(double s, FontWeight w, Color c, {double h = 1.35}) {
+    // النصوص الصغيرة (تحت العنوان والكابشن) بتصغر أقل من الكبيرة، عشان
+    // تفضل مقروءة والنص يبان هو البطل مش الصندوق.
+    final k = s <= 11 ? 0.88 : kScale;
+    return TextStyle(
+        fontFamily: 'Cairo',
+        fontSize: s * k,
+        fontWeight: w,
+        color: c,
+        height: h);
+  }
 
   static const TextStyle scripture = TextStyle(
     fontFamily: 'Naskh',
@@ -319,8 +327,8 @@ class V3SelectChip extends StatelessWidget {
         on: on,
         onTap: onTap,
         padding: dense
-            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
-            : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+            : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       );
 }
 
@@ -1023,7 +1031,7 @@ class V3Home extends StatelessWidget {
                       V3Claude(
                         text: 'استمع للآية بصوت مسموع',
                         icon: Icons.play_arrow_rounded,
-                        height: 36,
+                        height: V3.h(36),
                         fontSize: 11.5,
                         fill: true,
                         onTap: onListenVerse,

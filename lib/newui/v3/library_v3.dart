@@ -64,7 +64,7 @@ class V3Bookmarks extends StatelessWidget {
                         V3Claude(
                             text: 'افتح الكتاب المقدس',
                             icon: Icons.menu_book_rounded,
-                            height: 38,
+                            height: V3.h(38),
                             onTap: onOpenBible),
                       ]),
                     )
@@ -78,7 +78,7 @@ class V3Bookmarks extends StatelessWidget {
                         child: Row(children: [
                           Container(
                             width: 34,
-                            height: 34,
+                            height: V3.h(34),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(11),
                               color: V3.cyan.withValues(alpha: 0.10),
@@ -142,7 +142,7 @@ class V3Stats extends StatelessWidget {
           child: Column(children: [
             Container(
               width: 34,
-              height: 34,
+              height: V3.h(34),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(11),
                 color: V3.cyan.withValues(alpha: 0.10),
@@ -286,7 +286,7 @@ class V3Plan extends StatelessWidget {
                         Row(children: [
                           Container(
                             width: 34,
-                            height: 34,
+                            height: V3.h(34),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(11),
                               color: V3.cyan.withValues(alpha: 0.10),
@@ -309,7 +309,7 @@ class V3Plan extends StatelessWidget {
                           V3Claude(
                             text: 'ابدأ الخطة',
                             icon: Icons.play_arrow_rounded,
-                            height: 34,
+                            height: V3.h(34),
                             onTap: onItem == null ? null : () => onItem!(pi),
                           ),
                           const SizedBox(width: 8),

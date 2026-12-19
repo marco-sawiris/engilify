@@ -1328,7 +1328,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
                   child: V3Claude(
                     text: 'كمّل من يوم ${uiNum(widget.plan.days[next].day)}',
                     icon: Icons.play_arrow_rounded,
-                    height: 36,
+                    height: V3.h(36),
                     onTap: () => _open(next),
                   ),
                 ),
