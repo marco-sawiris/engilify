@@ -26,8 +26,8 @@ class Nx {
   static const Color navyCard = Color(0xFF0B2247);
   static const Color cyan = Color(0xFF20C7E8);
   static const Color ink = Color(0xF2FFFFFF);
-  static const Color ink70 = Color(0xB3FFFFFF);
-  static const Color ink45 = Color(0x73FFFFFF);
+  static const Color ink70 = Color(0xF2FFFFFF);
+  static const Color ink45 = Color(0xE6FFFFFF);
   static const Color ink25 = Color(0x40FFFFFF);
   static const Color hair = Color(0x1AFFFFFF);
 

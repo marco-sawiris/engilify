@@ -2,6 +2,8 @@ import 'dart:ui' show FontFeature, ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../newui/v3/v3.dart' show V3GlassBox, V3Claude;
+
 /// شاشة البداية: الصورة اللي اعتمدها ماركو (١٠٨٠×٢٣٤٠) بتغطي الشاشة كلها.
 /// الاسم والوصف والعداد وشريط التحميل في نفس مكانهم وأحجامهم بالظبط زي السبلاش
 /// القديمة — التخطيط نفسه ما اتغيرش، اللي اتغير الصورة بس.
@@ -50,10 +52,17 @@ class SplashScreen extends StatelessWidget {
         SafeArea(
           child: Column(children: [
             const Spacer(flex: 100),
+            // كل حالة التحميل (الاسم والوصف والعداد) على كارت زجاج واحد.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 26),
+              child: V3GlassBox(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                decoration: V3Claude.shell(radius: 26),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Engilify',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: _accentBlue,
+                    color: Colors.white,
                     fontSize: 40,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0,
@@ -70,10 +79,9 @@ class SplashScreen extends StatelessWidget {
                       height: 1.5,
                       fontFamily: 'Cairo')),
             ),
-            const SizedBox(height: 26),
-            const Spacer(flex: 2),
+            const SizedBox(height: 14),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(children: [
                 // عداد رقمي بس — مفيش خط تحميل.
                 // العداد: نفس الوزن والحجم زي ما كانوا، أرقام بعرض ثابت (tabular)
@@ -106,7 +114,10 @@ class SplashScreen extends StatelessWidget {
                 ),
               ]),
             ),
-            // ٤٨ نقطة زيادة تحت بتزحزح العداد لفوق في الشاشة (ماركو: ارفع).
+                ]),
+              ),
+            ),
+            const Spacer(flex: 2),
             const SizedBox(height: 72),
           ]),
         ),

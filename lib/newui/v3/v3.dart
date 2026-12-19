@@ -596,10 +596,15 @@ class V3Claude extends StatelessWidget {
       bool on = false,
       bool pressed = false,
       bool css = true}) {
-    // مادة واحدة لكل الأسطح والأزرار (ماركو ١٩/١٢): زجاج صافي، مفيش أي تعبئة
-    // كحلية أو سودا تحته. البلور الحقيقي بيجي من V3Glass/V3GlassBox.
-    return BoxDecoration(
+    // مادة واحدة لكل الأسطح والأزرار (ماركو ١٩/١٢): زجاج صافي ببلور حقيقي،
+    // مفيش أي تعبئة كحلية أو سودا تحته، وبيتحافظ على تفاصيل مرجع
+    // glass-button.html: حافة conic، لمعة بتزحف، وظل داخلي عند الضغط.
+    return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
+      em: 14,
+      press: pressed ? 1.0 : 0.0,
+      css: css,
+      on: on,
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -610,8 +615,11 @@ class V3Claude extends StatelessWidget {
                 : const [Color(0x05FFFFFF), Color(0x14FFFFFF), Color(0x05FFFFFF)]),
         stops: const [0.0, 0.5, 1.0],
       ),
-      border: Border.all(
-        color: Colors.white.withValues(alpha: on ? 0.46 : 0.30), width: 0.7),
+      ringAlpha: pressed ? 0.60 : (on ? 0.52 : 0.34),
+      ringWidth: 0.7,
+      arcAlpha: 0.0,
+      arcWidth: 0.0,
+      boxShadow: const <BoxShadow>[],
     );
   }
 

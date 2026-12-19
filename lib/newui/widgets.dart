@@ -25,9 +25,8 @@ class NxBackdrop extends StatelessWidget {
     return ValueListenableBuilder<String>(
       valueListenable: AppState.bgId,
       builder: (_, id, __) {
-        final t = AppState.bgById(id);
-        if (t.id == AppState.defaultBg) return NxGlowBackdrop(child: child);
-        return BgBackdrop(bg: t, child: child);
+        // خلفية المستخدم دايمًا (صورة) — من غير استثناء الوهج (ماركو ١٩/١٢).
+        return BgBackdrop(bg: AppState.bgById(id), child: child);
       },
     );
   }
@@ -120,7 +119,8 @@ class NxScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Nx.navy,
+      // شفاف: صورة الخلفية اللي ورا التطبيق هي الأرضية (ماركو ١٩/١٢).
+      backgroundColor: Colors.transparent,
       body: NxBackdrop(
         bg: bg,
         child: SafeArea(
