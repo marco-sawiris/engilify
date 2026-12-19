@@ -542,6 +542,15 @@ class V3DocGroupPage extends StatefulWidget {
   final List<(String, String, Future<List<V3DocSection>> Function())> items;
   final int navActive;
   final ValueChanged<int>? onNav;
+  final IconData icon;
+  final String cardNote;
+
+  /// أشكال العدد في العنوان: واحد/اثنان/جمع قليل/كثير.
+  final (String, String, String, String) unit;
+
+  /// هل نحمّل عدد أجزاء كل صف قبل ما يتفتح؟ (لأسبوع الآلام بنأجّله:
+  /// كل يوم ملف كبير لوحده.)
+  final bool prefetch;
   const V3DocGroupPage({
     super.key,
     required this.title,
@@ -549,6 +558,10 @@ class V3DocGroupPage extends StatefulWidget {
     required this.items,
     this.navActive = 4,
     this.onNav,
+    this.icon = Icons.water_drop_rounded,
+    this.cardNote = 'كل لقان بأجزائه وترتيبه',
+    this.unit = ('صلاة واحدة', 'صلاة وصلاة', 'صلوات', 'صلاة'),
+    this.prefetch = true,
   });
 
   @override
@@ -561,6 +574,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
   @override
   void initState() {
     super.initState();
+    if (!widget.prefetch) return;
     for (var i = 0; i < widget.items.length; i++) {
       final idx = i;
       widget.items[i].$3().then((s) {
@@ -589,8 +603,8 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                     const Spacer(),
                     V3PillHead(
                       title: widget.title,
-                      sub: arCount(widget.items.length, 'صلاة واحدة',
-                          'صلاة وصلاة', 'صلوات', 'صلاة'),
+                      sub: arCount(widget.items.length, widget.unit.$1,
+                          widget.unit.$2, widget.unit.$3, widget.unit.$4),
                     ),
                     const Spacer(),
                     const SizedBox(width: 36),
@@ -609,7 +623,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                           border:
                               Border.all(color: V3.cyan.withValues(alpha: 0.45)),
                         ),
-                        child: const Icon(Icons.water_drop_rounded,
+                        child: Icon(widget.icon,
                             size: 19, color: V3.cyan),
                       ),
                       const SizedBox(width: 12),
@@ -620,7 +634,9 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                               Text(western(widget.sub),
                                   style: V3.ui(13.5, FontWeight.w700, V3.ink)),
                               const SizedBox(height: 2),
-                              Text('كل لقان بأجزائه وترتيبه',
+                              Text(western(widget.cardNote),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                       ),
@@ -634,7 +650,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                           builder: (_) => V3DocListPage(
                             title: widget.items[i].$1,
                             sub: widget.items[i].$2,
-                            icon: Icons.water_drop_rounded,
+                            icon: widget.icon,
                             posKey: '${widget.title}_$i',
                             load: widget.items[i].$3,
                           ),
@@ -664,7 +680,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(western(widget.items[i].$1),
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style:
                                           V3.ui(13, FontWeight.w700, V3.ink)),
@@ -695,6 +711,97 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// دلل أسبوع الآلام بالشكل الجديد: الأيام العشرة كصفوف، وكل يوم بأجزائه.
+/// عدد الأجزاء بيتحمّل لما اليوم يتفتح بس (كل يوم ملف كبير لوحده).
+class V3DallalPage extends StatefulWidget {
+  const V3DallalPage({super.key, this.onNav, this.navActive = 4});
+  final ValueChanged<int>? onNav;
+  final int navActive;
+
+  @override
+  State<V3DallalPage> createState() => _V3DallalPageState();
+}
+
+class _V3DallalPageState extends State<V3DallalPage> {
+  List<LiturgyDay>? _days;
+
+  @override
+  void initState() {
+    super.initState();
+    LiturgyContent.days().then((d) {
+      if (mounted) setState(() => _days = d);
+    });
+  }
+
+  static String _subOf(LiturgyDay d) {
+    final parts = <String>[
+      if (d.pages > 0) arCount(d.pages, 'صفحة', 'صفحتان', 'صفحات', 'صفحة'),
+      if (d.paragraphs > 0)
+        arCount(d.paragraphs, 'فقرة', 'فقرتان', 'فقرات', 'فقرة'),
+    ];
+    return parts.join(' · ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final days = _days;
+    if (days == null) {
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: V3.pageBg,
+          body: SafeArea(
+            bottom: false,
+            child: Column(children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                  children: [
+                    Row(children: [
+                      V3IconBtn(Icons.chevron_left_rounded,
+                          onTap: () => Navigator.maybePop(context)),
+                      const Spacer(),
+                      const V3PillHead(
+                          title: 'دلل أسبوع الآلام', sub: 'بيتحمّل…'),
+                      const Spacer(),
+                      const SizedBox(width: 36),
+                    ]),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 40),
+                      child: Center(
+                          child: CircularProgressIndicator(
+                              color: V3.cyan, strokeWidth: 2)),
+                    ),
+                  ],
+                ),
+              ),
+              V3Nav(active: widget.navActive, onPick: widget.onNav),
+            ]),
+          ),
+        ),
+      );
+    }
+    return V3DocGroupPage(
+      title: 'دلل أسبوع الآلام',
+      sub: 'طقس البصخة المقدسة حسب ترتيب الكنيسة القبطية الأرثوذكسية',
+      icon: Icons.dark_mode_rounded,
+      cardNote: 'البصخة يوم بيوم — كل يوم بيتفتح لوحده',
+      unit: ('يوم واحد', 'يومان', 'أيام', 'يومًا'),
+      prefetch: false,
+      navActive: widget.navActive,
+      onNav: widget.onNav,
+      items: [
+        for (final d in days)
+          (
+            d.title,
+            isolateDigits(western(_subOf(d))),
+            () async => docFromLiturgy(await LiturgyContent.sections(d.file)),
+          ),
+      ],
     );
   }
 }

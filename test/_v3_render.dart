@@ -108,6 +108,7 @@ void main() {
       Key? tapKey,
       int tapTimes = 1,
       double scrollBy = 0,
+      double preScroll = 0,
       Offset? longPressAt,
       int waitMs = 0}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -139,6 +140,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     for (var i = 0; i < extraPumps; i++) {
       await tester.pump(const Duration(milliseconds: 120));
+    }
+    if (preScroll > 0) {
+      await tester.drag(find.byType(Scrollable).first, Offset(0, -preScroll));
+      await tester.pump();
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pump(const Duration(milliseconds: 300));
     }
     if (tapKey != null) {
       for (var k = 0; k < tapTimes; k++) {
@@ -2289,6 +2297,16 @@ void main() {
       screen = V3DocReadPage(title: 'صلاة القنديل', sections: secs);
     });
     await shoot(t, screen, 'new_qandil_read');
+  });
+
+  testWidgets('new_dallal', (t) async {
+    await shoot(t, const V3MangaliaPage(), 'new_dallal',
+        tap: 'دلل أسبوع الآلام');
+  });
+
+  testWidgets('new_ghodas', (t) async {
+    await shoot(t, const V3MangaliaPage(), 'new_ghodas',
+        tap: 'صلوات القداس', preScroll: 400);
   });
 
   testWidgets('new_settings', (t) async {

@@ -24,7 +24,7 @@ import '../../reader_images.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset;
 import '../../content/liturgy_content.dart';
 import '../../screens/liturgy_screen.dart'
-    show DallalScreen, LiturgyDocScreen, LiturgyGroupScreen, LiturgyRef;
+    show LiturgyDocScreen;
 import '../../screens/module_screen.dart'
     show EntryScreen, showAgpeyaReaderSheet;
 import '../../tracks.dart';
@@ -890,7 +890,7 @@ class V3MangaliaPage extends StatelessWidget {
               cats: {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'}),
           3 => const _PsalmodyGroup(
               title: 'الإبصلمودية الكيهكية', cats: {'kiahk', 'dallal'}),
-          4 => const DallalScreen(),
+          4 => V3DallalPage(onNav: (i) => V3NavRoute.open(context, i)),
           5 => V3DocListPage(
               title: 'صلاة القنديل',
               sub: 'سر مسحة المرضى',
@@ -938,13 +938,30 @@ class V3MangaliaPage extends StatelessWidget {
                   await LiturgyContent.sections(LiturgyContent.sagda)),
               onNav: (i) => V3NavRoute.open(context, i),
             ),
-          _ => LiturgyGroupScreen(title: 'صلوات القداس', refs: [
-              LiturgyRef.entry('رفع بخور باكر', 'الخولاجي', 'kh-vespers'),
-              LiturgyRef.entry('القداس الباسيلي', 'الخولاجي', 'kh-basil'),
-              LiturgyRef.entry('القداس الغريغوري', 'الخولاجي', 'kh-gregory'),
-              LiturgyRef.entry('القداس الكيرلسي', 'الخولاجي', 'kh-cyril'),
-              LiturgyRef.entry('القسمة', 'الخولاجي', 'sv-kesma'),
-            ]),
+          _ => V3DocGroupPage(
+              title: 'صلوات القداس',
+              sub: 'رفع بخور باكر · الباسيلي · الغريغوري',
+              icon: Icons.church_rounded,
+              cardNote: 'الأجزاء الخمسة من الخولاجي',
+              unit: ('صلاة واحدة', 'صلاة وصلاة', 'صلوات', 'صلاة'),
+              onNav: (i) => V3NavRoute.open(context, i),
+              items: [
+                for (final (label, id) in const [
+                  ('رفع بخور باكر', 'kh-vespers'),
+                  ('القداس الباسيلي', 'kh-basil'),
+                  ('القداس الغريغوري', 'kh-gregory'),
+                  ('القداس الكيرلسي', 'kh-cyril'),
+                  ('القسمة', 'sv-kesma'),
+                ])
+                  (
+                    label,
+                    'الخولاجي',
+                    () async => docFromContent(
+                        await LocalContent.sections('khulagy', id) ??
+                            const []),
+                  ),
+              ],
+            ),
         };
         _push(context, w);
       },
