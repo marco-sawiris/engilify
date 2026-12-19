@@ -449,7 +449,10 @@ class _EntryScreenState extends State<EntryScreen> {
     _tlKey = key;
     final tl = resolveTimeline(
       sections: AgpeyaSentenceBlocks.perSection(secs),
-      sectionStarts: url.isEmpty ? null : agpeyaMeasuredStarts(url),
+      // مرساة الأقسام القديمة (kAgpeyaMeasuredStarts) اتشالت ١٩/١٢: كانت
+      // بتقفل نهاية كل قسم قبل بداية اللي بعده بـ٣–٣٧ ث، فالتظليل يتأخر.
+      // التوقيتات الجديدة (agpeya_timings.json) بلوك-بلوك وكافية.
+      sectionStarts: null,
       blockStarts: url.isEmpty ? null : AgpeyaTimings.blockStartsFor(widget.entry.id, url),
       durationMs: dur > 0 ? dur : null,
     );

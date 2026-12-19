@@ -735,7 +735,7 @@ class V3Reader extends StatelessWidget {
           // عند الضغط: نفس مادة كلود (حافة بيضا حادة) على البلاطة نفسها.
           border: Border.all(
             color: pressed
-                ? Colors.white.withValues(alpha: 0.82)
+                ? V3.veil(0.82)
                 : _tileBorder(v),
             width: pressed ? 1.2 : (selectedVerse == v ? 1.4 : 1.0),
           ),
@@ -852,10 +852,10 @@ class V3Reader extends StatelessWidget {
               // زي الشاشة القديمة (BgBackdrop حوالين الـScaffold كله، من غير كارت).
               decoration: transparentBg
                   ? BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.03),
+                      color: V3.veil(0.03),
                       borderRadius: BorderRadius.circular(V3.rCard),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.10)),
+                          color: V3.veil(0.10)),
                     )
                   : V3.card(strong: true),
               clipBehavior: Clip.antiAlias,
@@ -910,10 +910,10 @@ class V3Reader extends StatelessWidget {
               // زي الشاشة القديمة (BgBackdrop حوالين الـScaffold كله، من غير كارت).
               decoration: transparentBg
                   ? BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.03),
+                      color: V3.veil(0.03),
                       borderRadius: BorderRadius.circular(V3.rCard),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.10)),
+                          color: V3.veil(0.10)),
                     )
                   : V3.card(strong: true),
               clipBehavior: Clip.antiAlias,
@@ -953,9 +953,9 @@ class V3Reader extends StatelessWidget {
       // نفس قاعدة الخلفية: النص بيقرا على الصورة نفسها زي الشاشة القديمة.
       decoration: transparentBg
           ? BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.03),
+              color: V3.veil(0.03),
               borderRadius: BorderRadius.circular(V3.rCard),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+              border: Border.all(color: V3.veil(0.10)),
             )
           : V3.card(strong: true),
       child: Column(

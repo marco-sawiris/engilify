@@ -197,6 +197,6 @@ class V3Setup extends StatelessWidget {
   Widget _sep() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Divider(
-            height: 8, thickness: 1, color: Colors.white.withValues(alpha: 0.06)),
+            height: 8, thickness: 1, color: V3.veil(0.06)),
       );
 }

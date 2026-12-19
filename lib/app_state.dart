@@ -401,9 +401,23 @@ class AppState {
     return null;
   }
 
+  /// آخر خلفية اتختارت في كل وضع (فاتح/غامق)، عشان تبديل الثيم مايضيّعش
+  /// اختيار ماركو: فاتح ثم غامق بيرجّعه لصورته مش لكحلي سادة (١٩/١٢).
+  static String? lastBgFor(bool light) {
+    final v = prefs.getString(light ? 'bg_light' : 'bg_dark');
+    if (v == null || v.isEmpty) return null;
+    if (bgById(v).light != light) return null;
+    return v;
+  }
+
   static void setBg(String id) {
+    final prev = bgId.value;
+    if (prev.isNotEmpty) {
+      prefs.setString(bgById(prev).light ? 'bg_light' : 'bg_dark', prev);
+    }
     bgId.value = id;
     prefs.setString('bg_v3', id);
+    prefs.setString(bgById(id).light ? 'bg_light' : 'bg_dark', id);
     // الفيديو المستضاف بيتحفظ محليًا بعد الاختيار، فبعد كده بيشتغل من الملف من غير نت.
     final v = bgById(id).video;
     if (v != null && v.startsWith('http')) OfflineStore.download(v);

@@ -202,10 +202,10 @@ class V3Agpeya extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 8, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.06),
+                                        color: V3.veil(0.06),
                                         borderRadius: BorderRadius.circular(9),
                                         border: Border.all(
-                                            color: Colors.white.withValues(alpha: 0.14)),
+                                            color: V3.veil(0.14)),
                                       ),
                                       child: Text(b,
                                           style: V3.ui(9.5, FontWeight.w800,

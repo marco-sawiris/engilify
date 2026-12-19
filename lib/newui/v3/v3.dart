@@ -108,6 +108,11 @@ class V3 {
       ? const Color(0xFF3B4859)
       : const Color(0xFFFFFFFF);
 
+  /// أبيض شفاف بيتقلب أسود بنفس الشفافية على الثيم الفاتح: الحدود والشيبس
+  /// والحالات المختارة لازم تبان على الخلفية الفاتحة كمان (ماركو ١٩/١٢).
+  static Color veil(double a) =>
+      (_onLight ? Colors.black : Colors.white).withValues(alpha: a);
+
   static const rCard = 20.0;
   static const rSmall = 16.0;
 
@@ -377,7 +382,7 @@ class V3ClaudeButton extends StatelessWidget {
                         textDirection: TextDirection.rtl,
                         maxLines: 1,
                         style: V3.ui(em, on ? FontWeight.w700 : FontWeight.w600,
-                            on ? V3.cyan : Colors.white)),
+                            on ? V3.cyan : V3.ink2)),
                   )),
       );
 }
@@ -506,9 +511,9 @@ class _V3GlossPainter extends BoxPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withValues(alpha: deco.ringAlpha),
-          Colors.white.withValues(alpha: deco.ringAlpha * 0.45),
-          Colors.white.withValues(alpha: 0.10),
+          V3.veil(deco.ringAlpha),
+          V3.veil(deco.ringAlpha * 0.45),
+          V3.veil(0.10),
         ],
         stops: const [0.0, 0.45, 0.72],
       ).createShader(rect);
@@ -528,9 +533,9 @@ class _V3GlossPainter extends BoxPainter {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: [
-          Colors.white.withValues(alpha: 0),
-          Colors.white.withValues(alpha: deco.arcAlpha),
-          Colors.white.withValues(alpha: 0),
+          V3.veil(0),
+          V3.veil(deco.arcAlpha),
+          V3.veil(0),
         ],
         stops: const [0.0, 0.5, 1.0],
       ).createShader(rect);
@@ -866,10 +871,10 @@ class V3Nav extends StatelessWidget {
                 // خط رأسي حاد على حافة العمود (ماركو ١٨/١٢).
                 child: ShaderMask(
                   blendMode: BlendMode.dstIn,
-                  shaderCallback: (r) => const LinearGradient(
+                  shaderCallback: (r) => LinearGradient(
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
-                    colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                    colors: [Colors.transparent, V3.veil(1), V3.veil(1), Colors.transparent],
                     stops: [0.0, 0.28, 0.72, 1.0],
                   ).createShader(r),
                   child: Container(
@@ -1248,8 +1253,7 @@ class V3Home extends StatelessWidget {
                                       child: LinearProgressIndicator(
                                         value: continueProgress,
                                         minHeight: 4,
-                                        backgroundColor:
-                                            Colors.white.withValues(alpha: 0.18),
+                                        backgroundColor: V3.veil(0.18),
                                         valueColor:
                                             const AlwaysStoppedAnimation(V3.cyan),
                                       ),
@@ -1514,7 +1518,7 @@ class V3Switch extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           // مسار سماوي واضح لما يبقى شغال، ورمادي لما يقف (ماركو ١٩/١٢).
-          color: on ? V3.cyan : Colors.white.withValues(alpha: 0.10),
+          color: on ? V3.cyan : V3.veil(0.10),
           borderRadius: BorderRadius.circular(13),
           border: Border.all(color: on ? V3.cyan : V3.cardLine),
         ),
@@ -1526,7 +1530,7 @@ class V3Switch extends StatelessWidget {
             width: V3.h(20),
             height: V3.h(20),
             decoration: BoxDecoration(
-              color: on ? Colors.white : Colors.white.withValues(alpha: 0.55),
+              color: on ? Colors.white : V3.veil(0.55),
               shape: BoxShape.circle,
             ),
           ),

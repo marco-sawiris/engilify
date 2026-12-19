@@ -227,7 +227,7 @@ extension _BooksBody on V3Books {
           Expanded(
             child: Container(
               height: 1,
-              color: Colors.white.withValues(alpha: 0.10),
+              color: V3.veil(0.10),
             ),
           ),
         ]),

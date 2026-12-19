@@ -23,6 +23,11 @@ class _V3SearchPageState extends State<V3SearchPage> {
 
   List<SearchHit> _all = const [];
   int _total = 0;
+  /// عدد النتايج المعروضة دلوقتي. البحث بيجيب كل المطابق، والعرض بيزيد
+  /// ٣٠٠ كل ما تنزل لآخر القايمة (ماركو ١٩/١٢: عايز يشوف أكتر من ٣٠٠).
+  int _shown = 300;
+  static const int _page = 300;
+  final ScrollController _scroll = ScrollController();
   bool _searching = false;
   bool _focused = false;
   int _filter = 0;
@@ -42,13 +47,24 @@ class _V3SearchPageState extends State<V3SearchPage> {
         setState(() => _focused = _focus.hasFocus);
       }
     });
+    _scroll.addListener(_onScroll);
     final q = widget.initialQuery.trim();
     if (q.isNotEmpty) _run(q);
+  }
+
+  /// آخر القايمة → نعرض الدفعة اللي بعدها من غير بحث جديد.
+  void _onScroll() {
+    if (!_scroll.hasClients || _shown >= _all.length) return;
+    final p = _scroll.position;
+    if (p.pixels >= p.maxScrollExtent - 600) {
+      setState(() => _shown += _page);
+    }
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _scroll.dispose();
     _focus.dispose();
     _ctl.dispose();
     super.dispose();
@@ -70,12 +86,14 @@ class _V3SearchPageState extends State<V3SearchPage> {
     setState(() => _searching = true);
     await Bible.load();
     // الفلتر جوّه المحرك، فالسقف (٣٠٠) بيتطبق بعد الفلترة والعدد على الكل.
-    final r = Bible.searchPage(q, where: _keep);
+    final r = Bible.searchPage(q, where: _keep, limit: 20000);
     if (!mounted) return;
     setState(() {
       _all = r.hits;
       _total = r.total;
+      _shown = _page;
       _searching = false;
+      if (_scroll.hasClients) _scroll.jumpTo(0);
     });
   }
 
@@ -91,7 +109,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final hits = _all;
+    final hits = _all.length > _shown ? _all.sublist(0, _shown) : _all;
     final typed = _ctl.text.trim().isNotEmpty;
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -102,6 +120,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
           child: Column(children: [
             Expanded(
               child: ListView(
+                controller: _scroll,
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
@@ -173,7 +192,10 @@ class _V3SearchPageState extends State<V3SearchPage> {
                         V3Pressable(
                           onTap: () {
                             _ctl.clear();
-                            setState(() => _all = const []);
+                            setState(() {
+                              _all = const [];
+                              _shown = _page;
+                            });
                           },
                           builder: (p) => Icon(Icons.close_rounded,
                               size: 17, color: V3.ink3),
@@ -263,6 +285,17 @@ class _V3SearchPageState extends State<V3SearchPage> {
                       ),
                       const SizedBox(height: 8),
                     ],
+                  if (typed && hits.length < _all.length)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Center(
+                        child: SizedBox(
+                            width: 16,
+                            height: V3.h(16),
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: V3.cyan)),
+                      ),
+                    ),
                 ],
               ),
             ),

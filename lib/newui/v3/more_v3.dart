@@ -373,8 +373,8 @@ class V3Settings extends StatelessWidget {
                 data: SliderThemeData(
                   trackHeight: 3,
                   activeTrackColor: V3.cyan,
-                  inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
-                  thumbColor: Colors.white,
+                  inactiveTrackColor: V3.veil(0.14),
+                  thumbColor: V3.veil(1),
                   overlayShape: SliderComponentShape.noOverlay,
                   thumbShape:
                       const RoundSliderThumbShape(enabledThumbRadius: 7),
@@ -703,10 +703,14 @@ class V3Settings extends StatelessWidget {
                                 String label, bool wantLight, IconData icon) =>
                             V3Pressable(
                               onTap: () {
-                                final target = AppState.backgrounds.firstWhere(
-                                  (b) => b.light == wantLight,
-                                  orElse: () => AppState.backgrounds.first,
-                                );
+                                // الوضع اللي اتختار قبل كده بيرجع زي ما كان.
+                                final saved = AppState.lastBgFor(wantLight);
+                                final target = saved != null
+                                    ? AppState.bgById(saved)
+                                    : AppState.backgrounds.firstWhere(
+                                        (b) => b.light == wantLight,
+                                        orElse: () => AppState.backgrounds.first,
+                                      );
                                 AppState.setBg(target.id);
                               },
                               builder: (pr) => V3GlassBox(
