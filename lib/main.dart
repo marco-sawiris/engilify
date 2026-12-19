@@ -96,7 +96,7 @@ class EngilifyApp extends StatelessWidget {
           builder: (context, id, __) {
             final bg = AppState.bgById(id);
             final body = child ?? const SizedBox();
-            if (bg.id == AppState.defaultBg) return body;
+            // الخلفية بترسم دايمًا — الزجاج محتاج صورة وراه (ماركو ١٩/١٢).
             return Stack(fit: StackFit.expand, children: [
               Positioned.fill(
                   child: BgBackdrop(bg: bg, child: const SizedBox.expand())),

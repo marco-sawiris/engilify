@@ -139,7 +139,7 @@ class V3Agpeya extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   // كارت الساعة
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
@@ -190,7 +190,7 @@ class V3Agpeya extends StatelessWidget {
                         Center(
                           child: V3Pressable(
                             onTap: onReader,
-                            builder: (p) => Container(
+                            builder: (p) => V3GlassBox(
                               padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
                               decoration: V3Claude.row(radius: 14, pressed: p),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -230,7 +230,7 @@ class V3Agpeya extends StatelessWidget {
                   for (var ri = 0; ri < rows.length; ri++) ...[
                     V3Pressable(
                       onTap: onRow == null ? null : () => onRow!(ri),
-                      builder: (p) => Container(
+                      builder: (p) => V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16, pressed: p),
                       child: Row(children: [

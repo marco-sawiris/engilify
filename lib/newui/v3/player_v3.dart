@@ -49,7 +49,7 @@ class V3Player extends StatelessWidget {
                   ]),
                   const SizedBox(height: 18),
                   // كارت الغلاف
-                  Container(
+                  V3GlassBox(
                     height: V3.h(150),
                     decoration: V3.card(strong: true),
                     child: Center(
@@ -103,7 +103,7 @@ class V3Player extends StatelessWidget {
                   Text('التالي في القائمة', style: V3.ui(13, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 8),
                   for (final q in queue) ...[
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [

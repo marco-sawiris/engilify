@@ -42,7 +42,7 @@ Widget _shell(BuildContext context,
                 const Spacer(),
                 V3Pressable(
                   onTap: () => Navigator.maybePop(context),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     width: 30,
                     height: V3.h(30),
                     alignment: Alignment.center,
@@ -98,7 +98,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
           builder: (context, _) {
             final fs = AppState.fontScale.value;
             return _shell(context, title: 'حجم الخط', sub: 'بيتطبّق على النص فورًا', children: [
-              Container(
+              V3GlassBox(
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(10), V3.h(18), V3.h(14)),
                 decoration: V3Claude.row(radius: 16),
@@ -119,7 +119,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
               Row(children: [
                 V3Pressable(
                   onTap: () => _bumpSize(-1),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     width: 52,
                     height: V3.h(44),
                     alignment: Alignment.center,
@@ -129,7 +129,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Container(
+                  child: V3GlassBox(
                     height: V3.h(44),
                     alignment: Alignment.center,
                     decoration: V3Claude.row(radius: 22),
@@ -140,7 +140,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                 const SizedBox(width: 10),
                 V3Pressable(
                   onTap: () => _bumpSize(1),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     width: 52,
                     height: V3.h(44),
                     alignment: Alignment.center,
@@ -155,7 +155,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                   Expanded(
                     child: V3Pressable(
                       onTap: () => AppState.setFontScale(_sizeSteps[i]),
-                      builder: (pressed) => Container(
+                      builder: (pressed) => V3GlassBox(
                         height: V3.h(34),
                         alignment: Alignment.center,
                         decoration: V3Claude.shell(
@@ -334,7 +334,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
                       child: V3Pressable(
                         radius: 16,
                         onTap: onTap,
-                        builder: (pressed) => Container(
+                        builder: (pressed) => V3GlassBox(
                           decoration: V3Claude.shell(
                               radius: 16, on: on, pressed: pressed),
                           child: Column(
@@ -423,7 +423,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
                   ),
                 ),
                 const SizedBox(width: 6),
-                Container(
+                V3GlassBox(
                   width: V3.h(58),
                   height: V3.h(34),
                   alignment: Alignment.center,
@@ -452,7 +452,7 @@ Widget _dimChip(String label, bool on, bool enabled, VoidCallback onTap) =>
     V3Pressable(
       radius: 15,
       onTap: enabled ? onTap : null,
-      builder: (pressed) => Container(
+      builder: (pressed) => V3GlassBox(
         height: V3.h(34),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 15, on: on, pressed: pressed),
@@ -487,7 +487,7 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
                   return V3Pressable(
                     onTap: () => AppState.setBg(b.id),
                     radius: 16,
-                    builder: (pressed) => Container(
+                    builder: (pressed) => V3GlassBox(
                       decoration: V3Claude.shell(
                           radius: 16, on: on, pressed: pressed),
                       child: Column(children: [

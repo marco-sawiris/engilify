@@ -158,7 +158,7 @@ class V3Books extends StatelessWidget {
                   // خانة بحث بشكل كلود
                   V3Enter(
                     index: 1,
-                    child: Container(
+                    child: V3GlassBox(
                     height: V3.h(42),
                     padding: EdgeInsets.symmetric(horizontal: V3.h(12)),
                     decoration: V3Claude.shell(radius: 21),
@@ -314,7 +314,7 @@ class V3LayoutBar extends StatelessWidget {
       for (final k in _kinds)
         V3Pressable(
           onTap: onPick == null ? null : () => onPick!(k),
-          builder: (p) => Container(
+          builder: (p) => V3GlassBox(
             width: expand ? null : V3.h(38),
             height: V3.h(height),
             alignment: Alignment.center,
@@ -400,7 +400,7 @@ class _BookRow extends StatelessWidget {
       this.onTap});
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return V3GlassBox(
       padding: EdgeInsets.all(V3.h(12)),
       decoration: V3Claude.shell(radius: 16, pressed: pressed),
       child: Row(children: [
@@ -476,7 +476,7 @@ class V3BooksProgress extends StatelessWidget {
     final line2 = p.read == 0
         ? 'لسه ما بدأتش من ${ltr(western('${p.total}'))} إصحاح'
         : 'اقرأت ${ltr(western('${p.read}'))} من ${ltr(western('${p.total}'))} إصحاح';
-    return Container(
+    return V3GlassBox(
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       decoration: V3Claude.shell(radius: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -638,7 +638,7 @@ class _BookTile extends StatelessWidget {
     final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
     final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
     final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
-    return Container(
+    return V3GlassBox(
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
       clipBehavior: Clip.antiAlias,
       child: AspectRatio(
@@ -719,7 +719,7 @@ extension _BookSquare on _BookTile {
   Widget _square() {
     final abbr = kBookAbbr[b.$1] ??
         b.$1.substring(0, b.$1.length >= 2 ? 2 : b.$1.length);
-    return Container(
+    return V3GlassBox(
       decoration: V3Claude.shell(radius: 16, pressed: pressed),
       clipBehavior: Clip.antiAlias,
       child: AspectRatio(

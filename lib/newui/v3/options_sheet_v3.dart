@@ -216,7 +216,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Container(
+                      child: V3GlassBox(
                         height: V3.h(38),
                         alignment: Alignment.center,
                         decoration: V3Claude.row(radius: 19),
@@ -253,7 +253,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           onTap: () => AppState.setVerseWeight(_weights[i].$2),
                           builder: (pressed) {
                             final on = _weights[i].$2 == _currentWeight;
-                            return Container(
+                            return V3GlassBox(
                               height: V3.h(32),
                               alignment: Alignment.center,
                               decoration: V3Claude.shell(
@@ -336,7 +336,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         return V3Pressable(
                           radius: 14,
                           onTap: () => AppState.setBg(bg.id),
-                          builder: (pressed) => Container(
+                          builder: (pressed) => V3GlassBox(
                             width: 72,
                             alignment: Alignment.center,
                             decoration: V3Claude.shell(
@@ -395,7 +395,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
         child: V3Pressable(
           radius: 16,
           onTap: onTap,
-          builder: (pressed) => Container(
+          builder: (pressed) => V3GlassBox(
             height: V3.h(62),
             decoration: V3Claude.shell(radius: 16, pressed: pressed),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -416,7 +416,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     return V3Pressable(
       radius: 18,
       onTap: has ? _openCommentary : null,
-      builder: (pressed) => Container(
+      builder: (pressed) => V3GlassBox(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: V3Claude.shell(radius: 18, pressed: pressed),
         child: Row(children: [
@@ -451,7 +451,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
       key: ValueKey('style_$i'),
       radius: 14,
       onTap: () => AppState.setFontFamily(f.id),
-      builder: (pressed) => Container(
+      builder: (pressed) => V3GlassBox(
         height: V3.h(34),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 14, on: on, pressed: pressed),

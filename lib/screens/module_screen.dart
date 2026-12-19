@@ -70,7 +70,7 @@ class EntryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: V3Pressable(
           onTap: onTap,
-          builder: (pressed) => Container(
+          builder: (pressed) => V3GlassBox(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: V3Claude.shell(radius: 18, pressed: pressed),
             child: Row(
@@ -1908,7 +1908,7 @@ class _V3GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => V3Pressable(
         onTap: onTap,
-        builder: (p) => Container(
+        builder: (p) => V3GlassBox(
           padding: padding,
           decoration: V3Claude.shell(radius: radius, pressed: p),
           child: child,
@@ -1927,7 +1927,7 @@ class _V3IconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final btn = V3Pressable(
       onTap: onPressed,
-      builder: (p) => Container(
+      builder: (p) => V3GlassBox(
         width: 36,
         height: 36,
         alignment: Alignment.center,

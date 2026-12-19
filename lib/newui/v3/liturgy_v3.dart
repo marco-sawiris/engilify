@@ -37,7 +37,7 @@ class V3Liturgy extends StatelessWidget {
                     const Icon(Icons.search_rounded, size: 21, color: V3.ink2),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
@@ -54,7 +54,7 @@ class V3Liturgy extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < parts.length; i++) ...[
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

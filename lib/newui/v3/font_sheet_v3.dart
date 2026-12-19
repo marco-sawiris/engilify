@@ -104,7 +104,7 @@ class V3FontSheet extends StatelessWidget {
                 const Spacer(),
                 V3Pressable(
                   onTap: () => Navigator.maybePop(context),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     width: 30,
                     height: V3.h(30),
                     alignment: Alignment.center,
@@ -115,7 +115,7 @@ class V3FontSheet extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               // المعاينة الحقيقية
-              Container(
+              V3GlassBox(
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(12)),
                 decoration: V3Claude.row(radius: 16),
@@ -162,7 +162,7 @@ class V3FontSheet extends StatelessWidget {
               Row(children: [
                 V3Pressable(
                   onTap: () => _bump(-1),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     width: 44,
                     height: V3.h(38),
                     alignment: Alignment.center,
@@ -172,7 +172,7 @@ class V3FontSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Container(
+                  child: V3GlassBox(
                     height: V3.h(38),
                     alignment: Alignment.center,
                     decoration: V3Claude.row(radius: 19),
@@ -183,7 +183,7 @@ class V3FontSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 V3Pressable(
                   onTap: () => _bump(1),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     width: 44,
                     height: V3.h(38),
                     alignment: Alignment.center,
@@ -199,7 +199,7 @@ class V3FontSheet extends StatelessWidget {
               for (final f in AppState.scriptureFonts) ...[
                 V3Pressable(
                   onTap: () => AppState.setFontFamily(f.id),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     height: V3.h(38),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.centerRight,
@@ -237,7 +237,7 @@ class V3FontSheet extends StatelessWidget {
               const SizedBox(height: 4),
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
-                builder: (pressed) => Container(
+                builder: (pressed) => V3GlassBox(
                   height: V3.h(44),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: V3Claude.shell(radius: 16, pressed: pressed),

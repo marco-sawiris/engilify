@@ -52,7 +52,7 @@ class V3Chapters extends StatelessWidget {
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
@@ -98,7 +98,7 @@ class _ChapterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = isNext;
-    return Container(
+    return V3GlassBox(
       width: 50,
       height: V3.h(50),
       decoration: V3Claude.row(radius: 15, on: accent),
@@ -156,7 +156,7 @@ class V3Module extends StatelessWidget {
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
@@ -180,7 +180,7 @@ class V3Module extends StatelessWidget {
                   for (var i = 0; i < rows.length; i++) ...[
                     V3Pressable(
                       onTap: onItem == null ? null : () => onItem!(i),
-                      builder: (p) => Container(
+                      builder: (p) => V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16, pressed: p),
                       child: Row(children: [
@@ -269,7 +269,7 @@ class V3Psalmody extends StatelessWidget {
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
@@ -288,7 +288,7 @@ class V3Psalmody extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (final c in cats) ...[
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [

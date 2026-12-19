@@ -61,7 +61,7 @@ class V3Setup extends StatelessWidget {
                   const SizedBox(height: 12),
                   _preview(),
                   const SizedBox(height: 12),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     decoration: V3.card(),
                     child: Column(children: [
@@ -77,7 +77,7 @@ class V3Setup extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 12),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     decoration: V3.card(),
                     child: _row(Icons.text_fields_rounded, 'حجم الخط',
@@ -170,7 +170,7 @@ class V3Setup extends StatelessWidget {
   Widget _row(IconData icon, String title, String value, VoidCallback? tap) =>
       GestureDetector(
         onTap: tap,
-        child: Container(
+        child: V3GlassBox(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: V3Claude.row(radius: 14),
           child: Row(children: [

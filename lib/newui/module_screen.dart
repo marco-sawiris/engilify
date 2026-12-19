@@ -319,7 +319,7 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => V3Pressable(
     onTap: onTap,
-    builder: (p) => Container(
+    builder: (p) => V3GlassBox(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.center,
       decoration: V3Claude.shell(radius: 11, pressed: p),

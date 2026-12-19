@@ -377,7 +377,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           Navigator.of(sheetCtx).pop();
                           _goTo(i);
                         },
-                        builder: (p) => Container(
+                        builder: (p) => V3GlassBox(
                           height: V3.h(40),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: V3Claude.shell(
@@ -430,7 +430,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 Row(children: [
                   V3Pressable(
                     onTap: () => Navigator.maybePop(context),
-                    builder: (p) => Container(
+                    builder: (p) => V3GlassBox(
                       width: 36,
                       height: V3.h(36),
                       alignment: Alignment.center,
@@ -578,7 +578,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     return Row(children: [
                       V3Pressable(
                         onTap: _playPause,
-                        builder: (pressed) => Container(
+                        builder: (pressed) => V3GlassBox(
                           width: 40,
                           height: V3.h(40),
                           alignment: Alignment.center,
@@ -600,7 +600,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             padding: const EdgeInsets.only(left: 8),
                             child: V3Pressable(
                               onTap: _toggleDownload,
-                              builder: (pressed) => Container(
+                              builder: (pressed) => V3GlassBox(
                                 height: V3.h(34),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10),

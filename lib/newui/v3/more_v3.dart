@@ -15,7 +15,7 @@ class _MangaliaBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return V3GlassBox(
       // ماركو ١٩/١٢: البلوكات تبقى أصغر شوية — نفس التقسيمة، ارتفاع أقصر.
       height: V3.h(116),
       padding: EdgeInsets.fromLTRB(V3.h(11), V3.h(10), V3.h(11), V3.h(10)),
@@ -86,7 +86,7 @@ class V3Mangalia extends StatelessWidget {
 
                   ]),
                   const SizedBox(height: 12),
-                  Container(
+                  V3GlassBox(
                     padding: EdgeInsets.all(V3.h(12)),
                     decoration: V3.card(strong: true),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -186,7 +186,7 @@ class V3More extends StatelessWidget {
         builder: (p) => _rowBody(r, badge: badge, pressed: p),
       );
 
-  Widget _rowBody((IconData, String, String) r, {String? badge, bool pressed = false}) => Container(
+  Widget _rowBody((IconData, String, String) r, {String? badge, bool pressed = false}) => V3GlassBox(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: V3Claude.shell(radius: 16, pressed: pressed),
@@ -305,7 +305,7 @@ class V3Settings extends StatelessWidget {
     this.bgName = 'وهج أزرق متحرك',
   });
 
-  Widget _group(String title, List<Widget> kids) => Container(
+  Widget _group(String title, List<Widget> kids) => V3GlassBox(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: V3.card(radius: 18),
@@ -355,7 +355,7 @@ class V3Settings extends StatelessWidget {
     VoidCallback? onSmallTap,
     VoidCallback? onBigTap,
   }) =>
-      Container(
+      V3GlassBox(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         decoration: V3Claude.shell(radius: 16),
         child: Column(children: [
@@ -414,7 +414,7 @@ class V3Settings extends StatelessWidget {
   }) =>
       V3Pressable(
         onTap: onTap,
-        builder: (pressed) => Container(
+        builder: (pressed) => V3GlassBox(
           width: 34,
           height: V3.h(40),
           alignment: Alignment.center,
@@ -443,7 +443,7 @@ class V3Settings extends StatelessWidget {
           // سطر واحد بس (ماركو ١٩/١٢): «سطر معاينة للنص فوق». السطر الطويل
           // كان بيتكسّر سطرين والكلمة الأخيرة كانت بتتراكب فوق بعضها.
           const sample = 'الْكَلِمَةُ صَارَ جَسَدًا';
-          return Container(
+          return V3GlassBox(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: V3Claude.row(radius: 16),
@@ -481,7 +481,7 @@ class V3Settings extends StatelessWidget {
       onTap: () => onFontFamily == null
           ? AppState.setFontFamily(f.id)
           : onFontFamily!(f.id),
-      builder: (pressed) => Container(
+      builder: (pressed) => V3GlassBox(
         height: V3.h(42),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 21, on: on, pressed: pressed),
@@ -506,7 +506,7 @@ class V3Settings extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 8),
         child: V3Pressable(
           onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
-          builder: (p) => Container(
+          builder: (p) => V3GlassBox(
             height: V3.h(44),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: V3Claude.shell(radius: 16, pressed: p),
@@ -577,7 +577,7 @@ class V3Settings extends StatelessWidget {
                               builder: (pressed) {
                                 final on = AppState.verseWeight.value ==
                                     _weights[i].$2;
-                                return Container(
+                                return V3GlassBox(
                                   height: V3.h(38),
                                   alignment: Alignment.center,
                                   decoration: V3Claude.shell(
@@ -668,7 +668,7 @@ class V3Settings extends StatelessWidget {
                               onTap: onDisplayMode == null
                                   ? null
                                   : () => onDisplayMode!(i),
-                              builder: (pr) => Container(
+                              builder: (pr) => V3GlassBox(
                                 height: V3.h(40),
                                 alignment: Alignment.center,
                                 decoration: V3Claude.shell(
@@ -798,7 +798,7 @@ class V3About extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: V3.ui(11.5, FontWeight.w500, V3.ink2))),
                   const SizedBox(height: 16),
-                  Container(
+                  V3GlassBox(
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     decoration: V3.card(radius: 18),

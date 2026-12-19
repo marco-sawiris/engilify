@@ -155,7 +155,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                                   startVerse: h.verse),
                             ),
                           ),
-                          builder: (pressed) => Container(
+                          builder: (pressed) => V3GlassBox(
                             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                             decoration: V3Claude.shell(radius: 18, pressed: pressed),
                             child: Column(

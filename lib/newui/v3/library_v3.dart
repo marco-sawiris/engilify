@@ -47,7 +47,7 @@ class V3Bookmarks extends StatelessWidget {
                   ]),
                   const SizedBox(height: 16),
                   if (items.isEmpty)
-                    Container(
+                    V3GlassBox(
                       padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(22), V3.h(18), V3.h(22)),
                       decoration: V3.card(strong: true),
                       child: Column(children: [
@@ -72,7 +72,7 @@ class V3Bookmarks extends StatelessWidget {
                     for (var bi = 0; bi < items.length; bi++) ...[
                       V3Pressable(
                         onTap: onItem == null ? null : () => onItem!(bi),
-                        builder: (p) => Container(
+                        builder: (p) => V3GlassBox(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                         decoration: V3Claude.row(radius: 16, pressed: p),
                         child: Row(children: [
@@ -130,7 +130,7 @@ class V3Stats extends StatelessWidget {
   });
 
   Widget _tile(String label, String value, IconData icon) => Expanded(
-        child: Container(
+        child: V3GlassBox(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: V3.card(radius: 18),
           child: Column(children: [
@@ -187,7 +187,7 @@ class V3Stats extends StatelessWidget {
                         '$readChapters', Icons.menu_book_rounded),
                   ]),
                   const SizedBox(height: 12),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -267,7 +267,7 @@ class V3Plan extends StatelessWidget {
                   for (var pi = 0; pi < plans.length; pi++) ...[
                     Builder(builder: (ctx) {
                       final p = plans[pi];
-                      return Container(
+                      return V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.shell(radius: 18),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

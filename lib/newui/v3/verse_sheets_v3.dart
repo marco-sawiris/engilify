@@ -45,7 +45,7 @@ class V3HighlightSheet extends StatelessWidget {
         type: MaterialType.transparency,
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: Container(
+          child: V3GlassBox(
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
           decoration: V3.card(strong: true),
@@ -513,7 +513,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                             onTap: () => setState(() {
                               if (!_expanded.remove(i)) _expanded.add(i);
                             }),
-                            builder: (pressed) => Container(
+                            builder: (pressed) => V3GlassBox(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                               decoration: V3Claude.shell(

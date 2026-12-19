@@ -39,7 +39,7 @@ class V3Synaxarium extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   if (memorials.isNotEmpty)
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3.card(strong: true),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -69,7 +69,7 @@ class V3Synaxarium extends StatelessWidget {
                     ),
                   const SizedBox(height: 12),
                   for (final e in entries) ...[
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -140,7 +140,7 @@ class V3Commentary extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   if (author.isNotEmpty)
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3.card(strong: true),
                       child: Row(children: [
@@ -159,7 +159,7 @@ class V3Commentary extends StatelessWidget {
                     ),
                   const SizedBox(height: 12),
                   for (final s in segments) ...[
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -237,7 +237,7 @@ class V3Calendar extends StatelessWidget {
                     const SizedBox(width: 34),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
@@ -251,7 +251,7 @@ class V3Calendar extends StatelessWidget {
                       style: V3.ui(13, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 8),
                   for (final f in feasts) ...[
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
@@ -331,7 +331,7 @@ class V3Katameros extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   if (services.isEmpty)
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
                       decoration: V3.card(strong: true),
                       child: Text('قراءات اليوم مش متخزنة على الجهاز.',
@@ -340,7 +340,7 @@ class V3Katameros extends StatelessWidget {
                   for (final sv in services) ...[
                     Text(sv.$1, style: V3.ui(13, FontWeight.w700, V3.ink)),
                     const SizedBox(height: 8),
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
                       decoration: V3.card(strong: true),
                       child: Column(children: [
@@ -388,7 +388,7 @@ class V3Katameros extends StatelessWidget {
                   if (memorials.isNotEmpty) ...[
                     Text('السنكسار', style: V3.ui(13, FontWeight.w700, V3.ink)),
                     const SizedBox(height: 8),
-                    Container(
+                    V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Column(

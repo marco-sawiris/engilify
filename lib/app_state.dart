@@ -173,8 +173,8 @@ class AppState {
   static late SharedPreferences prefs;
 
   /// الخلفية الافتراضية لكل الشاشات: فيديو الوهج الأزرق (من مارك).
-  static const String defaultBg =
-      'v-appglow'; // خلفية ماركو الجديدة: وهج أزرق متحرك في كل الأقسام
+  // خلفية صورة ورا كل الشاشات عشان الزجاج يبان (ماركو ١٩/١٢: «كله بلور»).
+  static const String defaultBg = 'ph-sanctuary2';
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);

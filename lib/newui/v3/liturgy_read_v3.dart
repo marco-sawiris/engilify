@@ -136,7 +136,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                     const SizedBox(width: 36),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
@@ -190,7 +190,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                     for (var i = 0; i < total; i++) ...[
                       V3Pressable(
                         onTap: () => _open(i),
-                        builder: (p) => Container(
+                        builder: (p) => V3GlassBox(
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                           decoration: V3Claude.row(radius: 16, pressed: p),
                           child: Row(children: [
@@ -382,7 +382,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                 Row(children: [
                   V3Pressable(
                     onTap: () => Navigator.maybePop(context),
-                    builder: (p) => Container(
+                    builder: (p) => V3GlassBox(
                       width: 36,
                       height: V3.h(36),
                       alignment: Alignment.center,
@@ -444,7 +444,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                   : SingleChildScrollView(
                       controller: _scroll,
                       padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(16)),
-                      child: Container(
+                      child: V3GlassBox(
                         // حشو أفقي 8 زي بلاطة الآية في قارئ الكتاب (مش 12):
                         // النص بيلزق في اليمين زي ما ماركو طلب (١٩/١٢).
                         padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
@@ -602,7 +602,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                     const SizedBox(width: 36),
                   ]),
                   const SizedBox(height: 14),
-                  Container(
+                  V3GlassBox(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
@@ -639,7 +639,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                           ),
                         ),
                       ),
-                      builder: (p) => Container(
+                      builder: (p) => V3GlassBox(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                         decoration: V3Claude.row(radius: 16, pressed: p),
                         child: Row(children: [

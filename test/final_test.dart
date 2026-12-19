@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
+import 'package:engilify/widgets.dart' show BgBackdrop;
 import 'package:engilify/bible.dart';
 import 'package:engilify/tracks.dart';
 import 'package:engilify/screens/home_screen.dart';
@@ -44,9 +45,22 @@ Widget host(Widget child) => MaterialApp(
         colorScheme: const ColorScheme.dark(primary: gold),
         textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Cairo'),
       ),
+      // نفس شل التطبيق: الصورة اللي ورا كل الشاشات (main.dart)، عشان
+      // الرندر يبان زي التطبيق الحقيقي والزجاج ياخد اللي وراه.
       builder: (context, c) => Directionality(
         textDirection: TextDirection.rtl,
-        child: c ?? const SizedBox(),
+        child: ValueListenableBuilder<String>(
+          valueListenable: AppState.bgId,
+          builder: (context, id, __) {
+            final bg = AppState.bgById(id);
+            final body = c ?? const SizedBox();
+            return Stack(fit: StackFit.expand, children: [
+              Positioned.fill(
+                  child: BgBackdrop(bg: bg, child: const SizedBox.expand())),
+              body,
+            ]);
+          },
+        ),
       ),
       home: KeyedSubtree(key: UniqueKey(), child: child),
     );

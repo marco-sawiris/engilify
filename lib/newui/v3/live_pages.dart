@@ -817,7 +817,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
       isScrollControlled: true,
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
-        child: Container(
+        child: V3GlassBox(
           margin: const EdgeInsets.all(10),
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
           decoration: V3Claude.shell(radius: 26),
@@ -839,7 +839,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
             for (final r in readers) ...[
               V3Pressable(
                 onTap: () => Navigator.pop(ctx, r),
-                builder: (pressed) => Container(
+                builder: (pressed) => V3GlassBox(
                   padding: const EdgeInsets.all(10),
                   decoration: V3Claude.shell(radius: 16, pressed: pressed),
                   child: Row(children: [
@@ -1345,7 +1345,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
                   final done = _done[i];
                   return V3Pressable(
                     onTap: () => _open(i),
-                    builder: (p) => Container(
+                    builder: (p) => V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                       decoration: V3Claude.shell(radius: 18, pressed: p),
                       child: Row(children: [

@@ -90,10 +90,8 @@ class V3 {
 
   /// أرضية الشاشة: لو المستخدم مختار خلفية، بتبقى شفافة عشان الخلفية تبان
   /// من ورا كل الشاشات (قرار ماركو ١٨/١٢: الخلفية على التطبيق كله).
-  static Color get pageBg =>
-      AppState.bgById(AppState.bgId.value).id == AppState.defaultBg
-          ? ground
-          : const Color(0x00000000);
+  // شفاف دايمًا: الصورة اللي ورا التطبيق هي الخلفية (ماركو ١٩/١٢).
+  static Color get pageBg => const Color(0x00000000);
   static const cardTop = Color(0xFF0B1D38);
   static const cardBottom = Color(0xFF081428);
   static const cardLine = Color(0xFF17395F);
@@ -101,8 +99,8 @@ class V3 {
   static const cyan = Color(0xFF20C7E8);
   static const cyanDeep = Color(0xFF123FCE);
   static const ink = Color(0xFFFFFFFF);
-  static const ink2 = Color(0xFF9FB2CC);
-  static const ink3 = Color(0xFF6D8099);
+  static const ink2 = Color(0xFFFFFFFF);
+  static const ink3 = Color(0xFFFFFFFF);
 
   static const rCard = 20.0;
   static const rSmall = 16.0;
@@ -128,7 +126,8 @@ class V3 {
         fontSize: s * k,
         fontWeight: w,
         color: c,
-        height: h);
+        height: h,
+        shadows: _kTxtShadow);
   }
 
   static const TextStyle scripture = TextStyle(
@@ -138,17 +137,8 @@ class V3 {
     color: ink,
   );
 
-  static BoxDecoration card({double radius = rCard, bool strong = false}) => BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: strong
-              ? [const Color(0xFF0E2A4A), const Color(0xFF0A1B33)]
-              : [cardTop, cardBottom],
-        ),
-        border: Border.all(color: cardLine.withValues(alpha: strong ? 0.9 : 0.6)),
-      );
+  static BoxDecoration card({double radius = rCard, bool strong = false}) =>
+      V3Claude.shell(radius: radius);
 }
 
 /// صليب بسيط مرسوم (زي الهيدر في الصورة).
@@ -606,52 +596,22 @@ class V3Claude extends StatelessWidget {
       bool on = false,
       bool pressed = false,
       bool css = true}) {
-    const em = 14.0; // em في الـHTML ≈ ١٤px على زرار ٤٤px
-    return V3ClaudeDeco(
+    // مادة واحدة لكل الأسطح والأزرار (ماركو ١٩/١٢): زجاج صافي، مفيش أي تعبئة
+    // كحلية أو سودا تحته. البلور الحقيقي بيجي من V3Glass/V3GlassBox.
+    return BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
-      em: em,
-      press: pressed ? 1.0 : 0.0,
-      css: css,
-      on: on,
-      // سودا شبه مصمتة: فرق بسيط جدًا بين فوق وتحت (٠٫٠٢–٠٫٠٦ أبيض).
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: on
-            ? const [Color(0xFF12202A), Color(0xFF0A1218)]
+            ? const [Color(0x0DFFFFFF), Color(0x24FFFFFF), Color(0x0DFFFFFF)]
             : (pressed
-                ? const [Color(0xFF0B0D10), Color(0xFF07080A)]
-                : const [Color(0xFF08090B), Color(0xFF040506)]),
-        stops: const [0.0, 1.0],
+                ? const [Color(0x1FFFFFFF), Color(0x33FFFFFF), Color(0x1FFFFFFF)]
+                : const [Color(0x05FFFFFF), Color(0x14FFFFFF), Color(0x05FFFFFF)]),
+        stops: const [0.0, 0.5, 1.0],
       ),
-      ringAlpha: pressed ? 0.95 : (on ? 0.90 : 0.82),
-      ringWidth: 0.029 * em,
-      arcAlpha: 0.0,
-      arcWidth: 0.0,
-      boxShadow: css ? const <BoxShadow>[] : [
-        // ١) غامق داخلي من فوق — في الضغط بالظبط زي المرجع:
-        // inset 0 0.25em 0.05em rgba(0,0,0,0.15)
-        BoxShadow(
-          color: Colors.black.withValues(alpha: pressed ? 0.15 : 0.10),
-          offset: Offset(0, (pressed ? 0.25 : 0.125) * em),
-          blurRadius: (pressed ? 0.05 : 0.125) * em,
-          blurStyle: BlurStyle.inner,
-        ),
-        // ٢) إضاءة داخلية من تحت
-        BoxShadow(
-          color: Colors.white.withValues(alpha: pressed ? 0.55 : 0.50),
-          offset: const Offset(0, -0.125 * em),
-          blurRadius: 0.125 * em,
-          blurStyle: BlurStyle.inner,
-        ),
-        // ٣) ظل خارجي تحت
-        BoxShadow(
-          color: Colors.black.withValues(alpha: pressed ? 0.25 : 0.20),
-          offset: Offset(0, (pressed ? 0.15 : 0.25) * em),
-          blurRadius: (pressed ? 0.05 : 0.125) * em,
-          spreadRadius: (pressed ? -0.10 : -0.125) * em,
-        ),
-      ],
+      border: Border.all(
+        color: Colors.white.withValues(alpha: on ? 0.46 : 0.30), width: 0.7),
     );
   }
 
@@ -799,7 +759,7 @@ class V3ClaudeChip extends StatelessWidget {
   final bool on;
   const V3ClaudeChip(this.text, {super.key, this.icon, this.on = false});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => V3GlassBox(
         padding:
             EdgeInsets.symmetric(horizontal: V3.h(12), vertical: V3.h(4)),
         decoration: V3Claude.shell(radius: 20, on: on),
@@ -820,7 +780,7 @@ class V3ClaudeSeg extends StatelessWidget {
   final ValueChanged<int>? onPick;
   const V3ClaudeSeg({super.key, required this.items, this.active = 0, this.onPick});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => V3GlassBox(
         padding: const EdgeInsets.all(3),
         decoration: V3Claude.shell(radius: 24),
         child: Row(
@@ -994,7 +954,7 @@ class V3PillHead extends StatelessWidget {
   final bool sound;
   const V3PillHead({super.key, required this.title, this.sub, this.sound = false});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => V3GlassBox(
         padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
         // نفس مادة زرار كلود المرجعية (التدرّج + الحافة) بدل التعبئة الكحلية المسطحة.
         decoration: V3Claude.shell(radius: 22),
@@ -1509,7 +1469,7 @@ class V3IconBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return V3Pressable(
       onTap: onTap,
-      builder: (p) => Container(
+      builder: (p) => V3GlassBox(
         width: V3.h(36),
         height: V3.h(36),
         alignment: Alignment.center,
@@ -1603,6 +1563,56 @@ class _PureGlass extends StatelessWidget {
             style: const TextStyle(shadows: _kTxtShadow),
             child: child,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// سطح زجاج بنفس مادة [V3Claude.shell] لكن ببلور حقيقي (BackdropFilter)،
+/// وبياخد نفس وسائط Container عشان يستبدله من غير ما نلمس الشجرة.
+class V3GlassBox extends StatelessWidget {
+  final Widget? child;
+  final Decoration? decoration;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final double? height;
+  final double? width;
+  final AlignmentGeometry? alignment;
+  final Clip clipBehavior;
+  const V3GlassBox({
+    super.key,
+    this.child,
+    this.decoration,
+    this.padding,
+    this.margin,
+    this.height,
+    this.width,
+    this.alignment,
+    this.clipBehavior = Clip.antiAlias,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final d = decoration;
+    final br = d is BoxDecoration ? d.borderRadius : null;
+    final radius = br is BorderRadius ? br : BorderRadius.circular(18);
+    Widget inner = DecoratedBox(
+      decoration: d ?? const BoxDecoration(),
+      child: padding == null
+          ? (child ?? const SizedBox.shrink())
+          : Padding(padding: padding!, child: child ?? const SizedBox.shrink()),
+    );
+    return Container(
+      height: height,
+      width: width,
+      margin: margin,
+      alignment: alignment,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 2.2, sigmaY: 2.2),
+          child: inner,
         ),
       ),
     );

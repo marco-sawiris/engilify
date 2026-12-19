@@ -215,7 +215,7 @@ class V3Reader extends StatelessWidget {
         child: V3Pressable(
           radius: 14,
           onTap: onTap,
-          builder: (pressed) => Container(
+          builder: (pressed) => V3GlassBox(
             height: V3.h(32),
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: V3Claude.shell(radius: 14, pressed: pressed),
@@ -237,7 +237,7 @@ class V3Reader extends StatelessWidget {
 
   /// شريط صغير بيطلع مع اختيار آية: تلوين / تفسير / نسخ.
   Widget _verseBar() {
-    return Container(
+    return V3GlassBox(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: V3Claude.row(radius: 18),
@@ -261,7 +261,7 @@ class V3Reader extends StatelessWidget {
       V3Pressable(
         radius: 18,
         onTap: onTap,
-        builder: (pressed) => Container(
+        builder: (pressed) => V3GlassBox(
           width: 36,
           height: V3.h(36),
           decoration: V3Claude.shell(radius: 18, pressed: pressed),
@@ -301,7 +301,7 @@ class V3Reader extends StatelessWidget {
         key: key,
         radius: 14,
         onTap: onTap,
-        builder: (pressed) => Container(
+        builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: V3Claude.shell(radius: 14, pressed: pressed),
@@ -382,7 +382,7 @@ class V3Reader extends StatelessWidget {
         key: const ValueKey('player_options'),
         radius: 14,
         onTap: onOptions,
-        builder: (pressed) => Container(
+        builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: V3Claude.shell(radius: 14, pressed: pressed),
@@ -452,7 +452,7 @@ class V3Reader extends StatelessWidget {
           final v = d.primaryVelocity ?? 0;
           if (v < -140) onPlayerCollapsed?.call(false);
         },
-        child: Container(
+        child: V3GlassBox(
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
           decoration: V3Claude.row(radius: 18),
@@ -477,7 +477,7 @@ class V3Reader extends StatelessWidget {
               key: const ValueKey('player_expand'),
               radius: 14,
               onTap: () => onPlayerCollapsed?.call(false),
-              builder: (pressed) => Container(
+              builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(26),
                 decoration: V3Claude.shell(radius: 13, pressed: pressed),
@@ -497,7 +497,7 @@ class V3Reader extends StatelessWidget {
         final v = d.primaryVelocity ?? 0;
         if (v > 140) onPlayerCollapsed?.call(true);
       },
-      child: Container(
+      child: V3GlassBox(
         // فاصل بين الآيات وقايمة القرّاء — الآيات كانت بتلزق في حدها (ماركو ١٩/١٢).
         margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
@@ -508,7 +508,7 @@ class V3Reader extends StatelessWidget {
               key: const ValueKey('player_collapse'),
               radius: 14,
               onTap: () => onPlayerCollapsed?.call(true),
-              builder: (pressed) => Container(
+              builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(24),
                 decoration: V3Claude.shell(radius: 12, pressed: pressed),
@@ -678,7 +678,7 @@ class V3Reader extends StatelessWidget {
                     _ => onBackground,
                   },
                   radius: 14,
-                  builder: (pressed) => Container(
+                  builder: (pressed) => V3GlassBox(
                     height: V3.h(44),
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: V3Claude.shell(radius: 14, pressed: pressed),

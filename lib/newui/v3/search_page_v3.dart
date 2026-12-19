@@ -225,7 +225,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                                 startVerse: h.verse),
                           ),
                         ),
-                        builder: (p) => Container(
+                        builder: (p) => V3GlassBox(
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                           decoration: V3Claude.row(radius: 16, pressed: p),
                           child: Column(
