@@ -737,7 +737,7 @@ class V3Nav extends StatelessWidget {
   // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
   static const _items = <(IconData?, String)>[
     (Icons.home_rounded, 'الرئيسية'),
-    (Icons.menu_book_rounded, 'الكتاب'),
+    (Icons.menu_book_rounded, 'الكتاب المقدس'),
     (null, 'الأجبية'),
     (Icons.auto_stories_rounded, 'القراءات'),
     (Icons.more_horiz_rounded, 'المزيد'),
