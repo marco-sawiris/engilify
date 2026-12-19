@@ -1188,39 +1188,9 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (wide) {
-      // كارت كبير بعرض الشاشة: أيقونة ونص على اليمين، وشيب على الشمال.
-      return Container(
-        height: V3.h(104),
-        padding: EdgeInsets.symmetric(vertical: V3.h(14), horizontal: V3.h(14)),
-        decoration: V3Claude.shell(radius: 20, pressed: pressed),
-        child: Row(children: [
-          V3BareIcon(
-            box: 46,
-            child: s.$1 == null
-                  ? V3PrayerBook(size: V3.h(42))
-                  : Icon(s.$1!, size: V3.h(42), color: V3.cyan),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(western(s.$2), style: V3.ui(16, FontWeight.w700, V3.ink)),
-                  const SizedBox(height: 3),
-                  Text(western(s.$3),
-                      style: V3.ui(11, FontWeight.w500, V3.ink3)),
-                ]),
-          ),
-          const SizedBox(width: 8),
-          V3ClaudeChip(s.$4 ? 'مسموع' : 'نصي',
-              icon: s.$4 ? Icons.graphic_eq_rounded : Icons.text_fields_rounded),
-        ]),
-      );
-    }
-    // نفس تركيب الكارت الكبير بالظبط (ماركو ١٩/١٢): أيقونة على جنب،
-    // والاسم والوصف جنبها، والشيب في سطر الاسم عشان مايزوّدش ارتفاع الكارت.
+    // التلاتة كروت بنفس الارتفاع ونفس الحشو الرأسي ونفس الخطوط (ماركو ١٩/١٢)،
+    // والفرق بس في العرض. في الكارت العريض الشيب بيقعد على الطرف الشمال
+    // عشان الصف مايبقاش فاضي من ناحية الشمال.
     return Container(
       height: V3.h(78),
       padding: EdgeInsets.symmetric(vertical: V3.h(10), horizontal: V3.h(11)),
@@ -1240,8 +1210,10 @@ class _SectionCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: V3.ui(13, FontWeight.w700, V3.ink)),
                   ),
-                  const SizedBox(width: 5),
-                  _miniChip(s.$4),
+                  if (!wide) ...[
+                    const SizedBox(width: 5),
+                    _miniChip(s.$4),
+                  ],
                 ]),
                 const SizedBox(height: 3),
                 Text(western(s.$3),
@@ -1250,6 +1222,10 @@ class _SectionCard extends StatelessWidget {
                     style: V3.ui(10, FontWeight.w500, V3.ink3)),
               ]),
         ),
+        if (wide) ...[
+          const SizedBox(width: 10),
+          _miniChip(s.$4),
+        ],
       ]),
     );
   }
