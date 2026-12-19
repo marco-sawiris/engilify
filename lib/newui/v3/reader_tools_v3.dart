@@ -189,51 +189,72 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
             final active = AppState.ambientId.value;
             final items = AppState.ambients;
             return _shell(context, title: 'الأصوات المحيطة', sub: 'صوت واحد بس في المرة', children: [
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                V3Pressable(
-                  onTap: () {
-                    AppState.setAmbient('none');
-                    AmbientEngine.instance.stop();
-                  },
-                  builder: (pressed) => Container(
-                    height: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: V3Claude.shell(
-                        radius: 19, on: active == 'none', pressed: pressed),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.volume_off_rounded,
-                          size: 15,
-                          color: active == 'none' ? V3.cyan : V3.ink2),
-                      const SizedBox(width: 6),
-                      Text('بدون صوت',
-                          style: V3.ui(11.5, FontWeight.w600,
-                              active == 'none' ? V3.cyan : V3.ink)),
-                    ]),
-                  ),
-                ),
-                for (final a in items)
-                  V3Pressable(
+              // شبكة بلوكات: كل بلوك بنفس العرض والارتفاع، ٣ في الصف، ومسافات
+              // متساوية أفقياً ورأسياً — عشان الصفوف تطلع مستوية.
+              LayoutBuilder(builder: (context, c) {
+                const gap = 8.0;
+                const h = 66.0;
+                final w = (c.maxWidth - gap * 2) / 3;
+                Widget block({
+                  required IconData icon,
+                  required String label,
+                  required bool on,
+                  required VoidCallback onTap,
+                }) =>
+                    SizedBox(
+                      width: w,
+                      height: h,
+                      child: V3Pressable(
+                        radius: 16,
+                        onTap: onTap,
+                        builder: (pressed) => Container(
+                          decoration: V3Claude.shell(
+                              radius: 16, on: on, pressed: pressed),
+                          child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(icon,
+                                    size: 17, color: on ? V3.cyan : V3.ink2),
+                                const SizedBox(height: 6),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Text(label,
+                                      maxLines: 2,
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: V3.ui(
+                                          10.5,
+                                          on ? FontWeight.w700 : FontWeight.w600,
+                                          on ? V3.cyan : V3.ink,
+                                          h: 1.15)),
+                                ),
+                              ]),
+                        ),
+                      ),
+                    );
+                return Wrap(spacing: gap, runSpacing: gap, children: [
+                  block(
+                    icon: Icons.volume_off_rounded,
+                    label: 'بدون صوت',
+                    on: active == 'none',
                     onTap: () {
-                      AppState.setAmbient(a.id);
-                      AmbientEngine.instance.play(a.id);
+                      AppState.setAmbient('none');
+                      AmbientEngine.instance.stop();
                     },
-                    builder: (pressed) => Container(
-                      height: 38,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: V3Claude.shell(
-                          radius: 19, on: active == a.id, pressed: pressed),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.graphic_eq_rounded,
-                            size: 15,
-                            color: active == a.id ? V3.cyan : V3.ink2),
-                        const SizedBox(width: 6),
-                        Text(a.label,
-                            style: V3.ui(11.5, FontWeight.w600,
-                                active == a.id ? V3.cyan : V3.ink)),
-                      ]),
-                    ),
                   ),
-              ]),
+                  for (final a in items)
+                    block(
+                      icon: Icons.graphic_eq_rounded,
+                      label: a.label,
+                      on: active == a.id,
+                      onTap: () {
+                        AppState.setAmbient(a.id);
+                        AmbientEngine.instance.play(a.id);
+                      },
+                    ),
+                ]);
+              }),
               const SizedBox(height: 16),
               _label('مستوى الصوت'),
               const SizedBox(height: 6),
