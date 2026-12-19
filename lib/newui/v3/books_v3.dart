@@ -60,6 +60,11 @@ class V3Books extends StatelessWidget {
   final V3ReadProgress? progress;
   final String searchHint;
 
+  /// عنوان قسم جوه القايمة (زي «الأسفار القانونية الثانية» جوه العهد القديم)
+  /// ورقم أول سفر فيه. null/-1 = مفيش قسم.
+  final String? sectionLabel;
+  final int sectionAt;
+
   /// عرض الأسفار: list / compact (مستطيلات ٢ في السطر) / grid (٣) / squares (٤).
   final String layout;
   final ValueChanged<String>? onLayout;
@@ -73,6 +78,8 @@ class V3Books extends StatelessWidget {
     this.read = const {},
     this.progress,
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
+    this.sectionLabel,
+    this.sectionAt = -1,
     this.layout = 'list',
     this.onLayout,
     this.onBack,
@@ -131,7 +138,6 @@ class V3Books extends StatelessWidget {
                       items: const [
                         'العهد القديم',
                         'العهد الجديد',
-                        'القانونية الثانية',
                       ],
                       active: tab,
                       onPick: onTab),
@@ -156,10 +162,28 @@ class V3Books extends StatelessWidget {
 
 
 extension _BooksBody on V3Books {
+  /// عنوان القسم (زي «الأسفار القانونية الثانية» جوه العهد القديم).
+  Widget _sectionHead() => Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 9),
+        child: Row(children: [
+          Container(
+            width: 3,
+            height: 14,
+            decoration: BoxDecoration(
+                color: V3.cyan, borderRadius: BorderRadius.circular(2)),
+          ),
+          const SizedBox(width: 7),
+          Text(sectionLabel ?? '', style: V3.ui(12, FontWeight.w700, V3.ink)),
+        ]),
+      );
+
+  bool _headAt(int bi) => sectionLabel != null && sectionAt >= 0 && bi == sectionAt;
+
   List<Widget> _booksBody() {
     if (layout == 'list') {
       return [
         for (var bi = 0; bi < books.length; bi++) ...[
+          if (_headAt(bi)) _sectionHead(),
           V3Pressable(
             onTap: onBook == null ? null : () => onBook!(bi),
             builder: (pressed) => _BookRow(books[bi],
@@ -188,7 +212,9 @@ extension _BooksBody on V3Books {
             spacing: gap,
             runSpacing: gap,
             children: [
-              for (var bi = 0; bi < books.length; bi++)
+              for (var bi = 0; bi < books.length; bi++) ...[
+                if (_headAt(bi))
+                  SizedBox(width: c.maxWidth, child: _sectionHead()),
                 SizedBox(
                   width: w,
                   child: V3Pressable(
@@ -200,6 +226,7 @@ extension _BooksBody on V3Books {
                         read: read[books[bi].$1] ?? 0),
                   ),
                 ),
+              ],
             ],
           );
         },
@@ -378,7 +405,7 @@ class V3BooksProgress extends StatelessWidget {
   // أرقام إنجليزي زي باقي التطبيق، وعلامة النسبة نفسها في كل الصف.
   static String _pct(int a, int b) {
     if (b == 0) return '0%';
-    if (a > 0 && a * 100 < b) return 'أقل من 1%';
+    if (a > 0 && a * 100 < b) return 'أقل من 1٪';
     return '${western('${(a * 100 / b).round()}')}%';
   }
 
@@ -401,9 +428,15 @@ class V3BooksProgress extends StatelessWidget {
           const SizedBox(width: 7),
           Text('تقدمك في الكتاب', style: V3.ui(13, FontWeight.w700, V3.ink)),
           const Spacer(),
-          Text(_pct(p.read, p.total),
-              textDirection: TextDirection.ltr,
-              style: V3.ui(13.5, FontWeight.w700, V3.cyan)),
+          // جملة «أقل من ١٪» عربية، فمينفعش تتفرض LTR وإلا كلماتها بتتقلب.
+          Builder(builder: (_) {
+            final total = _pct(p.read, p.total);
+            return Text(total,
+                textDirection: total.contains('٪')
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                style: V3.ui(13.5, FontWeight.w700, V3.cyan));
+          }),
         ]),
         const SizedBox(height: 8),
         ClipRRect(

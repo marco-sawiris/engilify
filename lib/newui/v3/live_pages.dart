@@ -650,15 +650,24 @@ class _V3BooksPageState extends State<V3BooksPage> {
       };
 
   /// فهرس كل سفر في [Bible.books] للتاب الحالي:
-  /// 0 العهد القديم، 1 العهد الجديد، 2 الأسفار القانونية الثانية.
+  /// 0 العهد القديم (٤٦ سفرًا: ٣٩ + الأسفار القانونية السبعة)، 1 العهد الجديد.
   List<int> _indexes(int tab) {
     final out = <int>[];
     for (var i = 0; i < Bible.books.length; i++) {
       final b = Bible.books[i];
-      final kind = b.deutero ? 2 : (b.ot ? 0 : 1);
+      final kind = (b.deutero || b.ot) ? 0 : 1;
       if (kind == tab) out.add(i);
     }
     return out;
+  }
+
+  /// أول سفر قانوني ثانٍ جوه قايمة العهد القديم (لعرض عنوان القسم).
+  int _deuteroAt() {
+    final idx = _indexes(0);
+    for (var k = 0; k < idx.length; k++) {
+      if (Bible.books[idx[k]].deutero) return k;
+    }
+    return -1;
   }
 
   /// الأسفار من [Bible.books] نفسها: الاسم، عدد الأصحاحات، فيه صوت؟، صورة السفر.
@@ -822,11 +831,9 @@ class _V3BooksPageState extends State<V3BooksPage> {
   Widget build(BuildContext context) {
     final books = _books(_tab);
     final count = books.length;
-    final tabName = switch (_tab) {
-      0 => 'العهد القديم',
-      1 => 'العهد الجديد',
-      _ => 'الأسفار القانونية الثانية',
-    };
+    final tabName = _tab == 0 ? 'العهد القديم' : 'العهد الجديد';
+    // القانونية السبعة بقت جوه العهد القديم تحت عنوان قسم.
+    final secAt = _tab == 0 ? _deuteroAt() : -1;
     // عرض الأسفار من الإعدادات (قائمة/شبكة) وبيتغيّر فورًا.
     return ValueListenableBuilder<String>(
       valueListenable: AppState.booksLayout,
@@ -837,6 +844,8 @@ class _V3BooksPageState extends State<V3BooksPage> {
       sub: "${arCount(count, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا')} · $tabName",
       books: books,
       tab: _tab,
+      sectionLabel: secAt > 0 ? 'الأسفار القانونية الثانية' : null,
+      sectionAt: secAt,
       readers: _readers(),
       read: _read(),
       progress: V3ReadProgress.fromAppState(),
