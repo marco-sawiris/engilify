@@ -107,8 +107,21 @@ class V3 {
   static const rCard = 20.0;
   static const rSmall = 16.0;
 
+  /// مقياس الواجهة كله من مكان واحد (ماركو ١٩/١٢: الخطوط والزراير والكروت
+  /// كبيرة). 1 = الحجم القديم، 0.85 = أصغر ١٥٪. غيّر الرقم ده وكل حاجة تصغر
+  /// أو تكبر مع بعضها من غير ما الهيراركية تتغير.
+  static const double kScale = 0.85;
+
+  /// مقاس بيدخل في المقياس (للارتفاعات والعرض والبادنج).
+  static double h(double v) => v * kScale;
+
   static TextStyle ui(double s, FontWeight w, Color c, {double h = 1.35}) =>
-      TextStyle(fontFamily: 'Cairo', fontSize: s, fontWeight: w, color: c, height: h);
+      TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: s * kScale,
+          fontWeight: w,
+          color: c,
+          height: h);
 
   static const TextStyle scripture = TextStyle(
     fontFamily: 'Naskh',
@@ -637,9 +650,10 @@ class V3ClaudeRound extends StatelessWidget {
           on: on,
           pressed: pressed,
           child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(icon, size: size * 0.46, color: on ? V3.cyan : V3.ink),
+            width: V3.h(size),
+            height: V3.h(size),
+            child: Icon(icon,
+                size: V3.h(size) * 0.46, color: on ? V3.cyan : V3.ink),
           ),
         ),
       );
@@ -653,11 +667,12 @@ class V3ClaudeChip extends StatelessWidget {
   const V3ClaudeChip(this.text, {super.key, this.icon, this.on = false});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding:
+            EdgeInsets.symmetric(horizontal: V3.h(12), vertical: V3.h(4)),
         decoration: V3Claude.shell(radius: 20, on: on),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: on ? V3.cyan : V3.ink2),
+            Icon(icon, size: V3.h(12), color: on ? V3.cyan : V3.ink2),
             const SizedBox(width: 5),
           ],
           Text(text, style: V3.ui(10.5, FontWeight.w600, on ? V3.cyan : V3.ink)),
@@ -682,7 +697,7 @@ class V3ClaudeSeg extends StatelessWidget {
                 child: V3Pressable(
                   onTap: onPick == null ? null : () => onPick!(i),
                   builder: (pressed) => Container(
-                    height: 34,
+                    height: V3.h(34),
                     alignment: Alignment.center,
                     decoration: i == active
                         ? V3Claude.shell(radius: 18, on: true, pressed: pressed)
@@ -723,7 +738,7 @@ class V3Nav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      height: 62,
+      height: V3.h(62),
       clipBehavior: Clip.antiAlias,
       decoration: V3Claude.shell(radius: 26),
       child: Stack(children: [
@@ -844,7 +859,7 @@ class V3PillHead extends StatelessWidget {
   const V3PillHead({super.key, required this.title, this.sub, this.sound = false});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
         // نفس مادة زرار كلود المرجعية (التدرّج + الحافة) بدل التعبئة الكحلية المسطحة.
         decoration: V3Claude.shell(radius: 22),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -890,9 +905,9 @@ class V3Round extends StatelessWidget {
         radius: size / 2,
         on: filled,
         child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(icon, size: iconSize, color: V3.cyan),
+          width: V3.h(size),
+          height: V3.h(size),
+          child: Icon(icon, size: V3.h(iconSize), color: V3.cyan),
         ),
       );
 }
@@ -984,7 +999,7 @@ class V3Home extends StatelessWidget {
                   const SizedBox(height: 12),
                   // كارت آية اليوم
                   Container(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                    padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
                       Row(children: [
@@ -1094,19 +1109,19 @@ class _SectionCard extends StatelessWidget {
     if (wide) {
       // كارت كبير بعرض الشاشة: أيقونة ونص على اليمين، وشيب على الشمال.
       return Container(
-        height: 104,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+        height: V3.h(104),
+        padding: EdgeInsets.symmetric(vertical: V3.h(14), horizontal: V3.h(14)),
         decoration: V3Claude.shell(radius: 20, pressed: pressed),
         child: Row(children: [
           Container(
-            width: 46,
-            height: 46,
+            width: V3.h(46),
+            height: V3.h(46),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
               color: V3.cyan.withValues(alpha: 0.10),
               border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
             ),
-            child: Icon(s.$1, size: 24, color: V3.cyan),
+            child: Icon(s.$1, size: V3.h(24), color: V3.cyan),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1128,22 +1143,22 @@ class _SectionCard extends StatelessWidget {
     }
     return Container(
       // الكارتين اللي تحت بنفس المقاس بالظبط.
-      height: 150,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      height: V3.h(150),
+      padding: EdgeInsets.symmetric(vertical: V3.h(12), horizontal: V3.h(12)),
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
       child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
         Container(
-          width: 34,
-          height: 34,
+          width: V3.h(34),
+          height: V3.h(34),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
             color: V3.cyan.withValues(alpha: 0.10),
             border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
           ),
-          child: Icon(s.$1, size: 19, color: V3.cyan),
+          child: Icon(s.$1, size: V3.h(19), color: V3.cyan),
         ),
         const SizedBox(height: 6),
         Text(western(s.$2), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
@@ -1172,11 +1187,11 @@ class V3IconBtn extends StatelessWidget {
     return V3Pressable(
       onTap: onTap,
       builder: (p) => Container(
-        width: 36,
-        height: 36,
+        width: V3.h(36),
+        height: V3.h(36),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 12, pressed: p),
-        child: Icon(icon, size: iconSize, color: color),
+        child: Icon(icon, size: V3.h(iconSize), color: color),
       ),
     );
   }
@@ -1195,8 +1210,8 @@ class V3Switch extends StatelessWidget {
       builder: (p) => AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         curve: Curves.easeOut,
-        width: 46,
-        height: 26,
+        width: V3.h(46),
+        height: V3.h(26),
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           // مسار سماوي واضح لما يبقى شغال، ورمادي لما يقف (ماركو ١٩/١٢).
@@ -1209,8 +1224,8 @@ class V3Switch extends StatelessWidget {
           curve: Curves.easeOut,
           alignment: on ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
           child: Container(
-            width: 20,
-            height: 20,
+            width: V3.h(20),
+            height: V3.h(20),
             decoration: BoxDecoration(
               color: on ? Colors.white : Colors.white.withValues(alpha: 0.55),
               shape: BoxShape.circle,

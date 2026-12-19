@@ -17,19 +17,19 @@ class _MangaliaBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       // ماركو ١٩/١٢: البلوكات تبقى أصغر شوية — نفس التقسيمة، ارتفاع أقصر.
-      height: 116,
-      padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+      height: V3.h(116),
+      padding: EdgeInsets.fromLTRB(V3.h(11), V3.h(10), V3.h(11), V3.h(10)),
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
-          width: 30,
-          height: 30,
+          width: V3.h(30),
+          height: V3.h(30),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             color: V3.cyan.withValues(alpha: 0.10),
             border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
           ),
-          child: Icon(r.$1, size: 16, color: V3.cyan),
+          child: Icon(r.$1, size: V3.h(16), color: V3.cyan),
         ),
         const Spacer(),
         Text(western(r.$2),
@@ -93,18 +93,19 @@ class V3Mangalia extends StatelessWidget {
                   ]),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                    padding: EdgeInsets.all(V3.h(12)),
                     decoration: V3.card(strong: true),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: V3.h(40),
+                        height: V3.h(40),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(13),
                           color: V3.cyan.withValues(alpha: 0.10),
                           border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
                         ),
-                        child: const Icon(Icons.library_books_rounded, size: 20, color: V3.cyan),
+                        child: Icon(Icons.library_books_rounded,
+                            size: V3.h(20), color: V3.cyan),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

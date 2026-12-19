@@ -124,8 +124,8 @@ class V3Books extends StatelessWidget {
                   const SizedBox(height: 12),
                   // خانة بحث بشكل كلود
                   Container(
-                    height: 42,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    height: V3.h(42),
+                    padding: EdgeInsets.symmetric(horizontal: V3.h(12)),
                     decoration: V3Claude.shell(radius: 21),
                     child: Row(children: [
                       const Icon(Icons.search_rounded, size: 18, color: V3.ink2),
@@ -258,8 +258,8 @@ class V3LayoutBar extends StatelessWidget {
         V3Pressable(
           onTap: onPick == null ? null : () => onPick!(k),
           builder: (p) => Container(
-            width: expand ? null : 38,
-            height: height,
+            width: expand ? null : V3.h(38),
+            height: V3.h(height),
             alignment: Alignment.center,
             decoration: V3Claude.shell(radius: 10, on: layout == k, pressed: p),
             child: CustomPaint(
@@ -344,12 +344,12 @@ class _BookRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      padding: EdgeInsets.all(V3.h(12)),
       decoration: V3Claude.shell(radius: 16, pressed: pressed),
       child: Row(children: [
         Container(
-          width: 36,
-          height: 36,
+          width: V3.h(36),
+          height: V3.h(36),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: V3.cardLine),
