@@ -712,8 +712,8 @@ class _BookTile extends StatelessWidget {
   }
 }
 
-/// مربع السفر في وضع الشبكة (٤ في الصف): الاختصار كبير والاسم الكامل تحته
-/// صغير رمادي. الاسم مايتقصّش ولا بيتشال — بيلفّ سطرين، ولو لسه طويل بيصغر
+/// مربع السفر في وضع الشبكة (٤ في الصف): الاسم الكامل كبير والاختصار
+/// سطر صغير رمادي تحته. الاسم مايتقصّش ولا بيتشال — بيلفّ سطرين، ولو لسه طويل بيصغر
 /// عشان يدخل، مش بيتقطع.
 extension _BookSquare on _BookTile {
   Widget _square() {
@@ -730,22 +730,22 @@ extension _BookSquare on _BookTile {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // الاسم الكامل هو النص الكبير، والاختصار سطر صغير رمادي تحته
+                // (ماركو ١٩/١٢).
+                Flexible(
+                  child: Text(b.$1,
+                      maxLines: 2,
+                      softWrap: true,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: V3.ui(12.5, FontWeight.w800,
+                          read > 0 ? V3.cyan : V3.ink, h: 1.15)),
+                ),
+                const SizedBox(height: 4),
                 Text(abbr,
                     maxLines: 1,
                     textAlign: TextAlign.center,
-                    style: V3.ui(19, FontWeight.w800,
-                        read > 0 ? V3.cyan : V3.ink, h: 1.1)),
-                const SizedBox(height: 5),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(b.$1,
-                        maxLines: 2,
-                        softWrap: true,
-                        textAlign: TextAlign.center,
-                        style: V3.ui(8.5, FontWeight.w600, V3.ink3, h: 1.25)),
-                  ),
-                ),
+                    style: V3.ui(9, FontWeight.w600, V3.ink3, h: 1.1)),
               ],
             ),
           ),
