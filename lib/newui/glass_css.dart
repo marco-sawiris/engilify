@@ -242,9 +242,9 @@ void paintCssBody(Canvas canvas, Rect rect, RRect rr, double em) {
     rect,
     Paint()
       ..shader = _cssLinear(-75, [
-        Colors.white.withValues(alpha: 0.05),
-        Colors.white.withValues(alpha: 0.20),
-        Colors.white.withValues(alpha: 0.05),
+        Colors.white.withValues(alpha: 0.02),
+        Colors.white.withValues(alpha: 0.08),
+        Colors.white.withValues(alpha: 0.02),
       ]).createShader(rect),
   );
   final band = 0.25 * em;
@@ -263,7 +263,7 @@ void paintCssBody(Canvas canvas, Rect rect, RRect rr, double em) {
     bottom,
     Paint()
       ..shader = _cssLinear(0, [
-        Colors.white.withValues(alpha: 0.5),
+        Colors.white.withValues(alpha: 0.35),
         const Color(0x00FFFFFF),
       ]).createShader(bottom),
   );
@@ -279,7 +279,7 @@ void paintCssBody(Canvas canvas, Rect rect, RRect rr, double em) {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.25 * em
-        ..color = Colors.white.withValues(alpha: 0.2)
+        ..color = Colors.white.withValues(alpha: 0.14)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.1 * em),
     );
   }
@@ -288,13 +288,13 @@ void paintCssBody(Canvas canvas, Rect rect, RRect rr, double em) {
 
 /// 3) الحافة: قاعدة بيضا 0.5 + قوس conic أسود 0.5، سمكها border-width.
 void paintCssBorder(Canvas canvas, Rect rect, RRect rr, double em, double angle) {
-  final bw = (0.0625 * em).clamp(1.0, 4.0);
+  final bw = (0.05 * em).clamp(1.0, 2.5);
   final ring = rr.deflate(bw / 2);
   if (ring.width <= 0 || ring.height <= 0) return;
   final stroke = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = bw;
-  canvas.drawRRect(ring, stroke..color = Colors.white.withValues(alpha: 0.5));
+  canvas.drawRRect(ring, stroke..color = Colors.white.withValues(alpha: 0.32));
   final start = (angle - 90) * math.pi / 180;
   final conic = SweepGradient(
     startAngle: start,
@@ -316,7 +316,7 @@ void paintCssBorder(Canvas canvas, Rect rect, RRect rr, double em, double angle)
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = bw / 2
-      ..color = Colors.white.withValues(alpha: 0.5),
+      ..color = Colors.white.withValues(alpha: 0.35),
   );
 }
 
@@ -448,7 +448,7 @@ class _SheenPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final rect = Offset.zero & s;
     paintCssSheen(canvas, rect, _rr(rect, radius), em, angle, posX, posY,
-        alpha: 0.62);
+        alpha: 0.35);
   }
 
   @override

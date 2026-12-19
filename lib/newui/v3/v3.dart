@@ -499,7 +499,7 @@ class _V3GlossPainter extends BoxPainter {
       -45 + 30 * deco.press,
       0.50 * deco.press,
       0.50 - 0.35 * deco.press,
-      alpha: 0.62,
+      alpha: 0.35,
     );
   }
 
