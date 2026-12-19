@@ -424,7 +424,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           bottom: false,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(0)),
               child: Column(children: [
                 // سطر ١: رجوع + عنوان الساعة في النص
                 Row(children: [
@@ -507,7 +507,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       : LayoutBuilder(builder: (context, box) =>
                           SingleChildScrollView(
                           controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(16)),
                           child: ConstrainedBox(
                             // الكارت بيملا الشاشة حتى لو النص قصير.
                             constraints: BoxConstraints(minHeight: box.maxHeight - 16),
@@ -562,7 +562,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
             // شريط الصوت: تشغيل الساعة من جوه القراءة، والصفحة بتمشي مع الصوت
             if (_audioOn && !_loading && total > 0)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(6)),
                 child: AnimatedBuilder(
                   animation: Listenable.merge(
                       [_p.position, _p.playing, _p.duration, _p.entryId]),
@@ -679,7 +679,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
               ),
             // التنقل بين الأجزاء
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(8)),
               child: Row(children: [
                 Expanded(
                   child: V3Claude(

@@ -100,7 +100,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
             return _shell(context, title: 'حجم الخط', sub: 'بيتطبّق على النص فورًا', children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(10), V3.h(18), V3.h(14)),
                 decoration: V3Claude.row(radius: 16),
                 child: Text(
                   'فِي الْبَدْءِ كَانَ الْكَلِمَةُ',
@@ -302,7 +302,8 @@ class _LakeGlyph extends CustomPainter {
   bool shouldRepaint(covariant _LakeGlyph old) => old.color != color;
 }
 
-Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
+Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
+    nxShowSettingsSheet(
     context,
     (ctx) => AnimatedBuilder(
           animation:
@@ -315,8 +316,12 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
               // متساوية أفقياً ورأسياً — عشان الصفوف تطلع مستوية.
               LayoutBuilder(builder: (context, c) {
                 const gap = 8.0;
-                const h = 66.0;
-                final w = (c.maxWidth - gap * 2) / 3;
+                final w = (c.maxWidth - gap * (columns - 1)) / columns;
+                // الخلية بتصغّر مع عدد الأعمدة: الأيقونة والخط والارتفاع
+                // كلهم نسبة من عرض الخلية، عشان ٤ أو ٥ في الصف يطلعوا مظبوطين.
+                final h = w * 0.72;
+                final iconSize = (w * 0.30).clamp(9.0, 18.0);
+                final labelSize = (w * 0.16).clamp(6.5, 10.5);
                 Widget block({
                   required String id,
                   required String label,
@@ -336,20 +341,28 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 ambientGlyph(id,
-                                    size: 17, color: on ? V3.cyan : V3.ink2),
-                                const SizedBox(height: 6),
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 4),
-                                  child: Text(label,
-                                      maxLines: 2,
-                                      textAlign: TextAlign.center,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: V3.ui(
-                                          10.5,
-                                          on ? FontWeight.w700 : FontWeight.w600,
-                                          on ? V3.cyan : V3.ink,
-                                          h: 1.15)),
+                                    size: iconSize,
+                                    color: on ? V3.cyan : V3.ink2),
+                                SizedBox(height: h * 0.09),
+                                Flexible(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: w * 0.06),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(label,
+                                          maxLines: 2,
+                                          softWrap: true,
+                                          textAlign: TextAlign.center,
+                                          style: V3.ui(
+                                              labelSize,
+                                              on
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w600,
+                                              on ? V3.cyan : V3.ink,
+                                              h: 1.15)),
+                                    ),
+                                  ),
                                 ),
                               ]),
                         ),

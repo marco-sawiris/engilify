@@ -25,7 +25,7 @@ class V3Synaxarium extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
@@ -129,7 +129,7 @@ class V3Commentary extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
@@ -233,7 +233,7 @@ class V3Calendar extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -326,7 +326,7 @@ class V3Katameros extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),

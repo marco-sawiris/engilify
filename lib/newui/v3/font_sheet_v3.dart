@@ -117,7 +117,7 @@ class V3FontSheet extends StatelessWidget {
               // المعاينة الحقيقية
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(12)),
                 decoration: V3Claude.row(radius: 16),
                 child: RichText(
                   textDirection: TextDirection.rtl,

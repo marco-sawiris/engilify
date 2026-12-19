@@ -1259,7 +1259,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
           bottom: false,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(10)),
               child: Row(children: [
                 V3IconBtn(Icons.chevron_left_rounded, onTap: () => Navigator.maybePop(context)),
                 const SizedBox(width: 10),
@@ -1274,7 +1274,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
             ),
             if (next != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(12)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: V3Claude(
@@ -1287,7 +1287,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
               ),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(24)),
                 itemCount: widget.plan.days.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {

@@ -565,11 +565,11 @@ class V3Reader extends StatelessWidget {
                   child: (_mode == 1 || _mode == 2)
                   ? Column(children: [
                       Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+                          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(0)),
                           child: _header(context)),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+                          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(0)),
                           child: _verseArea(context),
                         ),
                       ),

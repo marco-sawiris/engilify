@@ -121,7 +121,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded,
@@ -385,7 +385,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
           bottom: false,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(0)),
               child: Column(children: [
                 Row(children: [
                   V3Pressable(
@@ -451,7 +451,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                           style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
                   : SingleChildScrollView(
                       controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                      padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(16)),
                       child: Container(
                         // حشو أفقي 8 زي بلاطة الآية في قارئ الكتاب (مش 12):
                         // النص بيلزق في اليمين زي ما ماركو طلب (١٩/١٢).
@@ -504,7 +504,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
             ),
             // السابق / التالي
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(8)),
               child: Row(children: [
                 Expanded(
                   child: V3Claude(
@@ -595,7 +595,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded,
@@ -759,7 +759,7 @@ class _V3DallalPageState extends State<V3DallalPage> {
             child: Column(children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                  padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                   children: [
                     Row(children: [
                       V3IconBtn(Icons.chevron_left_rounded,

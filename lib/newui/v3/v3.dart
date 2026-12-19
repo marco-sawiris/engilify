@@ -110,7 +110,7 @@ class V3 {
   /// مقياس الواجهة كله من مكان واحد (ماركو ١٩/١٢: الخطوط والزراير والكروت
   /// كبيرة). 1 = الحجم القديم، 0.85 = أصغر ١٥٪. غيّر الرقم ده وكل حاجة تصغر
   /// أو تكبر مع بعضها من غير ما الهيراركية تتغير.
-  static const double kScale = 0.85;
+  static const double kScale = 0.80;
 
   /// مقاس بيدخل في المقياس (للارتفاعات والعرض والبادنج).
   static double h(double v) => v * kScale;
@@ -963,7 +963,7 @@ class V3Home extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 88),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(16), V3.h(18), V3.h(88)),
                 children: [
                   // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
                   // كل جزء مرن عشان مايحصلش تراكب على أي عرض شاشة.

@@ -28,7 +28,7 @@ class V3Highlights extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -45,7 +45,7 @@ class V3Highlights extends StatelessWidget {
                   const SizedBox(height: 14),
                   if (items.isEmpty)
                     Container(
-                      padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+                      padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(22), V3.h(18), V3.h(22)),
                       decoration: V3.card(strong: true),
                       child: Column(children: [
                         const V3ClaudeRound(Icons.brush_rounded, size: 52),
@@ -130,7 +130,7 @@ class V3Progress extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 92),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
