@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../../app_state.dart';
 import '../../liquid_glass.dart';
 import '../glass_button.dart';
-import '../widgets.dart' show NxPressable;
+import '../glass_css.dart';
 import '../../widgets.dart' show BgBackdrop;
 
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
@@ -390,6 +390,20 @@ class V3ClaudeButton extends StatelessWidget {
 /// ده الشكل الافتراضي لأي عنصر تفاعلي في التطبيق.
 /// مادة كلود كنوع مخصّص، عشان الجردة تقدر تتعرف عليها من الشجرة.
 class V3ClaudeDeco extends BoxDecoration {
+  /// em بتاع الـCSS: كل مقاسات المادة (الحافة، اللمعة، الظل) نسبتها منه.
+  final double em;
+
+  /// حالة الضغط 0..1 — بتحرّك اللمعة والظل.
+  final double press;
+
+  /// هوفر الماوس 0..1 (مفيش على التاتش).
+  final double hover;
+
+  /// true = مادة glass-button.html (زجاج + حافة conic + لمعة متحركة).
+  /// false = المادة القديمة (سطح غامق + حلقة داخلية + قوس لمعة) للأسطح الكبيرة
+  /// زي شريط التابات، عشان التباين مايضعفش.
+  final bool css;
+
   /// حلقة داخلية رفيعة (٠٫١em) — حافة بيضا خفيفة حوالين العنصر.
   final double ringAlpha;
   final double ringWidth;
@@ -402,6 +416,10 @@ class V3ClaudeDeco extends BoxDecoration {
     required BorderRadius borderRadius,
     required Gradient gradient,
     required List<BoxShadow> boxShadow,
+    this.em = 14,
+    this.press = 0,
+    this.hover = 0,
+    this.css = true,
     this.ringAlpha = 0.82,
     this.ringWidth = 0.4,
     this.arcAlpha = 0.0,
@@ -427,16 +445,53 @@ class _V3GlossPainter extends BoxPainter {
 
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    inner.paint(canvas, offset, configuration);
     final size = configuration.size;
-    if (size == null || size.isEmpty) return;
+    if (size == null || size.isEmpty) {
+      inner.paint(canvas, offset, configuration);
+      return;
+    }
     final br = deco.borderRadius?.resolve(configuration.textDirection) ??
         BorderRadius.zero;
     final rect = offset & size;
     final rrect = br.toRRect(rect);
+    final e = deco.em;
 
-    // ١) الحلقة الداخلية: خط حاد من غير أي blur، أبيض قوي فوق وبيخفت لحد
-    //    ٠٫١ عند التلت السفلي (زي حافة صورة ماركو المرجعية).
+    // مادة الزجاج للعناصر اللي في مقاس زرار/شيب بس. الكروت والأسطح الكبيرة
+    // (أطول من ٣٫٢em) بتفضل على المادة الغامقة، عشان التباين مايضعفش.
+    final glass = deco.css && rect.height <= 3.2 * e;
+    if (!glass) {
+      inner.paint(canvas, offset, configuration);
+      _legacy(canvas, rect, rrect, size);
+      return;
+    }
+
+    // ١) ظل الزر (button-shadow) — ورا كل حاجة.
+    paintCssShadow(canvas, rect, e, deco.press, deco.hover);
+
+    // ٢) التعبئة القديمة (تدرّج on/مضغوط) — بتبان تحت طبقة الزجاج، عشان
+    //    المختار يفضل باين، والزجاج نفسه هو اللي بيدي الشكل.
+    inner.paint(canvas, offset, configuration);
+
+    // ٣) جسم الزجاج: -75° أبيض ٠٫٠٥ → ٠٫٢٠ → ٠٫٠٥ + ظلال inset.
+    paintCssBody(canvas, rect, rrect, e);
+
+    // ٤) الحافة: قاعدة بيضا ٠٫٥ + قوس conic أسود ٠٫٥، سمك border-width.
+    paintCssBorder(canvas, rect, rrect, e, -75);
+
+    // ٥) اللمعة: -45° ساكن → -15° مضغوط، وبتزحف ٠٪ → ٥٠٪.
+    paintCssSheen(
+      canvas,
+      rect,
+      rrect,
+      e,
+      -45 + 30 * deco.press,
+      0.50 * deco.press,
+      0.50 - 0.35 * deco.press,
+    );
+  }
+
+  /// المادة القديمة: حلقة داخلية بيضا بتخفت لتحت + قوس لمعة فوق.
+  void _legacy(Canvas canvas, Rect rect, RRect rrect, Size size) {
     if (deco.ringAlpha > 0 && deco.ringWidth > 0) {
       final ringShader = LinearGradient(
         begin: Alignment.topCenter,
@@ -456,8 +511,6 @@ class _V3GlossPainter extends BoxPainter {
           ..strokeWidth = deco.ringWidth,
       );
     }
-
-    // ٢) قوس اللمعة: مقصوص على الشريط العلوي، بتدرّج أفقي ٠ → ٠٫٥ → ٠.
     if (deco.arcAlpha > 0 && deco.arcWidth > 0) {
       canvas.save();
       canvas.clipRect(
@@ -536,10 +589,16 @@ class V3Claude extends StatelessWidget {
   /// تعبئة سودا شبه مصمتة، حلقة داخلية بيضا ٠٫٢٨، قوس لمعة فوق بيتقوّس مع
   /// الحافة العلوية، غامق داخلي من فوق وإضاءة داخلية من تحت، وظل خارجي تحت.
   static BoxDecoration shell(
-      {double radius = 22, bool on = false, bool pressed = false}) {
+      {double radius = 22,
+      bool on = false,
+      bool pressed = false,
+      bool css = true}) {
     const em = 14.0; // em في الـHTML ≈ ١٤px على زرار ٤٤px
     return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
+      em: em,
+      press: pressed ? 1.0 : 0.0,
+      css: css,
       // سودا شبه مصمتة: فرق بسيط جدًا بين فوق وتحت (٠٫٠٢–٠٫٠٦ أبيض).
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -555,7 +614,7 @@ class V3Claude extends StatelessWidget {
       ringWidth: 0.029 * em,
       arcAlpha: 0.0,
       arcWidth: 0.0,
-      boxShadow: [
+      boxShadow: css ? const <BoxShadow>[] : [
         // ١) غامق داخلي من فوق — في الضغط بالظبط زي المرجع:
         // inset 0 0.25em 0.05em rgba(0,0,0,0.15)
         BoxShadow(
@@ -749,7 +808,7 @@ class V3Nav extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       height: V3.h(62),
       clipBehavior: Clip.antiAlias,
-      decoration: V3Claude.shell(radius: 26),
+      decoration: V3Claude.shell(radius: 26, css: false),
       child: Stack(children: [
         // سبوت لايت: نور بينزل من فوق على التاب النشط، أقوى تحت الشريط
         // وبيتلاشى عند الليبل (ماركو ١٨/١٢). جوّه الكونتينر مش بره.

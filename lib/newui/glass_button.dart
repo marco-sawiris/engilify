@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../liquid_glass.dart';
+import 'glass_css.dart';
 import 'tokens.dart';
 
 /// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
@@ -2155,15 +2156,17 @@ class _NxPressSurfaceState extends State<NxPressSurface>
     with SingleTickerProviderStateMixin {
   // كنترولر واحد للضغط 0..1: الدخول سريع (استجابة فورية) والرفع أبطأ شوية
   // (حركة ناعمة). القيمة دي بتغذّي scale والـtilt والـconic والـsheen والظل.
+  // 400ms cubic-bezier(0.25, 1, 0.5, 1) — زي transition بتاع الـCSS بالظبط.
+  static const _cssCurve = Cubic(0.25, 1, 0.5, 1);
   late final AnimationController _press = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 140),
-    reverseDuration: const Duration(milliseconds: 280),
+    duration: const Duration(milliseconds: 400),
+    reverseDuration: const Duration(milliseconds: 400),
   );
   late final Animation<double> _curved = CurvedAnimation(
     parent: _press,
-    curve: Curves.easeOutCubic,
-    reverseCurve: Curves.easeOutCubic,
+    curve: _cssCurve,
+    reverseCurve: _cssCurve,
   );
 
   bool get _on => widget.enabled && widget.onTap != null;
@@ -2217,36 +2220,16 @@ class _NxPressSurfaceState extends State<NxPressSurface>
           child: AnimatedBuilder(
             animation: _curved,
             builder: (context, _) {
-              final press = _curved.value;
-              final down = press > 0.5;
-              final hover = _hover && !down;
-              return NxGlassPill(
-                label: widget.label ?? '',
+              return NxGlassCss(
+                label: widget.label,
                 icon: widget.icon,
-                child: widget.child,
-                radius: widget.radius,
                 em: widget.em,
-                // النمط الموحّد لكل أزرار التطبيق (ماركو، ١٢ ديسمبر): جسم
-                // شفاف من غير أي تعبئة بيضاء في أي حالة، واللمعة على الحرف بس.
-                mode: widget.mode,
-                gloss: widget.gloss,
-                glossOnLabel: widget.glossOnLabel,
-                glossAlpha: widget.glossAlpha,
-                rimTopWeight: widget.rimTopWeight,
-                showRim: true,
-                showSoftShadow: true,
-                whiteBlend: BlendMode.srcOver,
-                press: press,
-                pressed: down,
-                // conic: -75° عادي/مضغوط، -125° هوفر
-                rimAngleOverride: hover ? -125 : -75,
-                // sheen: (0,50%) -45° ← (25,50%) هوفر ← (50,15%) -15° مضغوط
-                sheenOverride: (
-                  angle: -45 + 30 * press,
-                  posX: math.max(hover ? 0.25 : 0.0, 0.50 * press),
-                  posY: 0.50 - 0.35 * press,
-                ),
-                labelColor: color.withValues(alpha: on ? 1.0 : 0.35),
+                radius: widget.radius,
+                ink: color.withValues(alpha: on ? 1.0 : 0.35),
+                press: _curved.value,
+                hover: _hover ? 1.0 : 0.0,
+                enabled: on,
+                child: widget.child,
               );
             },
           ),
