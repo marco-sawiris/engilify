@@ -144,17 +144,21 @@ class V3Books extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
-                  Row(children: [
+                  V3Enter(
+                    index: 0,
+                    child: Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     Expanded(
                         child: Center(child: V3PillHead(title: title, sub: sub))),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                     const SizedBox(width: 12),
                     V3IconBtn(Icons.bookmark_border_rounded, onTap: onBookmarks),
-                  ]),
+                  ])),
                   const SizedBox(height: 12),
                   // خانة بحث بشكل كلود
-                  Container(
+                  V3Enter(
+                    index: 1,
+                    child: Container(
                     height: V3.h(42),
                     padding: EdgeInsets.symmetric(horizontal: V3.h(12)),
                     decoration: V3Claude.shell(radius: 21),
@@ -163,23 +167,27 @@ class V3Books extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(searchHint, style: V3.ui(12, FontWeight.w500, V3.ink3)),
                     ]),
-                  ),
+                  )),
                   const SizedBox(height: 12),
-                  V3ClaudeSeg(
+                  V3Enter(
+                    index: 2,
+                    child: V3ClaudeSeg(
                       items: const [
                         'العهد القديم',
                         'العهد الجديد',
                       ],
                       active: tab,
-                      onPick: onTab),
+                      onPick: onTab)),
                   const SizedBox(height: 14),
-                  V3LayoutBar(layout: layout, onPick: onLayout),
+                  V3Enter(
+                    index: 3,
+                    child: V3LayoutBar(layout: layout, onPick: onLayout)),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
                     V3BooksProgress(progress!),
                   ],
                   const SizedBox(height: 12),
-                  ..._booksBody(),
+                  ...v3Stagger(_booksBody(), start: 4),
                 ],
               ),
             ),

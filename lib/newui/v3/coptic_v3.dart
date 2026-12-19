@@ -26,7 +26,7 @@ class V3Synaxarium extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
                     const Spacer(),
@@ -89,7 +89,7 @@ class V3Synaxarium extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                ],
+                ]),
               ),
             ),
             const V3Nav(active: 4),
@@ -130,7 +130,7 @@ class V3Commentary extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     const Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
                     const Spacer(),
@@ -153,7 +153,7 @@ class V3Commentary extends StatelessWidget {
                           child: Text(western(author),
                               style: V3.ui(12, FontWeight.w700, V3.ink, h: 1.5)),
                         ),
-                        V3ClaudeChip(
+                        V3PlainTag(
                             arCount(segments.length, 'آية', 'آيتان', 'آيات', 'آية')),
                       ]),
                     ),
@@ -187,7 +187,7 @@ class V3Commentary extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -228,7 +228,7 @@ class V3Calendar extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -277,7 +277,7 @@ class V3Calendar extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -321,7 +321,7 @@ class V3Katameros extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -404,7 +404,7 @@ class V3Katameros extends StatelessWidget {
                       ),
                     ),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),

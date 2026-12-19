@@ -100,8 +100,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
     });
   }
 
-  void _open(int i) => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => V3DocReadPage(
+  void _open(int i) => Navigator.of(context).push(v3Route(V3DocReadPage(
           title: widget.title,
           sections: _secs,
           start: i,
@@ -631,8 +630,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                   for (var i = 0; i < widget.items.length; i++) ...[
                     V3Pressable(
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => V3DocListPage(
+                        v3Route(V3DocListPage(
                             title: widget.items[i].$1,
                             sub: widget.items[i].$2,
                             icon: widget.icon,

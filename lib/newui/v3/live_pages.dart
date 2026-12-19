@@ -61,7 +61,7 @@ import 'v3.dart';
 Future<void> _push(BuildContext context, Widget screen) async {
   await Navigator.push(
     context,
-    MaterialPageRoute(builder: (_) => screen),
+    v3Route(screen),
   );
   final s = context.findAncestorStateOfType<_V3HomePageState>();
   if (s != null && s.mounted) await s._load();
@@ -149,7 +149,7 @@ class _V3HomePageState extends State<V3HomePage> {
   /// (الدالة العامة _push مش عارفة حاجة عن حالة الرئيسية، فمكانتش بتحدّثها.)
   Future<void> _open(Widget screen) async {
     await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => screen));
+        .push(v3Route(screen));
     if (mounted) await _load();
   }
 
@@ -615,7 +615,7 @@ class V3NavRoute {
     // التابات بتتراكم على بعض من غير نهاية لو عملنا push كل مرة، والرجوع
     // بيرجع لتاب مش للرئيسية. بنرجّع للأول وبعدين نفتح التاب المطلوب.
     nav.popUntil((r) => r.isFirst);
-    nav.push(MaterialPageRoute(builder: (_) => screen));
+    nav.push(v3Route(screen));
   }
 }
 

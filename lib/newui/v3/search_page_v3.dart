@@ -219,8 +219,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                     for (final h in hits) ...[
                       V3Pressable(
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => V3ReaderPage(
+                          v3Route(V3ReaderPage(
                                 bookIndex: h.book,
                                 chapter: h.chapter,
                                 startVerse: h.verse),

@@ -491,7 +491,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   void _openHighlights() {
     Navigator.maybePop(context);
     final nav = Navigator.of(context, rootNavigator: true);
-    nav.push(MaterialPageRoute(builder: (_) => const V3Highlights()));
+    nav.push(v3Route(const V3Highlights()));
   }
 
   void _openCommentary() {

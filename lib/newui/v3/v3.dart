@@ -981,7 +981,9 @@ class V3Home extends StatelessWidget {
                 children: [
                   // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
                   // كل جزء مرن عشان مايحصلش تراكب على أي عرض شاشة.
-                  Row(children: [
+                  V3Enter(
+                    index: 0,
+                    child: Row(children: [
                     const V3Cross(size: 19),
                     const SizedBox(width: 6),
                     Text(kAppName, style: V3.ui(21, FontWeight.w800, V3.ink, h: 1.5)),
@@ -1009,15 +1011,17 @@ class V3Home extends StatelessWidget {
                     const Icon(Icons.notifications_none_rounded, size: 20, color: V3.ink2),
                     const SizedBox(width: 8),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
-                  ]),
+                  ])),
                   const SizedBox(height: 12),
                   // كارت آية اليوم
-                  Container(
+                  V3Enter(
+                    index: 1,
+                    child: Container(
                     padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
                     decoration: V3.card(strong: true),
                     child: Column(children: [
                       Row(children: [
-                        const V3ClaudeChip('مسموع', icon: Icons.graphic_eq_rounded),
+                        const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
                         const Spacer(),
                         const Icon(Icons.wb_sunny_rounded, size: 14, color: V3.cyan),
                         const SizedBox(width: 5),
@@ -1043,19 +1047,25 @@ class V3Home extends StatelessWidget {
                         onTap: onListenVerse,
                       ),
                     ]),
-                  ),
+                  )),
                   const SizedBox(height: 12),
-                  Text('أقسام التطبيق الرئيسية',
-                      style: V3.ui(15, FontWeight.w700, V3.ink)),
+                  V3Enter(
+                    index: 2,
+                    child: Text('أقسام التطبيق الرئيسية',
+                      style: V3.ui(15, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 8),
                   // الكتاب المقدس كارت كبير بعرض الشاشة، والأجبية والمنجلية جنبه تحت.
-                  V3Pressable(
+                  V3Enter(
+                    index: 3,
+                    child: V3Pressable(
                     onTap: onSection == null ? null : () => onSection!(0),
                     builder: (p) =>
                         _SectionCard(_sections[0], wide: true, pressed: p),
-                  ),
+                  )),
                   const SizedBox(height: 10),
-                  Row(children: [
+                  V3Enter(
+                    index: 4,
+                    child: Row(children: [
                     for (var c = 1; c <= 2; c++) ...[
                       Expanded(
                         child: V3Pressable(
@@ -1068,12 +1078,16 @@ class V3Home extends StatelessWidget {
                       ),
                       if (c == 1) const SizedBox(width: 10),
                     ],
-                  ]),
+                  ])),
                   const SizedBox(height: 12),
-                  Text('تابع الاستماع والقراءة',
-                      style: V3.ui(15, FontWeight.w700, V3.ink)),
+                  V3Enter(
+                    index: 5,
+                    child: Text('تابع الاستماع والقراءة',
+                      style: V3.ui(15, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 8),
-                  V3Pressable(
+                  V3Enter(
+                    index: 6,
+                    child: V3Pressable(
                     onTap: onContinue,
                     builder: (p) => Container(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -1101,7 +1115,7 @@ class V3Home extends StatelessWidget {
                       ),
                     ]),
                   ),
-                  ),
+                  )),
                 ],
               ),
             ),
@@ -1112,6 +1126,90 @@ class V3Home extends StatelessWidget {
     );
   }
 }
+
+/// وصف صغير جوه كارت: نص رمادي عادي مش شيبس بشكل زرار (ماركو ١٩/١٢).
+class V3PlainTag extends StatelessWidget {
+  final String text;
+  final IconData? icon;
+  const V3PlainTag(this.text, {super.key, this.icon});
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[
+          Icon(icon, size: V3.h(11), color: V3.ink3),
+          SizedBox(width: V3.h(3)),
+        ],
+        Text(text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: V3.ui(10, FontWeight.w500, V3.ink3)),
+      ]);
+}
+
+/// انتقال شاشة بأنيميشن: fade + انزلاق خفيف (ماركو ١٩/١٢).
+Route<T> v3Route<T>(Widget page) => PageRouteBuilder<T>(
+      transitionDuration: const Duration(milliseconds: 260),
+      reverseTransitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (_, __, ___) => page,
+      transitionsBuilder: (_, a, __, child) {
+        final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: c,
+          child: SlideTransition(
+            position: Tween(begin: const Offset(0.05, 0), end: Offset.zero)
+                .animate(c),
+            child: child,
+          ),
+        );
+      },
+    );
+
+/// دخول متتالي لعنصر: fade + انزلاق لفوق ١٠px، ٢١٠ms، ease-out،
+/// والتأخير بيتزود ٤٥ms لكل عنصر بعده (بحد أقصى ٨ عناصر).
+class V3Enter extends StatefulWidget {
+  final Widget child;
+  final int index;
+  const V3Enter({super.key, required this.child, this.index = 0});
+  @override
+  State<V3Enter> createState() => _V3EnterState();
+}
+
+class _V3EnterState extends State<V3Enter>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 210));
+  late final Animation<double> _a =
+      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    final delay = widget.index.clamp(0, 8) * 45;
+    Future<void>.delayed(Duration(milliseconds: delay), () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _a,
+        builder: (_, child) => Opacity(
+          opacity: _a.value,
+          child: Transform.translate(
+              offset: Offset(0, (1 - _a.value) * 10), child: child),
+        ),
+        child: widget.child,
+      );
+}
+
+/// يلف قايمة عناصر بدخول متتالي.
+List<Widget> v3Stagger(List<Widget> items, {int start = 0}) =>
+    [for (var i = 0; i < items.length; i++) V3Enter(index: start + i, child: items[i])];
 
 /// أيقونة من غير دايرة وراها (ماركو ١٩/١٢): الأيقونة نفسها هي الشكل الوحيد،
 /// والمساحة اللي كانت للدايرة بتفضل محفوظة عشان الصفوف ما تتزحلقش.
@@ -1174,17 +1272,8 @@ class _SectionCard extends StatelessWidget {
       : Icon(s.$1!, size: size, color: V3.cyan);
 
   /// شيب صغير (مسموع/نصي) على قد سطر الاسم.
-  Widget _miniChip(bool sound) => Container(
-        padding: EdgeInsets.symmetric(horizontal: V3.h(6), vertical: V3.h(0.5)),
-        decoration: V3Claude.shell(radius: 20),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(sound ? Icons.graphic_eq_rounded : Icons.text_fields_rounded,
-              size: V3.h(9), color: V3.ink2),
-          SizedBox(width: V3.h(2.5)),
-          Text(sound ? 'مسموع' : 'نصي',
-              style: V3.ui(8.5, FontWeight.w600, V3.ink)),
-        ]),
-      );
+  Widget _miniChip(bool sound) => V3PlainTag(sound ? 'مسموع' : 'نصي',
+      icon: sound ? Icons.graphic_eq_rounded : Icons.text_fields_rounded);
 
   @override
   Widget build(BuildContext context) {

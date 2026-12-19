@@ -30,7 +30,7 @@ class V3Bookmarks extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -94,7 +94,7 @@ class V3Bookmarks extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                     ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -159,7 +159,7 @@ class V3Stats extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -213,7 +213,7 @@ class V3Stats extends StatelessWidget {
                           style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                     ]),
                   ),
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -250,7 +250,7 @@ class V3Plan extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -294,14 +294,14 @@ class V3Plan extends StatelessWidget {
                             onTap: onItem == null ? null : () => onItem!(pi),
                           ),
                           const SizedBox(width: 8),
-                          V3ClaudeChip(arCount(p.$3, 'يوم واحد', 'يومان', 'أيام', 'يومًا')),
+                          V3PlainTag(arCount(p.$3, 'يوم واحد', 'يومان', 'أيام', 'يومًا')),
                         ]),
                       ]),
                     );
                     }),
                     const SizedBox(height: 10),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),

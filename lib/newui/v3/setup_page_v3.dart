@@ -6,6 +6,7 @@ import '../../screens/reader_screen.dart';
 import '../../tracks.dart';
 import '../sheets.dart';
 import 'setup_v3.dart';
+import 'v3.dart' show v3Route;
 
 /// إعداد القراءة بالشكل الجديد، موصول بالحالة الحقيقية: الخلفية والصوت
 /// المحيط وحجم الخط بيفتحوا نفس الشيتات بتاعة التطبيق (NxBackgroundSheet /
@@ -82,8 +83,7 @@ class V3SetupPage extends StatelessWidget {
     }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => ReaderScreen(
+      v3Route(ReaderScreen(
           bookIndex: i,
           chapter: track?.chapter ?? 1,
           track: track,

@@ -58,7 +58,7 @@ class V3Readings extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     Expanded(
@@ -152,7 +152,7 @@ class V3Readings extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),

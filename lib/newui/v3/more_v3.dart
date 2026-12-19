@@ -76,7 +76,7 @@ class V3Mangalia extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -133,7 +133,7 @@ class V3Mangalia extends StatelessWidget {
                     ]),
                     const SizedBox(height: 10),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -208,7 +208,7 @@ class V3More extends StatelessWidget {
           ),
           if (badge != null) ...[
             const SizedBox(width: 8),
-            V3ClaudeChip(badge),
+            V3PlainTag(badge),
           ],
           const SizedBox(width: 8),
           const Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
@@ -232,7 +232,7 @@ class V3More extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     const Spacer(),
                     const V3PillHead(title: 'المزيد', sub: 'كل الأقسام'),
@@ -253,7 +253,7 @@ class V3More extends StatelessWidget {
                             : null),
                   _head('التطبيق'),
                   for (final r in _app) _row(context, r),
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -537,7 +537,7 @@ class V3Settings extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -715,7 +715,7 @@ class V3Settings extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(children: [
                       Expanded(child: Text('قارئ الإصحاحات', style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-                      const V3ClaudeChip('الترجمة العربية الجديدة'),
+                      const V3PlainTag('الترجمة العربية الجديدة'),
                     ]),
                   ]),
                   _group('عن التطبيق', [
@@ -744,7 +744,7 @@ class V3Settings extends StatelessWidget {
                       ]),
                     ),
                   ]),
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
@@ -780,7 +780,7 @@ class V3About extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -816,7 +816,7 @@ class V3About extends StatelessWidget {
                           style: V3.ui(10.5, FontWeight.w500, V3.ink3, h: 1.7)),
                     ]),
                   ),
-                ],
+                ]),
               ),
             ),
             V3Nav(active: navActive, onPick: onNav),
