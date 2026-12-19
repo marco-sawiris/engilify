@@ -144,15 +144,9 @@ class V3Commentary extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3.card(strong: true),
                       child: Row(children: [
-                        Container(
-                          width: 34,
-                          height: V3.h(34),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(11),
-                            color: V3.cyan.withValues(alpha: 0.10),
-                            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                          ),
-                          child: const Icon(Icons.menu_book_rounded, size: 17, color: V3.cyan),
+                        V3BareIcon(
+                          box: 34,
+                          child: Icon(Icons.menu_book_rounded, size: V3.h(24), color: V3.cyan),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

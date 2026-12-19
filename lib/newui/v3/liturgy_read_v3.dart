@@ -141,16 +141,9 @@ class _V3DocListPageState extends State<V3DocListPage> {
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
-                      Container(
-                        width: 38,
-                        height: V3.h(38),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: V3.cyan.withValues(alpha: 0.12),
-                          border:
-                              Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-                        ),
-                        child: Icon(widget.icon, size: 19, color: V3.cyan),
+                      V3BareIcon(
+                        box: 38,
+                        child: Icon(widget.icon, size: V3.h(27), color: V3.cyan),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -614,17 +607,9 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
-                      Container(
-                        width: 38,
-                        height: V3.h(38),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: V3.cyan.withValues(alpha: 0.12),
-                          border:
-                              Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-                        ),
-                        child: Icon(widget.icon,
-                            size: 19, color: V3.cyan),
+                      V3BareIcon(
+                        box: 38,
+                        child: Icon(widget.icon, size: V3.h(27), color: V3.cyan),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

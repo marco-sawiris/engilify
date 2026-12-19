@@ -160,15 +160,9 @@ class V3Module extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     decoration: V3.card(strong: true),
                     child: Row(children: [
-                      Container(
-                        width: 38,
-                        height: V3.h(38),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: V3.cyan.withValues(alpha: 0.12),
-                          border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-                        ),
-                        child: Icon(icon, size: 19, color: V3.cyan),
+                      V3BareIcon(
+                        box: 38,
+                        child: Icon(icon, size: V3.h(27), color: V3.cyan),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -298,15 +292,9 @@ class V3Psalmody extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
-                        Container(
-                          width: 34,
-                          height: V3.h(34),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(11),
-                            color: V3.cyan.withValues(alpha: 0.10),
-                            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                          ),
-                          child: Icon(c.$3, size: 17, color: V3.cyan),
+                        V3BareIcon(
+                          box: 34,
+                          child: Icon(c.$3, size: V3.h(24), color: V3.cyan),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

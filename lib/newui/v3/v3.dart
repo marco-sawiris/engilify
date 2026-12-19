@@ -954,9 +954,10 @@ class V3Home extends StatelessWidget {
 
   // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
   // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
-  static const _sections = <(IconData, String, String, bool)>[
+  static const _sections = <(IconData?, String, String, bool)>[
     (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
-    (Icons.wine_bar_rounded, 'الأجبية', 'صلوات السواعي · بالصوت', true),
+    // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
+    (null, 'الأجبية', 'صلوات السواعي · بالصوت', true),
     (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
   ];
 
@@ -1107,8 +1108,58 @@ class V3Home extends StatelessWidget {
   }
 }
 
+/// أيقونة من غير دايرة وراها (ماركو ١٩/١٢): الأيقونة نفسها هي الشكل الوحيد،
+/// والمساحة اللي كانت للدايرة بتفضل محفوظة عشان الصفوف ما تتزحلقش.
+class V3BareIcon extends StatelessWidget {
+  final Widget child;
+  final double box;
+  const V3BareIcon({super.key, required this.child, this.box = 34});
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: box, height: V3.h(box), child: Center(child: child));
+}
+
+/// أيقونة الأجبية: كتاب صلوات مقفول وعليه صليب (ماركو ١٩/١٢) — مش كاس،
+/// ومختلفة عن أيقونة الكتاب المقدس (كتاب مفتوح).
+class V3PrayerBook extends StatelessWidget {
+  final double size;
+  final Color color;
+  const V3PrayerBook({super.key, this.size = 24, this.color = V3.cyan});
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: Size.square(size),
+        painter: _PrayerBookPainter(color),
+      );
+}
+
+class _PrayerBookPainter extends CustomPainter {
+  final Color color;
+  const _PrayerBookPainter(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final fill = Paint()..color = color;
+    final cut = Paint()..blendMode = BlendMode.clear;
+    RRect r(double l, double t, double rr, double b, double rad) =>
+        RRect.fromRectAndRadius(
+            Rect.fromLTRB(s * l, s * t, s * rr, s * b), Radius.circular(s * rad));
+    canvas.saveLayer(Rect.fromLTWH(0, 0, s, s), Paint());
+    // الغلاف
+    canvas.drawRRect(r(0.17, 0.05, 0.83, 0.95, 0.09), fill);
+    // فاصل الكعب على اليمين
+    canvas.drawRRect(r(0.735, 0.10, 0.775, 0.90, 0.02), cut);
+    // الصليب على الغلاف
+    canvas.drawRRect(r(0.405, 0.20, 0.495, 0.80, 0.03), cut);
+    canvas.drawRRect(r(0.30, 0.34, 0.60, 0.43, 0.03), cut);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PrayerBookPainter old) => old.color != color;
+}
+
 class _SectionCard extends StatelessWidget {
-  final (IconData, String, String, bool) s;
+  final (IconData?, String, String, bool) s;
   final bool wide;
   final bool pressed;
   const _SectionCard(this.s, {this.wide = false, this.pressed = false});
@@ -1121,15 +1172,11 @@ class _SectionCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: V3.h(14), horizontal: V3.h(14)),
         decoration: V3Claude.shell(radius: 20, pressed: pressed),
         child: Row(children: [
-          Container(
-            width: V3.h(46),
-            height: V3.h(46),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: V3.cyan.withValues(alpha: 0.10),
-              border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-            ),
-            child: Icon(s.$1, size: V3.h(24), color: V3.cyan),
+          V3BareIcon(
+            box: 46,
+            child: s.$1 == null
+                  ? V3PrayerBook(size: V3.h(44))
+                  : Icon(s.$1!, size: V3.h(44), color: V3.cyan),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1158,15 +1205,11 @@ class _SectionCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-        Container(
-          width: V3.h(34),
-          height: V3.h(34),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-            color: V3.cyan.withValues(alpha: 0.10),
-            border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-          ),
-          child: Icon(s.$1, size: V3.h(19), color: V3.cyan),
+        V3BareIcon(
+          box: 34,
+          child: s.$1 == null
+                ? V3PrayerBook(size: V3.h(33))
+                : Icon(s.$1!, size: V3.h(33), color: V3.cyan),
         ),
         const SizedBox(height: 6),
         Text(western(s.$2), style: V3.ui(13.5, FontWeight.w700, V3.ink)),

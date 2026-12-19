@@ -174,15 +174,9 @@ class V3Setup extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: V3Claude.row(radius: 14),
           child: Row(children: [
-            Container(
-              width: 32,
-              height: V3.h(32),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: V3.cyan.withValues(alpha: 0.10),
-                border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-              ),
-              child: Icon(icon, size: 17, color: V3.cyan),
+            V3BareIcon(
+              box: 32,
+              child: Icon(icon, size: V3.h(23), color: V3.cyan),
             ),
             const SizedBox(width: 10),
             Text(title, style: V3.ui(13, FontWeight.w600, V3.ink)),

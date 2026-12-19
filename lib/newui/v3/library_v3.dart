@@ -76,15 +76,9 @@ class V3Bookmarks extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                         decoration: V3Claude.row(radius: 16, pressed: p),
                         child: Row(children: [
-                          Container(
-                            width: 34,
-                            height: V3.h(34),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(11),
-                              color: V3.cyan.withValues(alpha: 0.10),
-                              border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                            ),
-                            child: const Icon(Icons.bookmark_rounded, size: 17, color: V3.cyan),
+                          V3BareIcon(
+                            box: 34,
+                            child: Icon(Icons.bookmark_rounded, size: V3.h(24), color: V3.cyan),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -140,15 +134,9 @@ class V3Stats extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: V3.card(radius: 18),
           child: Column(children: [
-            Container(
-              width: 34,
-              height: V3.h(34),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(11),
-                color: V3.cyan.withValues(alpha: 0.10),
-                border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-              ),
-              child: Icon(icon, size: 18, color: V3.cyan),
+            V3BareIcon(
+              box: 34,
+              child: Icon(icon, size: V3.h(24), color: V3.cyan),
             ),
             const SizedBox(height: 8),
             Text(isolateDigits(value), style: V3.ui(17, FontWeight.w800, V3.ink)),
@@ -284,16 +272,9 @@ class V3Plan extends StatelessWidget {
                       decoration: V3Claude.shell(radius: 18),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          Container(
-                            width: 34,
-                            height: V3.h(34),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(11),
-                              color: V3.cyan.withValues(alpha: 0.10),
-                              border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                            ),
-                            child: const Icon(Icons.event_available_rounded,
-                                size: 18, color: V3.cyan),
+                          V3BareIcon(
+                            box: 34,
+                            child: Icon(Icons.event_available_rounded, size: V3.h(24), color: V3.cyan),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

@@ -21,15 +21,9 @@ class _MangaliaBlock extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(V3.h(11), V3.h(10), V3.h(11), V3.h(10)),
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: V3.h(30),
-          height: V3.h(30),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: V3.cyan.withValues(alpha: 0.10),
-            border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-          ),
-          child: Icon(r.$1, size: V3.h(16), color: V3.cyan),
+        V3BareIcon(
+          box: 30,
+          child: Icon(r.$1, size: V3.h(22), color: V3.cyan),
         ),
         const Spacer(),
         Text(western(r.$2),
@@ -96,16 +90,9 @@ class V3Mangalia extends StatelessWidget {
                     padding: EdgeInsets.all(V3.h(12)),
                     decoration: V3.card(strong: true),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Container(
-                        width: V3.h(40),
-                        height: V3.h(40),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(13),
-                          color: V3.cyan.withValues(alpha: 0.10),
-                          border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                        ),
-                        child: Icon(Icons.library_books_rounded,
-                            size: V3.h(20), color: V3.cyan),
+                      V3BareIcon(
+                        box: 40,
+                        child: Icon(Icons.library_books_rounded, size: V3.h(28), color: V3.cyan),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -204,15 +191,9 @@ class V3More extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: V3Claude.shell(radius: 16, pressed: pressed),
         child: Row(children: [
-          Container(
-            width: 34,
-            height: V3.h(34),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
-              color: V3.cyan.withValues(alpha: 0.10),
-              border: Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-            ),
-            child: Icon(r.$1, size: 18, color: V3.cyan),
+          V3BareIcon(
+            box: 34,
+            child: Icon(r.$1, size: V3.h(24), color: V3.cyan),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -741,17 +722,9 @@ class V3Settings extends StatelessWidget {
                     V3Pressable(
                       onTap: onAbout,
                       builder: (p) => Row(children: [
-                        Container(
-                          width: 30,
-                          height: V3.h(30),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: V3.cyan.withValues(alpha: 0.10),
-                            border:
-                                Border.all(color: V3.cyan.withValues(alpha: 0.40)),
-                          ),
-                          child: const Icon(Icons.info_outline_rounded,
-                              size: 16, color: V3.cyan),
+                        V3BareIcon(
+                          box: 30,
+                          child: Icon(Icons.info_outline_rounded, size: V3.h(22), color: V3.cyan),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
