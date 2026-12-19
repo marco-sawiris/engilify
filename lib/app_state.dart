@@ -258,7 +258,7 @@ class AppState {
   /// شكل قائمة الأسفار: 'list' (الحالي) أو 'grid' (شبكة اختصار واسم).
   /// طريقة القفز بين أجزاء الصلاة: 'fab' (زر عايم بقايمة) أو 'chips' (شريط أجزاء ثابت فوق).
   static final partNav = ValueNotifier<String>('fab');
-  static final booksLayout = ValueNotifier<String>('list');
+  static final booksLayout = ValueNotifier<String>('squares');
 
   /// شكل اسم السفر على كروت الكتاب المقدس: 'full' الاسم الكامل
   /// («سفر صموئيل الأول»)، 'short' الاسم المختصر («صموئيل الأول»).
@@ -327,7 +327,7 @@ class AppState {
     fontWeightStep.value = prefs.getInt('font_weight_grade') ?? 0;
     fontFamily.value = prefs.getString('font_family') ?? 'amiri';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
-    booksLayout.value = prefs.getString('books_layout') ?? 'list';
+    booksLayout.value = prefs.getString('books_layout') ?? 'squares';
     bookNameStyle.value = prefs.getString('book_name_style') ?? 'full';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];

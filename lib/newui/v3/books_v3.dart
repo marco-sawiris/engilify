@@ -43,6 +43,39 @@ class V3ReadProgress {
   }
 }
 
+/// اختصارات الأسفار — من جدول ماركو (١٩/١٢) حرفيًا، والسبعة الزيادة
+/// اختصارات مقترحة بنفس الأسلوب (مستنية موافقته).
+const Map<String, String> kBookAbbr = {
+  // العهد القديم
+  'التكوين': 'تك', 'الخروج': 'خر', 'اللاويين': 'لا', 'العدد': 'عد',
+  'التثنية': 'تث', 'يشوع': 'يش', 'القضاة': 'قض', 'راعوث': 'را',
+  'صموئيل الأول': '1صم', 'صموئيل الثاني': '2صم',
+  'الملوك الأول': '1مل', 'الملوك الثاني': '2مل',
+  'أخبار الأيام الأول': '1أخ', 'أخبار الأيام الثاني': '2أخ',
+  'عزرا': 'عز', 'نحميا': 'نح', 'أستير': 'أس', 'أيوب': 'أي',
+  'المزامير': 'مز', 'الأمثال': 'أم', 'الجامعة': 'جا',
+  'نشيد الأنشاد': 'نش', 'إشعياء': 'إش', 'إرميا': 'إر',
+  'مراثي إرميا': 'مرا', 'حزقيال': 'حز', 'دانيال': 'دا',
+  'هوشع': 'هو', 'يوئيل': 'يؤ', 'عاموس': 'عا', 'عوبديا': 'عو',
+  'يونان': 'يون', 'ميخا': 'مي', 'ناحوم': 'نا', 'حبقوق': 'حب',
+  'صفنيا': 'صف', 'حجي': 'حج', 'زكريا': 'زك', 'ملاخي': 'ملا',
+  // العهد الجديد
+  'متى': 'مت', 'مرقس': 'مر', 'لوقا': 'لو', 'يوحنا': 'يو',
+  'أعمال الرسل': 'أع', 'رومية': 'رو',
+  'كورنثوس الأولى': '1كو', 'كورنثوس الثانية': '2كو',
+  'غلاطية': 'غلا', 'أفسس': 'أف', 'فيلبي': 'في', 'كولوسي': 'كو',
+  'تسالونيكي الأولى': '1تس', 'تسالونيكي الثانية': '2تس',
+  'تيموثاوس الأولى': '1تي', 'تيموثاوس الثانية': '2تي',
+  'تيطس': 'تي', 'فليمون': 'فل', 'العبرانيين': 'عب', 'يعقوب': 'يع',
+  'بطرس الأولى': '1بط', 'بطرس الثانية': '2بط',
+  'يوحنا الأولى': '1يو', 'يوحنا الثانية': '2يو', 'يوحنا الثالثة': '3يو',
+  'يهوذا': 'يه', 'رؤيا يوحنا': 'رؤ',
+  // الأسفار القانونية الثانية (مش في جدول ماركو — مقترحات)
+  'طوبيا': 'طو', 'يهوديت': 'يهد', 'الحكمة': 'حك',
+  'يشوع بن سيراخ': 'سي', 'باروخ': 'با',
+  'المكابيين الأول': '1مك', 'المكابيين الثاني': '2مك',
+};
+
 class V3Books extends StatelessWidget {
   final String title;
   final String sub;
@@ -577,6 +610,7 @@ class _BookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (cols >= 4) return _square();
     final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
     final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
     final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
@@ -648,6 +682,56 @@ class _BookTile extends StatelessWidget {
                   ]),
             ),
           ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// مربع السفر في وضع الشبكة (٤ في الصف): الاختصار كبير والاسم الكامل تحته
+/// صغير رمادي. الاسم مايتقصّش ولا بيتشال — بيلفّ سطرين، ولو لسه طويل بيصغر
+/// عشان يدخل، مش بيتقطع.
+extension _BookSquare on _BookTile {
+  Widget _square() {
+    final abbr = kBookAbbr[b.$1] ??
+        b.$1.substring(0, b.$1.length >= 2 ? 2 : b.$1.length);
+    return Container(
+      decoration: V3Claude.shell(radius: 16, pressed: pressed),
+      clipBehavior: Clip.antiAlias,
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Stack(fit: StackFit.expand, children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(6, 8, 6, read > 0 ? 10 : 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(abbr,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: V3.ui(19, FontWeight.w800,
+                        read > 0 ? V3.cyan : V3.ink, h: 1.1)),
+                const SizedBox(height: 5),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(b.$1,
+                        maxLines: 2,
+                        softWrap: true,
+                        textAlign: TextAlign.center,
+                        style: V3.ui(8.5, FontWeight.w600, V3.ink3, h: 1.25)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (read > 0)
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 6,
+              child: V3BookProgress(read: read, total: b.$2),
+            ),
         ]),
       ),
     );
