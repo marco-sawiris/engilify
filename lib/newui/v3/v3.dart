@@ -734,10 +734,11 @@ class V3Nav extends StatelessWidget {
   final ValueChanged<int>? onPick;
   const V3Nav({super.key, this.active = 0, this.onPick});
 
-  static const _items = <(IconData, String)>[
+  // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
+  static const _items = <(IconData?, String)>[
     (Icons.home_rounded, 'الرئيسية'),
     (Icons.menu_book_rounded, 'الكتاب'),
-    (Icons.wine_bar_rounded, 'الأجبية'),
+    (null, 'الأجبية'),
     (Icons.auto_stories_rounded, 'القراءات'),
     (Icons.more_horiz_rounded, 'المزيد'),
   ];
@@ -832,8 +833,12 @@ class V3Nav extends StatelessWidget {
                       const SizedBox(height: 10),
                       // التاب النشط أبيض مش أزرق (ماركو ١٧/١٢: مش بيحب
                       // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
-                      Icon(_items[i].$1,
-                          size: 21, color: i == active ? V3.ink : V3.ink3),
+                      if (_items[i].$1 == null)
+                        V3PrayerBook(
+                            size: 21, color: i == active ? V3.ink : V3.ink3)
+                      else
+                        Icon(_items[i].$1!,
+                            size: 21, color: i == active ? V3.ink : V3.ink3),
                       const SizedBox(height: 3),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
