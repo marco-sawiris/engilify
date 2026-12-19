@@ -1168,6 +1168,24 @@ class _SectionCard extends StatelessWidget {
   final bool wide;
   final bool pressed;
   const _SectionCard(this.s, {this.wide = false, this.pressed = false});
+
+  Widget _glyph(double size) => s.$1 == null
+      ? V3PrayerBook(size: size, color: V3.cyan)
+      : Icon(s.$1!, size: size, color: V3.cyan);
+
+  /// شيب صغير (مسموع/نصي) على قد سطر الاسم.
+  Widget _miniChip(bool sound) => Container(
+        padding: EdgeInsets.symmetric(horizontal: V3.h(6), vertical: V3.h(0.5)),
+        decoration: V3Claude.shell(radius: 20),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(sound ? Icons.graphic_eq_rounded : Icons.text_fields_rounded,
+              size: V3.h(9), color: V3.ink2),
+          SizedBox(width: V3.h(2.5)),
+          Text(sound ? 'مسموع' : 'نصي',
+              style: V3.ui(8.5, FontWeight.w600, V3.ink)),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     if (wide) {
@@ -1180,8 +1198,8 @@ class _SectionCard extends StatelessWidget {
           V3BareIcon(
             box: 46,
             child: s.$1 == null
-                  ? V3PrayerBook(size: V3.h(44))
-                  : Icon(s.$1!, size: V3.h(44), color: V3.cyan),
+                  ? V3PrayerBook(size: V3.h(42))
+                  : Icon(s.$1!, size: V3.h(42), color: V3.cyan),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1201,28 +1219,37 @@ class _SectionCard extends StatelessWidget {
         ]),
       );
     }
+    // نفس تركيب الكارت الكبير بالظبط (ماركو ١٩/١٢): أيقونة على جنب،
+    // والاسم والوصف جنبها، والشيب في سطر الاسم عشان مايزوّدش ارتفاع الكارت.
     return Container(
-      // الكارتين اللي تحت بنفس المقاس بالظبط.
-      height: V3.h(150),
-      padding: EdgeInsets.symmetric(vertical: V3.h(12), horizontal: V3.h(12)),
+      height: V3.h(78),
+      padding: EdgeInsets.symmetric(vertical: V3.h(10), horizontal: V3.h(11)),
       decoration: V3Claude.shell(radius: 18, pressed: pressed),
-      child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-        V3BareIcon(
-          box: 34,
-          child: s.$1 == null
-                ? V3PrayerBook(size: V3.h(33))
-                : Icon(s.$1!, size: V3.h(33), color: V3.cyan),
+      child: Row(children: [
+        _glyph(V3.h(34)),
+        SizedBox(width: V3.h(10)),
+        Expanded(
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Flexible(
+                    child: Text(western(s.$2),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: V3.ui(13, FontWeight.w700, V3.ink)),
+                  ),
+                  const SizedBox(width: 5),
+                  _miniChip(s.$4),
+                ]),
+                const SizedBox(height: 3),
+                Text(western(s.$3),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(10, FontWeight.w500, V3.ink3)),
+              ]),
         ),
-        const SizedBox(height: 6),
-        Text(western(s.$2), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
-        const SizedBox(height: 2),
-        Text(western(s.$3), style: V3.ui(10, FontWeight.w500, V3.ink3), textAlign: TextAlign.center),
-        const SizedBox(height: 6),
-        V3ClaudeChip(s.$4 ? 'مسموع' : 'نصي',
-            icon: s.$4 ? Icons.graphic_eq_rounded : Icons.text_fields_rounded),
       ]),
     );
   }
