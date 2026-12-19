@@ -180,6 +180,25 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
         ));
 
 // ── الأصوات المحيطة ──────────────────────────────────────────────────────
+/// أيقونة لكل صوت محيط — كل صوت له أيقونة مختلفة، بنفس العائلة والوزن.
+IconData ambientIcon(String id) => switch (id) {
+      'rain' => Icons.water_drop_rounded,
+      'rain_after' => Icons.grass_rounded,
+      'storm' => Icons.thunderstorm_rounded,
+      'thunder' => Icons.bolt_rounded,
+      'wind' => Icons.air_rounded,
+      'stream' => Icons.waves_rounded,
+      'lake' => Icons.water_rounded,
+      'birds' => Icons.flutter_dash,
+      'forest' => Icons.forest_rounded,
+      'crickets' => Icons.bug_report_rounded,
+      'night' => Icons.nightlight_round,
+      'fire' => Icons.local_fire_department_rounded,
+      'sea' => Icons.tsunami_rounded,
+      'train' => Icons.train_rounded,
+      _ => Icons.graphic_eq_rounded,
+    };
+
 Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
     context,
     (ctx) => AnimatedBuilder(
@@ -245,7 +264,7 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
                   ),
                   for (final a in items)
                     block(
-                      icon: Icons.graphic_eq_rounded,
+                      icon: ambientIcon(a.id),
                       label: a.label,
                       on: active == a.id,
                       onTap: () {
@@ -258,45 +277,44 @@ Future<void> showV3AmbientSheet(BuildContext context) => nxShowSettingsSheet(
               const SizedBox(height: 16),
               _label('مستوى الصوت'),
               const SizedBox(height: 6),
+              // سلايدر بيتسحب بالإيد، والنسبة بتتغيّر وتظهر معاه وهو بيسحب.
               Row(children: [
-                V3Pressable(
-                  onTap: () {
-                    final v = (AppState.ambientVolume.value - 0.15).clamp(0.0, 1.0);
-                    AppState.setVolume(v);
-                    AmbientEngine.instance.setVolume(v);
-                  },
-                  builder: (pressed) => Container(
-                    width: 46,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
-                    child: const Icon(Icons.remove_rounded, size: 18, color: V3.ink),
-                  ),
-                ),
-                const SizedBox(width: 10),
                 Expanded(
-                  child: Container(
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: V3Claude.row(radius: 19),
-                    child: Text('${(AppState.ambientVolume.value * 100).round()}%',
-                        style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
+                  child: SliderTheme(
+                    data: SliderThemeData(
+                      trackHeight: 4,
+                      activeTrackColor: V3.cyan,
+                      inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+                      thumbColor: V3.cyan,
+                      overlayColor: V3.cyan.withValues(alpha: 0.12),
+                      thumbShape:
+                          const RoundSliderThumbShape(enabledThumbRadius: 8),
+                      overlayShape:
+                          const RoundSliderOverlayShape(overlayRadius: 16),
+                    ),
+                    child: Slider(
+                      value: AppState.ambientVolume.value.clamp(0.0, 1.0),
+                      min: 0,
+                      max: 1,
+                      divisions: 20,
+                      label:
+                          '${(AppState.ambientVolume.value * 100).round()}%',
+                      onChanged: (v) {
+                        AppState.setVolume(v);
+                        AmbientEngine.instance.setVolume(v);
+                      },
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                V3Pressable(
-                  onTap: () {
-                    final v = (AppState.ambientVolume.value + 0.15).clamp(0.0, 1.0);
-                    AppState.setVolume(v);
-                    AmbientEngine.instance.setVolume(v);
-                  },
-                  builder: (pressed) => Container(
-                    width: 46,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
-                    child: const Icon(Icons.add_rounded, size: 18, color: V3.ink),
-                  ),
+                const SizedBox(width: 6),
+                Container(
+                  width: V3.h(58),
+                  height: V3.h(34),
+                  alignment: Alignment.center,
+                  decoration: V3Claude.row(radius: 17),
+                  child: Text(
+                      '${(AppState.ambientVolume.value * 100).round()}%',
+                      style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
                 ),
               ]),
               const SizedBox(height: 10),
