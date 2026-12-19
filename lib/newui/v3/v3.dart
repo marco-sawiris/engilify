@@ -1199,10 +1199,10 @@ class V3Switch extends StatelessWidget {
         height: 26,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: on ? V3.cyan.withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.06),
+          // مسار سماوي واضح لما يبقى شغال، ورمادي لما يقف (ماركو ١٩/١٢).
+          color: on ? V3.cyan : Colors.white.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(
-              color: on ? V3.cyan.withValues(alpha: 0.75) : V3.cardLine),
+          border: Border.all(color: on ? V3.cyan : V3.cardLine),
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 160),
@@ -1212,7 +1212,7 @@ class V3Switch extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(
-              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.55),
+              color: on ? Colors.white : Colors.white.withValues(alpha: 0.55),
               shape: BoxShape.circle,
             ),
           ),

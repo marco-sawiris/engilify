@@ -530,8 +530,14 @@ class V3Settings extends StatelessWidget {
             decoration: V3Claude.shell(radius: 16, pressed: p),
             child: Row(children: [
               Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-              // ON / OFF (ماركو ١٩/١٢) بدل «مفعّل / مقفول».
-              V3ClaudeChip(v ? 'ON' : 'OFF', on: v),
+              // سويتش بيتزحلق ON/OFF (ماركو ١٩/١٢) — نفس سويتش التطبيق،
+              // مسار سماوي لما يبقى شغال ورمادي لما يقف.
+              V3Switch(
+                on: v,
+                onTap: onToggle == null || key == null
+                    ? null
+                    : () => onToggle!(key, !v),
+              ),
             ]),
           ),
         ),
