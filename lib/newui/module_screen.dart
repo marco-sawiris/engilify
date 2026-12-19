@@ -365,8 +365,9 @@ class _CategoryHeading extends StatelessWidget {
           ),
         ),
       ),
-      Nx.digits(
-        '$count',
+      // الرقم لوحده كان بيتقري كأنه ترقيم قسم (١، ٣، ٣) — بقى عدد واضح.
+      Text(
+        arCount(count, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
         style: Nx.uiSmall.copyWith(fontSize: 11, color: Nx.ink45),
       ),
     ],

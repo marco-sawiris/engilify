@@ -62,9 +62,9 @@ class NxGlassSheet extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: 0.13),
-                      Colors.white.withValues(alpha: 0.07),
-                      Colors.white.withValues(alpha: 0.03),
+                      Colors.white.withValues(alpha: 0.22),
+                      Colors.white.withValues(alpha: 0.15),
+                      Colors.white.withValues(alpha: 0.09),
                     ],
                     stops: const [0.0, 0.45, 1.0],
                   ),
