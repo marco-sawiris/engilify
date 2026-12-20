@@ -973,6 +973,52 @@ class V3Nav extends StatelessWidget {
         radius: 26,
         height: V3.h(80),
         child: Stack(children: [
+        // سبوت لايت: نور بينزل من فوق على التاب النشط وبيتلاشى عند الليبل،
+        // من غير أي إطار أو صندوق حوالين التاب (ماركو ٢٠/١٢).
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional(
+                  _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
+                  0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _items.length,
+                // ShaderMask بيدوّب الجناب يمين وشمال عشان مايبقاش فيه
+                // خط رأسي حاد على حافة العمود.
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => LinearGradient(
+                    begin: Alignment.centerRight,
+                    end: Alignment.centerLeft,
+                    colors: [
+                      Colors.transparent,
+                      V3.veil(1),
+                      V3.veil(1),
+                      Colors.transparent
+                    ],
+                    stops: const [0.0, 0.28, 0.72, 1.0],
+                  ).createShader(r),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -1),
+                        radius: 1.15,
+                        colors: [
+                          V3.cyan.withValues(alpha: 0.30),
+                          V3.cyan.withValues(alpha: 0.08),
+                          V3.cyan.withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.0, 0.55, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         // شرطة التاب المختار بترجع، بس بعيدة عن الأيقونة بمسافة باينة
         // (ماركو ٢٠/١٢: كانت لامسة الأيقونة).
         Positioned(
@@ -1033,9 +1079,11 @@ class V3Nav extends StatelessWidget {
                       // التاب النشط أبيض مش أزرق (ماركو ١٧/١٢: مش بيحب
                       // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
                       if (_items[i].$1 == null)
-                        V3PrayerBook(size: 21, color: V3.ink)
+                        V3PrayerBook(
+                            size: 21, color: i == active ? V3.cyan : V3.ink)
                       else
-                        Icon(_items[i].$1!, size: 21, color: V3.ink),
+                        Icon(_items[i].$1!,
+                            size: 21, color: i == active ? V3.cyan : V3.ink),
                       const SizedBox(height: 3),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -1047,7 +1095,7 @@ class V3Nav extends StatelessWidget {
                               style: V3.ui(
                                   8.5,
                                   i == active ? FontWeight.w700 : FontWeight.w500,
-                                  V3.ink)),
+                                  i == active ? V3.cyan : V3.ink)),
                         ),
                       ),
                     ],
