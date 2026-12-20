@@ -802,9 +802,10 @@ class _BookTile extends StatelessWidget {
 /// والاسم وعدد الإصحاحات فوقها (ماركو ١١–١٢/١٢، ورجّعها ٢٠/١٢).
 extension _BookSquare on _BookTile {
   Widget _square() {
-    return V3GlassBox(
-      decoration: V3Claude.shell(radius: 16, pressed: pressed),
-      clipBehavior: Clip.antiAlias,
+    // من غير طبقة الزجاج البيضا فوق الصورة خالص (ماركو ٢٠/١٢: «بياض كتير
+    // على الصور») — قص دايرة بس، وألوان الصورة زي ما هي.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
       child: AspectRatio(
         aspectRatio: 1,
         child: Stack(fit: StackFit.expand, children: [
@@ -834,6 +835,8 @@ extension _BookSquare on _BookTile {
               ),
             ),
           ),
+          // إحساس اللمس: تغميق خفيف بس، مش فلتر أبيض.
+          if (pressed) const ColoredBox(color: Color(0x1F000000)),
           Positioned(
             left: 4,
             right: 4,

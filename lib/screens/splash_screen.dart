@@ -52,13 +52,11 @@ class SplashScreen extends StatelessWidget {
         SafeArea(
           child: Column(children: [
             const Spacer(flex: 100),
-            // كل حالة التحميل (الاسم والوصف والعداد) على كارت زجاج واحد.
+            // الاسم والوصف والعداد على الصورة نفسها من غير أي كارت زجاج
+            // حواليهم (ماركو ٢٠/١٢).
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 26),
-              child: V3GlassBox(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                decoration: V3Claude.shell(radius: 26),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Engilify',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -70,7 +68,7 @@ class SplashScreen extends StatelessWidget {
             const SizedBox(height: 10),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 32),
-              child: Text('كل ما يجمعك بالكتاب المقدس،\nفي مكان واحد',
+              child: Text('كل ما يجمعك بالكتاب المقدس\nفي مكان واحد',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       color: Color(0xCCFFFFFF),
@@ -115,7 +113,6 @@ class SplashScreen extends StatelessWidget {
               ]),
             ),
                 ]),
-              ),
             ),
             const Spacer(flex: 2),
             const SizedBox(height: 72),
