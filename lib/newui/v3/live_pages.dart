@@ -22,7 +22,7 @@ import '../../hosted_audio.dart'
 import '../../offline.dart';
 import '../../reading_plan.dart';
 import '../../reader_images.dart';
-import '../../screens/bible_screen.dart' show bookHeaderAsset;
+import '../../screens/bible_screen.dart' show bookHeaderAsset, bookAbbr;
 import '../../content/liturgy_content.dart';
 import '../../screens/liturgy_screen.dart'
     show LiturgyDocScreen;
@@ -93,8 +93,9 @@ class _V3HomePageState extends State<V3HomePage> {
   String _datePill = '';
   String _verse = '';
   String _verseRef = '';
-  String _contTitle = 'لسه ما بدأتش قراءة';
-  String _contMeta = 'اختار سفر وابدأ';
+  // فاضي = مفيش قراءة سابقة، فكارت «تابع» ميتعرضش خالص (ماركو ٢٠/١٢).
+  String _contTitle = '';
+  String _contMeta = '';
   double _contProgress = 0;
   int? _contBook;
   int _contChapter = 1;
@@ -120,14 +121,23 @@ class _V3HomePageState extends State<V3HomePage> {
           final vs = ch[dv.chapter - 1];
           if (dv.verse >= 1 && dv.verse <= vs.length) verse = '«${vs[dv.verse - 1]}»';
         }
-        ref = '${dv.book} ${ltr('${dv.chapter}:${dv.verse}')}';
+        // الشاهد بالاختصار من نفس جدول التطبيق (مز 23:1) — ماركو ٢٠/١٢.
+        ref = '${bookAbbr(dv.book)} ${ltr('${dv.chapter}:${dv.verse}')}';
       }
     } catch (_) {}
     if (!mounted) return;
     setState(() {
+      // من غير اللافتة اللاتينية (Abstinence وغيره) عشان الشريحة تكبر
+      // والنص يفضل كامل (ماركو ٢٠/١٢).
+      final coptic = d == null
+          ? ''
+          : d.coptic
+              .replaceAll(' 1743', '')
+              .replaceAll(RegExp(r'\s*[-–—]\s*[A-Za-z][A-Za-z ]*'), '')
+              .trim();
       _datePill = d == null
           ? '${now.day} ${_monthName(now.month)}'
-          : '${d.coptic.replaceAll(' 1743', '')} — ${now.day} ${_monthName(now.month)}';
+          : '$coptic — ${now.day} ${_monthName(now.month)}';
       _verse = verse.isEmpty ? 'آية اليوم لسه مش محمّلة' : verse;
       _verseRef = ref;
       // «تابع» من آخر موضع محفوظ في AppState نفسه.
@@ -140,6 +150,10 @@ class _V3HomePageState extends State<V3HomePage> {
         final total = Bible.books[idx].chapters.length;
         _contProgress = total == 0 ? 0 : (_contChapter / total).clamp(0.0, 1.0);
         _contMeta = 'الأصحاح ${AppState.lastChapter} من $total';
+      } else {
+        _contTitle = '';
+        _contMeta = '';
+        _contProgress = 0;
       }
     });
   }

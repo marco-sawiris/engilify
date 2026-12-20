@@ -388,10 +388,17 @@ class AppState {
   static String? baseBgId;
   static BgTheme baseBg() => bgById(baseBgId ?? bgId.value);
 
-  static BgTheme bgById(String id) => backgrounds.firstWhere(
-    (b) => b.id == id,
-    orElse: () => backgrounds.first,
-  );
+  /// خلفية ثابتة للطوارئ: أول كادر قبل ما manifest الخلفيات يتحمّل، أو لو
+  /// الملف فشل. من غيرها أول build بيرمي «Bad state: No element».
+  static const BgTheme _fallbackBg =
+      BgTheme(id: 'c-navy', label: 'كحلي سادة', color: deepNavy, credit: 'لون سادة');
+
+  static BgTheme bgById(String id) => backgrounds.isEmpty
+      ? _fallbackBg
+      : backgrounds.firstWhere(
+          (b) => b.id == id,
+          orElse: () => backgrounds.first,
+        );
 
   static Ambient? ambientById(String id) {
     if (id == 'none') return null;

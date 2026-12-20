@@ -850,7 +850,12 @@ class V3Nav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // البار السفلي بيتحط فوق شريط التنقل في كل الشاشات (ماركو ٢٠/١٢):
+    // الـSafeArea هنا بتشيل مسافة شريط التنقل، وصفحات v3 كلها بتستخدم
+    // SafeArea(bottom: false) فمفيش مسافة مكررة.
+    return SafeArea(
+      top: false,
+      child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: _PureGlass(
         radius: 26,
@@ -962,6 +967,7 @@ class V3Nav extends StatelessWidget {
           ],
         ),
         ]),
+      ),
       ),
     );
   }
@@ -1104,6 +1110,10 @@ const LinearGradient kHomeScrimGradient = LinearGradient(
   ],
 );
 
+/// ارتفاع البار العلوي الثابت (بيكسل منطقي): ٦ + ٤٨ صف الأيقونات +
+/// ٦ + ٣٤ شريحة اليوم + ١٠ تدرّج تحت.
+const double _kHomeHeaderH = 104;
+
 class V3Home extends StatelessWidget {
   final String datePill;
   final String verse;
@@ -1144,20 +1154,85 @@ class V3Home extends StatelessWidget {
     (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
   ];
 
+  /// البار العلوي الثابت (البحث/الجرس/شريحة اليوم) — ماركو ٢٠/١٢.
+  Widget _homeHeader(BuildContext context) =>
+                    V3Enter(
+                      index: 0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 48,
+                            child: Row(children: [
+                              const V3Cross(size: 30),
+                              const SizedBox(width: 8),
+                              Text(kAppName,
+                                  style: V3.ui(26, FontWeight.w800, V3.ink,
+                                          h: 1.5)
+                                      .copyWith(fontSize: 21)),
+                              const Spacer(),
+                              Icon(Icons.notifications_none_rounded,
+                                  size: 32, color: V3.ink2),
+                              const SizedBox(width: 8),
+                              V3IconBtn(Icons.search_rounded,
+                                  onTap: onSearch,
+                                  iconSize: 32,
+                                  box: 46,
+                                  raw: true),
+                            ]),
+                          ),
+                          const SizedBox(height: 6),
+                          // شريحة اليوم في سطر لوحدها عشان تكبر من غير زحمة
+                          // مع الأيقونات (ماركو ٢٠/١٢).
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: _PureGlass(
+                              radius: 18,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 7),
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.calendar_month_rounded,
+                                        size: 14, color: V3.cyan),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(isolateDigits(datePill),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: V3.ui(13, FontWeight.w600,
+                                                  V3.ink)
+                                              .copyWith(fontSize: 13)),
+                                    ),
+                                  ]),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.paddingOf(context);
     final h = MediaQuery.sizeOf(context).height;
-    // أول كارت (آية اليوم) بيبدأ عند 56% من ارتفاع الشاشة (ماركو ١٩/١٢:
-    // «آية اليوم نزّلها تحت»)، وأول الشاشة صورة لوحدها.
-    final lead = (h * 0.56) - insets.top - V3.h(12) - V3.h(40);
+    // كل الشاشة في شاشة واحدة من غير تمرير (ماركو ٢٠/١٢): مساحة الصورة
+    // فوق الكروت نسبة من ارتفاع الشاشة الفعلي، والباقي بيتوزّع على الكروت.
+    // لو فيه كارت «تابع» بناخد مساحته من مساحة الصورة عشان الكل يفضل
+    // في شاشة واحدة.
+    final contH = continueTitle.isEmpty ? 0.0 : 92.0;
+    final lead = (h * 0.415) - contH;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: const Color(0xFF071B3B),
+        // الخلفية بتمتد ورا شريط التنقل، والبار السفلي في مكانه بالظبط
+        // (SafeArea تحت لسه شايلة مسافة الشريط) — ماركو ٢٠/١٢.
+        extendBody: true,
         body: Stack(children: [
           // الصورة خلفية كاملة من أول بكسل لآخر بكسل. طبقة التغميق بتتضرب
           // على الصورة نفسها بـmultiply (ماركو ٢٠/١٢) — مش على أي حاجة تانية.
+          // الصورة من أول بكسل لآخر بكسل — ورا شريط الحالة وشريط التنقل
+          // والبار السفلي. المحتوى بس هو اللي جوه SafeArea (ماركو ٢٠/١٢).
           Positioned.fill(
             child: ShaderMask(
               blendMode: BlendMode.multiply,
@@ -1191,59 +1266,25 @@ class V3Home extends StatelessWidget {
             ),
           ),
           SafeArea(
-            top: false,
-            bottom: true,
+            top: true,
+            bottom: false,
             child: Column(children: [
               Expanded(
-                child: ListView(
+                child: Stack(children: [
+                  // مفيش تمرير: مساحة الصورة فوق بتاخد الفاضي كله (Expanded)،
+                  // والكروت بتقعد تحتها بالظبط لحد البار السفلي (ماركو ٢٠/١٢).
+                  Padding(
                   padding: EdgeInsets.fromLTRB(
-                      V3.h(18), insets.top + V3.h(12), V3.h(18), V3.h(10)),
-                  children: [
-                    // هيدر: الصليب واللوجو يمين، pill التاريخ في النص، الجرس والبحث شمال.
-                    V3Enter(
-                      index: 0,
-                      child: SizedBox(
-                        height: V3.h(40),
-                        child: Row(children: [
-                          const V3Cross(size: 19),
-                          const SizedBox(width: 6),
-                          Text(kAppName,
-                              style: V3.ui(21, FontWeight.w800, V3.ink, h: 1.5)),
-                          const SizedBox(width: 10),
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: _PureGlass(
-                                radius: 16,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                  const Icon(Icons.calendar_month_rounded,
-                                      size: 13, color: V3.cyan),
-                                  const SizedBox(width: 6),
-                                  Text(isolateDigits(datePill),
-                                      style: V3.ui(11.5, FontWeight.w600, V3.ink)),
-                                ]),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Icon(Icons.notifications_none_rounded,
-                              size: 20, color: V3.ink2),
-                          const SizedBox(width: 8),
-                          V3IconBtn(Icons.search_rounded, onTap: onSearch),
-                        ]),
-                      ),
-                    ),
-                    SizedBox(height: lead > 0 ? lead : 0),
+                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 12),
+                  child: Column(children: [
+                    const Expanded(child: SizedBox()),
                     // كارت آية اليوم — زجاج صافي ببلور، مفيش تعبئة تحته.
                     V3Enter(
                       index: 1,
                       child: _PureGlass(
                         radius: 18,
                         padding: EdgeInsets.fromLTRB(
-                            V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
+                            V3.h(12), V3.h(6), V3.h(12), V3.h(6)),
                         child: Column(children: [
                           Row(children: [
                             const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
@@ -1252,24 +1293,38 @@ class V3Home extends StatelessWidget {
                             const SizedBox(width: 5),
                             Text('آية اليوم', style: V3.ui(14, FontWeight.w700, V3.ink)),
                           ]),
-                          const SizedBox(height: 6),
-                          Text(verse,
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
-                              style: V3.scripture.copyWith(fontSize: 15.5, height: 1.52)),
                           const SizedBox(height: 4),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(isolateDigits(verseRef),
-                                style: V3.ui(10.5, FontWeight.w600, V3.ink)),
+                          // الآية والشاهد على سطر واحد: الشاهد مكمّل في آخر
+                          // الآية، مش سطر لوحده (ماركو ٢٠/١٢).
+                          Text.rich(
+                            TextSpan(children: [
+                              TextSpan(
+                                  text: verse,
+                                  style: V3.scripture.copyWith(
+                                      fontSize: 15.5, height: 1.52)),
+                              TextSpan(
+                                  text: '  ' +
+                                      isolateDigits(verseRef)
+                                          .replaceAll(' ', '\u00A0'),
+                                  style: V3.ui(11, FontWeight.w600, V3.ink)
+                                      .copyWith(
+                                          fontSize: 11,
+                                          height: 1.52,
+                                          color: V3.ink.withValues(alpha: 0.55))),
+                            ]),
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
                           ),
-                          const SizedBox(height: 6),
-                          V3HomeGlass(
-                            label: 'استمع للآية بصوت مسموع',
-                            icon: Icons.play_arrow_rounded,
-                            radius: 18,
-                            em: 12.5,
-                            onTap: onListenVerse,
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: V3HomeGlass(
+                              label: 'استمع للآية بصوت مسموع',
+                              icon: Icons.play_arrow_rounded,
+                              radius: 18,
+                              em: 12.5,
+                              onTap: onListenVerse,
+                            ),
                           ),
                         ]),
                       ),
@@ -1307,6 +1362,9 @@ class V3Home extends StatelessWidget {
                         ],
                       ]),
                     ),
+                    // كارت «تابع» بيتعرض بس لما فيه قراءة سابقة فعلية
+                    // (ماركو ٢٠/١٢).
+                    if (continueTitle.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     V3Enter(
                         index: 5,
@@ -1353,8 +1411,31 @@ class V3Home extends StatelessWidget {
                         ),
                       ),
                     ),
+                    ],
                   ],
-                ),
+                  ),
+                  ),
+                  // البار العلوي ثابت فوق المحتوى (ماركو ٢٠/١٢): البحث والجرس
+                  // وشريحة اليوم مايغيبوش، والمحتوى بيتزحلق تحته. الخلفية
+                  // تدرّج خفيف شفاف مش زجاج معتم — الصورة تفضل باينة.
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: EdgeInsets.fromLTRB(
+                          V3.h(18), V3.h(6), V3.h(18), V3.h(10)),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xC4071B3B), Color(0x00071B3B)],
+                        ),
+                      ),
+                      child: _homeHeader(context),
+                    ),
+                  ),
+                ]),
               ),
               V3Nav(active: navActive, onPick: onNav),
             ]),
@@ -1566,21 +1647,33 @@ class V3IconBtn extends StatelessWidget {
   final VoidCallback? onTap;
   final double iconSize;
 
+  /// قياس الصندوق الزجاجي (افتراضي ٣٦).
+  final double box;
+
+  /// true = القياسات بالبكسل المنطقي زي ما هي، من غير تصغير V3.h.
+  final bool raw;
+
   /// فاضي = لون النص الحالي (أبيض في الثيم الغامق، غامق في الفاتح).
   final Color? color;
   const V3IconBtn(this.icon,
-      {super.key, this.onTap, this.iconSize = 18, this.color});
+      {super.key,
+      this.onTap,
+      this.iconSize = 18,
+      this.box = 36,
+      this.raw = false,
+      this.color});
 
   @override
   Widget build(BuildContext context) {
     return V3Pressable(
       onTap: onTap,
       builder: (p) => V3GlassBox(
-        width: V3.h(36),
-        height: V3.h(36),
+        width: raw ? box : V3.h(box),
+        height: raw ? box : V3.h(box),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 12, pressed: p),
-        child: Icon(icon, size: V3.h(iconSize), color: color ?? V3.ink2),
+        child: Icon(icon,
+            size: raw ? iconSize : V3.h(iconSize), color: color ?? V3.ink2),
       ),
     );
   }

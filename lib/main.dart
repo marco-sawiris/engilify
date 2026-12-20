@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemChrome, SystemUiMode, SystemUiOverlayStyle, Brightness;
 
 import 'app_state.dart';
 import 'widgets.dart' show BgBackdrop;
@@ -13,6 +14,15 @@ import 'screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // من أول الشاشة لآخرها (ماركو ٢٠/١٢): التطبيق بيرسم ورا شريط الحالة وشريط
+  // التنقل، والشريطين شفافين.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Color(0x00000000),
+    systemNavigationBarColor: Color(0x00000000),
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
   runApp(const EngilifyApp());
 }
 
@@ -97,6 +107,9 @@ class EngilifyApp extends StatelessWidget {
             final bg = AppState.bgById(id);
             final body = child ?? const SizedBox();
             // الخلفية بترسم دايمًا — الزجاج محتاج صورة وراه (ماركو ١٩/١٢).
+            // الخلفية full-bleed ورا الأشرطة. الـSafeArea بتبقى جوه كل شاشة
+            // (المحتوى بس هو اللي بيدخل جوه الأشرطة)، عشان صورة الرئيسية
+            // تفضل من أول بكسل لآخر بكسل (ماركو ٢٠/١٢).
             return Stack(fit: StackFit.expand, children: [
               Positioned.fill(
                   child: BgBackdrop(bg: bg, child: const SizedBox.expand())),
@@ -133,7 +146,11 @@ class _BootState extends State<_Boot> {
   @override
   void initState() {
     super.initState();
-    _ready = _init();
+    // سقف زمني للإقلاع: لو أي خطوة علّقت (تحميل/فيديو/قراءة ملف)، الشاشة
+    // بتكمل للرئيسية بدل ما تفضل على التحميل للأبد (ماركو ٢٠/١٢).
+    _ready = _init().timeout(const Duration(seconds: 20), onTimeout: () {
+      _progress.value = 1.0;
+    });
   }
 
   // مدة السبلاش = طول المقطع الحقيقي + ثانية (بتتحدّث أول ما المدة تتعرف؛ القيمة الابتدائية للمقطع الحالي).

@@ -10,7 +10,6 @@ import 'package:engilify/newui/v3/agpeya_v3.dart';
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/v3/search_page_v3.dart';
-import 'package:engilify/newui/v3/live_pages.dart' show V3BooksPage;
 import 'package:engilify/newui/v3/verse_sheets_v3.dart';
 import 'final_test.dart' show host;
 import '_shots.dart' show loadFonts;
@@ -45,13 +44,19 @@ void main() {
       String? tapText,
       double preScroll = 0,
       String? typeText,
-      int settle = 1200}) async {
+      int settle = 1200,
+      bool insets = false}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
     m.setMockMethodCallHandler(const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
     SharedPreferences.setMockInitialValues({});
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
+    if (insets) {
+      // شريط حالة 24dp وشريط تنقل 48dp (بالـpx على dpr 3).
+      t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
+      t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    }
     addTearDown(t.view.reset);
     final prev = FlutterError.onError;
     addTearDown(() => FlutterError.onError = prev);
@@ -89,6 +94,62 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/$name.png'));
   }
 
+  testWidgets('g7 home 065', (t) async {
+    await shot(t, '70-home-065', const V3HomePage(), settle: 2200);
+  });
+
+  testWidgets('g8 home insets', (t) async {
+    await shot(t, '71-home-insets', const V3HomePage(), settle: 2200,
+        insets: true);
+  });
+
+  testWidgets('g11 home with continue', (t) async {
+    await shot(t, '74-home-continue', const V3HomePage(), settle: 2200,
+        insets: true, seed: () async {
+      AppState.savePosition('المزامير', 23);
+    });
+  });
+
+  testWidgets('i1 books insets', (t) async {
+    await shot(t, '90-books-insets', const V3BooksPage(), settle: 1800,
+        insets: true);
+  });
+
+  testWidgets('i2 readings insets', (t) async {
+    await shot(t, '91-readings-insets', const V3ReadingsPage(), settle: 1800,
+        insets: true);
+  });
+
+  testWidgets('i3 agpeya insets', (t) async {
+    await shot(t, '92-agpeya-insets', const V3AgpeyaPage(), settle: 1800,
+        insets: true);
+  });
+
+  testWidgets('i4 more insets', (t) async {
+    await shot(t, '93-more-insets', const V3MorePage(), settle: 1800,
+        insets: true);
+  });
+
+  testWidgets('i5 stats insets', (t) async {
+    await shot(t, '94-stats-insets', const V3StatsPage(), settle: 1800,
+        insets: true);
+  });
+
+  testWidgets('i6 settings insets', (t) async {
+    await shot(t, '95-settings-insets', const V3SettingsPage(), settle: 1800,
+        insets: true);
+  });
+
+  testWidgets('g9 home bottom', (t) async {
+    await shot(t, '72-home-bottom', const V3HomePage(), settle: 2200,
+        insets: true, preScroll: 900);
+  });
+
+  testWidgets('g10 listen tap', (t) async {
+    await shot(t, '73-listen-tap', const V3HomePage(), settle: 2200,
+        insets: true, tapText: 'استمع للآية بصوت مسموع');
+  });
+
   testWidgets('b1 search filter', (t) async {
     await shot(t, '40-search-filter', const V3SearchPage(initialQuery: 'الله'),
         tapText: 'العهد الجديد', settle: 1600);
@@ -118,19 +179,6 @@ void main() {
         settle: 1800, seed: () async {
       AgpeyaPlayer.instance.readerName = 'عادل ماهر';
     });
-  });
-
-  testWidgets('b8 books ot', (t) async {
-    await shot(t, '47-books-ot', const V3BooksPage(tab: 0), settle: 1800);
-  });
-
-  testWidgets('b10 books ot deutero', (t) async {
-    await shot(t, '49-books-ot-deutero', const V3BooksPage(tab: 0),
-        settle: 1800, preScroll: 1500);
-  });
-
-  testWidgets('b9 books nt', (t) async {
-    await shot(t, '48-books-nt', const V3BooksPage(tab: 1), settle: 1800);
   });
 
   testWidgets('b7 dark agpeya extras', (t) async {
