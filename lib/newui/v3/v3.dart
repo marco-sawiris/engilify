@@ -20,6 +20,9 @@ export 'version.g.dart';
 /// عزل الأرقام والرموز في سطر عربي (LRI…PDI) عشان الترتيب ما ينقلبش.
 const String kAppName = 'إنجليفاي';
 
+/// مسافة واحدة موحّدة بين مستطيلات الرئيسية (ماركو ٢٠/١٢).
+const double _kHomeGap = 12;
+
 
 String isolateDigits(String s) => s.replaceAllMapped(
       // أرقام بس (ومعاها : . ٫ %) من غير أي مسافات — المسافات تفضل بره العزل
@@ -856,7 +859,9 @@ class V3Nav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      // البار السفلي نزل لتحت ١٠ (ماركو ٢٠/١٢: «ونزل لتحت») — الهامش
+      // اللي تحته بقى ٢ بدل ١٢، والكروت نزلت معاه.
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: _PureGlass(
         radius: 26,
         height: V3.h(62),
@@ -1297,14 +1302,16 @@ class V3Home extends StatelessWidget {
             bottom: false,
             child: Column(children: [
               Expanded(
-                child: Stack(children: [
+                // clipBehavior.none عشان تدرّج البار العلوي يقدر يمتد لفوق
+                // جوّه منطقة شريط الحالة (ماركو ٢٠/١٢).
+                child: Stack(clipBehavior: Clip.none, children: [
                   // مفيش تمرير: مساحة الصورة فوق بتاخد الفاضي كله (Expanded)،
                   // والكروت بتقعد تحتها بالظبط لحد البار السفلي (ماركو ٢٠/١٢).
                   Padding(
                   // الكروت اللي تحت قربت من البار السفلي (ماركو ٢٠/١٢):
                   // المسافة بقت ٤ بدل ١٢، من غير ما تلزق في البار.
                   padding: EdgeInsets.fromLTRB(
-                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 4),
+                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 2),
                   child: Column(children: [
                     const Expanded(child: SizedBox()),
                     // كارت آية اليوم — زجاج صافي ببلور، مفيش تعبئة تحته.
@@ -1358,13 +1365,13 @@ class V3Home extends StatelessWidget {
                         ]),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: _kHomeGap),
                     V3Enter(
                         index: 2,
                         child: Text('أقسام التطبيق الرئيسية',
                             style: V3.ui(15, FontWeight.w700, V3.ink)
                                 .copyWith(shadows: _kTxtShadow))),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     V3Enter(
                       index: 3,
                       child: V3HomeGlass(
@@ -1374,7 +1381,7 @@ class V3Home extends StatelessWidget {
                         child: _SectionCard(_sections[0], wide: true, pressed: false),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: _kHomeGap),
                     V3Enter(
                       index: 4,
                       child: Row(children: [
@@ -1394,13 +1401,13 @@ class V3Home extends StatelessWidget {
                     // كارت «تابع» بيتعرض بس لما فيه قراءة سابقة فعلية
                     // (ماركو ٢٠/١٢).
                     if (continueTitle.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: _kHomeGap),
                     V3Enter(
                         index: 5,
                         child: Text('تابع الاستماع والقراءة',
                             style: V3.ui(15, FontWeight.w700, V3.ink)
                                 .copyWith(shadows: _kTxtShadow))),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     V3Enter(
                       index: 6,
                       child: V3HomeGlass(
@@ -1448,12 +1455,16 @@ class V3Home extends StatelessWidget {
                   // وشريحة اليوم مايغيبوش، والمحتوى بيتزحلق تحته. الخلفية
                   // تدرّج خفيف شفاف مش زجاج معتم — الصورة تفضل باينة.
                   Positioned(
-                    top: 0,
+                    // التدرّج بيبدأ من أول بكسل في الشاشة (فوق شريط الحالة)
+                    // مش من جوّه الـSafeArea (ماركو ٢٠/١٢: «التغميق مش واصل
+                    // من أول بكسل لآخر بكسل»). المحتوى بس هو اللي بيتزح
+                    // بمقدار شريط الحالة.
+                    top: -insets.top,
                     left: 0,
                     right: 0,
                     child: Container(
-                      padding: EdgeInsets.fromLTRB(
-                          V3.h(18), V3.h(6), V3.h(18), V3.h(10)),
+                      padding: EdgeInsets.fromLTRB(V3.h(18),
+                          insets.top + V3.h(6), V3.h(18), V3.h(10)),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
