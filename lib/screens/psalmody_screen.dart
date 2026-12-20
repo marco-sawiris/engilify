@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 import '../content/models.dart';
@@ -355,12 +356,12 @@ class _MainRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
         onTap: onTap,
         noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF))))),
           padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space16, Nx.space4, Nx.space16),
           child: Row(
             children: [
@@ -617,12 +618,12 @@ class _DayRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
         onTap: onTap,
         noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF))))),
           padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space16, Nx.space4, Nx.space16),
           child: Row(
             children: [
@@ -660,12 +661,12 @@ class _NumberedRow extends StatelessWidget {
     final fg = textOn(AppState.baseBg());
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
         onTap: onTap,
         noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF))))),
           padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space12, Nx.space4, Nx.space12),
           child: Row(
             children: [
@@ -763,12 +764,12 @@ class _PsalmodyRow extends StatelessWidget {
     final n = sections ?? _PsalmodyCard._sectionCount(entry.subtitle);
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
         onTap: onTap,
         noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF))))),
           padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space16, Nx.space4, Nx.space16),
           child: Row(
             children: [
@@ -1115,23 +1116,19 @@ class _Ma3rabToggle extends StatelessWidget {
     final c = enabled
         ? _paperInk.withValues(alpha: on ? 0.95 : 0.55)
         : _paperInk.withValues(alpha: 0.30);
-    return Opacity(
-      opacity: enabled ? 1 : 0.6,
-      child: GestureDetector(
-        onTap: enabled ? onTap : null,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: _paper,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _paperInk.withValues(alpha: on && enabled ? 0.35 : 0.12)),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.translate_rounded, size: 15, color: c),
-            const SizedBox(width: 5),
-            Text('المعرب', style: TextStyle(color: c, fontSize: 12.5, fontWeight: FontWeight.w700)),
-          ]),
-        ),
+    return GlassSurface(
+      em: 12,
+      enabled: enabled,
+      selected: on && enabled,
+      ink: c,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.translate_rounded, size: 15, color: c),
+          const SizedBox(width: 5),
+          Text('المعرب', style: TextStyle(fontFamily: 'Cairo', color: c, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        ]),
       ),
     );
   }
@@ -1177,13 +1174,12 @@ class _SectionDropdown extends StatelessWidget {
             ),
           ),
       ],
-      child: Container(
+      child: GlassSurface(
+        radius: 16,
+        em: 14,
+        expand: true,
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Nx.space12, vertical: Nx.space12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0B2247).withValues(alpha: 0.62),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cyan.withValues(alpha: 0.35)),
-        ),
         child: Row(
           children: [
             Text('${uiNum(index + 1)} / ${uiNum(secs.length)}', style: const TextStyle(color: cyan, fontSize: 12.5, fontWeight: FontWeight.w800)),
@@ -1198,6 +1194,7 @@ class _SectionDropdown extends StatelessWidget {
             ),
             Icon(Icons.expand_more, color: fg.withValues(alpha: 0.7), size: 20),
           ],
+        ),
         ),
       ),
     );
@@ -1233,16 +1230,16 @@ class _NavBar extends StatelessWidget {
     final c = on ? fg : fg.withValues(alpha: 0.3);
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, selected: on, 
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: Nx.space12, vertical: Nx.space8),
-          decoration: BoxDecoration(
+          decoration: glassStrip(BoxDecoration(
             color: on ? const Color(0xFF0B2247).withValues(alpha: 0.62) : const Color(0xFF0B2247).withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: on ? cyan.withValues(alpha: 0.45) : Colors.white.withValues(alpha: 0.08)),
-          ),
+          )),
           child: Row(
             children: [
               Icon(icon, color: on ? cyan : c, size: 14),
@@ -1288,12 +1285,12 @@ class _HitRow extends StatelessWidget {
     final isEntry = hit.index == null;
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
         onTap: onTap,
         noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF))))),
           padding: const EdgeInsets.fromLTRB(Nx.space4, Nx.space12, Nx.space4, Nx.space12),
           child: Row(
             children: [

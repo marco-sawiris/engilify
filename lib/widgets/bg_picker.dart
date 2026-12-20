@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 import 'package:video_player/video_player.dart';
 
 import '../app_state.dart';
@@ -42,12 +43,12 @@ class BgPickerState extends State<BgPicker> {
 
   Widget _seg(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
-      child: NxPressable(
+      child: NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(12), 
         onTap: tap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 44,
-          decoration: BoxDecoration(
+          decoration: glassStrip(BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: on
                 ? accentNow().withValues(alpha: 0.22)
@@ -56,7 +57,7 @@ class BgPickerState extends State<BgPicker> {
               color: on ? accentNow() : Colors.white24,
               width: on ? 1.5 : 1,
             ),
-          ),
+          )),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: FittedBox(
@@ -260,20 +261,20 @@ class BgPickerState extends State<BgPicker> {
       );
     }
 
-    return NxPressable(
+    return NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(14), 
       onTap: () {
         AppState.setBg(b.id);
         widget.onPick();
       },
       child: Container(
-        decoration: BoxDecoration(
+        decoration: glassStrip(BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: on ? accentNow() : Colors.white24,
             width: on ? 2 : 1,
           ),
           color: b.color,
-        ),
+        )),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(13),
           child: Stack(

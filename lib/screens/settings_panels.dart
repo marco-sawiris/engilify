@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 import '../audio.dart';
@@ -38,7 +39,7 @@ class ThemeOptions extends StatelessWidget {
     Widget tile(String label, bool wantLight, IconData icon) {
       final on = light == wantLight;
       return Expanded(
-        child: PressScale(
+        child: PressScale(glass: true, selected: on, borderRadius: BorderRadius.circular(16), 
           onTap: () {
             final target = AppState.backgrounds.firstWhere(
               (b) => b.light == wantLight,
@@ -49,13 +50,13 @@ class ThemeOptions extends StatelessWidget {
           },
           child: Container(
             height: 68,
-            decoration: on
+            decoration: glassStrip(on
               ? BoxDecoration(
                   color: cyan.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: cyan))
               : RefGlass.glassSurface(16,
-                  edge: Colors.white.withValues(alpha: 0.12)),
+                  edge: Colors.white.withValues(alpha: 0.12))),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -103,7 +104,7 @@ class FontOptions extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final f in AppState.scriptureFonts)
-              PressScale(
+              PressScale(glass: true, borderRadius: BorderRadius.circular(20), 
                 onTap: () {
                   AppState.setFontFamily(f.id);
                   AppState.setFontWeightStep(0);
@@ -112,13 +113,13 @@ class FontOptions extends StatelessWidget {
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: f.id == font.id
+                  decoration: glassStrip(f.id == font.id
                         ? BoxDecoration(
                             color: cyan.withValues(alpha: 0.20),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: cyan))
                         : RefGlass.glassSurface(20,
-                            edge: Colors.white.withValues(alpha: 0.12)),
+                            edge: Colors.white.withValues(alpha: 0.12))),
                   child: Text(fontLabelOf(f.id),
                       style: TextStyle(
                         fontFamily: f.family,
@@ -148,7 +149,7 @@ class FontOptions extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (var i = 0; i < font.gradeCount; i++)
-              PressScale(
+              PressScale(glass: true, borderRadius: BorderRadius.circular(18), 
                 onTap: () {
                   AppState.setFontWeightStep(i);
                   onChanged();
@@ -156,13 +157,13 @@ class FontOptions extends StatelessWidget {
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: i == step
+                  decoration: glassStrip(i == step
                         ? BoxDecoration(
                             color: cyan.withValues(alpha: 0.20),
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(color: cyan))
                         : RefGlass.glassSurface(18,
-                            edge: Colors.white.withValues(alpha: 0.12)),
+                            edge: Colors.white.withValues(alpha: 0.12))),
                   child: Text(AppState.gradeLabel(i),
                       style: TextStyle(
                         fontFamily: 'Cairo',
@@ -195,6 +196,7 @@ class FontOptions extends StatelessWidget {
             tickMarkShape: SliderTickMarkShape.noTickMark,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
           ),
+          // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
           child: Slider(
             value: scale.clamp(0.8, 1.6),
             min: 0.8,
@@ -318,7 +320,7 @@ class SoundOptions extends StatelessWidget {
 
   Widget _chip(String id, String label, VoidCallback onChanged) {
     final on = AppState.ambientId.value == id;
-    return PressScale(
+    return PressScale(glass: true, selected: on, borderRadius: BorderRadius.circular(20), 
       onTap: () {
         AppState.setAmbient(id);
         if (id == 'none') {
@@ -331,12 +333,12 @@ class SoundOptions extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: appButtonHeight),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: on
+        decoration: glassStrip(on
             ? BoxDecoration(
                 color: cyan.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: cyan))
-            : RefGlass.glassSurface(20, edge: Colors.white24),
+            : RefGlass.glassSurface(20, edge: Colors.white24)),
         child: Text(label,
             style: TextStyle(
               fontFamily: 'Cairo',

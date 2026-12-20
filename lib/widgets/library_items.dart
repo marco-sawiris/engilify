@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 import '../bible.dart';
@@ -52,12 +53,12 @@ class GlossRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: Colors.transparent,
-        child: NxPressable(
+        child: NxPressable(glass: true, 
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Container(
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
+            decoration: glassStrip(BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: (compact || !on)
                   ? (compact
@@ -82,7 +83,7 @@ class GlossRow extends StatelessWidget {
                 width: 1,
               ),
               boxShadow: null,
-            ),
+            )),
             child: _frost(on: on && !compact && kGlossStyle == GlossStyle.frost, child: Stack(
               children: [
                 // لمعة فوق
@@ -152,12 +153,12 @@ class GlossRow extends StatelessWidget {
   Widget _flat(BuildContext context, bool on) {
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
         onTap: onTap,
         noSplash: true,
         highlightColor: Colors.white.withValues(alpha: 0.03),
         child: Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF)))),
+          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x3D267AFF))))),
           padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
           child: Row(
             children: [

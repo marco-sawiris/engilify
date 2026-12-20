@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 import '../bible.dart';
@@ -270,19 +271,19 @@ class _TestamentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: NxPressable(
+      child: NxPressable(glass: true, selected: selected == true, 
 borderRadius: BorderRadius.circular(_r),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-          decoration: BoxDecoration(
+          decoration: glassStrip(BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: selected == null
                 ? null
                 : selected!
                     ? Colors.white.withValues(alpha: 0.12)
                     : const Color(0xFF071B3B).withValues(alpha: 0.45),
-          ),
+          )),
           child: Row(
             children: [
               ClipRRect(
@@ -739,7 +740,7 @@ class BookListScreen extends StatelessWidget {
                         // الكتاب اللي المستخدم كان فيه آخر مرة: إطار أوضح ونص أنور،
                         // من غير لون (قاعدة ماركو: التحديد مالوش لون).
                         final isLast = AppState.lastBook == b.name;
-                        return NxPressable(
+                        return NxPressable(glass: true, selected: isLast, borderRadius: BorderRadius.circular(6), 
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -751,7 +752,7 @@ class BookListScreen extends StatelessWidget {
                           ),
                           child: Container(
                             clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
+                            decoration: glassStrip(BoxDecoration(
                               color: const Color(0xFF08080C),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
@@ -760,7 +761,7 @@ class BookListScreen extends StatelessWidget {
                                     : Colors.white.withValues(alpha: 0.06),
                                 width: isLast ? 1.5 : 1,
                               ),
-                            ),
+                            )),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [

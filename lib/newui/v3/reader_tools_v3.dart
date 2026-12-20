@@ -408,6 +408,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
                       overlayShape:
                           const RoundSliderOverlayShape(overlayRadius: 16),
                     ),
+                    // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                     child: Slider(
                       value: AppState.ambientVolume.value.clamp(0.0, 1.0),
                       min: 0,

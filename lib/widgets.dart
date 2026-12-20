@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'app_state.dart';
 import 'liquid_glass.dart';
 import 'offline.dart';
+import 'glass_core/glass_core.dart';
 import 'newui/widgets.dart' show NxGlassIconButton, NxGlassCard, NxPressable;
 
 /// عدد بالعربي صح: 1 فقرة، فقرتان، 3-10 فقرات، 11+ فقرة.
@@ -75,102 +76,34 @@ class GlassButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(height / 2);
-    return NxPressable(
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: GlassSurface(
+      em: 14,
+      expand: true,
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            height: height,
-            width: width,
-            padding: EdgeInsets.fromLTRB(height * 0.42, 0, 12, 0),
-            decoration: BoxDecoration(
-              borderRadius: r,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white.withValues(alpha: 0.24),
-                  glassTint.withValues(alpha: 0.20),
-                  Colors.white.withValues(alpha: 0.055),
-                ],
+      child: SizedBox(
+        height: height - 2,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          textDirection: TextDirection.rtl,
+          children: [
+            Icon(icon, size: height * 0.4, color: Colors.white),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                color: Colors.white,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
               ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.50),
-                width: 1.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-                BoxShadow(
-                  color: cyan.withValues(alpha: 0.24),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
             ),
-            child: Stack(
-              alignment: Alignment.centerRight,
-              children: [
-                // لمعة عدسة أعلى الزرار
-                Positioned(
-                  top: 0,
-                  left: height * 0.5,
-                  right: height * 0.5,
-                  child: Container(
-                    height: height * 0.42,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(height / 2),
-                      ),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.42),
-                          Colors.white.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    width: height * 0.72,
-                    height: height * 0.72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: midnight.withValues(alpha: 0.55),
-                      border: Border.all(
-                        color: cyan.withValues(alpha: 0.45),
-                        width: 1,
-                      ),
-                    ),
-                    child: Icon(icon, size: height * 0.36, color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class BgBackdrop extends StatelessWidget {
@@ -1248,155 +1181,21 @@ class GlassLens extends StatelessWidget {
     this.rimAlpha = 0.10,
   });
 
+  /// العدسة القديمة (كاوستك/مسحة/لمعات) اتشالت: السطح كله [GlassSurface]
+  /// (حافة المرجع المتحركة واللمعة والميل). الحقول دي محفوظة للتوافق بس.
   @override
-  Widget build(BuildContext context) {
-    final inner = BorderRadius.all(
-      Radius.circular(radius.topLeft.x > 8 ? radius.topLeft.x - 8 : 0),
-    );
-    return Material(
-      color: Colors.transparent,
-      child: NxPressable(
-        borderRadius: radius,
-        onTap: onTap,
-        noSplash: true,
-        highlightColor: Colors.white.withValues(alpha: 0.06),
-        child: Container(
-          height: height,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            // الظل الخارجي الناعم 0 4px 8px rgba(0,0,0,.2)
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(
-                padding: padding,
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  // تعبئة القاعدة + الحد الرفيع
-                  color: Colors.white.withValues(alpha: 0.03),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: rimAlpha),
-                  ),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // :before — الكاوستك الداخلي الغامق (إطار أسود مبلور داخلي)
-                    if (caustic)
-                      Positioned.fill(
-                        child: ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: inner,
-                                border: Border.all(
-                                  color: Colors.black.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    // :after — المسحة القطرية المبلورة (أبيض عند الطرفين)
-                    if (sheen)
-                      Positioned.fill(
-                        child: ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: radius,
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomLeft,
-                                end: Alignment.topRight,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.14),
-                                  Colors.transparent,
-                                  Colors.transparent,
-                                  Colors.white.withValues(alpha: 0.14),
-                                ],
-                                stops: const [0.0, 0.15, 0.85, 1.0],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    // اللمعة الحادة: حافة علوية + حافة سفلية أضعف (inset highlights المتقابلة)
-                    if (highlights)
-                      Positioned(
-                        top: 0,
-                        left: 12,
-                        right: 12,
-                        height: 1.5,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                Colors.white.withValues(alpha: 0.55),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (highlights)
-                      Positioned(
-                        bottom: 0,
-                        left: 12,
-                        right: 12,
-                        height: 1.5,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                Colors.white.withValues(alpha: 0.30),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    // circle-overlay — الإطار الداخلي الرفيع المبلور قليلاً
-                    if (innerRim)
-                      Positioned.fill(
-                        child: ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
-                          child: Padding(
-                            padding: const EdgeInsets.all(3.4),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: inner,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.20),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    // المحتوى الحاد فوق الزجاج
-                    child,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlassSurface(
+    radius: radius.topLeft.x,
+    em: 14,
+    onTap: onTap,
+    clipChild: true,
+    child: Container(
+      height: height,
+      padding: padding,
+      alignment: Alignment.center,
+      child: child,
+    ),
+  );
 }
 
 /// خلفية صورة لشاشات الأقسام: تغطية كاملة بالطول (نسبة الصورة محفوظة، القص من
@@ -1598,56 +1397,26 @@ class GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(size * 0.34);
-    final control = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Material(
-          color: Colors.transparent,
-          child: NxPressable(
-            onTap: onTap,
-            borderRadius: radius,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(
-                      alpha: onTap == null ? 0.045 : 0.14,
-                    ),
-                    navy.withValues(alpha: 0.48),
-                    Colors.white.withValues(alpha: 0.035),
-                  ],
-                ),
-                border: Border.all(
-                  color: onTap == null ? glassBorder : glassBorderHi,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: cyan.withValues(alpha: onTap == null ? 0.0 : 0.055),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Icon(
-                icon,
-                size: iconSize,
-                color: onTap == null ? Colors.white38 : Colors.white,
-              ),
-            ),
+    final inner = size - 2 * GlassTokens.border(14);
+    final control = GlassSurface(
+      radius: size * 0.34,
+      em: 14,
+      onTap: onTap,
+      enabled: onTap != null,
+      semanticLabel: tooltip,
+      child: SizedBox(
+        width: inner,
+        height: inner,
+        child: Center(
+          child: Icon(
+            icon,
+            size: iconSize,
+            color: onTap == null ? Colors.white38 : Colors.white,
           ),
         ),
       ),
     );
-    return tooltip == null
-        ? control
-        : Tooltip(message: tooltip!, child: control);
+    return tooltip == null ? control : Tooltip(message: tooltip!, child: control);
   }
 }
 

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app_state.dart';
+import 'glass_core/glass_core.dart';
 import 'bible.dart';
 import 'reading_plan.dart';
 
@@ -128,14 +129,10 @@ Future<void> showVerseShareSheet(
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: gold,
-                    foregroundColor: const Color(0xFF0B1030),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  onPressed: () async {
+                child: GlassSurface(
+                  em: 14,
+                  expand: true,
+                  onTap: () async {
                     final path = await _capturePng(boundary);
                     if (path == null) return;
                     await SharePlus.instance.share(ShareParams(
@@ -143,8 +140,21 @@ Future<void> showVerseShareSheet(
                       text: '$text — ${book.name} ${arNum(chapter)}:${arNum(verse)}',
                     ));
                   },
-                  icon: const Icon(Icons.ios_share, size: 18),
-                  label: const Text('مشاركة', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.ios_share, size: 18, color: Colors.white),
+                        SizedBox(width: 8),
+                        Text('مشاركة',
+                            style: TextStyle(
+                                fontFamily: 'Cairo',
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],

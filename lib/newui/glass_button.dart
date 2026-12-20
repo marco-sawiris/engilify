@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../liquid_glass.dart';
 import 'glass_css.dart';
+import '../glass_core/glass_core.dart';
 import 'tokens.dart';
 
 /// بورت لزر الزجاج من مصدر freefrontend «2025-05-29-glass-button».
@@ -2101,13 +2102,14 @@ class NxFourPanelBoard extends StatelessWidget {
 /// سطح زجاجي بنفس مادة زر glass-button.html — بياخد أي محتوى.
 /// الزر [NxButton] وبلاطة الكتاب في شبكة الأسفار الاتنين بيتبنوا من هنا،
 /// عشان المادة والحافة والحركة تبقى واحدة (ماركو: «البلاطة تحس إنها زرار»).
-class NxPressSurface extends StatefulWidget {
+class NxPressSurface extends StatelessWidget {
   const NxPressSurface({
     super.key,
     this.label,
     this.icon,
     this.child,
     this.onTap,
+    this.onLongPress,
     this.enabled = true,
     this.em = 16,
     this.ink,
@@ -2122,121 +2124,36 @@ class NxPressSurface extends StatefulWidget {
 
   final String? label;
   final IconData? icon;
-
-  /// مادة الزر: bare = شفاف بحافة ولمعة بس (الافتراضي لكل أزرار التطبيق)،
-  /// full = بجسم زجاجي أبيض باين (ماركو، ١٥ ديسمبر: أزرار القرّاء).
-  final NxGlassMode mode;
-  final NxGloss gloss;
-
-  /// اللمعة على صندوق النص بس (زي `span::after` في المصدر).
-  final bool glossOnLabel;
-
-  /// قوة شريط اللمعة (٠ = مقفول).
-  final double glossAlpha;
-
-  /// لمعة الحافة من فوق (٠ = مقفول).
-  final double rimTopWeight;
-
-  /// محتوى مخصص (بلاطة/كارت). لو موجود، الاسم والأيقونة بيتجاهلوا.
   final Widget? child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool enabled;
   final double em;
   final Color? ink;
   final bool selected;
-
-  /// radius مستطيل مستدير؛ فاضي = pill.
   final double? radius;
 
-  @override
-  State<NxPressSurface> createState() => _NxPressSurfaceState();
-}
+  /// حقول قديمة محفوظة للتوافق فقط؛ المادة كلها من [GlassSurface].
+  final NxGlassMode mode;
+  final NxGloss gloss;
+  final bool glossOnLabel;
+  final double glossAlpha;
+  final double rimTopWeight;
 
-class _NxPressSurfaceState extends State<NxPressSurface>
-    with SingleTickerProviderStateMixin {
-  // كنترولر واحد للضغط 0..1: الدخول سريع (استجابة فورية) والرفع أبطأ شوية
-  // (حركة ناعمة). القيمة دي بتغذّي scale والـtilt والـconic والـsheen والظل.
-  // 400ms cubic-bezier(0.25, 1, 0.5, 1) — زي transition بتاع الـCSS بالظبط.
-  static const _cssCurve = Cubic(0.25, 1, 0.5, 1);
-  late final AnimationController _press = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 400),
-    reverseDuration: const Duration(milliseconds: 400),
+  @override
+  Widget build(BuildContext context) => GlassSurface(
+    label: label,
+    icon: icon,
+    onTap: onTap,
+    onLongPress: onLongPress,
+    enabled: enabled,
+    selected: selected,
+    em: em,
+    radius: radius,
+    ink: ink,
+    clipChild: child != null && radius != null,
+    child: child,
   );
-  late final Animation<double> _curved = CurvedAnimation(
-    parent: _press,
-    curve: _cssCurve,
-    reverseCurve: _cssCurve,
-  );
-
-  bool get _on => widget.enabled && widget.onTap != null;
-
-  /// هوفر الماوس (لو موجود): المرجع بيحرّك الكونيك والـsheen عليه؛
-  /// على التاتش مفيش هوفر فالمرجع نفسه يثبّت الكونيك على -75°.
-  bool _hover = false;
-
-  void _setHover(bool v) {
-    if (_hover != v) setState(() => _hover = v);
-  }
-
-  @override
-  void didUpdateWidget(covariant NxPressSurface old) {
-    super.didUpdateWidget(old);
-    // لو الزر اتعطّل وهو مضغوط، يرجع لحالته الأصلية.
-    if (!_on && _press.value > 0) _press.reverse();
-  }
-
-  void _setPressed(bool down) {
-    if (!_on) return;
-    if (down) {
-      _press.forward();
-    } else {
-      _press.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    _press.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final on = _on;
-    final color = widget.ink ?? (widget.selected ? Nx.cyan : Colors.white);
-    return Semantics(
-      button: true,
-      label: widget.label,
-      child: MouseRegion(
-        onEnter: (_) => _setHover(true),
-        onExit: (_) => _setHover(false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: on ? (_) => _setPressed(true) : null,
-          onTapUp: on ? (_) => _setPressed(false) : null,
-          onTapCancel: on ? () => _setPressed(false) : null,
-          onTap: on ? widget.onTap : null,
-          child: AnimatedBuilder(
-            animation: _curved,
-            builder: (context, _) {
-              return NxGlassCss(
-                label: widget.label,
-                icon: widget.icon,
-                em: widget.em,
-                radius: widget.radius,
-                ink: color.withValues(alpha: on ? 1.0 : 0.35),
-                press: _curved.value,
-                hover: _hover ? 1.0 : 0.0,
-                enabled: on,
-                child: widget.child,
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// زر التطبيق الوحيد — نفس [NxPressSurface] بس بمقاس pill ونص.
