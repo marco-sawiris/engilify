@@ -225,7 +225,7 @@ class V3Books extends StatelessWidget {
                         layout: layout,
                         onPick: onLayout,
                         expand: true,
-                        height: V3.h(40))),
+                        height: 44)),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
                     V3BooksProgress(progress!),
@@ -352,6 +352,31 @@ class V3LayoutBar extends StatelessWidget {
     this.height = 32,
   });
   static const _kinds = ['compact', 'list', 'squares', 'grid'];
+
+  /// مستطيل زجاجي واضح لكل طريقة عرض، والمختار بإطار لبني وتعبئة زرقا خفيفة
+  /// (ماركو ٢٠/١٢: «رجع دول» — القديم كان مستطيلات زجاجية مش أيقونات سايبة).
+  static BoxDecoration _layoutPill(bool on, bool pressed) => BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: on
+              ? [
+                  V3.cyan.withValues(alpha: pressed ? 0.26 : 0.20),
+                  V3.cyan.withValues(alpha: pressed ? 0.16 : 0.11),
+                ]
+              : [
+                  Colors.white.withValues(alpha: pressed ? 0.16 : 0.10),
+                  Colors.white.withValues(alpha: pressed ? 0.10 : 0.05),
+                ],
+        ),
+        border: Border.all(
+          color: on
+              ? V3.cyan.withValues(alpha: 0.85)
+              : Colors.white.withValues(alpha: 0.30),
+          width: on ? 1.2 : 0.8,
+        ),
+      );
   @override
   Widget build(BuildContext context) {
     final cells = [
@@ -362,10 +387,13 @@ class V3LayoutBar extends StatelessWidget {
             width: expand ? null : V3.h(38),
             height: V3.h(height),
             alignment: Alignment.center,
-            decoration: V3Claude.shell(radius: 10, on: layout == k, pressed: p),
-            child: CustomPaint(
-              size: const Size(16, 16),
-              painter: V3LayoutGlyph(k, layout == k ? V3.cyan : V3.ink3),
+            decoration: _layoutPill(layout == k, p),
+            // Center عشان الزجاج ياخد عرض الخانة كلها مش مقاس الأيقونة بس.
+            child: Center(
+              child: CustomPaint(
+                size: const Size(16, 16),
+                painter: V3LayoutGlyph(k, layout == k ? V3.cyan : V3.ink3),
+              ),
             ),
           ),
         ),
