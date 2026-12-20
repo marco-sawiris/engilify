@@ -747,49 +747,65 @@ class _BookTile extends StatelessWidget {
     );
   }
 }
-
-/// مربع السفر في وضع الشبكة (٤ في الصف): الاسم الكامل كبير والاختصار
-/// سطر صغير رمادي تحته. الاسم مايتقصّش ولا بيتشال — بيلفّ سطرين، ولو لسه طويل بيصغر
-/// عشان يدخل، مش بيتقطع.
+/// مربع السفر في وضع الشبكة (٤ في الصف): صورة السفر بتغطي الكارت كله
+/// والاسم وعدد الإصحاحات فوقها (ماركو ١١–١٢/١٢، ورجّعها ٢٠/١٢).
 extension _BookSquare on _BookTile {
   Widget _square() {
-    final abbr = kBookAbbr[b.$1] ??
-        b.$1.substring(0, b.$1.length >= 2 ? 2 : b.$1.length);
     return V3GlassBox(
       decoration: V3Claude.shell(radius: 16, pressed: pressed),
       clipBehavior: Clip.antiAlias,
       child: AspectRatio(
         aspectRatio: 1,
         child: Stack(fit: StackFit.expand, children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(6, 8, 6, read > 0 ? 10 : 8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // الاسم الكامل هو النص الكبير، والاختصار سطر صغير رمادي تحته
-                // (ماركو ١٩/١٢).
-                Flexible(
-                  child: Text(b.$1,
-                      maxLines: 2,
-                      softWrap: true,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: V3.ui(12.5, FontWeight.w800,
-                          read > 0 ? V3.cyan : V3.ink, h: 1.15)),
-                ),
-                const SizedBox(height: 4),
-                Text(abbr,
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    style: V3.ui(9, FontWeight.w600, V3.ink3, h: 1.1)),
-              ],
+          Image.asset(
+            b.$4,
+            fit: BoxFit.cover,
+            // محاذاة شمال عشان شخصية الصورة ما تتقصّش.
+            alignment: Alignment.centerLeft,
+            errorBuilder: (_, __, ___) => Container(
+              color: V3.cyan.withValues(alpha: 0.10),
+              child: const Icon(Icons.menu_book_rounded,
+                  size: 22, color: V3.cyan),
             ),
+          ),
+          // تعتيم سفلي باشر الاسم يتقري من غير شريط كحلي.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x00000000),
+                  Color(0x33071B3B),
+                  Color(0xD9071B3B),
+                ],
+                stops: [0.0, 0.55, 1.0],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 4,
+            right: 4,
+            bottom: read > 0 ? 8 : 6,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(b.$1,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: V3.ui(11.5, FontWeight.w800, V3.ink, h: 1.12)),
+              const SizedBox(height: 2),
+              Text(
+                  arCount(b.$2, 'إصحاح واحد', 'إصحاحان', 'إصحاحات', 'إصحاحًا'),
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: V3.ui(8.5, FontWeight.w500, V3.ink3, h: 1.1)),
+            ]),
           ),
           if (read > 0)
             Positioned(
-              left: 10,
-              right: 10,
-              bottom: 6,
+              left: 8,
+              right: 8,
+              bottom: 3,
               child: V3BookProgress(read: read, total: b.$2),
             ),
         ]),

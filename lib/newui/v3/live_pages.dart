@@ -742,7 +742,7 @@ class _V3BooksPageState extends State<V3BooksPage> {
         b.name,
         b.chapterCount,
         hasAudio,
-        bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.webp',
+        bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg',
       ));
     }
     return out;
@@ -1178,7 +1178,7 @@ class V3ProgressPage extends StatelessWidget {
         b.name,
         r,
         b.chapterCount,
-        bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.webp',
+        bookHeaderAsset(b.name) ?? 'assets/headers/hdr_bible.jpg',
       ));
     }
     return V3Progress(
