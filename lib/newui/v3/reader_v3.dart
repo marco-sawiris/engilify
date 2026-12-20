@@ -584,11 +584,13 @@ class V3Reader extends StatelessWidget {
                 ),
                 // تلاشي تحت مساحة القراية: السطر اللي بيطلع من تحت يتلاشى بدل
                 // ما يتقص نصه عند حافة الشريط (ماركو ١٨/١٢).
+                // تلاشي أطول وبدرجتين: السطر اللي بيطلع من تحت بيتلاشى بالكامل
+                // بدل ما يتقصّ نصّه عند حافة مساحة القراية (ماركو ٢٠/١٢).
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  height: V3.h(30),
+                  height: V3.h(48),
                   child: IgnorePointer(
                     child: Container(
                       decoration: BoxDecoration(
@@ -597,8 +599,10 @@ class V3Reader extends StatelessWidget {
                           end: Alignment.bottomCenter,
                           colors: [
                             V3.ground.withValues(alpha: 0),
+                            V3.ground.withValues(alpha: 0.72),
                             V3.ground,
                           ],
+                          stops: const [0.0, 0.55, 1.0],
                         ),
                       ),
                     ),
@@ -949,7 +953,7 @@ class V3Reader extends StatelessWidget {
       ]);
     }
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 26),
       // نفس قاعدة الخلفية: النص بيقرا على الصورة نفسها زي الشاشة القديمة.
       decoration: transparentBg
           ? BoxDecoration(
