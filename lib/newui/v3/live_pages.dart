@@ -1448,6 +1448,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   static const _speedSteps = [0.75, 1.0, 1.25, 1.5, 2.0];
   double _speed = 1.0;
   Timer? _sleepTimer;
+  /// مؤقت سؤال المدة: البث البعيد بيرجّع المدة متأخرة (أو مش بيرجّعها خالص
+  /// في onDurationChanged)، فبنسأل كل شوية لحد ما تيجي (ماركو ٢٠/١٢).
+  Timer? _durPoll;
   int? _sleepMinutes;
 
   void _cycleSpeed() {
@@ -1659,6 +1662,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // سايب الصفحة = الصوت يقف (مفيش تشغيل في الخلفية في الواجهة الجديدة).
     _readerScroll.dispose();
     _paraCtl?.dispose();
+    _durPoll?.cancel();
     _audio?.stop();
     super.dispose();
   }
@@ -1790,6 +1794,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       _verseFromPosition();
     });
     a.player.onDurationChanged.listen((d) {
+      if (d.inMilliseconds > 0) _durPoll?.cancel();
       if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
     });
     a.player.onPlayerStateChanged.listen((st) {
@@ -1809,6 +1814,31 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     _audio = a;
     final d = await a.player.getDuration();
     if (d != null && d.inMilliseconds > 0 && mounted) setState(() => _dur = d);
+    _pollDuration();
+  }
+
+  /// المدة الكلية: البث البعيد بيرجّع صفر في أول تحميل، فبنسأل كل ٢ ثانية
+  /// لحد ما ترجع، وبعدها بنقفل المؤقت. (كانت بتفضل 00:00 طول التشغيل.)
+  void _pollDuration() {
+    _durPoll?.cancel();
+    if (_dur.inMilliseconds > 0) return;
+    var tries = 0;
+    _durPoll = Timer.periodic(const Duration(seconds: 2), (t) async {
+      final a = _audio;
+      if (a == null || !mounted || _dur.inMilliseconds > 0 || ++tries > 20) {
+        t.cancel();
+        return;
+      }
+      try {
+        final d = await a.player.getDuration();
+        if (d != null && d.inMilliseconds > 0 && mounted) {
+          setState(() => _dur = d);
+          t.cancel();
+        }
+      } catch (_) {
+        t.cancel();
+      }
+    });
   }
 
   /// زرار الاستماع = toggle في نفس الصفحة (مفيش انتقال لشاشة تانية).
@@ -2020,7 +2050,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       verseStyle: _verseStyle,
       playing: _playing,
       nowPos: _mmss(_pos),
-      totalPos: _mmss(_dur),
+      // المدة الكلية على البث البعيد بتوصل متأخرة؛ لحد ما تيجي بنكتب
+      // «--:--» بدل «00:00» اللي بتقرا كأن الملف فاضي (ماركو ٢٠/١٢).
+      totalPos: _dur.inMilliseconds > 0 ? _mmss(_dur) : '--:--',
       progress: durMs == 0 ? 0.0 : (_pos.inMilliseconds / durMs).clamp(0.0, 1.0),
       activeVerse: _activeVerse,
       onSeek: _seekTo,

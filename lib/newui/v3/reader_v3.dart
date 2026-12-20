@@ -414,10 +414,19 @@ class V3Reader extends StatelessWidget {
                   onTap: onVoice == null ? null : () => onVoice!(v),
                   builder: (pressed) {
                     final sel = v == voice;
-                    return Container(
+                    // المختار: نفس الزجاج الغامق بتاع الباقي، والفارق الوحيد
+                    // إن الكارت أغمق شوية والنص أبيض بولد — مفيش سماوي ولا
+                    // جلو ولا نص سماوي (ماركو ٢٠/١٢: «شيل الخرا ده»).
+                    return V3GlassBox(
+                      decoration: V3Claude.shell(radius: 15, pressed: pressed),
+                      child: Container(
                       padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
-                      decoration:
-                          V3Claude.shell(radius: 15, on: sel, pressed: pressed),
+                      decoration: BoxDecoration(
+                        color: sel
+                            ? Colors.black.withValues(alpha: 0.34)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
                       child: Row(children: [
                         ReaderAvatar(name: v, size: 22),
                         const SizedBox(width: 6),
@@ -432,10 +441,11 @@ class V3Reader extends StatelessWidget {
                                 style: V3.ui(
                                     11,
                                     sel ? FontWeight.w700 : FontWeight.w500,
-                                    sel ? V3.cyan : V3.ink2)),
+                                    sel ? V3.ink : V3.ink2)),
                           ),
                         ),
                       ]),
+                    ),
                     );
                   },
                 ),
@@ -464,11 +474,16 @@ class V3Reader extends StatelessWidget {
                 onTap: onListen),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              // العنوان يبان كامل: بيتصغّر بدل ما يتقص بـ«...»
+              // (ماركو ٢٠/١٢: «بصوت الترجمة العربية ا...»).
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
                   voice == null ? 'استمع لهذا الأصحاح' : 'بصوت $voice',
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: V3.ui(11.5, FontWeight.w700, V3.ink)),
+              ),
             ),
             Text('\u2066$nowPos / $totalPos\u2069',
                 style: V3.ui(10, FontWeight.w600, V3.ink2)),

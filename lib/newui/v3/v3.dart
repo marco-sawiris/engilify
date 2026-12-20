@@ -973,47 +973,6 @@ class V3Nav extends StatelessWidget {
         radius: 26,
         height: V3.h(80),
         child: Stack(children: [
-        // سبوت لايت: نور بينزل من فوق على التاب النشط، أقوى تحت الشريط
-        // وبيتلاشى عند الليبل (ماركو ١٨/١٢). جوّه الكونتينر مش بره.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedAlign(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: AlignmentDirectional(
-                  _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
-                  0),
-              child: FractionallySizedBox(
-                widthFactor: 1 / _items.length,
-                // ShaderMask بيدوّب الجناب يمين وشمال عشان مايبقاش فيه
-                // خط رأسي حاد على حافة العمود (ماركو ١٨/١٢).
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (r) => LinearGradient(
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
-                    colors: [Colors.transparent, V3.veil(1), V3.veil(1), Colors.transparent],
-                    stops: [0.0, 0.28, 0.72, 1.0],
-                  ).createShader(r),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: const Alignment(0, -1),
-                        radius: 1.15,
-                        colors: [
-                          V3.cyan.withValues(alpha: 0.26),
-                          V3.cyan.withValues(alpha: 0.07),
-                          V3.cyan.withValues(alpha: 0.0),
-                        ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
         // شرطة التاب المختار بترجع، بس بعيدة عن الأيقونة بمسافة باينة
         // (ماركو ٢٠/١٢: كانت لامسة الأيقونة).
         Positioned(
@@ -1058,8 +1017,10 @@ class V3Nav extends StatelessWidget {
                   inset: false,
                   em: 12,
                   radius: 20,
-                  selected: i == active,
-                  // التاب النشط أبيض مش سيان (ماركو ١٧/١٢)، فحالة الاختيار بيضا.
+                  // مفيش أي إطار أو تعبئة للتاب النشط: البار ليه حافة واحدة
+                  // بس، والاختيار بيتعرف من الشرطة السماوية فوق (ماركو ٢٠/١٢:
+                  // «سبوت من جوه زر» و«خليها تبان لاين»).
+                  selected: false,
                   selectedTint: Colors.white,
                   semanticLabel: _items[i].$2,
                   onTap: onPick == null ? null : () => onPick!(i),
