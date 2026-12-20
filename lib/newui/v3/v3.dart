@@ -1167,23 +1167,45 @@ class V3Home extends StatelessWidget {
                           SizedBox(
                             height: 44,
                             child: Row(children: [
-                              const V3Cross(size: 20),
+                              // مفيش دايرة زجاج ورا الأيقونات، وكلها لبني
+                              // التطبيق (ماركو ٢٠/١٢). مساحة اللمس محفوظة
+                              // بلا شكل مرئي.
+                              SizedBox(
+                                width: 26,
+                                height: 44,
+                                child: Center(
+                                  child: V3Cross(size: 20, color: V3.cyan),
+                                ),
+                              ),
                               const SizedBox(width: 10),
                               Text(kAppName,
                                   style: V3.ui(26, FontWeight.w800, V3.ink,
                                           h: 1.5)
-                                      .copyWith(fontSize: 21)),
+                                      .copyWith(fontSize: 18)),
                               const Spacer(),
-                              Icon(Icons.notifications_none_rounded,
-                                  size: 20, color: V3.ink2),
-                              const SizedBox(width: 14),
-                              // دايرة البحث ٣٤ والأيقونة ٢٠ جواها عشان تملأها
-                              // (ماركو ٢٠/١٢: «الأيقونات والدايرة تكبر»).
-                              V3IconBtn(Icons.search_rounded,
-                                  onTap: onSearch,
-                                  iconSize: 20,
-                                  box: 34,
-                                  raw: true),
+                              const SizedBox(
+                                width: 28,
+                                height: 44,
+                                child: Center(
+                                  child: Icon(
+                                      Icons.notifications_none_rounded,
+                                      size: 20,
+                                      color: V3.cyan),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 30,
+                                height: 44,
+                                child: Center(
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: onSearch,
+                                    child: const Icon(Icons.search_rounded,
+                                        size: 20, color: V3.cyan),
+                                  ),
+                                ),
+                              ),
                             ]),
                           ),
                           const SizedBox(height: 6),
@@ -1199,15 +1221,15 @@ class V3Home extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     const Icon(Icons.calendar_month_rounded,
-                                        size: 14, color: V3.cyan),
-                                    const SizedBox(width: 6),
+                                        size: 12, color: V3.cyan),
+                                    const SizedBox(width: 5),
                                     Flexible(
                                       child: Text(isolateDigits(datePill),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: V3.ui(13, FontWeight.w600,
                                                   V3.ink)
-                                              .copyWith(fontSize: 13)),
+                                              .copyWith(fontSize: 11)),
                                     ),
                                   ]),
                             ),
@@ -1279,8 +1301,10 @@ class V3Home extends StatelessWidget {
                   // مفيش تمرير: مساحة الصورة فوق بتاخد الفاضي كله (Expanded)،
                   // والكروت بتقعد تحتها بالظبط لحد البار السفلي (ماركو ٢٠/١٢).
                   Padding(
+                  // الكروت اللي تحت قربت من البار السفلي (ماركو ٢٠/١٢):
+                  // المسافة بقت ٤ بدل ١٢، من غير ما تلزق في البار.
                   padding: EdgeInsets.fromLTRB(
-                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 12),
+                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 4),
                   child: Column(children: [
                     const Expanded(child: SizedBox()),
                     // كارت آية اليوم — زجاج صافي ببلور، مفيش تعبئة تحته.
