@@ -1161,23 +1161,26 @@ class V3Home extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // الأيقونات بقى حجمها قريب من حجم النص (ماركو
+                          // ٢٠/١٢: «صغر دول للنص تقريباً»): ٢٢ زي اسم
+                          // التطبيق ٢١ تقريباً، مش ٣٢/٣٠.
                           SizedBox(
-                            height: 48,
+                            height: 44,
                             child: Row(children: [
-                              const V3Cross(size: 30),
-                              const SizedBox(width: 8),
+                              const V3Cross(size: 22),
+                              const SizedBox(width: 10),
                               Text(kAppName,
                                   style: V3.ui(26, FontWeight.w800, V3.ink,
                                           h: 1.5)
                                       .copyWith(fontSize: 21)),
                               const Spacer(),
                               Icon(Icons.notifications_none_rounded,
-                                  size: 32, color: V3.ink2),
-                              const SizedBox(width: 8),
+                                  size: 22, color: V3.ink2),
+                              const SizedBox(width: 14),
                               V3IconBtn(Icons.search_rounded,
                                   onTap: onSearch,
-                                  iconSize: 32,
-                                  box: 46,
+                                  iconSize: 22,
+                                  box: 44,
                                   raw: true),
                             ]),
                           ),
