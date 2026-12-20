@@ -1069,6 +1069,41 @@ class V3HomeGlass extends StatelessWidget {
       );
 }
 
+/// تدرّج التغميق اللي ماركو بعته (٢٠/١٢) — بيتضرب على صورة الرئيسية بس
+/// بـBlendMode.multiply: غامق (٢٤٫٣٤٫٤٤) فوق، أبيض بين ٢٥٪ و٣٥٪ من الطول،
+/// وغامق (٩٫١٩٫٢٩) تحت. القيم متقاسة من صورته كل ٥٪ عشان النتيجة تطابقها.
+const LinearGradient kHomeScrimGradient = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [
+    Color(0xFF18222C),
+    Color(0xFF252E37),
+    Color(0xFF39424C),
+    Color(0xFF798088),
+    Color(0xFFE2E3E6),
+    Color(0xFFFFFFFF),
+    Color(0xFFFFFFFF),
+    Color(0xFFFDFDFD),
+    Color(0xFFF1F2F3),
+    Color(0xFFCCCED2),
+    Color(0xFF9499A0),
+    Color(0xFF626A73),
+    Color(0xFF424C56),
+    Color(0xFF323C45),
+    Color(0xFF29313C),
+    Color(0xFF212B35),
+    Color(0xFF1B252F),
+    Color(0xFF161E29),
+    Color(0xFF101A24),
+    Color(0xFF0C1620),
+    Color(0xFF09131D),
+  ],
+  stops: [
+    0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50,
+    0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00,
+  ],
+);
+
 class V3Home extends StatelessWidget {
   final String datePill;
   final String verse;
@@ -1121,10 +1156,15 @@ class V3Home extends StatelessWidget {
       child: Scaffold(
         backgroundColor: const Color(0xFF071B3B),
         body: Stack(children: [
-          // الصورة خلفية كاملة من أول بكسل لآخر بكسل، من غير أي سكام فوق.
+          // الصورة خلفية كاملة من أول بكسل لآخر بكسل. طبقة التغميق بتتضرب
+          // على الصورة نفسها بـmultiply (ماركو ٢٠/١٢) — مش على أي حاجة تانية.
           Positioned.fill(
-            child: Image.asset('assets/home/hero_home.jpg',
-                fit: BoxFit.cover, alignment: Alignment.topCenter),
+            child: ShaderMask(
+              blendMode: BlendMode.multiply,
+              shaderCallback: (r) => kHomeScrimGradient.createShader(r),
+              child: Image.asset('assets/home/hero_home.jpg',
+                  fit: BoxFit.cover, alignment: Alignment.topCenter),
+            ),
           ),
           // تدرّج كحلي واسع من تحت لفوق (٦٤% من الشاشة)، كحلي رايح على ما فيش.
           Positioned(
