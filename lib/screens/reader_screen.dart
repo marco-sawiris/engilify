@@ -5,6 +5,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -1941,10 +1942,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   const SizedBox(height: 10),
                   for (final m in [10, 15, 30, 45, 60])
                     DecoratedBox(
-                      decoration: V3Claude.row(radius: 16),
+                      decoration: const BoxDecoration(),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: ListTile(
+                        child: GlassListTile(
                           dense: true,
                           title: Text('$m دقيقة'),
                           onTap: () {
@@ -1955,10 +1956,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ),
                     ),
                   DecoratedBox(
-                    decoration: V3Claude.row(radius: 16),
+                    decoration: const BoxDecoration(),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: ListTile(
+                      child: GlassListTile(
                         dense: true,
                         title: const Text('إيقاف المؤقت'),
                         onTap: () {
@@ -2099,7 +2100,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   for (var fi = 0; fi < fonts.length; fi++)
                     SizedBox(
                       width: w,
-                      child: NxPressable(
+                      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(12), 
                         onTap: () {
                           AppState.setFontFamily(fonts[fi].id);
                           refresh();
@@ -2108,7 +2109,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           duration: const Duration(milliseconds: 200),
                           height: 52,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
+                          decoration: glassStrip(BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: sel == fonts[fi].id
                                 ? accentNow().withValues(alpha: 0.22)
@@ -2119,7 +2120,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   : _hairline,
                               width: sel == fonts[fi].id ? 1.5 : 1,
                             ),
-                          ),
+                          )),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
@@ -2192,6 +2193,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             ),
                           ),
                           Expanded(
+                            // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                             child: Slider(
                               value: scale,
                               min: 0.8,
@@ -2431,15 +2433,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PressScale(
+              PressScale(glass: true, borderRadius: BorderRadius.circular(999), 
                 onTap: () => setState(_sel.clear),
                 child: Container(
                   width: 36,
                   height: 36,
-                  decoration: BoxDecoration(
+                  decoration: glassStrip(BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.white.withValues(alpha: 0.08),
-                  ),
+                  )),
                   child: const Icon(
                     Icons.close_rounded,
                     color: Colors.white70,
@@ -2576,7 +2578,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final e in kHighlightColors.entries) ...[
-                        PressScale(
+                        PressScale(glass: true, borderRadius: BorderRadius.circular(999), 
                           onTap: () => apply(e.key),
                           child: AnimatedContainer(
                             duration: motion(ctx, 180),
@@ -2584,7 +2586,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             width: 42,
                             height: 42,
                             padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
+                            decoration: glassStrip(BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: picked == e.key
@@ -2592,7 +2594,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     : _hairline,
                                 width: 2,
                               ),
-                            ),
+                            )),
                             child: Container(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
@@ -2618,15 +2620,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         margin: const EdgeInsets.only(left: 2, right: 8),
                         color: Colors.white12,
                       ),
-                      PressScale(
+                      PressScale(glass: true, borderRadius: BorderRadius.circular(999), 
                         onTap: () => apply(null),
                         child: Container(
                           width: 36,
                           height: 36,
-                          decoration: BoxDecoration(
+                          decoration: glassStrip(BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.white.withValues(alpha: 0.08),
-                          ),
+                          )),
                           child: const Icon(
                             Icons.format_color_reset,
                             size: 19,
@@ -3128,12 +3130,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Widget _sheetTab(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
-      child: NxPressable(
+      child: NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(12), 
         onTap: tap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 44,
-          decoration: BoxDecoration(
+          decoration: glassStrip(BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: on
                 ? accentNow().withValues(alpha: 0.22)
@@ -3142,7 +3144,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               color: on ? accentNow() : _hairline,
               width: on ? 1.5 : 1,
             ),
-          ),
+          )),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: FittedBox(
@@ -3349,6 +3351,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           Expanded(
                             child: ValueListenableBuilder<double>(
                               valueListenable: AppState.ambientVolume,
+                              // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                               builder: (context, v, _) => Slider(
                                 value: v,
                                 activeColor: accentNow(),
@@ -3391,13 +3394,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return Expanded(
       child: Opacity(
         opacity: enabled ? 1 : 0.55,
-        child: NxPressable(
+        child: NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(12), 
           onTap: enabled ? tap : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: 38,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
+            decoration: glassStrip(BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               color: on
                   ? accentNow().withValues(alpha: 0.22)
@@ -3406,7 +3409,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 color: on ? accentNow() : _hairline,
                 width: on ? 1.5 : 1,
               ),
-            ),
+            )),
             child: Text(
               label,
               style: TextStyle(
@@ -3509,12 +3512,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
   ) {
     return Opacity(
       opacity: tap == null ? 0.5 : 1,
-      child: NxPressable(
+      child: NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(14), 
         onTap: tap,
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          decoration: BoxDecoration(
+          decoration: glassStrip(BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: on
                 ? accentNow().withValues(alpha: 0.18)
@@ -3523,7 +3526,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               color: on ? accentNow() : _hairline,
               width: on ? 1.5 : 1,
             ),
-          ),
+          )),
           child: Row(
             children: [
               Icon(icon, size: 24, color: on ? accentNow() : _inkSoft),
@@ -3707,6 +3710,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                   ),
                                             ),
                                             Expanded(
+                                              // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                                               child: Slider(
                                                 value: scale,
                                                 min: 0.8,
@@ -3776,7 +3780,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                           width: 8,
                                                         ),
                                                       Expanded(
-                                                        child: NxPressable(
+                                                        child: NxPressable(glass: true, borderRadius: BorderRadius.circular(16), 
                                                           onTap: () =>
                                                               AppState.setFontWeightStep(
                                                                 e.$1,
@@ -3790,7 +3794,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                             height: 42,
                                                             alignment: Alignment
                                                                 .center,
-                                                            decoration: BoxDecoration(
+                                                            decoration: glassStrip(BoxDecoration(
                                                               borderRadius:
                                                                   BorderRadius.circular(
                                                                     12,
@@ -3814,7 +3818,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                                                     ? 1.5
                                                                     : 1,
                                                               ),
-                                                            ),
+                                                            )),
                                                             child: Text(
                                                               e.$2,
                                                               style: TextStyle(
@@ -3961,6 +3965,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                         child: ValueListenableBuilder<double>(
                                           valueListenable:
                                               AppState.ambientVolume,
+                                          // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                                           builder: (context, v, _) => Slider(
                                             value: v,
                                             activeColor: accentNow(),

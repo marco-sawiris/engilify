@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:engilify/glass_core/glass_core.dart';
+
+void main() {
+  testWidgets('GlassSurface fires onTap and keeps selected semantics',
+      (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: GlassSurface(
+            label: 'تجربة',
+            selected: true,
+            onTap: () => taps++,
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('تجربة'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    expect(
+      tester.getSemantics(find.byType(GlassSurface)),
+      matchesSemantics(
+        isButton: true,
+        isSelected: true,
+        hasSelectedState: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        isFocusable: true,
+        hasTapAction: true,
+        label: 'تجربة',
+      ),
+    );
+  });
+
+  testWidgets('disabled GlassSurface ignores taps', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: GlassSurface(
+            label: 'x',
+            enabled: false,
+            onTap: () => taps++,
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('x'), warnIfMissed: false);
+    expect(taps, 0);
+  });
+
+  test('rim angle follows the reference', () {
+    expect(GlassTokens.rimAngle(0, 0, true), -75);
+    expect(GlassTokens.rimAngle(0, 1, true), -125); // hover
+    expect(GlassTokens.rimAngle(1, 1, true), -75); // active
+    expect(GlassTokens.border(16), 1.0);
+    expect(GlassTokens.border(100), 4.0);
+  });
+
+  test('motion presets are adjustable', () {
+    final sweep = GlassTokens.touchRimSweep, persp = GlassTokens.perspective;
+    addTearDown(() {
+      GlassTokens.touchRimSweep = sweep;
+      GlassTokens.perspective = persp;
+    });
+    GlassTokens.strictReference();
+    expect(GlassTokens.rimAngle(1, 0, false), -75); // touch: rim pinned
+    GlassTokens.clearMotion();
+    expect(GlassTokens.rimAngle(1, 0, false), -125); // touch: rim sweeps
+    expect(GlassTokens.perspective, greaterThan(0));
+  });
+
+  test('glassStrip keeps shape/radius and drops fill/border', () {
+    final d = glassStrip(BoxDecoration(
+      color: Colors.red,
+      border: Border.all(color: Colors.cyan),
+      borderRadius: BorderRadius.circular(12),
+    ));
+    expect(d.color, isNull);
+    expect(d.border, isNull);
+    expect(d.borderRadius, BorderRadius.circular(12));
+  });
+
+  testWidgets('quiet tab with white tint still taps', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 80,
+            height: 50,
+            child: GlassSurface(
+              overlay: true,
+              quiet: true,
+              expand: true,
+              inset: false,
+              selected: true,
+              selectedTint: Colors.white,
+              onTap: () => taps++,
+              child: const Center(child: Text('tab')),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('tab'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+}

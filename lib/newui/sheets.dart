@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 import 'tokens.dart';
@@ -305,7 +306,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                     for (final f in _families) ...[
                       SizedBox(
                         width: w,
-                        child: NxPressable(
+                        child: NxPressable(glass: true, borderRadius: BorderRadius.circular(14), 
                           onTap: () {
                             setState(() {
                               _family = f;
@@ -319,7 +320,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                           child: Container(
                             height: 44,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(
+                            decoration: glassStrip(BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               color: _family == f
                                   ? Nx.cyan.withValues(alpha: 0.14)
@@ -330,7 +331,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                                     : Colors.white.withValues(alpha: 0.10),
                                 width: 0.9,
                               ),
-                            ),
+                            )),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Padding(
@@ -440,6 +441,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                         ),
                         trackShape: const RoundedRectSliderTrackShape(),
                       ),
+                      // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                       child: Slider(
                         value: v,
                         min: min,
@@ -551,7 +553,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
               itemBuilder: (context, i) {
                 final b = list[i];
                 final on = b.id == _active;
-                return NxPressable(
+                return NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(16), 
                   onTap: () {
                     // الاختيار يتسجل ويتطبق فورًا، والشيت يقفل عشان المستخدم
                     // يشوف النتيجة بدل ما تفضل متغطية.
@@ -560,7 +562,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
                     Navigator.of(context).maybePop();
                   },
                   child: Container(
-                    decoration: BoxDecoration(
+                    decoration: glassStrip(BoxDecoration(
                       borderRadius: BorderRadius.circular(Nx.rBtn),
                       border: Border.all(
                         color: on
@@ -568,7 +570,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
                             : Colors.white.withValues(alpha: 0.10),
                         width: on ? 2 : 0.8,
                       ),
-                    ),
+                    )),
                     padding: const EdgeInsets.all(3),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(Nx.rBtn - 4),
@@ -682,12 +684,12 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
               children: [
                 for (final f in _familyFont.keys) ...[
                   Expanded(
-                    child: NxPressable(
+                    child: NxPressable(glass: true, borderRadius: BorderRadius.circular(14), 
                       onTap: () => widget.onFamily?.call(f),
                       child: Container(
                         height: 42,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
+                        decoration: glassStrip(BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
                           color: widget.family == f
                               ? Nx.cyan.withValues(alpha: 0.14)
@@ -698,7 +700,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
                                 : Colors.white.withValues(alpha: 0.10),
                             width: 0.9,
                           ),
-                        ),
+                        )),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Padding(

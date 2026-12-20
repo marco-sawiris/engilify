@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'glass_core/glass_core.dart';
 
 import 'app_state.dart';
 import 'bible.dart';
@@ -60,18 +61,18 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
 
   Widget _chip(String label, String? key, int count, Color? dot) {
     final on = _filter == key;
-    return PressScale(
+    return PressScale(glass: true, selected: on, borderRadius: BorderRadius.circular(20), 
       onTap: () => setState(() => _filter = key),
       child: AnimatedContainer(
         duration: motion(context, 180),
         curve: Curves.easeOutCubic,
         margin: const EdgeInsets.only(left: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: glassStrip(BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: on ? (dot ?? primary).withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.06),
           border: Border.all(color: on ? (dot ?? cyan) : Colors.white.withValues(alpha: 0.12), width: 0.9),
-        ),
+        )),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot != null) ...[
             Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: dot)),
@@ -154,16 +155,16 @@ class _HighlightsScreenState extends State<HighlightsScreen> {
                             index: i.clamp(0, 5),
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 12),
-                              child: NxPressable(
+                              child: NxPressable(glass: true, borderRadius: BorderRadius.circular(20), 
                                 onTap: () => Navigator.push(context,
                                     MaterialPageRoute(builder: (_) => ReaderScreen(bookIndex: it.b, chapter: it.c))),
                                 child: Container(
-                                  decoration: BoxDecoration(
+                                  decoration: glassStrip(BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     color: const Color(0xFF030711).withValues(alpha: 0.55),
                                     border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 0.8),
                                     boxShadow: [BoxShadow(color: col.withValues(alpha: 0.16), blurRadius: 20, spreadRadius: -8)],
-                                  ),
+                                  )),
                                   child: IntrinsicHeight(
                                     child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                                       Container(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart' show cyan;
 import '../content/daily_readings.dart';
@@ -84,11 +85,11 @@ class _SynaxariumScreenState extends State<SynaxariumScreen> {
                       for (final m in memorials)
                         Padding(padding: const EdgeInsets.symmetric(vertical: Nx.space8), child: Text(m, style: const TextStyle(color: Colors.white, fontSize: 15))),
                     for (var i = 0; i < e.length; i++)
-                      NxPressable(ripple: true, 
+                      NxPressable(glass: true, borderRadius: BorderRadius.circular(16), ripple: true, 
                         onTap: () => setState(() => _open = _open == i ? null : i),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: Nx.space12),
-                          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
+                          decoration: glassStrip(const BoxDecoration(border: Border(bottom: BorderSide(color: _line)))),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Row(children: [
                               Icon(_open == i ? Icons.expand_less : Icons.expand_more, color: cyan, size: 22),

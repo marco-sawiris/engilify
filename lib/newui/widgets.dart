@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../app_state.dart';
 import '../widgets.dart' show BgBackdrop;
 import 'ambient.dart';
 import 'glass_button.dart';
+import '../glass_core/glass_core.dart';
 import '../liquid_glass.dart';
 import 'tokens.dart';
 
@@ -280,10 +282,9 @@ class NxGlassText extends StatelessWidget {
   );
 }
 
-/// زر أيقونة زجاجي (بديل IconButton) بنفس المادة والـrim بتاعة NxIconButton،
-/// ومع الحفاظ على سلوك IconButton: onPressed، والـtooltip، والـiconSize،
-/// والـpadding. الضغط بيصغّر الزر بـ[RefGlass.pressScale] زي NxButton.
-class NxGlassIconButton extends StatefulWidget {
+/// زر أيقونة زجاجي (بديل IconButton) على [GlassSurface]. الـAPI زي IconButton:
+/// onPressed و tooltip و iconSize و padding. القطر الكلي = [size].
+class NxGlassIconButton extends StatelessWidget {
   const NxGlassIconButton({
     super.key,
     required this.icon,
@@ -292,6 +293,7 @@ class NxGlassIconButton extends StatefulWidget {
     this.iconSize,
     this.padding = EdgeInsets.zero,
     this.size = Nx.btn,
+    this.selected = false,
   });
 
   final Widget icon;
@@ -299,88 +301,46 @@ class NxGlassIconButton extends StatefulWidget {
   final String? tooltip;
   final double? iconSize;
   final EdgeInsetsGeometry padding;
-
-  /// قطر الزر. الافتراضي [Nx.btn]، ويتغيّر لحقول البحث الصغيرة (34).
   final double size;
-
-  @override
-  State<NxGlassIconButton> createState() => _NxGlassIconButtonState();
-}
-
-class _NxGlassIconButtonState extends State<NxGlassIconButton> {
-  bool _down = false;
-
-  void _set(bool v) {
-    if (widget.onPressed == null) return;
-    if (_down != v) setState(() => _down = v);
-  }
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final on = widget.onPressed != null;
-    final d = widget.size;
-    final core = AnimatedScale(
-      scale: _down ? RefGlass.pressScale : 1.0,
-      duration: RefGlass.pressDuration,
-      curve: RefGlass.pressCurve,
+    final on = onPressed != null;
+    const em = 14.0;
+    final inner = math.max(0.0, size - 2 * GlassTokens.border(em));
+    Widget w = GlassSurface(
+      em: em,
+      onTap: onPressed,
+      enabled: on,
+      selected: selected,
+      semanticLabel: tooltip,
       child: SizedBox(
-        width: d,
-        height: d,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: ClipOval(
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(
-                    sigmaX: RefGlass.blurSigma,
-                    sigmaY: RefGlass.blurSigma,
-                  ),
-                  child: const ColoredBox(color: Colors.transparent),
-                ),
+        width: inner,
+        height: inner,
+        child: Padding(
+          padding: padding,
+          child: Center(
+            child: IconTheme(
+              data: IconThemeData(
+                size: iconSize ?? 22,
+                color: on ? null : Colors.white24,
               ),
+              child: icon,
             ),
-            Positioned.fill(
-              child: CustomPaint(painter: NxGlassRim(radius: d / 2)),
-            ),
-            Padding(
-              padding: widget.padding,
-              child: IconTheme(
-                data: IconThemeData(
-                  size: widget.iconSize ?? 22,
-                  color: on ? null : Colors.white24,
-                ),
-                child: widget.icon,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
-    Widget child = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: on ? (_) => _set(true) : null,
-      onTapUp: on ? (_) => _set(false) : null,
-      onTapCancel: on ? () => _set(false) : null,
-      onTap: widget.onPressed,
-      child: core,
-    );
-    if (widget.tooltip != null) {
-      child = Tooltip(message: widget.tooltip!, child: child);
-    }
-    return Semantics(
-      button: true,
-      enabled: on,
-      tooltip: widget.tooltip,
-      child: child,
-    );
+    if (tooltip != null) w = Tooltip(message: tooltip!, child: w);
+    return w;
   }
 }
 
 /// أي عنصر تفاعلي بشكل مخصص (chip، صف اختيار، حلقة تشغيل) يحصل على نفس حركة
 /// الضغط بتاعة الزر الزجاجي: scale بـ[RefGlass.pressScale] بنفس منحنى NxButton.
 /// لا يغيّر الـonTap ولا شكل العنصر ولا منطق الاختيار. فاضي = غير تفاعلي وبدون حركة.
-class NxPressable extends StatefulWidget {
+class NxPressable extends StatelessWidget {
   const NxPressable({
     super.key,
     required this.child,
@@ -391,106 +351,39 @@ class NxPressable extends StatefulWidget {
     this.highlightColor,
     this.noSplash = false,
     this.ripple = false,
+    this.selected = false,
+    this.glass = false,
   });
+
+  /// true = العنصر بيرسم مادة الزجاج كاملة تحت الـchild (والـchild مفروض يكون
+  /// من غير خلفية/حافة، عن طريق [glassStrip]). false = حافة ولمعة وميل فوق شكله.
+  final bool glass;
 
   final Widget child;
   final VoidCallback? onTap;
-  final HitTestBehavior behavior;
 
-  /// ألوان التموج والإضاءة اللي كانت على الـInkWell الأصلي (بتتمرر لـInkWell).
+  /// حقول InkWell القديمة محفوظة للتوافق، ملهاش أثر (الحركة كلها من الزجاج).
+  final HitTestBehavior behavior;
   final Color? splashColor;
   final Color? highlightColor;
-
-  /// بدون تموج (زي InkWell بـNoSplash.splashFactory)، مع الاحتفاظ بالـhighlight.
   final bool noSplash;
-
-  /// تموج Material الافتراضي (للـInkWell الأصلي اللي كان بدون borderRadius).
   final bool ripple;
 
-  /// لو فيه أي خاصية تخص الـInkWell، بنستخدمه عشان السلوك الأصلي يفضل.
-  bool get _useInk =>
-      ripple ||
-      borderRadius != null ||
-      splashColor != null ||
-      highlightColor != null ||
-      noSplash;
-
-  /// لو متحدد: التقاط اللمس بيتم بـInkWell فيظهر الـsplash (تموج) بنفس الـradius
-  /// اللي كان على الـInkWell الأصلي. فاضي = GestureDetector بدون تموج.
+  /// شكل العنصر: الحافة واللمعة بتتقص عليه. فاضي = ١٦.
   final BorderRadius? borderRadius;
+  final bool selected;
 
   @override
-  State<NxPressable> createState() => _NxPressableState();
-}
-
-class _NxPressableState extends State<NxPressable>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 140),
-    reverseDuration: const Duration(milliseconds: 280),
+  Widget build(BuildContext context) => GlassSurface(
+    overlay: !glass,
+    inset: !glass ? true : false,
+    expand: true,
+    em: 14,
+    radius: borderRadius?.topLeft.x ?? 16,
+    selected: selected,
+    onTap: onTap,
+    child: child,
   );
-  late final Animation<double> _a = CurvedAnimation(
-    parent: _c,
-    curve: Curves.easeOutCubic,
-    reverseCurve: Curves.easeOutCubic,
-  );
-
-  bool get _on => widget.onTap != null;
-
-  @override
-  void didUpdateWidget(covariant NxPressable old) {
-    super.didUpdateWidget(old);
-    if (!_on && _c.value > 0) _c.reverse();
-  }
-
-  void _set(bool down) {
-    if (!_on) return;
-    if (down) {
-      _c.forward();
-    } else {
-      _c.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scaled = AnimatedBuilder(
-      animation: _a,
-      builder: (context, child) => Transform.scale(
-        scale: 1 - (1 - RefGlass.pressScale) * _a.value,
-        child: child,
-      ),
-      child: widget.child,
-    );
-    if (widget._useInk) {
-      return InkWell(
-        borderRadius: widget.borderRadius,
-        splashColor: widget.splashColor,
-        highlightColor: widget.highlightColor,
-        splashFactory: widget.noSplash ? NoSplash.splashFactory : null,
-        onTapDown: _on ? (_) => _set(true) : null,
-        onTapUp: _on ? (_) => _set(false) : null,
-        onTapCancel: _on ? () => _set(false) : null,
-        onTap: widget.onTap,
-        child: scaled,
-      );
-    }
-    return GestureDetector(
-      behavior: widget.behavior,
-      onTapDown: _on ? (_) => _set(true) : null,
-      onTapUp: _on ? (_) => _set(false) : null,
-      onTapCancel: _on ? () => _set(false) : null,
-      onTap: widget.onTap,
-      child: scaled,
-    );
-  }
 }
 
 /// عنصر في [NxIconBar]: أيقونة من غير نص، ولها tooltip للوصول.
@@ -527,7 +420,6 @@ class NxIconBar extends StatelessWidget {
   final bool activeFilled;
 
   static const _radius = 16.0;
-  static const _activeFill = Nx.glassRimCool; // أزرق من توكنات Nx
 
   @override
   Widget build(BuildContext context) {
@@ -541,52 +433,27 @@ class NxIconBar extends StatelessWidget {
     );
   }
 
-  Widget _tile(NxIconBarItem it, bool active) {
-    return Semantics(
-      button: true,
+  Widget _tile(NxIconBarItem it, bool active) => Tooltip(
+    message: it.tooltip,
+    child: GlassSurface(
+      radius: _radius,
+      em: 14,
+      expand: true,
       selected: active,
-      label: it.tooltip,
-      child: Tooltip(
-        message: it.tooltip,
-        child: NxPressable(
-          onTap: it.onTap,
-          borderRadius: BorderRadius.circular(_radius),
-          child: SizedBox(
-            height: height,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                NxGlassCard(
-                  radius: _radius,
-                  padding: EdgeInsets.zero,
-                  child: const SizedBox.expand(),
-                ),
-                if (active)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: activeFilled
-                          ? _activeFill.withValues(alpha: 0.30)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(_radius),
-                      border: Border.all(color: _activeFill),
-                    ),
-                  ),
-                Center(
-                  child: Icon(
-                    it.icon,
-                    size: 22,
-                    color: active
-                        ? (activeFilled ? Colors.white : _activeFill)
-                        : Colors.white70,
-                  ),
-                ),
-              ],
-            ),
+      onTap: it.onTap,
+      semanticLabel: it.tooltip,
+      child: SizedBox(
+        height: height - 2.0,
+        child: Center(
+          child: Icon(
+            it.icon,
+            size: 22,
+            color: active ? Nx.cyan : Colors.white70,
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// خيار واحد في [NxLayoutToggle]: معرّف ثابت، أيقونة، وtooltip.
@@ -661,6 +528,9 @@ class NxGlassCard extends StatelessWidget {
 
   /// شدة التعبئة الزجاجية (0..1). 1 = التدرج الافتراضي.
   final double fill;
+
+  /// كارت مختار: حالة سيان باقية.
+  final bool selected;
   const NxGlassCard({
     super.key,
     required this.child,
@@ -671,6 +541,7 @@ class NxGlassCard extends StatelessWidget {
     this.textEffect = false,
     this.strength = 1,
     this.fill = 1,
+    this.selected = false,
   });
 
   @override
@@ -685,11 +556,12 @@ class NxGlassCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(painter: NxGlassRim(radius: radius)),
+          if (onTap == null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: NxGlassRim(radius: radius)),
+              ),
             ),
-          ),
           Padding(
             padding: padding,
             child: textEffect ? NxGlassText(child) : child,
@@ -718,7 +590,15 @@ class NxGlassCard extends StatelessWidget {
       );
     }
     if (onTap == null) return card;
-    return InkWell(borderRadius: br, onTap: onTap, child: card);
+    return GlassSurface(
+      overlay: true,
+      expand: true,
+      em: 14,
+      radius: radius,
+      selected: selected,
+      onTap: onTap,
+      child: card,
+    );
   }
 }
 
@@ -901,7 +781,7 @@ class NxNavBar extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++)
           Expanded(
-            child: InkResponse(
+            child: NxPressable(
               onTap: () => onTap?.call(i),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

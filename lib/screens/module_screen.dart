@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 import 'package:flutter/rendering.dart';
 
 import '../agpeya_player.dart';
@@ -924,6 +925,7 @@ class _EntryScreenState extends State<EntryScreen> {
                         activeTrackColor: Colors.transparent,
                         inactiveTrackColor: Colors.white12,
                       ),
+                      // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                       child: const Slider(value: 0, max: 1, onChanged: null),
                     ),
                   );
@@ -958,17 +960,18 @@ class _EntryScreenState extends State<EntryScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(top: 4, bottom: 4),
                     child: Row(children: [
-                      TextButton.icon(
-                        onPressed: () => _playAgpeya(e, link, mode: 'download'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: cyan,
-                          minimumSize: const Size(0, 32),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      GlassSurface(
+                        em: 12,
+                        onTap: () => _playAgpeya(e, link, mode: 'download'),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(Icons.download_rounded, size: 16, color: cyan),
+                            SizedBox(width: 6),
+                            Text('تحميل واستماع أوفلاين',
+                                style: TextStyle(fontFamily: 'Cairo', color: cyan, fontSize: 12, fontWeight: FontWeight.w800)),
+                          ]),
                         ),
-                        icon: const Icon(Icons.download_rounded, size: 16),
-                        label: const Text('تحميل واستماع أوفلاين',
-                            style: TextStyle(fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w800)),
                       ),
                     ]),
                   );
@@ -984,6 +987,7 @@ class _EntryScreenState extends State<EntryScreen> {
                       inactiveTrackColor: Colors.white24,
                       thumbColor: Colors.white,
                     ),
+                    // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                     child: Slider(
                       value: total.inMilliseconds == 0
                           ? 0
@@ -1463,13 +1467,13 @@ List<Widget> _body(
             for (var k = 0; k < parts.length; k++) ...[
               KeyedSubtree(
                 key: first + k == activeBlock ? activeKey : null,
-                child: NxPressable(
+                child: NxPressable(glass: true, borderRadius: BorderRadius.circular(10), 
                 behavior: HitTestBehavior.opaque,
                 onTap: onTapBlock == null ? null : () => onTapBlock(first + k),
                 child: Container(
                   margin: EdgeInsets.zero,
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                  decoration: BoxDecoration(
+                  decoration: glassStrip(BoxDecoration(
                     color: first + k == activeBlock
                         ? cyan.withValues(alpha: 0.14)
                         : null,
@@ -1482,7 +1486,7 @@ List<Widget> _body(
                         width: 3,
                       ),
                     ),
-                  ),
+                  )),
                   child: Text(
                     parts[k],
                     textDirection: TextDirection.rtl,
@@ -1757,10 +1761,10 @@ class _PartsFab extends StatelessWidget {
                         border: Border(right: BorderSide(color: i == current ? cyan : Colors.transparent, width: 3)),
                       ),
                       child: DecoratedBox(
-                               decoration: V3Claude.row(radius: 16),
+                               decoration: const BoxDecoration(),
                                child: ClipRRect(
                                  borderRadius: BorderRadius.circular(16),
-                                 child: ListTile(
+                                 child: GlassListTile(
                             dense: true,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             leading: Text(uiNum(i + 1), style: const TextStyle(color: cyan, fontWeight: FontWeight.w700)),
@@ -1775,10 +1779,10 @@ class _PartsFab extends StatelessWidget {
                     ),
                   const Divider(color: Colors.white12),
                   DecoratedBox(
-                    decoration: V3Claude.row(radius: 16),
+                    decoration: const BoxDecoration(),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: ListTile(
+                      child: GlassListTile(
                         dense: true,
                         leading: const Icon(Icons.list, color: cyan, size: 20),
                         title: const Text('قايمة الساعات', style: TextStyle(color: Colors.white, fontSize: 15.5)),
@@ -1820,12 +1824,12 @@ class _PartChips extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 20),
         itemBuilder: (_, i) {
           final on = i == current;
-          return NxPressable(
+          return NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(16), 
             onTap: () => onPick(i),
             behavior: HitTestBehavior.opaque,
             child: Container(
               alignment: Alignment.center,
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: on ? cyan : Colors.transparent, width: 2.5))),
+              decoration: glassStrip(BoxDecoration(border: Border(bottom: BorderSide(color: on ? cyan : Colors.transparent, width: 2.5)))),
               child: Text(sections[i].title, style: TextStyle(color: on ? cyan : const Color(0xB8FFFFFF), fontSize: 14, fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
             ),
           );
@@ -2012,10 +2016,10 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
               // اللي بنفس الطول بيفضلوا بترتيبهم الأصلي.
               for (final name in agpeyaReadersByLength())
                 DecoratedBox(
-                  decoration: V3Claude.row(radius: 16),
+                  decoration: const BoxDecoration(),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: ListTile(
+                    child: GlassListTile(
                       dense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                       leading: ReaderAvatar(name: name, size: 34),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 import '../glass.dart';
@@ -549,6 +550,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     thumbShape:
                         const RoundSliderThumbShape(enabledThumbRadius: 7),
                   ),
+                  // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                   child: Slider(
                     value: AppState.fontScale.value.clamp(0.8, 1.6),
                     min: 0.8,
@@ -576,7 +578,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   Widget _chip(String id, String label, StateSetter setSheet) {
     final on = id == _ambient;
-    return PressScale(
+    return PressScale(glass: true, selected: on, borderRadius: BorderRadius.circular(20), 
       onTap: () {
         setSheet(() => _ambient = id);
         setState(() => _ambient = id);
@@ -590,13 +592,13 @@ class _SetupScreenState extends State<SetupScreen> {
       child: Container(
         constraints: const BoxConstraints(minHeight: appButtonHeight),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: glassStrip(BoxDecoration(
           color: on
               ? cyan.withValues(alpha: 0.22)
               : Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: on ? cyan : Colors.white24),
-        ),
+        )),
         child: Text(
           label,
           style: TextStyle(

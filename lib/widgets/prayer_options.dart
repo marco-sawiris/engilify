@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../glass_core/glass_core.dart';
 
 import '../agpeya_player.dart';
 import '../app_state.dart';
@@ -59,19 +60,19 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
 
   Widget _tabBtn(String label, IconData icon, bool on, VoidCallback tap) {
     return Expanded(
-      child: NxPressable(
+      child: NxPressable(glass: true, selected: on, borderRadius: BorderRadius.circular(12), 
         onTap: tap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 44,
-          decoration: BoxDecoration(
+          decoration: glassStrip(BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: on ? accentNow().withValues(alpha: 0.22) : Colors.transparent,
             border: Border.all(
               color: on ? accentNow() : _hairline,
               width: on ? 1.5 : 1,
             ),
-          ),
+          )),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FittedBox(
@@ -129,13 +130,13 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
                   for (var fi = 0; fi < fonts.length; fi++)
                     SizedBox(
                       width: w,
-                      child: NxPressable(
+                      child: NxPressable(glass: true, borderRadius: BorderRadius.circular(12), 
                         onTap: () => AppState.setFontFamily(fonts[fi].$1),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           height: 52,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
+                          decoration: glassStrip(BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: sel == fonts[fi].$1
                                 ? accentNow().withValues(alpha: 0.22)
@@ -144,7 +145,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
                               color: sel == fonts[fi].$1 ? accentNow() : _hairline,
                               width: sel == fonts[fi].$1 ? 1.5 : 1,
                             ),
-                          ),
+                          )),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Padding(
@@ -193,6 +194,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
                         AppState.setFontScale((scale - 0.1).clamp(0.8, 1.8)),
                   ),
                   Expanded(
+                    // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                     child: Slider(
                       value: scale,
                       min: 0.8,
@@ -334,6 +336,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
               Expanded(
                 child: ValueListenableBuilder<double>(
                   valueListenable: AppState.ambientVolume,
+                  // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                   builder: (context, v, _) => Slider(
                     value: v,
                     activeColor: accentNow(),

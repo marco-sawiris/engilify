@@ -380,6 +380,7 @@ class V3Settings extends StatelessWidget {
                       const RoundSliderThumbShape(enabledThumbRadius: 7),
                   trackShape: const RoundedRectSliderTrackShape(),
                 ),
+                // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
                 child: Slider(
                   value: v.clamp(min, max),
                   min: min,

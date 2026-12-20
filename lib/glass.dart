@@ -124,26 +124,32 @@ class GlassSheetPanel extends StatelessWidget {
 
 /// ضغط خفيف (تصغير 0.97 خلال 120ms).
 class _PressScaleState extends State<PressScale> {
-  // ضغط موحّد: بيستخدم NxPressable (نفس منحنى وحجم الزر الزجاجي).
-  // تقليل الحركة (disableAnimations) بيفضل التاب من غير أي تحريك.
+  // ضغط موحّد على نواة الزجاج. تقليل الحركة بتتعامل معاه النواة نفسها
+  // (من غير ميل ولا scale، والمادة بتفضل).
   @override
-  Widget build(BuildContext context) {
-    final reduce = MediaQuery.of(context).disableAnimations;
-    if (reduce) {
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: widget.child,
-      );
-    }
-    return NxPressable(onTap: widget.onTap, child: widget.child);
-  }
+  Widget build(BuildContext context) => NxPressable(
+    onTap: widget.onTap,
+    glass: widget.glass,
+    selected: widget.selected,
+    borderRadius: widget.borderRadius,
+    child: widget.child,
+  );
 }
 
 class PressScale extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
-  const PressScale({super.key, required this.child, this.onTap});
+  final bool glass;
+  final bool selected;
+  final BorderRadius? borderRadius;
+  const PressScale({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.glass = false,
+    this.selected = false,
+    this.borderRadius,
+  });
   @override
   State<PressScale> createState() => _PressScaleState();
 }
