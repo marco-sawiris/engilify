@@ -342,12 +342,12 @@ extension _BooksBody on V3Books {
     return out;
   }
 
-  /// عدد الأعمدة للقسم: ٤ زي العادي، وبـ٥ لما الـ٤ تسيب صف أخير فاضي أكتر.
+  /// عدد الأعمدة للقسم: ٤ زي العادي (ماركو ٢٠/١٢)، وبـ٣ بس لو الـ٤ هتسيب
+  /// سفر واحد لوحده في صف كامل (٥ أسفار = ٣+٢ بدل ٤+١).
   int _colsFor(int n, int base) {
     if (base != 4) return base;
-    final e4 = (4 - n % 4) % 4;
-    final e5 = (5 - n % 5) % 5;
-    return e5 < e4 ? 5 : 4;
+    if (n > 1 && n % 4 == 1) return 3;
+    return 4;
   }
 }
 
@@ -721,7 +721,7 @@ class _BookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (cols >= 4) return _square();
+    if (cols >= 3) return _square();
     final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
     final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
     final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
@@ -839,17 +839,34 @@ extension _BookSquare on _BookTile {
             right: 4,
             bottom: read > 0 ? 8 : 6,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(b.$1,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: V3.ui(11.5, FontWeight.w800, V3.ink, h: 1.12)),
+              // الاسم سطر واحد دايمًا: بيصغّر نفسه بدل ما يلتف على سطرين
+              // (قاعدة ماركو ٢٠/١٢).
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: Text(b.$1,
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                      style: V3.ui(11.5, FontWeight.w800, V3.ink, h: 1.12)),
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(
-                  arCount(b.$2, 'إصحاح واحد', 'إصحاحان', 'إصحاحات', 'إصحاحًا'),
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  style: V3.ui(8.5, FontWeight.w500, V3.ink3, h: 1.1)),
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: Text(
+                      arCount(b.$2, 'إصحاح واحد', 'إصحاحان', 'إصحاحات', 'إصحاحًا'),
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                      style: V3.ui(8.5, FontWeight.w500, V3.ink3, h: 1.1)),
+                ),
+              ),
             ]),
           ),
           if (read > 0)

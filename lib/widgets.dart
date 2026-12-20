@@ -125,7 +125,9 @@ class BgBackdrop extends StatelessWidget {
         if (bg.video != null)
           VideoBackdrop(
             asset: bg.video!,
-            poster: bg.asset,
+            // خلفية الفيديو من غير بوستر بترجع صورة ثابتة لو الفيديو فشل،
+            // بدل شاشة سودة (ماركو ٢٠/١٢).
+            poster: bg.asset ?? AppState.fallbackBgPhoto,
             fallback: bg.color ?? deepNavy,
           )
         else if (bg.asset != null)

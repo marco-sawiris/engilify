@@ -175,6 +175,10 @@ class AppState {
   /// الخلفية الافتراضية لكل الشاشات: فيديو الوهج الأزرق (من مارك).
   // خلفية صورة ورا كل الشاشات عشان الزجاج يبان (ماركو ١٩/١٢: «كله بلور»).
   static const String defaultBg = 'ph-sanctuary2';
+
+  /// صورة ثابتة بديلة: لو الخلفية المختارة فيديو والفيديو ما اشتغلش على
+  /// الجهاز، الشاشة تعرض الصورة دي بدل ما تبقى سودة (ماركو ٢٠/١٢).
+  static const String fallbackBgPhoto = 'assets/bg/ph-sanctuary2.jpg';
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);
