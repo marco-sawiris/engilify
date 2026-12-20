@@ -1167,7 +1167,7 @@ class V3Home extends StatelessWidget {
                           SizedBox(
                             height: 44,
                             child: Row(children: [
-                              const V3Cross(size: 22),
+                              const V3Cross(size: 20),
                               const SizedBox(width: 10),
                               Text(kAppName,
                                   style: V3.ui(26, FontWeight.w800, V3.ink,
@@ -1175,12 +1175,14 @@ class V3Home extends StatelessWidget {
                                       .copyWith(fontSize: 21)),
                               const Spacer(),
                               Icon(Icons.notifications_none_rounded,
-                                  size: 22, color: V3.ink2),
+                                  size: 20, color: V3.ink2),
                               const SizedBox(width: 14),
+                              // دايرة البحث ٣٤ والأيقونة ٢٠ جواها عشان تملأها
+                              // (ماركو ٢٠/١٢: «الأيقونات والدايرة تكبر»).
                               V3IconBtn(Icons.search_rounded,
                                   onTap: onSearch,
-                                  iconSize: 22,
-                                  box: 44,
+                                  iconSize: 20,
+                                  box: 34,
                                   raw: true),
                             ]),
                           ),
