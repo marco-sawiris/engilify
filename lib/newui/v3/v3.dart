@@ -7,6 +7,7 @@ import '../../app_state.dart';
 import '../../liquid_glass.dart';
 import '../glass_button.dart';
 import '../glass_css.dart';
+import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
 
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
@@ -1028,6 +1029,46 @@ class V3Round extends StatelessWidget {
 }
 
 /// الشاشة الرئيسية.
+/// شفافية الحافة واللمعة على الرئيسية: أقل من ١ عشان اللمعة تفضل على مستوى
+/// الفرع الحالي، مش لمعة المرجع الكاملة (ماركو ٢٠/١٢: «الزر هو هو واللمعة
+/// زيادة فيه أوي»).
+const double kHomeGlassTop = 0.55;
+
+/// عنصر الرئيسية القابل للضغط بمادة الزجاج الجديدة (glass_core) — نفس كود زر
+/// كلود، مستخدم على الرئيسية بس.
+class V3HomeGlass extends StatelessWidget {
+  final Widget? child;
+  final String? label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final double radius;
+  final bool overlay;
+  final double em;
+  const V3HomeGlass({
+    super.key,
+    this.child,
+    this.label,
+    this.icon,
+    this.onTap,
+    this.radius = 22,
+    this.overlay = false,
+    this.em = 14,
+  });
+
+  @override
+  Widget build(BuildContext context) => GlassSurface(
+        label: label,
+        icon: icon,
+        onTap: onTap,
+        radius: radius,
+        em: em,
+        overlay: overlay,
+        inset: !overlay,
+        topAlpha: kHomeGlassTop,
+        child: child,
+      );
+}
+
 class V3Home extends StatelessWidget {
   final String datePill;
   final String verse;
@@ -1183,12 +1224,11 @@ class V3Home extends StatelessWidget {
                                 style: V3.ui(10.5, FontWeight.w600, V3.ink)),
                           ),
                           const SizedBox(height: 6),
-                          V3Claude(
-                            text: 'استمع للآية بصوت مسموع',
+                          V3HomeGlass(
+                            label: 'استمع للآية بصوت مسموع',
                             icon: Icons.play_arrow_rounded,
-                            height: V3.h(36),
-                            fontSize: 11.5,
-                            fill: true,
+                            radius: 18,
+                            em: 12.5,
                             onTap: onListenVerse,
                           ),
                         ]),
@@ -1203,9 +1243,11 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 8),
                     V3Enter(
                       index: 3,
-                      child: V3Pressable(
+                      child: V3HomeGlass(
+                        overlay: true,
+                        radius: 18,
                         onTap: onSection == null ? null : () => onSection!(0),
-                        builder: (p) => _SectionCard(_sections[0], wide: true, pressed: p),
+                        child: _SectionCard(_sections[0], wide: true, pressed: false),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1214,9 +1256,11 @@ class V3Home extends StatelessWidget {
                       child: Row(children: [
                         for (var c = 1; c <= 2; c++) ...[
                           Expanded(
-                            child: V3Pressable(
+                            child: V3HomeGlass(
+                              overlay: true,
+                              radius: 18,
                               onTap: onSection == null ? null : () => onSection!(c),
-                              builder: (p) => _SectionCard(_sections[c], pressed: p),
+                              child: _SectionCard(_sections[c], pressed: false),
                             ),
                           ),
                           if (c == 1) const SizedBox(width: 10),
@@ -1232,9 +1276,11 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 8),
                     V3Enter(
                       index: 6,
-                      child: V3Pressable(
+                      child: V3HomeGlass(
+                        overlay: true,
+                        radius: 18,
                         onTap: onContinue,
-                        builder: (p) => _PureGlass(
+                        child: _PureGlass(
                           radius: 18,
                           padding: const EdgeInsets.all(12),
                           child: Row(children: [
