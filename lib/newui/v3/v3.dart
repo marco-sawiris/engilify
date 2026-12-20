@@ -856,15 +856,17 @@ class V3Nav extends StatelessWidget {
     // البار السفلي بيتحط فوق شريط التنقل في كل الشاشات (ماركو ٢٠/١٢):
     // الـSafeArea هنا بتشيل مسافة شريط التنقل، وصفحات v3 كلها بتستخدم
     // SafeArea(bottom: false) فمفيش مسافة مكررة.
-    return SafeArea(
-      top: false,
+    // الشريط اللي تحت البار بيقل ١٤ عن مساحة شريط التنقل (ماركو ٢٠/١٢:
+    // «المسافة تحت البار طويلة») — البار بيقرب من آخر الشاشة وبيفضل فوق
+    // منطقة الإيماءة.
+    final navInset = MediaQuery.paddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: (navInset - 14).clamp(2.0, 999.0)),
       child: Container(
-      // البار السفلي نزل لتحت ١٠ (ماركو ٢٠/١٢: «ونزل لتحت») — الهامش
-      // اللي تحته بقى ٢ بدل ١٢، والكروت نزلت معاه.
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: _PureGlass(
         radius: 26,
-        height: V3.h(62),
+        height: V3.h(80),
         child: Stack(children: [
         // سبوت لايت: نور بينزل من فوق على التاب النشط، أقوى تحت الشريط
         // وبيتلاشى عند الليبل (ماركو ١٨/١٢). جوّه الكونتينر مش بره.
@@ -907,9 +909,10 @@ class V3Nav extends StatelessWidget {
             ),
           ),
         ),
-        // مؤشر واحد بيتحرك مع التاب المختار (٥ أقسام)
+        // شرطة التاب المختار بترجع، بس بعيدة عن الأيقونة بمسافة باينة
+        // (ماركو ٢٠/١٢: كانت لامسة الأيقونة).
         Positioned(
-          top: 7,
+          top: 3.5,
           left: 0,
           right: 0,
           child: IgnorePointer(
@@ -942,9 +945,11 @@ class V3Nav extends StatelessWidget {
                 child: V3Pressable(
                   onTap: onPick == null ? null : () => onPick!(i),
                   builder: (pressed) => Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      // مسافة بين شرطة المؤشر والأيقونة (ماركو ٢٠/١٢).
+                      const SizedBox(height: 13),
                       // التاب النشط أبيض مش أزرق (ماركو ١٧/١٢: مش بيحب
                       // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
                       if (_items[i].$1 == null)
@@ -1244,9 +1249,9 @@ class V3Home extends StatelessWidget {
   // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
   // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
   static const _sections = <(IconData?, String, String, bool)>[
-    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
+    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين', true),
     // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
-    (null, 'الأجبية', 'صلوات السواعي · بالصوت', true),
+    (null, 'الأجبية', 'صلوات السواعي', true),
     (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
   ];
 
@@ -1335,7 +1340,7 @@ class V3Home extends StatelessWidget {
                             V3.h(12), V3.h(6), V3.h(12), V3.h(6)),
                         child: Column(children: [
                           Row(children: [
-                            const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
+                            // مفيش شارة «مسموع» على الكارت (ماركو ٢٠/١٢).
                             const Spacer(),
                             const Icon(Icons.wb_sunny_rounded, size: 14, color: V3.cyan),
                             const SizedBox(width: 5),
@@ -1642,10 +1647,6 @@ class _SectionCard extends StatelessWidget {
       ? V3PrayerBook(size: size, color: V3.cyan)
       : Icon(s.$1!, size: size, color: V3.cyan);
 
-  /// شيب صغير (مسموع/نصي) على قد سطر الاسم.
-  Widget _miniChip(bool sound) => V3PlainTag(sound ? 'مسموع' : 'نصي',
-      icon: sound ? Icons.graphic_eq_rounded : Icons.text_fields_rounded);
-
   @override
   Widget build(BuildContext context) {
     // التلاتة كروت بنفس الارتفاع ونفس الحشو الرأسي ونفس الخطوط (ماركو ١٩/١٢)،
@@ -1671,10 +1672,7 @@ class _SectionCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: V3.ui(12.5, FontWeight.w700, V3.ink, h: 1.35)),
                   ),
-                  if (!wide) ...[
-                    const SizedBox(width: 5),
-                    _miniChip(s.$4),
-                  ],
+                  // مفيش شارة «مسموع/نصي» جنب الاسم (ماركو ٢٠/١٢).
                 ]),
                 const SizedBox(height: 2),
                 Text(western(s.$3),
@@ -1683,10 +1681,6 @@ class _SectionCard extends StatelessWidget {
                     style: V3.ui(9.5, FontWeight.w500, V3.ink, h: 1.3)),
               ]),
         ),
-        if (wide) ...[
-          const SizedBox(width: 10),
-          _miniChip(s.$4),
-        ],
       ]),
     );
   }
