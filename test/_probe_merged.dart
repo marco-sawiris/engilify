@@ -14,7 +14,8 @@ import '_shots.dart' show loadFonts;
 import 'final_test.dart' show host;
 
 void main() {
-  Future<void> shot(WidgetTester t, String file, Widget screen) async {
+  Future<void> shot(WidgetTester t, String file, Widget screen,
+      {int bottomInset = 144}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
         const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
@@ -23,8 +24,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3.0;
-    t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
-    t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    t.view.padding = FakeViewPadding(top: 72, bottom: bottomInset.toDouble());
+    t.view.viewPadding = FakeViewPadding(top: 72, bottom: bottomInset.toDouble());
     addTearDown(t.view.reset);
     final prev = FlutterError.onError;
     addTearDown(() => FlutterError.onError = prev);
@@ -51,8 +52,12 @@ void main() {
     });
   }
 
-  testWidgets('built home', (t) async {
-    await shot(t, 'merged-home.png', const V3HomePage());
+  testWidgets('built home 3-button', (t) async {
+    await shot(t, 'merged-home-3btn.png', const V3HomePage(), bottomInset: 144);
+  });
+
+  testWidgets('built home gesture', (t) async {
+    await shot(t, 'merged-home-gesture.png', const V3HomePage(), bottomInset: 72);
   });
 
   testWidgets('built books', (t) async {

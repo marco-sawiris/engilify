@@ -958,15 +958,15 @@ class V3Nav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // البار السفلي بيتحط فوق شريط التنقل في كل الشاشات (ماركو ٢٠/١٢):
-    // الـSafeArea هنا بتشيل مسافة شريط التنقل، وصفحات v3 كلها بتستخدم
-    // SafeArea(bottom: false) فمفيش مسافة مكررة.
-    // الشريط اللي تحت البار بيقل ١٤ عن مساحة شريط التنقل (ماركو ٢٠/١٢:
-    // «المسافة تحت البار طويلة») — البار بيقرب من آخر الشاشة وبيفضل فوق
-    // منطقة الإيماءة.
-    final navInset = MediaQuery.paddingOf(context).bottom;
+    // البار السفلي بيتحط فوق شريط التنقل في كل الشاشات: صفحات v3 كلها
+    // بتستخدم SafeArea(bottom: false) والمسافة بتتاخد هنا مرة واحدة.
+    // مساحة شريط التنقل الحقيقية (٣ أزرار على تليفون ماركو، أو شريط
+    // الإيماءة) بتتاخد كاملة من viewPadding — padding بتقل لما الكيبورد
+    // يفتح، وviewPadding بتفضل ثابتة. مفيش أي رقم ثابت هنا (ماركو ٢٠/١٢:
+    // أسماء التابات كانت بتتقص تحت شريط التنقل).
+    final navInset = MediaQuery.viewPaddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.only(bottom: (navInset - 14).clamp(2.0, 999.0)),
+      padding: EdgeInsets.only(bottom: navInset + 4),
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: _PureGlass(
