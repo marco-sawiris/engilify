@@ -1119,49 +1119,15 @@ const LinearGradient kHomeScrimGradient = LinearGradient(
 /// ٦ + ٣٤ شريحة اليوم + ١٠ تدرّج تحت.
 const double _kHomeHeaderH = 104;
 
-class V3Home extends StatelessWidget {
+/// البار العلوي الثابت في الرئيسية (صليب/اسم/جرس/بحث + شريحة اليوم).
+/// بره V3Home عشان نسخ الرئيسية التلاتة تتشاركه.
+class V3HomeTopBar extends StatelessWidget {
   final String datePill;
-  final String verse;
-  final String verseRef;
-  final String continueTitle;
-  final String continueMeta;
-  final double continueProgress;
-
-  /// الأفعال. أي واحد فاضي = العنصر بيتعرض زي ما هو ومش بيتضغط.
   final VoidCallback? onSearch;
-  final ValueChanged<int>? onSection;
-  final VoidCallback? onContinue;
-  final VoidCallback? onListenVerse;
-  final int navActive;
-  final ValueChanged<int>? onNav;
-  const V3Home({
-    super.key,
-    this.datePill = '24 كيهك — 3 يناير',
-    this.verse = '«أَنَا هُوَ نُورُ الْعَالَمِ. مَنْ يَتْبَعُنِي فَلَا يَمْشِي فِي الظُّلْمَةِ بَلْ يَكُونُ لَهُ نُورُ الْحَيَاةِ»',
-    this.verseRef = 'يوحنا 8:12',
-    this.continueTitle = 'إنجيل يوحنا — الأصحاح 1',
-    this.continueMeta = 'آية 14 من 51 · 45%',
-    this.continueProgress = 0.45,
-    this.onSearch,
-    this.onSection,
-    this.onContinue,
-    this.onListenVerse,
-    this.navActive = 0,
-    this.onNav,
-  });
+  const V3HomeTopBar({super.key, required this.datePill, this.onSearch});
 
-  // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
-  // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
-  static const _sections = <(IconData?, String, String, bool)>[
-    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
-    // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
-    (null, 'الأجبية', 'صلوات السواعي · بالصوت', true),
-    (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
-  ];
-
-  /// البار العلوي الثابت (البحث/الجرس/شريحة اليوم) — ماركو ٢٠/١٢.
-  Widget _homeHeader(BuildContext context) =>
-                    V3Enter(
+  @override
+  Widget build(BuildContext context) => V3Enter(
                       index: 0,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1242,6 +1208,51 @@ class V3Home extends StatelessWidget {
                         ],
                       ),
                     );
+}
+
+class V3Home extends StatelessWidget {
+  final String datePill;
+  final String verse;
+  final String verseRef;
+  final String continueTitle;
+  final String continueMeta;
+  final double continueProgress;
+
+  /// الأفعال. أي واحد فاضي = العنصر بيتعرض زي ما هو ومش بيتضغط.
+  final VoidCallback? onSearch;
+  final ValueChanged<int>? onSection;
+  final VoidCallback? onContinue;
+  final VoidCallback? onListenVerse;
+  final int navActive;
+  final ValueChanged<int>? onNav;
+  const V3Home({
+    super.key,
+    this.datePill = '24 كيهك — 3 يناير',
+    this.verse = '«أَنَا هُوَ نُورُ الْعَالَمِ. مَنْ يَتْبَعُنِي فَلَا يَمْشِي فِي الظُّلْمَةِ بَلْ يَكُونُ لَهُ نُورُ الْحَيَاةِ»',
+    this.verseRef = 'يوحنا 8:12',
+    this.continueTitle = 'إنجيل يوحنا — الأصحاح 1',
+    this.continueMeta = 'آية 14 من 51 · 45%',
+    this.continueProgress = 0.45,
+    this.onSearch,
+    this.onSection,
+    this.onContinue,
+    this.onListenVerse,
+    this.navActive = 0,
+    this.onNav,
+  });
+
+  // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
+  // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
+  static const _sections = <(IconData?, String, String, bool)>[
+    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
+    // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
+    (null, 'الأجبية', 'صلوات السواعي · بالصوت', true),
+    (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
+  ];
+
+  /// البار العلوي الثابت (البحث/الجرس/شريحة اليوم) — ماركو ٢٠/١٢.
+  Widget _homeHeader(BuildContext context) =>
+      V3HomeTopBar(datePill: datePill, onSearch: onSearch);
 
   @override
   Widget build(BuildContext context) {
