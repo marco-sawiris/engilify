@@ -485,7 +485,9 @@ class V3Reader extends StatelessWidget {
                   style: V3.ui(11.5, FontWeight.w700, V3.ink)),
               ),
             ),
-            Text('\u2066$nowPos / $totalPos\u2069',
+            // المدة الكلية بتظهر أول ما تتعرف؛ قبل كده الوقت اللي فات بس
+            // (مفيش «00:00» ولا «--:--»).
+            Text(totalPos.isEmpty ? '\u2066$nowPos\u2069' : '\u2066$nowPos / $totalPos\u2069',
                 style: V3.ui(10, FontWeight.w600, V3.ink2)),
             const SizedBox(width: 6),
             V3Pressable(

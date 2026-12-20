@@ -2050,9 +2050,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       verseStyle: _verseStyle,
       playing: _playing,
       nowPos: _mmss(_pos),
-      // المدة الكلية على البث البعيد بتوصل متأخرة؛ لحد ما تيجي بنكتب
-      // «--:--» بدل «00:00» اللي بتقرا كأن الملف فاضي (ماركو ٢٠/١٢).
-      totalPos: _dur.inMilliseconds > 0 ? _mmss(_dur) : '--:--',
+      // المدة الكلية على البث البعيد بتوصل متأخرة: لحد ما تيجي بنعرض
+      // الوقت اللي فات بس، مش «00:00» ولا «--:--» (ماركو ٢٠/١٢).
+      totalPos: _dur.inMilliseconds > 0 ? _mmss(_dur) : '',
       progress: durMs == 0 ? 0.0 : (_pos.inMilliseconds / durMs).clamp(0.0, 1.0),
       activeVerse: _activeVerse,
       onSeek: _seekTo,
