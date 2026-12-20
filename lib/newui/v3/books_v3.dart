@@ -219,7 +219,13 @@ class V3Books extends StatelessWidget {
                   const SizedBox(height: 14),
                   V3Enter(
                     index: 3,
-                    child: V3LayoutBar(layout: layout, onPick: onLayout)),
+                    // أربع أيقونات عرض متساوية بعرض الشاشة كلها، من غير
+                    // كلام (ماركو ٢٠/١٢: كانت متكدسة على جنب).
+                    child: V3LayoutBar(
+                        layout: layout,
+                        onPick: onLayout,
+                        expand: true,
+                        height: V3.h(40))),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
                     V3BooksProgress(progress!),
