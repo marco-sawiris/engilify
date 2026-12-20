@@ -413,14 +413,9 @@ mixin GlassInteractionState<T extends StatefulWidget>
     hoverC.dispose();
   }
 
-  /// transform الزر الكامل: scale الهوفر + rotateX الضغط.
-  Matrix4 tilt(double p, double h) {
-    final s = _l(1, GlassTokens.hoverScale, h * (1 - p));
-    return Matrix4.identity()
-      ..setEntry(3, 2, GlassTokens.perspective)
-      ..scaleByDouble(s, s, 1, 1)
-      ..rotateX(GlassTokens.tiltDeg * math.pi / 180 * p);
-  }
+  /// مفيش أي حركة عند الضغط (ماركو ٢٠/١٢: «لما بدوس على أي حاجة أحس
+  /// الأبلكيشن بيتهز») — لا scale ولا ميل. اللي بيتغير لون/لمعة المادة بس.
+  Matrix4 tilt(double p, double h) => Matrix4.identity();
 }
 
 /// السطح التفاعلي الموحّد. أي حاجة بتتضغط أو بتتحدد في التطبيق بتتبني منه.

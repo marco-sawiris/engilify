@@ -260,7 +260,7 @@ extension _BooksBody on V3Books {
 
   /// رأس قسم: العنوان + عدد الأسفار + خط رفيع بياخد باقي السطر.
   Widget _groupHead(int gi) => Padding(
-        padding: EdgeInsets.only(top: V3.h(6), bottom: V3.h(9)),
+        padding: EdgeInsets.only(top: V3.h(2), bottom: V3.h(5)),
         child: Row(children: [
           Text(groups[gi].$1, style: V3.ui(12.5, FontWeight.w700, V3.ink)),
           const SizedBox(width: 7),
@@ -296,15 +296,24 @@ extension _BooksBody on V3Books {
         ],
       ];
     }
-    final cols = switch (layout) {
+    final base = switch (layout) {
       'compact' => 2,
       'grid' => 3,
       'squares' => 4,
       _ => 2,
     };
     final onImage = layout != 'list';
-    return [
-      LayoutBuilder(
+    // كل قسم بيترسم لوحده عشان عدد الأعمدة يتظبط على عدد أسفاره، فمافيش
+    // صف فاضي في الآخر (ماركو ٢٠/١٢: «أعمال الرسل» كان لوحده في صف كامل).
+    final out = <Widget>[];
+    var start = 0;
+    for (var gi = 0; gi < groups.length; gi++) {
+      final n = groups[gi].$2;
+      if (n <= 0) continue;
+      final cols = _colsFor(n, base);
+      final first = start;
+      out.add(_groupHead(gi));
+      out.add(LayoutBuilder(
         builder: (context, c) {
           const gap = 8.0;
           final w = (c.maxWidth - gap * (cols - 1)) / cols;
@@ -312,27 +321,33 @@ extension _BooksBody on V3Books {
             spacing: gap,
             runSpacing: gap,
             children: [
-              for (var bi = 0; bi < books.length; bi++) ...[
-                if (_headAt(bi))
-                  SizedBox(
-                      width: c.maxWidth, child: _groupHead(_groupOf(bi))),
+              for (var j = first; j < first + n && j < books.length; j++)
                 SizedBox(
                   width: w,
                   child: V3Pressable(
-                    onTap: onBook == null ? null : () => onBook!(bi),
-                    builder: (pressed) => _BookTile(books[bi],
+                    onTap: onBook == null ? null : () => onBook!(j),
+                    builder: (pressed) => _BookTile(books[j],
                         pressed: pressed,
                         cols: cols,
                         nameOnImage: onImage,
-                        read: read[books[bi].$1] ?? 0),
+                        read: read[books[j].$1] ?? 0),
                   ),
                 ),
-              ],
             ],
           );
         },
-      ),
-    ];
+      ));
+      start += n;
+    }
+    return out;
+  }
+
+  /// عدد الأعمدة للقسم: ٤ زي العادي، وبـ٥ لما الـ٤ تسيب صف أخير فاضي أكتر.
+  int _colsFor(int n, int base) {
+    if (base != 4) return base;
+    final e4 = (4 - n % 4) % 4;
+    final e5 = (5 - n % 5) % 5;
+    return e5 < e4 ? 5 : 4;
   }
 }
 
