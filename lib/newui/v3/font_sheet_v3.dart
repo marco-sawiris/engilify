@@ -79,7 +79,10 @@ class V3FontSheet extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             child: Container(
-            margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            // آخر صفوف الشيت لازم تفضل فوق شريط التنقل الحقيقي
+            // (ماركو ٢٠/١٢: «الشيت بيتقص من تحت»).
+            margin: EdgeInsets.fromLTRB(
+                12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: BoxDecoration(
               color: const Color(0xFF07080A),
@@ -193,47 +196,22 @@ class V3FontSheet extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: 14),
-              // ٣) الخطوط: ستة تحت بعض
+              // ٣) الخطوط: شبكة ٣ في السطر، كل خانة «نمط + رقم» مكتوبة
+              // بالخط نفسه، من غير أسماء خطوط (ماركو ٢٠/١٢).
               _label('الخط'),
               const SizedBox(height: 6),
-              for (final f in AppState.scriptureFonts) ...[
-                V3Pressable(
-                  onTap: () => AppState.setFontFamily(f.id),
-                  builder: (pressed) => V3GlassBox(
-                    height: V3.h(38),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    alignment: Alignment.centerRight,
-                    decoration: V3Claude.shell(
-                        radius: 16,
-                        on: f.id == AppState.fontFamily.value,
-                        pressed: pressed),
-                    child: Row(children: [
-                      Expanded(
-                        child: Text(
-                          'الْكَلِمَةُ صَارَ جَسَدًا',
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
-                          style: TextStyle(
-                            fontFamily: f.family,
-                            fontSize: 20,
-                            color: f.id == AppState.fontFamily.value
-                                ? V3.cyan
-                                : V3.ink,
-                          ),
-                        ),
-                      ),
-                      // مفيش أسماء خطوط: كل صف سطر تجربة مكتوب بالخط نفسه،
-                      // والاختيار بيتعرف من علامة الصح بس (ماركو ١٦ ديسمبر).
-                      if (f.id == AppState.fontFamily.value) ...[
-                        const SizedBox(width: 8),
-                        const Icon(Icons.check_circle_rounded,
-                            size: 17, color: V3.cyan),
-                      ],
-                    ]),
-                  ),
-                ),
-                const SizedBox(height: 6),
-              ],
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 3,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1.18,
+                children: [
+                  for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                    _fontTile(i, AppState.scriptureFonts[i]),
+                ],
+              ),
               const SizedBox(height: 4),
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
@@ -271,4 +249,47 @@ class V3FontSheet extends StatelessWidget {
         child: Text(t, style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
       );
 
+}
+
+/// خانة خط في شبكة «الخط»: «نمط 1» مكتوب بالخط نفسه، وتحته سطر قصير من
+/// الآية بالخط ده كمان، عشان الفرق يبان من غير أسماء خطوط.
+Widget _fontTile(int i, ScriptureFont f) {
+  final on = f.id == AppState.fontFamily.value;
+  const sample = 'صَارَ جَسَدًا';
+  return V3Pressable(
+    radius: 16,
+    onTap: () => AppState.setFontFamily(f.id),
+    builder: (pressed) => V3GlassBox(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      decoration: V3Claude.shell(radius: 16, on: on, pressed: pressed),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('نمط ${i + 1}',
+                maxLines: 1,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: f.family,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: on ? V3.cyan : V3.ink)),
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+                AppState.tashkeel.value ? sample : AppState.stripTashkeel(sample),
+                maxLines: 1,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: f.family,
+                    fontSize: 16,
+                    color: on ? V3.cyan : V3.ink2)),
+          ),
+        ],
+      ),
+    ),
+  );
 }

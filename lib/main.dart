@@ -111,6 +111,9 @@ class EngilifyApp extends StatelessWidget {
             // (المحتوى بس هو اللي بيدخل جوه الأشرطة)، عشان صورة الرئيسية
             // تفضل من أول بكسل لآخر بكسل (ماركو ٢٠/١٢).
             return Stack(fit: StackFit.expand, children: [
+              // لون غامق تحت كل حاجة: أي بكسل ماوصلتلوش الصورة يبقى كحلي
+              // التطبيق مش أسود (ماركو ٢٠/١٢: «من أول بكسل لآخر بكسل»).
+              const Positioned.fill(child: ColoredBox(color: deepNavy)),
               Positioned.fill(
                   child: BgBackdrop(bg: bg, child: const SizedBox.expand())),
               body,

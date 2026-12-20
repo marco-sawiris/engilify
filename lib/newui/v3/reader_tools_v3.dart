@@ -17,7 +17,10 @@ Widget _shell(BuildContext context,
     child: Material(
       type: MaterialType.transparency,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        // تحت الشيت لازم ياخد ارتفاع شريط النظام الحقيقي، وإلا آخر
+        // صف بيتقص تحت شريط التنقل (ماركو ٢٠/١٢، شاشة الخلفيات).
+        margin: EdgeInsets.fromLTRB(
+            12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: BoxDecoration(
           color: const Color(0xFF07080A),
@@ -448,100 +451,44 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
         ));
 
 // ── الخلفيات والفيديوهات ─────────────────────────────────────────────────
-/// شريحة اختيار مستوى/لون التغميق.
-Widget _dimChip(String label, bool on, bool enabled, VoidCallback onTap) =>
-    V3Pressable(
-      radius: 15,
-      onTap: enabled ? onTap : null,
-      builder: (pressed) => V3GlassBox(
-        height: V3.h(34),
-        alignment: Alignment.center,
-        decoration: V3Claude.shell(radius: 15, on: on, pressed: pressed),
-        child: Text(label,
-            maxLines: 1,
-            style: V3.ui(11, on ? FontWeight.w700 : FontWeight.w500,
-                !enabled ? Colors.white24 : (on ? V3.cyan : V3.ink2))),
-      ),
-    );
-
 Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
     context,
     (ctx) => ValueListenableBuilder<String>(
           valueListenable: AppState.bgId,
           builder: (context, bgId, _) {
             final items = AppState.backgrounds;
+            // تلات أنواع منفصلة: ألوان سادة، فيديوهات، صور — مش شبكة واحدة
+            // مخلوطة (ماركو ٢٠/١٢: «انت زفت كلو في حتة واحدة»).
+            final solids = [
+              for (final b in items)
+                if (b.video == null && b.asset == null) b
+            ];
+            final videos = [
+              for (final b in items)
+                if (b.video != null) b
+            ];
+            final pics = [
+              for (final b in items)
+                if (b.video == null && b.asset != null) b
+            ];
             return _shell(context, title: 'الخلفية', sub: 'صورة أو فيديو ورا النص', children: [
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 0.82,
-                ),
-                itemBuilder: (context, i) {
-                  final b = items[i];
-                  final on = b.id == bgId;
-                  final thumb = b.preview ?? b.asset;
-                  return V3Pressable(
-                    onTap: () => AppState.setBg(b.id),
-                    radius: 16,
-                    builder: (pressed) => V3GlassBox(
-                      decoration: V3Claude.shell(
-                          radius: 16, on: on, pressed: pressed),
-                      child: Column(children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(15)),
-                            child: Stack(fit: StackFit.expand, children: [
-                              if (thumb != null)
-                                Image.asset(thumb,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => ColoredBox(
-                                        color: b.color ?? V3.ground))
-                              else
-                                ColoredBox(color: b.color ?? V3.ground),
-                              if (b.video != null)
-                                const Center(
-                                  child: Icon(Icons.play_circle_outline_rounded,
-                                      size: 22, color: Colors.white70),
-                                ),
-                              if (on)
-                                Positioned(
-                                  top: 4,
-                                  right: 4,
-                                  child: Icon(Icons.check_circle_rounded,
-                                      size: 15, color: V3.cyan),
-                                ),
-                            ]),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 5),
-                          child: Text(
-                            b.label.replaceAll(' (فيديو)', ''),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: V3.ui(9.5,
-                                on ? FontWeight.w700 : FontWeight.w500,
-                                on ? V3.cyan : V3.ink2),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 10),
+              if (solids.isNotEmpty) ...[
+                _bgGroupHead('ألوان', solids.length),
+                _bgGrid(solids, bgId),
+              ],
+              if (videos.isNotEmpty) ...[
+                _bgGroupHead('فيديوهات', videos.length),
+                ..._bgSceneBlocks(videos, bgId),
+              ],
+              if (pics.isNotEmpty) ...[
+                _bgGroupHead('صور', pics.length),
+                ..._bgSceneBlocks(pics, bgId),
+              ],
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
                 child: Text('${items.length} خلفية متاحة',
-                    style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                    style: V3.ui(14, FontWeight.w500, V3.ink3)),
               ),
               const SizedBox(height: 14),
               // تغميق الخلفية (كان في الشاشة القديمة واتشال): ٤ مستويات + لون
@@ -558,7 +505,7 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
                         Align(
                           alignment: Alignment.centerRight,
                           child: Text('تغميق الخلفية',
-                              style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                              style: V3.ui(16, FontWeight.w700, V3.ink2)),
                         ),
                         if (light) ...[
                           const SizedBox(height: 4),
@@ -567,36 +514,21 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
                             child: Text(
                                 'الخلفية دي فاتحة والنص عليها غامق، فالتعميق مش متاح',
                                 textAlign: TextAlign.right,
-                                style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                                style: V3.ui(13, FontWeight.w500, V3.ink3)),
                           ),
                         ],
                         const SizedBox(height: 8),
-                        Row(children: [
-                          for (final e in const [
-                            (0, 'بدون'),
-                            (1, 'خفيف'),
-                            (2, 'متوسط'),
-                            (3, 'قوي'),
-                          ]) ...[
-                            if (e.$1 > 0) const SizedBox(width: 8),
-                            Expanded(
-                              child: _dimChip(e.$2, dim == e.$1, !light,
-                                  () => AppState.setBgDim(e.$1)),
-                            ),
-                          ],
-                        ]),
+                        _dimSeg(const [
+                          (0, 'بدون'),
+                          (1, 'خفيف'),
+                          (2, 'متوسط'),
+                          (3, 'قوي'),
+                        ], dim, !light, AppState.setBgDim),
                         const SizedBox(height: 8),
-                        Row(children: [
-                          Expanded(
-                            child: _dimChip('أسود', tint == 0,
-                                !light && dim > 0, () => AppState.setBgTint(0)),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _dimChip('كحلي', tint == 1,
-                                !light && dim > 0, () => AppState.setBgTint(1)),
-                          ),
-                        ]),
+                        _dimSeg(const [
+                          (0, 'أسود'),
+                          (1, 'كحلي'),
+                        ], tint, !light && dim > 0, AppState.setBgTint),
                       ],
                     );
                   },
@@ -605,3 +537,173 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
             ]);
           },
         ));
+
+// ── تقسيم الخلفيات ───────────────────────────────────────────────────────
+/// ترتيب المشاهد جوه قسم الفيديوهات وقسم الصور: النار لوحدها، المطر والرعد
+/// مع بعض، الغابات، البحر… زي التقسيم اللي كان موجود قبل ما يتلخبط.
+const List<List<String>> _bgSceneOrder = [
+  ['fire', 'النار'],
+  ['rain', 'المطر والرعد'],
+  ['sea', 'البحر والمية'],
+  ['sky', 'السماء والغيوم'],
+  ['nature', 'الغابات والجبال'],
+  ['night', 'الليل والنجوم'],
+  ['warm', 'دافي'],
+  ['places', 'الأماكن'],
+  ['', 'أخرى'],
+];
+
+/// عنوان قسم كبير: ألوان / فيديوهات / صور.
+Widget _bgGroupHead(String title, int n) => Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      child: Row(children: [
+        Text(title, style: V3.ui(19, FontWeight.w800, V3.ink)),
+        const SizedBox(width: 8),
+        Text('$n', style: V3.ui(14, FontWeight.w600, V3.ink3)),
+        const SizedBox(width: 10),
+        Expanded(
+            child: Container(height: 1, color: V3.ink.withValues(alpha: 0.12))),
+      ]),
+    );
+
+/// عنوان مشهد جوّه القسم (النار / المطر والرعد…).
+Widget _bgSceneHead(String title) => Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Text(title, style: V3.ui(15.5, FontWeight.w700, V3.ink2)),
+      ),
+    );
+
+/// شبكة ٣ في السطر لمجموعة خلفيات.
+Widget _bgGrid(List<BgTheme> list, String sel) => GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: list.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.80,
+      ),
+      itemBuilder: (context, i) => _bgTile(list[i], list[i].id == sel),
+    );
+
+/// المشاهد الموجودة فعلاً في [list]، كل مشهد بعنوانه وشبكته.
+List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel) => [
+      for (final g in _bgSceneOrder)
+        if (list.any((b) => (b.group.isEmpty ? '' : b.group) == g[0])) ...[
+          _bgSceneHead(g[1]),
+          _bgGrid([
+            for (final b in list)
+              if ((b.group.isEmpty ? '' : b.group) == g[0]) b
+          ], sel),
+        ],
+    ];
+
+/// مربّع خلفية في الشبكة: الصورة/الفيديو نفسه من غير أي زجاج أو لمعة فوقه
+/// (ماركو ٢٠/١٢: «الشين بيتغطى فمش شايف الخلفية»)، والاسم تحته بحجم مقروء.
+Widget _bgTile(BgTheme b, bool on) {
+  final thumb = b.preview ?? b.asset;
+  return V3Pressable(
+    radius: 14,
+    onTap: () => AppState.setBg(b.id),
+    builder: (pressed) => Transform.scale(
+      scale: pressed ? 0.96 : 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: on ? V3.cyan : V3.ink.withValues(alpha: 0.16),
+                    width: on ? 2 : 1),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: Stack(fit: StackFit.expand, children: [
+                  if (thumb != null)
+                    Image.asset(thumb,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            ColoredBox(color: b.color ?? V3.ground))
+                  else
+                    ColoredBox(color: b.color ?? V3.ground),
+                  if (b.video != null)
+                    const Center(
+                      child: Icon(Icons.play_circle_outline_rounded,
+                          size: 24, color: Colors.white),
+                    ),
+                  if (on)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Icon(Icons.check_circle_rounded,
+                          size: 17, color: V3.cyan),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            b.label.replaceAll(' (فيديو)', ''),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: V3.ui(14.5, on ? FontWeight.w700 : FontWeight.w500,
+                on ? V3.cyan : V3.ink2),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// صف اختيار مستوى/لون التغميق: شريط زجاجي واحد مقسوم خانات متساوية،
+/// والنص بيتصغّر لو الخانة ضيقة بدل ما يتقص (ماركو ٢٠/١٢: الأسماء صغيرة
+/// ومقصّصة). الخانة المختارة بتاخد خلفية سماوية خفيفة.
+Widget _dimSeg(
+  List<(int, String)> opts,
+  int sel,
+  bool enabled,
+  ValueChanged<int> onTap,
+) =>
+    V3GlassBox(
+      height: V3.h(56),
+      padding: const EdgeInsets.all(4),
+      decoration: V3Claude.row(radius: 18),
+      child: Row(
+        children: [
+          for (final e in opts)
+            Expanded(
+              child: V3Pressable(
+                radius: 14,
+                onTap: enabled ? () => onTap(e.$1) : null,
+                builder: (pressed) => Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: sel == e.$1
+                        ? V3.cyan.withValues(alpha: 0.18)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(e.$2,
+                        maxLines: 1,
+                        style: V3.ui(
+                            16, sel == e.$1 ? FontWeight.w700 : FontWeight.w500,
+                            !enabled
+                                ? Colors.white24
+                                : (sel == e.$1 ? V3.cyan : V3.ink2))),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );

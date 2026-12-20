@@ -447,7 +447,7 @@ class AppState {
     'forest': 'nature',
     'crickets': 'nature',
     'night': 'night',
-    'fire': 'places',
+    'fire': 'fire',
     'sea': 'sea',
     'train': 'places',
   };

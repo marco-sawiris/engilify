@@ -1018,8 +1018,8 @@ class V3Nav extends StatelessWidget {
         // (ماركو ٢٠/١٢: كانت لامسة الأيقونة).
         Positioned(
           top: 3.5,
-          left: 0,
-          right: 0,
+          left: 4,
+          right: 4,
           child: IgnorePointer(
             child: AnimatedAlign(
               duration: const Duration(milliseconds: 220),
@@ -1043,7 +1043,11 @@ class V3Nav extends StatelessWidget {
             ),
           ),
         ),
-        Row(
+        // ٤dp جوه البار من الجناب: بLOB التاب المختار ما يلمسش الحرف
+        // المدوّر بتاع البار فيتقص (ماركو ٢٠/١٢).
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
           children: [
             for (var i = 0; i < _items.length; i++)
               Expanded(
@@ -1090,6 +1094,7 @@ class V3Nav extends StatelessWidget {
                 ),
               ),
           ],
+          ),
         ),
         ]),
       ),
