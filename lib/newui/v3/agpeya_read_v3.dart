@@ -604,9 +604,11 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   const Spacer(),
                   V3PillHead(
                     title: widget.title,
-                    sub: _loading
+                    // ماركو ٢١/١٢: العدّاد («جزء ٥ من ٣٨») بيتشال من الهيدر،
+                    // ويفضل اسم البند بس. التنقّل زي ما هو.
+                    sub: _loading || total == 0
                         ? 'بيتحمّل…'
-                        : 'جزء ${_i + 1} من $total',
+                        : _short(_sections[_i]),
                     sound: true,
                   ),
                   const Spacer(),
@@ -648,9 +650,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         textAlign: TextAlign.start,
                         style: V3.ui(11.5, FontWeight.w700, V3.cyan)),
                   ),
-                  const SizedBox(width: 8),
-                  Text(ltr('${_i + 1} / $total'),
-                      style: V3.ui(11.5, FontWeight.w700, V3.ink3)),
                   const Spacer(),
                 ]),
               ]),
