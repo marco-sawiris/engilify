@@ -778,13 +778,19 @@ class V3Claude extends StatelessWidget {
     return V3Pressable(
       onTap: onTap,
       forcePressed: forcePressed,
-      builder: (pressed) => frosted(
-        radius: height / 2,
-        on: on,
-        pressed: pressed,
-        child: Container(
-          height: height,
-          padding: padding,
+      // مسطح: مفيش زجاج ولا لمعة ولا حافة بيضا (ماركو ٢١/١٢). النشط بس
+      // تعبئة سماوية خفيفة، والضغط تظليل خفيف.
+      builder: (pressed) => Container(
+        height: height,
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(height / 2),
+          color: on
+              ? V3.cyan.withValues(alpha: 0.12)
+              : pressed
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.transparent,
+        ),
           child: Row(
             mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -812,7 +818,6 @@ class V3Claude extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -1892,8 +1897,14 @@ class V3Switch extends StatelessWidget {
         width: V3.h(46),
         height: V3.h(26),
         padding: const EdgeInsets.all(3),
-        // مسار زجاجي بنفس المرجع: شغال = حالة «مختار» سماوي باقية.
-        decoration: V3Claude.shell(radius: 13, on: on, pressed: p),
+        // مسار مسطح: سماوي لما شغال، رمادي خفيف لما مقفول — من غير زجاج
+        // ولا لمعة (ماركو ٢١/١٢).
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(13),
+          color: on
+              ? V3.cyan.withValues(alpha: p ? 0.85 : 0.75)
+              : Colors.white.withValues(alpha: p ? 0.24 : 0.16),
+        ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
@@ -1902,7 +1913,7 @@ class V3Switch extends StatelessWidget {
             width: V3.h(20),
             height: V3.h(20),
             decoration: BoxDecoration(
-              color: on ? Colors.white : V3.veil(0.55),
+              color: on ? Colors.white : V3.veil(0.75),
               shape: BoxShape.circle,
             ),
           ),
