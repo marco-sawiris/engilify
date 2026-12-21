@@ -104,13 +104,6 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
   /// الخمسة ونفس ملفات الخط — اختيار من هنا بيظهر في القارئ والعكس.
   Widget _fontFamilyPicker() {
     final fonts = [for (final f in AppState.scriptureFonts) (f.id, f.family)];
-    const labels = [
-      'النمط الأول',
-      'النمط الثاني',
-      'النمط الثالث',
-      'النمط الرابع',
-      'النمط الخامس',
-    ];
     return ValueListenableBuilder<String>(
       valueListenable: AppState.fontFamily,
       builder: (context, sel, _) => Column(
@@ -151,7 +144,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 6),
                               child: Text(
-                                labels[fi.clamp(0, labels.length - 1)],
+                                AppState.fontStyleLabel(fi),
                                 maxLines: 1,
                                 style: TextStyle(
                                   fontFamily: fonts[fi].$2,

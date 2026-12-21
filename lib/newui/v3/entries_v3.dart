@@ -97,15 +97,19 @@ class _ChapterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // مربّع رقم الإصحاح مسطح: مفيش زجاج ولا لمعة ولا حافة بيضا (ماركو
+    // ٢١/١٢). المختار بس سماوي، والباقي رقم عادي.
     final accent = isNext;
-    return V3GlassBox(
+    return Container(
       width: 50,
       height: V3.h(50),
-      decoration: V3Claude.row(radius: 15, on: accent),
-      child: Center(
-        child: Text(isolateDigits('$n'),
-            style: V3.ui(14, FontWeight.w800, accent ? V3.cyan : V3.ink)),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: accent ? V3.cyan.withValues(alpha: 0.12) : Colors.transparent,
       ),
+      child: Text(isolateDigits('$n'),
+          style: V3.ui(14, FontWeight.w800, accent ? V3.cyan : V3.ink)),
     );
   }
 }

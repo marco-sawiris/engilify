@@ -2067,13 +2067,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _fontFamilyPicker(VoidCallback refresh) {
     // كل الخطوط المسجلة في AppState.scriptureFonts، والأميري أول واحد
     // (ماركو، ١٣ ديسمبر: «الأقرب لشكل الكتاب المقدس»).
-    const labels = [
-      'النمط الأول',
-      'النمط الثاني',
-      'النمط الثالث',
-      'النمط الرابع',
-      'النمط الخامس',
-    ];
     final fonts = AppState.scriptureFonts;
     return ValueListenableBuilder<String>(
       valueListenable: AppState.fontFamily,
@@ -2109,22 +2102,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           duration: const Duration(milliseconds: 200),
                           height: 52,
                           alignment: Alignment.center,
+                          // glassStrip بيشيل التعبئة والحافة، فالمختار كان
+                          // مش باين خالص (ماركو ٢١/١٢). بنحط العلامة فوق
+                          // الزجاج بدل ما نعتمد على الديكور اللي بيتشال.
                           decoration: glassStrip(BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            color: sel == fonts[fi].id
-                                ? accentNow().withValues(alpha: 0.22)
-                                : Colors.transparent,
-                            border: Border.all(
-                              color: sel == fonts[fi].id
-                                  ? accentNow()
-                                  : _hairline,
-                              width: sel == fonts[fi].id ? 1.5 : 1,
-                            ),
                           )),
+                          foregroundDecoration: sel == fonts[fi].id
+                              ? BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: accentNow().withValues(alpha: 0.16),
+                                  border: Border.all(
+                                      color: accentNow(), width: 1.4),
+                                )
+                              : null,
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              labels[fi.clamp(0, labels.length - 1)],
+                              AppState.fontStyleLabel(fi),
                               maxLines: 1,
                               style: TextStyle(
                                 fontFamily: fonts[fi].family,

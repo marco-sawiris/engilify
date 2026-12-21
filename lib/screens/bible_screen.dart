@@ -1253,26 +1253,9 @@ class _ChapterCircle extends StatelessWidget {
         Positioned.fill(
           child: Container(
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: hasAudio
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        primary.withValues(alpha: 0.34),
-                        royal.withValues(alpha: 0.22),
-                      ],
-                    )
-                  : null,
-              color: hasAudio ? null : fg.withValues(alpha: 0.05),
-              border: Border.all(
-                color: hasAudio
-                    ? primary.withValues(alpha: 0.55)
-                    : fg.withValues(alpha: 0.16),
-                width: 1,
-              ),
-            ),
+            // دايرة رقم الإصحاح مسطحة: مفيش تدرّج ولا حافة ولا تعبئة زجاج
+            // (ماركو ٢١/١٢) — الرقم بس هو اللي بيفرّق.
+            decoration: const BoxDecoration(shape: BoxShape.circle),
             child: Text(
               uiNum(chapter),
               textDirection: TextDirection.rtl,

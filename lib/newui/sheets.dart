@@ -190,17 +190,10 @@ class _NxFontSheetState extends State<NxFontSheet> {
   static final Map<String, String> _familyFont = {
     for (final f in AppState.scriptureFonts) f.id: f.family,
   };
-  static const _familyNames = [
-    'النمط الأول',
-    'النمط الثاني',
-    'النمط الثالث',
-    'النمط الرابع',
-    'النمط الخامس',
-  ];
   static final Map<String, String> _familyLabel = {
     for (var i = 0; i < AppState.scriptureFonts.length; i++)
       AppState.scriptureFonts[i].id:
-          _familyNames[i.clamp(0, _familyNames.length - 1)],
+          AppState.fontStyleLabel(i),
   };
 
   String get _sizeLabel {
@@ -504,17 +497,10 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
   static final Map<String, String> _familyFont = {
     for (final f in AppState.scriptureFonts) f.id: f.family,
   };
-  static const _familyNames = [
-    'النمط الأول',
-    'النمط الثاني',
-    'النمط الثالث',
-    'النمط الرابع',
-    'النمط الخامس',
-  ];
   static final Map<String, String> _familyLabel = {
     for (var i = 0; i < AppState.scriptureFonts.length; i++)
       AppState.scriptureFonts[i].id:
-          _familyNames[i.clamp(0, _familyNames.length - 1)],
+          AppState.fontStyleLabel(i),
   };
 
   @override
