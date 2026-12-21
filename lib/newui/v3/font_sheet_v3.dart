@@ -4,7 +4,6 @@ import '../../app_state.dart';
 import '../sheets.dart' show nxShowSettingsSheet;
 import 'v3.dart';
 
-import '../../glass_core/glass_core.dart';
 /// شيت خط النص في الشكل الجديد — بمواصفات ماركو (١٦ ديسمبر، فويس ١:٠٧):
 /// وزن مكتوب (رفيع/عادي/سميك/سميك جدًا)، حجم بـ− و+ والقراءة الحالية بينهم،
 /// والخطوط الستة تحت بعض في عمود. المعاينة فوق بتتغيّر وانت بتدوس.
@@ -54,9 +53,7 @@ class V3FontSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
-
-  Widget _buildFrozen(BuildContext context) {
+  Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: Listenable.merge([
         AppState.fontScale,

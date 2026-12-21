@@ -9,17 +9,10 @@
 //  button::after          -> GlassPaint.rim           (conic + أبيض ٠٫٥ بقناع exclude)
 //  span::after            -> GlassPaint.sheen         (لمعة screen بمقاس ٢٠٠٪)
 //  :hover / :active       -> قيمتا hover و press (٠..١) متحركتين ٤٠٠ms
-//  .button-wrap:active    -> rotate3d(1,0,0,25deg)  (GlassPolicy.reference)
-//  --angle-1 / span::after -> ساعة ٥٠٠ms منفصلة للحافة واللمعة (GlassInteractionState)
-//
-// السياسات (GlassPolicy):
-//  reference : المرجع حرفيًا — scale ٠٫٩٧٥ + ميل ٢٥° + ساعة ٥٠٠ms + حافة ثابتة على اللمس.
-//  frozen    : نفس سلوك وشكل ما قبل التوحيد بالظبط (مفيش حركة، ساعة ٤٠٠ms، حافة بتلف
-//              مع الضغط) — للأسطح المستثناة (اختيار خط/خلفية/صوت/ثيم) وللتحكمات المتداخلة.
+//  .button-wrap:active    -> rotate3d(1,0,0,25deg)
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show Listenable;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
@@ -30,10 +23,6 @@ class GlassTokens {
   /// --anim--hover-time / --anim--hover-ease
   static const Duration time = Duration(milliseconds: 400);
   static const Curve ease = Cubic(0.25, 1, 0.5, 1);
-
-  /// button::after { transition: all 400ms ease, --angle-1 500ms ease }
-  static const Duration rimTime = Duration(milliseconds: 500);
-  static const Curve rimEase = Curves.ease;
 
   /// button:hover { transform: scale(0.975) }
   static const double hoverScale = 0.975;
@@ -78,15 +67,9 @@ class GlassTokens {
 
   /// زاوية --angle-1: -75 ساكنة، -125 هوفر (ماوس)، -75 مضغوط. على التاتش
   /// ثابتة -75 في المرجع، فهنا بتلف بنسبة [touchRimSweep] مع الضغط.
-  /// [sweep] بيحدد مدى لفّة الحافة على اللمس (فاضي = [touchRimSweep]).
-  static double rimAngle(
-    double press,
-    double hover,
-    bool fine, [
-    double? sweep,
-  ]) => fine
+  static double rimAngle(double press, double hover, bool fine) => fine
       ? -75 - 50 * hover * (1 - press)
-      : -75 - 50 * (sweep ?? touchRimSweep) * press;
+      : -75 - 50 * touchRimSweep * press;
 }
 
 double _l(double a, double b, double t) => a + (b - a) * t;
@@ -373,224 +356,24 @@ class GlassPaint {
   );
 }
 
-/// سياسة الحركة. اتنين بس، عشان مفيش تنفيذ تالت يتولّد:
-/// [reference] = المرجع، و[frozen] = الشكل والسلوك القديمين بالمللي.
-@immutable
-class GlassPolicy {
-  const GlassPolicy({
-    required this.name,
-    required this.hoverScale,
-    required this.tiltDeg,
-    required this.perspective,
-    required this.touchRimSweep,
-    required this.separateClocks,
-    required this.restrainBroad,
-  });
-
-  final String name;
-
-  /// button:hover { transform: scale(...) }
-  final double hoverScale;
-
-  /// .button-wrap:active { transform: rotate3d(1,0,0,<deg>) }
-  final double tiltDeg;
-
-  /// فاضي = [GlassTokens.perspective] (المرجع حرفيًا ٠: انضغاط رأسي بس).
-  final double? perspective;
-
-  /// ٠ = الحافة ثابتة -75° على اللمس زي المرجع، ١ = بتلف مع الضغط.
-  final double touchRimSweep;
-
-  /// ساعة ٥٠٠ms مستقلة للحافة (--angle-1) واللمعة (--angle-2 / position).
-  final bool separateClocks;
-
-  /// الأسطح العريضة/الكبيرة بتاخد ميل أخف (انظر [motionScale]).
-  final bool restrainBroad;
-
-  /// المرجع: أزرار قائمة بذاتها.
-  static const GlassPolicy reference = GlassPolicy(
-    name: 'reference',
-    hoverScale: GlassTokens.hoverScale,
-    tiltDeg: GlassTokens.tiltDeg,
-    perspective: null,
-    touchRimSweep: 0,
-    separateClocks: true,
-    restrainBroad: true,
-  );
-
-  /// الشكل والسلوك السابقين بالظبط: tilt() كان بيرجّع identity، ساعة ٤٠٠ms
-  /// واحدة، والحافة بتلف مع الضغط على اللمس (touchRimSweep = ١).
-  static const GlassPolicy frozen = GlassPolicy(
-    name: 'frozen',
-    hoverScale: 1,
-    tiltDeg: 0,
-    perspective: 0,
-    touchRimSweep: 1,
-    separateClocks: false,
-    restrainBroad: false,
-  );
-
-  bool get hasMotion => tiltDeg != 0 || hoverScale != 1;
-
-  /// شدة الحركة (٠..١): ١ للأزرار بحجم زرار (طول ≤ ٥٦)، وتنزل لحد ٠٫٢٨ عند
-  /// طول ≥ ١٢٠ (كروت). [broad] (overlay/كارت) سقفها ٠٫٣٥.
-  double motionScale(Size? size, {bool broad = false}) {
-    if (!restrainBroad) return 1.0;
-    var k = 1.0;
-    if (size != null) {
-      final t = ((size.height - 56) / 64).clamp(0.0, 1.0);
-      k = 1.0 - 0.72 * t;
-    }
-    // كارت/overlay عريض بس (مش أيقونة صغيرة بتستخدم overlay).
-    if (broad && size != null && size.height > 56) k = math.min(k, 0.35);
-    return k;
-  }
-}
-
-/// بيحدد السياسة لكل الأسطح اللي تحته. الافتراضي (من غير scope) = [GlassPolicy.reference].
-class GlassPolicyScope extends InheritedWidget {
-  const GlassPolicyScope({super.key, required this.policy, required super.child});
-
-  final GlassPolicy policy;
-
-  static GlassPolicy of(BuildContext c) =>
-      c.dependOnInheritedWidgetOfExactType<GlassPolicyScope>()?.policy ??
-      GlassPolicy.reference;
-
-  @override
-  bool updateShouldNotify(GlassPolicyScope old) => old.policy != policy;
-}
-
-/// الأسطح المستثناة (اختيار خط/خلفية/صوت/ثيم): كل تفاعلي تحتها بيفضل بالظبط
-/// زي ما كان قبل التوحيد.
-class GlassFrozen extends StatelessWidget {
-  const GlassFrozen({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      GlassPolicyScope(policy: GlassPolicy.frozen, child: child);
-}
-
-/// عدّاد «العنصر الابن مسك الإصبع». الأب التفاعلي بيتجاهل onTapDown طول ما
-/// فيه ابن ماسك، فمفيش ضغط/ميل للأب لما المستخدم يلمس تحكّم داخلي.
-class GlassClaimHost {
-  int _n = 0;
-
-  bool get claimed => _n > 0;
-
-  void claim() => _n++;
-
-  void release() {
-    if (_n > 0) _n--;
-  }
-}
-
-/// بيعلّم إن اللي تحته عناصر متداخلة جوه سطح مركّب: أي سطح تفاعلي تحته بياخد
-/// [GlassPolicy.frozen] (من غير ميل موروث ولا مستقل)، وبيمسك الضغطة من الأب
-/// عبر [host] (فاضي لو الأب مش تفاعلي، زي كارت المشغّل اللي بيتسحب بس).
-class GlassCompoundScope extends InheritedWidget {
-  const GlassCompoundScope({super.key, this.host, required super.child});
-
-  final GlassClaimHost? host;
-
-  static GlassCompoundScope? maybeOf(BuildContext c) =>
-      c.dependOnInheritedWidgetOfExactType<GlassCompoundScope>();
-
-  @override
-  bool updateShouldNotify(GlassCompoundScope old) => old.host != host;
-}
-
-/// سطح مركّب مش تفاعلي بنفسه (كارت مشغّل صوت بيتسحب بس): بياخد المادة
-/// الزجاجية، وتحكماته الداخلية (تشغيل/تالي/سابق/شريط التقدّم) تفضل ثابتة.
-class GlassCompound extends StatelessWidget {
-  const GlassCompound({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => GlassCompoundScope(child: child);
-}
-
-/// لتحكّم داخلي مش من نواة الزجاج (Slider، سحب، مفتاح): بيمسك الضغطة من الأب
-/// التفاعلي طول ما الإصبع عليه، من غير ما يغيّر سلوكه أو مقاسه.
-class GlassNestedControl extends StatefulWidget {
-  const GlassNestedControl({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<GlassNestedControl> createState() => _GlassNestedControlState();
-}
-
-class _GlassNestedControlState extends State<GlassNestedControl> {
-  GlassClaimHost? _host;
-  bool _held = false;
-
-  void _release() {
-    if (_held) {
-      _held = false;
-      _host?.release();
-    }
-  }
-
-  @override
-  void dispose() {
-    _release();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _host = GlassCompoundScope.maybeOf(context)?.host;
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) {
-        if (!_held) {
-          _held = true;
-          _host?.claim();
-        }
-      },
-      onPointerUp: (_) => _release(),
-      onPointerCancel: (_) => _release(),
-      child: widget.child,
-    );
-  }
-}
-
 /// قيمة الضغط المتحركة لتحت: أي سطح زجاجي جوه عنصر مضغوط (بلاطة، صف) بياخدها.
 class GlassPressScope extends InheritedWidget {
   const GlassPressScope({
     super.key,
     required this.press,
     required this.fine,
-    this.rimPress,
-    this.sheenPress,
-    this.touchRimSweep,
     required super.child,
   });
 
   final Animation<double> press;
   final bool fine;
 
-  /// ساعة ٥٠٠ms للحافة واللمعة (فاضي = نفس [press]).
-  final Animation<double>? rimPress;
-  final Animation<double>? sheenPress;
-
-  /// مدى لفّة الحافة على اللمس (فاضي = [GlassTokens.touchRimSweep]).
-  final double? touchRimSweep;
-
   static GlassPressScope? maybeOf(BuildContext c) =>
       c.dependOnInheritedWidgetOfExactType<GlassPressScope>();
 
   @override
   bool updateShouldNotify(GlassPressScope old) =>
-      old.press != press ||
-      old.fine != fine ||
-      old.rimPress != rimPress ||
-      old.sheenPress != sheenPress ||
-      old.touchRimSweep != touchRimSweep;
+      old.press != press || old.fine != fine;
 }
 
 /// حالة الضغط/الهوفر المتحركة + الميل. بتتشارك بين [GlassSurface] و V3Pressable.
@@ -619,140 +402,20 @@ mixin GlassInteractionState<T extends StatefulWidget>
     reverseCurve: GlassTokens.ease.flipped,
   );
 
-  // ساعة ٥٠٠ms (لا بتتعمل إلا لو السياسة بتطلبها): الحافة بـ ease، واللمعة
-  // بنفس منحنى الهوفر.
-  AnimationController? _pressC5;
-  AnimationController? _hoverC5;
-  Animation<double>? _rimPress;
-  Animation<double>? _rimHover;
-  Animation<double>? _sheenPress;
-  Animation<double>? _sheenHover;
-
-  AnimationController get _p5 => _pressC5 ??= AnimationController(
-    vsync: this,
-    duration: GlassTokens.rimTime,
-    reverseDuration: GlassTokens.rimTime,
-  );
-  AnimationController get _h5 => _hoverC5 ??= AnimationController(
-    vsync: this,
-    duration: GlassTokens.rimTime,
-    reverseDuration: GlassTokens.rimTime,
-  );
-
-  Animation<double> _curved(AnimationController c, Curve k) =>
-      CurvedAnimation(parent: c, curve: k, reverseCurve: k.flipped);
-
-  /// --angle-1: ٥٠٠ms ease. تحت [GlassPolicy.frozen] = نفس [press] (٤٠٠ms).
-  Animation<double> get rimPress => policy.separateClocks
-      ? (_rimPress ??= _curved(_p5, GlassTokens.rimEase))
-      : press;
-  Animation<double> get rimHover => policy.separateClocks
-      ? (_rimHover ??= _curved(_h5, GlassTokens.rimEase))
-      : hover;
-
-  /// span::after (--angle-2 + background-position): ٥٠٠ms بمنحنى الهوفر.
-  Animation<double> get sheenPress => policy.separateClocks
-      ? (_sheenPress ??= _curved(_p5, GlassTokens.ease))
-      : press;
-  Animation<double> get sheenHover => policy.separateClocks
-      ? (_sheenHover ??= _curved(_h5, GlassTokens.ease))
-      : hover;
-
-  /// كل الساعات اللي المادة بتتحرك بيها (للـAnimatedBuilder).
-  Listenable get clocks => Listenable.merge([
-    press,
-    hover,
-    if (policy.separateClocks) ...[rimPress, rimHover, sheenPress, sheenHover],
-  ]);
-
   /// آخر مؤشر كان ماوس؟ (على التاتش المرجع بيثبّت الحافة واللمعة).
   bool fine = false;
 
-  /// السياسة الفعلية: [GlassPolicy.frozen] لو السطح متداخل جوه سطح مركّب،
-  /// وإلا اللي جاي من [GlassPolicyScope] (الافتراضي = المرجع).
-  GlassPolicy policy = GlassPolicy.reference;
-
-  /// الأب التفاعلي اللي بيمسك الضغطة منه (فاضي لو مفيش).
-  GlassClaimHost? claimHost;
-
-  /// الهوست اللي أبنائي المتداخلين بيمسكوا الضغطة منه.
-  final GlassClaimHost childHost = GlassClaimHost();
-
-  /// بيقيس مقاس السطح من الإطار السابق (للميل المخفّف على الأسطح الكبيرة).
-  final GlobalKey sizeKey = GlobalKey();
-  bool _claimed = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final compound = GlassCompoundScope.maybeOf(context);
-    policy = compound != null ? GlassPolicy.frozen : GlassPolicyScope.of(context);
-    claimHost = compound?.host;
-  }
-
-  Size? measuredSize() {
-    final ro = sizeKey.currentContext?.findRenderObject();
-    return (ro is RenderBox && ro.hasSize) ? ro.size : null;
-  }
-
-  /// ابن تفاعلي: مسك الإصبع من الأب / تسليمه.
-  void claimParent() {
-    if (!_claimed) {
-      _claimed = true;
-      claimHost?.claim();
-    }
-  }
-
-  void releaseParent() {
-    if (_claimed) {
-      _claimed = false;
-      claimHost?.release();
-    }
-  }
-
-  /// لو فيه ابن ماسك الإصبع، الأب مبيضغطش.
-  bool get blockedByChild => childHost.claimed;
-
-  void setPressed(bool v) {
-    v ? pressC.forward() : pressC.reverse();
-    if (policy.separateClocks) v ? _p5.forward() : _p5.reverse();
-  }
-
-  void setHover(bool v) {
-    v ? hoverC.forward() : hoverC.reverse();
-    if (policy.separateClocks) v ? _h5.forward() : _h5.reverse();
-  }
-
-  /// قيمة ضغط فورية من غير أنيميشن (forcePressed).
-  void snapPress(double v) {
-    pressC.value = v;
-    if (policy.separateClocks) _p5.value = v;
-  }
+  void setPressed(bool v) => v ? pressC.forward() : pressC.reverse();
+  void setHover(bool v) => v ? hoverC.forward() : hoverC.reverse();
 
   void disposeInteraction() {
-    releaseParent();
     pressC.dispose();
     hoverC.dispose();
-    _pressC5?.dispose();
-    _hoverC5?.dispose();
   }
 
-  /// .button-wrap:has(button:active) { transform: rotate3d(1,0,0,25deg) } و
-  /// button:hover { transform: scale(0.975) }. على اللمس الضغط بيفعّل الـscale
-  /// زي الهوفر المحاكى في المتصفح. [size]/[broad] بيخففوا الحركة على الأسطح
-  /// الكبيرة؛ وتحت [GlassPolicy.frozen] بترجع identity (السلوك القديم).
-  Matrix4 tilt(double p, double h, {Size? size, bool broad = false}) {
-    final pol = policy;
-    if (!pol.hasMotion) return Matrix4.identity();
-    final k = pol.motionScale(size, broad: broad);
-    final s = _l(1.0, pol.hoverScale, math.max(h, p) * k);
-    final persp = pol.perspective ?? GlassTokens.perspective;
-    final m = Matrix4.identity();
-    if (persp != 0) m.setEntry(3, 2, persp);
-    m.scaleByDouble(s, s, 1, 1);
-    m.rotateX(pol.tiltDeg * k * math.pi / 180 * p);
-    return m;
-  }
+  /// مفيش أي حركة عند الضغط (ماركو ٢٠/١٢: «لما بدوس على أي حاجة أحس
+  /// الأبلكيشن بيتهز») — لا scale ولا ميل. اللي بيتغير لون/لمعة المادة بس.
+  Matrix4 tilt(double p, double h) => Matrix4.identity();
 }
 
 /// السطح التفاعلي الموحّد. أي حاجة بتتضغط أو بتتحدد في التطبيق بتتبني منه.
@@ -778,13 +441,9 @@ class GlassSurface extends StatefulWidget {
     this.quiet = false,
     this.topAlpha = 1.0,
     this.semanticLabel,
-    this.semanticButton = true,
     this.focusNode,
     this.autofocus = false,
   });
-
-  /// false لصفوف المحتوى (آيات): الضغط بيشتغل، لكن قارئ الشاشة ما يعلنهاش «زر».
-  final bool semanticButton;
 
   /// بادنج بسمك الحافة حوالين المحتوى. أوقفه لما المحتوى ليه مقاس ثابت.
   final bool inset;
@@ -840,7 +499,7 @@ class _GlassSurfaceState extends State<GlassSurface>
   @override
   void didUpdateWidget(covariant GlassSurface old) {
     super.didUpdateWidget(old);
-    if (!_on && pressC.value > 0) setPressed(false);
+    if (!_on && pressC.value > 0) pressC.reverse();
   }
 
   @override
@@ -925,7 +584,7 @@ class _GlassSurfaceState extends State<GlassSurface>
     // بس لما يكون فيه child مخصّص (مفيش نص مرئي) أو ليبل صريح — وإلا قارئ الشاشة
     // كان بيقول الاسم مرتين («تجربة / تجربة»).
     return Semantics(
-      button: widget.semanticButton,
+      button: true,
       enabled: widget.enabled,
       selected: widget.selected,
       label: widget.semanticLabel ??
@@ -949,19 +608,10 @@ class _GlassSurfaceState extends State<GlassSurface>
           ),
         },
         child: Listener(
-          onPointerDown: (e) {
-            fine = e.kind == PointerDeviceKind.mouse;
-            if (on) claimParent();
-          },
-          onPointerUp: (_) => releaseParent(),
-          onPointerCancel: (_) => releaseParent(),
+          onPointerDown: (e) => fine = e.kind == PointerDeviceKind.mouse,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapDown: on
-                ? (_) {
-                    if (!blockedByChild) setPressed(true);
-                  }
-                : null,
+            onTapDown: on ? (_) => setPressed(true) : null,
             onTapUp: on ? (_) => setPressed(false) : null,
             onTapCancel: on ? () => setPressed(false) : null,
             onTap: on ? widget.onTap : null,
@@ -971,22 +621,15 @@ class _GlassSurfaceState extends State<GlassSurface>
               duration: GlassTokens.time,
               curve: GlassTokens.ease,
               builder: (context, sel, _) => AnimatedBuilder(
-                animation: clocks,
+                animation: Listenable.merge([press, hover]),
                 builder: (context, _) {
                   final p = press.value, h = hover.value;
-                  final rp = rimPress.value, rh = rimHover.value;
-                  final sp = sheenPress.value, sh = sheenHover.value;
-                  final sweep = policy.touchRimSweep;
                   final radius = widget.radius;
                   return Transform(
                     alignment: Alignment.center,
                     // تقليل الحركة: من غير ميل ولا scale، والمادة تفضل.
-                    transform: reduce
-                        ? Matrix4.identity()
-                        : tilt(p, h, size: measuredSize(), broad: widget.overlay),
-                    child: KeyedSubtree(
-                      key: sizeKey,
-                      child: Stack(
+                    transform: reduce ? Matrix4.identity() : tilt(p, h),
+                    child: Stack(
                       fit: widget.expand ? StackFit.passthrough : StackFit.loose,
                       clipBehavior: Clip.none,
                       children: [
@@ -1017,9 +660,7 @@ class _GlassSurfaceState extends State<GlassSurface>
                             ),
                           ),
                         ],
-                        on
-                            ? GlassCompoundScope(host: childHost, child: _content(em))
-                            : _content(em),
+                        _content(em),
                         Positioned.fill(
                           child: IgnorePointer(
                             child: CustomPaint(
@@ -1028,13 +669,11 @@ class _GlassSurfaceState extends State<GlassSurface>
                                 _focus && on, widget.selectedTint,
                                 widget.quiet
                                     ? math.max(p, math.max(h, sel))
-                                    : widget.topAlpha,
-                                rp: rp, rh: rh, sp: sp, sh: sh, sweep: sweep),
+                                    : widget.topAlpha),
                             ),
                           ),
                         ),
                       ],
-                    ),
                     ),
                   );
                 },
@@ -1060,13 +699,8 @@ class _GlassLayerPainter extends CustomPainter {
     this.fine,
     this.focused,
     this.tint,
-    this.alpha, {
-    this.rp,
-    this.rh,
-    this.sp,
-    this.sh,
-    this.sweep,
-  });
+    this.alpha,
+  );
 
   final _Layer layer;
   final double em;
@@ -1075,10 +709,6 @@ class _GlassLayerPainter extends CustomPainter {
   final bool fine, focused;
   final Color tint;
   final double alpha;
-
-  /// ساعات الحافة (rp/rh) واللمعة (sp/sh) المنفصلة (٥٠٠ms) ومدى لفّة الحافة؛
-  /// فاضيين = نفس p/h وsweep القديم (سياسة frozen).
-  final double? rp, rh, sp, sh, sweep;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -1097,15 +727,9 @@ class _GlassLayerPainter extends CustomPainter {
             Paint()..color = Color.fromRGBO(255, 255, 255, alpha),
           );
         }
-        GlassPaint.rim(
-          canvas,
-          rr,
-          em,
-          GlassTokens.rimAngle(rp ?? p, rh ?? h, fine, sweep),
-          sel,
-          tint: tint,
-        );
-        GlassPaint.sheen(canvas, rr, em, sp ?? p, sh ?? h, fine);
+        GlassPaint.rim(canvas, rr, em, GlassTokens.rimAngle(p, h, fine), sel,
+            tint: tint);
+        GlassPaint.sheen(canvas, rr, em, p, h, fine);
         if (alpha < 1) canvas.restore();
         if (focused) GlassPaint.focus(canvas, rr);
     }
@@ -1122,11 +746,6 @@ class _GlassLayerPainter extends CustomPainter {
       o.fine != fine ||
       o.tint != tint ||
       o.alpha != alpha ||
-      o.rp != rp ||
-      o.rh != rh ||
-      o.sp != sp ||
-      o.sh != sh ||
-      o.sweep != sweep ||
       o.focused != focused;
 }
 

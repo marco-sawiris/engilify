@@ -1134,7 +1134,7 @@ class _Ma3rabToggle extends StatelessWidget {
   }
 }
 
-class _SectionDropdown extends StatefulWidget {
+class _SectionDropdown extends StatelessWidget {
   final List<ContentSection> secs;
   final int index;
   final ValueChanged<int> onPick;
@@ -1142,19 +1142,9 @@ class _SectionDropdown extends StatefulWidget {
   const _SectionDropdown({required this.secs, required this.index, required this.onPick, required this.fg});
 
   @override
-  State<_SectionDropdown> createState() => _SectionDropdownState();
-}
-
-class _SectionDropdownState extends State<_SectionDropdown> {
-  // المنيو نفسه (PopupMenuButton) زي ما هو؛ الزر الزجاجي بس اللي بيفتحه.
-  final GlobalKey<PopupMenuButtonState<int>> _menuKey = GlobalKey<PopupMenuButtonState<int>>();
-
-  @override
   Widget build(BuildContext context) {
-    final secs = widget.secs, index = widget.index, onPick = widget.onPick, fg = widget.fg;
     final cur = secs[index.clamp(0, secs.length - 1)];
     return PopupMenuButton<int>(
-      key: _menuKey,
       onSelected: onPick,
       offset: const Offset(0, 48),
       color: const Color(0xFF0B2247),
@@ -1166,22 +1156,7 @@ class _SectionDropdownState extends State<_SectionDropdown> {
           PopupMenuItem<int>(
             value: i,
             height: 54,
-            padding: EdgeInsets.zero,
-            child: Builder(
-              // عنصر القايمة بتفاعل زجاجي؛ الاختيار بيرجّع نفس القيمة (pop(i))
-              // لنفس onSelected، فالمنطق مش بيتغيّر.
-              builder: (itemCtx) => GlassSurface(
-                overlay: true,
-                quiet: true,
-                inset: false,
-                expand: true,
-                em: 14,
-                radius: 12,
-                semanticButton: false,
-                onTap: () => Navigator.of(itemCtx).pop(i),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
+            child: Row(
               children: [
                 SizedBox(
                   width: 26,
@@ -1197,16 +1172,12 @@ class _SectionDropdownState extends State<_SectionDropdown> {
                 ),
               ],
             ),
-                ),
-              ),
-            ),
           ),
       ],
       child: GlassSurface(
         radius: 16,
         em: 14,
         expand: true,
-        onTap: () => _menuKey.currentState?.showButtonMenu(),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Nx.space12, vertical: Nx.space12),
         child: Row(

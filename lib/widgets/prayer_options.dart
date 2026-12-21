@@ -102,9 +102,7 @@ class _PrayerOptionsSheetState extends State<_PrayerOptionsSheet> {
 
   /// نوع خط نص الصلاة: نفس إعداد القارئ (AppState.fontFamily) ونفس الأنماط
   /// الخمسة ونفس ملفات الخط — اختيار من هنا بيظهر في القارئ والعكس.
-  Widget _fontFamilyPicker() => GlassFrozen(child: _fontFamilyPickerFrozen());
-
-  Widget _fontFamilyPickerFrozen() {
+  Widget _fontFamilyPicker() {
     final fonts = [for (final f in AppState.scriptureFonts) (f.id, f.family)];
     const labels = [
       'النمط الأول',

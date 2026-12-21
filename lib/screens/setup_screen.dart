@@ -341,7 +341,7 @@ class _SetupScreenState extends State<SetupScreen> {
     barrierColor: Colors.transparent,
     elevation: 0,
       isScrollControlled: true,
-      builder: (ctx) => GlassFrozen(child: StatefulBuilder(
+      builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -454,7 +454,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ),
         ),
-      )),
+      ),
     );
   }
 
@@ -508,7 +508,7 @@ class _SetupScreenState extends State<SetupScreen> {
     // مفيش سُتْر أسود: الخلفية الحقيقية (فيديو/صورة) لازم تبان حوالين الشيت.
     barrierColor: Colors.transparent,
     elevation: 0,
-      builder: (ctx) => GlassFrozen(child: StatefulBuilder(
+      builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => GlassSheetPanel(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -572,7 +572,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ),
         ),
-      )),
+      ),
     );
   }
 

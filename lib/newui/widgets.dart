@@ -229,22 +229,37 @@ class NxIconButton extends StatelessWidget {
     final d = Nx.btn;
     final on = onTap != null;
     final ink = color ?? (active ? Nx.cyan : Nx.ink70);
-    // سطح زجاجي واحد (GlassSurface) بدل البلور والحافة الخاصين القدام؛ نفس
-    // المقاس والأيقونة واللون والحالة (active = لون الأيقونة) والـonTap.
-    return SizedBox(
-      width: d,
-      height: d,
-      child: GlassSurface(
-        em: 14,
-        radius: d / 2,
-        expand: true,
-        enabled: on,
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Center(
-          child: Icon(
-            icon,
-            size: size,
-            color: ink.withValues(alpha: on ? 1.0 : 0.35),
+        child: SizedBox(
+          width: d,
+          height: d,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: ClipOval(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: RefGlass.blurSigma,
+                      sigmaY: RefGlass.blurSigma,
+                    ),
+                    child: const ColoredBox(color: Colors.transparent),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: CustomPaint(painter: NxGlassRim(radius: d / 2)),
+              ),
+              Icon(
+                icon,
+                size: size,
+                color: ink.withValues(alpha: on ? 1.0 : 0.35),
+              ),
+            ],
           ),
         ),
       ),

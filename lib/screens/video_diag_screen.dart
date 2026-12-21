@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../newui/glass_button.dart';
-import '../glass_core/glass_core.dart';
 import '../newui/tokens.dart' show Nx;
 
 /// شاشة تشخيص الفيديو: معزولة تمامًا، من غير بلور ولا زجاج ولا صوت محيطي.
@@ -79,9 +78,7 @@ class _VideoDiagScreenState extends State<VideoDiagScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
-
-  Widget _buildFrozen(BuildContext context) {
+  Widget build(BuildContext context) {
     final v = c?.value;
     final err = error ?? (v != null && v.hasError ? v.errorDescription : null);
     const mono = TextStyle(color: Colors.white, fontSize: 12, height: 1.5, fontFamily: 'Cairo');

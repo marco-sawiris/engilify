@@ -90,9 +90,7 @@ class BgPickerState extends State<BgPicker> {
   }
 
   @override
-  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
-
-  Widget _buildFrozen(BuildContext context) {
+  Widget build(BuildContext context) {
     final fixed = widget.videos != null;
     final vids = widget.videos ?? _videos;
     final items = AppState.backgrounds

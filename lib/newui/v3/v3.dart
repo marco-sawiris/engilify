@@ -268,16 +268,16 @@ class _V3PressableState extends State<V3Pressable>
   @override
   void initState() {
     super.initState();
-    if (_forced) snapPress(1.0);
+    if (_forced) pressC.value = 1.0;
   }
 
   @override
   void didUpdateWidget(covariant V3Pressable old) {
     super.didUpdateWidget(old);
     if (_forced) {
-      snapPress(1.0);
+      pressC.value = 1.0;
     } else if ((!_on || old.forcePressed) && !_down && pressC.value > 0) {
-      setPressed(false);
+      pressC.reverse();
     }
   }
 
@@ -289,8 +289,6 @@ class _V3PressableState extends State<V3Pressable>
 
   void _set(bool v) {
     if (!_on || _down == v) return;
-    // تحكّم داخلي ماسك الإصبع: الأب مبيضغطش ومبيهتزّش.
-    if (v && blockedByChild) return;
     if (v) HapticFeedback.selectionClick();
     setState(() => _down = v);
     if (!_forced) setPressed(v);
@@ -302,40 +300,18 @@ class _V3PressableState extends State<V3Pressable>
     // ديكورات الزجاج اللي بتتبني مباشرة جوه الـbuilder بتلتقط الضغط من هنا،
     // والباقي (بلاطات، صفوف) بياخده من GlassPressScope.
     final prev = V3ClaudeDeco.activeLive;
-    final prevRim = V3ClaudeDeco.activeRim;
-    final prevSheen = V3ClaudeDeco.activeSheen;
-    final prevSweep = V3ClaudeDeco.activeSweep;
     V3ClaudeDeco.activeLive = press;
-    V3ClaudeDeco.activeRim = rimPress;
-    V3ClaudeDeco.activeSheen = sheenPress;
-    V3ClaudeDeco.activeSweep = policy.touchRimSweep;
     final Widget built;
     try {
       built = widget.builder(pressed);
     } finally {
       V3ClaudeDeco.activeLive = prev;
-      V3ClaudeDeco.activeRim = prevRim;
-      V3ClaudeDeco.activeSheen = prevSheen;
-      V3ClaudeDeco.activeSweep = prevSweep;
     }
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    // العناصر التفاعلية اللي جوّه ده (لو فيه) بتبقى «متداخلة»: سياسة frozen
-    // وبتمسك الضغطة من هنا.
-    final Widget content =
-        _on ? GlassCompoundScope(host: childHost, child: built) : built;
     return GlassPressScope(
       press: press,
       fine: fine,
-      rimPress: rimPress,
-      sheenPress: sheenPress,
-      touchRimSweep: policy.touchRimSweep,
       child: Listener(
-        onPointerDown: (e) {
-          fine = e.kind == PointerDeviceKind.mouse;
-          if (_on) claimParent();
-        },
-        onPointerUp: (_) => releaseParent(),
-        onPointerCancel: (_) => releaseParent(),
+        onPointerDown: (e) => fine = e.kind == PointerDeviceKind.mouse,
         child: MouseRegion(
           onEnter: (_) {
             fine = true;
@@ -351,12 +327,10 @@ class _V3PressableState extends State<V3Pressable>
             onLongPress: widget.onLongPress,
             child: AnimatedBuilder(
               animation: Listenable.merge([press, hover]),
-              child: KeyedSubtree(key: sizeKey, child: content),
+              child: built,
               builder: (context, child) => Transform(
                 alignment: Alignment.center,
-                transform: reduce
-                    ? Matrix4.identity()
-                    : tilt(press.value, hover.value, size: measuredSize()),
+                transform: tilt(press.value, hover.value),
                 child: child,
               ),
             ),
@@ -475,11 +449,6 @@ class V3ClaudeDeco extends BoxDecoration {
   /// ضغط متحرك بيلتقطه الديكور وقت بنائه جوه builder بتاع V3Pressable.
   static ValueListenable<double>? activeLive;
 
-  /// نفس الفكرة لساعتي الحافة واللمعة (٥٠٠ms) ومدى لفّة الحافة على اللمس.
-  static ValueListenable<double>? activeRim;
-  static ValueListenable<double>? activeSheen;
-  static double? activeSweep;
-
   /// em بتاع الـCSS: كل مقاسات المادة (الحافة، اللمعة، الظل) نسبتها منه.
   final double em;
 
@@ -507,11 +476,6 @@ class V3ClaudeDeco extends BoxDecoration {
 
   /// ضغط متحرك (٠..١): لو موجود العنصر تفاعلي، فياخد مادة الزجاج بأي حجم.
   final ValueListenable<double>? live;
-
-  /// ساعة الحافة/اللمعة (فاضي = نفس [live]) ومدى لفّة الحافة (فاضي = الافتراضي).
-  final ValueListenable<double>? liveRim;
-  final ValueListenable<double>? liveSheen;
-  final double? sweep;
   final V3GlossLayer layer;
 
   /// آخر مؤشر ماوس (الحافة واللمعة بتتصرف زي الهوفر في المرجع).
@@ -531,15 +495,9 @@ class V3ClaudeDeco extends BoxDecoration {
     this.arcAlpha = 0.0,
     this.arcWidth = 0.0,
     ValueListenable<double>? live,
-    ValueListenable<double>? liveRim,
-    ValueListenable<double>? liveSheen,
-    double? sweep,
     this.layer = V3GlossLayer.all,
     this.fine = false,
   }) : live = live ?? activeLive,
-       liveRim = liveRim ?? activeRim,
-       liveSheen = liveSheen ?? activeSheen,
-       sweep = sweep ?? activeSweep,
        super(
           borderRadius: borderRadius,
           gradient: gradient,
@@ -548,9 +506,6 @@ class V3ClaudeDeco extends BoxDecoration {
 
   V3ClaudeDeco copyGlass({
     ValueListenable<double>? live,
-    ValueListenable<double>? liveRim,
-    ValueListenable<double>? liveSheen,
-    double? sweep,
     V3GlossLayer? layer,
     bool? fine,
   }) =>
@@ -568,9 +523,6 @@ class V3ClaudeDeco extends BoxDecoration {
         arcAlpha: arcAlpha,
         arcWidth: arcWidth,
         live: live ?? this.live,
-        liveRim: liveRim ?? this.liveRim,
-        liveSheen: liveSheen ?? this.liveSheen,
-        sweep: sweep ?? this.sweep,
         layer: layer ?? this.layer,
         fine: fine ?? this.fine,
       );
@@ -594,17 +546,13 @@ class V3ClaudeDeco extends BoxDecoration {
         other.arcAlpha == arcAlpha &&
         other.arcWidth == arcWidth &&
         other.live == live &&
-        other.liveRim == liveRim &&
-        other.liveSheen == liveSheen &&
-        other.sweep == sweep &&
         other.layer == layer &&
         other.fine == fine;
   }
 
   @override
   int get hashCode => Object.hash(super.hashCode, em, press, hover, css, on,
-      ringAlpha, ringWidth, arcAlpha, arcWidth, live, liveRim, liveSheen, sweep,
-      layer, fine);
+      ringAlpha, ringWidth, arcAlpha, arcWidth, live, layer, fine);
 }
 
 /// بيرسم التعبئة والظلال زي أي BoxDecoration، وبعدين:
@@ -614,8 +562,6 @@ class _V3GlossPainter extends BoxPainter {
   _V3GlossPainter(this.deco, this.inner, VoidCallback? onChanged)
       : super(onChanged) {
     deco.live?.addListener(_tick);
-    deco.liveRim?.addListener(_tick);
-    deco.liveSheen?.addListener(_tick);
   }
   final V3ClaudeDeco deco;
   final BoxPainter inner;
@@ -625,8 +571,6 @@ class _V3GlossPainter extends BoxPainter {
   @override
   void dispose() {
     deco.live?.removeListener(_tick);
-    deco.liveRim?.removeListener(_tick);
-    deco.liveSheen?.removeListener(_tick);
     inner.dispose();
     super.dispose();
   }
@@ -660,15 +604,9 @@ class _V3GlossPainter extends BoxPainter {
     }
     if (deco.layer == V3GlossLayer.shadow) return;
     GlassPaint.body(canvas, rrect, e, p, deco.hover, sel);
-    final rimP = deco.liveRim?.value ?? p;
-    final sheenP = deco.liveSheen?.value ?? p;
     GlassPaint.rim(
-        canvas,
-        rrect,
-        e,
-        GlassTokens.rimAngle(rimP, deco.hover, deco.fine, deco.sweep),
-        sel);
-    GlassPaint.sheen(canvas, rrect, e, sheenP, deco.hover, deco.fine);
+        canvas, rrect, e, GlassTokens.rimAngle(p, deco.hover, deco.fine), sel);
+    GlassPaint.sheen(canvas, rrect, e, p, deco.hover, deco.fine);
   }
 
   /// المادة القديمة: حلقة داخلية بيضا بتخفت لتحت + قوس لمعة فوق.
@@ -897,13 +835,7 @@ class V3Glass extends StatelessWidget {
     var deco = V3Claude.shell(radius: radius, on: on, pressed: pressed);
     final scope = GlassPressScope.maybeOf(context);
     if (deco is V3ClaudeDeco && deco.live == null && scope != null) {
-      deco = deco.copyGlass(
-        live: scope.press,
-        liveRim: scope.rimPress,
-        liveSheen: scope.sheenPress,
-        sweep: scope.touchRimSweep,
-        fine: scope.fine,
-      );
+      deco = deco.copyGlass(live: scope.press, fine: scope.fine);
     }
     return Container(
       height: height,
@@ -1370,19 +1302,11 @@ class V3HomeTopBar extends StatelessWidget {
                               SizedBox(
                                 width: 30,
                                 height: 44,
-                                // من غير شكل مرئي وقت الراحة (قرار ماركو
-                                // ٢٠/١٢)؛ الزجاج بيظهر مع الضغط/الهوفر بس.
-                                child: GlassSurface(
-                                  overlay: true,
-                                  quiet: true,
-                                  inset: false,
-                                  expand: true,
-                                  em: 14,
-                                  radius: 15,
-                                  onTap: onSearch,
-                                  semanticLabel: 'بحث',
-                                  child: const Center(
-                                    child: Icon(Icons.search_rounded,
+                                child: Center(
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: onSearch,
+                                    child: const Icon(Icons.search_rounded,
                                         size: 20, color: V3.cyan),
                                   ),
                                 ),
@@ -2043,13 +1967,7 @@ class V3GlassBox extends StatelessWidget {
     var d = decoration;
     final scope = GlassPressScope.maybeOf(context);
     if (d is V3ClaudeDeco && d.live == null && scope != null) {
-      d = d.copyGlass(
-        live: scope.press,
-        liveRim: scope.rimPress,
-        liveSheen: scope.sheenPress,
-        sweep: scope.touchRimSweep,
-        fine: scope.fine,
-      );
+      d = d.copyGlass(live: scope.press, fine: scope.fine);
     }
     final br = d is BoxDecoration ? d.borderRadius : null;
     final radius = br is BorderRadius ? br : BorderRadius.circular(18);

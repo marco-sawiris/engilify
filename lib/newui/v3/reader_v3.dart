@@ -5,7 +5,6 @@ import '../../highlights.dart' show kHighlightColors;
 import '../../reader_images.dart';
 import 'v3.dart';
 
-import '../../glass_core/glass_core.dart';
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
 /// نص كتابي بخط نسخي مع أرقام آيات، وشريط أدوات سفلي + ميني بلير.
 class V3Reader extends StatelessWidget {
@@ -398,9 +397,7 @@ class V3Reader extends StatelessWidget {
   }
 
   /// شريط الصوت: ٢×٢ عشان الأربع قراء ما ياخدوش نص الشاشة.
-  Widget _voiceGrid() => GlassFrozen(child: _voiceGridFrozen());
-
-  Widget _voiceGridFrozen() {
+  Widget _voiceGrid() {
     final list = _orderedVoices;
     return LayoutBuilder(
       builder: (context, box) {
@@ -469,7 +466,7 @@ class V3Reader extends StatelessWidget {
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
           decoration: V3Claude.row(radius: 18),
-          child: GlassCompound(child: Row(children: [
+          child: Row(children: [
             V3ClaudeRound(
                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 size: 34,
@@ -505,7 +502,7 @@ class V3Reader extends StatelessWidget {
                     size: 16, color: V3.ink2),
               ),
             ),
-          ])),
+          ]),
         ),
       );
 
@@ -522,7 +519,7 @@ class V3Reader extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
         decoration: V3Claude.row(radius: 18),
-        child: GlassCompound(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             V3Pressable(
               key: const ValueKey('player_collapse'),
@@ -562,7 +559,7 @@ class V3Reader extends StatelessWidget {
           _transport(),
           const SizedBox(height: 6),
           _progressRow(),
-        ])),
+        ]),
       ),
     );
   }

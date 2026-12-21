@@ -215,9 +215,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
   String get _weightLabel => _grades[_step.clamp(0, _grades.length - 1)].$2;
 
   @override
-  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
-
-  Widget _buildFrozen(BuildContext context) {
+  Widget build(BuildContext context) {
     final family = _familyFont[_family] ?? 'Amiri';
     final grades = _grades;
     final step = _step.clamp(0, grades.length - 1);
@@ -520,9 +518,7 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
   };
 
   @override
-  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
-
-  Widget _buildFrozen(BuildContext context) {
+  Widget build(BuildContext context) {
     final list = AppState.backgrounds
         .where((b) => b.id.startsWith('c-') || b.asset != null)
         .toList();
