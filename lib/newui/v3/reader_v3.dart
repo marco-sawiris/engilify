@@ -219,7 +219,10 @@ class V3Reader extends StatelessWidget {
     if (allVersesActive) return V3.cyan.withValues(alpha: 0.10);
     final c = kHighlightColors[highlights[v]];
     if (c != null) return c.withValues(alpha: 0.30);
-    if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.10);
+    // مع التظليل مفيش بوكس حوالين الآية (ماركو ٢٢/١٢: مفيش بوكس في بوكس).
+    if (v - 1 == activeVerse && AppState.syncHighlight.value == 0) {
+      return V3.cyan.withValues(alpha: 0.10);
+    }
     return Colors.transparent;
   }
 
@@ -228,7 +231,9 @@ class V3Reader extends StatelessWidget {
     // التلوين تعبئة بس من غير حافة — الحافة معناها «مختارة».
     final c = kHighlightColors[highlights[v]];
     if (c != null) return Colors.transparent;
-    if (v - 1 == activeVerse) return V3.cyan.withValues(alpha: 0.45);
+    if (v - 1 == activeVerse && AppState.syncHighlight.value == 0) {
+      return V3.cyan.withValues(alpha: 0.45);
+    }
     return Colors.transparent;
   }
 
@@ -676,21 +681,30 @@ class V3Reader extends StatelessWidget {
     if (!live) return TextSpan(text: text, style: base);
     final words = text.split(' ');
     if (words.length < 2) return TextSpan(text: text, style: base);
-    // سطر-سطر: بنعتبر السطر ٥ كلمات، فالتظليل بيمشي خطوة خطوة.
+    // سطر-سطر: التظليل بيمشي ٥ كلمات (سطر تقريبًا) — وكل كلمة ليها
+    // خلفيتها المدورة لوحدها، فمافيش مستطيل كبير بيغطي سطرين.
     final step = mode == 2 ? 1 : 5;
     final units = (words.length / step).ceil();
-    final done = (verseProgress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
+    final done =
+        (verseProgress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
     final cut = done.clamp(0, words.length);
-    final on = base.copyWith(
+    // التظليل ناعم: الكلمة بتتنطق بلون سماوي مع وهج (بلور) حوالينها —
+    // مفيش مستطيل ولا حدود، فالانتقال بين الكلمات يبان سلس (ماركو ٢٢/١٢).
+    final onStyle = base.copyWith(
       color: V3.cyan,
-      fontWeight: FontWeight.w700,
-      backgroundColor: V3.cyan.withValues(alpha: 0.16),
+      fontWeight: FontWeight.w600,
+      shadows: [
+        Shadow(color: V3.cyan.withValues(alpha: 0.55), blurRadius: 14),
+        Shadow(color: V3.cyan.withValues(alpha: 0.25), blurRadius: 26),
+      ],
     );
-    return TextSpan(style: base, children: [
-      if (cut > 0) TextSpan(text: words.take(cut).join(' '), style: on),
-      if (cut > 0 && cut < words.length) const TextSpan(text: ' '),
-      if (cut < words.length) TextSpan(text: words.skip(cut).join(' ')),
-    ]);
+    final spans = <InlineSpan>[];
+    for (var i = 0; i < words.length; i++) {
+      spans.add(TextSpan(
+          text: words[i], style: i < cut ? onStyle : base));
+      if (i != words.length - 1) spans.add(const TextSpan(text: ' '));
+    }
+    return TextSpan(style: base, children: spans);
   }
 
   Widget _verseTile(int v) {
