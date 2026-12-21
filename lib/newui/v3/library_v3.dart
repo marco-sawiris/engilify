@@ -278,11 +278,23 @@ class V3Plan extends StatelessWidget {
                             child: Icon(Icons.event_available_rounded, size: V3.h(24), color: V3.cyan),
                           ),
                           const SizedBox(width: 10),
+                          // عنوان الخطة ووصفها على سطر واحد (ماركو ٢١/١٢ —
+                          // نفس التقويم والقراءات)، عشان ارتفاع الكارت يقل.
                           Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(western(p.$1), style: V3.ui(14.5, FontWeight.w700, V3.ink)),
-                              const SizedBox(height: 3),
-                              Text(western(p.$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                            child: Row(children: [
+                              Flexible(
+                                child: Text(western(p.$1),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: V3.ui(14.5, FontWeight.w700, V3.ink)),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(western(p.$2),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                              ),
                             ]),
                           ),
                         ]),
