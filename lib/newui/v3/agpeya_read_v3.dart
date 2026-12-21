@@ -754,11 +754,20 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           ),
                         ),
             ),
-            // شريط الصوت: تشغيل الساعة من جوه القراءة، والصفحة بتمشي مع الصوت
+            // شريط الصوت: تشغيل الساعة من جوه القراءة، والصفحة بتمشي مع الصوت.
+            // بإطار واضح زي مشغل قارئ الإنجيل (ماركو ٢١/١٢).
             if (_audioOn && !_loading && total > 0)
               Padding(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(6)),
-                child: AnimatedBuilder(
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.16), width: 1),
+                  ),
+                  child: AnimatedBuilder(
                   animation: Listenable.merge(
                       [_p.position, _p.playing, _p.duration, _p.entryId]),
                   builder: (context, _) {
@@ -777,8 +786,19 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           width: 40,
                           height: V3.h(40),
                           alignment: Alignment.center,
-                          decoration: V3Claude.shell(
-                              radius: 20, on: playing, pressed: pressed),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: playing
+                                ? V3.cyan.withValues(alpha: 0.16)
+                                : pressed
+                                    ? Colors.white.withValues(alpha: 0.12)
+                                    : Colors.white.withValues(alpha: 0.07),
+                            border: Border.all(
+                                color: playing
+                                    ? V3.cyan
+                                    : Colors.white.withValues(alpha: 0.14),
+                                width: 1),
+                          ),
                           child: Icon(
                               playing
                                   ? Icons.pause_rounded
@@ -799,10 +819,22 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                 height: V3.h(34),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10),
-                                decoration: V3Claude.shell(
-                                    radius: 17,
-                                    on: _offline == true,
-                                    pressed: pressed),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(17),
+                                  color: _offline == true
+                                      ? V3.cyan.withValues(alpha: 0.16)
+                                      : pressed
+                                          ? Colors.white
+                                              .withValues(alpha: 0.12)
+                                          : Colors.white
+                                              .withValues(alpha: 0.07),
+                                  border: Border.all(
+                                      color: _offline == true
+                                          ? V3.cyan
+                                          : Colors.white
+                                              .withValues(alpha: 0.14),
+                                      width: 1),
+                                ),
                                 child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -870,6 +902,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       ],
                     ]);
                   },
+                  ),
                 ),
               ),
             // شريط التحديد: بيظهر بالضغط المطوّل على سطر (زي شريط الآية في
