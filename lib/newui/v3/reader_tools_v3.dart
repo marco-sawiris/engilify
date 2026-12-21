@@ -485,18 +485,8 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
                 if (b.video == null && b.asset != null) b
             ];
             return _shell(context, title: 'الخلفية', sub: 'صورة أو فيديو ورا النص', children: [
-              if (solids.isNotEmpty) ...[
-                _bgGroupHead('ألوان', solids.length),
-                _bgGrid(solids, bgId),
-              ],
-              if (videos.isNotEmpty) ...[
-                _bgGroupHead('فيديوهات', videos.length),
-                ..._bgSceneBlocks(videos, bgId),
-              ],
-              if (pics.isNotEmpty) ...[
-                _bgGroupHead('صور', pics.length),
-                ..._bgSceneBlocks(pics, bgId),
-              ],
+              // تابات: قسم واحد ظاهر بس (ماركو ٢١/١٢).
+              _BgTabs(solids: solids, pics: pics, videos: videos, sel: bgId),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
@@ -551,6 +541,95 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
           },
         ));
 
+// ── تابات شيت الخلفية ────────────────────────────────────────────────────
+/// تابات شيت الخلفية: ألوان / صور / فيديو — المستخدم يختار واحد فيظهر قسمه
+/// هو بس بدل ما كل الأقسام تتحط تحت بعض (ماركو ٢١/١٢).
+class _BgTabs extends StatefulWidget {
+  const _BgTabs(
+      {required this.solids,
+      required this.pics,
+      required this.videos,
+      required this.sel});
+  final List<BgTheme> solids;
+  final List<BgTheme> pics;
+  final List<BgTheme> videos;
+  final String sel;
+  @override
+  State<_BgTabs> createState() => _BgTabsState();
+}
+
+class _BgTabsState extends State<_BgTabs> {
+  int _i = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = <(String, int)>[
+      ('ألوان', widget.solids.length),
+      ('صور', widget.pics.length),
+      ('فيديو', widget.videos.length),
+    ];
+    final i = _i < 0 || _i > 2 ? 0 : _i;
+    final list = i == 0
+        ? widget.solids
+        : i == 1
+            ? widget.pics
+            : widget.videos;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          for (var k = 0; k < labels.length; k++) ...[
+            if (k > 0) const SizedBox(width: 8),
+            Expanded(
+              child: _bgTab(labels[k].$1, labels[k].$2, k == i,
+                  () => setState(() => _i = k)),
+            ),
+          ],
+        ]),
+        const SizedBox(height: 12),
+        if (list.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text('مفيش عناصر في القسم ده',
+                  style: V3.ui(13.5, FontWeight.w500, V3.ink3)),
+            ),
+          )
+        else if (i == 0)
+          _bgGrid(widget.solids, widget.sel)
+        else
+          ..._bgSceneBlocks(list, widget.sel),
+      ],
+    );
+  }
+}
+
+/// تاب واحد: سطح مسطح بلون خفيف، والمختار لبني — نفس أسلوب باقي الأزرار.
+Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
+      radius: 14,
+      onTap: onTap,
+      builder: (pressed) => Container(
+        height: V3.h(46),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on
+              ? V3.cyan.withValues(alpha: 0.16)
+              : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(label,
+              style: V3.ui(14.5, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+          const SizedBox(width: 5),
+          Text('$n',
+              style: V3.ui(11.5, FontWeight.w600, on ? V3.cyan : V3.ink3)),
+        ]),
+      ),
+    );
+
 // ── تقسيم الخلفيات ───────────────────────────────────────────────────────
 /// ترتيب المشاهد جوه قسم الفيديوهات وقسم الصور: النار لوحدها، المطر والرعد
 /// مع بعض، الغابات، البحر… زي التقسيم اللي كان موجود قبل ما يتلخبط.
@@ -565,19 +644,6 @@ const List<List<String>> _bgSceneOrder = [
   ['places', 'الأماكن'],
   ['', 'أخرى'],
 ];
-
-/// عنوان قسم كبير: ألوان / فيديوهات / صور.
-Widget _bgGroupHead(String title, int n) => Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Row(children: [
-        Text(title, style: V3.ui(19, FontWeight.w800, V3.ink)),
-        const SizedBox(width: 8),
-        Text('$n', style: V3.ui(14, FontWeight.w600, V3.ink3)),
-        const SizedBox(width: 10),
-        Expanded(
-            child: Container(height: 1, color: V3.ink.withValues(alpha: 0.12))),
-      ]),
-    );
 
 /// عنوان مشهد جوّه القسم (النار / المطر والرعد…).
 Widget _bgSceneHead(String title) => Padding(
