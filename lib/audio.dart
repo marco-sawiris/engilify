@@ -36,6 +36,8 @@ class AmbientEngine {
 
   AudioPlayer? _player;
   String? currentId;
+  AudioPlayer? _player2;
+  String? currentId2;
 
   Future<AudioPlayer> _ensure() async {
     if (_player != null) return _player!;
@@ -87,20 +89,57 @@ class AmbientEngine {
     if (eightD) setEightD(true);
   }
 
+  Future<AudioPlayer> _ensure2() async {
+    if (_player2 != null) return _player2!;
+    final p = AudioPlayer();
+    await p.setAudioContext(mixingContext());
+    await p.setReleaseMode(ReleaseMode.loop);
+    _player2 = p;
+    return p;
+  }
+
+  /// الصوت التاني: بيشتغل مع الأول في نفس الوقت، وله مستوى لوحده.
+  Future<void> playSecond(String id, {double? volume}) async {
+    final a = AppState.ambientById(id);
+    if (a == null) {
+      await stopSecond();
+      return;
+    }
+    final p = await _ensure2();
+    await p.setVolume(volume ?? AppState.ambientVolume2.value);
+    if (currentId2 == id && p.state == PlayerState.playing) return;
+    currentId2 = id;
+    await p.stop();
+    await p.setSource(AssetSource(assetKey(a.asset)));
+    await p.resume();
+  }
+
+  Future<void> stopSecond() async {
+    currentId2 = null;
+    await _player2?.stop();
+  }
+
   Future<void> setVolume(double v) async {
     await _player?.setVolume(v);
   }
 
+  Future<void> setVolume2(double v) async {
+    await _player2?.setVolume(v);
+  }
+
   Future<void> stop() async {
     currentId = null;
+    currentId2 = null;
     _pan?.cancel();
     _pan = null;
     _player?.setBalance(0);
     await _player?.stop();
+    await _player2?.stop();
   }
 
   Future<void> pause() async {
     await _player?.pause();
+    await _player2?.pause();
   }
 }
 

@@ -67,6 +67,80 @@ Widget _shell(BuildContext context,
   );
 }
 
+/// اختيار صوت من الشبكة: يدوس على صوت يشتغل، وصوت تاني يشتغل معاه (٢ كتير).
+/// الدوسة التانية على نفس الصوت بتشيله.
+void _pickAmbient(String id) {
+  final e = AmbientEngine.instance;
+  final first = AppState.ambientId.value;
+  final second = AppState.ambientSecond.value;
+  if (id == first) {
+    if (second != 'none') {
+      // اللي كان تاني بياخد مكان الأول.
+      AppState.setAmbient(second);
+      AppState.setAmbientSecond('none');
+      e.play(second);
+      e.stopSecond();
+    } else {
+      AppState.setAmbient('none');
+      e.stop();
+    }
+    return;
+  }
+  if (id == second) {
+    AppState.setAmbientSecond('none');
+    e.stopSecond();
+    return;
+  }
+  if (first == 'none') {
+    AppState.setAmbient(id);
+    e.play(id);
+    return;
+  }
+  // فيه صوت شغال: الجديد يبقى التاني (ولو فيه تاني بالفعل، بياخد مكانه).
+  AppState.setAmbientSecond(id);
+  e.playSecond(id);
+}
+
+/// سطر مستوى: اسم الصوت + سلايدر + النسبة.
+Widget _levelRow(String title, double value, ValueChanged<double> onChanged) =>
+    Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 12),
+      _label(title),
+      const SizedBox(height: 6),
+      Row(children: [
+        Expanded(
+          child: SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 4,
+              activeTrackColor: V3.cyan,
+              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+              thumbColor: V3.cyan,
+              overlayColor: V3.cyan.withValues(alpha: 0.12),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+            ),
+            child: Slider(
+              value: value.clamp(0.0, 1.0),
+              min: 0,
+              max: 1,
+              divisions: 20,
+              label: '${(value * 100).round()}%',
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        V3GlassBox(
+          width: V3.h(58),
+          height: V3.h(34),
+          alignment: Alignment.center,
+          decoration: V3Claude.row(radius: 17),
+          child: Text('${(value * 100).round()}%',
+              style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
+        ),
+      ]),
+    ]);
+
 /// خيار 8D / ثابت — نفس شكل بلوكات الأصوات: مسطح، والمختار لبني.
 Widget _ambientModeChip(String label, bool on, VoidCallback onTap) => V3Pressable(
       radius: 14,
@@ -249,13 +323,37 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
           animation:
               Listenable.merge([
                 AppState.ambientId,
+                AppState.ambientSecond,
                 AppState.ambientVolume,
+                AppState.ambientVolume2,
                 AppState.ambient8d
               ]),
           builder: (context, _) {
             final active = AppState.ambientId.value;
+            final second = AppState.ambientSecond.value;
             final items = AppState.ambients;
-            return _shell(context, title: 'الأصوات المحيطة', sub: 'صوت واحد بس في المرة', children: [
+            // مستوى لكل صوت شغال — صوت واحد أو صوتين مع بعض.
+            final levels = <(String, double, ValueChanged<double>)>[
+              if (active != 'none')
+                (
+                  'مستوى ${AppState.ambientById(active)?.label ?? ''}',
+                  AppState.ambientVolume.value,
+                  (double v) {
+                    AppState.setVolume(v);
+                    AmbientEngine.instance.setVolume(v);
+                  }
+                ),
+              if (second != 'none')
+                (
+                  'مستوى ${AppState.ambientById(second)?.label ?? ''}',
+                  AppState.ambientVolume2.value,
+                  (double v) {
+                    AppState.setVolume2(v);
+                    AmbientEngine.instance.setVolume2(v);
+                  }
+                ),
+            ];
+            return _shell(context, title: 'الأصوات المحيطة', sub: 'اختار صوت أو صوتين مع بعض', children: [
               // شبكة بلوكات: كل بلوك بنفس العرض والارتفاع، ٣ في الصف، ومسافات
               // متساوية أفقياً ورأسياً — عشان الصفوف تطلع مستوية.
               LayoutBuilder(builder: (context, c) {
@@ -330,9 +428,10 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                   block(
                     id: 'none',
                     label: 'بدون صوت',
-                    on: active == 'none',
+                    on: active == 'none' && second == 'none',
                     onTap: () {
                       AppState.setAmbient('none');
+                      AppState.setAmbientSecond('none');
                       AmbientEngine.instance.stop();
                     },
                   ),
@@ -340,11 +439,8 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                     block(
                       id: a.id,
                       label: a.label,
-                      on: active == a.id,
-                      onTap: () {
-                        AppState.setAmbient(a.id);
-                        AmbientEngine.instance.play(a.id);
-                      },
+                      on: active == a.id || second == a.id,
+                      onTap: () => _pickAmbient(a.id),
                     ),
                 ]);
               }),
@@ -361,50 +457,13 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                   AmbientEngine.instance.setEightD(false);
                 }),
               ]),
-              const SizedBox(height: 16),
-              _label('مستوى الصوت'),
-              const SizedBox(height: 6),
-              // سلايدر بيتسحب بالإيد، والنسبة بتتغيّر وتظهر معاه وهو بيسحب.
-              Row(children: [
-                Expanded(
-                  child: SliderTheme(
-                    data: SliderThemeData(
-                      trackHeight: 4,
-                      activeTrackColor: V3.cyan,
-                      inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
-                      thumbColor: V3.cyan,
-                      overlayColor: V3.cyan.withValues(alpha: 0.12),
-                      thumbShape:
-                          const RoundSliderThumbShape(enabledThumbRadius: 8),
-                      overlayShape:
-                          const RoundSliderOverlayShape(overlayRadius: 16),
-                    ),
-                    // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
-                    child: Slider(
-                      value: AppState.ambientVolume.value.clamp(0.0, 1.0),
-                      min: 0,
-                      max: 1,
-                      divisions: 20,
-                      label:
-                          '${(AppState.ambientVolume.value * 100).round()}%',
-                      onChanged: (v) {
-                        AppState.setVolume(v);
-                        AmbientEngine.instance.setVolume(v);
-                      },
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                V3GlassBox(
-                  width: V3.h(58),
-                  height: V3.h(34),
-                  alignment: Alignment.center,
-                  decoration: V3Claude.row(radius: 17),
-                  child: Text(
-                      '${(AppState.ambientVolume.value * 100).round()}%',
-                      style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
-                ),
-              ]),
+              if (levels.isEmpty)
+                _levelRow('مستوى الصوت', AppState.ambientVolume.value, (v) {
+                  AppState.setVolume(v);
+                  AmbientEngine.instance.setVolume(v);
+                })
+              else
+                for (final lv in levels) _levelRow(lv.$1, lv.$2, lv.$3),
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerRight,

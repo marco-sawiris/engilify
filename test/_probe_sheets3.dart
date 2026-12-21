@@ -18,13 +18,14 @@ import 'final_test.dart' show host;
 void main() {
   Future<void> run(WidgetTester t, String name, double height,
       void Function(BuildContext) open,
-      {Future<void> Function(WidgetTester)? after}) async {
+      {Future<void> Function(WidgetTester)? after,
+      Map<String, Object> prefs = const {}}) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
         const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
     m.setMockMethodCallHandler(
         const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(prefs);
     t.view.physicalSize = Size(1080, height);
     t.view.devicePixelRatio = 3.0;
     t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
@@ -93,4 +94,7 @@ void main() {
       }));
   testWidgets('ambientsheet', (t) async =>
       run(t, 'full-ambientsheet.png', 2600, (c) => showV3AmbientSheet(c)));
+  testWidgets('ambientsheet-two', (t) async => run(
+      t, 'full-ambientsheet-two.png', 2900, (c) => showV3AmbientSheet(c),
+      prefs: const {'ambient': 'rain', 'ambient2': 'fire'}));
 }

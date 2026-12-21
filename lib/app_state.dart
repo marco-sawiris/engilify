@@ -197,6 +197,9 @@ class AppState {
   static final ambientVolume = ValueNotifier<double>(0.35);
   /// الصوت بيلف حوالين الودن (8D) ولا ثابت في النص.
   static final ambient8d = ValueNotifier<bool>(false);
+  /// الصوت التاني اللي بيشتغل مع الأول، ولكل واحد مستوى (ماركو ٢٢/١٢).
+  static final ambientSecond = ValueNotifier<String>('none');
+  static final ambientVolume2 = ValueNotifier<double>(0.35);
   static final fontScale = ValueNotifier<double>(1.0);
 
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
@@ -377,6 +380,8 @@ class AppState {
     ambientId.value = prefs.getString('ambient') ?? 'none';
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     ambient8d.value = prefs.getBool('ambient8d') ?? false;
+    ambientSecond.value = prefs.getString('ambient2') ?? 'none';
+    ambientVolume2.value = prefs.getDouble('ambientVolume2') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     verseWeightValue.value = prefs.getInt('verse_weight');
     verseColor.value = prefs.getInt('verse_color');
@@ -589,6 +594,16 @@ class AppState {
   static void set8d(bool v) {
     ambient8d.value = v;
     prefs.setBool('ambient8d', v);
+  }
+
+  static void setAmbientSecond(String id) {
+    ambientSecond.value = id;
+    prefs.setString('ambient2', id);
+  }
+
+  static void setVolume2(double v) {
+    ambientVolume2.value = v;
+    prefs.setDouble('ambientVolume2', v);
   }
 
   static void setPartNav(String v) {
