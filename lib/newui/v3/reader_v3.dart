@@ -514,10 +514,15 @@ class V3Reader extends StatelessWidget {
           final v = d.primaryVelocity ?? 0;
           if (v < -140) onPlayerCollapsed?.call(false);
         },
-        child: V3GlassBox(
+        child: Container(
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-          decoration: V3Claude.row(radius: 18),
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+            ),
+          ),
           child: Row(children: [
             V3Pressable(
               radius: 17,
@@ -582,11 +587,17 @@ class V3Reader extends StatelessWidget {
         final v = d.primaryVelocity ?? 0;
         if (v > 140) onPlayerCollapsed?.call(true);
       },
-      child: V3GlassBox(
-        // فاصل بين الآيات وقايمة القرّاء — الآيات كانت بتلزق في حدها (ماركو ١٩/١٢).
+      // المشغل نفسه مش في كارت: قاعد على الصفحة على طول، والفاصل خط رفيع
+      // فوقه بس (ماركو ٢١/١٢: «الإطار الخارجي للمشغل»).
+      child: Container(
         margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-        decoration: V3Claude.row(radius: 18),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+                color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+          ),
+        ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             V3Pressable(
