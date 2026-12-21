@@ -31,6 +31,9 @@
 - Amiri - رخصة SIL OFL - مشروع Amiri (github.com/aliftype/amiri). خيار لنص الآيات.
 - Almarai - رخصة SIL OFL - حقوق 2019 لمؤلفي مشروع Almarai (github.com/JuergenWillrodt/Almarai)، عبر Google Fonts. خيار لنص الآيات. ملف الرخصة: assets/fonts/OFL-Almarai.txt.
 
+## الأيقونات
+- Font Awesome Free (Solid) - أيقونات الرخصة CC BY 4.0 (fonts: SIL OFL 1.1، code: MIT) - fontawesome.com. تُستخدم أيقونات الأصوات المحيطة، ومنها حمامة صوت «عصافير». الحزمة: font_awesome_flutter.
+
 ## الحالة
 نسخة أولى خاصة للعرض على برسوم القمص إسحق لطلب الإذن والمباركة قبل أي إصدار عام.
 
