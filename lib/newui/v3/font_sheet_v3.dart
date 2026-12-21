@@ -85,7 +85,8 @@ class V3FontSheet extends StatelessWidget {
                 12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF07080A),
+              // مش أسود صريح: خلفية التطبيق تبان من ورا الشيت (ماركو ٢١/١٢).
+              color: const Color(0xFF07080A).withValues(alpha: 0.86),
               borderRadius: BorderRadius.circular(26),
               border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
@@ -200,18 +201,13 @@ class V3FontSheet extends StatelessWidget {
               // بالخط نفسه، من غير أسماء خطوط (ماركو ٢٠/١٢).
               _label('الخط'),
               const SizedBox(height: 6),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 3,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 1.18,
-                children: [
-                  for (var i = 0; i < AppState.scriptureFonts.length; i++)
-                    _fontTile(i, AppState.scriptureFonts[i]),
-                ],
-              ),
+              // الست أنماط تحت بعض، كل سطر فيه الاسم + معاينة بالخط نفسه
+              // (ماركو ١٦/١٢، وأكّد عليها ٢١/١٢: «مش شرائح ولا صف واحد»).
+              Column(children: [
+                for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                  _fontTile(i, AppState.scriptureFonts[i],
+                      last: i == AppState.scriptureFonts.length - 1),
+              ]),
               const SizedBox(height: 4),
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
@@ -253,57 +249,55 @@ class V3FontSheet extends StatelessWidget {
 
 /// خانة خط في شبكة «الخط»: «نمط 1» مكتوب بالخط نفسه، وتحته سطر قصير من
 /// الآية بالخط ده كمان، عشان الفرق يبان من غير أسماء خطوط.
-Widget _fontTile(int i, ScriptureFont f) {
+Widget _fontTile(int i, ScriptureFont f, {bool last = false}) {
   final on = f.id == AppState.fontFamily.value;
-  const sample = 'صَارَ جَسَدًا';
+  const sample = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ، وَالْكَلِمَةُ كَانَ عِنْدَ اللهِ.';
   return V3Pressable(
-    radius: 16,
+    radius: 0,
     onTap: () => AppState.setFontFamily(f.id),
-    // خانة حقيقية مش زرار زجاج: خلفية شفافة أو تظليل خفيف، وحافة رفيعة
-    // بتوضّح المختار بس (ماركو ٢١/١٢).
+    // سطر مسطّح مش خانة زجاج: الاسم على اليمين والمعاينة بالخط نفسه (ماركو ٢١/١٢).
     builder: (pressed) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: on
-            ? V3.cyan.withValues(alpha: 0.10)
+            ? V3.cyan.withValues(alpha: 0.08)
             : pressed
-                ? Colors.white.withValues(alpha: 0.05)
+                ? Colors.white.withValues(alpha: 0.04)
                 : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-            color: on
-                ? V3.cyan.withValues(alpha: 0.75)
-                : Colors.white.withValues(alpha: 0.10),
-            width: on ? 1.2 : 0.8),
+        border: last
+            ? null
+            : Border(
+                bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+              ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text('نمط ${i + 1}',
-                maxLines: 1,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                    fontFamily: f.family,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: on ? V3.cyan : V3.ink)),
+      child: Row(children: [
+        Text('النمط ${_ordinal(i)}',
+            style: V3.ui(11.5, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                  AppState.tashkeel.value
+                      ? sample
+                      : AppState.stripTashkeel(sample),
+                  maxLines: 1,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontFamily: f.family,
+                      fontSize: 15,
+                      color: on ? V3.cyan : V3.ink)),
+            ),
           ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-                AppState.tashkeel.value ? sample : AppState.stripTashkeel(sample),
-                maxLines: 1,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                    fontFamily: f.family,
-                    fontSize: 16,
-                    color: on ? V3.cyan : V3.ink2)),
-          ),
-        ],
-      ),
+        ),
+        if (on) const Icon(Icons.check_rounded, size: 16, color: V3.cyan),
+      ]),
     ),
   );
 }
+
+const _ordinals = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+String _ordinal(int i) => _ordinals[i.clamp(0, _ordinals.length - 1)];

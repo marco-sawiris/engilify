@@ -125,7 +125,8 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
               margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF07080A),
+                // مش أسود صريح: خلفية التطبيق تبان من ورا الشيت (ماركو ٢١/١٢).
+                color: const Color(0xFF07080A).withValues(alpha: 0.86),
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
               ),
@@ -276,12 +277,11 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   const SizedBox(height: 10),
                   Text('الخط', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                   const SizedBox(height: 6),
-                  // الست أنماط في صف واحد، من غير نزول لسطر تاني (ماركو ٢١/١٢).
-                  Row(children: [
-                    for (var i = 0; i < AppState.scriptureFonts.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 5),
-                      Expanded(child: _styleCell(i, font)),
-                    ],
+                  // الست أنماط تحت بعض، كل سطر فيه الاسم + سطر معاينة بالخط
+                  // نفسه (ماركو ١٦/١٢، وبيكّد عليها ٢١/١٢).
+                  Column(children: [
+                    for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                      _styleRow(i, font, last: i == AppState.scriptureFonts.length - 1),
                   ]),
                   const SizedBox(height: 10),
                   Text('لون النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
@@ -426,6 +426,63 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           ),
           if (has)
             const Icon(Icons.chevron_left_rounded, size: 18, color: Colors.white38),
+        ]),
+      ),
+    );
+  }
+
+  /// سطر نمط: الاسم على اليمين وسطر معاينة بالخط نفسه، بخط فاصل رفيع،
+  /// والمختار عليه لون سماوي (مش كبسولة زجاج) — ماركو ١٦/١٢.
+  Widget _styleRow(int i, dynamic font, {bool last = false}) {
+    if (i >= AppState.scriptureFonts.length) return const SizedBox.shrink();
+    final f = AppState.scriptureFonts[i];
+    final on = f.id == font.id;
+    const sample = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ';
+    return V3Pressable(
+      key: ValueKey('stylerow_$i'),
+      radius: 0,
+      onTap: () => AppState.setFontFamily(f.id),
+      builder: (pressed) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: BoxDecoration(
+          color: on
+              ? V3.cyan.withValues(alpha: 0.08)
+              : pressed
+                  ? Colors.white.withValues(alpha: 0.04)
+                  : Colors.transparent,
+          border: last
+              ? null
+              : Border(
+                  bottom: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.07),
+                      width: 0.8),
+                ),
+        ),
+        child: Row(children: [
+          Text(_styleNames[i.clamp(0, _styleNames.length - 1)],
+              style: V3.ui(11.5, FontWeight.w700,
+                  on ? V3.cyan : V3.ink2)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  AppState.tashkeel.value
+                      ? sample
+                      : AppState.stripTashkeel(sample),
+                  maxLines: 1,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontFamily: f.family,
+                      fontSize: 15,
+                      color: on ? V3.cyan : V3.ink),
+                ),
+              ),
+            ),
+          ),
+          if (on) const Icon(Icons.check_rounded, size: 16, color: V3.cyan),
         ]),
       ),
     );

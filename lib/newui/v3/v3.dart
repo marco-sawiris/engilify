@@ -11,6 +11,7 @@ import '../glass_button.dart';
 import '../glass_css.dart';
 import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
+import 'mini_player_v3.dart';
 
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
 /// وبيتحقّق منها اختبار `version_matches_pubspec` فمستحيل تفضل قديمة.
@@ -979,7 +980,10 @@ class V3Nav extends StatelessWidget {
     // يفتح، وviewPadding بتفضل ثابتة. مفيش أي رقم ثابت هنا (ماركو ٢٠/١٢:
     // أسماء التابات كانت بتتقص تحت شريط التنقل).
     final navInset = MediaQuery.viewPaddingOf(context).bottom;
-    return Padding(
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      // المشغل الصغير فوق شريط التنقل: بيبان لوحده لما يكون فيه صوت شغال.
+      const V3MiniPlayer(),
+      Padding(
       padding: EdgeInsets.only(bottom: navInset + 4),
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
@@ -1122,7 +1126,8 @@ class V3Nav extends StatelessWidget {
         ]),
       ),
       ),
-    );
+      ),
+    ]);
   }
 }
 

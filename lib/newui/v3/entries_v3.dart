@@ -198,17 +198,20 @@ class V3Module extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 10),
+                        // العنوان وتحته العدد في سطر واحد بمسافة بينهم، عشان
+                        // الصفحة تبقى أقصر (ماركو ٢١/١٢).
                         Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(western(rows[i].$1),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: V3.ui(13, FontWeight.w700, V3.ink)),
-                            if (rows[i].$2.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(western(rows[i].$2),
+                          child: Row(children: [
+                            Flexible(
+                              child: Text(western(rows[i].$1),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
+                                  style: V3.ui(13, FontWeight.w700, V3.ink)),
+                            ),
+                            if (rows[i].$2.isNotEmpty) ...[
+                              const SizedBox(width: 8),
+                              Text(western(rows[i].$2),
+                                  maxLines: 1,
                                   style: V3.ui(10, FontWeight.w500, V3.ink3)),
                             ],
                           ]),

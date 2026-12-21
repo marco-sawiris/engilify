@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+
+import '../../agpeya_player.dart';
+import 'agpeya_read_v3.dart';
+import 'v3.dart';
+
+/// المشغل الصغير الثابت: شريط رفيع فوق شريط التنقل، بيبان على أي شاشة
+/// والصوت شغال، وبيرجّعك للمكان اللي بيتشغّل فيه.
+///
+/// مسطّح مش زجاج (ماركو ٢١/١٢: «متخليش كل حاجة ازاز»): خط فاصل رفيع فوقه،
+/// من غير حافة بيضا ولا ظل.
+class V3MiniPlayer extends StatelessWidget {
+  const V3MiniPlayer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AgpeyaPlayer.instance;
+    return ValueListenableBuilder<String?>(
+      valueListenable: p.url,
+      builder: (context, url, _) {
+        if (url == null) return const SizedBox.shrink();
+        return ValueListenableBuilder<bool>(
+          valueListenable: p.playing,
+          builder: (context, playing, __) => ValueListenableBuilder<String>(
+            valueListenable: p.title,
+            builder: (context, title, ___) => ValueListenableBuilder<String>(
+              valueListenable: p.entryId,
+              builder: (context, entry, ____) => _bar(
+                context,
+                entry: entry,
+                title: title,
+                playing: playing,
+                onToggle: () => playing ? p.audio.pause() : p.audio.play(),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _bar(BuildContext context,
+      {required String entry,
+      required String title,
+      required bool playing,
+      required VoidCallback onToggle}) {
+    final reader = AgpeyaPlayer.instance.readerName;
+    final sub = reader.isEmpty ? 'الأجبية' : 'الأجبية · $reader';
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF070C16).withValues(alpha: 0.92),
+        border: Border(
+          top: BorderSide(
+              color: Colors.white.withValues(alpha: 0.09), width: 0.8),
+          bottom: BorderSide(
+              color: Colors.white.withValues(alpha: 0.09), width: 0.8),
+        ),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(children: [
+        // الضغط على الشريط نفسه بيرجّعك للمكان اللي بيتشغّل فيه.
+        Expanded(
+          child: InkWell(
+            onTap: () {
+              if (entry.isEmpty) return;
+              Navigator.of(context).push(v3Route(
+                  V3AgpeyaReadPage(entryId: entry, title: title)));
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              child: Row(children: [
+                const Icon(Icons.graphic_eq_rounded,
+                    size: 15, color: V3.cyan),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: V3.ui(12, FontWeight.w700, V3.ink)),
+                      Text(sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: V3.ui(10, FontWeight.w500, V3.ink3)),
+                    ],
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        V3Pressable(
+          onTap: onToggle,
+          builder: (pressed) => Padding(
+            padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
+            child: Icon(
+                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                size: 22,
+                color: pressed ? V3.ink : V3.cyan),
+          ),
+        ),
+      ]),
+    );
+  }
+}

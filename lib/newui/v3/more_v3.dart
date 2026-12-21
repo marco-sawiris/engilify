@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../about_content.dart';
 import '../../app_state.dart';
 import '../sheets.dart' show kNxFontBase;
-import 'books_v3.dart' show V3LayoutBar;
 import 'reader_tools_v3.dart';
 import 'v3.dart';
 
@@ -306,20 +305,6 @@ class V3Settings extends StatelessWidget {
     this.bgName = 'وهج أزرق متحرك',
   });
 
-  Widget _group(String title, List<Widget> kids) => V3GlassBox(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        decoration: V3.card(radius: 18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: V3.ui(13, FontWeight.w700, V3.ink)),
-          const SizedBox(height: 10),
-          ...kids,
-        ]),
-      );
-
-  /// أرقام الشاشة لاتينية زي باقي التطبيق (ماركو ١٩/١٢).
-  static String _num(int n) => '$n';
-
   /// حجم النص بالنقط (شيت القارئ بيتكلم نقط ١٤..٣٠، والتخزين معامل).
   double get _sizePoints =>
       (AppState.fontScale.value * kNxFontBase).clamp(14.0, 30.0);
@@ -341,73 +326,76 @@ class V3Settings extends StatelessWidget {
     ('سميك جدًا', 800),
   ];
 
-  /// سطر سلايدر بشكل شيت «حجم ووزن الخط»: القيمة فوق، وA صغيرة يمين وA كبيرة
-  /// شمال على نفس السكة السماوية.
-  Widget _sliderRow({
-    required String value,
-    required double v,
-    required double min,
-    required double max,
-    required ValueChanged<double> onChanged,
-    required double smallA,
-    required double bigA,
-    bool weightPreview = false,
-    int? divisions,
-    VoidCallback? onSmallTap,
-    VoidCallback? onBigTap,
+  static const _ordinals = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+
+  // ── الإعدادات مسطحة (ماركو ٢١/١٢): عنوان لكل مجموعة، سطر لكل اختيار
+  //    بعرض الشاشة، فاصل رفيع بين السطور، مفيش كروت ولا إطارات بيضا. ──
+  Widget _section(String t) => Padding(
+        padding: EdgeInsets.only(top: V3.h(22), bottom: V3.h(6)),
+        child: Text(t, style: V3.ui(12.5, FontWeight.w700, V3.ink3)),
+      );
+
+  /// عنوان صغير جوه مجموعة (حجم النص، وزن النص…) — كل اختيار تحت عنوانه.
+  Widget _sub(String t) => Padding(
+        padding: EdgeInsets.only(top: V3.h(16), bottom: V3.h(4)),
+        child: Text(t, style: V3.ui(11.5, FontWeight.w600, V3.ink3)),
+      );
+
+  Widget _row({
+    required Widget child,
+    bool last = false,
+    VoidCallback? onTap,
   }) =>
-      V3GlassBox(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        decoration: V3Claude.shell(radius: 16),
-        child: Column(children: [
-          Text(value, style: V3.ui(11, FontWeight.w500, V3.ink2)),
-          Row(children: [
-            // حرف A الصغير بيكبّر ويصغّر فعلاً (ماركو ١٩/١٢) — مش ديكور.
-            _aEnd(
-              size: smallA,
-              weight: weightPreview ? FontWeight.w300 : FontWeight.w600,
-              color: V3.ink2,
-              onTap: onSmallTap,
-            ),
-            Expanded(
-              child: SliderTheme(
-                data: SliderThemeData(
-                  trackHeight: 3,
-                  activeTrackColor: V3.cyan,
-                  inactiveTrackColor: V3.veil(0.14),
-                  thumbColor: V3.veil(1),
-                  overlayShape: SliderComponentShape.noOverlay,
-                  thumbShape:
-                      const RoundSliderThumbShape(enabledThumbRadius: 7),
-                  trackShape: const RoundedRectSliderTrackShape(),
-                ),
-                // glass-exempt: مدخل نطاق (Slider) مش زر؛ وظيفته ما اتغيّرتش.
-                child: Slider(
-                  value: v.clamp(min, max),
-                  min: min,
-                  max: max,
-                  divisions: divisions,
-                  onChanged: onChanged,
-                ),
-              ),
-            ),
-            _aEnd(
-              size: bigA,
-              weight: weightPreview ? FontWeight.w900 : FontWeight.w800,
-              color: V3.ink,
-              onTap: onBigTap,
-            ),
-          ]),
+      V3Pressable(
+        radius: 0,
+        onTap: onTap,
+        builder: (p) => V3ListRow(
+          showDivider: !last,
+          pressed: p,
+          padding: EdgeInsets.fromLTRB(V3.h(2), V3.h(15), V3.h(2), V3.h(15)),
+          child: child,
+        ),
+      );
+
+  /// سطر اختيار: الاسم على اليمين بحجم مقروء، والمختار سماوي بعلامة صح.
+  Widget _opt(String label,
+          {bool on = false, bool last = false, VoidCallback? onTap}) =>
+      _row(
+        last: last,
+        onTap: onTap,
+        child: Row(children: [
+          Text(label,
+              style: V3.ui(14, on ? FontWeight.w700 : FontWeight.w500,
+                  on ? V3.cyan : V3.ink)),
+          if (on) ...[
+            const SizedBox(width: 7),
+            const Icon(Icons.check_rounded, size: 17, color: V3.cyan),
+          ],
+          const Spacer(),
         ]),
       );
 
-  /// خطوة حجم واحدة (نقطتين) — بتستخدمها أطراف السلايدر.
-  void _step(int dir) {
-    final next = (_sizePoints + dir * 2).clamp(14.0, 30.0);
-    AppState.setFontScale(next / kNxFontBase);
-  }
+  /// سطر بأيقونة واسم (طريقة العرض والثيم).
+  Widget _optIcon(String label, IconData icon,
+          {bool on = false, bool last = false, VoidCallback? onTap}) =>
+      _row(
+        last: last,
+        onTap: onTap,
+        child: Row(children: [
+          Icon(icon, size: 19, color: on ? V3.cyan : V3.ink2),
+          const SizedBox(width: 10),
+          Text(label,
+              style: V3.ui(14, on ? FontWeight.w700 : FontWeight.w500,
+                  on ? V3.cyan : V3.ink)),
+          if (on) ...[
+            const SizedBox(width: 7),
+            const Icon(Icons.check_rounded, size: 17, color: V3.cyan),
+          ],
+          const Spacer(),
+        ]),
+      );
 
-  /// طرف السلايدر (A صغيرة / A كبيرة) كزر بمساحة لمس مريحة.
+  /// طرف السلايدر (A صغيرة / A كبيرة) — مسطح، مساحة لمس مريحة.
   Widget _aEnd({
     required double size,
     required FontWeight weight,
@@ -416,24 +404,81 @@ class V3Settings extends StatelessWidget {
   }) =>
       V3Pressable(
         onTap: onTap,
-        builder: (pressed) => V3GlassBox(
+        builder: (pressed) => SizedBox(
           width: 34,
           height: V3.h(40),
-          alignment: Alignment.center,
-          decoration: V3Claude.shell(radius: 12, pressed: pressed),
-          child: Text('A',
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: size,
-                fontWeight: weight,
-                color: color,
-                height: 1,
-              )),
+          child: Center(
+            child: Text('A',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: size,
+                  fontWeight: weight,
+                  color: pressed ? V3.cyan : color,
+                  height: 1,
+                )),
+          ),
         ),
       );
 
-  /// معاينة النص فوق قسم القراءة — نفس سطر شيت «حجم ووزن الخط»،
-  /// بتتغيّر مع الحجم والوزن والخط والتشكيل.
+  /// سطر حجم النص: القيمة فوق، وA صغيرة يمين وA كبيرة شمال على نفس السكة.
+  Widget _sliderRow({
+    required String value,
+    required double v,
+    required double min,
+    required double max,
+    required ValueChanged<double> onChanged,
+    required double smallA,
+    required double bigA,
+    VoidCallback? onSmallTap,
+    VoidCallback? onBigTap,
+  }) =>
+      Column(children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(value, style: V3.ui(11, FontWeight.w500, V3.ink3)),
+        ),
+        Row(children: [
+          _aEnd(
+              size: smallA,
+              weight: FontWeight.w600,
+              color: V3.ink2,
+              onTap: onSmallTap),
+          Expanded(
+            child: SliderTheme(
+              data: SliderThemeData(
+                trackHeight: 3,
+                activeTrackColor: V3.cyan,
+                inactiveTrackColor: V3.veil(0.14),
+                thumbColor: V3.veil(1),
+                overlayShape: SliderComponentShape.noOverlay,
+                thumbShape:
+                    const RoundSliderThumbShape(enabledThumbRadius: 7),
+                trackShape: const RoundedRectSliderTrackShape(),
+              ),
+              child: Slider(
+                value: v.clamp(min, max),
+                min: min,
+                max: max,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+          _aEnd(
+              size: bigA,
+              weight: FontWeight.w800,
+              color: V3.ink,
+              onTap: onBigTap),
+        ]),
+      ]);
+
+  /// خطوة حجم واحدة (نقطتين) — بتستخدمها أطراف السلايدر.
+  void _step(int dir) {
+    final next = (_sizePoints + dir * 2).clamp(14.0, 30.0);
+    AppState.setFontScale(next / kNxFontBase);
+  }
+
+  /// معاينة النص فوق قسم القراءة — مسطحة، بتتغيّر مع الحجم والوزن والخط
+  /// والتشكيل.
   Widget _preview() => AnimatedBuilder(
         animation: Listenable.merge([
           AppState.fontScale,
@@ -442,13 +487,16 @@ class V3Settings extends StatelessWidget {
           AppState.tashkeel,
         ]),
         builder: (context, _) {
-          // سطر واحد بس (ماركو ١٩/١٢): «سطر معاينة للنص فوق». السطر الطويل
-          // كان بيتكسّر سطرين والكلمة الأخيرة كانت بتتراكب فوق بعضها.
           const sample = 'الْكَلِمَةُ صَارَ جَسَدًا';
-          return V3GlassBox(
+          return Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: V3Claude.row(radius: 16),
+            padding: const EdgeInsets.fromLTRB(4, 6, 4, 14),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+              ),
+            ),
             child: SizedBox(
               height: V3.h(42),
               child: FittedBox(
@@ -475,56 +523,92 @@ class V3Settings extends StatelessWidget {
         },
       );
 
-  /// شريحة نمط: واسعة، والنص مكتوب بخط النمط نفسه (من غير أسماء خطوط).
-  Widget _fontChip(int i) {
+  /// سطر نمط خط: الاسم «النمط الأول…» وسطر معاينة بخط النمط نفسه،
+  /// من غير أسماء خطوط (ماركو ٢١/١٢).
+  Widget _fontRow(int i, {bool last = false}) {
     final f = AppState.scriptureFonts[i];
     final on = f.id == AppState.fontFamily.value;
-    return V3Pressable(
+    const sample = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ';
+    return _row(
+      last: last,
       onTap: () => onFontFamily == null
           ? AppState.setFontFamily(f.id)
           : onFontFamily!(f.id),
-      builder: (pressed) => V3GlassBox(
-        height: V3.h(42),
-        alignment: Alignment.center,
-        decoration: V3Claude.shell(radius: 21, on: on, pressed: pressed),
-        child: Text('نمط ${_num(i + 1)}',
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: f.family,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: on ? V3.cyan : V3.ink,
-            )),
-      ),
+      child: Row(children: [
+        Text('النمط ${_ordinals[i.clamp(0, _ordinals.length - 1)]}',
+            style: V3.ui(12, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+        if (on) ...[
+          const SizedBox(width: 6),
+          const Icon(Icons.check_rounded, size: 17, color: V3.cyan),
+        ],
+        const SizedBox(width: 12),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                AppState.tashkeel.value
+                    ? sample
+                    : AppState.stripTashkeel(sample),
+                maxLines: 1,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: f.family,
+                  fontSize: 16,
+                  color: on ? V3.cyan : V3.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 
-  Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(t, style: V3.ui(11, FontWeight.w500, V3.ink3)),
+  /// عرض الأسفار: أربع أيقونات في سطر واحد مسطح، المختار سماوي.
+  static const _layouts = <(String, IconData)>[
+    ('compact', Icons.view_agenda_rounded),
+    ('list', Icons.view_list_rounded),
+    ('squares', Icons.grid_view_rounded),
+    ('grid', Icons.apps_rounded),
+  ];
+
+  Widget _layoutRow() => ValueListenableBuilder<String>(
+        valueListenable: AppState.booksLayout,
+        builder: (_, v, __) => Row(children: [
+          for (var i = 0; i < _layouts.length; i++)
+            Expanded(
+              child: V3Pressable(
+                onTap: () => AppState.setBooksLayout(_layouts[i].$1),
+                builder: (p) => SizedBox(
+                  height: V3.h(46),
+                  child: Center(
+                    child: Icon(_layouts[i].$2,
+                        size: 22,
+                        color: _layouts[i].$1 == v
+                            ? V3.cyan
+                            : (p ? V3.ink : V3.ink2)),
+                  ),
+                ),
+              ),
+            ),
+        ]),
       );
 
-  Widget _toggle(String t, bool v, {String? key}) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: V3Pressable(
-          onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
-          builder: (p) => V3GlassBox(
-            height: V3.h(44),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: V3Claude.shell(radius: 16, pressed: p),
-            child: Row(children: [
-              Expanded(child: Text(t, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-              // سويتش بيتزحلق ON/OFF (ماركو ١٩/١٢) — نفس سويتش التطبيق،
-              // مسار سماوي لما يبقى شغال ورمادي لما يقف.
-              V3Switch(
-                on: v,
-                onTap: onToggle == null || key == null
-                    ? null
-                    : () => onToggle!(key, !v),
-              ),
-            ]),
+  Widget _toggleRow(String t, bool v, {String? key, bool last = false}) => _row(
+        last: last,
+        onTap: onToggle == null || key == null ? null : () => onToggle!(key, !v),
+        child: Row(children: [
+          Expanded(
+              child: Text(t, style: V3.ui(14, FontWeight.w500, V3.ink))),
+          V3Switch(
+            on: v,
+            onTap: onToggle == null || key == null
+                ? null
+                : () => onToggle!(key, !v),
           ),
-        ),
+        ]),
       );
 
   @override
@@ -547,259 +631,165 @@ class V3Settings extends StatelessWidget {
                     const Spacer(),
                     const SizedBox(width: 38),
                   ]),
-                  const SizedBox(height: 12),
-                  _group('القراءة', [
-                    // نفس ترتيب شيت «حجم ووزن الخط» في القارئ بالظبط
-                    // (ماركو ١٩/١٢): معاينة، حجم، وزن، خط.
-                    _preview(),
-                    const SizedBox(height: 12),
-                    _label('حجم النص'),
-                    _sliderRow(
-                      value: _sizeLabel,
-                      v: _sizePoints,
-                      min: 14,
-                      max: 30,
-                      onChanged: (x) => AppState.setFontScale(x / kNxFontBase),
-                      smallA: 12,
-                      bigA: 26,
-                      onSmallTap: () => _step(-1),
-                      onBigTap: () => _step(1),
-                    ),
-                    const SizedBox(height: 12),
-                    _label('وزن النص'),
-                    // أربع درجات بالاسم (ماركو ١٩/١٢) — مش سلايدر.
-                    AnimatedBuilder(
-                      animation: AppState.verseWeightValue,
-                      builder: (context, _) => Row(children: [
-                        for (var i = 0; i < _weights.length; i++) ...[
-                          Expanded(
-                            child: V3Pressable(
-                              onTap: () =>
-                                  AppState.setVerseWeight(_weights[i].$2),
-                              builder: (pressed) {
-                                final on = AppState.verseWeight.value ==
-                                    _weights[i].$2;
-                                return V3GlassBox(
-                                  height: V3.h(38),
-                                  alignment: Alignment.center,
-                                  decoration: V3Claude.shell(
-                                      radius: 19, on: on, pressed: pressed),
-                                  child: Text(_weights[i].$1,
-                                      maxLines: 1,
-                                      style: V3.ui(
-                                          12,
-                                          on
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          on ? V3.cyan : V3.ink2)),
-                                );
-                              },
-                            ),
-                          ),
-                          if (i != _weights.length - 1)
-                            const SizedBox(width: 6),
-                        ],
-                      ]),
-                    ),
-                    const SizedBox(height: 12),
-                    _label('الخط'),
-                    // ستة أنماط (ماركو ١٩/١٢: ستة مش خمسة) — شرايح واسعة،
-                    // ٣ في السطر وسطرين، زي الشيت مش ٦ مضغوطين في سطر.
-                    AnimatedBuilder(
-                      animation: AppState.fontFamily,
-                      builder: (context, _) => LayoutBuilder(
-                        builder: (context, box) {
-                          const gap = 8.0;
-                          const perRow = 3;
-                          final w =
-                              (box.maxWidth - gap * (perRow - 1)) / perRow;
-                          final fonts = AppState.scriptureFonts;
-                          return Column(children: [
-                            for (var r = 0;
-                                r * perRow < fonts.length && r < 2;
-                                r++) ...[
-                              if (r > 0) const SizedBox(height: gap),
-                              Row(children: [
-                                for (var c = 0; c < perRow; c++) ...[
-                                  if (c > 0) const SizedBox(width: gap),
-                                  SizedBox(
-                                    width: w,
-                                    child: r * perRow + c < fonts.length
-                                        ? _fontChip(r * perRow + c)
-                                        : const SizedBox(),
-                                  ),
-                                ],
-                              ]),
-                            ],
-                          ]);
-                        },
+                  // ── القراءة ──
+                  _section('القراءة'),
+                  _preview(),
+                  _sub('حجم النص'),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: V3.h(14)),
+                    child: Column(children: [
+                      _sliderRow(
+                        value: _sizeLabel,
+                        v: _sizePoints,
+                        min: 14,
+                        max: 30,
+                        onChanged: (x) =>
+                            AppState.setFontScale(x / kNxFontBase),
+                        smallA: 12,
+                        bigA: 26,
+                        onSmallTap: () => _step(-1),
+                        onBigTap: () => _step(1),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    _label('عرض الأسفار'),
-                    // أربع طرق عرض (ماركو ١٩/١٢): نفس أيقونات شريط شاشة
-                    // الكتاب، بعرض الشاشة، من غير كلام.
-                    ValueListenableBuilder<String>(
-                      valueListenable: AppState.booksLayout,
-                      builder: (_, v, __) => V3LayoutBar(
-                        layout: v,
-                        onPick: AppState.setBooksLayout,
-                        expand: true,
-                        height: V3.h(40),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _toggle('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
-                    // طريقة العرض: اختيار واحد من تلاتة بدل توگلين منفصلين.
-                    _label('طريقة العرض'),
-                    LayoutBuilder(builder: (context, box) {
-                      const gap = 7.0;
-                      final w = (box.maxWidth - gap * 2) / 3;
-                      const names = ['نص كامل', 'وضع التركيز', 'فقرة'];
-                      const icons = [
-                        Icons.subject_rounded,
-                        Icons.filter_center_focus_rounded,
-                        Icons.notes_rounded,
-                      ];
-                      return Row(children: [
-                        for (var i = 0; i < 3; i++) ...[
-                          if (i > 0) const SizedBox(width: gap),
-                          SizedBox(
-                            width: w,
-                            child: V3Pressable(
-                              onTap: onDisplayMode == null
-                                  ? null
-                                  : () => onDisplayMode!(i),
-                              builder: (pr) => V3GlassBox(
-                                height: V3.h(40),
-                                alignment: Alignment.center,
-                                decoration: V3Claude.shell(
-                                    radius: 16,
-                                    on: displayMode == i,
-                                    pressed: pr),
-                                // أيقونة بس (ماركو ١٩/١٢): «أيقونات مش
-                                // شرايح كلام».
-                                child: Tooltip(
-                                  message: names[i],
-                                  child: Icon(icons[i],
-                                      size: 19,
-                                      color: displayMode == i
-                                          ? V3.cyan
-                                          : V3.ink2),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ]);
-                    }),
-                    const SizedBox(height: 12),
-                  ]),
-                  // الثيم: فاتح/غامق — زي الإعدادات القديمة (ماركو ١٩/١٢).
-                  _group('الثيم', [
-                    ValueListenableBuilder<String>(
-                      valueListenable: AppState.bgId,
-                      builder: (context, id, _) {
-                        final light = AppState.bgById(id).light;
-                        Widget tile(
-                                String label, bool wantLight, IconData icon) =>
-                            V3Pressable(
-                              onTap: () {
-                                // الوضع اللي اتختار قبل كده بيرجع زي ما كان.
-                                final saved = AppState.lastBgFor(wantLight);
-                                final target = saved != null
-                                    ? AppState.bgById(saved)
-                                    : AppState.backgrounds.firstWhere(
-                                        (b) => b.light == wantLight,
-                                        orElse: () => AppState.backgrounds.first,
-                                      );
-                                AppState.setBg(target.id);
-                              },
-                              builder: (pr) => V3GlassBox(
-                                height: V3.h(44),
-                                alignment: Alignment.center,
-                                decoration: V3Claude.shell(
-                                    radius: 16,
-                                    on: light == wantLight,
-                                    pressed: pr),
-                                child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(icon,
-                                          size: 18,
-                                          color: light == wantLight
-                                              ? V3.cyan
-                                              : V3.ink2),
-                                      const SizedBox(width: 6),
-                                      Text(label,
-                                          style: V3.ui(12, FontWeight.w700,
-                                              V3.ink)),
-                                    ]),
-                              ),
-                            );
-                        return Row(children: [
-                          Expanded(
-                              child: tile(
-                                  'فاتح', true, Icons.light_mode_rounded)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                              child: tile(
-                                  'غامق', false, Icons.dark_mode_rounded)),
-                        ]);
-                      },
-                    ),
-                  ]),
-                  _group('الخلفية', [
-                    Row(children: [
-                      Expanded(child: Text(bgName, style: V3.ui(12.5, FontWeight.w600, V3.ink))),
-                      V3Claude(text: 'تغيير', icon: Icons.image_outlined, height: V3.h(34), onTap: onBackground),
+                      Divider(
+                          height: V3.h(18),
+                          thickness: 0.8,
+                          color: Colors.white.withValues(alpha: 0.07)),
                     ]),
-                  ]),
-                  _group('الصوت', [
-                    // الصوت المحيط: نفس شيت القارئ (قرار ماركو ١٨/١٢).
-                    Row(children: [
+                  ),
+                  // وزن النص: أربع درجات، كل واحدة سطر بعرض الشاشة.
+                  _sub('وزن النص'),
+                  AnimatedBuilder(
+                    animation: AppState.verseWeightValue,
+                    builder: (context, _) => Column(children: [
+                      for (var i = 0; i < _weights.length; i++)
+                        _opt(_weights[i].$1,
+                            on: AppState.verseWeight.value == _weights[i].$2,
+                            onTap: () =>
+                                AppState.setVerseWeight(_weights[i].$2)),
+                    ]),
+                  ),
+                  // الخط: ستة أنماط، كل نمط سطر لوحده.
+                  _section('الخط'),
+                  AnimatedBuilder(
+                    animation: AppState.fontFamily,
+                    builder: (context, _) => Column(children: [
+                      for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                        _fontRow(i,
+                            last: i == AppState.scriptureFonts.length - 1),
+                    ]),
+                  ),
+                  _section('عرض الأسفار'),
+                  _layoutRow(),
+                  Divider(
+                      height: V3.h(18),
+                      thickness: 0.8,
+                      color: Colors.white.withValues(alpha: 0.07)),
+                  _toggleRow('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
+                  _section('طريقة العرض'),
+                  _optIcon('نص كامل', Icons.subject_rounded,
+                      on: displayMode == 0,
+                      onTap: onDisplayMode == null
+                          ? null
+                          : () => onDisplayMode!(0)),
+                  _optIcon('وضع التركيز', Icons.filter_center_focus_rounded,
+                      on: displayMode == 1,
+                      onTap: onDisplayMode == null
+                          ? null
+                          : () => onDisplayMode!(1)),
+                  _optIcon('فقرة', Icons.notes_rounded,
+                      on: displayMode == 2,
+                      last: true,
+                      onTap: onDisplayMode == null
+                          ? null
+                          : () => onDisplayMode!(2)),
+                  // ── الثيم ──
+                  _section('الثيم'),
+                  ValueListenableBuilder<String>(
+                    valueListenable: AppState.bgId,
+                    builder: (context, id, _) {
+                      final light = AppState.bgById(id).light;
+                      void pick(bool wantLight) {
+                        final saved = AppState.lastBgFor(wantLight);
+                        final target = saved != null
+                            ? AppState.bgById(saved)
+                            : AppState.backgrounds.firstWhere(
+                                (b) => b.light == wantLight,
+                                orElse: () => AppState.backgrounds.first,
+                              );
+                        AppState.setBg(target.id);
+                      }
+
+                      return Column(children: [
+                        _optIcon('فاتح', Icons.light_mode_rounded,
+                            on: light, onTap: () => pick(true)),
+                        _optIcon('غامق', Icons.dark_mode_rounded,
+                            on: !light, last: true, onTap: () => pick(false)),
+                      ]);
+                    },
+                  ),
+                  // ── الخلفية ──
+                  _section('الخلفية'),
+                  _row(
+                    onTap: onBackground,
+                    last: true,
+                    child: Row(children: [
+                      Expanded(
+                          child: Text(bgName,
+                              style:
+                                  V3.ui(14, FontWeight.w500, V3.ink))),
+                      V3Claude(
+                          text: 'تغيير',
+                          icon: Icons.image_outlined,
+                          height: V3.h(34),
+                          onTap: onBackground),
+                    ]),
+                  ),
+                  // ── الصوت ──
+                  _section('الصوت'),
+                  _row(
+                    child: Row(children: [
                       Expanded(
                           child: Text('الصوت المحيط',
-                              style:
-                                  V3.ui(12.5, FontWeight.w600, V3.ink))),
+                              style: V3.ui(14, FontWeight.w500, V3.ink))),
                       V3Claude(
                           text: 'تغيير',
                           icon: Icons.graphic_eq_rounded,
                           height: V3.h(34),
                           onTap: () => showV3AmbientSheet(context)),
                     ]),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      Expanded(child: Text('قارئ الإصحاحات', style: V3.ui(12.5, FontWeight.w600, V3.ink))),
+                  ),
+                  _row(
+                    last: true,
+                    child: Row(children: [
+                      Expanded(
+                          child: Text('قارئ الإصحاحات',
+                              style: V3.ui(14, FontWeight.w500, V3.ink))),
                       const V3PlainTag('الترجمة العربية الجديدة'),
                     ]),
-                  ]),
-                  _group('عن التطبيق', [
-                    V3Pressable(
-                      onTap: onAbout,
-                      builder: (p) => Row(children: [
-                        V3BareIcon(
-                          box: 30,
-                          child: Icon(Icons.info_outline_rounded, size: V3.h(22), color: V3.cyan),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('عن التطبيق',
-                                    style:
-                                        V3.ui(12.5, FontWeight.w600, V3.ink)),
-                                const SizedBox(height: 2),
-                                Text(isolateDigits('الإصدار $kAppVersion'),
-                                    style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
-                              ]),
-                        ),
-                        Icon(Icons.chevron_right_rounded,
-                            size: 18, color: V3.ink3),
-                      ]),
-                    ),
-                  ]),
+                  ),
+                  // ── عن التطبيق ──
+                  SizedBox(height: V3.h(14)),
+                  _row(
+                    last: true,
+                    onTap: onAbout,
+                    child: Row(children: [
+                      const V3BareIcon(
+                        box: 30,
+                        child: Icon(Icons.info_outline_rounded,
+                            size: 22, color: V3.cyan),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text('عن التطبيق',
+                            style: V3.ui(14, FontWeight.w500, V3.ink)),
+                      ),
+                      Text(isolateDigits('الإصدار $kAppVersion'),
+                          style: V3.ui(11, FontWeight.w500, V3.ink3)),
+                      const SizedBox(width: 6),
+                      Icon(Icons.chevron_right_rounded,
+                          size: 18, color: V3.ink3),
+                    ]),
+                  ),
                 ]),
               ),
             ),
