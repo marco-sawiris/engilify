@@ -25,6 +25,19 @@ import 'package:engilify/screens/splash_screen.dart';
 import 'final_test.dart' show host;
 
 Future<void> loadFonts() async {
+  // خط أيقونات Font Awesome (الحمامة) — لازم يتحمّل في الاختبارات وإلا
+  // الأيقونة تطلع مربع فاضي.
+  try {
+    final fa = await rootBundle.load(
+        'packages/font_awesome_flutter/lib/fonts/Font-Awesome-7-Free-Solid-900.otf');
+    await (FontLoader('FontAwesomeSolid')..addFont(Future.value(fa))).load();
+    // FaIconData بيحمل fontPackage، فالعيلة بتنادى باسم مبدوء بالباكدج.
+    await (FontLoader('packages/font_awesome_flutter/FontAwesomeSolid')
+          ..addFont(Future.value(fa)))
+        .load();
+  } catch (e) {
+    print('FA-FONT-FAILED: $e');
+  }
   for (final w in [400, 500, 600, 700, 800]) {
     final d = await rootBundle.load('assets/fonts/Cairo-$w.ttf');
     await (FontLoader('Cairo')..addFont(Future.value(d))).load();

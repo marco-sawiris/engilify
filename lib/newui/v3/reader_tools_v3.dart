@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../app_state.dart';
 import '../../audio.dart';
@@ -222,7 +223,6 @@ IconData ambientIcon(String id) => switch (id) {
       'wind' => Icons.cyclone,
       'stream' => Icons.water,
       'lake' => Icons.opacity,
-      'birds' => Icons.flutter_dash,
       'forest' => Icons.forest,
       'crickets' => Icons.bug_report,
       'night' => Icons.nightlight_round,
@@ -233,45 +233,10 @@ IconData ambientIcon(String id) => switch (id) {
     };
 
 Widget ambientGlyph(String id, {required double size, required Color color}) =>
-    switch (id) {
-      // مفيش عصفور مليان في Material Icons (اللي موجود flutter_dash = شعار
-      // فلاتر نفسه)، فبنرسم عصفور مليان بنفس الوزن البصري.
-      'birds' => CustomPaint(
-          size: Size(size * 1.12, size * 1.12), painter: _BirdGlyph(color)),
-      _ => Icon(ambientIcon(id), size: size, color: color),
-    };
-
-/// عصفور مليان: جسم + راس + منقار + ديل.
-class _BirdGlyph extends CustomPainter {
-  final Color color;
-  const _BirdGlyph(this.color);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final k = s.width / 24.0;
-    canvas.scale(k);
-    final p = Paint()..color = color;
-    canvas.drawOval(
-        Rect.fromCenter(center: const Offset(11, 13.6), width: 12.5, height: 8.6),
-        p);
-    canvas.drawCircle(const Offset(17.4, 9.6), 3.5, p);
-    final beak = Path()
-      ..moveTo(20.4, 8.6)
-      ..lineTo(23.4, 10.0)
-      ..lineTo(20.4, 11.2)
-      ..close();
-    canvas.drawPath(beak, p);
-    final tail = Path()
-      ..moveTo(5.6, 11.4)
-      ..lineTo(0.8, 9.6)
-      ..lineTo(2.4, 14.6)
-      ..lineTo(6.4, 15.0)
-      ..close();
-    canvas.drawPath(tail, p);
-  }
-
-  @override
-  bool shouldRepaint(covariant _BirdGlyph old) => old.color != color;
-}
+    // العصافير: حمامة مليانة من Font Awesome Free Solid (مش رسمة بإيدينا).
+    id == 'birds'
+        ? FaIcon(FontAwesomeIcons.dove, size: size, color: color)
+        : Icon(ambientIcon(id), size: size, color: color);
 
 Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
     nxShowSettingsSheet(
