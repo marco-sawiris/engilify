@@ -143,20 +143,24 @@ class V3FontSheet extends StatelessWidget {
                   Expanded(
                     child: V3Pressable(
                       onTap: () => AppState.setVerseWeight(_weights[i].$2),
-                      builder: (pressed) => V3Glass(
+                      builder: (pressed) => Container(
                         height: V3.h(34),
-                        radius: 17,
-                        on: i == wIndex,
-                        pressed: pressed,
-                        child: Center(child: Text(_weights[i].$1,
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: V3.ui(11, i == wIndex ? FontWeight.w700 : FontWeight.w500,
-                                i == wIndex ? V3.cyan : V3.ink))),
+                        alignment: Alignment.center,
+                        decoration:
+                            _surf(on: i == wIndex, pressed: pressed, radius: 17),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(_weights[i].$1,
+                              maxLines: 1,
+                              style: V3.ui(
+                                  11.5,
+                                  i == wIndex ? FontWeight.w700 : FontWeight.w500,
+                                  i == wIndex ? V3.cyan : V3.ink2)),
+                        ),
                       ),
                     ),
                   ),
-                  if (i != _weights.length - 1) const SizedBox(width: 6),
+                  if (i != _weights.length - 1) const SizedBox(width: 8),
                 ],
               ]),
               const SizedBox(height: 14),
@@ -166,20 +170,21 @@ class V3FontSheet extends StatelessWidget {
               Row(children: [
                 V3Pressable(
                   onTap: () => _bump(-1),
-                  builder: (pressed) => V3GlassBox(
+                  builder: (pressed) => Container(
                     width: 44,
                     height: V3.h(38),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
+                    decoration:
+                        _surf(on: false, pressed: pressed, radius: 19),
                     child: Icon(Icons.remove_rounded, size: 18, color: V3.ink),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: V3GlassBox(
+                  child: Container(
                     height: V3.h(38),
                     alignment: Alignment.center,
-                    decoration: V3Claude.row(radius: 19),
+                    decoration: _surf(on: false, radius: 19),
                     child: Text('${(fs * 100).round()}%',
                         style: V3.ui(13, FontWeight.w700, V3.cyan)),
                   ),
@@ -187,11 +192,12 @@ class V3FontSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 V3Pressable(
                   onTap: () => _bump(1),
-                  builder: (pressed) => V3GlassBox(
+                  builder: (pressed) => Container(
                     width: 44,
                     height: V3.h(38),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 19, pressed: pressed),
+                    decoration:
+                        _surf(on: false, pressed: pressed, radius: 19),
                     child: Icon(Icons.add_rounded, size: 18, color: V3.ink),
                   ),
                 ),
@@ -222,10 +228,10 @@ class V3FontSheet extends StatelessWidget {
               const SizedBox(height: 4),
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
-                builder: (pressed) => V3GlassBox(
+                builder: (pressed) => Container(
                   height: V3.h(44),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: V3Claude.shell(radius: 16, pressed: pressed),
+                  decoration: _surf(on: false, pressed: pressed, radius: 16),
                   child: Row(children: [
                     Expanded(
                         child: Text('تشكيل النص العربي',
@@ -268,13 +274,19 @@ Widget _fontTile(int i, ScriptureFont f) {
     builder: (pressed) => Container(
       height: V3.h(46),
       alignment: Alignment.center,
+      // نفس شكل أزرار شيت الخيارات: سطح مسطح بلون خفيف وحافة، والمختار
+      // لبني (ماركو ٢١/١٢).
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: on
-            ? V3.cyan.withValues(alpha: 0.12)
-            : pressed
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.transparent,
+            ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+            : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+        border: Border.all(
+          color: on
+              ? V3.cyan.withValues(alpha: 0.9)
+              : Colors.white.withValues(alpha: 0.10),
+          width: on ? 1.4 : 1,
+        ),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -296,3 +308,19 @@ Widget _fontTile(int i, ScriptureFont f) {
 
 const _ordinals = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 String _ordinal(int i) => _ordinals[i.clamp(0, _ordinals.length - 1)];
+
+/// سطح خيار مسطح: لون خفيف مختلف عن خلفية الشيت + حافة رفيعة، والمختار
+/// لبني (ماركو ٢١/١٢).
+BoxDecoration _surf({required bool on, bool pressed = false, double radius = 12}) =>
+    BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      color: on
+          ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+          : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+      border: Border.all(
+        color: on
+            ? V3.cyan.withValues(alpha: 0.9)
+            : Colors.white.withValues(alpha: 0.10),
+        width: on ? 1.4 : 1,
+      ),
+    );

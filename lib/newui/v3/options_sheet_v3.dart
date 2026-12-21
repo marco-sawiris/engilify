@@ -100,6 +100,24 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   int get _currentWeight =>
       AppState.verseWeightValue.value ?? AppState.verseWeight.value;
 
+  /// سطح خيار مسطح: لون خفيف مختلف عن خلفية الشيت + حافة رفيعة، والمختار
+  /// لبني (ماركو ٢١/١٢ — الخيارات كانت نص عريان سايح على الخلفية فمحدش
+  /// يعرف إنه زرار).
+  BoxDecoration _optSurface(
+          {required bool on, bool pressed = false, double radius = 12}) =>
+      BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        color: on
+            ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+            : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+        border: Border.all(
+          color: on
+              ? V3.cyan.withValues(alpha: 0.9)
+              : Colors.white.withValues(alpha: 0.10),
+          width: on ? 1.4 : 1,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -210,17 +228,17 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         height: V3.h(38),
                         alignment: Alignment.center,
                         decoration:
-                            V3Claude.shell(radius: 19, pressed: pressed),
+                            _optSurface(on: false, pressed: pressed, radius: 19),
                         child: Icon(Icons.remove_rounded,
                             size: 18, color: V3.ink),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: V3GlassBox(
+                      child: Container(
                         height: V3.h(38),
                         alignment: Alignment.center,
-                        decoration: V3Claude.row(radius: 19),
+                        decoration: _optSurface(on: false, radius: 19),
                         child: Text(_sizeLabel,
                             style: V3.ui(13, FontWeight.w700, V3.cyan)),
                       ),
@@ -236,7 +254,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         height: V3.h(38),
                         alignment: Alignment.center,
                         decoration:
-                            V3Claude.shell(radius: 19, pressed: pressed),
+                            _optSurface(on: false, pressed: pressed, radius: 19),
                         child: Icon(Icons.add_rounded,
                             size: 18, color: V3.ink),
                       ),
@@ -254,11 +272,11 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           onTap: () => AppState.setVerseWeight(_weights[i].$2),
                           builder: (pressed) {
                             final on = _weights[i].$2 == _currentWeight;
-                            return V3GlassBox(
-                              height: V3.h(32),
+                            return Container(
+                              height: V3.h(34),
                               alignment: Alignment.center,
-                              decoration: V3Claude.shell(
-                                  radius: 16, on: on, pressed: pressed),
+                              decoration: _optSurface(
+                                  on: on, pressed: pressed, radius: 16),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(_weights[i].$1,
@@ -271,7 +289,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           },
                         ),
                       ),
-                      if (i != _weights.length - 1) const SizedBox(width: 6),
+                      if (i != _weights.length - 1) const SizedBox(width: 8),
                     ],
                   ]),
                   const SizedBox(height: 10),
@@ -333,29 +351,24 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       itemBuilder: (_, i) {
                         final bg = AppState.backgrounds[i];
                         final on = bg.id == AppState.bgId.value;
+                        // عرض طبيعي حسب النص، مش ٧٢ ثابت: الأسماء كانت
+                        // بتتقص جوه الشيب (ماركو ٢١/١٢).
                         return V3Pressable(
                           radius: 14,
                           onTap: () => AppState.setBg(bg.id),
-                          builder: (pressed) => V3GlassBox(
-                            width: 72,
+                          builder: (pressed) => Container(
+                            height: V3.h(38),
                             alignment: Alignment.center,
-                            decoration: V3Claude.shell(
-                                radius: 14, on: on, pressed: pressed),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                                child: Text(bg.label,
-                                    maxLines: 1,
-                                    style: V3.ui(
-                                        11,
-                                        on
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        on ? V3.cyan : V3.ink2)),
-                              ),
-                            ),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: _optSurface(
+                                on: on, pressed: pressed, radius: 14),
+                            child: Text(bg.label,
+                                maxLines: 1,
+                                style: V3.ui(
+                                    11.5,
+                                    on ? FontWeight.w700 : FontWeight.w500,
+                                    on ? V3.cyan : V3.ink2)),
                           ),
                         );
                       },
@@ -397,7 +410,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           onTap: onTap,
           builder: (pressed) => V3GlassBox(
             height: V3.h(62),
-            decoration: V3Claude.shell(radius: 16, pressed: pressed),
+            decoration: _optSurface(on: false, pressed: pressed, radius: 16),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 18, color: V3.ink2),
               const SizedBox(height: 4),
@@ -418,7 +431,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
       onTap: has ? _openCommentary : null,
       builder: (pressed) => V3GlassBox(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: V3Claude.shell(radius: 18, pressed: pressed),
+        decoration: _optSurface(on: false, pressed: pressed, radius: 18),
         child: Row(children: [
           Icon(Icons.menu_book_outlined,
               size: 20, color: has ? V3.cyan : Colors.white24),
@@ -457,14 +470,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
       builder: (pressed) => Container(
         height: V3.h(42),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: on
-              ? V3.cyan.withValues(alpha: 0.12)
-              : pressed
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.transparent,
-        ),
+        decoration: _optSurface(on: on, pressed: pressed, radius: 12),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(
