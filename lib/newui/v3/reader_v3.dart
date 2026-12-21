@@ -192,6 +192,18 @@ class V3Reader extends StatelessWidget {
   }
 
   /// خلفية الآية: التلوين المحفوظ، أو الآية المختارة، أو الآية الشغالة في الصوت.
+  /// سطح مسطح لكل أزرار المشغل والقارئ: مفيش زجاج ولا لمعة ولا حافة بيضا
+  /// (ماركو ٢١/١٢). الحالة النشطة بتتعلّم بالسماوي بس.
+  BoxDecoration _flat({double radius = 14, bool on = false, bool pressed = false}) =>
+      BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        color: on
+            ? V3.cyan.withValues(alpha: 0.12)
+            : pressed
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.transparent,
+      );
+
   Color _tileTint(int v) {
     if (selectedVerse == v) return V3.cyan.withValues(alpha: 0.16);
     if (allVersesActive) return V3.cyan.withValues(alpha: 0.10);
@@ -210,6 +222,28 @@ class V3Reader extends StatelessWidget {
     return Colors.transparent;
   }
 
+  /// رقم إصحاح في شريط الأصحاحات: مسطح تمامًا — مفيش زجاج ولا لمعة ولا
+  /// حافة بيضا (ماركو ٢١/١٢). المختار بس سماوي.
+  Widget _chapterChip(int n, bool on) => V3Pressable(
+        radius: 17,
+        onTap: onChapter == null ? null : () => onChapter!(n),
+        builder: (pressed) => Container(
+          width: V3.h(34),
+          height: V3.h(34),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on
+                ? V3.cyan.withValues(alpha: 0.12)
+                : pressed
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.transparent,
+          ),
+          child: Text(isolateDigits('$n'),
+              style: V3.ui(11.5, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+        ),
+      );
+
   /// زرار صغير في شريط الآية: أيقونة ١٣ ونص ١١ في مساحة ضيقة.
   Widget _barBtn(String label, IconData icon, VoidCallback? onTap) => Expanded(
         child: V3Pressable(
@@ -218,7 +252,7 @@ class V3Reader extends StatelessWidget {
           builder: (pressed) => V3GlassBox(
             height: V3.h(32),
             margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: V3Claude.shell(radius: 14, pressed: pressed),
+            decoration: _flat(radius: 14, pressed: pressed),
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -264,7 +298,7 @@ class V3Reader extends StatelessWidget {
         builder: (pressed) => V3GlassBox(
           width: 36,
           height: V3.h(36),
-          decoration: V3Claude.shell(radius: 18, pressed: pressed),
+          decoration: _flat(radius: 18, pressed: pressed),
           child: Icon(icon,
               size: 18,
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
@@ -284,11 +318,27 @@ class V3Reader extends StatelessWidget {
           _transportBtn(Icons.chevron_left_rounded, 'إصحاح',
               hasPrevChapter ? onPrevChapter : null),
           _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse),
-          V3ClaudeRound(
-              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              size: 48,
-              on: playing,
-              onTap: onListen),
+          V3Pressable(
+            radius: 24,
+            onTap: onListen,
+            builder: (pressed) => Container(
+              width: V3.h(48),
+              height: V3.h(48),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: playing
+                    ? V3.cyan.withValues(alpha: 0.12)
+                    : pressed
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.transparent,
+              ),
+              child: Icon(
+                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: V3.h(48) * 0.5,
+                  color: playing ? V3.cyan : V3.ink),
+            ),
+          ),
           _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse),
           _transportBtn(Icons.chevron_right_rounded, 'إصحاح',
               hasNextChapter ? onNextChapter : null),
@@ -304,7 +354,7 @@ class V3Reader extends StatelessWidget {
         builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: V3Claude.shell(radius: 14, pressed: pressed),
+          decoration: _flat(radius: 14, pressed: pressed),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.ink2),
             const SizedBox(width: 4),
@@ -351,7 +401,7 @@ class V3Reader extends StatelessWidget {
               height: V3.h(28),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration:
-                  V3Claude.shell(radius: 14, on: offline, pressed: pressed),
+                  _flat(radius: 14, on: offline, pressed: pressed),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(
                     dl != null
@@ -385,7 +435,7 @@ class V3Reader extends StatelessWidget {
         builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: V3Claude.shell(radius: 14, pressed: pressed),
+          decoration: _flat(radius: 14, pressed: pressed),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.tune_rounded, size: 14, color: V3.ink2),
             const SizedBox(width: 4),
@@ -418,12 +468,14 @@ class V3Reader extends StatelessWidget {
                     // إن الكارت أغمق شوية والنص أبيض بولد — مفيش سماوي ولا
                     // جلو ولا نص سماوي (ماركو ٢٠/١٢: «شيل الخرا ده»).
                     return V3GlassBox(
-                      decoration: V3Claude.shell(radius: 15, pressed: pressed),
+                      decoration: _flat(radius: 15, pressed: pressed),
                       child: Container(
                       padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
                       decoration: BoxDecoration(
+                        // المختار: سماوي بس — تعبئة خفيفة ونص سماوي،
+                        // من غير زجاج ولا إطار (ماركو ٢١/١٢).
                         color: sel
-                            ? Colors.black.withValues(alpha: 0.34)
+                            ? V3.cyan.withValues(alpha: 0.10)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(15),
                       ),
@@ -441,7 +493,7 @@ class V3Reader extends StatelessWidget {
                                 style: V3.ui(
                                     11,
                                     sel ? FontWeight.w700 : FontWeight.w500,
-                                    sel ? V3.ink : V3.ink2)),
+                                    sel ? V3.cyan : V3.ink2)),
                           ),
                         ),
                       ]),
@@ -467,11 +519,27 @@ class V3Reader extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
           decoration: V3Claude.row(radius: 18),
           child: Row(children: [
-            V3ClaudeRound(
-                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                size: 34,
-                on: playing,
-                onTap: onListen),
+            V3Pressable(
+              radius: 17,
+              onTap: onListen,
+              builder: (pressed) => Container(
+                width: V3.h(34),
+                height: V3.h(34),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: playing
+                      ? V3.cyan.withValues(alpha: 0.12)
+                      : pressed
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.transparent,
+                ),
+                child: Icon(
+                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: V3.h(34) * 0.52,
+                    color: playing ? V3.cyan : V3.ink),
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
               // العنوان يبان كامل: بيتصغّر بدل ما يتقص بـ«...»
@@ -497,7 +565,7 @@ class V3Reader extends StatelessWidget {
               builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(26),
-                decoration: V3Claude.shell(radius: 13, pressed: pressed),
+                decoration: _flat(radius: 13, pressed: pressed),
                 child: Icon(Icons.keyboard_arrow_up_rounded,
                     size: 16, color: V3.ink2),
               ),
@@ -528,7 +596,7 @@ class V3Reader extends StatelessWidget {
               builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(24),
-                decoration: V3Claude.shell(radius: 12, pressed: pressed),
+                decoration: _flat(radius: 12, pressed: pressed),
                 child: Icon(Icons.keyboard_arrow_down_rounded,
                     size: 15, color: V3.ink2),
               ),
@@ -702,7 +770,7 @@ class V3Reader extends StatelessWidget {
                   builder: (pressed) => V3GlassBox(
                     height: V3.h(44),
                     margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: V3Claude.shell(radius: 14, pressed: pressed),
+                    decoration: _flat(radius: 14, pressed: pressed),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -726,9 +794,7 @@ class V3Reader extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: chapters,
               separatorBuilder: (_, __) => const SizedBox(width: 7),
-              itemBuilder: (_, i) => V3SelectChip('${i + 1}',
-                  on: i + 1 == chapter,
-                  onTap: onChapter == null ? null : () => onChapter!(i + 1)),
+              itemBuilder: (_, i) => _chapterChip(i + 1, i + 1 == chapter),
             ),
           ),
           const SizedBox(height: 14),
