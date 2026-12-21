@@ -212,31 +212,31 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
 /// أيقونة لكل صوت محيط — كل صوت له أيقونة مختلفة، بنفس العائلة والوزن.
 /// تلاتة منهم مرسومين فيكتور (عصفور، نهر، بحيرة) عشان يتفرّقوا من أول نظرة
 /// ومجموعة Material مفيش فيها بديل واضح ليهم.
-/// أيقونات الأصوات مملّية (filled) زي Quranify — ماركو ٢١/١٢: الخطية كانت
-/// بتبان رخيصة جانبهم. نفس الأيقونة لكل صوت، والمختار بيتلوّن سماوي.
+/// أيقونات الأصوات: مملّية ومطابقة لأيقونات Quranify (ماركو ٢٢/١٢).
+/// كلها من Material Icons، ما عدا العصافير: مفيش عصفور مليان في Material،
+/// فحمامة Font Awesome Free Solid.
+Widget ambientGlyph(String id, {required double size, required Color color}) =>
+    id == 'birds'
+        ? FaIcon(FontAwesomeIcons.dove, size: size, color: color)
+        : Icon(ambientIcon(id), size: size, color: color);
+
 IconData ambientIcon(String id) => switch (id) {
       'none' => Icons.do_not_disturb_on,
       'rain' => Icons.water_drop,
       'rain_after' => Icons.grass,
-      'storm' => Icons.thunderstorm,
-      'thunder' => Icons.bolt,
-      'wind' => Icons.cyclone,
-      'stream' => Icons.water,
+      'storm' => Icons.storm,
+      'thunder' => Icons.thunderstorm,
+      'wind' => Icons.air,
+      'stream' => Icons.water_drop,
       'lake' => Icons.opacity,
       'forest' => Icons.forest,
-      'crickets' => Icons.bug_report,
+      'crickets' => Icons.bedtime,
       'night' => Icons.nightlight_round,
       'fire' => Icons.local_fire_department,
-      'sea' => Icons.tsunami,
+      'sea' => Icons.waves,
       'train' => Icons.train,
       _ => Icons.graphic_eq,
     };
-
-Widget ambientGlyph(String id, {required double size, required Color color}) =>
-    // العصافير: حمامة مليانة من Font Awesome Free Solid (مش رسمة بإيدينا).
-    id == 'birds'
-        ? FaIcon(FontAwesomeIcons.dove, size: size, color: color)
-        : Icon(ambientIcon(id), size: size, color: color);
 
 Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
     nxShowSettingsSheet(
