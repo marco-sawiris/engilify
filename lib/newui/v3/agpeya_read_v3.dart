@@ -598,7 +598,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       alignment: Alignment.center,
                       decoration: V3Claude.shell(radius: 18, pressed: p),
                       child: Icon(Icons.chevron_left_rounded,
-                          size: 22, color: V3.ink),
+                          size: 22, color: V3.cyan),
                     ),
                   ),
                   const Spacer(),

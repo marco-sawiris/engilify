@@ -18,8 +18,13 @@ class _MangaliaBlock extends StatelessWidget {
       // ماركو ١٩/١٢: البلوكات تبقى أصغر شوية — نفس التقسيمة، ارتفاع أقصر.
       height: V3.h(116),
       padding: EdgeInsets.fromLTRB(V3.h(11), V3.h(10), V3.h(11), V3.h(10)),
-      // بلوك مسطّح مش كارت زجاج (ماركو ٢١/١٢).
-      decoration: V3Claude.row(radius: 18, pressed: pressed),
+      // كل خلية زرار واضح: سطح مسطح خفيف (أبيض ٧٪) وحافة رفيعة تفصلها عن
+      // اللي جنبها (ماركو ٢١/١٢). مفيش زجاج.
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        color: Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         V3BareIcon(
           box: 30,

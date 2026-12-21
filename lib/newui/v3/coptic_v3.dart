@@ -28,14 +28,14 @@ class V3Synaxarium extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: v3Stagger([
                   Row(children: [
-                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.cyan),
                     const Spacer(),
                     V3PillHead(
                       title: 'السنكسار',
                       sub: datePill.isEmpty ? null : western(datePill),
                     ),
                     const Spacer(),
-                    Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.search_rounded, size: 21, color: V3.cyan),
                   ]),
                   const SizedBox(height: 14),
                   if (memorials.isNotEmpty)
@@ -132,7 +132,7 @@ class V3Commentary extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: v3Stagger([
                   Row(children: [
-                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.cyan),
                     const Spacer(),
                     V3PillHead(title: 'التفسير', sub: western(ref)),
                     const Spacer(),

@@ -391,7 +391,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                       alignment: Alignment.center,
                       decoration: V3Claude.shell(radius: 18, pressed: p),
                       child: Icon(Icons.chevron_left_rounded,
-                          size: 22, color: V3.ink),
+                          size: 22, color: V3.cyan),
                     ),
                   ),
                   const Spacer(),

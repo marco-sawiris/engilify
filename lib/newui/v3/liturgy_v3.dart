@@ -25,7 +25,7 @@ class V3Liturgy extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
-                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.cyan),
                     const Spacer(),
                     V3PillHead(
                       title: western(title),
@@ -34,7 +34,7 @@ class V3Liturgy extends StatelessWidget {
                           : arCount(parts.length, 'جزء واحد', 'جزءان', 'أجزاء', 'جزء'),
                     ),
                     const Spacer(),
-                    Icon(Icons.search_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.search_rounded, size: 21, color: V3.cyan),
                   ]),
                   const SizedBox(height: 14),
                   V3GlassBox(

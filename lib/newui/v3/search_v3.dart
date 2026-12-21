@@ -29,7 +29,7 @@ class V3Search extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: [
                   Row(children: [
-                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.ink2),
+                    Icon(Icons.chevron_left_rounded, size: 26, color: V3.cyan),
                     const Spacer(),
                     V3PillHead(
                       title: 'البحث',
@@ -38,9 +38,9 @@ class V3Search extends StatelessWidget {
                           : arCount(total, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة'),
                     ),
                     const Spacer(),
-                    Icon(Icons.tune_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.tune_rounded, size: 21, color: V3.cyan),
                     const SizedBox(width: 12),
-                    Icon(Icons.history_rounded, size: 21, color: V3.ink2),
+                    Icon(Icons.history_rounded, size: 21, color: V3.cyan),
                   ]),
                   const SizedBox(height: 12),
                   // خانة البحث بشكل كلود، بحافة سماوية لأنها في حالة كتابة
