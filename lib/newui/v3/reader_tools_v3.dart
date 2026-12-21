@@ -617,9 +617,12 @@ class _BgTabsState extends State<_BgTabs> {
             _bgGrid(widget.grads, widget.sel),
           ],
         ]
+        else if (i == 2)
+          // تاب الفيديو: شبكة واحدة متصلة، ٤ في السطر، مربعات ١:١، من غير
+          // عناوين مجموعات (ماركو ٢١/١٢: «٤ في الصف وكلهم تحت بعض»).
+          _bgGridFill(_bgVideosFlat(widget.videos), widget.sel, perRow: 4)
         else
-          // تاب الفيديو: مربعات ١:١ تلاتة في السطر ومتراصة (ماركو ٢١/١٢).
-          ..._bgSceneBlocks(list, widget.sel, fill: i == 2),
+          ..._bgSceneBlocks(list, widget.sel),
       ],
     );
   }
@@ -698,6 +701,26 @@ Widget _bgSceneHead(String title) => Padding(
         child: Text(title, style: V3.ui(15.5, FontWeight.w700, V3.ink2)),
       ),
     );
+
+/// كل الفيديوهات في قايمة واحدة: نفس ترتيب المجموعات القديم (مجموعة
+/// بمجموعة، وجوه كل مجموعة بالترتيب اللي ماركو رتّبه)، بس من غير أي
+/// فواصل أو عناوين (ماركو ٢١/١٢).
+List<BgTheme> _bgVideosFlat(List<BgTheme> list) {
+  final groupIndex = {
+    for (var i = 0; i < _bgSceneOrder.length; i++) _bgSceneOrder[i][0]: i
+  };
+  final out = [...list];
+  out.sort((a, b) {
+    final ga = groupIndex[a.group.isEmpty ? '' : a.group] ?? 999;
+    final gb = groupIndex[b.group.isEmpty ? '' : b.group] ?? 999;
+    if (ga != gb) return ga.compareTo(gb);
+    final ra = _bgRank(a);
+    final rb = _bgRank(b);
+    if (ra != rb) return ra.compareTo(rb);
+    return a.label.compareTo(b.label);
+  });
+  return out;
+}
 
 /// شبكة مربّعة: ٣ في السطر بمقاس واحد لكل الخانات (١:١)، والصف الناقص
 /// بيتحاذى لبداية السطر بدل ما يتوسّط ويسيب فراغ في النص (ماركو ٢١/١٢).
