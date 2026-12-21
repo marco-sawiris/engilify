@@ -213,16 +213,21 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
 /// تلاتة منهم مرسومين فيكتور (عصفور، نهر، بحيرة) عشان يتفرّقوا من أول نظرة
 /// ومجموعة Material مفيش فيها بديل واضح ليهم.
 /// أيقونات الأصوات: مملّية ومطابقة لأيقونات Quranify (ماركو ٢٢/١٢).
-/// كلها من Material Icons، ما عدا العصافير: مفيش عصفور مليان في Material،
-/// فحمامة Font Awesome Free Solid.
-Widget ambientGlyph(String id, {required double size, required Color color}) =>
-    id == 'birds'
-        ? FaIcon(FontAwesomeIcons.dove, size: size, color: color)
-        : Icon(ambientIcon(id), size: size, color: color);
+/// Material Icons في الأساس، وثلاثة من Font Awesome Free Solid حيث مفيش
+/// مقابل في Material: سحابة بمطر، حمامة، نجمة.
+Widget ambientGlyph(String id, {required double size, required Color color}) {
+  final fa = switch (id) {
+    'rain' => FontAwesomeIcons.cloudRain,
+    'birds' => FontAwesomeIcons.dove,
+    'night' => FontAwesomeIcons.solidStar,
+    _ => null,
+  };
+  if (fa != null) return FaIcon(fa, size: size, color: color);
+  return Icon(ambientIcon(id), size: size, color: color);
+}
 
 IconData ambientIcon(String id) => switch (id) {
       'none' => Icons.do_not_disturb_on,
-      'rain' => Icons.water_drop,
       'rain_after' => Icons.grass,
       'storm' => Icons.storm,
       'thunder' => Icons.thunderstorm,
@@ -231,7 +236,6 @@ IconData ambientIcon(String id) => switch (id) {
       'lake' => Icons.opacity,
       'forest' => Icons.forest,
       'crickets' => Icons.bedtime,
-      'night' => Icons.nightlight_round,
       'fire' => Icons.local_fire_department,
       'sea' => Icons.waves,
       'train' => Icons.train,
