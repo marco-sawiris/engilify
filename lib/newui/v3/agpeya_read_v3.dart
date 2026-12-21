@@ -18,6 +18,7 @@ import '../../audio.dart';
 import 'font_sheet_v3.dart';
 import 'reader_tools_v3.dart';
 import 'kyrie_v3.dart';
+import 'player_bar_v3.dart';
 import 'v3.dart';
 
 /// قراءة ساعة من الأجبية في الشكل الجديد: فهرس أجزاء الساعة فوق (كل مزمور
@@ -780,157 +781,46 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           ),
                         ),
             ),
-            // شريط الصوت: تشغيل الساعة من جوه القراءة، والصفحة بتمشي مع الصوت.
-            // بإطار واضح زي مشغل قارئ الإنجيل (ماركو ٢١/١٢).
+            // شريط الصوت: نفس مكوّن مشغل قارئ الإنجيل بالظبط
+            // (`V3PlayerBar`) — مفيش نسخة تانية من الشريط، والأسهم هنا
+            // بتنقل بين المزامير/الأجزاء بدل الإصحاح والآية (ماركو ٢١/١٢).
             if (_audioOn && !_loading && total > 0)
-              Padding(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(6)),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16), width: 1),
-                  ),
-                  child: AnimatedBuilder(
-                  animation: Listenable.merge(
-                      [_p.position, _p.playing, _p.duration, _p.entryId]),
-                  builder: (context, _) {
-                    final mine = _mine;
-                    final playing = mine && _p.playing.value;
-                    final pos = mine ? _p.position.value : Duration.zero;
-                    final dur = mine ? _p.duration.value : Duration.zero;
-                    final prog = dur.inMilliseconds == 0
-                        ? 0.0
-                        : (pos.inMilliseconds / dur.inMilliseconds)
-                            .clamp(0.0, 1.0);
-                    return Row(children: [
-                      V3Pressable(
-                        onTap: _playPause,
-                        builder: (pressed) => V3GlassBox(
-                          width: 40,
-                          height: V3.h(40),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: playing
-                                ? V3.cyan.withValues(alpha: 0.16)
-                                : pressed
-                                    ? Colors.white.withValues(alpha: 0.12)
-                                    : Colors.white.withValues(alpha: 0.07),
-                            border: Border.all(
-                                color: playing
-                                    ? V3.cyan
-                                    : Colors.white.withValues(alpha: 0.14),
-                                width: 1),
-                          ),
-                          child: Icon(
-                              playing
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 22,
-                              color: playing ? V3.cyan : V3.ink),
-                        ),
-                      ),
-                      // تنزيل الساعة أوفلاين (نفس سلوك زرار القارئ).
-                      if (_url != null && OfflineStore.allowed(_url!))
-                        ValueListenableBuilder<double?>(
-                          valueListenable: OfflineStore.progressOf(_url!),
-                          builder: (context, dl, _) => Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: V3Pressable(
-                              onTap: _toggleDownload,
-                              builder: (pressed) => V3GlassBox(
-                                height: V3.h(34),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(17),
-                                  color: _offline == true
-                                      ? V3.cyan.withValues(alpha: 0.16)
-                                      : pressed
-                                          ? Colors.white
-                                              .withValues(alpha: 0.12)
-                                          : Colors.white
-                                              .withValues(alpha: 0.07),
-                                  border: Border.all(
-                                      color: _offline == true
-                                          ? V3.cyan
-                                          : Colors.white
-                                              .withValues(alpha: 0.14),
-                                      width: 1),
-                                ),
-                                child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                          dl != null
-                                              ? Icons.downloading_rounded
-                                              : (_offline == true
-                                                  ? Icons.download_done_rounded
-                                                  : Icons.download_rounded),
-                                          size: 16,
-                                          color: _offline == true
-                                              ? V3.cyan
-                                              : V3.ink2),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                          dl != null
-                                              ? '${(dl * 100).round()}%'
-                                              : (_offline == true
-                                                  ? 'محمّل'
-                                                  : 'تحميل'),
-                                          style: V3.ui(
-                                              11,
-                                              FontWeight.w700,
-                                              _offline == true
-                                                  ? V3.cyan
-                                                  : V3.ink2)),
-                                    ]),
-                              ),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                                playing
-                                    ? 'بيتقرأ: ${_short(_sections[_i])}'
-                                    : 'اسمع الساعة والصفحة بتمشي مع الصوت',
-                                maxLines: playing ? 1 : 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: V3.ui(11,
-                                    playing ? FontWeight.w700 : FontWeight.w500,
-                                    playing ? V3.cyan : V3.ink3)),
-                            const SizedBox(height: 5),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(2),
-                              child: LinearProgressIndicator(
-                                value: prog,
-                                minHeight: 3,
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.10),
-                                valueColor:
-                                    const AlwaysStoppedAnimation(V3.cyan),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (dur.inMilliseconds > 0) ...[
-                        const SizedBox(width: 8),
-                        Text(ltr('${_mmss(pos)} / ${_mmss(dur)}'),
-                            style: V3.ui(10.5, FontWeight.w600, V3.ink3)),
-                      ],
-                    ]);
-                  },
-                  ),
-                ),
+              AnimatedBuilder(
+                animation: Listenable.merge(
+                    [_p.position, _p.playing, _p.duration, _p.entryId]),
+                builder: (context, _) {
+                  final mine = _mine;
+                  final playing = mine && _p.playing.value;
+                  final dur = _p.duration.value;
+                  final pos = mine ? _p.position.value : Duration.zero;
+                  final prog = dur.inMilliseconds > 0
+                      ? (pos.inMilliseconds / dur.inMilliseconds)
+                          .clamp(0.0, 1.0)
+                      : 0.0;
+                  return V3PlayerBar(
+                    playing: playing,
+                    onListen: _playPause,
+                    statusText: playing
+                        ? 'بيتقرأ: ${_short(_sections[_i])}'
+                        : 'اسمع الساعة والصفحة بتمشي مع الصوت',
+                    progress: prog,
+                    nowPos: dur.inMilliseconds > 0 ? _mmss(pos) : '',
+                    totalPos: dur.inMilliseconds > 0 ? _mmss(dur) : '',
+                    onSeek: (f) => _p.seekTo(Duration(
+                        milliseconds: (f * dur.inMilliseconds).round())),
+                    onDownload: _toggleDownload,
+                    downloadProgress: _p.downloading.value,
+                    offline: _offline == true,
+                    prevLabel: 'السابق',
+                    nextLabel: 'التالي',
+                    hasPrev: _i > 0,
+                    hasNext: _i + 1 < total,
+                    onPrev: () => _goTo(_i - 1),
+                    onNext: () => _goTo(_i + 1),
+                  );
+                },
               ),
+
             // شريط التحديد: بيظهر بالضغط المطوّل على سطر (زي شريط الآية في
             // قارئ الإنجيل).
             if (_sel != null)
