@@ -8,6 +8,7 @@ import '../../app_state.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/local_content.dart';
 import '../../content/models.dart' show ContentSection;
+import '../../content/registry.dart';
 import '../../content/agpeya_sentences.dart'
     show AgpeyaSentenceBlocks, agpeyaSentences;
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
@@ -28,7 +29,8 @@ class V3AgpeyaReadPage extends StatefulWidget {
       required this.entryId,
       required this.title,
       this.startSection = 0,
-      this.moduleId = ''});
+      this.moduleId = '',
+      this.autoplay = false});
 
   final String entryId;
   final String title;
@@ -38,6 +40,10 @@ class V3AgpeyaReadPage extends StatefulWidget {
 
   /// بند البداية (مثلًا المستخدم دوس على صف «المزمور ٥٠» في شاشة الأجبية).
   final int startSection;
+
+  /// يبدأ الصوت لوحده أول ما الصفحة تفتح — بيتحدد لما التطبيق ينقل
+  /// للي بعدها لوحده بعد ما التسجيل يخلص.
+  final bool autoplay;
 
   @override
   State<V3AgpeyaReadPage> createState() => _V3AgpeyaReadPageState();
@@ -302,7 +308,23 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     super.initState();
     _p.position.addListener(_onPlayer);
     _p.playing.addListener(_onPlayer);
+    _p.finished.addListener(_onFinished);
     _load();
+  }
+
+  /// تسجيل الساعة خلص: ننقل للساعة اللي بعدها ونكمّل لوحدنا لحد آخر
+  /// الصلاة (ماركو ٢١/١٢: «لما المزمور يخلص صوت، ينتقل أوتوماتيك
+  /// للمزمور اللي بعده — ويكمّل لنهاية الصلاة»).
+  void _onFinished() {
+    if (!mounted || !_audioOn) return;
+    if (_p.entryId.value != widget.entryId) return;
+    final entries = ContentRegistry.byId('agpeya').entries;
+    final at = entries.indexWhere((e) => e.id == widget.entryId);
+    if (at < 0 || at + 1 >= entries.length) return; // آخر الصلاة: نقف هنا.
+    final next = entries[at + 1];
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => V3AgpeyaReadPage(
+            entryId: next.id, title: next.title, autoplay: true)));
   }
 
   void _saveScroll() {
@@ -315,6 +337,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     _saveScroll();
     _p.position.removeListener(_onPlayer);
     _p.playing.removeListener(_onPlayer);
+    _p.finished.removeListener(_onFinished);
     _scroll.dispose();
     _indexScroll.dispose();
     super.dispose();
@@ -352,6 +375,10 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           _scroll.jumpTo(off.clamp(0.0, _scroll.position.maxScrollExtent));
         }
       });
+    }
+    // وصلنا هنا من الانتقال الأوتوماتيك بعد ما اللي قبلها خلص: نكمّل صوت.
+    if (widget.autoplay && _audioOn && mounted) {
+      await _playPause();
     }
   }
 

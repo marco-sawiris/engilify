@@ -41,6 +41,10 @@ class AgpeyaPlayer {
   /// الساعات المتخزّنة على الجهاز (جاهز أوفلاين).
   final ValueNotifier<Set<String>> localLinks = ValueNotifier(<String>{});
 
+  /// عدّاد بيزيد كل ما تسجيل ساعة يخلص — شاشة القراءة بتسمعه وتنقل
+  /// للساعة اللي بعدها وتكمّل لوحدها (ماركو ٢١/١٢: «يكمّل لنهاية الصلاة»).
+  final ValueNotifier<int> finished = ValueNotifier<int>(0);
+
   /// الساعة اللي بتتشغّل بث مباشر دلوقتي (من غير تحميل).
   final ValueNotifier<String?> streamingLink = ValueNotifier(null);
 
@@ -131,6 +135,7 @@ class AgpeyaPlayer {
         _lastSaved = 0;
         AppState.prefs.setInt(_posKey(e), 0);
       }
+      finished.value = finished.value + 1;
     });
   }
 
