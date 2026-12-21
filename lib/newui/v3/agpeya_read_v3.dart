@@ -68,6 +68,19 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// الأجبية بس هي اللي ليها تسجيل؛ الإبصلمودية/الخولاجي محتوى محلي.
   bool get _audioOn => widget.moduleId.isEmpty;
 
+  /// الساعة دي هي اللي المشغل شغال عليها؟
+  ///
+  /// `AgpeyaPlayer.isThis` بتقارن الـentryId بالحرف، وده بيفشل لو التشغيل بدأ
+  /// من مكان تاني (قايمة الأجبية أو صفحة المشغل) بـentryId مختلف للجزء
+  /// نفسه — وساعتها الشاشة كانت مابتعرفش إن الصوت بتاعها، فمافيش تقدم
+  /// تلقائي مع إن الصوت شغال (شكوى ماركو ٢١/١٢). بنسامح كمان لو الرابط
+  /// اللي في المشغل هو نفسه رابط الساعة والقارئ الحاليين.
+  bool get _mine {
+    if (_p.isThis(widget.entryId)) return true;
+    final u = _p.url.value;
+    return u != null && _url != null && u == _url;
+  }
+
   AgpeyaPlayer get _p => AgpeyaPlayer.instance;
 
   String get _reader {
@@ -85,7 +98,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     // بدل ما نرمي الخريطة كلها ونرجع للتقدير.
     // ١) توقيتات مقاسة للجمل مربوطة بالتسجيل الشغال: بناخد بداية أول جملة
     //    في كل جزء، فالتظليل يمشي على التسجيل الحقيقي.
-    final url = _p.isThis(widget.entryId) ? (_p.url.value ?? '') : (_url ?? '');
+    final url = _mine ? (_p.url.value ?? '') : (_url ?? '');
     final blocks = AgpeyaTimings.blockStartsFor(widget.entryId, url);
     final offs = AgpeyaSentenceBlocks.of(_sections).sectionOffsets;
     if (blocks != null && offs.length == _sections.length && offs.isNotEmpty) {
@@ -136,19 +149,19 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       }
     }
     // ٢) مفيش قياسات: تقدير بالتناسب مع طول نص كل جزء (بيحتاج مدة التسجيل).
-    final dur = _p.isThis(widget.entryId) ? _p.duration.value.inMilliseconds : 0;
+    final dur = _mine ? _p.duration.value.inMilliseconds : 0;
     _starts = AgpeyaTimings.estimateStarts(
         [for (final s in _sections) s.paragraphs.join().length], dur);
   }
 
   /// الجزء المعروض هو نفسه اللي الصوت واقف فيه؟
   bool get _playingHere =>
-      _audioOn && _p.isThis(widget.entryId) && _p.playing.value;
+      _audioOn && _mine && _p.playing.value;
 
   /// الصوت بيتحرك → الشاشة تروح للجزء اللي الصوت واقف فيه.
   void _onPlayer() {
     if (!mounted || !_audioOn) return;
-    if (!_p.isThis(widget.entryId)) return;
+    if (!_mine) return;
     if (!_p.playing.value) {
       setState(() {}); // وقف الصوت: نشيل تظليل الجزء
       return;
@@ -174,7 +187,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// ده بالظبط (زي الدوس على آية في قارئ الإنجيل). ولو الساعة نفسها محمّلة
   /// والزرار دُوس عادي، بنكمّل من الجزء اللي على الشاشة مش من الموضع القديم.
   Future<void> _playPause({int? fromMs}) async {
-    final mine = _p.isThis(widget.entryId);
+    final mine = _mine;
     if (mine && _p.playing.value && fromMs == null) {
       await _p.audio.pause();
       return;
@@ -241,7 +254,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     final st = _starts;
     if (st != null && k >= 0 && k < st.length && st[k] > 0) return st[k];
     // المدة لسه مش معروفة (قبل أول تشغيل): التوقيت المقاس للبلوك مباشرة.
-    final url = _p.isThis(widget.entryId) ? (_p.url.value ?? '') : (_url ?? '');
+    final url = _mine ? (_p.url.value ?? '') : (_url ?? '');
     final measured = AgpeyaTimings.blockStartsFor(widget.entryId, url);
     if (measured != null && k >= 0 && k < measured.length && measured[k] >= 0) {
       return measured[k];
@@ -267,7 +280,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     for (var t = 0; t < 40; t++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       if (!mounted) return;
-      if (!_p.isThis(widget.entryId)) return;
+      if (!_mine) return;
       _syncStarts();
       final st = _starts;
       final dur = _p.duration.value.inMilliseconds;
@@ -385,7 +398,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     // الصوت يتبع الشاشة: لو ساعة الأجبية دي هي الشغالة، بننقل الصوت لبداية
     // الجزء الجديد ونكمّل. قبل كده كان بيوقف خالص، والتشغيل بعدها كان
     // بيرجع لأول الساعة (ماركو ٢١/١٢).
-    final mine = _p.isThis(widget.entryId);
+    final mine = _mine;
     if (!mine) {
       // صوت تاني شغال (ساعة تانية أو قارئ الإنجيل): يفضل يقف زي الأول.
       AgpeyaPlayer.instance.stopForOther();
@@ -746,7 +759,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   animation: Listenable.merge(
                       [_p.position, _p.playing, _p.duration, _p.entryId]),
                   builder: (context, _) {
-                    final mine = _p.isThis(widget.entryId);
+                    final mine = _mine;
                     final playing = mine && _p.playing.value;
                     final pos = mine ? _p.position.value : Duration.zero;
                     final dur = mine ? _p.duration.value : Duration.zero;
