@@ -344,41 +344,8 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       if (i != _inks.length - 1) const SizedBox(width: 8),
                     ],
                   ]),
-                  const SizedBox(height: 10),
-                  Text('الخلفية', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    height: V3.h(42),
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: AppState.backgrounds.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) {
-                        final bg = AppState.backgrounds[i];
-                        final on = bg.id == AppState.bgId.value;
-                        // عرض طبيعي حسب النص، مش ٧٢ ثابت: الأسماء كانت
-                        // بتتقص جوه الشيب (ماركو ٢١/١٢).
-                        return V3Pressable(
-                          radius: 14,
-                          onTap: () => AppState.setBg(bg.id),
-                          builder: (pressed) => Container(
-                            height: V3.h(38),
-                            alignment: Alignment.center,
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: _optSurface(
-                                on: on, pressed: pressed, radius: 14),
-                            child: Text(bg.label,
-                                maxLines: 1,
-                                style: V3.ui(
-                                    11.5,
-                                    on ? FontWeight.w700 : FontWeight.w500,
-                                    on ? V3.cyan : V3.ink2)),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  // قسم «الخلفية» اتشال من الشيت بالكامل (ماركو ٢١/١٢):
+                  // فيه أيقونة خلفية في الهيدر، فمش محتاجينه هنا.
                   if (widget.bookIndex >= 0) ...[
                     const SizedBox(height: 14),
                     Text('الأصحاح',
