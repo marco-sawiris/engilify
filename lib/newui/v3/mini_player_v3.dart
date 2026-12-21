@@ -9,6 +9,10 @@ import 'v3.dart';
 ///
 /// مسطّح مش زجاج (ماركو ٢١/١٢: «متخليش كل حاجة ازاز»): خط فاصل رفيع فوقه،
 /// من غير حافة بيضا ولا ظل.
+///
+/// الشريط نفسه شفاف تمامًا — مفيش تعبئة غامقة ولا سكريم تحته، فالخلفية
+/// (صورة/فيديو/لون) بتبان منه زي ما هي على كل الشاشات (ماركو ٢١/١٢:
+/// «عايزهم الاتنين شفافين زي بعض»).
 class V3MiniPlayer extends StatelessWidget {
   const V3MiniPlayer({super.key});
 
@@ -49,7 +53,7 @@ class V3MiniPlayer extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF070C16).withValues(alpha: 0.92),
+        color: Colors.transparent,
         border: Border(
           top: BorderSide(
               color: Colors.white.withValues(alpha: 0.09), width: 0.8),
