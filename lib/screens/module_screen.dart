@@ -559,7 +559,7 @@ class _EntryScreenState extends State<EntryScreen> {
     if (_hintShown || !mounted) return;
     _hintShown = true;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('الجزء ده مش موجود في التلاوة دي'), duration: Duration(seconds: 3)),
+      const SnackBar(content: Text('الجزء ده مش موجود في التسجيل ده'), duration: Duration(seconds: 3)),
     );
   }
 
@@ -1358,7 +1358,7 @@ class _EntryScreenState extends State<EntryScreen> {
                     Icon(Icons.info_outline_rounded, color: Color(0xFFFFD166), size: 18),
                     SizedBox(width: 8),
                     Expanded(
-                      child: Text('توقيت التلاوة دي تقريبي: مفيش قياسات للتسجيل ده، فالتنقل بين الأجزاء تقديري لحد ما يتقاس.',
+                      child: Text('توقيت التسجيل ده تقريبي: مفيش قياسات للتسجيل ده، فالتنقل بين الأجزاء تقديري لحد ما يتقاس.',
                           style: TextStyle(color: Color(0xFFFFE9AE), fontSize: 12.5, height: 1.5)),
                     ),
                   ]),
