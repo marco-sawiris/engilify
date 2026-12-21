@@ -47,6 +47,8 @@ void main() {
     final key = GlobalKey();
     await t.pumpWidget(RepaintBoundary(key: key, child: host(const V3SettingsPage())));
     for (var i = 0; i < 14; i++) { await t.pump(const Duration(milliseconds: 80)); }
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 1800)));
+    for (var i = 0; i < 6; i++) { await t.pump(const Duration(milliseconds: 80)); }
     await shoot(t, key, 'set-top.png');
     final lv = find.byType(Scrollable).first;
     await t.drag(lv, const Offset(0, -700));
@@ -66,6 +68,8 @@ void main() {
           child: host(V3ModulePage(
               module: ContentRegistry.modules.firstWhere((m) => m.id == id)))));
       for (var i = 0; i < 14; i++) { await t.pump(const Duration(milliseconds: 80)); }
+      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 1800)));
+      for (var i = 0; i < 6; i++) { await t.pump(const Duration(milliseconds: 80)); }
       await shoot(t, key, 'mod-$id.png');
     });
   }

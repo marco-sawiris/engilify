@@ -603,14 +603,21 @@ class V3Reader extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Expanded(
-              child: RichText(
+              // نص قابل للتحديد والنسخ (ماركو ٢١/١٢). اختيار بالضغط
+              // المطوّل بيفتح شريط الآية (تلوين/تفسير/نسخ/مشاركة).
+              child: SelectableText(
+                tidyPunct(verses[v - 1]),
                 textDirection: TextDirection.rtl,
                 // من غير justify: مفيش فراغات واسعة بين الكلمات.
                 textAlign: TextAlign.start,
-                text: TextSpan(
-                  style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
-                  text: tidyPunct(verses[v - 1]),
-                ),
+                onTap: onVerseTap == null ? null : () => onVerseTap!(v),
+                onSelectionChanged: (sel, cause) {
+                  if (cause == SelectionChangedCause.longPress &&
+                      !sel.isCollapsed) {
+                    onVerseLongPress?.call(v);
+                  }
+                },
+                style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
               ),
             ),
           ],

@@ -9,8 +9,6 @@ import '../../content/agpeya_content.dart';
 import '../../content/local_content.dart';
 import '../../content/models.dart' show ContentSection;
 import '../../content/registry.dart';
-import '../../content/agpeya_sentences.dart'
-    show AgpeyaSentenceBlocks, agpeyaSentences;
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../offline.dart';
 import '../../agpeya_player.dart';
@@ -67,10 +65,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// مفتاح موضع القراءة (الساعة + السكرول) — بترجع لنفس المكان.
   String get _posKey => 'agpeya_read_${widget.moduleId}_${widget.entryId}';
 
-  /// بدايات الأجزاء بالميلي ثانية: توقيتات مقاسة للساعة لو موجودة، وإلا
-  /// تقدير بالتناسب مع طول نص كل جزء (بيتحسب أول ما تبقى مدة التسجيل معروفة).
-  List<int>? _starts;
-
   /// الأجبية بس هي اللي ليها تسجيل؛ الإبصلمودية/الخولاجي محتوى محلي.
   bool get _audioOn => widget.moduleId.isEmpty;
 
@@ -97,88 +91,13 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
 
   String? get _url => agpeyaUrlFor(_reader, widget.entryId);
 
-  void _syncStarts() {
-    if (!_audioOn || _sections.isEmpty) return;
-    // (المنطق تحت) التوقيتات المقاسة للجمل: بداية كل جزء = بداية أول جملة فيه،
-    // والجمل اللي توقيتها ناقص (-1) بتتملى من الجيران بالتناسب مع طول النص،
-    // بدل ما نرمي الخريطة كلها ونرجع للتقدير.
-    // ١) توقيتات مقاسة للجمل مربوطة بالتسجيل الشغال: بناخد بداية أول جملة
-    //    في كل جزء، فالتظليل يمشي على التسجيل الحقيقي.
-    final url = _mine ? (_p.url.value ?? '') : (_url ?? '');
-    final blocks = AgpeyaTimings.blockStartsFor(widget.entryId, url);
-    final offs = AgpeyaSentenceBlocks.of(_sections).sectionOffsets;
-    if (blocks != null && offs.length == _sections.length && offs.isNotEmpty) {
-      final raw = <int?>[
-        for (final o in offs)
-          (o >= 0 && o < blocks.length && blocks[o] >= 0) ? blocks[o] : null
-      ];
-      if (raw.any((e) => e != null)) {
-        final out = <int>[];
-        for (var i = 0; i < raw.length; i++) {
-          final v = raw[i];
-          if (v != null) {
-            out.add(v);
-            continue;
-          }
-          int? prev;
-          int? next;
-          var prevI = -1;
-          var nextI = -1;
-          for (var j = i - 1; j >= 0; j--) {
-            if (raw[j] != null) {
-              prev = raw[j];
-              prevI = j;
-              break;
-            }
-          }
-          for (var j = i + 1; j < raw.length; j++) {
-            if (raw[j] != null) {
-              next = raw[j];
-              nextI = j;
-              break;
-            }
-          }
-          if (prev != null && next != null && nextI > prevI) {
-            final f = (i - prevI) / (nextI - prevI);
-            out.add((prev + (next - prev) * f).round());
-          } else if (prev != null) {
-            out.add(prev);
-          } else {
-            out.add(next ?? 0);
-          }
-        }
-        for (var i = 1; i < out.length; i++) {
-          if (out[i] < out[i - 1]) out[i] = out[i - 1];
-        }
-        _starts = out;
-        return;
-      }
-    }
-    // ٢) مفيش قياسات: تقدير بالتناسب مع طول نص كل جزء (بيحتاج مدة التسجيل).
-    final dur = _mine ? _p.duration.value.inMilliseconds : 0;
-    _starts = AgpeyaTimings.estimateStarts(
-        [for (final s in _sections) s.paragraphs.join().length], dur);
-  }
-
-  /// الجزء المعروض هو نفسه اللي الصوت واقف فيه؟
-  bool get _playingHere =>
-      _audioOn && _mine && _p.playing.value;
-
-  /// الصوت بيتحرك → الشاشة تروح للجزء اللي الصوت واقف فيه.
+  /// الصوت بيتغير (تشغيل/وقف): نعيد بناء الشاشة بس.
+  /// مفيش متابعة ولا تظليل بيتبع الصوت في الأجبية (ماركو ٢١/١٢:
+  /// «ارمي كل التوقيتات في الزبالة»).
   void _onPlayer() {
     if (!mounted || !_audioOn) return;
     if (!_mine) return;
-    if (!_p.playing.value) {
-      setState(() {}); // وقف الصوت: نشيل تظليل الجزء
-      return;
-    }
-    if (_starts == null) _syncStarts();
-    final st = _starts;
-    if (st == null) return;
-    final idx = AgpeyaTimings.indexIn(st, _p.position.value.inMilliseconds);
-    if (idx < 0 || idx >= _sections.length || idx == _i) return;
-    setState(() => _i = idx);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() {});
   }
 
   static String _mmss(Duration d) {
@@ -199,13 +118,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       return;
     }
     if (mine) {
-      // الساعة دي محمّلة: ننقل الصوت للموضع المطلوب (السطر أو الجزء اللي
-      // على الشاشة) ونكمّل من غير ما نعيد التحميل.
-      final ms = fromMs ?? await _screenSectionMs();
-      if (ms != null && ms > 0) {
-        _p.startAtMs = ms;
-        await _p.seekTo(Duration(milliseconds: ms));
-      }
+      // الساعة دي محمّلة: نكمّل من الموضع اللي الصوت واقف فيه.
+      // مفيش نقل مبني على توقيتات (ماركو ٢١/١٢).
       if (!_p.playing.value) await _p.audio.play();
       return;
     }
@@ -216,92 +130,10 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           content: Text('مفيش تسجيل للساعة دي بصوت $_reader')));
       return;
     }
-    await AgpeyaTimings.load();
-    _syncStarts();
-    final st = _starts;
     _p.readerName = _reader;
     _p.links[widget.entryId] = url;
-    _p.startAtMs = fromMs ??
-        ((st != null && _i > 0 && _i < st.length) ? st[_i] : null);
+    // من غير أي seek: التسجيل يبدأ من أوله (ماركو ٢١/١٢).
     await _p.toggle(link: url, entry: widget.entryId, name: widget.title);
-    _syncStarts();
-    // مدة التسجيل مابتبقاش معروفة غير بعد التحميل، وقبلها مفيش بدايات
-    // محسوبة فالصوت كان بيرجع لأول الصلاة (شكوى ماركو ١٨/١٢). بعد التشغيل
-    // بنحسب البدایات تاني وننقل الصوت للجزء اللي المستخدم واقف عليه.
-    // (لو المستخدم داس على سطر معيّن، _start هي اللي نقلت الصوت للسطر ده
-    //  ومالهاش لازمة نتنيّقل تاني لبداية الجزء.)
-    if (fromMs == null) unawaited(_seekToCurrentSection());
-  }
-
-  /// بداية الجزء اللي على الشاشة (ms) — null لو التوقيتات مش معروفة.
-  Future<int?> _screenSectionMs() async {
-    await AgpeyaTimings.load();
-    _syncStarts();
-    final st = _starts;
-    if (st == null || _i < 0 || _i >= st.length) return null;
-    final t = st[_i];
-    return t > 0 ? t : null;
-  }
-
-  /// بداية السطر [para] في الجزء [sec] (ms) — من التوقيتات المقاسة لو
-  /// موجودة، وإلا من تقدير الأجزاء. null = مفيش توقيت معروف.
-  Future<int?> _msOfParagraph(int sec, int para) async {
-    if (sec < 0 || sec >= _sections.length) return null;
-    final ps = _sections[sec].paragraphs;
-    if (para < 0 || para >= ps.length) return null;
-    await AgpeyaTimings.load();
-    _syncStarts();
-    final blocks = AgpeyaSentenceBlocks.of(_sections);
-    if (blocks.sectionOffsets.length != _sections.length) return null;
-    var k = blocks.sectionOffsets[sec];
-    for (var p = 0; p < para; p++) {
-      k += agpeyaSentences(ps[p]).length;
-    }
-    final st = _starts;
-    if (st != null && k >= 0 && k < st.length && st[k] > 0) return st[k];
-    // المدة لسه مش معروفة (قبل أول تشغيل): التوقيت المقاس للبلوك مباشرة.
-    final url = _mine ? (_p.url.value ?? '') : (_url ?? '');
-    final measured = AgpeyaTimings.blockStartsFor(widget.entryId, url);
-    if (measured != null && k >= 0 && k < measured.length && measured[k] >= 0) {
-      return measured[k];
-    }
-    return null;
-  }
-
-  /// الدوس على سطر: الصوت يقرأ من السطر ده (زي قارئ الإنجيل).
-  Future<void> _tapParagraph(int para) async {
-    final ms = await _msOfParagraph(_i, para);
-    if (ms == null || ms <= 0) {
-      if (mounted && _sel != null) setState(() => _sel = null);
-      return;
-    }
-    if (mounted && _sel != null) setState(() => _sel = null);
-    await _playPause(fromMs: ms);
-  }
-
-  /// ينقل الصوت لجزء الشاشة الحالي بعد ما تبقى مدة التسجيل معروفة.
-  Future<void> _seekToCurrentSection() async {
-    if (!_audioOn || _i <= 0) return;
-    final want = _i;
-    for (var t = 0; t < 40; t++) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      if (!mounted) return;
-      if (!_mine) return;
-      _syncStarts();
-      final st = _starts;
-      final dur = _p.duration.value.inMilliseconds;
-      if (st == null || st.length <= want || dur <= 0) continue;
-      final target = st[want];
-      if (target <= 0) return;
-      final cur = _p.position.value.inMilliseconds;
-      // لو الصوت لسه في أول الصلاة أو بعيد عن الجزء المطلوب، ننقله.
-      if (cur < target - 1500 || cur > target + 30000) {
-        await _p.audio.seek(Duration(milliseconds: target));
-        // الشاشة والتظليل يمشوا مع الصوت من أول لحظة.
-        _p.position.value = Duration(milliseconds: target);
-      }
-      return;
-    }
   }
 
   @override
@@ -364,8 +196,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       }
     });
     if (_audioOn) {
-      await AgpeyaTimings.load();
-      _syncStarts();
       await _refreshOffline();
     }
     // نرجع لنفس موضع السكرول اللي كان مفتوح.
@@ -422,9 +252,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
 
   void _goTo(int i) {
     if (i < 0 || i >= _sections.length || i == _i) return;
-    // الصوت يتبع الشاشة: لو ساعة الأجبية دي هي الشغالة، بننقل الصوت لبداية
-    // الجزء الجديد ونكمّل. قبل كده كان بيوقف خالص، والتشغيل بعدها كان
-    // بيرجع لأول الساعة (ماركو ٢١/١٢).
+    // التنقل بين الأجزاء بيغيّر اللي على الشاشة بس — الصوت مايتحركش
+    // (ماركو ٢١/١٢: «الضغط على مزمور ما ينقلش الصوت»).
     final mine = _mine;
     if (!mine) {
       // صوت تاني شغال (ساعة تانية أو قارئ الإنجيل): يفضل يقف زي الأول.
@@ -437,7 +266,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     });
     AppState.prefs.setInt(_posKey, i);
     AppState.prefs.setDouble('${_posKey}_off', 0);
-    if (mine) _seekAudioToSection(i);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     // الفهرس بيتزحزح عشان البند الحالي يبقى باين.
     if (_indexScroll.hasClients) {
@@ -448,21 +276,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         curve: Curves.easeOut,
       );
     }
-  }
-
-  /// ينقل صوت الأجبية لبداية الجزء اللي على الشاشة، من غير ما يقف:
-  /// الشاشة بتنقل والصوت بيكمل من الجزء الجديد. ولو الصوت واقف، الموضع
-  /// بيتسجّل عشان التشغيل الجاي يبدأ من الجزء ده.
-  void _seekAudioToSection(int i) {
-    if (_starts == null) _syncStarts();
-    final st = _starts;
-    if (st == null || i < 0 || i >= st.length) return;
-    final target = st[i];
-    if (target <= 0) return;
-    final cur = _p.position.value.inMilliseconds;
-    if (AgpeyaTimings.indexIn(st, cur) == i) return;
-    _p.startAtMs = target;
-    unawaited(_p.seekTo(Duration(milliseconds: target)));
   }
 
   /// نص الفقرة المحددة (أو null لو مفيش تحديد).
@@ -708,19 +521,17 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                               // الكارت بيملا المساحة المتاحة — مفيش فراغ ميت تحته.
                               constraints:
                                   BoxConstraints(minHeight: box.maxHeight - 16),
-                              decoration: _playingHere
-                                  ? V3.card(strong: true).copyWith(
-                                      border: Border.all(
-                                          color: V3.cyan.withValues(alpha: 0.55)))
-                                  : V3.card(strong: true),
+                              // شكل الكارت واحد في التشغيل والوقف — مفيش
+                              // إطار بيظهر لما الصوت يقف (ماركو ٢١/١٢).
+                              decoration: V3.card(strong: true),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(cur.title,
                                       style: V3.ui(17, FontWeight.w800, V3.ink)),
                                   const SizedBox(height: 10),
-                                  // كل سطر: دوسة = يقرأ من عنده، ضغطة مطوّلة =
-                                  // تحديد السطر (زي الآية في قارئ الإنجيل).
+                                  // كل سطر نص عادي قابل للتحديد والنسخ.
+                                  // مفيش توقيت لكل سطر (ماركو ٢١/١٢).
                                   for (var pi = 0;
                                       pi < cur.paragraphs.length;
                                       pi++)
@@ -728,9 +539,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: V3Pressable(
                                         radius: 10,
-                                        onTap: () => _tapParagraph(pi),
-                                        onLongPress: () =>
-                                            setState(() => _sel = pi),
                                         builder: (pressed) => AnimatedContainer(
                                           duration: const Duration(
                                               milliseconds: 200),
@@ -752,11 +560,13 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                               width: _sel == pi ? 1.4 : 1.0,
                                             ),
                                           ),
-                                          child: Text(
+                                          // نص قابل للتحديد والنسخ
+                                          // (ماركو ٢١/١٢).
+                                          child: SelectableText(
                                             tidyPunct(cur.paragraphs[pi]),
                                             textDirection: TextDirection.rtl,
                                             textAlign: TextAlign.start,
-                                            style: TextStyle(
+                                                style: TextStyle(
                                               fontFamily:
                                                   AppState.verseFontFamily,
                                               fontSize: (21 *
