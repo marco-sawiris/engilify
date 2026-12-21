@@ -588,17 +588,21 @@ Widget _bgSceneHead(String title) => Padding(
       ),
     );
 
-/// شبكة ٣ في السطر لمجموعة خلفيات.
-Widget _bgGrid(List<BgTheme> list, String sel) => GridView.builder(
+/// شبكة ٤ في السطر لمجموعة خلفيات. [ratio] نسبة الخانة (عرض/طول):
+/// الألوان مربعة تقريبًا، والفيديوهات والصور بالعرض (ماركو ٢١/١٢).
+Widget _bgGrid(List<BgTheme> list, String sel, {double ratio = 0.78}) =>
+    GridView.builder(
       shrinkWrap: true,
+      // من غير حافة زيادة: كل مشهد بيبدأ فورًا بعد اللي قبله.
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: list.length,
       // ٤ في السطر ومسافات أقل، عشان الشيت يقصر (ماركو ٢١/١٢).
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
         mainAxisSpacing: 6,
         crossAxisSpacing: 6,
-        childAspectRatio: 0.78,
+        childAspectRatio: ratio,
       ),
       itemBuilder: (context, i) => _bgTile(list[i], list[i].id == sel),
     );
@@ -611,7 +615,7 @@ List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel) => [
           _bgGrid([
             for (final b in list)
               if ((b.group.isEmpty ? '' : b.group) == g[0]) b
-          ], sel),
+          ], sel, ratio: 1.35),
         ],
     ];
 
