@@ -54,6 +54,24 @@
   "warm": false
  },
  {
+  "id": "c-cyan",
+  "label": "لبني",
+  "color": "0xFF20C7E8",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "c-navy2",
+  "label": "كحلي",
+  "color": "0xFF071B3B",
+  "light": false,
+  "credit": "لون سادة",
+  "ambient": "none",
+  "warm": false
+ },
+ {
   "id": "g-navy",
   "label": "تدرج كحلي",
   "color": "0xFF0A1628",
