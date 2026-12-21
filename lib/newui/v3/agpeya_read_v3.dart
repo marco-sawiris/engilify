@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app_state.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/local_content.dart';
 import '../../content/models.dart' show ContentSection;
-import '../../content/agpeya_sentences.dart' show AgpeyaSentenceBlocks;
+import '../../content/agpeya_sentences.dart'
+    show AgpeyaSentenceBlocks, agpeyaSentences;
 import '../../hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
 import '../../offline.dart';
 import '../../agpeya_player.dart';
@@ -45,6 +48,10 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   List<ContentSection> _sections = const [];
   int _i = 0;
   bool _loading = true;
+
+  /// الفقرة المحددة في الجزء الحالي (بالضغط المطوّل، زي تحديد الآية في
+  /// قارئ الإنجيل). null = مفيش تحديد.
+  int? _sel;
   final _scroll = ScrollController();
   final _indexScroll = ScrollController();
 
@@ -162,14 +169,25 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   }
 
   /// تشغيل/إيقاف الساعة من جوه القراءة، والبداية من الجزء المعروض.
-  Future<void> _playPause() async {
+  ///
+  /// [fromMs] بيتحدد لما المستخدم يدوس على سطر معيّن: التشغيل يبدأ من السطر
+  /// ده بالظبط (زي الدوس على آية في قارئ الإنجيل). ولو الساعة نفسها محمّلة
+  /// والزرار دُوس عادي، بنكمّل من الجزء اللي على الشاشة مش من الموضع القديم.
+  Future<void> _playPause({int? fromMs}) async {
     final mine = _p.isThis(widget.entryId);
-    if (mine && _p.playing.value) {
+    if (mine && _p.playing.value && fromMs == null) {
       await _p.audio.pause();
       return;
     }
     if (mine) {
-      await _p.audio.play();
+      // الساعة دي محمّلة: ننقل الصوت للموضع المطلوب (السطر أو الجزء اللي
+      // على الشاشة) ونكمّل من غير ما نعيد التحميل.
+      final ms = fromMs ?? await _screenSectionMs();
+      if (ms != null && ms > 0) {
+        _p.startAtMs = ms;
+        await _p.seekTo(Duration(milliseconds: ms));
+      }
+      if (!_p.playing.value) await _p.audio.play();
       return;
     }
     final url = _url;
@@ -184,14 +202,62 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     final st = _starts;
     _p.readerName = _reader;
     _p.links[widget.entryId] = url;
-    _p.startAtMs =
-        (st != null && _i > 0 && _i < st.length) ? st[_i] : null;
+    _p.startAtMs = fromMs ??
+        ((st != null && _i > 0 && _i < st.length) ? st[_i] : null);
     await _p.toggle(link: url, entry: widget.entryId, name: widget.title);
     _syncStarts();
     // مدة التسجيل مابتبقاش معروفة غير بعد التحميل، وقبلها مفيش بدايات
     // محسوبة فالصوت كان بيرجع لأول الصلاة (شكوى ماركو ١٨/١٢). بعد التشغيل
     // بنحسب البدایات تاني وننقل الصوت للجزء اللي المستخدم واقف عليه.
-    unawaited(_seekToCurrentSection());
+    // (لو المستخدم داس على سطر معيّن، _start هي اللي نقلت الصوت للسطر ده
+    //  ومالهاش لازمة نتنيّقل تاني لبداية الجزء.)
+    if (fromMs == null) unawaited(_seekToCurrentSection());
+  }
+
+  /// بداية الجزء اللي على الشاشة (ms) — null لو التوقيتات مش معروفة.
+  Future<int?> _screenSectionMs() async {
+    await AgpeyaTimings.load();
+    _syncStarts();
+    final st = _starts;
+    if (st == null || _i < 0 || _i >= st.length) return null;
+    final t = st[_i];
+    return t > 0 ? t : null;
+  }
+
+  /// بداية السطر [para] في الجزء [sec] (ms) — من التوقيتات المقاسة لو
+  /// موجودة، وإلا من تقدير الأجزاء. null = مفيش توقيت معروف.
+  Future<int?> _msOfParagraph(int sec, int para) async {
+    if (sec < 0 || sec >= _sections.length) return null;
+    final ps = _sections[sec].paragraphs;
+    if (para < 0 || para >= ps.length) return null;
+    await AgpeyaTimings.load();
+    _syncStarts();
+    final blocks = AgpeyaSentenceBlocks.of(_sections);
+    if (blocks.sectionOffsets.length != _sections.length) return null;
+    var k = blocks.sectionOffsets[sec];
+    for (var p = 0; p < para; p++) {
+      k += agpeyaSentences(ps[p]).length;
+    }
+    final st = _starts;
+    if (st != null && k >= 0 && k < st.length && st[k] > 0) return st[k];
+    // المدة لسه مش معروفة (قبل أول تشغيل): التوقيت المقاس للبلوك مباشرة.
+    final url = _p.isThis(widget.entryId) ? (_p.url.value ?? '') : (_url ?? '');
+    final measured = AgpeyaTimings.blockStartsFor(widget.entryId, url);
+    if (measured != null && k >= 0 && k < measured.length && measured[k] >= 0) {
+      return measured[k];
+    }
+    return null;
+  }
+
+  /// الدوس على سطر: الصوت يقرأ من السطر ده (زي قارئ الإنجيل).
+  Future<void> _tapParagraph(int para) async {
+    final ms = await _msOfParagraph(_i, para);
+    if (ms == null || ms <= 0) {
+      if (mounted && _sel != null) setState(() => _sel = null);
+      return;
+    }
+    if (mounted && _sel != null) setState(() => _sel = null);
+    await _playPause(fromMs: ms);
   }
 
   /// ينقل الصوت لجزء الشاشة الحالي بعد ما تبقى مدة التسجيل معروفة.
@@ -316,12 +382,22 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
 
   void _goTo(int i) {
     if (i < 0 || i >= _sections.length || i == _i) return;
-    // الصوت يتبع الشاشة: أي تنقل يوقف اللي شغال.
-    AgpeyaPlayer.instance.stopForOther();
-    ReaderAudio.instance.stop();
-    setState(() => _i = i);
+    // الصوت يتبع الشاشة: لو ساعة الأجبية دي هي الشغالة، بننقل الصوت لبداية
+    // الجزء الجديد ونكمّل. قبل كده كان بيوقف خالص، والتشغيل بعدها كان
+    // بيرجع لأول الساعة (ماركو ٢١/١٢).
+    final mine = _p.isThis(widget.entryId);
+    if (!mine) {
+      // صوت تاني شغال (ساعة تانية أو قارئ الإنجيل): يفضل يقف زي الأول.
+      AgpeyaPlayer.instance.stopForOther();
+      ReaderAudio.instance.stop();
+    }
+    setState(() {
+      _i = i;
+      _sel = null;
+    });
     AppState.prefs.setInt(_posKey, i);
     AppState.prefs.setDouble('${_posKey}_off', 0);
+    if (mine) _seekAudioToSection(i);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     // الفهرس بيتزحزح عشان البند الحالي يبقى باين.
     if (_indexScroll.hasClients) {
@@ -333,6 +409,64 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       );
     }
   }
+
+  /// ينقل صوت الأجبية لبداية الجزء اللي على الشاشة، من غير ما يقف:
+  /// الشاشة بتنقل والصوت بيكمل من الجزء الجديد. ولو الصوت واقف، الموضع
+  /// بيتسجّل عشان التشغيل الجاي يبدأ من الجزء ده.
+  void _seekAudioToSection(int i) {
+    if (_starts == null) _syncStarts();
+    final st = _starts;
+    if (st == null || i < 0 || i >= st.length) return;
+    final target = st[i];
+    if (target <= 0) return;
+    final cur = _p.position.value.inMilliseconds;
+    if (AgpeyaTimings.indexIn(st, cur) == i) return;
+    _p.startAtMs = target;
+    unawaited(_p.seekTo(Duration(milliseconds: target)));
+  }
+
+  /// نص الفقرة المحددة (أو null لو مفيش تحديد).
+  String? get _selText {
+    final k = _sel;
+    if (k == null || _i < 0 || _i >= _sections.length) return null;
+    final ps = _sections[_i].paragraphs;
+    if (k < 0 || k >= ps.length) return null;
+    final t = tidyPunct(ps[k]).trim();
+    return t.isEmpty ? null : t;
+  }
+
+  void _copySel() {
+    final t = _selText;
+    if (t == null) return;
+    Clipboard.setData(ClipboardData(text: t));
+    setState(() => _sel = null);
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('اتنسخ النص'), duration: Duration(seconds: 2)));
+  }
+
+  void _shareSel() {
+    final t = _selText;
+    if (t == null) return;
+    setState(() => _sel = null);
+    SharePlus.instance.share(ShareParams(text: t));
+  }
+
+  /// زرار في شريط التحديد (أيقونة + ليبل).
+  Widget _selBtn(String label, IconData icon, VoidCallback onTap) =>
+      V3Pressable(
+        radius: 12,
+        onTap: onTap,
+        builder: (pressed) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 15, color: pressed ? V3.cyan : V3.ink),
+            const SizedBox(width: 5),
+            Text(label,
+                style: V3.ui(11.5, FontWeight.w700,
+                    pressed ? V3.cyan : V3.ink)),
+          ]),
+        ),
+      );
 
   /// عنوان مختصر للبند في الفهرس: «المزمور ٥٠» بدل «المزمور الخمسون».
   String _short(ContentSection s) {
@@ -542,21 +676,54 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                   Text(cur.title,
                                       style: V3.ui(17, FontWeight.w800, V3.ink)),
                                   const SizedBox(height: 10),
-                                  for (final p in cur.paragraphs)
+                                  // كل سطر: دوسة = يقرأ من عنده، ضغطة مطوّلة =
+                                  // تحديد السطر (زي الآية في قارئ الإنجيل).
+                                  for (var pi = 0;
+                                      pi < cur.paragraphs.length;
+                                      pi++)
                                     Padding(
-                                      padding: const EdgeInsets.only(bottom: 12),
-                                      child: Text(
-                                        tidyPunct(p),
-                                        textDirection: TextDirection.rtl,
-                                        textAlign: TextAlign.start,
-                                        style: TextStyle(
-                                          fontFamily: AppState.verseFontFamily,
-                                          fontSize: (21 *
-                                                  AppState.fontScale.value)
-                                              .clamp(13.0, 34.0),
-                                          fontWeight: AppState.verseWeight,
-                                          height: 1.85,
-                                          color: V3.ink,
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: V3Pressable(
+                                        radius: 10,
+                                        onTap: () => _tapParagraph(pi),
+                                        onLongPress: () =>
+                                            setState(() => _sel = pi),
+                                        builder: (pressed) => AnimatedContainer(
+                                          duration: const Duration(
+                                              milliseconds: 200),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 4, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: _sel == pi
+                                                ? V3.cyan.withValues(alpha: 0.16)
+                                                : Colors.transparent,
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: _sel == pi
+                                                  ? V3.cyan
+                                                      .withValues(alpha: 0.85)
+                                                  : pressed
+                                                      ? V3.veil(0.82)
+                                                      : Colors.transparent,
+                                              width: _sel == pi ? 1.4 : 1.0,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            tidyPunct(cur.paragraphs[pi]),
+                                            textDirection: TextDirection.rtl,
+                                            textAlign: TextAlign.start,
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  AppState.verseFontFamily,
+                                              fontSize: (21 *
+                                                      AppState.fontScale.value)
+                                                  .clamp(13.0, 34.0),
+                                              fontWeight: AppState.verseWeight,
+                                              height: 1.85,
+                                              color: V3.ink,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -687,6 +854,35 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       ],
                     ]));
                   },
+                ),
+              ),
+            // شريط التحديد: بيظهر بالضغط المطوّل على سطر (زي شريط الآية في
+            // قارئ الإنجيل).
+            if (_sel != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                    V3.h(18), V3.h(2), V3.h(18), V3.h(2)),
+                child: V3GlassBox(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                  decoration: V3Claude.row(radius: 18),
+                  child: Row(children: [
+                    _selBtn('نسخ', Icons.copy_rounded, _copySel),
+                    const SizedBox(width: 4),
+                    _selBtn('مشاركة', Icons.ios_share_rounded, _shareSel),
+                    const Spacer(),
+                    Text('سطر ${ltr('${(_sel ?? 0) + 1}')}',
+                        style: V3.ui(10.5, FontWeight.w700, V3.cyan)),
+                    const SizedBox(width: 4),
+                    V3Pressable(
+                      onTap: () => setState(() => _sel = null),
+                      builder: (pressed) => Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(Icons.close_rounded,
+                            size: 17,
+                            color: pressed ? V3.ink : V3.ink3),
+                      ),
+                    ),
+                  ]),
                 ),
               ),
             // التنقل بين الأجزاء — الحشو السفلي بياخد ارتفاع شريط النظام
