@@ -271,6 +271,40 @@ class AppState {
   /// لون نص القراية (ماركو ١٨/١٢): null = لون الثيم الافتراضي.
   static final verseColor = ValueNotifier<int?>(null);
 
+  /// ألوان النص الفاتحة (الخلفيات الغامقة) — الخمسة اللي ماركو اعتمدها.
+  static const List<(String, int)> lightInks = [
+    ('أبيض', 0xFFFFFFFF),
+    ('كريمي', 0xFFF3E7CE),
+    ('رملي', 0xFFE8D3A9),
+    ('ذهبي', 0xFFD9B25F),
+    ('لبني', 0xFF9EC8FF),
+  ];
+
+  /// ألوان النص الغامقة (الخلفيات الفاتحة) — نفس الخمسة بدرجات غامقة،
+  /// عشان مايتحطش نص أبيض على خلفية بيضا (ماركو ٢١/١٢).
+  static const List<(String, int)> darkInks = [
+    ('كحلي غامق', 0xFF16233C),
+    ('بني غامق', 0xFF3B2A17),
+    ('زيتي غامق', 0xFF243521),
+    ('رمادي غامق', 0xFF2B3037),
+    ('عنابي', 0xFF3E1E28),
+  ];
+
+  /// الخلفية الحالية فاتحة؟
+  static bool get bgIsLight => bgById(bgId.value).light;
+
+  /// ألوان النص المتاحة مع الخلفية الحالية: غامقة → فاتحة، فاتحة → غامقة.
+  static List<(String, int)> get verseInks => bgIsLight ? darkInks : lightInks;
+
+  /// لون النص الحالي مش مقروء على الخلفية الجديدة؟ يتبدّل لأول لون مقروء
+  /// (ماركو ٢١/١٢: «يبدّله أوتوماتيك بدل ما يسيب نص غير مقروء»).
+  static void ensureReadableInk() {
+    final c = verseColor.value;
+    if (c == null) return;
+    if (verseInks.any((e) => e.$2 == c)) return;
+    setVerseColor(verseInks.first.$2);
+  }
+
   static void setVerseColor(int? argb) {
     verseColor.value = argb;
     if (argb == null) {
@@ -461,6 +495,8 @@ class AppState {
     bgId.value = id;
     prefs.setString('bg_v3', id);
     prefs.setString(bgById(id).light ? 'bg_light' : 'bg_dark', id);
+    // لون النص لازم يفضل مقروء على الخلفية الجديدة (ماركو ٢١/١٢).
+    ensureReadableInk();
     // الفيديو المستضاف بيتحفظ محليًا بعد الاختيار، فبعد كده بيشتغل من الملف من غير نت.
     final v = bgById(id).video;
     if (v != null && v.startsWith('http')) OfflineStore.download(v);

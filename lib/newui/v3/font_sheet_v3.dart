@@ -225,7 +225,40 @@ class V3FontSheet extends StatelessWidget {
                   ]),
                 ],
               ]),
-              const SizedBox(height: 4),
+              const SizedBox(height: 12),
+              _label('لون النص'),
+              const SizedBox(height: 6),
+              Row(children: [
+                for (var i = 0; i < AppState.verseInks.length; i++) ...[
+                  V3Pressable(
+                    key: ValueKey('fs_ink_$i'),
+                    radius: 17,
+                    onTap: () =>
+                        AppState.setVerseColor(AppState.verseInks[i].$2),
+                    builder: (pressed) => Container(
+                      width: 32,
+                      height: V3.h(32),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(AppState.verseInks[i].$2),
+                        border: Border.all(
+                          color: AppState.verseColor.value ==
+                                  AppState.verseInks[i].$2
+                              ? V3.cyan
+                              : Colors.white.withValues(alpha: 0.18),
+                          width: AppState.verseColor.value ==
+                                  AppState.verseInks[i].$2
+                              ? 2
+                              : 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (i != AppState.verseInks.length - 1)
+                    const SizedBox(width: 8),
+                ],
+              ]),
+              const SizedBox(height: 12),
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
                 builder: (pressed) => Container(

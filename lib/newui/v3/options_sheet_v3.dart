@@ -53,13 +53,9 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
 
   /// ألوان النص — خمسة ألوان حقيقية، والأبيض هو المحدد افتراضيًا لأن نص
   /// القراية أبيض أصلًا (ماركو ١٨/١٢).
-  static const _inks = <(String, int)>[
-    ('أبيض', 0xFFFFFFFF),
-    ('كريمي', 0xFFF3E7CE),
-    ('رملي', 0xFFE8D3A9),
-    ('ذهبي', 0xFFD9B25F),
-    ('لبني', 0xFF9EC8FF),
-  ];
+  /// ألوان النص المتاحة بتيجي من AppState حسب لون الخلفية الحالي
+  /// (ماركو ٢١/١٢): خلفية غامقة → الفاتحة بس، فاتحة → الغامقة بس.
+  List<(String, int)> get _inks => AppState.verseInks;
 
   double get _size =>
       (kNxFontBase * AppState.fontScale.value).clamp(_minSize, _maxSize);

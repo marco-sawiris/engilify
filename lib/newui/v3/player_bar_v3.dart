@@ -344,24 +344,8 @@ class V3PlayerBar extends StatelessWidget {
         _miniChip(Icons.bedtime_outlined, 'نوم', onSleep,
             key: const ValueKey('player_sleep')),
       ],
-      if (onOptions != null) ...[
-        const SizedBox(width: 6),
-        V3Pressable(
-          key: const ValueKey('player_options'),
-          radius: 14,
-          onTap: onOptions,
-          builder: (pressed) => V3GlassBox(
-            height: V3.h(28),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: _flat(radius: 14, pressed: pressed, surface: true),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.tune_rounded, size: 14, color: V3.ink2),
-              const SizedBox(width: 4),
-              Text('خيارات', style: V3.ui(10, FontWeight.w700, V3.ink2)),
-            ]),
-          ),
-        ),
-      ],
+      // زرار «خيارات» اتشال من صف المشغل (ماركو ٢١/١٢): كل حاجة جواه
+      // موجودة في البار اللي فوق (الخلفية/الصوت/التفسير/الخط/الحجم).
     ]);
   }
 

@@ -2077,7 +2077,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       // التفسير بقى بواجهة v3 جوه شيت، مش الشاشة القديمة.
       onCommentary: () => showV3CommentarySheet(context, bookIndex: _book, chapter: _chapter),
       // شيت الخط الجديد (حجم/عائلة/وزن/تشكيل) — بيغيّر النص وانت لسه فاتحه.
-      onFont: () => showV3FontSheet(context),
+      // «الخط» فوق بيفتح نفس شيت الخيارات (حجم/وزن/خط/لون نص + أدوات
+      // الأصحاح) عشان مفيش حاجة تبقى غير قابلة للوصول بعد ما زرار
+      // «خيارات» اتشال من صف المشغل (ماركو ٢١/١٢).
+      onFont: () => showV3OptionsSheet(context,
+          bookIndex: _book, chapter: _chapter, verses: _verses),
       onSize: () => showV3SizeSheet(context),
       onAmbient: () => showV3AmbientSheet(context),
       onBackground: () => showV3BackgroundSheet(context),
