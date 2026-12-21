@@ -960,7 +960,10 @@ class V3ClaudeSeg extends StatelessWidget {
 class V3Nav extends StatelessWidget {
   final int active;
   final ValueChanged<int>? onPick;
-  const V3Nav({super.key, this.active = 0, this.onPick});
+  /// المشغل الصغير فوق البار. بيتقفل في صفحة الأجبية نفسها لأن فيها مشغّل
+  /// الصفحة الكامل، وإلا يبقى فيه بارين تحت بعض (ماركو ٢١/١٢).
+  final bool showMini;
+  const V3Nav({super.key, this.active = 0, this.onPick, this.showMini = true});
 
   // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
   static const _items = <(IconData?, String)>[
@@ -982,7 +985,7 @@ class V3Nav extends StatelessWidget {
     final navInset = MediaQuery.viewPaddingOf(context).bottom;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       // المشغل الصغير فوق شريط التنقل: بيبان لوحده لما يكون فيه صوت شغال.
-      const V3MiniPlayer(),
+      if (showMini) const V3MiniPlayer(),
       Padding(
       padding: EdgeInsets.only(bottom: navInset + 4),
       child: Container(

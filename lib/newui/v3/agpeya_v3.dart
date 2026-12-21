@@ -346,7 +346,7 @@ class V3Agpeya extends StatelessWidget {
                   V3ClaudeRound(Icons.pause_rounded, size: 34, onTap: onPause),
                 ]),
               ),
-            V3Nav(active: navActive, onPick: onNav),
+            V3Nav(active: navActive, onPick: onNav, showMini: false),
           ]),
         ),
       ),
