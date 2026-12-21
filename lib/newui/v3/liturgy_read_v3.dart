@@ -494,9 +494,11 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                       ),
                     ),
             ),
-            // السابق / التالي
+            // السابق / التالي — نفس تعويض شريط النظام بتاع صفحة قراءة الأجبية،
+            // وإلا الأزرار بتقعد تحت شريط التنقل (ماركو ٢١/١٢).
             Padding(
-              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(8)),
+              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18),
+                  V3.h(8) + MediaQuery.viewPaddingOf(context).bottom),
               child: Row(children: [
                 Expanded(
                   child: V3Claude(

@@ -82,6 +82,10 @@ class ReaderAudio {
   final AudioPlayer player = AudioPlayer();
   bool _statsAttached = false;
   String? _loaded;
+  /// هل المصدر المحمّل حاليًا ملف على الجهاز (مش بث)؟ عشان نفس الرابط
+  /// يتعاد تحميله بعد ما المستخدم ينزّله (ماركو ٢١/١٢: التحميل ماكانش
+  /// بيشتغل غير بعد إعادة تشغيل).
+  bool _loadedLocal = false;
   bool ready = false;
 
   Future<void> load(String asset) async {
@@ -89,7 +93,11 @@ class ReaderAudio {
       _statsAttached = true;
       ListenStats.attach(player);
     }
-    if (ready && _loaded == asset) return;
+    // نفس الرابط مش معناه نفس المصدر: بعد التنزيل لازم نعيد التحميل من
+    // الملف المحلي بدل ما نفضل على البث القديم.
+    final wantLocal =
+        asset.startsWith('http') ? await OfflineStore.existing(asset) != null : false;
+    if (ready && _loaded == asset && _loadedLocal == wantLocal) return;
     ready = false;
     // أوقف أي حاجة شغالة قبل ما نحمّل ملف جديد.
     try {
@@ -104,6 +112,7 @@ class ReaderAudio {
             ? UrlSource(asset)
             : AssetSource(assetKey(asset)));
     _loaded = asset;
+    _loadedLocal = local != null;
     ready = true;
   }
 
@@ -122,6 +131,7 @@ class ReaderAudio {
     } catch (_) {}
     ready = false;
     _loaded = null;
+    _loadedLocal = false;
   }
 
   Future<void> dispose() async => stop();

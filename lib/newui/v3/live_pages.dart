@@ -1240,7 +1240,9 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
               ),
             Expanded(
               child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(24)),
+                // آخر يوم في الخطة لازم يطلع فوق شريط التنقل
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18),
+                    V3.h(24) + MediaQuery.viewPaddingOf(context).bottom),
                 itemCount: widget.plan.days.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {

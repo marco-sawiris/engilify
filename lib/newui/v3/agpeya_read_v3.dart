@@ -282,6 +282,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     if (url == null || !OfflineStore.allowed(url)) return;
     final f = await OfflineStore.existing(url);
     if (mounted) setState(() => _offline = f != null);
+    // نفس العلم عند المشغل، عشان toggle تعرف تبدأ بـdownload:true لو
+    // الساعة متحمّلة أصلًا (ماركو ٢١/١٢).
+    await _p.probe(url);
   }
 
   /// تنزيل الساعة للاستماع أوفلاين — نفس سلوك زرار القارئ.
@@ -299,6 +302,14 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     final ok = await OfflineStore.download(url);
     if (!mounted) return;
     setState(() => _offline = ok);
+    if (ok) {
+      // المشغل لازم يعرف إن الملف بقى على الجهاز (localLinks)، وإلا بيفضل
+      // في وضع البث. ولو هو واقف على نفس الرابط بنقفله عشان التشغيل الجاي
+      // يقرأ من الديسك (ماركو ٢١/١٢).
+      await _p.probe(url);
+      if (_p.url.value == url) await _p.audio.stop();
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
   }
@@ -678,9 +689,15 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   },
                 ),
               ),
-            // التنقل بين الأجزاء
+            // التنقل بين الأجزاء — الحشو السفلي بياخد ارتفاع شريط النظام
+            // الحقيقي، وإلا «التالي»/«السابق» بيقعدوا تحت شريط التنقل
+            // (ماركو ٢١/١٢: زرار التالي كان مختفي خالص).
             Padding(
-              padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(8)),
+              padding: EdgeInsets.fromLTRB(
+                  V3.h(18),
+                  V3.h(4),
+                  V3.h(18),
+                  V3.h(8) + MediaQuery.viewPaddingOf(context).bottom),
               child: Row(children: [
                 Expanded(
                   child: V3Claude(

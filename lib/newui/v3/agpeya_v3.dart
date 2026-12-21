@@ -489,7 +489,12 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
                                   : 'مفيش نتيجة للبحث ده'),
                           style: V3.ui(12.5, FontWeight.w500, V3.ink3)))
                   : ListView.separated(
-                      padding: EdgeInsets.fromLTRB(V3.h(18), 0, V3.h(18), V3.h(24)),
+                      // آخر نتيجة لازم تطلع فوق شريط التنقل
+                      padding: EdgeInsets.fromLTRB(
+                          V3.h(18),
+                          0,
+                          V3.h(18),
+                          V3.h(24) + MediaQuery.viewPaddingOf(context).bottom),
                       itemCount: _hits.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (_, i) {
