@@ -485,10 +485,10 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
   @override
   Widget build(BuildContext context) {
     final d = _day;
-    final rows = <(String, String)>[];
+    final rows = <(String, String, bool)>[];
     for (final sv in d?.services ?? const <DailyService>[]) {
       for (final r in sv.readings) {
-        rows.add((r.type, r.ref));
+        rows.add((r.type, r.ref, r.hasText));
       }
     }
     final syn = d?.synaxariumEntries ?? const <(String, String)>[];

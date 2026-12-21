@@ -523,46 +523,41 @@ class V3Settings extends StatelessWidget {
         },
       );
 
-  /// سطر نمط خط: الاسم «النمط الأول…» وسطر معاينة بخط النمط نفسه،
-  /// من غير أسماء خطوط (ماركو ٢١/١٢).
-  Widget _fontRow(int i, {bool last = false}) {
+  /// خلية نمط: الاسم مكتوب بخط النمط نفسه، من غير أسماء خطوط. الستة في
+  /// سطرين، تلاتة في كل سطر (ماركو ٢١/١٢).
+  Widget _fontCell(int i) {
     final f = AppState.scriptureFonts[i];
     final on = f.id == AppState.fontFamily.value;
-    const sample = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ';
-    return _row(
-      last: last,
+    return V3Pressable(
       onTap: () => onFontFamily == null
           ? AppState.setFontFamily(f.id)
           : onFontFamily!(f.id),
-      child: Row(children: [
-        Text('النمط ${_ordinals[i.clamp(0, _ordinals.length - 1)]}',
-            style: V3.ui(12, FontWeight.w700, on ? V3.cyan : V3.ink2)),
-        if (on) ...[
-          const SizedBox(width: 6),
-          const Icon(Icons.check_rounded, size: 17, color: V3.cyan),
-        ],
-        const SizedBox(width: 12),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                AppState.tashkeel.value
-                    ? sample
-                    : AppState.stripTashkeel(sample),
+      builder: (pressed) => Container(
+        height: V3.h(46),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: on
+              ? V3.cyan.withValues(alpha: 0.12)
+              : pressed
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.transparent,
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text('النمط ${_ordinals[i.clamp(0, _ordinals.length - 1)]}',
                 maxLines: 1,
-                textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: f.family,
-                  fontSize: 16,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                   color: on ? V3.cyan : V3.ink,
-                ),
-              ),
-            ),
+                )),
           ),
         ),
-      ]),
+      ),
     );
   }
 
@@ -673,9 +668,19 @@ class V3Settings extends StatelessWidget {
                   AnimatedBuilder(
                     animation: AppState.fontFamily,
                     builder: (context, _) => Column(children: [
-                      for (var i = 0; i < AppState.scriptureFonts.length; i++)
-                        _fontRow(i,
-                            last: i == AppState.scriptureFonts.length - 1),
+                      for (var r = 0; r * 3 < AppState.scriptureFonts.length; r++) ...[
+                        if (r > 0) const SizedBox(height: 8),
+                        Row(children: [
+                          for (var c = 0; c < 3; c++) ...[
+                            if (c > 0) const SizedBox(width: 8),
+                            Expanded(
+                              child: r * 3 + c < AppState.scriptureFonts.length
+                                  ? _fontCell(r * 3 + c)
+                                  : const SizedBox(),
+                            ),
+                          ],
+                        ]),
+                      ],
                     ]),
                   ),
                   _section('عرض الأسفار'),

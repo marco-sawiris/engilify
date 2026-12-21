@@ -204,9 +204,20 @@ class V3FontSheet extends StatelessWidget {
               // الست أنماط تحت بعض، كل سطر فيه الاسم + معاينة بالخط نفسه
               // (ماركو ١٦/١٢، وأكّد عليها ٢١/١٢: «مش شرائح ولا صف واحد»).
               Column(children: [
-                for (var i = 0; i < AppState.scriptureFonts.length; i++)
-                  _fontTile(i, AppState.scriptureFonts[i],
-                      last: i == AppState.scriptureFonts.length - 1),
+                for (var r = 0; r * 3 < AppState.scriptureFonts.length; r++) ...[
+                  if (r > 0) const SizedBox(height: 8),
+                  Row(children: [
+                    for (var c = 0; c < 3; c++) ...[
+                      if (c > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: r * 3 + c < AppState.scriptureFonts.length
+                            ? _fontTile(r * 3 + c,
+                                AppState.scriptureFonts[r * 3 + c])
+                            : const SizedBox(),
+                      ),
+                    ],
+                  ]),
+                ],
               ]),
               const SizedBox(height: 4),
               V3Pressable(
@@ -247,54 +258,38 @@ class V3FontSheet extends StatelessWidget {
 
 }
 
-/// خانة خط في شبكة «الخط»: «نمط 1» مكتوب بالخط نفسه، وتحته سطر قصير من
-/// الآية بالخط ده كمان، عشان الفرق يبان من غير أسماء خطوط.
-Widget _fontTile(int i, ScriptureFont f, {bool last = false}) {
+/// خلية خط: «النمط الأول» مكتوب بالخط نفسه، من غير أسماء خطوط.
+/// الستة في سطرين، تلاتة في كل سطر (ماركو ٢١/١٢).
+Widget _fontTile(int i, ScriptureFont f) {
   final on = f.id == AppState.fontFamily.value;
-  const sample = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ، وَالْكَلِمَةُ كَانَ عِنْدَ اللهِ.';
   return V3Pressable(
-    radius: 0,
+    radius: 12,
     onTap: () => AppState.setFontFamily(f.id),
-    // سطر مسطّح مش خانة زجاج: الاسم على اليمين والمعاينة بالخط نفسه (ماركو ٢١/١٢).
     builder: (pressed) => Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      height: V3.h(46),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
         color: on
-            ? V3.cyan.withValues(alpha: 0.08)
+            ? V3.cyan.withValues(alpha: 0.12)
             : pressed
-                ? Colors.white.withValues(alpha: 0.04)
+                ? Colors.white.withValues(alpha: 0.05)
                 : Colors.transparent,
-        border: last
-            ? null
-            : Border(
-                bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.07), width: 0.8),
-              ),
       ),
-      child: Row(children: [
-        Text('النمط ${_ordinal(i)}',
-            style: V3.ui(11.5, FontWeight.w700, on ? V3.cyan : V3.ink2)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                  AppState.tashkeel.value
-                      ? sample
-                      : AppState.stripTashkeel(sample),
-                  maxLines: 1,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                      fontFamily: f.family,
-                      fontSize: 15,
-                      color: on ? V3.cyan : V3.ink)),
-            ),
-          ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text('النمط ${_ordinal(i)}',
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: f.family,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: on ? V3.cyan : V3.ink,
+              )),
         ),
-        if (on) const Icon(Icons.check_rounded, size: 16, color: V3.cyan),
-      ]),
+      ),
     ),
   );
 }

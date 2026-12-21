@@ -280,8 +280,19 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   // الست أنماط تحت بعض، كل سطر فيه الاسم + سطر معاينة بالخط
                   // نفسه (ماركو ١٦/١٢، وبيكّد عليها ٢١/١٢).
                   Column(children: [
-                    for (var i = 0; i < AppState.scriptureFonts.length; i++)
-                      _styleRow(i, font, last: i == AppState.scriptureFonts.length - 1),
+                    for (var r = 0; r * 3 < AppState.scriptureFonts.length; r++) ...[
+                      if (r > 0) const SizedBox(height: 8),
+                      Row(children: [
+                        for (var c = 0; c < 3; c++) ...[
+                          if (c > 0) const SizedBox(width: 8),
+                          Expanded(
+                            child: r * 3 + c < AppState.scriptureFonts.length
+                                ? _styleRow(r * 3 + c, font)
+                                : const SizedBox(),
+                          ),
+                        ],
+                      ]),
+                    ],
                   ]),
                   const SizedBox(height: 10),
                   Text('لون النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
@@ -433,57 +444,41 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
 
   /// سطر نمط: الاسم على اليمين وسطر معاينة بالخط نفسه، بخط فاصل رفيع،
   /// والمختار عليه لون سماوي (مش كبسولة زجاج) — ماركو ١٦/١٢.
+  /// خلية نمط: الاسم بخط النمط نفسه. الستة في سطرين، تلاتة في كل سطر
+  /// (ماركو ٢١/١٢).
   Widget _styleRow(int i, dynamic font, {bool last = false}) {
     if (i >= AppState.scriptureFonts.length) return const SizedBox.shrink();
     final f = AppState.scriptureFonts[i];
     final on = f.id == font.id;
-    const sample = 'فِي الْبَدْءِ كَانَ الْكَلِمَةُ';
     return V3Pressable(
       key: ValueKey('stylerow_$i'),
-      radius: 0,
+      radius: 12,
       onTap: () => AppState.setFontFamily(f.id),
       builder: (pressed) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 9),
+        height: V3.h(42),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
           color: on
-              ? V3.cyan.withValues(alpha: 0.08)
+              ? V3.cyan.withValues(alpha: 0.12)
               : pressed
-                  ? Colors.white.withValues(alpha: 0.04)
+                  ? Colors.white.withValues(alpha: 0.05)
                   : Colors.transparent,
-          border: last
-              ? null
-              : Border(
-                  bottom: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.07),
-                      width: 0.8),
-                ),
         ),
-        child: Row(children: [
-          Text(_styleNames[i.clamp(0, _styleNames.length - 1)],
-              style: V3.ui(11.5, FontWeight.w700,
-                  on ? V3.cyan : V3.ink2)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  AppState.tashkeel.value
-                      ? sample
-                      : AppState.stripTashkeel(sample),
-                  maxLines: 1,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                      fontFamily: f.family,
-                      fontSize: 15,
-                      color: on ? V3.cyan : V3.ink),
-                ),
-              ),
-            ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(_styleNames[i.clamp(0, _styleNames.length - 1)],
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: f.family,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: on ? V3.cyan : V3.ink2,
+                )),
           ),
-          if (on) const Icon(Icons.check_rounded, size: 16, color: V3.cyan),
-        ]),
+        ),
       ),
     );
   }

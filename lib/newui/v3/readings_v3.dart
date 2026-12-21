@@ -11,7 +11,8 @@ class V3Readings extends StatelessWidget {
   final String saintTitle;
   final String saintText;
   final String? saintImage;
-  final List<(String, String)> readings; // (العنوان، المرجع)
+  // (العنوان، المرجع، فيه نص مخزّن) — الشيب بيظهر بس لما فيه نص فعلاً.
+  final List<(String, String, bool)> readings;
 
   /// الأفعال (فاضي = العنصر مش بيتضغط).
   final VoidCallback? onBack;
@@ -39,10 +40,10 @@ class V3Readings extends StatelessWidget {
     this.navActive = 3,
     this.onNav,
     this.readings = const [
-      ('البولس (رسالة العبرانيين 11: 1-1)', ''),
-      ('الكاثوليكون (1 بطرس 1: 1-9)', ''),
-      ('الإبركسيس (أعمال الرسل 20: 17-24)', ''),
-      ('مزمور وإنجيل القداس', 'مزمور 34: 1-0 · لوقا 1: 1-9'),
+      ('البولس (رسالة العبرانيين 11: 1-1)', '', true),
+      ('الكاثوليكون (1 بطرس 1: 1-9)', '', true),
+      ('الإبركسيس (أعمال الرسل 20: 17-24)', '', true),
+      ('مزمور وإنجيل القداس', 'مزمور 34: 1-0 · لوقا 1: 1-9', true),
     ],
   });
 
@@ -103,17 +104,18 @@ class V3Readings extends StatelessWidget {
                               : Image.asset(saintImage!, fit: BoxFit.cover),
                         ),
                         const SizedBox(width: 10),
+                        // العنوان سطر واحد بس (ماركو ٢١/١٢).
                         Expanded(
                           child: Text(saintTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: V3.ui(15, FontWeight.w800, V3.ink, h: 1.45)),
                         ),
                       ]),
                       const SizedBox(height: 10),
-                      // سطر واحد بس عشان البوكس يقصر (ماركو ٢١/١٢)،
-                      // والباقي بيتقص بـ«...».
+                      // النص كامل زي الأول — القص كان على العنوان مش عليه
+                      // (تصحيح ماركو ٢١/١٢).
                       Text(saintText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.right,
                           textDirection: TextDirection.rtl,
                           style: V3.scripture.copyWith(fontSize: 16.5, height: 1.85)),
@@ -144,17 +146,28 @@ class V3Readings extends StatelessWidget {
                         Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(western(readings[ri].$1), style: V3.ui(13, FontWeight.w700, V3.ink)),
+                          // اسم القراءة والمرجع جنب بعض على سطر واحد
+                          // (ماركو ٢١/١٢ — نفس التقويم).
+                          child: Row(children: [
+                            Flexible(
+                              child: Text(western(readings[ri].$1),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: V3.ui(13, FontWeight.w700, V3.ink)),
+                            ),
                             if (readings[ri].$2.isNotEmpty) ...[
-                              const SizedBox(height: 3),
+                              const SizedBox(width: 8),
                               Text(formatRef(readings[ri].$2),
+                                  maxLines: 1,
                                   style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ],
                           ]),
                         ),
                         const SizedBox(width: 8),
-                        const V3ClaudeChip('نصي', icon: Icons.text_fields_rounded),
+                        // الشيب بس للقراءات اللي عندها نص مخزّن (ماركو ٢١/١٢).
+                        if (readings[ri].$3)
+                          const V3ClaudeChip('اقرأ النص الكامل',
+                              icon: Icons.text_fields_rounded),
                       ]),
                     ),
                     ),

@@ -1157,8 +1157,8 @@ class V3PillHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) => V3GlassBox(
         padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
-        // الشريط العلوي هو المكان الوحيد اللي بيفضل فيه زجاج (ماركو ٢١/١٢).
-        decoration: V3Claude.glassShell(radius: 22),
+        // مفيش زجاج خلاص في التطبيق غير زرار كلود الحقيقي (ماركو ٢١/١٢).
+        decoration: V3Claude.shell(radius: 22),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.
@@ -1883,8 +1883,10 @@ class V3IconBtn extends StatelessWidget {
         height: raw ? box : V3.h(box),
         alignment: Alignment.center,
         decoration: V3Claude.shell(radius: 12, pressed: p),
+        // أيقونات الشريط العلوي بلون التطبيق اللبني، مش أبيض باهت
+        // (ماركو ٢١/١٢).
         child: Icon(icon,
-            size: raw ? iconSize : V3.h(iconSize), color: color ?? V3.ink2),
+            size: raw ? iconSize : V3.h(iconSize), color: color ?? V3.cyan),
       ),
     );
   }
