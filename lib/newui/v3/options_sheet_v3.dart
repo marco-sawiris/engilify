@@ -6,7 +6,7 @@ import '../../bible.dart';
 import '../../commentary.dart';
 import '../../reading_plan.dart' show arNum;
 import '../sheets.dart' show nxShowSettingsSheet, kNxFontBase;
-import 'progress_v3.dart' show V3Highlights;
+import 'live_pages.dart' show v3HighlightsPage;
 import 'verse_sheets_v3.dart' show showV3CommentarySheet;
 import 'v3.dart';
 
@@ -538,7 +538,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   void _openHighlights() {
     Navigator.maybePop(context);
     final nav = Navigator.of(context, rootNavigator: true);
-    nav.push(v3Route(const V3Highlights()));
+    nav.push(v3Route(v3HighlightsPage()));
   }
 
   void _openCommentary() {

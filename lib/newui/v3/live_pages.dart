@@ -1054,6 +1054,10 @@ class _HighlightsModule extends StatelessWidget {
   }
 }
 
+/// الآيات الملوّنة بالبيانات الحقيقية وبالرجوع والتنقل الشغّالين؛ بيفتحها شيت خيارات
+/// القارئ (كان بيفتح V3Highlights() فاضية: من غير آيات ولا رجوع).
+Widget v3HighlightsPage() => const _HighlightsModule();
+
 /// تقدّمي = القراءة حسب السفر (V3Progress).
 class V3ProgressPage extends StatelessWidget {
   const V3ProgressPage({super.key});

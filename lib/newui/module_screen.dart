@@ -83,7 +83,9 @@ class _NxModuleScreenState extends State<NxModuleScreen> {
       showBack: widget.showBack,
       child: ListView(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 28),
+        // آخر عنصر لازم يطلع فوق شريط النظام (edge-to-edge).
+        padding: EdgeInsets.fromLTRB(
+            Nx.gutter, 12, Nx.gutter, 28 + MediaQuery.viewPaddingOf(context).bottom),
         children: [
           _Hero(module: m),
           if (m.searchable) ...[

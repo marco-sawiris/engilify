@@ -27,7 +27,9 @@ class NxStatisticsScreen extends StatelessWidget {
       title: 'الإحصائيات',
       showBack: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(Nx.gutter, 12, Nx.gutter, 24),
+        // آخر عنصر لازم يطلع فوق شريط النظام (edge-to-edge).
+        padding: EdgeInsets.fromLTRB(
+            Nx.gutter, 12, Nx.gutter, 24 + MediaQuery.viewPaddingOf(context).bottom),
         children: [
           if (!hasAny) ...[
             NxGlassCard(
