@@ -1941,6 +1941,46 @@ class _PureGlass extends StatelessWidget {
 
 /// سطح زجاج بنفس مادة [V3Claude.shell] لكن ببلور حقيقي (BackdropFilter)،
 /// وبياخد نفس وسائط Container عشان يستبدله من غير ما نلمس الشجرة.
+/// صف حقيقي في قايمة (ماركو ٢١/١٢: «كل حاجة بقت أزرار»).
+///
+/// من غير زجاج ولا ظل: خلفية شفافة، خط فاصل رفيع بين الصفوف، وتظليل خفيف
+/// وقت الضغط بس. الزجاج يفضل للزرار الحقيقي (زرار أساسي، شريط التنقل، شيت).
+class V3ListRow extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final bool pressed;
+  final bool selected;
+  final bool showDivider;
+  const V3ListRow({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    this.pressed = false,
+    this.selected = false,
+    this.showDivider = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: selected
+            ? V3.cyan.withValues(alpha: 0.10)
+            : pressed
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.transparent,
+        border: showDivider
+            ? Border(
+                bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.07), width: 0.8))
+            : null,
+      ),
+      child: child,
+    );
+  }
+}
+
 class V3GlassBox extends StatelessWidget {
   final Widget? child;
   final Decoration? decoration;

@@ -69,9 +69,9 @@ class V3Synaxarium extends StatelessWidget {
                     ),
                   const SizedBox(height: 12),
                   for (final e in entries) ...[
-                    V3GlassBox(
+                    V3ListRow(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      pressed: false,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Expanded(
@@ -159,9 +159,9 @@ class V3Commentary extends StatelessWidget {
                     ),
                   const SizedBox(height: 12),
                   for (final s in segments) ...[
-                    V3GlassBox(
+                    V3ListRow(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      pressed: false,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Container(
@@ -251,9 +251,9 @@ class V3Calendar extends StatelessWidget {
                       style: V3.ui(13, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 8),
                   for (final f in feasts) ...[
-                    V3GlassBox(
+                    V3ListRow(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      pressed: false,
                       child: Row(children: [
                         Container(
                           width: 7,
@@ -388,9 +388,9 @@ class V3Katameros extends StatelessWidget {
                   if (memorials.isNotEmpty) ...[
                     Text('السنكسار', style: V3.ui(13, FontWeight.w700, V3.ink)),
                     const SizedBox(height: 8),
-                    V3GlassBox(
+                    V3ListRow(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16),
+                      pressed: false,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

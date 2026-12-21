@@ -190,9 +190,9 @@ class _V3DocListPageState extends State<V3DocListPage> {
                     for (var i = 0; i < total; i++) ...[
                       V3Pressable(
                         onTap: () => _open(i),
-                        builder: (p) => V3GlassBox(
+                        builder: (p) => V3ListRow(
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                          decoration: V3Claude.row(radius: 16, pressed: p),
+                          pressed: p,
                           child: Row(children: [
                             Container(
                               width: 28,
@@ -286,6 +286,9 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+      // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
+      // (ماركو ٢١/١٢).
+      barrierColor: Colors.black.withValues(alpha: 0.62),
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -641,9 +644,9 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                           ),
                         ),
                       ),
-                      builder: (p) => V3GlassBox(
+                      builder: (p) => V3ListRow(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                        decoration: V3Claude.row(radius: 16, pressed: p),
+                        pressed: p,
                         child: Row(children: [
                           Container(
                             width: 28,

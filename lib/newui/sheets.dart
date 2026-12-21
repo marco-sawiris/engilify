@@ -881,6 +881,10 @@ Future<void> nxShowSettingsSheet(BuildContext context, WidgetBuilder builder) as
     builder: builder,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
+    // (ماركو ٢١/١٢).
+    barrierLabel: 'إغلاق',
+    modalBarrierColor: Colors.black.withValues(alpha: 0.62),
     capturedThemes: InheritedTheme.capture(from: context, to: nav.context),
   );
   _settingsSheet = route;

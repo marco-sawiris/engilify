@@ -103,7 +103,7 @@ class V3FontSheet extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Row(children: [
-                const V3PillHead(title: 'خط النص', sub: 'بيتطبّق على النص فورًا'),
+                const V3PillHead(title: 'خط النص', sub: 'يتغيّر النص فورًا'),
                 const Spacer(),
                 V3Pressable(
                   onTap: () => Navigator.maybePop(context),
@@ -259,9 +259,23 @@ Widget _fontTile(int i, ScriptureFont f) {
   return V3Pressable(
     radius: 16,
     onTap: () => AppState.setFontFamily(f.id),
-    builder: (pressed) => V3GlassBox(
+    // خانة حقيقية مش زرار زجاج: خلفية شفافة أو تظليل خفيف، وحافة رفيعة
+    // بتوضّح المختار بس (ماركو ٢١/١٢).
+    builder: (pressed) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      decoration: V3Claude.shell(radius: 16, on: on, pressed: pressed),
+      decoration: BoxDecoration(
+        color: on
+            ? V3.cyan.withValues(alpha: 0.10)
+            : pressed
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+            color: on
+                ? V3.cyan.withValues(alpha: 0.75)
+                : Colors.white.withValues(alpha: 0.10),
+            width: on ? 1.2 : 0.8),
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

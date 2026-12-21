@@ -491,6 +491,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+      // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
+      // (ماركو ٢١/١٢).
+      barrierColor: Colors.black.withValues(alpha: 0.62),
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -527,7 +530,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: total,
-                    separatorBuilder: (_, __) => const SizedBox(height: 6),
+                    separatorBuilder: (_, __) => const SizedBox.shrink(),
                     itemBuilder: (_, i) {
                       final on = i == _i;
                       return V3Pressable(
@@ -535,11 +538,12 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           Navigator.of(sheetCtx).pop();
                           _goTo(i);
                         },
-                        builder: (p) => V3GlassBox(
-                          height: V3.h(40),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: V3Claude.shell(
-                              radius: 14, on: on, pressed: p),
+                        builder: (p) => V3ListRow(
+                          pressed: p,
+                          selected: on,
+                          showDivider: i != total - 1,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 12),
                           child: Row(children: [
                             Text(isolateDigits('${i + 1}'),
                                 style: V3.ui(11, FontWeight.w700,

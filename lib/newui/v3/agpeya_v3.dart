@@ -230,9 +230,9 @@ class V3Agpeya extends StatelessWidget {
                         Center(
                           child: V3Pressable(
                             onTap: onReader,
-                            builder: (p) => V3GlassBox(
+                            builder: (p) => V3ListRow(
                               padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
-                              decoration: V3Claude.row(radius: 14, pressed: p),
+                              pressed: p,
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.record_voice_over_rounded,
                                     size: 13, color: V3.cyan),
@@ -270,9 +270,9 @@ class V3Agpeya extends StatelessWidget {
                   for (var ri = 0; ri < rows.length; ri++) ...[
                     V3Pressable(
                       onTap: onRow == null ? null : () => onRow!(ri),
-                      builder: (p) => V3GlassBox(
+                      builder: (p) => V3ListRow(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16, pressed: p),
+                      pressed: p,
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
