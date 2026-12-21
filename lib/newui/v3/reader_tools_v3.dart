@@ -337,9 +337,22 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
                       child: V3Pressable(
                         radius: 16,
                         onTap: onTap,
+                        // كل صوت بلوك واضح بسطح مسطح وحافة، والمختار لبني
+                        // (ماركو ٢١/١٢: الأيقونات كانت سايحة على الخلفية).
                         builder: (pressed) => V3GlassBox(
-                          decoration: V3Claude.shell(
-                              radius: 16, on: on, pressed: pressed),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: on
+                                ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+                                : Colors.white
+                                    .withValues(alpha: pressed ? 0.12 : 0.07),
+                            border: Border.all(
+                              color: on
+                                  ? V3.cyan.withValues(alpha: 0.9)
+                                  : Colors.white.withValues(alpha: 0.10),
+                              width: on ? 1.4 : 1,
+                            ),
+                          ),
                           child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
