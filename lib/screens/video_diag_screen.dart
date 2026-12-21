@@ -14,7 +14,7 @@ class VideoDiagScreen extends StatefulWidget {
 }
 
 class _VideoDiagScreenState extends State<VideoDiagScreen> {
-  static const assets = ['assets/vid/fire.mp4', 'assets/vid/icon.mp4', 'assets/vid/nightrain.mp4'];
+  static const assets = ['assets/vid/fire.mp4', 'assets/vid/nightrain.mp4'];
   String asset = assets[0];
   bool platformView = false;
   bool loop = true;

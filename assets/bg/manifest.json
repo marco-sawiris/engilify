@@ -77,7 +77,7 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.69,
-  "group": "sky",
+  "group": "glow",
   "preview": "assets/vid/prev/bg-blue.mp4"
  },
  {
@@ -90,7 +90,7 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.62,
-  "group": "sky"
+  "group": "glow"
  },
  {
   "id": "rv-earth",
@@ -210,33 +210,6 @@
   "scrim": 0.83,
   "group": "night",
   "preview": "assets/vid/prev/bg-night.mp4"
- },
- {
-  "id": "v-icon",
-  "label": "أيقونة وشموع (فيديو)",
-  "asset": "assets/bg/ph-iconstill.jpg",
-  "video": "assets/vid/icon.mp4",
-  "light": false,
-  "warm": true,
-  "credit": "فيديو: Pexels License",
-  "ambient": "church",
-  "scrim": 0.91,
-  "group": "places",
-  "preview": "assets/vid/prev/icon.mp4"
- },
- {
-  "id": "rv-bible",
-  "label": "الكتاب المقدس",
-  "asset": "assets/bg/vp-bible.jpg",
-  "video": "assets/vid/bg-bible.mp4",
-  "size": 1202981,
-  "light": false,
-  "credit": "Pexels (فيديو، تحميل عند الطلب)",
-  "ambient": "none",
-  "warm": false,
-  "scrim": 0.93,
-  "group": "places",
-  "preview": "assets/vid/prev/bg-bible.mp4"
  },
  {
   "id": "ph-sanctuary2",

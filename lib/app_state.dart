@@ -465,7 +465,8 @@ class AppState {
     'birds': 'nature',
     'forest': 'nature',
     'crickets': 'nature',
-    'night': 'night',
+    // ليل هادي بقى مع الوهج والتدرّج في مجموعة واحدة (ماركو ٢١/١٢).
+    'night': 'glow',
     'fire': 'fire',
     'sea': 'sea',
     'train': 'places',

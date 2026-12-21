@@ -5,8 +5,7 @@
   "asset": "assets/ambient/rain.ogg",
   "credit": "ويكيميديا كومنز — CC0 (Light Rain Distant Thunder)",
   "videos": [
-   "https://engilify-ambience.pages.dev/rain-1.mp4",
-   "https://engilify-ambience.pages.dev/rain-2.mp4"
+   "https://engilify-ambience.pages.dev/rain-1.mp4"
   ]
  },
  {
@@ -15,8 +14,7 @@
   "asset": "assets/ambient/rain_after.ogg",
   "credit": "The Designer's Choice UCS Collection — CC0 (archive.org)",
   "videos": [
-   "https://engilify-ambience.pages.dev/rain_after-1.mp4",
-   "https://engilify-ambience.pages.dev/rain_after-2.mp4"
+   "https://engilify-ambience.pages.dev/rain_after-1.mp4"
   ]
  },
  {
@@ -44,20 +42,14 @@
   "label": "ريح",
   "asset": "assets/ambient/wind.ogg",
   "credit": "ويكيميديا كومنز — CC0 (Howling wind)",
-  "videos": [
-   "https://engilify-ambience.pages.dev/wind-1.mp4",
-   "https://engilify-ambience.pages.dev/wind-2.mp4"
-  ]
+  "videos": []
  },
  {
   "id": "stream",
   "label": "نهر",
   "asset": "assets/ambient/stream.ogg",
   "credit": "ويكيميديا كومنز — CC0 (stream-river-water)",
-  "videos": [
-   "https://engilify-ambience.pages.dev/stream-1.mp4",
-   "https://engilify-ambience.pages.dev/stream-2.mp4"
-  ]
+  "videos": []
  },
  {
   "id": "lake",
@@ -75,8 +67,7 @@
   "asset": "assets/ambient/birds.ogg",
   "credit": "The Designer's Choice UCS Collection — CC0",
   "videos": [
-   "https://engilify-ambience.pages.dev/birds-1.mp4",
-   "https://engilify-ambience.pages.dev/birds-2.mp4"
+   "https://engilify-ambience.pages.dev/birds-1.mp4"
   ]
  },
  {
@@ -125,8 +116,7 @@
   "asset": "assets/ambient/sea.ogg",
   "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)",
   "videos": [
-   "https://engilify-ambience.pages.dev/sea-1.mp4",
-   "https://engilify-ambience.pages.dev/sea-2.mp4"
+   "https://engilify-ambience.pages.dev/sea-1.mp4"
   ]
  },
  {
