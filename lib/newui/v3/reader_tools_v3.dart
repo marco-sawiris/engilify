@@ -306,7 +306,7 @@ class _LakeGlyph extends CustomPainter {
   bool shouldRepaint(covariant _LakeGlyph old) => old.color != color;
 }
 
-Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
+Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
     nxShowSettingsSheet(
     context,
     (ctx) => AnimatedBuilder(
@@ -321,11 +321,12 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
               LayoutBuilder(builder: (context, c) {
                 const gap = 8.0;
                 final w = (c.maxWidth - gap * (columns - 1)) / columns;
-                // الخلية بتصغّر مع عدد الأعمدة: الأيقونة والخط والارتفاع
-                // كلهم نسبة من عرض الخلية، عشان ٤ أو ٥ في الصف يطلعوا مظبوطين.
-                final h = w * 0.72;
-                final iconSize = (w * 0.30).clamp(9.0, 18.0);
-                final labelSize = (w * 0.16).clamp(6.5, 10.5);
+                // شبكة ٣ في الصف بشكل Quranify: خلية مربعة تقريباً، أيقونة
+                // كبيرة في النص والاسم تحتها. المقاسات نسبة من عرض الخلية
+                // عشان تفضل مظبوطة على أي عرض شاشة.
+                final h = w * 0.92;
+                final iconSize = (w * 0.34).clamp(9.0, 34.0);
+                final labelSize = (w * 0.155).clamp(6.5, 14.0);
                 Widget block({
                   required String id,
                   required String label,
