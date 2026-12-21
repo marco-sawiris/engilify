@@ -194,14 +194,28 @@ class V3Reader extends StatelessWidget {
   /// خلفية الآية: التلوين المحفوظ، أو الآية المختارة، أو الآية الشغالة في الصوت.
   /// سطح مسطح لكل أزرار المشغل والقارئ: مفيش زجاج ولا لمعة ولا حافة بيضا
   /// (ماركو ٢١/١٢). الحالة النشطة بتتعلّم بالسماوي بس.
-  BoxDecoration _flat({double radius = 14, bool on = false, bool pressed = false}) =>
+  /// سطح مسطح زي لغة الزرار المعتمدة: تعبئة بيضا خفيفة + إطار رفيع،
+  /// والمختار سماوي. [surface] بيتفعّل جوه المشغل عشان الأزرار ما تختفيش
+  /// على خلفية غامقة (ماركو ٢١/١٢).
+  BoxDecoration _flat(
+          {double radius = 14,
+          bool on = false,
+          bool pressed = false,
+          bool surface = false}) =>
       BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         color: on
-            ? V3.cyan.withValues(alpha: 0.12)
+            ? V3.cyan.withValues(alpha: 0.16)
             : pressed
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.transparent,
+                ? Colors.white.withValues(alpha: 0.12)
+                : surface
+                    ? Colors.white.withValues(alpha: 0.07)
+                    : Colors.transparent,
+        border: (surface || on)
+            ? Border.all(
+                color: on ? V3.cyan : Colors.white.withValues(alpha: 0.14),
+                width: 1)
+            : null,
       );
 
   Color _tileTint(int v) {
@@ -298,7 +312,7 @@ class V3Reader extends StatelessWidget {
         builder: (pressed) => V3GlassBox(
           width: 36,
           height: V3.h(36),
-          decoration: _flat(radius: 18, pressed: pressed),
+          decoration: _flat(radius: 18, pressed: pressed, surface: true),
           child: Icon(icon,
               size: 18,
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
@@ -328,10 +342,13 @@ class V3Reader extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: playing
-                    ? V3.cyan.withValues(alpha: 0.12)
+                    ? V3.cyan.withValues(alpha: 0.16)
                     : pressed
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.transparent,
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : Colors.white.withValues(alpha: 0.07),
+                border: Border.all(
+                    color: playing ? V3.cyan : Colors.white.withValues(alpha: 0.14),
+                    width: 1),
               ),
               child: Icon(
                   playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -354,7 +371,7 @@ class V3Reader extends StatelessWidget {
         builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: _flat(radius: 14, pressed: pressed),
+          decoration: _flat(radius: 14, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.ink2),
             const SizedBox(width: 4),
@@ -400,8 +417,8 @@ class V3Reader extends StatelessWidget {
             return Container(
               height: V3.h(28),
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration:
-                  _flat(radius: 14, on: offline, pressed: pressed),
+              decoration: _flat(
+                  radius: 14, on: offline, pressed: pressed, surface: true),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(
                     dl != null
@@ -435,7 +452,7 @@ class V3Reader extends StatelessWidget {
         builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: _flat(radius: 14, pressed: pressed),
+          decoration: _flat(radius: 14, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.tune_rounded, size: 14, color: V3.ink2),
             const SizedBox(width: 4),
@@ -468,15 +485,14 @@ class V3Reader extends StatelessWidget {
                     // إن الكارت أغمق شوية والنص أبيض بولد — مفيش سماوي ولا
                     // جلو ولا نص سماوي (ماركو ٢٠/١٢: «شيل الخرا ده»).
                     return V3GlassBox(
-                      decoration: _flat(radius: 15, pressed: pressed),
+                      decoration: _flat(
+                          radius: 15, pressed: pressed, surface: true, on: sel),
                       child: Container(
                       padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
                       decoration: BoxDecoration(
-                        // المختار: سماوي بس — تعبئة خفيفة ونص سماوي،
-                        // من غير زجاج ولا إطار (ماركو ٢١/١٢).
-                        color: sel
-                            ? V3.cyan.withValues(alpha: 0.10)
-                            : Colors.transparent,
+                        // التعبئة والإطار بقوا على السطح الخارجي (_flat)
+                        // عشان الكارت يبان زرار (ماركو ٢١/١٢).
+                        color: Colors.transparent,
                         borderRadius: BorderRadius.circular(15),
                       ),
                       child: Row(children: [
@@ -518,10 +534,10 @@ class V3Reader extends StatelessWidget {
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.07), width: 0.8),
-            ),
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.16), width: 1),
           ),
           child: Row(children: [
             V3Pressable(
@@ -570,7 +586,7 @@ class V3Reader extends StatelessWidget {
               builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(26),
-                decoration: _flat(radius: 13, pressed: pressed),
+                decoration: _flat(radius: 13, pressed: pressed, surface: true),
                 child: Icon(Icons.keyboard_arrow_up_rounded,
                     size: 16, color: V3.ink2),
               ),
@@ -587,16 +603,16 @@ class V3Reader extends StatelessWidget {
         final v = d.primaryVelocity ?? 0;
         if (v > 140) onPlayerCollapsed?.call(true);
       },
-      // المشغل نفسه مش في كارت: قاعد على الصفحة على طول، والفاصل خط رفيع
-      // فوقه بس (ماركو ٢١/١٢: «الإطار الخارجي للمشغل»).
+      // المشغل وحدة واحدة بإطار واضح (ماركو ٢١/١٢: «الإطار الخارجي للمشغل
+      // يبقى محدد أوضح عشان ميتوهش في الخلفية»).
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.07), width: 0.8),
-          ),
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+              color: Colors.white.withValues(alpha: 0.16), width: 1),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
@@ -607,7 +623,7 @@ class V3Reader extends StatelessWidget {
               builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(24),
-                decoration: _flat(radius: 12, pressed: pressed),
+                decoration: _flat(radius: 12, pressed: pressed, surface: true),
                 child: Icon(Icons.keyboard_arrow_down_rounded,
                     size: 15, color: V3.ink2),
               ),
