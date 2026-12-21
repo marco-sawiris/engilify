@@ -94,6 +94,16 @@
   "warm": false
  },
  {
+  "id": "g-soft",
+  "label": "تدرج ناعم",
+  "soft": true,
+  "scrim": 0,
+  "light": false,
+  "credit": "تدرج ناعم (جمناي)",
+  "ambient": "none",
+  "warm": false
+ },
+ {
   "id": "rv-clouds",
   "label": "غيوم",
   "asset": "assets/bg/vp-clouds.jpg",
@@ -104,7 +114,7 @@
   "ambient": "wind",
   "warm": false,
   "scrim": 1.0,
-  "group": "sky",
+  "group": "sky-space",
   "preview": "assets/vid/prev/bg-clouds.mp4"
  },
  {
@@ -117,7 +127,7 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.69,
-  "group": "glow",
+  "group": "glow-light",
   "preview": "assets/vid/prev/bg-blue.mp4"
  },
  {
@@ -130,7 +140,7 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.62,
-  "group": "glow"
+  "group": "glow-light"
  },
  {
   "id": "rv-earth",
@@ -143,7 +153,7 @@
   "ambient": "none",
   "warm": false,
   "scrim": 0.78,
-  "group": "sky",
+  "group": "sky-space",
   "preview": "assets/vid/prev/bg-earth.mp4"
  },
  {
@@ -155,7 +165,7 @@
   "ambient": "sea",
   "warm": false,
   "scrim": 0.76,
-  "group": "sea"
+  "group": "scene-nature"
  },
  {
   "id": "ph-rain",
@@ -166,7 +176,7 @@
   "ambient": "rain",
   "warm": false,
   "scrim": 0.8,
-  "group": "rain"
+  "group": "scene-nature"
  },
  {
   "id": "rv-nightrain2",
@@ -179,7 +189,7 @@
   "ambient": "rain",
   "warm": false,
   "scrim": 0.88,
-  "group": "rain",
+  "group": "storm-rain",
   "preview": "assets/vid/prev/bg-nightrain2.mp4"
  },
  {
@@ -191,7 +201,7 @@
   "ambient": "wind",
   "credit": "",
   "scrim": 0.96,
-  "group": "nature"
+  "group": "scene-nature"
  },
  {
   "id": "ph-forest",
@@ -202,7 +212,7 @@
   "ambient": "forest",
   "warm": false,
   "scrim": 0.91,
-  "group": "nature"
+  "group": "scene-nature"
  },
  {
   "id": "ph-mountain",
@@ -213,7 +223,7 @@
   "ambient": "wind",
   "warm": false,
   "scrim": 0.9,
-  "group": "nature"
+  "group": "scene-nature"
  },
  {
   "id": "ph-night",
@@ -224,7 +234,7 @@
   "ambient": "night",
   "warm": false,
   "scrim": 0.58,
-  "group": "night"
+  "group": "scene-night"
  },
  {
   "id": "ph-bokeh",
@@ -235,7 +245,7 @@
   "ambient": "rain_after",
   "warm": true,
   "scrim": 0.68,
-  "group": "night"
+  "group": "scene-night"
  },
  {
   "id": "rv-night",
@@ -248,7 +258,7 @@
   "ambient": "night",
   "warm": false,
   "scrim": 0.83,
-  "group": "night",
+  "group": "night-stars",
   "preview": "assets/vid/prev/bg-night.mp4"
  },
  {
@@ -260,6 +270,6 @@
   "ambient": "church",
   "warm": false,
   "scrim": 0.73,
-  "group": "places"
+  "group": "scene-church"
  }
 ]

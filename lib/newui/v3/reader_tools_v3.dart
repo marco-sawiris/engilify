@@ -4,6 +4,7 @@ import '../../app_state.dart';
 import '../../audio.dart';
 import '../sheets.dart' show nxShowSettingsSheet;
 import 'v3.dart';
+import '../../soft_grad.dart';
 
 /// أدوات القارئ بالشكل الجديد: الحجم، الأصوات المحيطة، والخلفيات/الفيديوهات.
 /// كلهم شيتات بنفس ستايل شيت الخط (أسود، إطار رفيع، عناصر كلود).
@@ -558,13 +559,13 @@ class _BgTabs extends StatefulWidget {
   /// الألوان السادة من غير التدرجات.
   List<BgTheme> get plain => [
         for (final b in solids)
-          if (b.color2 == null) b
+          if (b.color2 == null && !b.soft) b
       ];
 
-  /// التدرجات اللونية (لها لون تاني).
+  /// التدرجات اللونية (لها لون تاني أو «النعّم»).
   List<BgTheme> get grads => [
         for (final b in solids)
-          if (b.color2 != null) b
+          if (b.color2 != null || b.soft) b
       ];
   @override
   State<_BgTabs> createState() => _BgTabsState();
@@ -652,18 +653,41 @@ Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
 /// ترتيب المشاهد جوه قسم الفيديوهات وقسم الصور: النار لوحدها، المطر والرعد
 /// مع بعض، الغابات، البحر… زي التقسيم اللي كان موجود قبل ما يتلخبط.
 const List<List<String>> _bgSceneOrder = [
-  ['fire', 'النار'],
-  ['rain', 'المطر والرعد'],
-  ['sea', 'البحر والمية'],
-  ['sky', 'السماء والغيوم'],
-  ['nature', 'الغابات والجبال'],
-  // وهج + تدرّج + ليل هادي مجموعة واحدة (ماركو ٢١/١٢).
-  ['glow', 'وهج وتدرّج وليل'],
-  ['night', 'الليل والنجوم'],
-  ['warm', 'دافي'],
-  ['places', 'الأماكن'],
-  ['', 'أخرى'],
+  // الفيديو — ٨ مجموعات (تقسيمة ماركو ٢١/١٢).
+  ['storm-rain', 'المطر والعواصف'],
+  ['fire-warm', 'النار والدفء'],
+  ['sea-lake', 'البحر والبحيرات'],
+  ['forest-nature', 'الغابات وأصوات الطبيعة'],
+  ['sky-space', 'السماء والفضاء'],
+  ['night-stars', 'الليل والنجوم'],
+  ['glow-light', 'الوهج والخلفيات الضوئية'],
+  ['travel', 'الحركة والسفر'],
+  // الصور — ٣ مجموعات.
+  ['scene-nature', 'الطبيعة والمناظر'],
+  ['scene-night', 'الليل والإضاءة'],
+  ['scene-church', 'أجواء كنسية'],
 ];
+
+/// ترتيب اللقطات جوه كل مجموعة بالأسماء الظاهرة — زي ما ماركو رتّبها بالنص.
+const List<String> _bgLabelOrder = [
+  'مطر ليلي', 'مطر 1', 'مطر وريح 1', 'مطر وريح 2', 'بعد المطر 1',
+  'رعد بعيد 1', 'رعد بعيد 2',
+  'نار خشب 1', 'نار خشب 2',
+  'أمواج البحر 1', 'ماية بحيرة 1', 'ماية بحيرة 2',
+  'غابة 1', 'غابة 2', 'عصافير 1', 'صراصير الليل 1', 'صراصير الليل 2',
+  'غيوم', 'الأرض من الفضاء',
+  'سماء الليل', 'ليل هادي 1', 'ليل هادي 2',
+  'وهج أزرق (فيديو)', 'وهج أزرق (خلفية التطبيق)',
+  'قطار ماشي 1', 'قطار ماشي 2',
+  'مطر', 'بحر', 'جبال', 'غابة', 'جبال في الضباب',
+  'ليل ونور دافي', 'سماء ليل',
+  'داخل الكنيسة',
+];
+
+int _bgRank(BgTheme b) {
+  final i = _bgLabelOrder.indexOf(b.label);
+  return i < 0 ? _bgLabelOrder.length : i;
+}
 
 /// عنوان مشهد جوّه القسم (النار / المطر والرعد…).
 Widget _bgSceneHead(String title) => Padding(
@@ -694,16 +718,28 @@ Widget _bgGrid(List<BgTheme> list, String sel, {double ratio = 0.78}) =>
     );
 
 /// المشاهد الموجودة فعلاً في [list]، كل مشهد بعنوانه وشبكته.
-List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel) => [
-      for (final g in _bgSceneOrder)
-        if (list.any((b) => (b.group.isEmpty ? '' : b.group) == g[0])) ...[
-          _bgSceneHead(g[1]),
-          _bgGrid([
-            for (final b in list)
-              if ((b.group.isEmpty ? '' : b.group) == g[0]) b
-          ], sel, ratio: 1.35),
-        ],
-    ];
+List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel) {
+  final known = {for (final g in _bgSceneOrder) g[0]};
+  List<BgTheme> pick(String key) => [
+        for (final b in list)
+          if ((b.group.isEmpty ? '' : b.group) == key) b
+      ]..sort((a, b) => _bgRank(a).compareTo(_bgRank(b)));
+  final rest = [
+    for (final b in list)
+      if (!known.contains(b.group.isEmpty ? '' : b.group)) b
+  ];
+  return [
+    for (final g in _bgSceneOrder)
+      if (pick(g[0]).isNotEmpty) ...[
+        _bgSceneHead(g[1]),
+        _bgGrid(pick(g[0]), sel, ratio: 1.35),
+      ],
+    if (rest.isNotEmpty) ...[
+      _bgSceneHead('أخرى'),
+      _bgGrid(rest, sel, ratio: 1.35),
+    ],
+  ];
+}
 
 /// مربّع خلفية في الشبكة: الصورة/الفيديو نفسه من غير أي زجاج أو لمعة فوقه
 /// (ماركو ٢٠/١٢: «الشين بيتغطى فمش شايف الخلفية»)، والاسم تحته بحجم مقروء.
@@ -734,6 +770,8 @@ Widget _bgTile(BgTheme b, bool on) {
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
                             ColoredBox(color: b.color ?? V3.ground))
+                  else if (b.soft)
+                    const SoftGradBackground()
                   else if (b.color2 != null)
                     DecoratedBox(
                       decoration: BoxDecoration(

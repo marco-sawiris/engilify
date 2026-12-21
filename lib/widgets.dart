@@ -7,6 +7,7 @@ import 'screens/video_diag_screen.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'app_state.dart';
+import 'soft_grad.dart';
 import 'liquid_glass.dart';
 import 'offline.dart';
 import 'glass_core/glass_core.dart';
@@ -135,6 +136,8 @@ class BgBackdrop extends StatelessWidget {
             imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
             child: Image.asset(bg.asset!, fit: BoxFit.cover),
           )
+        else if (bg.soft)
+          const SoftGradBackground()
         else if (bg.color2 != null)
           // تدرج لوني: اللون الأساسي فوق والتاني تحت.
           DecoratedBox(

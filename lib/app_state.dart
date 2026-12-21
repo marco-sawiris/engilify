@@ -96,6 +96,9 @@ class BgTheme {
 
   /// اللون التاني لو الخلفية تدرج لوني (ماركو ٢١/١٢). null = لون سادة.
   final Color? color2;
+
+  /// «النعّم»: التدرج الناعم بتاع جمناي (ماركو ٢١/١٢).
+  final bool soft;
   final bool light;
   final bool warm;
   final double scrim;
@@ -116,6 +119,7 @@ class BgTheme {
     this.video,
     this.color,
     this.color2,
+    this.soft = false,
     this.light = false,
     this.warm = false,
     this.scrim = 1,
@@ -140,6 +144,7 @@ class BgTheme {
       color2: c2 == null
           ? null
           : Color(int.parse(c2.replaceFirst('0x', ''), radix: 16)),
+      soft: (m['soft'] as bool?) ?? false,
       light: (m['light'] as bool?) ?? false,
       warm: (m['warm'] as bool?) ?? false,
       scrim: ((m['scrim'] as num?) ?? 1).toDouble(),
@@ -463,21 +468,21 @@ class AppState {
 
   /// مجموعة الخلفية في شبكة الاختيار لكل صوت محيط.
   static const Map<String, String> _ambientGroup = {
-    'rain': 'rain',
-    'rain_after': 'rain',
-    'storm': 'rain',
-    'thunder': 'rain',
-    'wind': 'nature',
-    'stream': 'nature',
-    'lake': 'nature',
-    'birds': 'nature',
-    'forest': 'nature',
-    'crickets': 'nature',
-    // ليل هادي بقى مع الوهج والتدرّج في مجموعة واحدة (ماركو ٢١/١٢).
-    'night': 'glow',
-    'fire': 'fire',
-    'sea': 'sea',
-    'train': 'places',
+    // تقسيمة ماركو ٢١/١٢ (خطة شات جي بي تي) — ٨ مجموعات للفيديو.
+    'rain': 'storm-rain',
+    'rain_after': 'storm-rain',
+    'storm': 'storm-rain',
+    'thunder': 'storm-rain',
+    'fire': 'fire-warm',
+    'sea': 'sea-lake',
+    'lake': 'sea-lake',
+    'stream': 'sea-lake',
+    'forest': 'forest-nature',
+    'birds': 'forest-nature',
+    'crickets': 'forest-nature',
+    'wind': 'forest-nature',
+    'night': 'night-stars',
+    'train': 'travel',
   };
 
   /// خلفية فيديو لكل فيديو من فيديوهات الأصوات المحيطة (اتنين لكل صوت).

@@ -3,6 +3,7 @@ import '../glass_core/glass_core.dart';
 import 'package:video_player/video_player.dart';
 
 import '../app_state.dart';
+import '../soft_grad.dart';
 import '../widgets.dart';
 import '../newui/widgets.dart' show NxPressable;
 
@@ -144,16 +145,17 @@ class BgPickerState extends State<BgPicker> {
                   ),
                 ),
               for (final g in const [
-                ['sky', 'السماء والغيوم'],
-                ['sea', 'البحر والمية'],
-                ['rain', 'المطر'],
-                ['storm', 'العواصف'],
-                ['nature', 'الجبال والغابات'],
-                ['glow', 'وهج وتدرّج وليل'],
-                ['night', 'الليل والنجوم'],
-                ['warm', 'دافي'],
-                ['places', 'الأماكن'],
-                ['', 'غير مصنّف'],
+                ['scene-nature', 'الطبيعة والمناظر'],
+                ['scene-night', 'الليل والإضاءة'],
+                ['scene-church', 'أجواء كنسية'],
+                ['storm-rain', 'المطر والعواصف'],
+                ['fire-warm', 'النار والدفء'],
+                ['sea-lake', 'البحر والبحيرات'],
+                ['forest-nature', 'الغابات وأصوات الطبيعة'],
+                ['sky-space', 'السماء والفضاء'],
+                ['night-stars', 'الليل والنجوم'],
+                ['glow-light', 'الوهج والخلفيات الضوئية'],
+                ['travel', 'الحركة والسفر'],
               ])
                 ..._bgSection(g[0], g[1], pics, sel),
             ],
@@ -167,15 +169,17 @@ class BgPickerState extends State<BgPicker> {
   Widget _stripView(List<BgTheme> pics) {
     const t = 78.0;
     const order = [
-      'sky',
-      'sea',
-      'rain',
-      'storm',
-      'nature',
-      'glow',
-      'night',
-      'warm',
-      'places',
+      'scene-nature',
+      'scene-night',
+      'scene-church',
+      'storm-rain',
+      'fire-warm',
+      'sea-lake',
+      'forest-nature',
+      'sky-space',
+      'night-stars',
+      'glow-light',
+      'travel',
       '',
     ];
     return ValueListenableBuilder<String>(
@@ -382,7 +386,20 @@ class BgPickerState extends State<BgPicker> {
                 width: on ? 2 : 1,
               ),
             ),
-            child: on ? Icon(Icons.check, size: 16, color: accentNow()) : null,
+            child: b.soft
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Stack(fit: StackFit.expand, children: [
+                      const SoftGradBackground(),
+                      if (on)
+                        Center(
+                            child: Icon(Icons.check,
+                                size: 16, color: accentNow())),
+                    ]),
+                  )
+                : on
+                    ? Icon(Icons.check, size: 16, color: accentNow())
+                    : null,
           ),
           const SizedBox(height: 3),
           Text(
