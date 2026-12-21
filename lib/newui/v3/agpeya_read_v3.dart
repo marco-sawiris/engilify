@@ -327,6 +327,27 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     return t.isEmpty ? 'جزء' : t;
   }
 
+  /// رقم جزء في شريط الأرقام — نفس مقاس أرقام الأصحاحات في الإنجيل.
+  Widget _sectionChip(int i, bool on) => V3Pressable(
+        radius: 21,
+        onTap: () => _goTo(i),
+        builder: (pressed) => Container(
+          width: V3.h(42),
+          height: V3.h(42),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on
+                ? V3.cyan.withValues(alpha: 0.12)
+                : pressed
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.transparent,
+          ),
+          child: Text(isolateDigits('${i + 1}'),
+              style: V3.ui(14, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+        ),
+      );
+
   /// قايمة الصلوات بالترتيب: الدوس على عنوان الصلاة فوق بيفتحها
   /// (ماركو ٢١/١٢) — تنقّل من غير ما تخرج للهب.
   Future<void> _openHours(BuildContext context) async {
@@ -569,6 +590,21 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     onTap: () => showV3SizeSheet(context),
                   ),
                 ]),
+                // شريط أرقام الأجزاء/المزامير (ماركو ٢١/١٢): نفس شريط
+                // أرقام الأصحاحات في قارئ الإنجيل. الدوس بيغيّر اللي على
+                // الشاشة بس — الصوت مايتحركش (توقيتات الأجبية اتشالت).
+                if (total > 0) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: V3.h(42),
+                    child: ListView.builder(
+                      controller: _indexScroll,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: total,
+                      itemBuilder: (_, k) => _sectionChip(k, k == _i),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 6),
                 Row(children: [
                   Flexible(

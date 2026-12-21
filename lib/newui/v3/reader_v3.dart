@@ -230,11 +230,11 @@ class V3Reader extends StatelessWidget {
   /// رقم إصحاح في شريط الأصحاحات: مسطح تمامًا — مفيش زجاج ولا لمعة ولا
   /// حافة بيضا (ماركو ٢١/١٢). المختار بس سماوي.
   Widget _chapterChip(int n, bool on) => V3Pressable(
-        radius: 17,
+        radius: 21,
         onTap: onChapter == null ? null : () => onChapter!(n),
         builder: (pressed) => Container(
-          width: V3.h(34),
-          height: V3.h(34),
+          width: V3.h(42),
+          height: V3.h(42),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -245,7 +245,7 @@ class V3Reader extends StatelessWidget {
                     : Colors.transparent,
           ),
           child: Text(isolateDigits('$n'),
-              style: V3.ui(11.5, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+              style: V3.ui(14, FontWeight.w700, on ? V3.cyan : V3.ink2)),
         ),
       );
 
