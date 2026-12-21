@@ -211,41 +211,37 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
 /// أيقونة لكل صوت محيط — كل صوت له أيقونة مختلفة، بنفس العائلة والوزن.
 /// تلاتة منهم مرسومين فيكتور (عصفور، نهر، بحيرة) عشان يتفرّقوا من أول نظرة
 /// ومجموعة Material مفيش فيها بديل واضح ليهم.
+/// أيقونات الأصوات مملّية (filled) زي Quranify — ماركو ٢١/١٢: الخطية كانت
+/// بتبان رخيصة جانبهم. نفس الأيقونة لكل صوت، والمختار بيتلوّن سماوي.
 IconData ambientIcon(String id) => switch (id) {
-      'none' => Icons.volume_off_rounded,
-      'rain' => Icons.water_drop_rounded,
-      'rain_after' => Icons.grass_rounded,
-      'storm' => Icons.thunderstorm_rounded,
-      'thunder' => Icons.bolt_rounded,
-      'wind' => Icons.air_rounded,
-      'stream' => Icons.waves_rounded,
-      'lake' => Icons.water_rounded,
+      'none' => Icons.do_not_disturb_on,
+      'rain' => Icons.water_drop,
+      'rain_after' => Icons.grass,
+      'storm' => Icons.thunderstorm,
+      'thunder' => Icons.bolt,
+      'wind' => Icons.cyclone,
+      'stream' => Icons.water,
+      'lake' => Icons.opacity,
       'birds' => Icons.flutter_dash,
-      'forest' => Icons.forest_rounded,
-      'crickets' => Icons.bug_report_rounded,
+      'forest' => Icons.forest,
+      'crickets' => Icons.bug_report,
       'night' => Icons.nightlight_round,
-      'fire' => Icons.local_fire_department_rounded,
-      'sea' => Icons.tsunami_rounded,
-      'train' => Icons.train_rounded,
-      _ => Icons.graphic_eq_rounded,
+      'fire' => Icons.local_fire_department,
+      'sea' => Icons.tsunami,
+      'train' => Icons.train,
+      _ => Icons.graphic_eq,
     };
 
-/// أيقونة الصوت جاهزة للعرض: أيقونة Material، أو فيكتور مرسوم للنهر/البحيرة/العصفور.
 Widget ambientGlyph(String id, {required double size, required Color color}) =>
     switch (id) {
-      // العصفور مرسوم أنحف من أيقونات Material، فبنتوسّع شوية عشان وزنه
-      // البصري يساوي الباقي.
+      // مفيش عصفور مليان في Material Icons (اللي موجود flutter_dash = شعار
+      // فلاتر نفسه)، فبنرسم عصفور مليان بنفس الوزن البصري.
       'birds' => CustomPaint(
-          size: Size(size * 1.18, size * 1.18),
-          painter: _BirdGlyph(color)),
-      'stream' => CustomPaint(
-          size: Size(size, size), painter: _RiverGlyph(color)),
-      'lake' => CustomPaint(
-          size: Size(size, size), painter: _LakeGlyph(color)),
+          size: Size(size * 1.12, size * 1.12), painter: _BirdGlyph(color)),
       _ => Icon(ambientIcon(id), size: size, color: color),
     };
 
-/// عصفور: جسم + راس + منقار + ديل، مملّي زي باقي الأيقونات.
+/// عصفور مليان: جسم + راس + منقار + ديل.
 class _BirdGlyph extends CustomPainter {
   final Color color;
   const _BirdGlyph(this.color);
@@ -254,18 +250,16 @@ class _BirdGlyph extends CustomPainter {
     final k = s.width / 24.0;
     canvas.scale(k);
     final p = Paint()..color = color;
-    // الجسم
-    canvas.drawOval(Rect.fromCenter(center: const Offset(11, 13.6), width: 12.5, height: 8.6), p);
-    // الراس
+    canvas.drawOval(
+        Rect.fromCenter(center: const Offset(11, 13.6), width: 12.5, height: 8.6),
+        p);
     canvas.drawCircle(const Offset(17.4, 9.6), 3.5, p);
-    // المنقار
     final beak = Path()
       ..moveTo(20.4, 8.6)
       ..lineTo(23.4, 10.0)
       ..lineTo(20.4, 11.2)
       ..close();
     canvas.drawPath(beak, p);
-    // الديل
     final tail = Path()
       ..moveTo(5.6, 11.4)
       ..lineTo(0.8, 9.6)
@@ -277,57 +271,6 @@ class _BirdGlyph extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BirdGlyph old) => old.color != color;
-}
-
-/// نهر: شريط ماية جاري بيتلوى من فوق لتحت.
-class _RiverGlyph extends CustomPainter {
-  final Color color;
-  const _RiverGlyph(this.color);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final k = s.width / 24.0;
-    canvas.scale(k);
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(15.5, 3.2)
-      ..quadraticBezierTo(5.5, 8.2, 13.0, 12.0)
-      ..quadraticBezierTo(20.5, 15.8, 8.8, 20.8);
-    canvas.drawPath(path, p);
-  }
-
-  @override
-  bool shouldRepaint(covariant _RiverGlyph old) => old.color != color;
-}
-
-/// بحيرة: بركة ماية ساكنة — شكل بيضاوي مقفول مع رِبل صغير جواه.
-class _LakeGlyph extends CustomPainter {
-  final Color color;
-  const _LakeGlyph(this.color);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final k = s.width / 24.0;
-    canvas.scale(k);
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-    canvas.drawOval(
-        Rect.fromCenter(center: const Offset(12, 12.5), width: 20.5, height: 13.5),
-        stroke);
-    final ripple = Path()
-      ..moveTo(7.4, 13.4)
-      ..quadraticBezierTo(9.7, 11.0, 12.0, 13.4)
-      ..quadraticBezierTo(14.3, 15.8, 16.6, 13.4);
-    canvas.drawPath(ripple, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _LakeGlyph old) => old.color != color;
 }
 
 Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
