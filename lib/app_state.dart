@@ -521,6 +521,32 @@ class AppState {
     'train': 'travel',
   };
 
+  /// أسماء فيديوهات الخلفية — اختارها شات جي بي تي في مشروع «انجليفي»
+  /// (ماركو ٢١/١٢: «مفيش رعد ١ ورعد ٢، أسماء بسيطة وهادية»). المفتاح
+  /// «معرّف الصوت-رقم الفيديو». أي مفتاح ناقص بيرجع للاسم القديم بالرقم.
+  static const Map<String, String> _ambientVideoLabels = {
+    'rain-1': 'مطر ناعم',
+    'rain_after-1': 'أثر المطر',
+    'storm-1': 'مطر عاصف',
+    'storm-2': 'مطر غزير',
+    'thunder-1': 'رعد بعيد',
+    'thunder-2': 'برق بعيد',
+    'lake-1': 'بحيرة ساكنة',
+    'lake-2': 'تموجات البحيرة',
+    'birds-1': 'زقزقة العصافير',
+    'forest-1': 'غابة هادئة',
+    'forest-2': 'أعماق الغابة',
+    'crickets-1': 'صراصير الليل',
+    'crickets-2': 'همس الليل',
+    'night-1': 'سكون الليل',
+    'night-2': 'ليل ساكن',
+    'fire-1': 'نار متقدة',
+    'fire-2': 'حطب مشتعل',
+    'sea-1': 'أمواج البحر',
+    'train-1': 'قطار عابر',
+    'train-2': 'رحلة القطار',
+  };
+
   /// خلفية فيديو لكل فيديو من فيديوهات الأصوات المحيطة (اتنين لكل صوت).
   /// الأرقام لاتينية زي باقي التطبيق لأن الهندي بيتقري غلط في القاهرة.
   static List<BgTheme> _ambientVideoThemes() {
@@ -531,7 +557,7 @@ class AppState {
         out.add(
           BgTheme(
             id: 'av-${a.id}-$n',
-            label: '${a.label} $n',
+            label: _ambientVideoLabels['${a.id}-$n'] ?? '${a.label} $n',
             asset: 'assets/bg/av/${a.id}-$n.jpg',
             video: a.videos[i],
             light: false,

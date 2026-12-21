@@ -123,7 +123,7 @@
  },
  {
   "id": "rv-clouds",
-  "label": "غيوم",
+  "label": "غيوم عابرة",
   "asset": "assets/bg/vp-clouds.jpg",
   "video": "assets/vid/bg-clouds.mp4",
   "size": 545314,
@@ -137,7 +137,7 @@
  },
  {
   "id": "v-blue",
-  "label": "وهج أزرق (فيديو)",
+  "label": "وهج أزرق",
   "asset": "assets/bg/vp-blue.jpg",
   "video": "assets/vid/bg-blue.mp4",
   "light": false,
@@ -150,7 +150,7 @@
  },
  {
   "id": "v-appglow",
-  "label": "وهج أزرق (خلفية التطبيق)",
+  "label": "ضوء أزرق",
   "asset": "assets/bg/vp-appglow.jpg",
   "video": "https://engilify-ambience.pages.dev/bg-glow.mp4",
   "light": false,
@@ -198,7 +198,7 @@
  },
  {
   "id": "rv-nightrain2",
-  "label": "مطر ليلي",
+  "label": "مطر الليل",
   "asset": "assets/bg/vp-nightrain2.jpg",
   "video": "assets/vid/bg-nightrain2.mp4",
   "size": 1355442,
@@ -267,7 +267,7 @@
  },
  {
   "id": "rv-night",
-  "label": "سماء الليل",
+  "label": "سماء مرصعة بالنجوم",
   "asset": "assets/bg/vp-night.jpg",
   "video": "assets/vid/bg-night.mp4",
   "size": 273523,
