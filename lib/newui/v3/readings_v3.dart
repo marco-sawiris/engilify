@@ -109,8 +109,10 @@ class V3Readings extends StatelessWidget {
                         ),
                       ]),
                       const SizedBox(height: 10),
+                      // سطر واحد بس عشان البوكس يقصر (ماركو ٢١/١٢)،
+                      // والباقي بيتقص بـ«...».
                       Text(saintText,
-                          maxLines: 3,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.right,
                           textDirection: TextDirection.rtl,
@@ -118,9 +120,8 @@ class V3Readings extends StatelessWidget {
                       const SizedBox(height: 10),
                       V3Pressable(
                         onTap: onSaint,
-                        builder: (p) => V3GlassBox(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: V3Claude.shell(radius: 20, pressed: p),
+                        builder: (p) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.cyan),
                           const SizedBox(width: 4),

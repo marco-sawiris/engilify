@@ -60,6 +60,7 @@ void main() {
           ('المزامير في شهر', '٣٠ يوم · مزمور كل يوم', 30),
         ]),
     'calendar': () => const V3CalendarPage(),
+    'readings': () => const V3ReadingsPage(tab: 0),
   };
 
   for (final e in screens.entries) {
