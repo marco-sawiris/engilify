@@ -195,6 +195,8 @@ class AppState {
   static final bgId = ValueNotifier<String>(defaultBg);
   static final ambientId = ValueNotifier<String>('none');
   static final ambientVolume = ValueNotifier<double>(0.35);
+  /// الصوت بيلف حوالين الودن (8D) ولا ثابت في النص.
+  static final ambient8d = ValueNotifier<bool>(false);
   static final fontScale = ValueNotifier<double>(1.0);
 
   /// تشكيل النص العربي: true = بتشكيل، false = من غير تشكيل.
@@ -374,6 +376,7 @@ class AppState {
         defaultBg; // مفتاح جديد: الخلفية القديمة المحفوظة (سحاب) ما تغلبش الفيديو
     ambientId.value = prefs.getString('ambient') ?? 'none';
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
+    ambient8d.value = prefs.getBool('ambient8d') ?? false;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
     verseWeightValue.value = prefs.getInt('verse_weight');
     verseColor.value = prefs.getInt('verse_color');
@@ -581,6 +584,11 @@ class AppState {
   static void setVolume(double v) {
     ambientVolume.value = v;
     prefs.setDouble('ambientVolume', v);
+  }
+
+  static void set8d(bool v) {
+    ambient8d.value = v;
+    prefs.setBool('ambient8d', v);
   }
 
   static void setPartNav(String v) {

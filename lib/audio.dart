@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:audioplayers/audioplayers.dart';
 
 
@@ -43,6 +46,31 @@ class AmbientEngine {
     return p;
   }
 
+  /// 8D: الرِبل بيلف حوالين ودنه — بنحرّك الميزان يمين/شمال بموجة جيبية.
+  /// ده في المشغّل مش في الملف: نفس الملف الصوتي، مفيش نسخة تانية منه.
+  bool eightD = false;
+  Timer? _pan;
+  double _phase = 0;
+  static const double _panCycleSeconds = 14;
+
+  void setEightD(bool on) {
+    eightD = on;
+    _pan?.cancel();
+    _pan = null;
+    if (!on) {
+      _player?.setBalance(0);
+      return;
+    }
+    if (currentId == null) return;
+    _phase = 0;
+    const step = Duration(milliseconds: 120);
+    _pan = Timer.periodic(step, (_) {
+      _phase += (2 * math.pi) * (step.inMilliseconds / 1000) / _panCycleSeconds;
+      if (_phase > 2 * math.pi) _phase -= 2 * math.pi;
+      _player?.setBalance(math.sin(_phase) * 0.85);
+    });
+  }
+
   Future<void> play(String id, {double? volume}) async {
     final a = AppState.ambientById(id);
     if (a == null) {
@@ -56,6 +84,7 @@ class AmbientEngine {
     await p.stop();
     await p.setSource(AssetSource(assetKey(a.asset)));
     await p.resume();
+    if (eightD) setEightD(true);
   }
 
   Future<void> setVolume(double v) async {
@@ -64,6 +93,9 @@ class AmbientEngine {
 
   Future<void> stop() async {
     currentId = null;
+    _pan?.cancel();
+    _pan = null;
+    _player?.setBalance(0);
     await _player?.stop();
   }
 

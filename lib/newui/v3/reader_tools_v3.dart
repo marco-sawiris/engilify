@@ -66,6 +66,30 @@ Widget _shell(BuildContext context,
   );
 }
 
+/// خيار 8D / ثابت — نفس شكل بلوكات الأصوات: مسطح، والمختار لبني.
+Widget _ambientModeChip(String label, bool on, VoidCallback onTap) => V3Pressable(
+      radius: 14,
+      onTap: onTap,
+      builder: (pressed) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: on
+              ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+              : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+          border: Border.all(
+            color: on
+                ? V3.cyan.withValues(alpha: 0.9)
+                : Colors.white.withValues(alpha: 0.10),
+            width: on ? 1.4 : 1,
+          ),
+        ),
+        child: Text(label,
+            style: V3.ui(12, on ? FontWeight.w700 : FontWeight.w600,
+                on ? V3.cyan : V3.ink)),
+      ),
+    );
+
 Widget _label(String t) => Align(
       alignment: Alignment.centerRight,
       child: Text(t, style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
@@ -311,7 +335,11 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
     context,
     (ctx) => AnimatedBuilder(
           animation:
-              Listenable.merge([AppState.ambientId, AppState.ambientVolume]),
+              Listenable.merge([
+                AppState.ambientId,
+                AppState.ambientVolume,
+                AppState.ambient8d
+              ]),
           builder: (context, _) {
             final active = AppState.ambientId.value;
             final items = AppState.ambients;
@@ -408,6 +436,19 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                     ),
                 ]);
               }),
+              const SizedBox(height: 14),
+              // 8D ولا ثابت: نفس الصوت، الفرق إن الرِبل بيلف حوالين الودن.
+              Row(children: [
+                _ambientModeChip('8D', AppState.ambient8d.value, () {
+                  AppState.set8d(true);
+                  AmbientEngine.instance.setEightD(true);
+                }),
+                const SizedBox(width: 8),
+                _ambientModeChip('ثابت', !AppState.ambient8d.value, () {
+                  AppState.set8d(false);
+                  AmbientEngine.instance.setEightD(false);
+                }),
+              ]),
               const SizedBox(height: 16),
               _label('مستوى الصوت'),
               const SizedBox(height: 6),
