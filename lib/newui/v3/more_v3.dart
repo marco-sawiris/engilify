@@ -19,7 +19,8 @@ class _MangaliaBlock extends StatelessWidget {
       // ماركو ١٩/١٢: البلوكات تبقى أصغر شوية — نفس التقسيمة، ارتفاع أقصر.
       height: V3.h(116),
       padding: EdgeInsets.fromLTRB(V3.h(11), V3.h(10), V3.h(11), V3.h(10)),
-      decoration: V3Claude.shell(radius: 18, pressed: pressed),
+      // بلوك مسطّح مش كارت زجاج (ماركو ٢١/١٢).
+      decoration: V3Claude.row(radius: 18, pressed: pressed),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         V3BareIcon(
           box: 30,
@@ -187,9 +188,9 @@ class V3More extends StatelessWidget {
       );
 
   Widget _rowBody((IconData, String, String) r, {String? badge, bool pressed = false}) => V3GlassBox(
-        margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        decoration: V3Claude.shell(radius: 16, pressed: pressed),
+        // صف مسطّح بخط فاصل، مش كارت زجاج (ماركو ٢١/١٢).
+        decoration: V3Claude.row(radius: 16, pressed: pressed),
         child: Row(children: [
           V3BareIcon(
             box: 34,

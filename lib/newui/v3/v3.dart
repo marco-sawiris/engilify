@@ -754,8 +754,22 @@ class V3Claude extends StatelessWidget {
       );
 
   /// نفس إحساس الزر لكن للصفوف التفاعلية والأرقام.
+  /// صف/كارت مسطّح — مش زجاج (ماركو ٢١/١٢: «متخليش كل حاجة ازاز كده»).
+  ///
+  /// الزجاج بقى للزرار الحقيقي والشريط العلوي بس. الصفوف والكروت: سطح شفاف،
+  /// خط فاصل رفيع تحت، وتظليل خفيف وقت الضغط بس، من غير حافة بيضا ولا لمعة.
   static BoxDecoration row({double radius = 16, bool on = false, bool pressed = false}) =>
-      shell(radius: radius, on: on, pressed: pressed);
+      BoxDecoration(
+        color: on
+            ? V3.cyan.withValues(alpha: 0.10)
+            : pressed
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.transparent,
+        border: Border(
+          bottom: BorderSide(
+              color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {

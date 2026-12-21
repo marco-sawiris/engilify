@@ -276,23 +276,12 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   const SizedBox(height: 10),
                   Text('الخط', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                   const SizedBox(height: 6),
-                  // صفين × ٣ (ماركو ١٩/١٢): مش ٦ فوق بعض.
-                  Column(children: [
-                    for (var row = 0;
-                        row < (AppState.scriptureFonts.length / 3).ceil();
-                        row++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(children: [
-                          for (var k = 0; k < 3; k++)
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(left: k == 2 ? 0 : 6),
-                                child: _styleCell(row * 3 + k, font),
-                              ),
-                            ),
-                        ]),
-                      ),
+                  // الست أنماط في صف واحد، من غير نزول لسطر تاني (ماركو ٢١/١٢).
+                  Row(children: [
+                    for (var i = 0; i < AppState.scriptureFonts.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 5),
+                      Expanded(child: _styleCell(i, font)),
+                    ],
                   ]),
                   const SizedBox(height: 10),
                   Text('لون النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),

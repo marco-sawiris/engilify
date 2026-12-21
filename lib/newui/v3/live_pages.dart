@@ -1250,9 +1250,9 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
                   final done = _done[i];
                   return V3Pressable(
                     onTap: () => _open(i),
-                    builder: (p) => V3GlassBox(
+                    builder: (p) => V3ListRow(
+                      pressed: p,
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                      decoration: V3Claude.shell(radius: 18, pressed: p),
                       child: Row(children: [
                         Text('يوم ${uiNum(d.day)}',
                             style: V3.ui(13, FontWeight.w800, done ? V3.cyan : V3.ink)),

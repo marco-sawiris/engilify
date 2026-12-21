@@ -77,9 +77,16 @@ class V3Readings extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text('السنكسار اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 10),
-                  V3GlassBox(
+                  // كارت السنكسار مسطّح مش زجاج (ماركو ٢١/١٢).
+                  Container(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                    decoration: V3.card(strong: true),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.07),
+                            width: 0.8),
+                      ),
+                    ),
                     child: Column(children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Container(
@@ -129,9 +136,9 @@ class V3Readings extends StatelessWidget {
                   for (var ri = 0; ri < readings.length; ri++) ...[
                     V3Pressable(
                       onTap: onReading == null ? null : () => onReading!(ri),
-                      builder: (p) => V3GlassBox(
+                      builder: (p) => V3ListRow(
+                      pressed: p,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.shell(radius: 14, pressed: p),
                       child: Row(children: [
                         Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
                         const SizedBox(width: 10),
