@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../app_state.dart';
 import '../../highlights.dart' show kHighlightColors;
 import 'player_bar_v3.dart';
 import '../../bible.dart' show Bible;
@@ -88,6 +89,7 @@ class V3Reader extends StatelessWidget {
     this.onParaPage,
     this.downloadProgress,
     this.offline = false,
+    this.verseProgress = 0,
     this.onDownload,
     this.onPrevChapter,
     this.onNextChapter,
@@ -121,6 +123,9 @@ class V3Reader extends StatelessWidget {
 
   /// طبقة الخلفية (صورة/فيديو) اللي بتترسم ورا المحتوى.
   final Widget? backdrop;
+
+  /// تقدّم الصوت جوه الآية الشغالة (0..1) — للتظليل سطر/كلمة مع الصوت.
+  final double verseProgress;
 
   /// الآية المختارة بالضغط (رقمها من ١) — null يعني مفيش اختيار.
   final int? selectedVerse;
@@ -660,6 +665,34 @@ class V3Reader extends StatelessWidget {
 
   /// آية واحدة: رقمها على اليمين والنص بعدّه، بالتلوين والاختيار والآية
   /// اللي الصوت واقف عليها.
+  /// نص الآية مع تظليل اللي بيتنطق: كلمة-كلمة أو سطر-سطر (ماركو ٢٢/١٢).
+  /// مفيش توقيت كلمة من الملف، فبنقسّم مدة الآية على عدد الكلمات بنسبة طول
+  /// الكلمة — تقريب معقول لأن القارئ بيمشي على الآية بالتساوي.
+  TextSpan _verseSpan(int v) {
+    final base = (verseStyle ?? V3.scripture).copyWith(height: 1.95);
+    final text = tidyPunct(verses[v - 1]);
+    final mode = AppState.syncHighlight.value;
+    final live = mode > 0 && v - 1 == activeVerse;
+    if (!live) return TextSpan(text: text, style: base);
+    final words = text.split(' ');
+    if (words.length < 2) return TextSpan(text: text, style: base);
+    // سطر-سطر: بنعتبر السطر ٥ كلمات، فالتظليل بيمشي خطوة خطوة.
+    final step = mode == 2 ? 1 : 5;
+    final units = (words.length / step).ceil();
+    final done = (verseProgress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
+    final cut = done.clamp(0, words.length);
+    final on = base.copyWith(
+      color: V3.cyan,
+      fontWeight: FontWeight.w700,
+      backgroundColor: V3.cyan.withValues(alpha: 0.16),
+    );
+    return TextSpan(style: base, children: [
+      if (cut > 0) TextSpan(text: words.take(cut).join(' '), style: on),
+      if (cut > 0 && cut < words.length) const TextSpan(text: ' '),
+      if (cut < words.length) TextSpan(text: words.skip(cut).join(' ')),
+    ]);
+  }
+
   Widget _verseTile(int v) {
     return V3Pressable(
       radius: 12,
@@ -696,8 +729,8 @@ class V3Reader extends StatelessWidget {
             Expanded(
               // نص قابل للتحديد والنسخ (ماركو ٢١/١٢). اختيار بالضغط
               // المطوّل بيفتح شريط الآية (تلوين/تفسير/نسخ/مشاركة).
-              child: SelectableText(
-                tidyPunct(verses[v - 1]),
+              child: SelectableText.rich(
+                _verseSpan(v),
                 textDirection: TextDirection.rtl,
                 // من غير justify: مفيش فراغات واسعة بين الكلمات.
                 textAlign: TextAlign.start,

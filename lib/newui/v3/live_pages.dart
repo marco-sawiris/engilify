@@ -1772,6 +1772,18 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     return real == null || real.isEmpty || real.any((v) => v < 0);
   }
 
+  /// تقدّم الصوت جوه الآية الشغالة (0..1) — بيغذّي التظليل سطر/كلمة.
+  double get _verseProgress {
+    final starts = _startsFor(_track);
+    if (starts == null || starts.isEmpty || _activeVerse < 0) return 0;
+    final i = _activeVerse.clamp(0, starts.length - 1);
+    final start = starts[i];
+    final end = i + 1 < starts.length ? starts[i + 1] : _dur.inMilliseconds;
+    final span = end - start;
+    if (span <= 0) return 0;
+    return ((_pos.inMilliseconds - start) / span).clamp(0.0, 1.0);
+  }
+
   void _verseFromPosition() {
     if (_wholePsalmActive) return;
     final starts = _startsFor(_track);
@@ -2064,6 +2076,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       totalPos: _dur.inMilliseconds > 0 ? _mmss(_dur) : '',
       progress: durMs == 0 ? 0.0 : (_pos.inMilliseconds / durMs).clamp(0.0, 1.0),
       activeVerse: _activeVerse,
+      verseProgress: _verseProgress,
       onSeek: _seekTo,
       bookmarked: marked,
       onBack: () => Navigator.maybePop(context),
