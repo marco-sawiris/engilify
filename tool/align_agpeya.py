@@ -220,7 +220,18 @@ def main():
     print('duration: %.1fs' % (len(pcm) / SR), flush=True)
 
     from faster_whisper import WhisperModel
-    model = WhisperModel(args.model, device='cuda', compute_type='float16')
+    # على Kaggle الـpip بيرفع ctranslate2 لنسخة أحدث من درايفر الـGPU، فبنقع
+    # على الـCPU تلقائيًا بدل ما التشغيل يفشل.
+    model = None
+    for dev, ct in (('cuda', 'float16'), ('cpu', 'int8')):
+        try:
+            model = WhisperModel(args.model, device=dev, compute_type=ct)
+            print('model on', dev, ct, flush=True)
+            break
+        except Exception as e:
+            print('model failed on', dev, repr(e)[:160], flush=True)
+    if model is None:
+        raise SystemExit('no usable whisper device')
     words = transcribe(model, pcm, os.path.join(args.workdir, 'words.json'))
     print('words:', len(words), flush=True)
 
