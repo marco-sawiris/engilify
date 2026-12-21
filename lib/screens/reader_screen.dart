@@ -368,7 +368,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.35),
       isScrollControlled: true,
-      builder: (ctx) => GlassSheet(
+      builder: (ctx) => GlassFrozen(child: GlassSheet(
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -402,7 +402,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -672,7 +672,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final key = _keys.putIfAbsent(i, () => GlobalKey());
     final isActive = !_syncApprox && i == _activeVerse;
     final inPara = _inActivePara(i);
-    return GestureDetector(
+    // صف الآية: نفس الضغط/التحديد/السيك، بتفاعل زجاجي «quiet» (من غير شكل
+    // وقت الراحة، فمظهر القراءة ما بيتغيّرش).
+    return GlassSurface(
+      overlay: true,
+      quiet: true,
+      inset: false,
+      expand: true,
+      semanticButton: false,
+      em: 14,
+      radius: 12,
       onTap: _selecting
           ? () =>
                 setState(() => _sel.contains(i) ? _sel.remove(i) : _sel.add(i))
@@ -1533,9 +1542,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _setCollapsed(false);
       }
     },
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [_dragHandle(), child],
+    child: GlassCompound(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [_dragHandle(), child],
+      ),
     ),
   );
 
@@ -2064,7 +2075,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   /// اختيار خط نص الآيات (واجهة التطبيق نفسها تفضل Cairo دائماً).
-  Widget _fontFamilyPicker(VoidCallback refresh) {
+  Widget _fontFamilyPicker(VoidCallback refresh) => GlassFrozen(child: _fontFamilyPickerFrozen(refresh));
+
+  Widget _fontFamilyPickerFrozen(VoidCallback refresh) {
     // كل الخطوط المسجلة في AppState.scriptureFonts، والأميري أول واحد
     // (ماركو، ١٣ ديسمبر: «الأقرب لشكل الكتاب المقدس»).
     const labels = [
@@ -2153,7 +2166,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.35),
-      builder: (context) => GlassSheet(
+      builder: (context) => GlassFrozen(child: GlassSheet(
         light: _sheetLight,
         child: DefaultTextStyle.merge(
           style: TextStyle(color: _inkStrong),
@@ -2301,7 +2314,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -3259,7 +3272,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.35),
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
+      builder: (context) => GlassFrozen(child: StatefulBuilder(
         builder: (context, setSheet) => GlassSheet(
           child: SafeArea(
             child: SingleChildScrollView(
@@ -3378,7 +3391,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
           ),
         ),
-      ),
+      )),
     ).whenComplete(() {
       // لو القراءة مش شغالة، وقّف معاينة الأصوات المحيطة مع قفل اللوحة.
       if (!_playing) AmbientEngine.instance.pause();

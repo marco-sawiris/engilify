@@ -5,6 +5,7 @@ import '../../audio.dart';
 import '../sheets.dart' show nxShowSettingsSheet;
 import 'v3.dart';
 
+import '../../glass_core/glass_core.dart';
 /// أدوات القارئ بالشكل الجديد: الحجم، الأصوات المحيطة، والخلفيات/الفيديوهات.
 /// كلهم شيتات بنفس ستايل شيت الخط (أسود، إطار رفيع، عناصر كلود).
 
@@ -453,7 +454,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 5}) =>
 // ── الخلفيات والفيديوهات ─────────────────────────────────────────────────
 Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
     context,
-    (ctx) => ValueListenableBuilder<String>(
+    (ctx) => GlassFrozen(child: ValueListenableBuilder<String>(
           valueListenable: AppState.bgId,
           builder: (context, bgId, _) {
             final items = AppState.backgrounds;
@@ -536,7 +537,7 @@ Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(
               ),
             ]);
           },
-        ));
+        )));
 
 // ── تقسيم الخلفيات ───────────────────────────────────────────────────────
 /// ترتيب المشاهد جوه قسم الفيديوهات وقسم الصور: النار لوحدها، المطر والرعد

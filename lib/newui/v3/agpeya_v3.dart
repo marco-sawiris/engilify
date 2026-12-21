@@ -5,6 +5,7 @@ import '../../content/agpeya_content.dart';
 import '../../content/registry.dart';
 import 'v3.dart';
 
+import '../../glass_core/glass_core.dart';
 /// شاشة الأجبية بالشكل المرجعي: شريط سواعي أفقي + كارت الساعة + صفوف الأقسام
 /// + ميني بلير عائم + بار التنقل.
 class V3Agpeya extends StatelessWidget {
@@ -323,7 +324,7 @@ class V3Agpeya extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: V3.cardLine.withValues(alpha: 0.8)),
                 ),
-                child: Row(children: [
+                child: GlassCompound(child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('قيد التشغيل · \u2066$nowPos / $totalPos\u2069',
@@ -344,7 +345,7 @@ class V3Agpeya extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   V3ClaudeRound(Icons.pause_rounded, size: 34, onTap: onPause),
-                ]),
+                ])),
               ),
             V3Nav(active: navActive, onPick: onNav),
           ]),

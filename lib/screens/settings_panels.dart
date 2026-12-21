@@ -34,7 +34,9 @@ class ThemeOptions extends StatelessWidget {
   const ThemeOptions({super.key, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
+
+  Widget _buildFrozen(BuildContext context) {
     final light = AppState.bgById(AppState.bgId.value).light;
     Widget tile(String label, bool wantLight, IconData icon) {
       final on = light == wantLight;
@@ -92,7 +94,9 @@ class FontOptions extends StatelessWidget {
   const FontOptions({super.key, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
+
+  Widget _buildFrozen(BuildContext context) {
     final font = AppState.scriptureFont;
     final step = AppState.fontWeightStep.value;
     final scale = AppState.fontScale.value;
@@ -238,7 +242,9 @@ class BgOptions extends StatelessWidget {
   const BgOptions({super.key, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
+
+  Widget _buildFrozen(BuildContext context) {
     return SizedBox(
       height: 142,
       child: ListView.separated(
@@ -307,7 +313,9 @@ class SoundOptions extends StatelessWidget {
   const SoundOptions({super.key, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GlassFrozen(child: _buildFrozen(context));
+
+  Widget _buildFrozen(BuildContext context) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,

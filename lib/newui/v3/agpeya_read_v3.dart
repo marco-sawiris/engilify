@@ -16,6 +16,7 @@ import 'reader_tools_v3.dart';
 import 'kyrie_v3.dart';
 import 'v3.dart';
 
+import '../../glass_core/glass_core.dart';
 /// قراءة ساعة من الأجبية في الشكل الجديد: فهرس أجزاء الساعة فوق (كل مزمور
 /// بند لوحده، وبعده الإنجيل، وبعده باقي الأجزاء)، والنص تحت، وزرار «التالي».
 /// الفهرس بيعلّم الجزء اللي واقف فيه، والضغط على أي بند يوديه على طول.
@@ -575,7 +576,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         ? 0.0
                         : (pos.inMilliseconds / dur.inMilliseconds)
                             .clamp(0.0, 1.0);
-                    return Row(children: [
+                    return GlassCompound(child: Row(children: [
                       V3Pressable(
                         onTap: _playPause,
                         builder: (pressed) => V3GlassBox(
@@ -673,7 +674,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         Text(ltr('${_mmss(pos)} / ${_mmss(dur)}'),
                             style: V3.ui(10.5, FontWeight.w600, V3.ink3)),
                       ],
-                    ]);
+                    ]));
                   },
                 ),
               ),
