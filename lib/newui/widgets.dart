@@ -550,18 +550,11 @@ class NxGlassCard extends StatelessWidget {
     final t = strength.clamp(0.0, 2.0);
     final f = fill.clamp(0.0, 1.0);
     final surface = Container(
-      decoration: BoxDecoration(
-        borderRadius: br,
-        gradient: RefGlass.fillGradient(scale: f),
-      ),
+      // مسطح (ماركو ٢١/١٢): مفيش تعبئة زجاج ولا حافة ولا بلور — الكارت مجرد
+      // مساحة على خلفية الشاشة.
+      decoration: BoxDecoration(borderRadius: br),
       child: Stack(
         children: [
-          if (onTap == null)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(painter: NxGlassRim(radius: radius)),
-              ),
-            ),
           Padding(
             padding: padding,
             child: textEffect ? NxGlassText(child) : child,
@@ -569,26 +562,7 @@ class NxGlassCard extends StatelessWidget {
         ],
       ),
     );
-    final shadow = BoxDecoration(borderRadius: br, boxShadow: Nx.glassShadow);
-    Widget card = Container(decoration: shadow, child: surface);
-    if (frosted) {
-      card = Container(
-        decoration: shadow,
-        child: ClipRRect(
-          borderRadius: br,
-          child: BackdropFilter(
-            filter: ui.ImageFilter.compose(
-              outer: ui.ColorFilter.matrix(Nx.glassColorMatrix()),
-              inner: ui.ImageFilter.blur(
-                sigmaX: RefGlass.blurSigma * t,
-                sigmaY: RefGlass.blurSigma * t,
-              ),
-            ),
-            child: surface,
-          ),
-        ),
-      );
-    }
+    Widget card = surface;
     if (onTap == null) return card;
     return GlassSurface(
       overlay: true,

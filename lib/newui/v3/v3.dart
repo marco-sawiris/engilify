@@ -713,9 +713,39 @@ class V3Claude extends StatelessWidget {
       bool on = false,
       bool pressed = false,
       bool css = true}) {
-    // مادة واحدة لكل الأسطح والأزرار (ماركو ١٩/١٢): زجاج صافي ببلور حقيقي،
-    // مفيش أي تعبئة كحلية أو سودا تحته، وبيتحافظ على تفاصيل مرجع
-    // glass-button.html: حافة conic، لمعة بتزحف، وظل داخلي عند الضغط.
+    // مسطح (ماركو ٢١/١٢: «آخر جولة»): مفيش زجاج ولا لمعة ولا حافة بيضا في
+    // التطبيق كله. الحالة النشطة تعبئة سماوية خفيفة، والضغط تظليل خفيف.
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      color: on
+          ? V3.cyan.withValues(alpha: 0.12)
+          : pressed
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.transparent,
+    );
+  }
+
+  /// نفس المادة (الاسم قديم وبيستخدم في كل الشاشات).
+  static Widget frosted({
+    required Widget child,
+    required double radius,
+    bool on = false,
+    bool pressed = false,
+  }) =>
+      V3Glass(
+        radius: radius,
+        on: on,
+        pressed: pressed,
+        child: child,
+      );
+
+  /// نفس مادة الزجاج القديمة — محفوظة للشريط العلوي بس (كبسولة العنوان).
+  /// كل حاجة تانية بقت مسطحة (ماركو ٢١/١٢).
+  static BoxDecoration glassShell(
+      {double radius = 22,
+      bool on = false,
+      bool pressed = false,
+      bool css = true}) {
     return V3ClaudeDeco(
       borderRadius: BorderRadius.circular(radius),
       em: 14,
@@ -739,20 +769,6 @@ class V3Claude extends StatelessWidget {
       boxShadow: const <BoxShadow>[],
     );
   }
-
-  /// نفس المادة (الاسم قديم وبيستخدم في كل الشاشات).
-  static Widget frosted({
-    required Widget child,
-    required double radius,
-    bool on = false,
-    bool pressed = false,
-  }) =>
-      V3Glass(
-        radius: radius,
-        on: on,
-        pressed: pressed,
-        child: child,
-      );
 
   /// نفس إحساس الزر لكن للصفوف التفاعلية والأرقام.
   /// صف/كارت مسطّح — مش زجاج (ماركو ٢١/١٢: «متخليش كل حاجة ازاز كده»).
@@ -862,16 +878,9 @@ class V3Glass extends StatelessWidget {
       width: width,
       margin: margin,
       alignment: alignment,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: DecoratedBox(
-            decoration: deco,
-            child: Container(padding: padding, child: child),
-          ),
-        ),
-      ),
+      decoration: deco,
+      padding: padding,
+      child: child,
     );
   }
 }
@@ -1148,8 +1157,8 @@ class V3PillHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) => V3GlassBox(
         padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
-        // نفس مادة زرار كلود المرجعية (التدرّج + الحافة) بدل التعبئة الكحلية المسطحة.
-        decoration: V3Claude.shell(radius: 22),
+        // الشريط العلوي هو المكان الوحيد اللي بيفضل فيه زجاج (ماركو ٢١/١٢).
+        decoration: V3Claude.glassShell(radius: 22),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.
@@ -1945,28 +1954,23 @@ class _PureGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 2.2, sigmaY: 2.2),
-        child: Container(
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x05FFFFFF), Color(0x14FFFFFF), Color(0x05FFFFFF)],
-              stops: [0.0, 0.5, 1.0],
-            ),
-            border: Border.all(color: Color(0x57FFFFFF), width: 0.7),
-          ),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(shadows: _kTxtShadow),
-            child: child,
-          ),
+    // شريط التنقل مسطح كمان (ماركو ٢١/١٢): مفيش بلور ولا تدرّج ولا حافة
+    // بيضا — بس خط رفيع فوقه يفصله عن المحتوى.
+    return Container(
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        // سطح غامق مسطح (مش زجاج): التابات تفضل مقروءة على أي خلفية،
+        // من غير لمعة ولا حافة بيضا.
+        color: const Color(0xFF07080A).withValues(alpha: 0.90),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.07), width: 0.8),
         ),
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(shadows: _kTxtShadow),
+        child: child,
       ),
     );
   }

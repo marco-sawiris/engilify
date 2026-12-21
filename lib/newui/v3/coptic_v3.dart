@@ -262,16 +262,21 @@ class V3Calendar extends StatelessWidget {
                               color: V3.cyan, shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 8),
+                        // اسم العيد والتاريخ على سطر واحد بمسافة بينهم، عشان
+                        // ارتفاع البوكس يقل (ماركو ٢١/١٢ — نفس المزامير).
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(f.$1, style: V3.ui(13, FontWeight.w700, V3.ink)),
-                              const SizedBox(height: 3),
-                              Text('${f.$2}  ·  ${f.$3}',
-                                  style: V3.ui(11, FontWeight.w500, V3.ink2)),
-                            ],
-                          ),
+                          child: Row(children: [
+                            Flexible(
+                              child: Text(f.$1,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: V3.ui(13, FontWeight.w700, V3.ink)),
+                            ),
+                            const SizedBox(width: 8),
+                            Text('${f.$2}  ·  ${f.$3}',
+                                maxLines: 1,
+                                style: V3.ui(11, FontWeight.w500, V3.ink2)),
+                          ]),
                         ),
                       ]),
                     ),

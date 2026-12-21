@@ -147,12 +147,17 @@ class _V3SearchPageState extends State<V3SearchPage> {
                   Container(
                     height: V3.h(46),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: _focused
-                        ? V3Claude.shell(radius: 23).copyWith(
-                            border: Border.all(
-                                color: V3.cyan.withValues(alpha: 0.85),
-                                width: 1.2))
-                        : V3Claude.shell(radius: 23),
+                    // مسطح: خط رفيع حوالين الخانة بس، وسماوي وقت الكتابة
+                    // (ماركو ٢١/١٢). مفيش زجاج ولا تعبئة.
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(23),
+                      border: Border.all(
+                        color: _focused
+                            ? V3.cyan.withValues(alpha: 0.85)
+                            : Colors.white.withValues(alpha: 0.10),
+                        width: _focused ? 1.2 : 0.8,
+                      ),
+                    ),
                     child: Row(children: [
                       const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
                       const SizedBox(width: 8),

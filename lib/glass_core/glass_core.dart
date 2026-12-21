@@ -633,46 +633,27 @@ class _GlassSurfaceState extends State<GlassSurface>
                       fit: widget.expand ? StackFit.passthrough : StackFit.loose,
                       clipBehavior: Clip.none,
                       children: [
-                        if (!widget.overlay) ...[
+                        // مسطح (ماركو ٢١/١٢): مفيش زجاج ولا لمعة ولا حافة —
+                        // تعبئة سماوية خفيفة للنشط وتظليل خفيف وقت الضغط بس.
+                        if (!widget.overlay)
                           Positioned.fill(
                             child: IgnorePointer(
-                              child: CustomPaint(
-                                painter: _GlassLayerPainter(
-                                  _Layer.outer, em, radius, p, h, sel, fine, false,
-                                widget.selectedTint, 1),
-                              ),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(radius ?? 999),
-                              child: BackdropFilter(
-                                filter: ui.ImageFilter.blur(
-                                  sigmaX: GlassTokens.blurSigma(em, h),
-                                  sigmaY: GlassTokens.blurSigma(em, h),
-                                ),
-                                child: CustomPaint(
-                                  painter: _GlassLayerPainter(
-                                    _Layer.body, em, radius, p, h, sel, fine, false,
-                                    widget.selectedTint, 1),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius:
+                                      BorderRadius.circular(radius ?? 999),
+                                  color: sel > 0.5
+                                      ? widget.selectedTint
+                                          .withValues(alpha: 0.12)
+                                      : p > 0.01
+                                          ? Colors.white
+                                              .withValues(alpha: 0.05 * p)
+                                          : Colors.transparent,
                                 ),
                               ),
                             ),
                           ),
-                        ],
                         _content(em),
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: CustomPaint(
-                              painter: _GlassLayerPainter(
-                                _Layer.top, em, radius, p, h, sel, fine,
-                                _focus && on, widget.selectedTint,
-                                widget.quiet
-                                    ? math.max(p, math.max(h, sel))
-                                    : widget.topAlpha),
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   );

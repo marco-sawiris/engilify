@@ -269,7 +269,8 @@ class V3Plan extends StatelessWidget {
                       final p = plans[pi];
                       return V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.shell(radius: 18),
+                      // كارت مسطح بخط فاصل رفيع تحته، مش زجاج (ماركو ٢١/١٢).
+                      decoration: V3Claude.row(radius: 18),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           V3BareIcon(
