@@ -369,7 +369,14 @@ class BgPickerState extends State<BgPicker> {
             height: 38,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: b.color,
+              color: b.color2 == null ? b.color : null,
+              gradient: b.color2 == null
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [b.color ?? const Color(0xFF0A1628), b.color2!],
+                    ),
               border: Border.all(
                 color: on ? accentNow() : Colors.white24,
                 width: on ? 2 : 1,

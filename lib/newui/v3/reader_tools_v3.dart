@@ -554,6 +554,18 @@ class _BgTabs extends StatefulWidget {
   final List<BgTheme> pics;
   final List<BgTheme> videos;
   final String sel;
+
+  /// الألوان السادة من غير التدرجات.
+  List<BgTheme> get plain => [
+        for (final b in solids)
+          if (b.color2 == null) b
+      ];
+
+  /// التدرجات اللونية (لها لون تاني).
+  List<BgTheme> get grads => [
+        for (final b in solids)
+          if (b.color2 != null) b
+      ];
   @override
   State<_BgTabs> createState() => _BgTabsState();
 }
@@ -596,8 +608,14 @@ class _BgTabsState extends State<_BgTabs> {
                   style: V3.ui(13.5, FontWeight.w500, V3.ink3)),
             ),
           )
-        else if (i == 0)
-          _bgGrid(widget.solids, widget.sel)
+        else if (i == 0) ...[
+          _bgGrid(widget.plain, widget.sel),
+          // التدرجات اللونية خيار مستقل جوه نفس التاب (ماركو ٢١/١٢).
+          if (widget.grads.isNotEmpty) ...[
+            _bgSceneHead('تدرج لوني'),
+            _bgGrid(widget.grads, widget.sel),
+          ],
+        ]
         else
           ..._bgSceneBlocks(list, widget.sel),
       ],
@@ -716,6 +734,16 @@ Widget _bgTile(BgTheme b, bool on) {
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
                             ColoredBox(color: b.color ?? V3.ground))
+                  else if (b.color2 != null)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [b.color ?? V3.ground, b.color2!],
+                        ),
+                      ),
+                    )
                   else
                     ColoredBox(color: b.color ?? V3.ground),
                   if (b.video != null)

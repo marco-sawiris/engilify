@@ -54,6 +54,46 @@
   "warm": false
  },
  {
+  "id": "g-navy",
+  "label": "تدرج كحلي",
+  "color": "0xFF0A1628",
+  "color2": "0xFF050505",
+  "light": false,
+  "credit": "تدرج لوني",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "g-royal",
+  "label": "تدرج ملوكي",
+  "color": "0xFF6E86EE",
+  "color2": "0xFF0A1628",
+  "light": false,
+  "credit": "تدرج لوني",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "g-gray",
+  "label": "تدرج رمادي",
+  "color": "0xFF2A2D34",
+  "color2": "0xFF050505",
+  "light": false,
+  "credit": "تدرج لوني",
+  "ambient": "none",
+  "warm": false
+ },
+ {
+  "id": "g-brown",
+  "label": "تدرج بني",
+  "color": "0xFF241A12",
+  "color2": "0xFF050505",
+  "light": false,
+  "credit": "تدرج لوني",
+  "ambient": "none",
+  "warm": false
+ },
+ {
   "id": "rv-clouds",
   "label": "غيوم",
   "asset": "assets/bg/vp-clouds.jpg",

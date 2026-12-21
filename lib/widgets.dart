@@ -135,6 +135,17 @@ class BgBackdrop extends StatelessWidget {
             imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
             child: Image.asset(bg.asset!, fit: BoxFit.cover),
           )
+        else if (bg.color2 != null)
+          // تدرج لوني: اللون الأساسي فوق والتاني تحت.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [bg.color ?? deepNavy, bg.color2!],
+              ),
+            ),
+          )
         else
           Container(color: bg.color ?? deepNavy),
         Container(

@@ -93,6 +93,9 @@ class BgTheme {
   final String? asset;
   final String? video;
   final Color? color;
+
+  /// اللون التاني لو الخلفية تدرج لوني (ماركو ٢١/١٢). null = لون سادة.
+  final Color? color2;
   final bool light;
   final bool warm;
   final double scrim;
@@ -112,6 +115,7 @@ class BgTheme {
     this.asset,
     this.video,
     this.color,
+    this.color2,
     this.light = false,
     this.warm = false,
     this.scrim = 1,
@@ -124,6 +128,7 @@ class BgTheme {
 
   static BgTheme fromJson(Map<String, dynamic> m) {
     final c = m['color'] as String?;
+    final c2 = m['color2'] as String?;
     return BgTheme(
       id: m['id'] as String,
       label: m['label'] as String,
@@ -132,6 +137,9 @@ class BgTheme {
       color: c == null
           ? null
           : Color(int.parse(c.replaceFirst('0x', ''), radix: 16)),
+      color2: c2 == null
+          ? null
+          : Color(int.parse(c2.replaceFirst('0x', ''), radix: 16)),
       light: (m['light'] as bool?) ?? false,
       warm: (m['warm'] as bool?) ?? false,
       scrim: ((m['scrim'] as num?) ?? 1).toDouble(),
