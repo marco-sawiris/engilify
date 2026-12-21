@@ -593,11 +593,12 @@ Widget _bgGrid(List<BgTheme> list, String sel) => GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: list.length,
+      // ٤ في السطر ومسافات أقل، عشان الشيت يقصر (ماركو ٢١/١٢).
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: 0.80,
+        crossAxisCount: 4,
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
+        childAspectRatio: 0.78,
       ),
       itemBuilder: (context, i) => _bgTile(list[i], list[i].id == sel),
     );
@@ -661,13 +662,14 @@ Widget _bgTile(BgTheme b, bool on) {
               ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 3),
           Text(
             b.label.replaceAll(' (فيديو)', ''),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: V3.ui(14.5, on ? FontWeight.w700 : FontWeight.w500,
+            // الاسم أصغر: ٤ في السطر (ماركو ٢١/١٢).
+            style: V3.ui(10.5, on ? FontWeight.w700 : FontWeight.w500,
                 on ? V3.cyan : V3.ink2),
           ),
         ],
