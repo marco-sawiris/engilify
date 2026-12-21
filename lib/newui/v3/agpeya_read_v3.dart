@@ -327,6 +327,93 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     return t.isEmpty ? 'جزء' : t;
   }
 
+  /// قايمة الصلوات بالترتيب: الدوس على عنوان الصلاة فوق بيفتحها
+  /// (ماركو ٢١/١٢) — تنقّل من غير ما تخرج للهب.
+  Future<void> _openHours(BuildContext context) async {
+    final entries = ContentRegistry.byId('agpeya').entries;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.62),
+      isScrollControlled: true,
+      builder: (sheetCtx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF07080A),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(sheetCtx).size.height * 0.62),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                      V3.h(6), V3.h(2), V3.h(6), V3.h(8)),
+                  child: Text('الصلوات',
+                      style: V3.ui(15, FontWeight.w800, V3.ink)),
+                ),
+                for (var i = 0; i < entries.length; i++)
+                  Builder(builder: (_) {
+                    final e = entries[i];
+                    final on = e.id == widget.entryId;
+                    return V3Pressable(
+                      radius: 14,
+                      onTap: () {
+                        Navigator.pop(sheetCtx);
+                        if (on) return;
+                        Navigator.of(context).pushReplacement(
+                            MaterialPageRoute<void>(
+                                builder: (_) => V3AgpeyaReadPage(
+                                    entryId: e.id, title: e.title)));
+                      },
+                      builder: (pressed) => Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: pressed
+                              ? V3.veil(0.82)
+                              : Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: on
+                                ? V3.cyan.withValues(alpha: 0.55)
+                                : Colors.white.withValues(alpha: 0.10),
+                          ),
+                        ),
+                        child: Row(children: [
+                          Text(isolateDigits('${i + 1}'),
+                              style: V3.ui(11, FontWeight.w600,
+                                  on ? V3.cyan : V3.ink3)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(e.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: V3.ui(13.5, FontWeight.w700,
+                                    on ? V3.cyan : V3.ink)),
+                          ),
+                          if (on)
+                            Icon(Icons.graphic_eq_rounded,
+                                size: 13, color: V3.cyan),
+                        ]),
+                      ),
+                    );
+                  }),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// فهرس الساعة: قايمة عمودية في شيت، البند الحالي معلّم.
   Future<void> _openIndex(BuildContext context, int total) async {
     await showModalBottomSheet<void>(
@@ -445,6 +532,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   const Spacer(),
                   V3PillHead(
                     title: widget.title,
+                    onTap: () => _openHours(context),
                     // ماركو ٢١/١٢: العدّاد («جزء ٥ من ٣٨») بيتشال من الهيدر،
                     // ويفضل اسم البند بس. التنقّل زي ما هو.
                     sub: _loading || total == 0

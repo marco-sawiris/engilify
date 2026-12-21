@@ -1153,12 +1153,30 @@ class V3PillHead extends StatelessWidget {
   final String title;
   final String? sub;
   final bool sound;
-  const V3PillHead({super.key, required this.title, this.sub, this.sound = false});
+
+  /// لو اتبعتت، العنوان نفسه بيبقى زرار (ماركو ٢١/١٢: عنوان الصلاة فوق
+  /// بيفتح قايمة الصلوات).
+  final VoidCallback? onTap;
+  const V3PillHead(
+      {super.key,
+      required this.title,
+      this.sub,
+      this.sound = false,
+      this.onTap});
   @override
-  Widget build(BuildContext context) => V3GlassBox(
+  Widget build(BuildContext context) {
+    if (onTap == null) return _body(false);
+    return V3Pressable(
+      radius: 22,
+      onTap: onTap,
+      builder: (pressed) => _body(pressed),
+    );
+  }
+
+  Widget _body(bool pressed) => V3GlassBox(
         padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
         // مفيش زجاج خلاص في التطبيق غير زرار كلود الحقيقي (ماركو ٢١/١٢).
-        decoration: V3Claude.shell(radius: 22),
+        decoration: V3Claude.shell(radius: 22, pressed: pressed),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.

@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../highlights.dart' show kHighlightColors;
 import 'player_bar_v3.dart';
+import '../../bible.dart' show Bible;
 import 'v3.dart';
 
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
@@ -31,6 +32,9 @@ class V3Reader extends StatelessWidget {
   /// الصوت المختار مش متاح للإصحاح ده فبنشغّل صوت تاني.
   final bool voiceFallback;
   final ValueChanged<String>? onVoice;
+
+  /// اختيار سفر من قايمة الهيدر (ماركو ٢١/١٢).
+  final ValueChanged<int>? onPickBook;
   const V3Reader({
     super.key,
     required this.book,
@@ -48,6 +52,7 @@ class V3Reader extends StatelessWidget {
     this.voice,
     this.voiceFallback = false,
     this.onVoice,
+    this.onPickBook,
     this.bookmarked = false,
     this.onBack,
     this.onChapter,
@@ -483,6 +488,91 @@ class V3Reader extends StatelessWidget {
     ]);
   }
 
+  /// قايمة الأسفار بالترتيب: الدوس على اسم السفر فوق بيفتحها (ماركو ٢١/١٢).
+  /// نفس شكل قايمة الصلوات في الأجبية.
+  Future<void> _openBooks(BuildContext context) async {
+    final cur = Bible.books.indexWhere((b) => b.name == book);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.62),
+      isScrollControlled: true,
+      builder: (sheetCtx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF07080A),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(sheetCtx).size.height * 0.62),
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: Bible.books.length + 1,
+              itemBuilder: (_, k) {
+                if (k == 0) {
+                  return Padding(
+                    padding: EdgeInsets.fromLTRB(
+                        V3.h(6), V3.h(2), V3.h(6), V3.h(8)),
+                    child: Text('الأسفار',
+                        style: V3.ui(15, FontWeight.w800, V3.ink)),
+                  );
+                }
+                final i = k - 1;
+                final b = Bible.books[i];
+                final on = i == cur;
+                return V3Pressable(
+                  radius: 14,
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    if (on) return;
+                    onPickBook?.call(i);
+                  },
+                  builder: (pressed) => Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: pressed
+                          ? V3.veil(0.82)
+                          : Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: on
+                            ? V3.cyan.withValues(alpha: 0.55)
+                            : Colors.white.withValues(alpha: 0.10),
+                      ),
+                    ),
+                    child: Row(children: [
+                      Text(isolateDigits('${i + 1}'),
+                          style: V3.ui(11, FontWeight.w600,
+                              on ? V3.cyan : V3.ink3)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(b.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: V3.ui(13.5, FontWeight.w700,
+                                on ? V3.cyan : V3.ink)),
+                      ),
+                      if (on)
+                        Icon(Icons.graphic_eq_rounded,
+                            size: 13, color: V3.cyan),
+                    ]),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// هيدر الشاشة: رجوع/علامة، أدوات القراءة، وشريط الأصحاحات.
   /// في وضع التركيز الأدوات والشريط بيتخفوا والنص يبقى هو الشاشة.
   Widget _header(BuildContext context) {
@@ -495,7 +585,8 @@ class V3Reader extends StatelessWidget {
           V3PillHead(
               title: book,
               sub: 'الأصحاح ${isolateDigits('$chapter')}',
-              sound: true),
+              sound: true,
+              onTap: onPickBook == null ? null : () => _openBooks(context)),
           const Spacer(),
           V3IconBtn(
               bookmarked

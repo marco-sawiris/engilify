@@ -2050,6 +2050,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       {required bool paraOn, required String dlUrl, required double? dlProg}) {
     return V3Reader(
       book: book.name,
+      onPickBook: (i) => Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+              builder: (_) => V3ReaderPage(bookIndex: i, chapter: 1))),
       chapter: _chapter,
       chapters: book.chapterCount,
       verses: verses,
