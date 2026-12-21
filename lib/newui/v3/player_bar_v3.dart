@@ -124,7 +124,7 @@ class V3PlayerBar extends StatelessWidget {
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
         ),
       ),
-      const SizedBox(height: 3),
+      const SizedBox(height: 1),
       Text(label,
           style: V3.ui(9,
               FontWeight.w700, dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink2)),
@@ -143,7 +143,7 @@ class V3PlayerBar extends StatelessWidget {
           decoration: _flat(radius: 14, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.ink2),
-            const SizedBox(width: 4),
+            const SizedBox(width: 3),
             Text(label, style: V3.ui(10, FontWeight.w700, V3.ink2)),
           ]),
         ),
@@ -187,16 +187,20 @@ class V3PlayerBar extends StatelessWidget {
                         child: Row(children: [
                           ReaderAvatar(name: v, size: 22),
                           const SizedBox(width: 6),
+                          // اسم القارئ ملزوق في صورته (ماركو ٢١/١٢: الأيقونة
+                          // بعيدة عن نصها) — وبيتصغّر بدل ما يتقص لو طويل.
                           Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
+                            child: Align(
                               alignment: Alignment.centerRight,
-                              child: Text(v,
-                                  maxLines: 1,
-                                  style: V3.ui(
-                                      11,
-                                      sel ? FontWeight.w700 : FontWeight.w500,
-                                      sel ? V3.cyan : V3.ink2)),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(v,
+                                    maxLines: 1,
+                                    style: V3.ui(
+                                        11,
+                                        sel ? FontWeight.w700 : FontWeight.w500,
+                                        sel ? V3.cyan : V3.ink2)),
+                              ),
                             ),
                           ),
                         ]),
@@ -236,25 +240,34 @@ class V3PlayerBar extends StatelessWidget {
       ),
     );
     if (showChapterVerse) {
+      // مجموعتين مترابطتين حوالين زرار التشغيل: تنقّل الإصحاح/الآية
+      // بمسافة ٦ جوه المجموعة، و١٤ بين المجموعة والتشغيل (ماركو ٢١/١٢:
+      // «قرّبهم في مجموعات مترابطة بدل ما هما موزعين على عرض الشاشة»).
       return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _transportBtn(Icons.chevron_left_rounded, prevLabel,
               hasPrev ? onPrev : null),
+          const SizedBox(width: 6),
           _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse),
+          const SizedBox(width: 14),
           play,
+          const SizedBox(width: 14),
           _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse),
+          const SizedBox(width: 6),
           _transportBtn(Icons.chevron_right_rounded, nextLabel,
               hasNext ? onNext : null),
         ],
       );
     }
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _transportBtn(Icons.chevron_left_rounded, prevLabel,
             hasPrev ? onPrev : null),
+        const SizedBox(width: 18),
         play,
+        const SizedBox(width: 18),
         _transportBtn(Icons.chevron_right_rounded, nextLabel,
             hasNext ? onNext : null),
       ],
@@ -289,7 +302,7 @@ class V3PlayerBar extends StatelessWidget {
         ),
       ),
       if (onDownload != null) ...[
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         V3Pressable(
           radius: 14,
           onTap: onDownload,

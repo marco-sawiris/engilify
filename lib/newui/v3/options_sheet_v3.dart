@@ -141,18 +141,23 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
             type: MaterialType.transparency,
             child: Container(
               margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              // مساحة زيادة تحت عشان آخر صف مايقعدش على حرف الشاشة
+              // (ماركو ٢١/١٢: «في حاجة تحت أنا مش شايفها»).
+              padding: EdgeInsets.fromLTRB(
+                  16, 12, 16, 16 + MediaQuery.viewPaddingOf(context).bottom),
               decoration: BoxDecoration(
-                // مش أسود صريح: خلفية التطبيق تبان من ورا الشيت (ماركو ٢١/١٢).
-                color: const Color(0xFF07080A).withValues(alpha: 0.86),
+                // معتم: اللي ورا الشيت مايبانش ويتلخبط مع المحتوى
+                // (ماركو ٢١/١٢).
+                color: const Color(0xFF07080A).withValues(alpha: 0.985),
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
               ),
               // لو الشاشة أقصر من اللوحة، بتسكرول بدل ما تفيض.
               child: ConstrainedBox(
-                // الشيت ميفضلش يغطي النص اللي فوقه (ماركو ١٩/١٢).
+                // الشيت بياخد أغلب الشاشة عشان محتواه يبان كامل ويتسكرول
+                // لآخر صف (ماركو ٢١/١٢).
                 constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.52),
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.80),
                 child: SingleChildScrollView(
                   child: Column(
                 mainAxisSize: MainAxisSize.min,

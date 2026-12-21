@@ -618,7 +618,8 @@ class _BgTabsState extends State<_BgTabs> {
           ],
         ]
         else
-          ..._bgSceneBlocks(list, widget.sel),
+          // تاب الفيديو: مربعات ١:١ تلاتة في السطر ومتراصة (ماركو ٢١/١٢).
+          ..._bgSceneBlocks(list, widget.sel, fill: i == 2),
       ],
     );
   }
@@ -698,6 +699,36 @@ Widget _bgSceneHead(String title) => Padding(
       ),
     );
 
+/// شبكة مربّعة: ٣ في السطر بمقاس واحد لكل الخانات (١:١)، والصف الناقص
+/// بيتحاذى لبداية السطر بدل ما يتوسّط ويسيب فراغ في النص (ماركو ٢١/١٢).
+Widget _bgGridFill(List<BgTheme> list, String sel, {int perRow = 3}) {
+  const gap = 6.0;
+  if (list.isEmpty) return const SizedBox.shrink();
+  final rows = <Widget>[];
+  for (var i = 0; i < list.length; i += perRow) {
+    final end = i + perRow > list.length ? list.length : i + perRow;
+    final row = list.sublist(i, end);
+    final cells = <Widget>[
+      for (var k = 0; k < row.length; k++) ...[
+        if (k > 0) const SizedBox(width: gap),
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: _bgTile(row[k], row[k].id == sel),
+          ),
+        ),
+      ],
+      for (var k = row.length; k < perRow; k++) ...[
+        const SizedBox(width: gap),
+        const Expanded(child: SizedBox.shrink()),
+      ],
+    ];
+    rows.add(Row(children: cells));
+    rows.add(const SizedBox(height: gap));
+  }
+  return Column(mainAxisSize: MainAxisSize.min, children: rows);
+}
+
 /// شبكة ٤ في السطر لمجموعة خلفيات. [ratio] نسبة الخانة (عرض/طول):
 /// الألوان مربعة تقريبًا، والفيديوهات والصور بالعرض (ماركو ٢١/١٢).
 Widget _bgGrid(List<BgTheme> list, String sel, {double ratio = 0.78}) =>
@@ -718,7 +749,8 @@ Widget _bgGrid(List<BgTheme> list, String sel, {double ratio = 0.78}) =>
     );
 
 /// المشاهد الموجودة فعلاً في [list]، كل مشهد بعنوانه وشبكته.
-List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel) {
+List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel,
+    {bool fill = false}) {
   final known = {for (final g in _bgSceneOrder) g[0]};
   List<BgTheme> pick(String key) => [
         for (final b in list)
@@ -732,11 +764,17 @@ List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel) {
     for (final g in _bgSceneOrder)
       if (pick(g[0]).isNotEmpty) ...[
         _bgSceneHead(g[1]),
-        _bgGrid(pick(g[0]), sel, ratio: 1.35),
+        if (fill)
+          _bgGridFill(pick(g[0]), sel)
+        else
+          _bgGrid(pick(g[0]), sel, ratio: 1.35),
       ],
     if (rest.isNotEmpty) ...[
       _bgSceneHead('أخرى'),
-      _bgGrid(rest, sel, ratio: 1.35),
+      if (fill)
+        _bgGridFill(rest, sel)
+      else
+        _bgGrid(rest, sel, ratio: 1.35),
     ],
   ];
 }
