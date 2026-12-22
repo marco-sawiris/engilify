@@ -10,14 +10,6 @@
     "asset8d": "assets/ambient/8d/rain.opus"
   },
   {
-    "id": "rain2",
-    "label": "مطر غزير",
-    "asset": "https://engilify-ambience-2.pages.dev/rain-60s.mp3",
-    "credit": "Mixkit — Sound Effects Free License (rain)",
-    "videos": [],
-    "asset8d": "assets/ambient/8d/rain2.opus"
-  },
-  {
     "id": "thunder",
     "label": "رعد",
     "asset": "assets/ambient/thunder.ogg",

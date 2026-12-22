@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'v3.dart';
@@ -120,19 +122,23 @@ class _Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inner = V3GlassBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x05FFFFFF), Color(0x14FFFFFF), Color(0x05FFFFFF)],
-          stops: [0.0, 0.5, 1.0],
+    // استايل الزجاج اللي ماركو رجّعه للرئيسية (٢٢/١٢): بلور حقيقي على
+    // اللي ورا الكارت، تعبئة بيضا خفيفة، وحد رفيع — مش سطح فلات.
+    final inner = ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            color: Colors.white.withValues(alpha: 0.07),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.16), width: 1),
+          ),
+          child: child,
         ),
-        border: Border.all(color: const Color(0x57FFFFFF), width: 0.7),
       ),
-      padding: padding,
-      child: child,
     );
     if (onTap == null) return inner;
     return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: inner);
