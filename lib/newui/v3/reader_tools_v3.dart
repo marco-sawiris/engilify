@@ -296,6 +296,7 @@ Widget ambientGlyph(String id, {required double size, required Color color}) {
     'rain' => FontAwesomeIcons.cloudRain,
     'birds' => FontAwesomeIcons.dove,
     'night' => FontAwesomeIcons.solidStar,
+    'whale' => FontAwesomeIcons.fish,
     _ => null,
   };
   if (fa != null) return FaIcon(fa, size: size, color: color);
@@ -318,6 +319,8 @@ IconData ambientIcon(String id) => switch (id) {
       'sea' => Icons.waves,
       'waves2' => Icons.tsunami,
       'train' => Icons.train,
+      // بومة الليل: عين واسعة — أقرب شكل متاح في Material لوش البومة.
+      'owl' => Icons.visibility_rounded,
       _ => Icons.graphic_eq,
     };
 

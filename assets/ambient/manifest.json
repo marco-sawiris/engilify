@@ -62,6 +62,13 @@
   ]
  },
  {
+  "id": "owl",
+  "label": "بومة الليل",
+  "asset": "assets/ambient/owl.mp3",
+  "credit": "ملف من ماركو (٢٢/١٢)",
+  "videos": []
+ },
+ {
   "id": "crickets",
   "label": "صراصير الليل",
   "asset": "assets/ambient/crickets.ogg",
@@ -102,6 +109,13 @@
   "label": "موج",
   "asset": "https://engilify-ambience-2.pages.dev/waves-60s.mp3",
   "credit": "Mixkit — Sound Effects Free License (waves)",
+  "videos": []
+ },
+ {
+  "id": "whale",
+  "label": "حوت",
+  "asset": "assets/ambient/whale.mp3",
+  "credit": "ملف من ماركو (٢٢/١٢)",
   "videos": []
  },
  {
