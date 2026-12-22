@@ -114,20 +114,20 @@ class V3PlayerBar extends StatelessWidget {
     final dim = onTap == null;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       V3Pressable(
-        radius: 18,
+        radius: 24,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
-          width: 36,
-          height: V3.h(36),
-          decoration: _flat(radius: 18, pressed: pressed, surface: true),
+          width: V3.h(50),
+          height: V3.h(50),
+          decoration: _flat(radius: 24, pressed: pressed, surface: true),
           child: Icon(icon,
-              size: 18,
+              size: 24,
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
         ),
       ),
-      const SizedBox(height: 1),
+      const SizedBox(height: 3),
       Text(label,
-          style: V3.ui(9,
+          style: V3.ui(11,
               FontWeight.w700, dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink2)),
     ]);
   }
@@ -167,8 +167,8 @@ class V3PlayerBar extends StatelessWidget {
     return V3ReaderGrid(
       names: list,
       selected: voice,
-      avatarSize: 28,
-      tileHeight: 44,
+      avatarSize: 34,
+      tileHeight: 56,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
       // «تحميل» تحت اسم القارئ الشغال بس، في سطر لوحده جوه الكارت.
@@ -202,8 +202,8 @@ class V3PlayerBar extends StatelessWidget {
       radius: 24,
       onTap: onListen,
       builder: (pressed) => Container(
-        width: V3.h(48),
-        height: V3.h(48),
+        width: V3.h(62),
+        height: V3.h(62),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -217,7 +217,7 @@ class V3PlayerBar extends StatelessWidget {
               width: 1),
         ),
         child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            size: V3.h(48) * 0.5, color: playing ? V3.cyan : V3.ink),
+            size: V3.h(62) * 0.46, color: playing ? V3.cyan : V3.ink),
       ),
     );
     if (showChapterVerse) {
@@ -318,10 +318,6 @@ class V3PlayerBar extends StatelessWidget {
         // «خلي مساحة البوكس ارفع من كده بكتير»).
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-        // الحبات بقت صغيرة، فالبوكس بيرجع لطوله الطبيعي بدل ما يسيب فراغ
-        // في وسطه (ماركو ٢٢/١٢).
-        constraints: BoxConstraints(
-            minHeight: MediaQuery.sizeOf(context).height * 0.30),
         // زجاج شفاف: تعبئة خفيفة + حد رفيع واضح (ماركو ٢٢/١٢).
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
@@ -334,8 +330,7 @@ class V3PlayerBar extends StatelessWidget {
         // المجموعة كلها (العنوان + الكروت + التحكّم) بتتوسّط رأسيًا في البوكس
         // بدل ما تسيب فراغ في النص (ماركو ٢٢/١٢).
         child: Column(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
           Row(children: [
             if (onCollapse != null)

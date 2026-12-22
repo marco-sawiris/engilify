@@ -429,14 +429,21 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: _label('دمج صوتين')),
-                _ambientModeChip(
-                    mixOn.value ? 'مفتوح' : 'مقفول', mixOn.value, () {
-                  mixOn.value = !mixOn.value;
-                  if (!mixOn.value) {
-                    AppState.setAmbientSecond('none');
-                    AmbientEngine.instance.stopSecond();
-                  }
-                }),
+                // سويتش تشغيل/إيقاف حقيقي (ماركو ٢٢/١٢) — مش زرار بنص.
+                Switch(
+                  value: mixOn.value,
+                  activeThumbColor: V3.cyan,
+                  activeTrackColor: V3.cyan.withValues(alpha: 0.35),
+                  inactiveThumbColor: V3.ink3,
+                  inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+                  onChanged: (v) {
+                    mixOn.value = v;
+                    if (!v) {
+                      AppState.setAmbientSecond('none');
+                      AmbientEngine.instance.stopSecond();
+                    }
+                  },
+                ),
               ]),
               const SizedBox(height: 12),
               // شبكة بلوكات: كل بلوك بنفس العرض والارتفاع، ٤ في الصف (ماركو
