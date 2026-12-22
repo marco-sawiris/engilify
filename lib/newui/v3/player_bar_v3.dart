@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../reader_images.dart' show ReaderAvatar;
 import 'reader_grid.dart';
 import '../../tracks.dart' show kReaderOrder;
 import 'v3.dart';
@@ -169,9 +168,31 @@ class V3PlayerBar extends StatelessWidget {
       names: list,
       selected: voice,
       avatarSize: 30,
-      tileHeight: 82,
+      tileHeight: 104,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
+      // «تحميل» تحت اسم القارئ الشغال بس، في سطر لوحده جوه الكارت.
+      footer: (name) {
+        if (onDownload == null || name != voice) return null;
+        final dl = downloadProgress;
+        return Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(
+              dl != null
+                  ? Icons.downloading_rounded
+                  : (offline
+                      ? Icons.download_done_rounded
+                      : Icons.download_rounded),
+              size: 12,
+              color: offline ? V3.cyan : V3.ink2),
+          const SizedBox(width: 3),
+          Text(
+              dl != null
+                  ? '${(dl * 100).round()}%'
+                  : (offline ? 'محمّل' : 'تحميل'),
+              style: V3.ui(9.5, FontWeight.w700,
+                  offline ? V3.cyan : V3.ink2)),
+        ]);
+      },
     );
   }
 
@@ -241,39 +262,6 @@ class V3PlayerBar extends StatelessWidget {
       if (speedLabel != null) ...[
         _miniChip(Icons.speed_rounded, speedLabel!, onSpeed,
             key: const ValueKey('player_speed')),
-        const SizedBox(width: 6),
-      ],
-      if (onDownload != null) ...[
-        V3Pressable(
-          radius: 14,
-          onTap: onDownload,
-          builder: (pressed) {
-            final dl = downloadProgress;
-            return Container(
-              height: V3.h(28),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: _flat(
-                  radius: 14, on: offline, pressed: pressed, surface: true),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(
-                    dl != null
-                        ? Icons.downloading_rounded
-                        : (offline
-                            ? Icons.download_done_rounded
-                            : Icons.download_rounded),
-                    size: 14,
-                    color: offline ? V3.cyan : V3.ink2),
-                const SizedBox(width: 4),
-                Text(
-                    dl != null
-                        ? '${(dl * 100).round()}%'
-                        : (offline ? 'محمّل' : 'تحميل'),
-                    style: V3.ui(10, FontWeight.w700,
-                        offline ? V3.cyan : V3.ink2)),
-              ]),
-            );
-          },
-        ),
         const SizedBox(width: 6),
       ],
       Expanded(

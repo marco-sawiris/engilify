@@ -16,6 +16,7 @@ class V3ReaderGrid extends StatelessWidget {
     this.perRow = 2,
     this.avatarSize = 44,
     this.tileHeight = 88,
+    this.footer,
   });
 
   final List<String> names;
@@ -24,6 +25,9 @@ class V3ReaderGrid extends StatelessWidget {
   final int perRow;
   final double avatarSize;
   final double tileHeight;
+
+  /// سطر إضافي تحت الاسم جوه الكارت (زي «تحميل») — بيرجع null لو مش محتاج.
+  final Widget? Function(String name)? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -78,12 +82,12 @@ class V3ReaderGrid extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           ReaderAvatar(name: name, size: avatarSize),
           const SizedBox(height: 6),
-          // ارتفاع ثابت لسطرين: كل الخانات تطلع بنفس الطول مهما كان الاسم.
+          // الاسم على سطر واحد كامل، وسطر «تحميل» تحته لوحده (ماركو ٢٢/١٢).
           SizedBox(
-            height: 24,
+            height: 16,
             child: Center(
               child: Text(name,
-                  maxLines: 2,
+                  maxLines: 1,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: V3.ui(
@@ -91,6 +95,10 @@ class V3ReaderGrid extends StatelessWidget {
                       on ? V3.cyan : V3.ink, h: 1.2)),
             ),
           ),
+          if (footer?.call(name) != null) ...[
+            const SizedBox(height: 5),
+            footer!(name)!,
+          ],
         ]),
       ),
     );
