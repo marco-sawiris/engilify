@@ -292,7 +292,6 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
 Widget ambientGlyph(String id, {required double size, required Color color}) {
   final fa = switch (id) {
     'rain' => FontAwesomeIcons.cloudRain,
-    'rain2' => FontAwesomeIcons.cloudRain,
     'birds' => FontAwesomeIcons.dove,
     'night' => FontAwesomeIcons.solidStar,
     _ => null,
@@ -304,8 +303,9 @@ Widget ambientGlyph(String id, {required double size, required Color color}) {
 IconData ambientIcon(String id) => switch (id) {
       'none' => Icons.do_not_disturb_on,
       'rain_after' => Icons.grass,
+      'rain2' => Icons.grain,
       'storm' => Icons.storm,
-      'storm2' => Icons.storm,
+      'storm2' => Icons.tornado,
       'thunder' => Icons.thunderstorm,
       'wind' => Icons.air,
       'stream' => Icons.water_drop,
@@ -314,7 +314,7 @@ IconData ambientIcon(String id) => switch (id) {
       'crickets' => Icons.bedtime,
       'fire' => Icons.local_fire_department,
       'sea' => Icons.waves,
-      'waves2' => Icons.waves,
+      'waves2' => Icons.tsunami,
       'train' => Icons.train,
       _ => Icons.graphic_eq,
     };

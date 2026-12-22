@@ -1,0 +1,339 @@
+// رندر لكل شاشات التطبيق بالترتيب اللي المستخدم بيمشي فيه (طلب ماركو ٢٢/١٢).
+// كل الصور من كود التطبيق نفسه (RepaintBoundary + toImage) — مفيش موك أب.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:engilify/app_state.dart';
+import 'package:engilify/agpeya_player.dart';
+import 'package:engilify/bible.dart';
+import 'package:engilify/content/registry.dart';
+import 'package:engilify/highlights.dart';
+import 'package:engilify/hosted_audio.dart' show agpeyaUrlFor, kAgpeyaReaderSlug;
+import 'package:engilify/reading_plan.dart';
+import 'package:engilify/newui/v3/entries_v3.dart';
+import 'package:engilify/newui/v3/live_pages.dart';
+import 'package:engilify/newui/v3/reader_v3.dart';
+import 'package:engilify/newui/v3/agpeya_read_v3.dart';
+import 'package:engilify/newui/v3/options_sheet_v3.dart';
+import 'package:engilify/newui/v3/reader_tools_v3.dart'
+    show showV3AmbientSheet, showV3BackgroundSheet;
+import 'package:engilify/screens/module_screen.dart' show showAgpeyaReaderSheet;
+import 'package:engilify/screens/splash_screen.dart';
+import '_shots.dart' show loadFonts;
+import 'final_test.dart' show host;
+
+/// شاشة بتفتح شيت فوق الشاشة اللي الشيت بيتفتح منها فعلاً في التطبيق.
+class _SheetHost extends StatefulWidget {
+  final void Function(BuildContext) open;
+  final Widget behind;
+  const _SheetHost(this.open, {required this.behind});
+  @override
+  State<_SheetHost> createState() => _SheetHostState();
+}
+
+class _SheetHostState extends State<_SheetHost> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 600))
+          .then((_) => widget.open(context));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.behind;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> seedUser() async {
+    for (final c in [1, 2, 3, 4, 5]) {
+      AppState.markRead(42, c);
+    }
+    for (final c in [1, 2, 3]) {
+      AppState.markRead(43, c);
+    }
+    AppState.saveReading('يوحنا', 8, 12);
+    Plans.build();
+    if (Plans.all.isNotEmpty) {
+      for (var d = 1; d <= 3; d++) {
+        AppState.togglePlanDay(Plans.all.first.id, d);
+      }
+    }
+    for (final ref in ['يوحنا 3:16', 'مزمور 23:1', 'رومية 8:28']) {
+      if (!AppState.isBookmarked(ref)) AppState.toggleBookmark(ref);
+    }
+    Highlights.map.value = {
+      '42:8:12': 'cyan',
+      '42:3:16': 'blue',
+      '42:14:6': 'violet',
+      '19:23:1': 'indigo',
+      '45:8:28': 'cyan',
+    };
+  }
+
+  Future<void> snap(
+    WidgetTester t,
+    String name,
+    Widget screen, {
+    Future<void> Function()? seed,
+    double preScroll = 0,
+    int settleMs = 1100,
+    String? tapText,
+    int afterTapMs = 1200,
+    bool scrollLast = false,
+  }) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
+    t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR $name: ${d.exception}');
+    };
+    final key = GlobalKey();
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      if (seed != null) await seed();
+    });
+    await t.pumpWidget(RepaintBoundary(key: key, child: host(screen)));
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    await t.runAsync(() async {
+      await Future<void>.delayed(Duration(milliseconds: settleMs));
+    });
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    if (tapText != null && find.text(tapText).evaluate().isNotEmpty) {
+      await t.tap(find.text(tapText).first, warnIfMissed: false);
+      await t.pump();
+      await t.runAsync(() async {
+        await Future<void>.delayed(Duration(milliseconds: afterTapMs));
+      });
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 90));
+      }
+    }
+    if (preScroll > 0) {
+      final sc = find.byType(Scrollable);
+      await t.drag(scrollLast ? sc.last : sc.first, Offset(0, -preScroll));
+      await t.pump();
+      await t.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+      });
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 90));
+      }
+    }
+    t.takeException();
+    await t.runAsync(() async {
+      final ro = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final img = await ro.toImage(pixelRatio: 2.0);
+      final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+      File('test/shots/$name.png').writeAsBytesSync(bd!.buffer.asUint8List());
+    });
+    // ignore: avoid_print
+    print('SHOT $name.png');
+  }
+
+  const sample = [
+    'طُوبَى لِلْمَسَاكِينِ بِالرُّوحِ، لِأَنَّ لَهُمْ مَلَكُوتَ السَّمَاوَاتِ.',
+    'طُوبَى لِلْجِيَاعِ إِلَى الْبِرِّ، لِأَنَّهُمْ يُشْبَعُونَ.',
+    'طُوبَى لِلرُّحَمَاءِ، لِأَنَّهُمْ يَرْحَمُونَ. طُوبَى لِلْأَنْقِيَاءِ الْقَلْبِ، لِأَنَّهُمْ يُعَايِنُونَ اللهَ.',
+    'طُوبَى لِصَانِعِي السَّلَامِ، لِأَنَّهُمْ أَبْنَاءَ اللهِ يُدْعَوْنَ.',
+  ];
+
+  // 01 السبلاش
+  testWidgets('01', (t) async => snap(t, '01-splash',
+      const SplashScreen(progress: 0.65), seed: seedUser));
+
+  // 02 الرئيسية
+  testWidgets('02', (t) async =>
+      snap(t, '02-home', const V3HomePage(), seed: seedUser));
+
+  // 03 الكتاب المقدس — بطاقات العهدين
+  testWidgets('03', (t) async =>
+      snap(t, '03-bible', const V3BooksPage(tab: 0), seed: seedUser));
+
+  // 04 قايمة القرّاء
+  testWidgets('04', (t) async => snap(
+      t,
+      '04-readers',
+      _SheetHost((c) => showAgpeyaReaderSheet(c),
+          behind: const V3AgpeyaReadPage(
+              entryId: 'agpeya-terce', title: 'الساعة الثالثة')),
+      seed: seedUser,
+      settleMs: 1500));
+
+  // 05 قايمة الأسفار (العهد الجديد)
+  testWidgets('05', (t) async =>
+      snap(t, '05-books', const V3BooksPage(tab: 1), seed: seedUser));
+
+  // 06 اختيار الإصحاح
+  testWidgets('06', (t) async => snap(
+      t,
+      '06-chapters',
+      const V3Chapters(
+        bookName: 'يوحنا',
+        chapterCount: 21,
+        read: {1, 2, 3, 4, 5},
+        resumeAt: 8,
+      ),
+      seed: seedUser));
+
+  // 07 شاشة القراءة والتظليل شغال كلمة-كلمة
+  testWidgets('07', (t) async => snap(
+      t,
+      '07-reader-highlight',
+      const V3Reader(
+        book: 'متى',
+        chapter: 5,
+        verses: sample,
+        activeVerse: 2,
+        verseProgress: 0.55,
+      ),
+      seed: seedUser,
+      settleMs: 1400));
+
+  // 07b شاشة القراءة كاملة
+  testWidgets('07b', (t) async => snap(
+      t, '07b-reader', const V3ReaderPage(bookIndex: 42, chapter: 8),
+      seed: seedUser, settleMs: 1500));
+
+  // 07c المشغل مفتوح جوه شاشة القراءة
+  testWidgets('07c', (t) async => snap(
+      t, '07c-reader-player', const V3ReaderPage(bookIndex: 42, chapter: 8),
+      seed: seedUser, settleMs: 1500, preScroll: 620));
+
+  // 08 شيت الخيارات
+  testWidgets('08', (t) async => snap(
+      t,
+      '08-options',
+      const _SheetHost(_openOptions,
+          behind: V3ReaderPage(bookIndex: 42, chapter: 8)),
+      seed: seedUser,
+      settleMs: 1500));
+
+  // 09 شيت الخلفيات — صور
+  testWidgets('09', (t) async => snap(
+      t, '09-background-pics', _SheetHost((c) => showV3BackgroundSheet(c),
+          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)),
+      seed: seedUser, settleMs: 1600, tapText: 'صور'));
+
+  // 10 تاب الفيديوهات
+  testWidgets('10', (t) async => snap(
+      t, '10-videos', _SheetHost((c) => showV3BackgroundSheet(c),
+          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)),
+      seed: seedUser, settleMs: 1600, tapText: 'فيديو'));
+
+  // 11 شيت الأصوات المحيطة — صوتين مختارين
+  testWidgets('11', (t) async => snap(
+      t, '11-ambient', _SheetHost((c) => showV3AmbientSheet(c),
+          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)), seed: () async {
+        await seedUser();
+        AppState.setAmbient('rain');
+        AppState.setAmbientSecond('storm2');
+        AppState.setVolume(0.6);
+        AppState.setVolume2(0.35);
+      }, settleMs: 1600));
+
+  // 11b نفس الشيت بعد التمرير — مستويين الصوتين مع بعض
+  testWidgets('11b', (t) async => snap(
+      t, '11b-ambient-levels', _SheetHost((c) => showV3AmbientSheet(c),
+          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)), seed: () async {
+        await seedUser();
+        AppState.setAmbient('rain');
+        AppState.setAmbientSecond('storm2');
+        AppState.setVolume(0.6);
+        AppState.setVolume2(0.35);
+      }, settleMs: 1600, preScroll: 320, scrollLast: true));
+
+  // 12 الأجبية — القايمة
+  testWidgets('12', (t) async =>
+      snap(t, '12-agpeya', const V3AgpeyaPage(), seed: seedUser));
+
+  // 13 الأجبية — شاشة الصلاة والتظليل شغال
+  testWidgets('13', (t) async {
+    await snap(t, '13-agpeya-read',
+        const _AgpeyaReadHost(), seed: seedUser, settleMs: 2000);
+  });
+
+  // 14 المنجلية
+  testWidgets('14', (t) async =>
+      snap(t, '14-mangalia', const V3MangaliaPage(), seed: seedUser));
+
+  // 15 الإحصائيات
+  testWidgets('15', (t) async =>
+      snap(t, '15-stats', const V3StatsPage(), seed: seedUser));
+
+  // 16 العلامات/مكتبتي
+  testWidgets('16', (t) async =>
+      snap(t, '16-bookmarks', const V3BookmarksPage(), seed: seedUser));
+
+  // 17 الإعدادات
+  testWidgets('17', (t) async =>
+      snap(t, '17-settings', const V3SettingsPage(), seed: seedUser));
+
+  // 18 عن التطبيق
+  testWidgets('18', (t) async =>
+      snap(t, '18-about', const V3AboutPage(), seed: seedUser));
+}
+
+void _openOptions(BuildContext c) => showModalBottomSheet<void>(
+      context: c,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const V3OptionsSheet(
+          bookIndex: 42, chapter: 8, verses: ['طُوبَى لِلرُّحَمَاءِ.']),
+    );
+
+/// شاشة صلاة الأجبية بحالة مشغّل حقيقية (عشان التظليل يبان).
+class _AgpeyaReadHost extends StatefulWidget {
+  const _AgpeyaReadHost();
+  @override
+  State<_AgpeyaReadHost> createState() => _AgpeyaReadHostState();
+}
+
+class _AgpeyaReadHostState extends State<_AgpeyaReadHost> {
+  @override
+  void initState() {
+    super.initState();
+    final hour = ContentRegistry.byId('agpeya').entries.first;
+    final reader = kAgpeyaReaderSlug.keys.first;
+    AgpeyaPlayer.instance.readerName = reader;
+    AgpeyaPlayer.instance.url.value = agpeyaUrlFor(reader, hour.id);
+    AgpeyaPlayer.instance.entryId.value = hour.id;
+    AgpeyaPlayer.instance.duration.value = const Duration(minutes: 40);
+    AgpeyaPlayer.instance.position.value = const Duration(seconds: 8);
+    _id = hour.id;
+    _title = hour.title;
+  }
+
+  late final String _id;
+  late final String _title;
+
+  @override
+  Widget build(BuildContext context) =>
+      V3AgpeyaReadPage(entryId: _id, title: _title);
+}
