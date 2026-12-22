@@ -348,7 +348,7 @@ class V3Reader extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  voice == null ? 'استمع لهذا الأصحاح' : 'بصوت $voice',
+                  voice == null ? 'اسمع الإصحاح بصوت' : 'بصوت $voice',
                   maxLines: 1,
                   style: V3.ui(11.5, FontWeight.w700, V3.ink)),
               ),
@@ -383,7 +383,7 @@ class V3Reader extends StatelessWidget {
       onListen: onListen,
       statusText: playing
           ? 'قيد التشغيل · \u2066$nowPos / $totalPos\u2069'
-          : 'استمع لهذا الأصحاح',
+          : 'اسمع الإصحاح بصوت',
       progress: progress,
       onSeek: onSeek,
       voices: voices,
@@ -400,8 +400,8 @@ class V3Reader extends StatelessWidget {
       onCollapse:
           onPlayerCollapsed == null ? null : () => onPlayerCollapsed!.call(true),
       showChapterVerse: true,
-      prevLabel: 'إصحاح',
-      nextLabel: 'إصحاح',
+      prevLabel: 'الإصحاح',
+      nextLabel: 'الإصحاح',
       hasPrev: hasPrevChapter,
       hasNext: hasNextChapter,
       onPrev: onPrevChapter,
