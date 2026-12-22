@@ -316,7 +316,19 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
 /// أيقونات الأصوات: مملّية ومطابقة لأيقونات Quranify (ماركو ٢٢/١٢).
 /// Material Icons في الأساس، وثلاثة من Font Awesome Free Solid حيث مفيش
 /// مقابل في Material: سحابة بمطر، حمامة، نجمة.
+/// الأيقونات الرسمية اللي ماركو بعتها في icon.pdf (٢٢/١٢): PNG شفاف،
+/// أبيض + لبني زي الملف بالظبط. اللي مالوش أيقونة في الملف بيرجع للأيقونة
+/// القديمة (مطر وريح مثلًا).
+const kAmbientArtwork = {
+  'none', 'rain', 'rain2', 'thunder', 'waves2', 'lake', 'stream', 'sea',
+  'forest', 'fire', 'train', 'wind', 'storm2', 'birds', 'whale', 'owl', 'night',
+};
+
 Widget ambientGlyph(String id, {required double size, required Color color}) {
+  if (kAmbientArtwork.contains(id)) {
+    return Image.asset('assets/ambient/icons/$id.png',
+        width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.high);
+  }
   final fa = switch (id) {
     'rain' => FontAwesomeIcons.cloudRain,
     'birds' => FontAwesomeIcons.dove,
@@ -434,7 +446,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
                 // كبيرة في النص والاسم تحتها. المقاسات نسبة من عرض الخلية
                 // عشان تفضل مظبوطة على أي عرض شاشة.
                 final h = w * 0.92;
-                final iconSize = (w * 0.31).clamp(9.0, 30.0);
+                final iconSize = (w * 0.36).clamp(10.0, 36.0);
                 final labelSize = (w * 0.145).clamp(6.5, 13.0);
                 Widget block({
                   required String id,

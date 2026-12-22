@@ -26,6 +26,7 @@ flutter:
   assets:
     - assets/audio/
     - assets/ambient/
+    - assets/ambient/icons/
     - assets/bg/
     - assets/bg/av/
     - assets/vid/
