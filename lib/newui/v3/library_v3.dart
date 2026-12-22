@@ -189,12 +189,12 @@ class V3Stats extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         SizedBox(
-          width: V3.h(72),
-          height: V3.h(72),
+          width: V3.h(88),
+          height: V3.h(88),
           child: Stack(alignment: Alignment.center, children: [
             SizedBox(
-              width: V3.h(72),
-              height: V3.h(72),
+              width: V3.h(88),
+              height: V3.h(88),
               child: CircularProgressIndicator(
                 value: pct,
                 strokeWidth: 6,
@@ -202,12 +202,20 @@ class V3Stats extends StatelessWidget {
                 valueColor: const AlwaysStoppedAnimation(V3.cyan),
               ),
             ),
-            Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(isolateDigits('$todayMinutes'),
-                  style: V3.ui(18, FontWeight.w800, V3.ink)),
-              Text('من ${isolateDigits('$goalMinutes')} دقيقة',
-                  style: V3.ui(9, FontWeight.w500, V3.ink3)),
-            ]),
+            // النص كله جوه الدايرة (ماركو ٢٢/١٢: «18 دقيقة خارجة برة الدايرة»).
+            SizedBox(
+              width: V3.h(62),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(isolateDigits('$todayMinutes'),
+                    style: V3.ui(19, FontWeight.w800, V3.ink)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('من ${isolateDigits('$goalMinutes')} دقيقة',
+                      maxLines: 1,
+                      style: V3.ui(9, FontWeight.w500, V3.ink3)),
+                ),
+              ]),
+            ),
           ]),
         ),
       ]),
