@@ -54,29 +54,22 @@ class AmbientEngine {
     return p;
   }
 
-  /// 8D: الرِبل بيلف حوالين ودنه — بنحرّك الميزان يمين/شمال بموجة جيبية.
-  /// ده في المشغّل مش في الملف: نفس الملف الصوتي، مفيش نسخة تانية منه.
+  /// 8D: الرِبل بيلف حوالين ودنه.
+  /// الأصوات اللي ليها نسخة 8D جاهزة (asset8d) بنشغّل النسخة دي، والباقي
+  /// بنلف الميزان وقت التشغيل بموجة جيبية.
   bool eightD = false;
   Timer? _pan;
   double _phase = 0;
   static const double _panCycleSeconds = 14;
 
-  void setEightD(bool on) {
-    eightD = on;
+  bool _has8dFile(String? id) =>
+      id != null && (AppState.ambientById(id)?.asset8d.isNotEmpty ?? false);
+
+  /// لف الميزان للأصوات اللي مالهاش نسخة 8D جاهزة.
+  void _startPan() {
     _pan?.cancel();
     _pan = null;
-    if (!on) {
-      _player?.setBalance(0);
-      return;
-    }
     if (currentId == null) return;
-    // الصوت ده ليه نسخة 8D جاهزة؟ يبقى الدوران متسجّل في الملف نفسه،
-    // ولف الميزان هنا هيبقى لف مرتين — فبنوقف اللف.
-    final a = AppState.ambientById(currentId!);
-    if (a != null && a.asset8d.isNotEmpty) {
-      _player?.setBalance(0);
-      return;
-    }
     _phase = 0;
     const step = Duration(milliseconds: 120);
     _pan = Timer.periodic(step, (_) {
@@ -86,15 +79,36 @@ class AmbientEngine {
     });
   }
 
-  Future<void> play(String id, {double? volume}) async {
+  /// تبديل 8D/ثابت لازم يغيّر الصوت اللي شغّال حالًا، مش اللي جاي بس:
+  /// بنعيد تحميل نفس الصوت بالنسخة الصح (8D جاهزة أو الأصلية).
+  void setEightD(bool on) {
+    eightD = on;
+    _pan?.cancel();
+    _pan = null;
+    _player?.setBalance(0);
+    final reload = _has8dFile(currentId);
+    if (!on || reload) {
+      // «ثابت» بيرجع للأصل، و«8D» لصوت له نسخة جاهزة: نعيد التحميل.
+      if (currentId != null) play(currentId!, force: true);
+      if (currentId2 != null) playSecond(currentId2!, force: true);
+      return;
+    }
+    // مفيش نسخة 8D للملف ده: نلف الميزان وقت التشغيل.
+    _startPan();
+  }
+
+  Future<void> play(String id, {double? volume, bool force = false}) async {
     final a = AppState.ambientById(id);
     if (a == null) {
       await stop();
       return;
     }
+    // الاختيار المحفوظ (8D/ثابت) هو اللي بيحكم على طول، حتى أول تشغيل
+    // بعد فتح التطبيق.
+    eightD = AppState.ambient8d.value;
     final p = await _ensure();
     await p.setVolume(volume ?? AppState.ambientVolume.value);
-    if (currentId == id && p.state == PlayerState.playing) return;
+    if (!force && currentId == id && p.state == PlayerState.playing) return;
     currentId = id;
     await p.stop();
     // 8D: بنشغّل نسخة الـ8D الجاهزة (ستيريو بدوران مكاني)، و«ثابت» بيرجع
@@ -102,7 +116,13 @@ class AmbientEngine {
     final use8d = eightD && a.asset8d.isNotEmpty;
     await p.setSource(ambientSource(use8d ? a.asset8d : a.asset));
     await p.resume();
-    if (eightD) setEightD(true);
+    if (use8d) {
+      _pan?.cancel();
+      _pan = null;
+      await p.setBalance(0);
+    } else if (eightD) {
+      _startPan();
+    }
   }
 
   Future<AudioPlayer> _ensure2() async {
@@ -115,7 +135,7 @@ class AmbientEngine {
   }
 
   /// الصوت التاني: بيشتغل مع الأول في نفس الوقت، وله مستوى لوحده.
-  Future<void> playSecond(String id, {double? volume}) async {
+  Future<void> playSecond(String id, {double? volume, bool force = false}) async {
     final a = AppState.ambientById(id);
     if (a == null) {
       await stopSecond();
@@ -123,7 +143,7 @@ class AmbientEngine {
     }
     final p = await _ensure2();
     await p.setVolume(volume ?? AppState.ambientVolume2.value);
-    if (currentId2 == id && p.state == PlayerState.playing) return;
+    if (!force && currentId2 == id && p.state == PlayerState.playing) return;
     currentId2 = id;
     await p.stop();
     // الصوت التاني بياخد نفس معالجة الأول: 8D = نسخة الـ8D.
