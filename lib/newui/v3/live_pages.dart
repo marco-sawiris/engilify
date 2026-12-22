@@ -1566,6 +1566,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   /// الآية المختارة بالضغط في القارئ (رقمها من ١) — null = مفيش اختيار.
   int? _selVerse;
 
+  /// لحد إمتى بنتجاهل تتبّع الموضع من الصوت بعد تنقّل يدوي بالآية.
+  DateTime? _manualVerseUntil;
+
   /// مفاتيح الآيات + كونترولر السكرول: القفز لآية جاية من نتيجة بحث/مرجع.
   final Map<int, GlobalKey> _verseKeys = {};
   /// بداية نافذة «فقرة» لما المستخدم بيسحب بنفسه؛ null = تتبع الصوت.
@@ -1874,6 +1877,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   void _verseFromPosition() {
     if (_wholePsalmActive) return;
+    // بعد تنقّل يدوي (زرار آية) بنمنع تتبّع الموضع من الصوت يلغيه لحظتها.
+    final until = _manualVerseUntil;
+    if (until != null && DateTime.now().isBefore(until)) return;
     final starts = _startsFor(_track);
     if (starts == null) return;
     var idx = -1;
@@ -2227,18 +2233,48 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     }
   }
 
-  void _stepVerse(int d) {
+  /// تنقّل بالإصحاح من المشغّل: لو كان بيشغّل، بيكمّل تشغيل في الإصحاح الجديد.
+  Future<void> _chapterStep(int d) async {
+    final wasPlaying = _playing;
+    _go(_chapter + d);
+    if (!wasPlaying || !mounted) return;
+    await _ensureAudio();
+    if (!mounted) return;
+    final a = _audio;
+    if (a == null) return;
+    await a.play();
+    if (mounted) setState(() => _playing = true);
+  }
+
+  Future<void> _stepVerse(int d) async {
     _hintApprox();
     final n = _verses.length;
     if (n == 0) return;
     final cur = _activeVerse < 0 ? 0 : _activeVerse;
     final t = (cur + d).clamp(0, n - 1);
+    // قفل قصير: التتبّع التلقائي مايلغيش التنقّل اليدوي في نفس اللحظة.
+    _manualVerseUntil = DateTime.now().add(const Duration(milliseconds: 900));
     setState(() => _activeVerse = t);
+    // المدة على البث البعيد بتوصل متأخرة. لو لسه صفر بنسأل المشغّل نفسه بدل
+    // ما الزرار يبقى ميّت (باج ماركو ٢٢/١٢: التنقّل شغال في الدرامي بس،
+    // لأن الدرامي وحده عنده توقيتات حقيقية في assets/timings.json).
+    if (_dur.inMilliseconds == 0) {
+      final a0 = _audio;
+      if (a0 != null) {
+        try {
+          final d0 = await a0.player.getDuration();
+          if (d0 != null && d0.inMilliseconds > 0 && mounted) {
+            setState(() => _dur = d0);
+          }
+        } catch (_) {}
+      }
+    }
     final starts = _startsFor(_track);
     final durMs = _dur.inMilliseconds;
     if (_audio != null && durMs > 0 && starts != null && t < starts.length) {
       final ms = starts[t].clamp(0, durMs);
-      _audio!.seek(Duration(milliseconds: ms));
+      await _audio!.seek(Duration(milliseconds: ms));
+      if (!mounted) return;
       setState(() => _pos = Duration(milliseconds: ms));
     }
     final k = _verseKeysAll[t + 1] ?? _verseKeysAll[t];
@@ -2336,9 +2372,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       // صف التنقل في المشغل (ماركو ١٨/١٢): إصحاح/آية حوالين زرار التشغيل.
       hasPrevChapter: _chapter > 1,
       hasNextChapter: _chapter < book.chapterCount,
-      onPrevChapter: _chapter > 1 ? () => _go(_chapter - 1) : null,
+      // زرار الإصحاح في المشغّل: ينقل ويكمّل تشغيل لو كان شغّال (زي أي مشغّل)،
+      // بدل ما يقف ويبان كإنه مش شغال (باج ماركو ٢٢/١٢).
+      onPrevChapter: _chapter > 1 ? () => _chapterStep(-1) : null,
       onNextChapter:
-          _chapter < book.chapterCount ? () => _go(_chapter + 1) : null,
+          _chapter < book.chapterCount ? () => _chapterStep(1) : null,
       onPrevVerse: () => _stepVerse(-1),
       onNextVerse: () => _stepVerse(1),
       playerCollapsed: _playerCollapsed,
