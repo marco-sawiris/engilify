@@ -89,10 +89,10 @@ const String kReaderDramaName = 'الكتاب المقدس الدرامي';
 /// ترتيب القراء في شريط الأصوات جوه الإصحاح (ماركو ٢٢/١٢: «عايزها كده»):
 /// برسوم، عادل، الدرامي، الترجمة العربية الجديدة.
 const List<String> kReaderOrder = [
-  kReaderBarsoumName,
-  kReaderNosshyName,
   kReaderDramaName,
+  kReaderBarsoumName,
   kReaderOnav,
+  kReaderNosshyName,
 ];
 
 Iterable<int> _chapterRange(String spec) sync* {
