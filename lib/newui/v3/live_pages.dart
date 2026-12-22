@@ -98,6 +98,10 @@ class _V3HomePageState extends State<V3HomePage> {
   double _contProgress = 0;
   int? _contBook;
   int _contChapter = 1;
+  // آية اليوم نفسها (كتاب/إصحاح/آية) عشان المشاركة والحفظ.
+  int _dvBook = -1;
+  int _dvChapter = 1;
+  int _dvVerse = 1;
 
   @override
   void initState() {
@@ -112,8 +116,12 @@ class _V3HomePageState extends State<V3HomePage> {
     var verse = '';
     var ref = '';
     final dv = dailyVerseRef(now);
+    _dvChapter = dv.chapter;
+    _dvVerse = dv.verse;
+    _dvBook = -1;
     try {
       final i = Bible.indexOfBook(dv.book);
+      if (i >= 0) _dvBook = i;
       if (i >= 0) {
         final ch = Bible.books[i].chapters;
         if (dv.chapter >= 1 && dv.chapter <= ch.length) {
@@ -205,6 +213,23 @@ class _V3HomePageState extends State<V3HomePage> {
           );
         },
         onContinue: _openLast,
+        // مشاركة آية اليوم كصورة (نفس شيت مشاركة الآية في القارئ).
+        onShareVerse: _dvBook < 0
+            ? null
+            : () => showV3VerseShareSheet(
+                  context,
+                  bookIndex: _dvBook,
+                  chapter: _dvChapter,
+                  verse: _dvVerse,
+                ),
+        // حفظ إصحاح آية اليوم في العلامات (نفس علامات القارئ).
+        onSaveVerse: _dvBook < 0
+            ? null
+            : () => setState(() => AppState.toggleBookmark(
+                '${Bible.books[_dvBook].name} $_dvChapter')),
+        verseSaved: _dvBook >= 0 &&
+            AppState.bookmarks
+                .contains('${Bible.books[_dvBook].name} $_dvChapter'),
         onSection: (i) {
           switch (i) {
             case 0:

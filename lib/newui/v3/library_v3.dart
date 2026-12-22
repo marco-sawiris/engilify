@@ -166,6 +166,11 @@ class V3Stats extends StatelessWidget {
     'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'
   ];
 
+  /// حرف واحد لكل يوم جوه مربعات «أيام متتالية» (ماركو ٢٢/١٢):
+  /// سبت/أحد/اتنين/تلات/أربع/خميس/جمعة = س/ح/ن/ث/ر/خ/ج.
+  /// الترتيب زي DateTime.weekday (الاتنين = ١).
+  static const _weekdayLetters = ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
+
   /// هدف النهاردة: دايرة التقدّم + الدقايق.
   Widget _goalCard() {
     final pct = goalMinutes == 0
@@ -222,6 +227,30 @@ class V3Stats extends StatelessWidget {
     );
   }
 
+  /// مربع يوم واحد في «أيام متتالية» — وحرفه جواه (ماركو ٢٢/١٢):
+  /// المربع الغامق (مفيش سمع) يفضل غامق والحرف بتاعه لسه باين.
+  Widget _dayBox(int i) {
+    final on = i < weekMinutes.length && weekMinutes[i] > 0;
+    final wd = DateTime.now().subtract(Duration(days: 6 - i)).weekday;
+    return Container(
+      height: V3.h(20),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        color: on
+            ? V3.cyan.withValues(alpha: 0.85)
+            : Colors.white.withValues(alpha: 0.08),
+      ),
+      child: Text(
+        _weekdayLetters[wd - 1],
+        maxLines: 1,
+        softWrap: false,
+        style: V3.ui(11.5, FontWeight.w700,
+            on ? const Color(0xFF071B3B) : V3.ink.withValues(alpha: 0.92)),
+      ),
+    );
+  }
+
   /// أيام متتالية + نقط آخر ٧ أيام.
   Widget _streakCard() => Expanded(
         child: V3GlassBox(
@@ -239,17 +268,7 @@ class V3Stats extends StatelessWidget {
               children: [
                 for (var i = 0; i < 7; i++) ...[
                   if (i > 0) const SizedBox(width: 4),
-                  Expanded(
-                    child: Container(
-                      height: V3.h(20),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: i < weekMinutes.length && weekMinutes[i] > 0
-                            ? V3.cyan.withValues(alpha: 0.85)
-                            : Colors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: _dayBox(i)),
                 ],
               ],
             ),

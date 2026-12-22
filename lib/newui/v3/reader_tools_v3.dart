@@ -71,10 +71,25 @@ Widget _shell(BuildContext context,
 
 /// اختيار صوت من الشبكة: يدوس على صوت يشتغل، وصوت تاني يشتغل معاه (٢ كتير).
 /// الدوسة التانية على نفس الصوت بتشيله.
-void _pickAmbient(String id) {
+void _pickAmbient(String id, {bool mix = true}) {
   final e = AmbientEngine.instance;
   final first = AppState.ambientId.value;
   final second = AppState.ambientSecond.value;
+  // «دمج صوتين» مقفول: الصوت الجديد بياخد مكان اللي شغال، مفيش صوت تاني.
+  if (!mix) {
+    if (id == first) {
+      AppState.setAmbient('none');
+      e.stop();
+      return;
+    }
+    AppState.setAmbient(id);
+    e.play(id);
+    if (second != 'none') {
+      AppState.setAmbientSecond('none');
+      e.stopSecond();
+    }
+    return;
+  }
   if (id == first) {
     if (second != 'none') {
       // اللي كان تاني بياخد مكان الأول.
@@ -324,8 +339,11 @@ IconData ambientIcon(String id) => switch (id) {
       _ => Icons.graphic_eq,
     };
 
-Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
-    nxShowSettingsSheet(
+Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
+  // «دمج صوتين» مفتوح/مقفول — خيار ظاهر فوق الشبكة (ماركو ٢٢/١٢).
+  final mixOn =
+      ValueNotifier<bool>(AppState.ambientSecond.value != 'none');
+  return nxShowSettingsSheet(
     context,
     (ctx) => AnimatedBuilder(
           animation:
@@ -334,7 +352,8 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                 AppState.ambientSecond,
                 AppState.ambientVolume,
                 AppState.ambientVolume2,
-                AppState.ambient8d
+                AppState.ambient8d,
+                mixOn,
               ]),
           builder: (context, _) {
             final active = AppState.ambientId.value;
@@ -368,7 +387,35 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                 ),
             ];
             return _shell(context, title: 'الأصوات المحيطة', sub: 'اختار صوت أو صوتين مع بعض', children: [
-              // شبكة بلوكات: كل بلوك بنفس العرض والارتفاع، ٣ في الصف، ومسافات
+              // الخيارين ظاهرين فوق الشبكة على طول، مش مخفيين تحت
+              // (ماركو ٢٢/١٢: «فين أبشن 8D وعادي ودمج صوتين؟»).
+              Row(children: [
+                Expanded(child: _label('طريقة الصوت')),
+                _ambientModeChip('8D', AppState.ambient8d.value, () {
+                  AppState.set8d(true);
+                  AmbientEngine.instance.setEightD(true);
+                }),
+                const SizedBox(width: 6),
+                _ambientModeChip('ثابت', !AppState.ambient8d.value, () {
+                  AppState.set8d(false);
+                  AmbientEngine.instance.setEightD(false);
+                }),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: _label('دمج صوتين')),
+                _ambientModeChip(
+                    mixOn.value ? 'مفتوح' : 'مقفول', mixOn.value, () {
+                  mixOn.value = !mixOn.value;
+                  if (!mixOn.value) {
+                    AppState.setAmbientSecond('none');
+                    AmbientEngine.instance.stopSecond();
+                  }
+                }),
+              ]),
+              const SizedBox(height: 12),
+              // شبكة بلوكات: كل بلوك بنفس العرض والارتفاع، ٤ في الصف (ماركو
+              // ٢٢/١٢)، ومسافات
               // متساوية أفقياً ورأسياً — عشان الصفوف تطلع مستوية.
               LayoutBuilder(builder: (context, c) {
                 const gap = 8.0;
@@ -377,8 +424,8 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                 // كبيرة في النص والاسم تحتها. المقاسات نسبة من عرض الخلية
                 // عشان تفضل مظبوطة على أي عرض شاشة.
                 final h = w * 0.92;
-                final iconSize = (w * 0.34).clamp(9.0, 34.0);
-                final labelSize = (w * 0.155).clamp(6.5, 14.0);
+                final iconSize = (w * 0.31).clamp(9.0, 30.0);
+                final labelSize = (w * 0.145).clamp(6.5, 13.0);
                 Widget block({
                   required String id,
                   required String label,
@@ -454,23 +501,10 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
                       id: a.id,
                       label: a.label,
                       on: active == a.id || second == a.id,
-                      onTap: () => _pickAmbient(a.id),
+                      onTap: () => _pickAmbient(a.id, mix: mixOn.value),
                     ),
                 ]);
               }),
-              const SizedBox(height: 14),
-              // 8D ولا ثابت: نفس الصوت، الفرق إن الرِبل بيلف حوالين الودن.
-              Row(children: [
-                _ambientModeChip('8D', AppState.ambient8d.value, () {
-                  AppState.set8d(true);
-                  AmbientEngine.instance.setEightD(true);
-                }),
-                const SizedBox(width: 8),
-                _ambientModeChip('ثابت', !AppState.ambient8d.value, () {
-                  AppState.set8d(false);
-                  AmbientEngine.instance.setEightD(false);
-                }),
-              ]),
               if (levels.isEmpty)
                 _levelRow('مستوى الصوت', AppState.ambientVolume.value, (v) {
                   AppState.setVolume(v);
@@ -490,6 +524,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
             ]);
           },
         ));
+}
 
 // ── الخلفيات والفيديوهات ─────────────────────────────────────────────────
 Future<void> showV3BackgroundSheet(BuildContext context) => nxShowSettingsSheet(

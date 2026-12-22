@@ -1542,6 +1542,10 @@ class V3Home extends StatelessWidget {
   final ValueChanged<int>? onSection;
   final VoidCallback? onContinue;
   final VoidCallback? onListenVerse;
+  /// آية اليوم: مشاركة الآية كصورة، وحفظها في العلامات.
+  final VoidCallback? onShareVerse;
+  final VoidCallback? onSaveVerse;
+  final bool verseSaved;
   final int navActive;
   final ValueChanged<int>? onNav;
   const V3Home({
@@ -1556,6 +1560,9 @@ class V3Home extends StatelessWidget {
     this.onSection,
     this.onContinue,
     this.onListenVerse,
+    this.onShareVerse,
+    this.onSaveVerse,
+    this.verseSaved = false,
     this.navActive = 0,
     this.onNav,
   });
@@ -1683,16 +1690,41 @@ class V3Home extends StatelessWidget {
                             textDirection: TextDirection.rtl,
                           ),
                           const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            child: V3HomeGlass(
-                              label: 'استمع للآية بصوت مسموع',
-                              icon: Icons.play_arrow_rounded,
-                              radius: 18,
-                              em: 12.5,
-                              onTap: onListenVerse,
+                          // صف أفعال زي كارت الآية في المرجع: استمع /
+                          // مشاركة / حفظ — نفس وزن الأزرار.
+                          Row(children: [
+                            Expanded(
+                              child: V3HomeGlass(
+                                label: 'استمع',
+                                icon: Icons.play_arrow_rounded,
+                                radius: 16,
+                                em: 12,
+                                onTap: onListenVerse,
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: V3HomeGlass(
+                                label: 'مشاركة',
+                                icon: Icons.ios_share_rounded,
+                                radius: 16,
+                                em: 12,
+                                onTap: onShareVerse,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: V3HomeGlass(
+                                label: verseSaved ? 'محفوظة' : 'حفظ',
+                                icon: verseSaved
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                radius: 16,
+                                em: 12,
+                                onTap: onSaveVerse,
+                              ),
+                            ),
+                          ]),
                         ]),
                       ),
                     ),
