@@ -167,8 +167,8 @@ class V3PlayerBar extends StatelessWidget {
     return V3ReaderGrid(
       names: list,
       selected: voice,
-      avatarSize: 56,
-      tileHeight: 68,
+      avatarSize: 68,
+      tileHeight: 134,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
       // «تحميل» تحت اسم القارئ الشغال بس، في سطر لوحده جوه الكارت.

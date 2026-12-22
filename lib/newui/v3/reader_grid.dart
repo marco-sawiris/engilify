@@ -92,7 +92,7 @@ class V3ReaderGrid extends StatelessWidget {
                 // سطرين بدل سطر واحد: الاسم بيطول جنب الصورة ومش بيتقص
                 // (ماركو ٢٢/١٢: «برسوم القمص إ...»).
                 Text(name,
-                    maxLines: 2,
+                    maxLines: 3,
                     textAlign: TextAlign.start,
                     overflow: TextOverflow.ellipsis,
                     style: V3.ui(
