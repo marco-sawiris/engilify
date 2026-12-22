@@ -2303,10 +2303,13 @@ class V3InkRow extends StatelessWidget {
                   onTap: () =>
                       AppState.setVerseColor(AppState.verseInks[i].$2),
                   builder: (pressed) => Container(
-                    width: 32,
-                    height: V3.h(32),
+                    width: 34,
+                    height: V3.h(34),
+                    alignment: Alignment.center,
+                    // مربعات بزوايا صغيرة زي مربعات اختيار الصور والفيديو
+                    // (ماركو ٢٢/١٢)، والمختار عليه حد لبني وعلامة صح.
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(10),
                       color: Color(AppState.verseInks[i].$2),
                       border: Border.all(
                         color: AppState.verseColor.value ==
@@ -2319,6 +2322,11 @@ class V3InkRow extends StatelessWidget {
                             : 1,
                       ),
                     ),
+                    child: AppState.verseColor.value ==
+                            AppState.verseInks[i].$2
+                        ? const Icon(Icons.check_rounded,
+                            size: 18, color: V3.cyan)
+                        : null,
                   ),
                 ),
                 if (i != AppState.verseInks.length - 1)
