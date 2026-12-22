@@ -1487,6 +1487,14 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   // ── الصوت جوه نفس الصفحة ──
   ReaderAudio? _audio;
   Track? _track;
+  // اشتراكات المشغّل: تتقفل قبل أي تحميل جديد وعند الخروج من الصفحة،
+  // وإلا كل إصحاح يضيف مستمع جديد على نفس المشغّل (الصوت singleton).
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<Duration>? _durSub;
+  StreamSubscription<PlayerState>? _stateSub;
+  StreamSubscription<void>? _completeSub;
+  // حارس ضد انتقالين ورا بعض لو الحدث طلع أكتر من مرة.
+  bool _advancing = false;
   bool _playing = false;
   Duration _pos = Duration.zero;
   Duration _dur = Duration.zero;
@@ -1711,6 +1719,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     _readerScroll.dispose();
     _paraCtl?.dispose();
     _durPoll?.cancel();
+    _cancelSubs();
     _audio?.stop();
     super.dispose();
   }
@@ -1856,18 +1865,21 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // صوت واحد في التطبيق: الأجبية تقف لو الإنجيل بدأ.
     await AgpeyaPlayer.instance.stopForOther();
     final a = ReaderAudio();
-    a.player.onPositionChanged.listen((d) {
+    await _cancelSubs();
+    _posSub = a.player.onPositionChanged.listen((d) {
       if (!mounted) return;
       setState(() => _pos = d);
       _verseFromPosition();
     });
-    a.player.onDurationChanged.listen((d) {
+    _durSub = a.player.onDurationChanged.listen((d) {
       if (d.inMilliseconds > 0) _durPoll?.cancel();
       if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
     });
-    a.player.onPlayerStateChanged.listen((st) {
+    _stateSub = a.player.onPlayerStateChanged.listen((st) {
       if (mounted) setState(() => _playing = st == PlayerState.playing);
     });
+    // الإصحاح خلص: نكمّل على اللي بعده لوحده (ماركو ٢٢/١٢).
+    _completeSub = a.player.onPlayerComplete.listen((_) => _onChapterComplete());
     try {
       await a.load(t.audio);
     } catch (_) {
@@ -1883,6 +1895,52 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final d = await a.player.getDuration();
     if (d != null && d.inMilliseconds > 0 && mounted) setState(() => _dur = d);
     _pollDuration();
+  }
+
+  Future<void> _cancelSubs() async {
+    await _posSub?.cancel();
+    await _durSub?.cancel();
+    await _stateSub?.cancel();
+    await _completeSub?.cancel();
+    _posSub = null;
+    _durSub = null;
+    _stateSub = null;
+    _completeSub = null;
+  }
+
+  /// الإصحاح خلص لآخره: ندخل على اللي بعده بنفس القارئ ونكمّل تشغيل.
+  /// لو اللي بعده مش متسجل بالصوت المختار، [ _trackFor ] بيجيب أول صوت
+  /// متاح لنفس الإصحاح والشريط بيقول «الصوت ده مش متاح للإصحاح ده».
+  /// ولو مفيش تسجيل خالص: النص بيكمل والصوت بيقف بهدوء (مفيش تعليق).
+  Future<void> _onChapterComplete() async {
+    if (!mounted || _advancing) return;
+    final book = Bible.books[_book];
+    final next = _chapter + 1;
+    if (next > book.chapterCount) {
+      // آخر إصحاح في السفر: مفيش حاجة بعدها، بنقف عادي.
+      setState(() => _playing = false);
+      return;
+    }
+    _advancing = true;
+    try {
+      final nt = nextTrackFor(_book, _chapter, _effective ?? '');
+      _go(next);
+      if (nt == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('الإصحاح اللي بعده مش متسجل — كمّل قراءة')));
+        }
+        return;
+      }
+      await _ensureAudio();
+      if (!mounted) return;
+      final a = _audio;
+      if (a == null) return;
+      await a.play();
+      if (mounted) setState(() => _playing = true);
+    } finally {
+      _advancing = false;
+    }
   }
 
   /// المدة الكلية: البث البعيد بيرجّع صفر في أول تحميل، فبنسأل كل ٢ ثانية

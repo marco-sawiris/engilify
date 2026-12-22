@@ -58,6 +58,23 @@ Track? nextChapterTrack(int bookIndex, int chapter, String reader) {
   return null;
 }
 
+/// الإصحاح اللي بعده: نفس القارئ الأول، وإلا أول قارئ متاح لنفس الإصحاح،
+/// وإلا null (آخر إصحاح في السفر أو مفيش تسجيل خالص).
+Track? nextTrackFor(int bookIndex, int chapter, String voice) =>
+    nextChapterTrack(bookIndex, chapter, voice) ??
+    anyChapterTrack(bookIndex, chapter + 1);
+
+/// أول تراك متاح للإصحاح ده بأي قارئ — بيستخدم لما الصوت المختار
+/// مش متسجل للإصحاح اللي بعده، عشان التشغيل مايقفش على الفاضي.
+Track? anyChapterTrack(int bookIndex, int chapter) {
+  if (bookIndex < 0 || bookIndex >= Bible.books.length) return null;
+  final name = Bible.books[bookIndex].name;
+  for (final x in tracks) {
+    if (trackIsBook(x, bookIndex, name) && x.chapter == chapter) return x;
+  }
+  return null;
+}
+
 class Track {
   final String id;
   final String title;

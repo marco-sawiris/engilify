@@ -326,11 +326,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// الصوت خلّص الإصحاح للآخر: ندخل على الإصحاح اللي بعده بنفس القارئ
   /// ونكمّل تشغيل لوحدها. لو مفيش تسجيل للإصحاح اللي بعده بنفس الصوت
-  /// (أو دي آخر إصحاحات السفر المتاحة) يقف عادي من غير ما نفبرك حاجة.
+  /// بنجيب أول قارئ متاح لنفس الإصحاح، ولو مفيش تسجيل خالص (أو دي آخر
+  /// إصحاح في السفر) يقف عادي من غير ما نفبرك حاجة.
   void _advanceChapter() {
     final t = widget.track;
     if (t == null || !mounted) return;
-    final nt = nextChapterTrack(widget.bookIndex, widget.chapter, t.subtitle);
+    // نفس الصوت الأول؛ ولو مش متسجل للإصحاح اللي بعده بنجيب أول قارئ
+    // متاح لنفس الإصحاح بدل ما التشغيل يقف على الفاضي.
+    final nt = nextTrackFor(widget.bookIndex, widget.chapter, t.subtitle);
     if (nt == null) return;
     Navigator.pushReplacement(
       context,
