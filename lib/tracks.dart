@@ -86,6 +86,15 @@ const String kReaderBarsoumName = 'برسوم القمص إسحق';
 const String kReaderNosshyName = 'د. عادل نصحي';
 const String kReaderDramaName = 'الكتاب المقدس الدرامي';
 
+/// ترتيب القراء في شريط الأصوات جوه الإصحاح (ماركو ٢٢/١٢: «عايزها كده»):
+/// برسوم، عادل، الدرامي، الترجمة العربية الجديدة.
+const List<String> kReaderOrder = [
+  kReaderBarsoumName,
+  kReaderNosshyName,
+  kReaderDramaName,
+  kReaderOnav,
+];
+
 Iterable<int> _chapterRange(String spec) sync* {
   for (final part in spec.split(',')) {
     final ab = part.split('-');

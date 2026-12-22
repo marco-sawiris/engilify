@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../reader_images.dart' show ReaderAvatar;
+import '../../tracks.dart' show kReaderOrder;
 import 'v3.dart';
 
 /// شريط الصوت المشترك بين قارئ الإنجيل وقارئ الأجبية — مكوّن واحد
@@ -151,14 +152,18 @@ class V3PlayerBar extends StatelessWidget {
 
   /// شريط الأصوات: ٢×٢ عشان الأربع قراء ما ياخدوش نص الشاشة.
   Widget _voiceGrid(BuildContext context) {
-    final order = <String, int>{
-      for (var i = 0; i < voices.length; i++) voices[i]: i
-    };
+    // ترتيب القراء ثابت زي ما ماركو عايزه (٢٢/١٢): برسوم، عادل، الدرامي،
+    // الترجمة العربية الجديدة — مش مضروب بالطول ولا بيتقلب من إصحاح لإصحاح.
     final list = [...voices];
     list.sort((a, b) {
-      final byLen = a.length.compareTo(b.length);
-      if (byLen != 0) return byLen;
-      return (order[a] ?? 0).compareTo(order[b] ?? 0);
+      final ia = kReaderOrder.indexOf(a);
+      final ib = kReaderOrder.indexOf(b);
+      if (ia == -1 && ib == -1) {
+        return voices.indexOf(a).compareTo(voices.indexOf(b));
+      }
+      if (ia == -1) return 1;
+      if (ib == -1) return -1;
+      return ia.compareTo(ib);
     });
     return LayoutBuilder(
       builder: (context, box) {
@@ -390,7 +395,8 @@ class V3PlayerBar extends StatelessWidget {
               child: Text(statusText,
                   maxLines: totalPos.isEmpty ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: onCollapse == null ? TextAlign.start : TextAlign.end,
+                  // العنوان على اليمين جنب السهم زي ما ماركو عايزه (٢٢/١٢).
+                  textAlign: TextAlign.start,
                   style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
             ),
             if (totalPos.isNotEmpty) ...[
