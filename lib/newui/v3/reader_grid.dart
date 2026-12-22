@@ -79,27 +79,32 @@ class V3ReaderGrid extends StatelessWidget {
             width: on ? 1.4 : 1,
           ),
         ),
-        // الصورة أكبر وملزوقة فوق في الكارت، والاسم تحتها (ماركو ٢٢/١٢).
-        child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+        // الصورة والاسم في سطر واحد: الصورة على اليمين والاسم جنبها
+        // (ماركو ٢٢/١٢: «خلي الصورة والاسم في سطر واحد»).
+        child: Row(children: [
           ReaderAvatar(name: name, size: avatarSize),
-          const SizedBox(height: 4),
-          // الاسم على سطر واحد كامل، وسطر «تحميل» تحته لوحده (ماركو ٢٢/١٢).
-          SizedBox(
-            height: 19,
-            child: Center(
-              child: Text(name,
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: V3.ui(
-                      11.5, on ? FontWeight.w700 : FontWeight.w600,
-                      on ? V3.cyan : V3.ink, h: 1.2)),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // سطرين بدل سطر واحد: الاسم بيطول جنب الصورة ومش بيتقص
+                // (ماركو ٢٢/١٢: «برسوم القمص إ...»).
+                Text(name,
+                    maxLines: 2,
+                    textAlign: TextAlign.start,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(
+                        11.5, on ? FontWeight.w700 : FontWeight.w600,
+                        on ? V3.cyan : V3.ink, h: 1.25)),
+                if (footer?.call(name) != null) ...[
+                  const SizedBox(height: 3),
+                  footer!(name)!,
+                ],
+              ],
             ),
           ),
-          if (footer?.call(name) != null) ...[
-            const SizedBox(height: 5),
-            footer!(name)!,
-          ],
         ]),
       ),
     );

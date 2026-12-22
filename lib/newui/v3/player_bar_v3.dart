@@ -168,7 +168,7 @@ class V3PlayerBar extends StatelessWidget {
       names: list,
       selected: voice,
       avatarSize: 56,
-      tileHeight: 104,
+      tileHeight: 68,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
       // «تحميل» تحت اسم القارئ الشغال بس، في سطر لوحده جوه الكارت.
@@ -318,6 +318,10 @@ class V3PlayerBar extends StatelessWidget {
         // «خلي مساحة البوكس ارفع من كده بكتير»).
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+        // البوكس أطول من الأول وحدّه العلوي بيطلع لفوق، ومساحة النص تحته
+        // بتصغر (ماركو ٢٢/١٢: «هتكون ارفع»).
+        constraints: BoxConstraints(
+            minHeight: MediaQuery.sizeOf(context).height * 0.52),
         // زجاج شفاف: تعبئة خفيفة + حد رفيع واضح (ماركو ٢٢/١٢).
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
@@ -325,7 +329,13 @@ class V3PlayerBar extends StatelessWidget {
           border: Border.all(
               color: Colors.white.withValues(alpha: 0.18), width: 1),
         ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        // الكروت فوق والتحكّم تحت: الزيادة في طول البوكس بتقع في النص
+        // بينهم، مش فوق الكروت (ماركو ٢٢/١٢).
+        child: Column(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+          Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             if (onCollapse != null)
               V3Pressable(
@@ -369,10 +379,13 @@ class V3PlayerBar extends StatelessWidget {
                     style: V3.ui(10, FontWeight.w500, V3.ink3)),
               ),
             ),
-          const SizedBox(height: 8),
-          _transport(context),
-          const SizedBox(height: 6),
-          _progressRow(context),
+          ]),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 8),
+            _transport(context),
+            const SizedBox(height: 6),
+            _progressRow(context),
+          ]),
         ]),
       ),
     );
