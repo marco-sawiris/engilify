@@ -678,33 +678,7 @@ class V3Reader extends StatelessWidget {
     final text = tidyPunct(verses[v - 1]);
     final mode = AppState.syncHighlight.value;
     final live = mode > 0 && v - 1 == activeVerse;
-    if (!live) return TextSpan(text: text, style: base);
-    final words = text.split(' ');
-    if (words.length < 2) return TextSpan(text: text, style: base);
-    // سطر-سطر: التظليل بيمشي ٥ كلمات (سطر تقريبًا) — وكل كلمة ليها
-    // خلفيتها المدورة لوحدها، فمافيش مستطيل كبير بيغطي سطرين.
-    final step = mode == 2 ? 1 : 5;
-    final units = (words.length / step).ceil();
-    final done =
-        (verseProgress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
-    final cut = done.clamp(0, words.length);
-    // التظليل ناعم: الكلمة بتتنطق بلون سماوي مع وهج (بلور) حوالينها —
-    // مفيش مستطيل ولا حدود، فالانتقال بين الكلمات يبان سلس (ماركو ٢٢/١٢).
-    final onStyle = base.copyWith(
-      color: V3.cyan,
-      fontWeight: FontWeight.w600,
-      shadows: [
-        Shadow(color: V3.cyan.withValues(alpha: 0.55), blurRadius: 14),
-        Shadow(color: V3.cyan.withValues(alpha: 0.25), blurRadius: 26),
-      ],
-    );
-    final spans = <InlineSpan>[];
-    for (var i = 0; i < words.length; i++) {
-      spans.add(TextSpan(
-          text: words[i], style: i < cut ? onStyle : base));
-      if (i != words.length - 1) spans.add(const TextSpan(text: ' '));
-    }
-    return TextSpan(style: base, children: spans);
+    return syncGlowSpan(text, live ? verseProgress : 0, base, live ? mode : 0);
   }
 
   Widget _verseTile(int v) {

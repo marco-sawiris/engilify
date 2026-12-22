@@ -41,6 +41,34 @@ String western(String s) => s.replaceAllMapped(
     );
 
 /// تنظيف طبقة العرض: مفيش مسافة قبل فاصلة/نقطة/قوس، ومفيش مسافة بعد قوس فاتح.
+/// تظليل النص مع الصوت (ماركو ٢٢/١٢): الكلمة اللي بتتنطق بلون سماوي ووهج
+/// ناعم — مفيش مستطيل ولا حدود. [mode]: 1 = سطر (٥ كلمات)، 2 = كلمة-كلمة.
+/// [progress] نسبة اللي اتقرا من الوحدة (0..1).
+TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
+  if (mode <= 0) return TextSpan(text: text, style: style);
+  final words = text.split(' ');
+  if (words.length < 2) return TextSpan(text: text, style: style);
+  final step = mode == 2 ? 1 : 5;
+  final units = (words.length / step).ceil();
+  final done =
+      (progress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
+  final cut = done.clamp(0, words.length);
+  final onStyle = style.copyWith(
+    color: V3.cyan,
+    fontWeight: FontWeight.w600,
+    shadows: [
+      Shadow(color: V3.cyan.withValues(alpha: 0.55), blurRadius: 14),
+      Shadow(color: V3.cyan.withValues(alpha: 0.25), blurRadius: 26),
+    ],
+  );
+  final spans = <InlineSpan>[];
+  for (var i = 0; i < words.length; i++) {
+    spans.add(TextSpan(text: words[i], style: i < cut ? onStyle : style));
+    if (i != words.length - 1) spans.add(const TextSpan(text: ' '));
+  }
+  return TextSpan(style: style, children: spans);
+}
+
 String tidyPunct(String s) => s
     .replaceAllMapped(RegExp(r'\s+([،؛:.!؟\)\]])'), (m) => m.group(1)!)
     .replaceAllMapped(RegExp(r'([\(\[])\s+'), (m) => m.group(1)!);

@@ -106,6 +106,63 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     return '$m:$s';
   }
 
+  /// نسبة اللي اتقرا من الجزء المعروض (0..1)، أو null لو الصوت مش في الجزء
+  /// ده. مفيش توقيتات للأسطر، فبنقسّم مدة الساعة على الأجزاء بنسبة طول نصها
+  /// — نفس تقريب الإنجيل (ماركو ٢٢/١٢: التظليل يمشي مع الصوت).
+  double? get _sectionProgress {
+    if (!_audioOn || !_mine || _sections.isEmpty) return null;
+    final dur = _p.duration.value.inMilliseconds;
+    if (dur <= 0) return null;
+    if (_i < 0 || _i >= _sections.length) return null;
+    final f = (_p.position.value.inMilliseconds / dur).clamp(0.0, 1.0);
+    var total = 0;
+    for (final s in _sections) {
+      for (final p in s.paragraphs) {
+        total += p.length;
+      }
+    }
+    if (total == 0) return null;
+    var before = 0;
+    for (var k = 0; k < _i; k++) {
+      for (final p in _sections[k].paragraphs) {
+        before += p.length;
+      }
+    }
+    var len = 0;
+    for (final p in _sections[_i].paragraphs) {
+      len += p.length;
+    }
+    if (len == 0) return null;
+    final a = before / total;
+    final b = (before + len) / total;
+    if (b <= a) return null;
+    if (f < a || f > b) return null;
+    return ((f - a) / (b - a)).clamp(0.0, 1.0);
+  }
+
+  /// نسبة التظليل جوه فقرة واحدة من الجزء المعروض.
+  double _paraProgress(int pi) {
+    final sp = _sectionProgress;
+    if (sp == null) return 0;
+    final ps = _sections[_i].paragraphs;
+    if (pi < 0 || pi >= ps.length) return 0;
+    var total = 0;
+    for (final p in ps) {
+      total += p.length;
+    }
+    if (total == 0) return 0;
+    var before = 0;
+    for (var k = 0; k < pi; k++) {
+      before += ps[k].length;
+    }
+    final a = before / total;
+    final b = (before + ps[pi].length) / total;
+    if (b <= a) return 0;
+    if (sp <= a) return 0;
+    if (sp >= b) return 1;
+    return ((sp - a) / (b - a)).clamp(0.0, 1.0);
+  }
+
   /// تشغيل/إيقاف الساعة من جوه القراءة، والبداية من الجزء المعروض.
   ///
   /// [fromMs] بيتحدد لما المستخدم يدوس على سطر معيّن: التشغيل يبدأ من السطر
@@ -140,6 +197,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   void initState() {
     super.initState();
     _p.position.addListener(_onPlayer);
+    _p.duration.addListener(_onPlayer);
     _p.playing.addListener(_onPlayer);
     _p.finished.addListener(_onFinished);
     _load();
@@ -169,6 +227,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   void dispose() {
     _saveScroll();
     _p.position.removeListener(_onPlayer);
+    _p.duration.removeListener(_onPlayer);
     _p.playing.removeListener(_onPlayer);
     _p.finished.removeListener(_onFinished);
     _scroll.dispose();
@@ -686,20 +745,26 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                           ),
                                           // نص قابل للتحديد والنسخ
                                           // (ماركو ٢١/١٢).
-                                          child: SelectableText(
-                                            tidyPunct(cur.paragraphs[pi]),
+                                          child: SelectableText.rich(
+                                            syncGlowSpan(
+                                              tidyPunct(cur.paragraphs[pi]),
+                                              _paraProgress(pi),
+                                              TextStyle(
+                                                fontFamily:
+                                                    AppState.verseFontFamily,
+                                                fontSize: (21 *
+                                                        AppState
+                                                            .fontScale.value)
+                                                    .clamp(13.0, 34.0),
+                                                fontWeight:
+                                                    AppState.verseWeight,
+                                                height: 1.85,
+                                                color: V3.ink,
+                                              ),
+                                              AppState.syncHighlight.value,
+                                            ),
                                             textDirection: TextDirection.rtl,
                                             textAlign: TextAlign.start,
-                                                style: TextStyle(
-                                              fontFamily:
-                                                  AppState.verseFontFamily,
-                                              fontSize: (21 *
-                                                      AppState.fontScale.value)
-                                                  .clamp(13.0, 34.0),
-                                              fontWeight: AppState.verseWeight,
-                                              height: 1.85,
-                                              color: V3.ink,
-                                            ),
                                           ),
                                         ),
                                       ),
