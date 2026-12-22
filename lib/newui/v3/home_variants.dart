@@ -121,28 +121,8 @@ class _Glass extends StatelessWidget {
   const _Glass({required this.child, this.radius = 20, this.padding, this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    // استايل الزجاج اللي ماركو رجّعه للرئيسية (٢٢/١٢): بلور حقيقي على
-    // اللي ورا الكارت، تعبئة بيضا خفيفة، وحد رفيع — مش سطح فلات.
-    final inner = ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            color: Colors.white.withValues(alpha: 0.07),
-            border: Border.all(
-                color: Colors.white.withValues(alpha: 0.16), width: 1),
-          ),
-          child: child,
-        ),
-      ),
-    );
-    if (onTap == null) return inner;
-    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: inner);
-  }
+  Widget build(BuildContext context) =>
+      V3GlassPanel(radius: radius, padding: padding, onTap: onTap, child: child);
 }
 
 Widget _glyph((IconData?, String, String, bool) s, double size) => s.$1 == null

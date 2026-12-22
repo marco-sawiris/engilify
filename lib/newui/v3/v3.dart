@@ -474,6 +474,123 @@ class V3ClaudeButton extends StatelessWidget {
 /// الجسم والحافة واللمعة (فوق المحتوى عشان تبان على الصور).
 enum V3GlossLayer { all, shadow, rim }
 
+/// مادة الزجاج المورفيزم — كروت الشاشات كلها، مأخوذة من ملف ماركو
+/// glass-button.html: تدرّج تعبئة أبيض ٠٫٠٥ → ٠٫٢٠ → ٠٫٠٥، حافة بيضا
+/// رفيعة، لمعة على الحد العلوي، وهج أبيض من جوه تحت، ولمعة قطرية screen.
+/// الألوان من التطبيق (كحلي/لبني)، والنص يفضل مقروء.
+class V3GlassPanel extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry? padding;
+  final VoidCallback? onTap;
+
+  const V3GlassPanel({
+    super.key,
+    required this.child,
+    this.radius = 20,
+    this.padding,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    final inner = ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: r,
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                Color(0x0DFFFFFF),
+                Color(0x33FFFFFF),
+                Color(0x0DFFFFFF),
+              ],
+              stops: [0.0, 0.5, 1.0],
+            ),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.22), width: 1),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8)),
+            ],
+          ),
+          child: Stack(children: [
+            Padding(padding: padding ?? EdgeInsets.zero, child: child),
+            // لمعة الحد العلوي.
+            Positioned(
+              top: 0,
+              left: radius * 0.5,
+              right: radius * 0.5,
+              child: IgnorePointer(
+                child: Container(
+                  height: 1.3,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      Colors.white.withValues(alpha: 0.0),
+                      Colors.white.withValues(alpha: 0.55),
+                      Colors.white.withValues(alpha: 0.0),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+            // وهج أبيض من جوه على الحد السفلي (inset في المرجع).
+            Positioned(
+              bottom: 0,
+              left: radius * 0.5,
+              right: radius * 0.5,
+              child: IgnorePointer(
+                child: Container(
+                  height: 1.6,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      Colors.white.withValues(alpha: 0.0),
+                      Colors.white.withValues(alpha: 0.30),
+                      Colors.white.withValues(alpha: 0.0),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+            // لمعة قطرية (mix-blend screen في المرجع).
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ClipRRect(
+                  borderRadius: r,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: const Alignment(-1.0, -1.0),
+                        end: const Alignment(0.35, 0.25),
+                        colors: [
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.10),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.35, 0.5, 0.62],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (onTap == null) return inner;
+    return GestureDetector(
+        behavior: HitTestBehavior.opaque, onTap: onTap, child: inner);
+  }
+}
+
 class V3ClaudeDeco extends BoxDecoration {
   /// ضغط متحرك بيلتقطه الديكور وقت بنائه جوه builder بتاع V3Pressable.
   static ValueListenable<double>? activeLive;
@@ -895,13 +1012,13 @@ class V3Claude extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: on
-            ? const [Color(0x0DFFFFFF), Color(0x24FFFFFF), Color(0x0DFFFFFF)]
+            ? const [Color(0x1FFFFFFF), Color(0x33FFFFFF), Color(0x1FFFFFFF)]
             : (pressed
-                ? const [Color(0x1FFFFFFF), Color(0x33FFFFFF), Color(0x1FFFFFFF)]
-                : const [Color(0x05FFFFFF), Color(0x14FFFFFF), Color(0x05FFFFFF)]),
+                ? const [Color(0x2EFFFFFF), Color(0x40FFFFFF), Color(0x2EFFFFFF)]
+                : const [Color(0x14FFFFFF), Color(0x1FFFFFFF), Color(0x14FFFFFF)]),
         stops: const [0.0, 0.5, 1.0],
       ),
-      ringAlpha: pressed ? 0.60 : (on ? 0.52 : 0.34),
+      ringAlpha: pressed ? 0.70 : (on ? 0.62 : 0.48),
       ringWidth: 0.7,
       arcAlpha: 0.0,
       arcWidth: 0.0,
@@ -2150,24 +2267,13 @@ class _PureGlass extends StatelessWidget {
     // بيضا — بس خط رفيع فوقه يفصله عن المحتوى.
     // زجاج شفاف حقيقي (ماركو ٢٢/١٢: «دي ليه مش زجاج شفاف»): بلور على اللي
     // ورا الكارت، تعبئة خفيفة، وحد رفيع على الكارت نفسه — مفيش سطح غامق.
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            color: Colors.white.withValues(alpha: 0.07),
-            border:
-                Border.all(color: Colors.white.withValues(alpha: 0.16), width: 1),
-          ),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(shadows: _kTxtShadow),
-            child: child,
-          ),
-        ),
+    // نفس مادة [V3GlassPanel] (ملف الزجاج بتاع ماركو ٢٢/١٢).
+    return V3GlassPanel(
+      radius: radius,
+      padding: padding,
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(shadows: _kTxtShadow),
+        child: height == null ? child : SizedBox(height: height, child: child),
       ),
     );
   }

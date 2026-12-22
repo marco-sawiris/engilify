@@ -61,7 +61,8 @@ class GlassTokens {
 
   /// backdrop-filter: blur(clamp(1px,0.125em,4px)) -> blur(0.01em) عند الهوفر.
   static double blurSigma(double em, double hover) {
-    final rest = (0.125 * em).clamp(1.0, 4.0);
+    // مقاس المرجع لزر صغير؛ على كارت كبير لازم بلور يبان (ماركو ٢٢/١٢).
+    final rest = (0.9 * em).clamp(8.0, 22.0);
     return math.max(0.01, ui.lerpDouble(rest, 0.01 * em, hover)!);
   }
 
@@ -220,9 +221,11 @@ class GlassPaint {
           rect,
           -75,
           const [
-            Color.fromRGBO(255, 255, 255, 0.05),
-            Color.fromRGBO(255, 255, 255, 0.2),
-            Color.fromRGBO(255, 255, 255, 0.05),
+            // تعبئة المرجع ٠٫٠٥/٠٫٢ مش باينة على خلفية كحلي غامقة،
+            // فبقت أوضح شوية بنفس التدرّج (ماركو ٢٢/١٢).
+            Color.fromRGBO(255, 255, 255, 0.10),
+            Color.fromRGBO(255, 255, 255, 0.30),
+            Color.fromRGBO(255, 255, 255, 0.10),
           ],
           const [0, 0.5, 1],
         ),
