@@ -237,7 +237,7 @@ class V3Agpeya extends StatelessWidget {
                                 const Icon(Icons.record_voice_over_rounded,
                                     size: 13, color: V3.cyan),
                                 const SizedBox(width: 5),
-                                Text('القارئ: $reader',
+                                Text('اسمع الصلاة بصوت: $reader',
                                     style: V3.ui(11, FontWeight.w600, V3.ink2)),
                                 const SizedBox(width: 3),
                                 Icon(Icons.expand_more_rounded,

@@ -2006,7 +2006,7 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('قارئ الصلاة',
+              const Text('اسمع الصلاة بصوت',
                   style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               const Text('التبديل بيحافظ على نفس الصلاة ونفس الموضع اللي واقف فيه.',
