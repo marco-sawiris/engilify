@@ -79,7 +79,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('nx/$name.png'));
   }
 
-  testWidgets('mangalia', (t) => shot(t, 'nx3-mangalia', const MangaliaNxScreen()));
+  testWidgets('mangalia', (t) => shot(t, 'nx3-mangalia', const NxMangaliaScreen()));
   testWidgets('khulagy', (t) => shot(t, 'nx4-khulagy', const KhulagyNxScreen()));
   testWidgets('katameros', (t) => shot(t, 'nx5-katameros', const KatamerosNxScreen()));
   testWidgets('search', (t) => shot(t, 'nx6-search', const SearchNxScreen(initialQuery: 'المحبة')));

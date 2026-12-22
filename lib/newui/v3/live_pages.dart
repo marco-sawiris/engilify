@@ -63,6 +63,7 @@ Future<void> _push(BuildContext context, Widget screen) async {
     context,
     v3Route(screen),
   );
+  if (!context.mounted) return;
   final s = context.findAncestorStateOfType<_V3HomePageState>();
   if (s != null && s.mounted) await s._load();
 }
@@ -1507,6 +1508,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   // ── الصوت جوه نفس الصفحة ──
   ReaderAudio? _audio;
+  Future<void>? _audioInit;
+  int _audioInitGeneration = -1;
+  int _audioGeneration = 0;
   Track? _track;
   // اشتراكات المشغّل: تتقفل قبل أي تحميل جديد وعند الخروج من الصفحة،
   // وإلا كل إصحاح يضيف مستمع جديد على نفس المشغّل (الصوت singleton).
@@ -1739,9 +1743,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // سايب الصفحة = الصوت يقف (مفيش تشغيل في الخلفية في الواجهة الجديدة).
     _readerScroll.dispose();
     _paraCtl?.dispose();
+    _audioGeneration++;
     _durPoll?.cancel();
     _cancelSubs();
     _audio?.stop();
+    _audio = null;
     super.dispose();
   }
 
@@ -1808,6 +1814,8 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       _estStarts = null;
       _estKey = -1;
     });
+    _audioGeneration++;
+    _durPoll?.cancel();
     await _audio?.stop();
     _audio = null;
     await _ensureAudio();
@@ -1882,39 +1890,89 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   Future<void> _ensureAudio() async {
     final t = _track;
-    if (t == null || _audio != null) return;
+    if (t == null || _audio != null || !mounted) return;
+
+    // لو فيه تحميل شغال، نستناه بدل ما نبدأ تحميل تاني على نفس المشغّل.
+    final pending = _audioInit;
+    if (pending != null) {
+      final pendingGeneration = _audioInitGeneration;
+      await pending;
+      if (!mounted || _audio != null || _track == null) return;
+      // لو الإصحاح/القارئ اتغير أثناء التحميل، نبدأ تحميل الحالة الجديدة.
+      if (_audioGeneration != pendingGeneration) return _ensureAudio();
+      return;
+    }
+
+    final generation = _audioGeneration;
+    final task = _initializeAudio(t, generation);
+    _audioInitGeneration = generation;
+    _audioInit = task;
+    try {
+      await task;
+    } finally {
+      if (identical(_audioInit, task)) _audioInit = null;
+    }
+  }
+
+  bool _audioRequestIsCurrent(Track track, int generation) =>
+      mounted && generation == _audioGeneration && identical(_track, track);
+
+  Future<void> _initializeAudio(Track t, int generation) async {
     // صوت واحد في التطبيق: الأجبية تقف لو الإنجيل بدأ.
     await AgpeyaPlayer.instance.stopForOther();
+    if (!_audioRequestIsCurrent(t, generation)) return;
+
     final a = ReaderAudio();
     await _cancelSubs();
+    if (!_audioRequestIsCurrent(t, generation)) return;
+
     _posSub = a.player.onPositionChanged.listen((d) {
-      if (!mounted) return;
+      if (!_audioRequestIsCurrent(t, generation)) return;
       setState(() => _pos = d);
       _verseFromPosition();
     });
     _durSub = a.player.onDurationChanged.listen((d) {
       if (d.inMilliseconds > 0) _durPoll?.cancel();
-      if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
+      if (_audioRequestIsCurrent(t, generation) && d.inMilliseconds > 0) {
+        setState(() => _dur = d);
+      }
     });
     _stateSub = a.player.onPlayerStateChanged.listen((st) {
-      if (mounted) setState(() => _playing = st == PlayerState.playing);
+      if (_audioRequestIsCurrent(t, generation)) {
+        setState(() => _playing = st == PlayerState.playing);
+      }
     });
     // الإصحاح خلص: نكمّل على اللي بعده لوحده (ماركو ٢٢/١٢).
-    _completeSub = a.player.onPlayerComplete.listen((_) => _onChapterComplete());
+    _completeSub = a.player.onPlayerComplete.listen((_) {
+      if (_audioRequestIsCurrent(t, generation)) _onChapterComplete();
+    });
+
     try {
       await a.load(t.audio);
     } catch (_) {
-      // مفيش صوت (ملف ناقص أو مشغّل مش متاح): بنقولها صريح بدل زرار ميّت.
+      await _cancelSubs();
       await a.dispose();
-      if (mounted) {
+      if (_audioRequestIsCurrent(t, generation)) {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('مش قادر أشغّل التسجيل ده')));
       }
       return;
     }
+
+    // ممكن الصفحة أو الإصحاح يتغير أثناء تحميل البث؛ ما نسيبش صوت قديم شغال.
+    if (!_audioRequestIsCurrent(t, generation)) {
+      await _cancelSubs();
+      await a.stop();
+      return;
+    }
     _audio = a;
     final d = await a.player.getDuration();
-    if (d != null && d.inMilliseconds > 0 && mounted) setState(() => _dur = d);
+    if (!_audioRequestIsCurrent(t, generation)) {
+      if (identical(_audio, a)) _audio = null;
+      await a.stop();
+      return;
+    }
+    if (d != null && d.inMilliseconds > 0) setState(() => _dur = d);
     _pollDuration();
   }
 
@@ -2036,12 +2094,15 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
             .round()
             .clamp(0, _dur.inMilliseconds));
     await a.seek(target);
+    if (!mounted || !identical(_audio, a)) return;
     setState(() => _pos = target);
     _verseFromPosition();
   }
 
   void _go(int chapter) {
     if (chapter < 1 || chapter > Bible.books[_book].chapters.length) return;
+    _audioGeneration++;
+    _durPoll?.cancel();
     _audio?.stop();
     _audio = null;
     setState(() {

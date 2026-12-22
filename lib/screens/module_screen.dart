@@ -360,7 +360,6 @@ class _EntryScreenState extends State<EntryScreen> {
       final ro = _activeBlockKey.currentContext?.findRenderObject();
       if (ro == null) return;
       final vp = RenderAbstractViewport.of(ro);
-      if (vp == null) return;
       final off = vp.getOffsetToReveal(ro, 0.5).offset;
       final max = _scroll.position.maxScrollExtent;
       final target = off.clamp(0.0, max);
@@ -378,7 +377,6 @@ class _EntryScreenState extends State<EntryScreen> {
     final ro = _keys[i].currentContext?.findRenderObject();
     if (ro == null || !_scroll.hasClients) return;
     final vp = RenderAbstractViewport.of(ro);
-    if (vp == null) return;
     final off = vp.getOffsetToReveal(ro, 0.0).offset;
     final pos = _scroll.position;
     final h = ro is RenderBox ? ro.size.height : 0.0;
@@ -1619,7 +1617,7 @@ class SectionAccordionState extends State<SectionAccordion> {
     await Future<void>.delayed(const Duration(milliseconds: 290));
     if (!mounted) return;
     final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
-    if (k != null) {
+    if (k != null && k.mounted) {
       await Scrollable.ensureVisible(k,
           alignment: 0.0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
     }

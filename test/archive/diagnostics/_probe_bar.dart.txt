@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:engilify/newui/hub_demo.dart';
+import 'package:engilify/newui/hub.dart' show NxHubScreen;
 import 'final_test.dart' show host, loadCairo;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +20,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(host(const NxHubDemo(section: 0)));
+    await tester.pumpWidget(host(const NxHubScreen(section: 0)));
     await tester.pump(const Duration(milliseconds: 400));
     final bar = tester.getRect(find.byKey(const ValueKey('hubbar')));
     final pill = tester.getRect(find.byKey(const ValueKey('hubpill')));

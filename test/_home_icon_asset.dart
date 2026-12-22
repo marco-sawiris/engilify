@@ -39,7 +39,6 @@ void main() {
   });
 
   testWidgets('real home icon asset', (tester) async {
-    nxBibleChipIcon = 1;
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

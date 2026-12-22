@@ -1860,6 +1860,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           if (ok) {
             await _reloadFromLocal();
           }
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(

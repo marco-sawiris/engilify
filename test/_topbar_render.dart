@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
 import 'package:engilify/widgets.dart';
+import 'package:engilify/newui/widgets.dart' show NxGlassIconButton;
 import 'final_test.dart' show loadCairo, host;
 
 void main() {
