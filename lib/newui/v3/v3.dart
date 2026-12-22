@@ -47,13 +47,11 @@ String western(String s) => s.replaceAllMapped(
 TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
   final tint = AppState.syncColor.value;
   if (mode <= 0 || tint == null) return TextSpan(text: text, style: style);
+  // ماركو ٢٢/١٢: التلوين يبقى للآية كلها اللي بتتقرأ، مش جزء جزء —
+  // فمفيش تقسيم بالكلمات ولا تقدّم: طول ما الآية هي الشغّالة بتتلوّن كلها.
   final words = text.split(' ');
   if (words.length < 2) return TextSpan(text: text, style: style);
-  final step = mode == 2 ? 1 : 5;
-  final units = (words.length / step).ceil();
-  final done =
-      (progress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
-  final cut = done.clamp(0, words.length);
+  final cut = words.length;
   final c = Color(tint);
   final onStyle = style.copyWith(
     color: c,

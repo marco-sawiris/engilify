@@ -200,6 +200,17 @@ void main() {
         backdrop: V3Backdrop(bg: AppState.bgById('ph-sea')),
       );
 
+  /// قارئ بيشغّل: الآية اللي بتتقرأ كلها متلوّنة (لون التظليل).
+  Widget playingReader() => V3Reader(
+        book: 'يوحنا',
+        chapter: 8,
+        verses: sample,
+        playing: true,
+        activeVerse: 0,
+        transparentBg: true,
+        backdrop: V3Backdrop(bg: AppState.bgById('ph-sea')),
+      );
+
   // 01 السبلاش
   testWidgets('01', (t) async => snap(t, '01-splash',
       const SplashScreen(progress: 0.65), seed: seedUser));
@@ -207,6 +218,10 @@ void main() {
   // 02 الرئيسية
   testWidgets('02', (t) async =>
       snap(t, '02-home', const V3HomePage(), seed: seedUser));
+
+  // 07f القارئ أثناء التشغيل — الآية كلها متلوّنة
+  testWidgets('07f', (t) async =>
+      snap(t, '07f-reader-sync', playingReader(), seed: seedUser));
 
   // 03 الكتاب المقدس — بطاقات العهدين
   testWidgets('03', (t) async =>

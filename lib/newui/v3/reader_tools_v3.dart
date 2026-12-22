@@ -253,51 +253,51 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                 V3Pressable(
                   onTap: () => _bumpSize(-1),
                   builder: (pressed) => V3GlassBox(
-                    width: 52,
-                    height: V3.h(44),
+                    width: 62,
+                    height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 22, pressed: pressed),
-                    child: Icon(Icons.remove_rounded, size: 20, color: V3.ink),
+                    decoration: V3Claude.shell(radius: 29, pressed: pressed),
+                    child: Icon(Icons.remove_rounded, size: 28, color: V3.ink),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: V3GlassBox(
-                    height: V3.h(44),
+                    height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.row(radius: 22),
+                    decoration: V3Claude.row(radius: 29),
                     child: Text(ltr('${(fs * 100).round()}%'),
-                        style: V3.ui(14, FontWeight.w700, V3.cyan)),
+                        style: V3.ui(20, FontWeight.w700, V3.cyan)),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 V3Pressable(
                   onTap: () => _bumpSize(1),
                   builder: (pressed) => V3GlassBox(
-                    width: 52,
-                    height: V3.h(44),
+                    width: 62,
+                    height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 22, pressed: pressed),
-                    child: Icon(Icons.add_rounded, size: 20, color: V3.ink),
+                    decoration: V3Claude.shell(radius: 29, pressed: pressed),
+                    child: Icon(Icons.add_rounded, size: 28, color: V3.ink),
                   ),
                 ),
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Row(children: [
                 for (var i = 0; i < _sizeSteps.length; i++) ...[
                   Expanded(
                     child: V3Pressable(
                       onTap: () => AppState.setFontScale(_sizeSteps[i]),
                       builder: (pressed) => V3GlassBox(
-                        height: V3.h(34),
+                        height: V3.h(50),
                         alignment: Alignment.center,
                         decoration: V3Claude.shell(
-                            radius: 17,
+                            radius: 25,
                             on: i == _sizeIndex(),
                             pressed: pressed),
                         child: Text(ltr('${(_sizeSteps[i] * 100).round()}%'),
                             style: V3.ui(
-                                11,
+                                15,
                                 i == _sizeIndex()
                                     ? FontWeight.w700
                                     : FontWeight.w500,
@@ -305,9 +305,11 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                       ),
                     ),
                   ),
-                  if (i != _sizeSteps.length - 1) const SizedBox(width: 6),
+                  if (i != _sizeSteps.length - 1) const SizedBox(width: 8),
                 ],
               ]),
+              // مسافة مريحة تحت آخر صف بدل ما يبقى لازق في آخر الشيت.
+              const SizedBox(height: 14),
             ]);
           },
         ));
@@ -716,7 +718,9 @@ class _BgTabsState extends State<_BgTabs> {
           // عناوين مجموعات (ماركو ٢١/١٢: «٤ في الصف وكلهم تحت بعض»).
           _bgGridFill(_bgVideosFlat(widget.videos), widget.sel, perRow: 4)
         else
-          ..._bgSceneBlocks(list, widget.sel),
+          // شبكة موزاييك واحدة: مربعات ملزوقة في بعض من غير فراغات ولا
+          // عناوين مجموعات بتقطّع الصفوف (ماركو ٢٢/١٢: «مربع جنب بعض»).
+          _bgGridFill(list, widget.sel, perRow: 4, gap: 2),
       ],
     );
   }
@@ -820,8 +824,8 @@ List<BgTheme> _bgVideosFlat(List<BgTheme> list) {
 
 /// شبكة مربّعة: ٣ في السطر بمقاس واحد لكل الخانات (١:١)، والصف الناقص
 /// بيتحاذى لبداية السطر بدل ما يتوسّط ويسيب فراغ في النص (ماركو ٢١/١٢).
-Widget _bgGridFill(List<BgTheme> list, String sel, {int perRow = 3}) {
-  const gap = 6.0;
+Widget _bgGridFill(List<BgTheme> list, String sel,
+    {int perRow = 3, double gap = 6}) {
   if (list.isEmpty) return const SizedBox.shrink();
   final rows = <Widget>[];
   for (var i = 0; i < list.length; i += perRow) {
@@ -829,7 +833,7 @@ Widget _bgGridFill(List<BgTheme> list, String sel, {int perRow = 3}) {
     final row = list.sublist(i, end);
     final cells = <Widget>[
       for (var k = 0; k < row.length; k++) ...[
-        if (k > 0) const SizedBox(width: gap),
+        if (k > 0) SizedBox(width: gap),
         Expanded(
           child: AspectRatio(
             aspectRatio: 1,
@@ -838,12 +842,12 @@ Widget _bgGridFill(List<BgTheme> list, String sel, {int perRow = 3}) {
         ),
       ],
       for (var k = row.length; k < perRow; k++) ...[
-        const SizedBox(width: gap),
+        SizedBox(width: gap),
         const Expanded(child: SizedBox.shrink()),
       ],
     ];
     rows.add(Row(children: cells));
-    rows.add(const SizedBox(height: gap));
+    rows.add(SizedBox(height: gap));
   }
   return Column(mainAxisSize: MainAxisSize.min, children: rows);
 }
