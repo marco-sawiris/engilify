@@ -70,6 +70,13 @@ class AmbientEngine {
       return;
     }
     if (currentId == null) return;
+    // الصوت ده ليه نسخة 8D جاهزة؟ يبقى الدوران متسجّل في الملف نفسه،
+    // ولف الميزان هنا هيبقى لف مرتين — فبنوقف اللف.
+    final a = AppState.ambientById(currentId!);
+    if (a != null && a.asset8d.isNotEmpty) {
+      _player?.setBalance(0);
+      return;
+    }
     _phase = 0;
     const step = Duration(milliseconds: 120);
     _pan = Timer.periodic(step, (_) {
@@ -90,7 +97,10 @@ class AmbientEngine {
     if (currentId == id && p.state == PlayerState.playing) return;
     currentId = id;
     await p.stop();
-    await p.setSource(ambientSource(a.asset));
+    // 8D: بنشغّل نسخة الـ8D الجاهزة (ستيريو بدوران مكاني)، و«ثابت» بيرجع
+    // للأصل. لو الصوت مالوش نسخة 8D بنلف الميزان وقت التشغيل زي الأول.
+    final use8d = eightD && a.asset8d.isNotEmpty;
+    await p.setSource(ambientSource(use8d ? a.asset8d : a.asset));
     await p.resume();
     if (eightD) setEightD(true);
   }
@@ -116,7 +126,9 @@ class AmbientEngine {
     if (currentId2 == id && p.state == PlayerState.playing) return;
     currentId2 = id;
     await p.stop();
-    await p.setSource(ambientSource(a.asset));
+    // الصوت التاني بياخد نفس معالجة الأول: 8D = نسخة الـ8D.
+    final use8d = eightD && a.asset8d.isNotEmpty;
+    await p.setSource(ambientSource(use8d ? a.asset8d : a.asset));
     await p.resume();
   }
 

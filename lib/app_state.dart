@@ -161,6 +161,10 @@ class Ambient {
   final String id;
   final String label;
   final String asset;
+
+  /// نسخة 8D (ستيريو بدوران مكاني) — بتشتغل لما «طريقة الصوت» = 8D.
+  /// فاضية = مفيش نسخة، فبيرجع للف الأصلية + لف الميزان وقت التشغيل.
+  final String asset8d;
   final String credit;
 
   /// فيديوهات الصوت ده: روابط مستضافة (Cloudflare Pages)، اتنين لكل صوت.
@@ -170,6 +174,7 @@ class Ambient {
     required this.label,
     required this.asset,
     required this.credit,
+    this.asset8d = '',
     this.videos = const [],
   });
 
@@ -178,6 +183,7 @@ class Ambient {
     label: m['label'] as String,
     asset: m['asset'] as String,
     credit: (m['credit'] as String?) ?? '',
+    asset8d: (m['asset8d'] as String?) ?? '',
     videos: ((m['videos'] as List?) ?? const []).map((e) => '$e').toList(),
   );
 }
