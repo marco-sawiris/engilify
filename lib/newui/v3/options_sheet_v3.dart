@@ -302,21 +302,21 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   const SizedBox(height: 6),
                   // الست أنماط تحت بعض، كل سطر فيه الاسم + سطر معاينة بالخط
                   // نفسه (ماركو ١٦/١٢، وبيكّد عليها ٢١/١٢).
-                  Column(children: [
-                    for (var r = 0; r * 3 < AppState.scriptureFonts.length; r++) ...[
-                      if (r > 0) const SizedBox(height: 8),
-                      Row(children: [
-                        for (var c = 0; c < 3; c++) ...[
-                          if (c > 0) const SizedBox(width: 8),
-                          Expanded(
-                            child: r * 3 + c < AppState.scriptureFonts.length
-                                ? _styleRow(r * 3 + c, font)
-                                : const SizedBox(),
-                          ),
-                        ],
-                      ]),
+                  // ٣ أزرار في السطر × سطرين (ماركو ٢٢/١٢).
+                  V3StyleGrid(
+                    items: [
+                      for (var i = 0;
+                          i < AppState.scriptureFonts.length;
+                          i++)
+                        (
+                          _styleNames[i.clamp(0, _styleNames.length - 1)],
+                          AppState.scriptureFonts[i].family,
+                          AppState.scriptureFonts[i].id,
+                        ),
                     ],
-                  ]),
+                    selected: font.id,
+                    onPick: AppState.setFontFamily,
+                  ),
                   const SizedBox(height: 10),
                   Text('لون النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                   const SizedBox(height: 6),

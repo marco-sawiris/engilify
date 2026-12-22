@@ -209,22 +209,19 @@ class V3FontSheet extends StatelessWidget {
               const SizedBox(height: 6),
               // الست أنماط تحت بعض، كل سطر فيه الاسم + معاينة بالخط نفسه
               // (ماركو ١٦/١٢، وأكّد عليها ٢١/١٢: «مش شرائح ولا صف واحد»).
-              Column(children: [
-                for (var r = 0; r * 3 < AppState.scriptureFonts.length; r++) ...[
-                  if (r > 0) const SizedBox(height: 8),
-                  Row(children: [
-                    for (var c = 0; c < 3; c++) ...[
-                      if (c > 0) const SizedBox(width: 8),
-                      Expanded(
-                        child: r * 3 + c < AppState.scriptureFonts.length
-                            ? _fontTile(r * 3 + c,
-                                AppState.scriptureFonts[r * 3 + c])
-                            : const SizedBox(),
-                      ),
-                    ],
-                  ]),
+              // ٣ أزرار في السطر × سطرين (ماركو ٢٢/١٢).
+              V3StyleGrid(
+                items: [
+                  for (var i = 0; i < AppState.scriptureFonts.length; i++)
+                    (
+                      'النمط ${_ordinal(i)}',
+                      AppState.scriptureFonts[i].family,
+                      AppState.scriptureFonts[i].id,
+                    ),
                 ],
-              ]),
+                selected: AppState.fontFamily.value,
+                onPick: AppState.setFontFamily,
+              ),
               const SizedBox(height: 12),
               _label('لون النص'),
               const SizedBox(height: 6),

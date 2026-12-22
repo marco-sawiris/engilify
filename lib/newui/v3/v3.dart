@@ -709,6 +709,109 @@ class V3Backdrop extends StatelessWidget {
   }
 }
 
+/// شبكة أنماط الخط: ٣ أزرار في السطر × سطرين (ماركو ٢٢/١٢: «زرارير كل ٣
+/// في سطر واحد»)، بنفس زرار النمط في كل الأماكن.
+class V3StyleGrid extends StatelessWidget {
+  const V3StyleGrid({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onPick,
+  });
+
+  /// (الاسم الظاهر، عائلة الخط، معرّف النمط)
+  final List<(String, String, String)> items;
+  final String selected;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 8.0;
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i += 3) {
+      final end = i + 3 > items.length ? items.length : i + 3;
+      final row = items.sublist(i, end);
+      final cells = <Widget>[
+        for (var k = 0; k < row.length; k++) ...[
+          if (k > 0) const SizedBox(width: gap),
+          Expanded(
+            child: V3StyleButton(
+              label: row[k].$1,
+              fontFamily: row[k].$2,
+              on: row[k].$3 == selected,
+              onTap: () => onPick(row[k].$3),
+            ),
+          ),
+        ],
+        for (var k = row.length; k < 3; k++) ...[
+          const SizedBox(width: gap),
+          const Expanded(child: SizedBox.shrink()),
+        ],
+      ];
+      rows.add(Row(children: cells));
+      if (end < items.length) rows.add(const SizedBox(height: gap));
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
+  }
+}
+
+/// زرار نمط خط كامل العرض (ماركو ٢٢/١٢: «خلي كل نمط في زر»): زرار واحد
+/// لكل نمط، الاسم مكتوب بخط النمط نفسه، والمختار لبني. نفس الشكل في شيت
+/// الخيارات وشيت الخط وشاشة الإعدادات.
+class V3StyleButton extends StatelessWidget {
+  const V3StyleButton({
+    super.key,
+    required this.label,
+    required this.fontFamily,
+    required this.on,
+    required this.onTap,
+  });
+
+  final String label;
+  final String fontFamily;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => V3Pressable(
+        radius: 14,
+        onTap: onTap,
+        builder: (pressed) => Container(
+          height: V3.h(46),
+          width: double.infinity,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: on
+                ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+                : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+            border: Border.all(
+              color: on
+                  ? V3.cyan.withValues(alpha: 0.9)
+                  : Colors.white.withValues(alpha: 0.10),
+              width: on ? 1.4 : 1,
+            ),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: on ? V3.cyan : V3.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 class V3Claude extends StatelessWidget {
   final String text;
   final IconData? icon;

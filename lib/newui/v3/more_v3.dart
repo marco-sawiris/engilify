@@ -622,7 +622,7 @@ class V3Settings extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(132)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -672,21 +672,21 @@ class V3Settings extends StatelessWidget {
                   _section('الخط'),
                   AnimatedBuilder(
                     animation: AppState.fontFamily,
-                    builder: (context, _) => Column(children: [
-                      for (var r = 0; r * 3 < AppState.scriptureFonts.length; r++) ...[
-                        if (r > 0) const SizedBox(height: 8),
-                        Row(children: [
-                          for (var c = 0; c < 3; c++) ...[
-                            if (c > 0) const SizedBox(width: 8),
-                            Expanded(
-                              child: r * 3 + c < AppState.scriptureFonts.length
-                                  ? _fontCell(r * 3 + c)
-                                  : const SizedBox(),
-                            ),
-                          ],
-                        ]),
+                    builder: (context, _) => V3StyleGrid(
+                      items: [
+                        for (var i = 0;
+                            i < AppState.scriptureFonts.length;
+                            i++)
+                          (
+                            'النمط '
+                                '${_ordinals[i.clamp(0, _ordinals.length - 1)]}',
+                            AppState.scriptureFonts[i].family,
+                            AppState.scriptureFonts[i].id,
+                          ),
                       ],
-                    ]),
+                      selected: AppState.fontFamily.value,
+                      onPick: AppState.setFontFamily,
+                    ),
                   ),
                   _section('عرض الأسفار'),
                   _layoutRow(),
