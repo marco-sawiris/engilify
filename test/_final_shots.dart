@@ -25,7 +25,7 @@ import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/options_sheet_v3.dart';
 import 'package:engilify/newui/v3/font_sheet_v3.dart' show showV3FontSheet;
 import 'package:engilify/newui/v3/reader_tools_v3.dart'
-    show showV3AmbientSheet, showV3BackgroundSheet;
+    show showV3AmbientSheet, showV3BackgroundSheet, showV3SizeSheet;
 import 'package:engilify/screens/module_screen.dart' show showAgpeyaReaderSheet;
 import 'package:engilify/screens/splash_screen.dart';
 import '_shots.dart' show loadFonts;
@@ -226,6 +226,13 @@ void main() {
   testWidgets('05', (t) async =>
       snap(t, '05-books', const V3BooksPage(tab: 1), seed: seedUser));
 
+  // 05c قايمة الأسفار بعرض «قائمة» — فاصل العهد والأقسام
+  testWidgets('05c', (t) async => snap(t, '05c-books-list',
+      const V3BooksPage(tab: 1), seed: () async {
+    await seedUser();
+    AppState.setBooksLayout('list');
+  }));
+
   // 05b شيت خط النص — كل نمط زرار لوحده
   testWidgets('05b', (t) async => snap(
       t, '05b-font-sheet', _SheetHost((c) => showV3FontSheet(c),
@@ -267,6 +274,12 @@ void main() {
   testWidgets('07c', (t) async => snap(
       t, '07c-reader-player', const V3ReaderPage(bookIndex: 42, chapter: 8),
       seed: seedUser, settleMs: 1500, preScroll: 620));
+
+  // 07d شيت «حجم الخط» فوق القارئ — زجاج شفاف
+  testWidgets('07d', (t) async => snap(
+      t, '07d-size-sheet', _SheetHost((c) => showV3SizeSheet(c),
+          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)),
+      seed: seedUser, settleMs: 1600));
 
   // 08 شيت الخيارات
   testWidgets('08', (t) async => snap(

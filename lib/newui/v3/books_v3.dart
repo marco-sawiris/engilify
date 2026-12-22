@@ -231,7 +231,10 @@ class V3Books extends StatelessWidget {
                     V3BooksProgress(progress!),
                   ],
                   const SizedBox(height: 12),
-                  ...v3Stagger(_booksBody(), start: 4),
+                  // فاصل العهد: اسم العهد وعدد أسفاره فوق أول قسم — عشان
+                  // الفرق بين العهدين يبان (ماركو ٢٢/١٢).
+                  V3Enter(index: 4, child: _testamentHead()),
+                  ...v3Stagger(_booksBody(), start: 5),
                 ],
               ),
             ),
@@ -257,6 +260,26 @@ extension _BooksBody on V3Books {
   }
 
   int _groupOf(int bi) => _groupStarts.indexOf(bi);
+
+  /// فاصل العهد (ماركو ٢٢/١٢): اسم العهد + عدد أسفاره في شريط واضح فوق
+  /// أول قسم، بنفس لغة باقي الأقسام.
+  Widget _testamentHead() => Container(
+        margin: EdgeInsets.only(bottom: V3.h(10)),
+        padding: EdgeInsets.symmetric(horizontal: V3.h(12), vertical: V3.h(9)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: V3.cyan.withValues(alpha: 0.10),
+          border: Border.all(color: V3.cyan.withValues(alpha: 0.32), width: 1),
+        ),
+        child: Row(children: [
+          Text(tab == 0 ? 'العهد القديم' : 'العهد الجديد',
+              style: V3.ui(13, FontWeight.w800, V3.ink)),
+          const SizedBox(width: 8),
+          Text(
+              arCount(books.length, 'سفر واحد', 'سفران', 'أسفار', 'سفرًا'),
+              style: V3.ui(10.5, FontWeight.w600, V3.cyan)),
+        ]),
+      );
 
   /// رأس قسم: العنوان + عدد الأسفار + خط رفيع بياخد باقي السطر.
   Widget _groupHead(int gi) => Padding(

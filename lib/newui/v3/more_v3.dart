@@ -633,6 +633,9 @@ class V3Settings extends StatelessWidget {
                   ]),
                   // ── القراءة ──
                   _section('القراءة'),
+                  // لون النص فوق خالص في قسم الخط (ماركو ٢٢/١٢).
+                  const V3InkRow(),
+                  const SizedBox(height: 10),
                   _preview(),
                   _sub('حجم النص'),
                   Padding(

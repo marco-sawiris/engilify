@@ -228,6 +228,9 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
           builder: (context, _) {
             final fs = AppState.fontScale.value;
             return _shell(context, title: 'حجم الخط', sub: 'بيتطبّق على النص فورًا', children: [
+              // لون النص فوق خالص، قبل الحجم نفسه (ماركو ٢٢/١٢).
+              const V3InkRow(),
+              const SizedBox(height: 12),
               V3GlassBox(
                 width: double.infinity,
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(10), V3.h(18), V3.h(14)),

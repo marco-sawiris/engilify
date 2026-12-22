@@ -2147,21 +2147,26 @@ class _PureGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     // شريط التنقل مسطح كمان (ماركو ٢١/١٢): مفيش بلور ولا تدرّج ولا حافة
     // بيضا — بس خط رفيع فوقه يفصله عن المحتوى.
-    return Container(
-      height: height,
-      padding: padding,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        // سطح غامق مسطح (مش زجاج): التابات تفضل مقروءة على أي خلفية،
-        // من غير لمعة ولا حافة بيضا.
-        color: const Color(0xFF07080A).withValues(alpha: 0.90),
-        border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+    // زجاج شفاف حقيقي (ماركو ٢٢/١٢: «دي ليه مش زجاج شفاف»): بلور على اللي
+    // ورا الكارت، تعبئة خفيفة، وحد رفيع على الكارت نفسه — مفيش سطح غامق.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          height: height,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            color: Colors.white.withValues(alpha: 0.07),
+            border:
+                Border.all(color: Colors.white.withValues(alpha: 0.16), width: 1),
+          ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(shadows: _kTxtShadow),
+            child: child,
+          ),
         ),
-      ),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(shadows: _kTxtShadow),
-        child: child,
       ),
     );
   }
@@ -2271,4 +2276,56 @@ class V3GlassBox extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// صف «لون النص»: الخمس دواير. ماركو ٢٢/١٢: مكانه فوق قسم الخط في شيت
+/// «حجم الخط» وشيت «خط النص» وخيارات القراءة والإعدادات — مش تحت.
+class V3InkRow extends StatelessWidget {
+  const V3InkRow({super.key});
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: AppState.verseColor,
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text('لون النص',
+                  style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+            ),
+            const SizedBox(height: 6),
+            Row(children: [
+              for (var i = 0; i < AppState.verseInks.length; i++) ...[
+                V3Pressable(
+                  radius: 17,
+                  onTap: () =>
+                      AppState.setVerseColor(AppState.verseInks[i].$2),
+                  builder: (pressed) => Container(
+                    width: 32,
+                    height: V3.h(32),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(AppState.verseInks[i].$2),
+                      border: Border.all(
+                        color: AppState.verseColor.value ==
+                                AppState.verseInks[i].$2
+                            ? V3.cyan
+                            : Colors.white.withValues(alpha: 0.18),
+                        width: AppState.verseColor.value ==
+                                AppState.verseInks[i].$2
+                            ? 2
+                            : 1,
+                      ),
+                    ),
+                  ),
+                ),
+                if (i != AppState.verseInks.length - 1)
+                  const SizedBox(width: 8),
+              ],
+            ]),
+          ],
+        ),
+      );
 }

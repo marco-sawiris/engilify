@@ -173,6 +173,9 @@ class V3FontSheet extends StatelessWidget {
                 ],
               ]),
               const SizedBox(height: 14),
+              // ١) لون النص فوق خالص (ماركو ٢٢/١٢: «شيله من تحت وخليه فوق»).
+              const V3InkRow(),
+              const SizedBox(height: 14),
               // ٢) الحجم: − والقراءة الحالية و+
               _label('الحجم'),
               const SizedBox(height: 6),
@@ -232,7 +235,6 @@ class V3FontSheet extends StatelessWidget {
                 onPick: AppState.setFontFamily,
               ),
               const SizedBox(height: 12),
-              // صف «لون النص» اتشال (ماركو ٢٢/١٢): اللون بيتبع الخلفية لوحده.
               V3Pressable(
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
                 builder: (pressed) => Container(

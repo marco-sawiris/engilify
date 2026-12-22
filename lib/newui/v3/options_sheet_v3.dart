@@ -220,6 +220,9 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     ),
                   ),
                   const SizedBox(height: 10),
+                  // لون النص فوق خالص (ماركو ٢٢/١٢).
+                  const V3InkRow(),
+                  const SizedBox(height: 10),
                   Text('حجم النص', style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
                   const SizedBox(height: 6),
                   Row(children: [
@@ -318,7 +321,6 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     onPick: AppState.setFontFamily,
                   ),
                   const SizedBox(height: 10),
-                  // صف «لون النص» اتشال (ماركو ٢٢/١٢): اللون بيتبع الخلفية لوحده.
                   const SizedBox(height: 14),
                   // تظليل مع الصوت (ماركو ٢٢/١٢): سطر-سطر أو كلمة-كلمة،
                   // والصفحة بتمرر لوحدها على الآية اللي بتتقرا.
