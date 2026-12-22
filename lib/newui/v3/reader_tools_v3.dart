@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -23,11 +25,16 @@ Widget _shell(BuildContext context,
         // صف بيتقص تحت شريط التنقل (ماركو ٢٠/١٢، شاشة الخلفيات).
         margin: EdgeInsets.fromLTRB(
             12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
+        // زجاج شفاف زي شيت الخط بالظبط: بلور حقيقي على اللي ورا الشيت
+        // (ماركو ٢٢/١٢: «ترجع شفافة زي الأول»).
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: BoxDecoration(
-          // مش أسود صريح: خلفية التطبيق (الصورة/الفيديو) تبان من ورا الشيت،
-          // بنفس شفافية شيت الخط (ماركو ٢٢/١٢: «ترجع شفافة زي الأول»).
-          color: const Color(0xFF07080A).withValues(alpha: 0.86),
+          color: const Color(0xFF07080A).withValues(alpha: 0.42),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
         ),
@@ -62,6 +69,9 @@ Widget _shell(BuildContext context,
               const SizedBox(height: 12),
               ...children,
             ]),
+          ),
+        ),
+            ),
           ),
         ),
       ),
