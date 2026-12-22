@@ -1,5 +1,6 @@
 // رندر لكل شاشات التطبيق بالترتيب اللي المستخدم بيمشي فيه (طلب ماركو ٢٢/١٢).
 // كل الصور من كود التطبيق نفسه (RepaintBoundary + toImage) — مفيش موك أب.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -19,6 +20,7 @@ import 'package:engilify/reading_plan.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/v3/reader_v3.dart';
+import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/options_sheet_v3.dart';
 import 'package:engilify/newui/v3/reader_tools_v3.dart'
@@ -90,6 +92,7 @@ void main() {
     String? tapText,
     int afterTapMs = 1200,
     bool scrollLast = false,
+    List<String> precache = const [],
   }) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
@@ -118,6 +121,28 @@ void main() {
     await t.pumpWidget(RepaintBoundary(key: key, child: host(screen)));
     for (var i = 0; i < 18; i++) {
       await t.pump(const Duration(milliseconds: 90));
+    }
+    if (precache.isNotEmpty) {
+      // صور الخلفية محتاجة تتحمّل جوه runAsync وإلا بتطلع فاضية في الرندر.
+      await t.runAsync(() async {
+        for (final a in precache) {
+          final stream = AssetImage(a).resolve(ImageConfiguration.empty);
+          final done = Completer<void>();
+          late ImageStreamListener l;
+          l = ImageStreamListener((_, __) {
+            if (!done.isCompleted) done.complete();
+          }, onError: (e, s) {
+            if (!done.isCompleted) done.complete();
+          });
+          stream.addListener(l);
+          await done.future.timeout(const Duration(seconds: 6),
+              onTimeout: () {});
+          stream.removeListener(l);
+        }
+      });
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 90));
+      }
     }
     await t.runAsync(() async {
       await Future<void>.delayed(Duration(milliseconds: settleMs));
@@ -163,6 +188,16 @@ void main() {
     'طُوبَى لِلرُّحَمَاءِ، لِأَنَّهُمْ يَرْحَمُونَ. طُوبَى لِلْأَنْقِيَاءِ الْقَلْبِ، لِأَنَّهُمْ يُعَايِنُونَ اللهَ.',
     'طُوبَى لِصَانِعِي السَّلَامِ، لِأَنَّهُمْ أَبْنَاءَ اللهِ يُدْعَوْنَ.',
   ];
+
+  /// قارئ بصورة خلفية حقيقية — الشيت بيتفتح فوقه زي التطبيق بالظبط.
+  Widget photoReader() => V3Reader(
+        book: 'يوحنا',
+        chapter: 8,
+        verses: sample,
+        playing: false,
+        transparentBg: true,
+        backdrop: V3Backdrop(bg: AppState.bgById('ph-sea')),
+      );
 
   // 01 السبلاش
   testWidgets('01', (t) async => snap(t, '01-splash',
@@ -247,27 +282,31 @@ void main() {
           behind: const V3ReaderPage(bookIndex: 42, chapter: 8)),
       seed: seedUser, settleMs: 1600, tapText: 'فيديو'));
 
-  // 11 شيت الأصوات المحيطة — صوتين مختارين
+  // 11 شيت الأصوات المحيطة — صوتين مختارين، والشيت فوق صورة خلفية حقيقية
+  // (عشان الشفافية تبان زي ما هي في التطبيق).
   testWidgets('11', (t) async => snap(
       t, '11-ambient', _SheetHost((c) => showV3AmbientSheet(c),
-          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)), seed: () async {
+          behind: photoReader()), seed: () async {
         await seedUser();
+        AppState.setBg('ph-sea');
         AppState.setAmbient('rain');
         AppState.setAmbientSecond('storm2');
         AppState.setVolume(0.6);
         AppState.setVolume2(0.35);
-      }, settleMs: 1600));
+      }, settleMs: 1600, precache: const ['assets/bg/ph-sea.jpg']));
 
   // 11b نفس الشيت بعد التمرير — مستويين الصوتين مع بعض
   testWidgets('11b', (t) async => snap(
       t, '11b-ambient-levels', _SheetHost((c) => showV3AmbientSheet(c),
-          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)), seed: () async {
+          behind: photoReader()), seed: () async {
         await seedUser();
+        AppState.setBg('ph-sea');
         AppState.setAmbient('rain');
         AppState.setAmbientSecond('storm2');
         AppState.setVolume(0.6);
         AppState.setVolume2(0.35);
-      }, settleMs: 1600, preScroll: 320, scrollLast: true));
+      }, settleMs: 1600, preScroll: 320, scrollLast: true,
+          precache: const ['assets/bg/ph-sea.jpg']));
 
   // 12 الأجبية — القايمة
   testWidgets('12', (t) async =>

@@ -25,7 +25,9 @@ Widget _shell(BuildContext context,
             12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF07080A),
+          // مش أسود صريح: خلفية التطبيق (الصورة/الفيديو) تبان من ورا الشيت،
+          // بنفس شفافية شيت الخط (ماركو ٢٢/١٢: «ترجع شفافة زي الأول»).
+          color: const Color(0xFF07080A).withValues(alpha: 0.86),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
         ),
