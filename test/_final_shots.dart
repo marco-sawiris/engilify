@@ -20,6 +20,10 @@ import 'package:engilify/reading_plan.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/live_pages.dart';
 import 'package:engilify/newui/v3/reader_v3.dart';
+import 'package:engilify/newui/v3/liturgy_read_v3.dart';
+import 'package:engilify/content/local_content.dart';
+import 'package:engilify/content/liturgy_content.dart';
+import 'package:engilify/newui/v3/search_page_v3.dart';
 import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/options_sheet_v3.dart';
@@ -393,7 +397,73 @@ void main() {
   // 18 عن التطبيق
   testWidgets('18', (t) async =>
       snap(t, '18-about', const V3AboutPage(), seed: seedUser));
+  // ==== تدقيق ٢٢/١٢: باقي الشاشات ====
+  testWidgets('19', (t) async =>
+      snap(t, '19-search-empty', const V3SearchPage(), seed: seedUser));
+
+  testWidgets('19b', (t) async => snap(
+      t, '19b-search-results', const V3SearchPage(initialQuery: 'محبة'),
+      seed: seedUser, settleMs: 2000));
+
+  testWidgets('20', (t) async =>
+      snap(t, '20-more', const V3MorePage(), seed: seedUser));
+
+  testWidgets('21', (t) async =>
+      snap(t, '21-progress', const V3ProgressPage(), seed: seedUser));
+
+  testWidgets('22', (t) async =>
+      snap(t, '22-plan', const V3PlanPage(), seed: seedUser));
+
+  testWidgets('23', (t) async =>
+      snap(t, '23-katameros', const V3ReadingsPage(tab: 0), seed: seedUser));
+
+  testWidgets('23b', (t) async =>
+      snap(t, '23b-synaxarium', const V3ReadingsPage(tab: 1), seed: seedUser));
+
+  testWidgets('23c', (t) async =>
+      snap(t, '23c-dallal', const V3ReadingsPage(tab: 4), seed: seedUser));
+
+  testWidgets('23d', (t) async => snap(
+      t, '23d-qandil', const V3ReadingsPage(tab: 5),
+      seed: seedUser, settleMs: 1600));
+
+  testWidgets('24', (t) async =>
+      snap(t, '24-calendar', const V3CalendarPage(), seed: seedUser));
+
+  testWidgets('25', (t) async =>
+      snap(t, '25-katameros-page', const V3KatamerosPage(), seed: seedUser));
+
+  testWidgets('26', (t) async =>
+      snap(t, '26-synaxarium-page', const V3SynaxariumPage(), seed: seedUser,
+          settleMs: 1800));
+
+  testWidgets('27', (t) async => snap(
+      t, '27-qandil-list', V3DocListPage(
+        title: 'صلاة القنديل',
+        sub: 'سر مسحة المرضى',
+        posKey: 'kh-qandil',
+        load: () async => docFromContent(
+            await LocalContent.sections('khulagy', 'kh-qandil') ?? const []),
+      ), seed: seedUser, settleMs: 2000));
+
+  testWidgets('28', (t) async =>
+      snap(t, '28-dallal', const V3DallalPage(), seed: seedUser, settleMs: 1800));
+
+  testWidgets('29', (t) async =>
+      snap(t, '29-mangalia-tabs', const V3MangaliaPage(), seed: seedUser));
+
+  testWidgets('30', (t) async => snap(
+      t, '30-sagda-list', V3DocListPage(
+        title: 'صلاة السجدة',
+        sub: 'صلاة السجدة',
+        posKey: 'sagda',
+        load: () async =>
+            docFromLiturgy(await LiturgyContent.sections(LiturgyContent.sagda)),
+      ), seed: seedUser, settleMs: 2000));
 }
+
+
+
 
 void _openOptions(BuildContext c) => showModalBottomSheet<void>(
       context: c,
