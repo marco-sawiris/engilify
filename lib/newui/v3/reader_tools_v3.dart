@@ -323,7 +323,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
 /// أبيض + لبني زي الملف بالظبط. اللي مالوش أيقونة في الملف بيرجع للأيقونة
 /// القديمة (مطر وريح مثلًا).
 const kAmbientArtwork = {
-  'none', 'rain', 'rain2', 'thunder', 'waves2', 'lake', 'stream', 'sea',
+  'none', 'rain', 'rain2', 'candle', 'shuriya', 'thunder', 'lake', 'sea',
   'forest', 'fire', 'train', 'wind', 'storm2', 'birds', 'whale', 'owl', 'night',
 };
 
