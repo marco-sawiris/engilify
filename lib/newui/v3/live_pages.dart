@@ -2094,6 +2094,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
         AppState.bgId,
         AppState.bgDim,
         AppState.bgTint,
+        // لون التظليل ووضعه بيتغيّروا من الشيت، والقارئ لازم يرسم فورًا.
+        AppState.syncColor,
+        AppState.syncHighlight,
       ]),
       builder: (context, _) => _buildReader(context),
     );

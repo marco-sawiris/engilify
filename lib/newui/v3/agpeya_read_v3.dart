@@ -785,8 +785,14 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
             // بتنقل بين المزامير/الأجزاء بدل الإصحاح والآية (ماركو ٢١/١٢).
             if (_audioOn && !_loading && total > 0)
               AnimatedBuilder(
-                animation: Listenable.merge(
-                    [_p.position, _p.playing, _p.duration, _p.entryId]),
+                animation: Listenable.merge([
+                  _p.position,
+                  _p.playing,
+                  _p.duration,
+                  _p.entryId,
+                  AppState.syncColor,
+                  AppState.syncHighlight,
+                ]),
                 builder: (context, _) {
                   final mine = _mine;
                   final playing = mine && _p.playing.value;

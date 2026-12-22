@@ -86,8 +86,6 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   }
 
   /// أوضاع التظليل مع الصوت: مقفول / سطر / كلمة.
-  static const _hlModes = <String>['مقفول', 'سطر', 'كلمة'];
-
   /// الأوزان المكتوبة الأربعة (نفس اللي في شيت الخط).
   static const _weights = <(String, int)>[
     ('رفيع', 300),
@@ -322,36 +320,21 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   ),
                   const SizedBox(height: 10),
                   const SizedBox(height: 14),
-                  // تظليل مع الصوت (ماركو ٢٢/١٢): سطر-سطر أو كلمة-كلمة،
-                  // والصفحة بتمرر لوحدها على الآية اللي بتتقرا.
-                  Text('تظليل مع الصوت',
-                      style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
-                  const SizedBox(height: 6),
+                  // تظليل مع الصوت: التلوين بقى للآية كلها اللي بتتقرأ
+                  // (ماركو ٢٢/١٢)، فمفيش فرق بين «سطر» و«كلمة» — سويتش
+                  // واحد بدل شريحتين متطابقتين في النتيجة. القيمة المحفوظة
+                  // عند ماركو زي ما هي (أي قيمة > ٠ = ملوّن).
                   Row(children: [
-                    for (var i = 0; i < _hlModes.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 8),
-                      Expanded(
-                        child: V3Pressable(
-                          key: ValueKey('sync_hl_$i'),
-                          radius: 12,
-                          onTap: () => AppState.setSyncHighlight(i),
-                          builder: (pressed) => Container(
-                            height: V3.h(36),
-                            alignment: Alignment.center,
-                            decoration: _optSurface(
-                                on: AppState.syncHighlight.value == i,
-                                pressed: pressed),
-                            child: Text(_hlModes[i],
-                                style: V3.ui(
-                                    12,
-                                    FontWeight.w700,
-                                    AppState.syncHighlight.value == i
-                                        ? V3.cyan
-                                        : V3.ink)),
-                          ),
-                        ),
-                      ),
-                    ],
+                    Expanded(
+                      child: Text('تظليل مع الصوت',
+                          style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+                    ),
+                    V3Switch(
+                      key: const ValueKey('sync_hl_switch'),
+                      on: AppState.syncHighlight.value > 0,
+                      onTap: () => AppState.setSyncHighlight(
+                          AppState.syncHighlight.value > 0 ? 0 : 2),
+                    ),
                   ]),
                   // قسم «الخلفية» اتشال من الشيت بالكامل (ماركو ٢١/١٢):
                   // فيه أيقونة خلفية في الهيدر، فمش محتاجينه هنا.
