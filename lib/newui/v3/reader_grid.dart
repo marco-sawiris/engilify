@@ -66,12 +66,12 @@ class V3ReaderGrid extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           color: on
-              ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
-              : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+              ? V3.cyan.withValues(alpha: pressed ? 0.30 : 0.20)
+              : Colors.white.withValues(alpha: pressed ? 0.16 : 0.11),
           border: Border.all(
             color: on
                 ? V3.cyan.withValues(alpha: 0.9)
-                : Colors.white.withValues(alpha: 0.10),
+                : Colors.white.withValues(alpha: 0.18),
             width: on ? 1.4 : 1,
           ),
         ),

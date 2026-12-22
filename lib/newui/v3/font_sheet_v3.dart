@@ -86,7 +86,9 @@ class V3FontSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: BoxDecoration(
               // مش أسود صريح: خلفية التطبيق تبان من ورا الشيت (ماركو ٢١/١٢).
-              color: const Color(0xFF07080A).withValues(alpha: 0.86),
+              // متحدد أكتر من الأول: الخلفية تبان بس الشيت يبقى سطح واضح
+              // (ماركو ٢٢/١٢: «حدد كل حاجة بدل ما هي سايحة»).
+              color: const Color(0xFF07080A).withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(26),
               border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),

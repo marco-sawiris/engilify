@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import '../newui/v3/reader_grid.dart';
 import 'package:flutter/material.dart';
 import '../glass_core/glass_core.dart';
@@ -1998,9 +1999,19 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
   showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.35),
-    builder: (ctx) => GlassSheet(
-      child: SafeArea(
+    barrierColor: Colors.black.withValues(alpha: 0.55),
+    builder: (ctx) => ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(
+          decoration: BoxDecoration(
+            // سطح متحدد بدل اللبن الشفاف: غامق شبه مصمت بحد علوي واضح.
+            color: const Color(0xFF07080A).withValues(alpha: 0.94),
+            border: Border(
+                top: BorderSide(color: Colors.white.withValues(alpha: 0.18))),
+          ),
+          child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(
@@ -2038,7 +2049,9 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
               ),
             ],
           ),
+          ),
         ),
+      ),
       ),
     ),
   );
