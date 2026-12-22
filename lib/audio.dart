@@ -15,6 +15,12 @@ import 'offline.dart';
 String assetKey(String path) =>
     path.startsWith('assets/') ? path.substring('assets/'.length) : path;
 
+/// مصدر الصوت: ملف جوه الـAPK، أو رابط مستضاف (Cloudflare) للأصوات اللي
+/// مش بتتحمل مع التطبيق.
+Source ambientSource(String asset) => asset.startsWith('http')
+    ? UrlSource(asset)
+    : AssetSource(assetKey(asset));
+
 AudioContext mixingContext() => AudioContext(
       android: const AudioContextAndroid(
         isSpeakerphoneOn: true,
@@ -84,7 +90,7 @@ class AmbientEngine {
     if (currentId == id && p.state == PlayerState.playing) return;
     currentId = id;
     await p.stop();
-    await p.setSource(AssetSource(assetKey(a.asset)));
+    await p.setSource(ambientSource(a.asset));
     await p.resume();
     if (eightD) setEightD(true);
   }
@@ -110,7 +116,7 @@ class AmbientEngine {
     if (currentId2 == id && p.state == PlayerState.playing) return;
     currentId2 = id;
     await p.stop();
-    await p.setSource(AssetSource(assetKey(a.asset)));
+    await p.setSource(ambientSource(a.asset));
     await p.resume();
   }
 

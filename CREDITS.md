@@ -25,6 +25,7 @@
 
 ## الأصوات المحيطة
 - مصادر متعددة: Wikimedia Commons (CC0 وملك عام)، ومجموعة The Designer's Choice UCS (CC0 عبر archive.org)، وصوت البحر CC BY-SA 4.0. إسناد كل صوت مكتوب في assets/ambient/manifest.json.
+- ثلاثة أصوات من Mixkit («عاصفة»، «مطر غزير»، «موج») برخصة Mixkit Sound Effects Free License: https://mixkit.co/license — صفحات المصدر: https://mixkit.co/free-sound-effects/storm/ و https://mixkit.co/free-sound-effects/rain/ و https://mixkit.co/free-sound-effects/sea/.
 
 ## الخطوط
 - Cairo - رخصة الخطوط المفتوحة SIL OFL - مشروع Cairo (github.com/googlefonts/cairo). خط واجهة التطبيق كاملاً. ملف الرخصة: assets/fonts/OFL.txt.
@@ -59,6 +60,7 @@
 ### الأصوات المحيطة
 
 مصادر الأصوات المحيطة متعددة: CC0، والملك العام، وCC BY-SA 4.0، ومجموعة UCS برخصة CC0. يلزم إظهار الإسناد والالتزام بشروط CC BY-SA عند استخدام الملف المعني؛ التفاصيل في assets/ambient/manifest.json.
+ثلاثة أصوات («عاصفة»، «مطر غزير»، «موج») من Mixkit برخصة Mixkit Sound Effects Free License: https://mixkit.co/license — صفحات المصدر: https://mixkit.co/free-sound-effects/storm/ و https://mixkit.co/free-sound-effects/rain/ و https://mixkit.co/free-sound-effects/sea/.
 
 ### التسجيلات الصوتية للقراء
 
