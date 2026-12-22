@@ -883,17 +883,13 @@ List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel,
     for (final g in _bgSceneOrder)
       if (pick(g[0]).isNotEmpty) ...[
         _bgSceneHead(g[1]),
-        if (fill)
-          _bgGridFill(pick(g[0]), sel)
-        else
-          _bgGrid(pick(g[0]), sel, ratio: 1.35),
+        // مربعات متساوية في شبكة منتظمة ٤ في السطر (ماركو ٢٢/١٢:
+        // «الصور خليهم مربع وشبكة») — مش خانات بعرض مختلف لكل مجموعة.
+        _bgGridFill(pick(g[0]), sel, perRow: 4),
       ],
     if (rest.isNotEmpty) ...[
       _bgSceneHead('أخرى'),
-      if (fill)
-        _bgGridFill(rest, sel)
-      else
-        _bgGrid(rest, sel, ratio: 1.35),
+      _bgGridFill(rest, sel, perRow: 4),
     ],
   ];
 }

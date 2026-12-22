@@ -208,6 +208,15 @@ class AppState {
   /// الافتراضي كلمة-كلمة (ماركو ٢٢/١٢)، والاختيار لسه في شيت الخيارات.
   static final syncHighlight = ValueNotifier<int>(2);
 
+  /// لون الآية اللي بتتقرأ دلوقتي (التظليل مع الصوت) — اختيار مستقل عن
+  /// لون النص، والافتراضي لبني. null = بدون تظليل (ماركو ٢٢/١٢).
+  static final ValueNotifier<int?> syncColor = ValueNotifier<int?>(0xFF20C7E8);
+
+  static void setSyncColor(int? v) {
+    syncColor.value = v;
+    prefs.setInt('sync_color', v ?? -1);
+  }
+
   /// الصوت التاني اللي بيشتغل مع الأول، ولكل واحد مستوى (ماركو ٢٢/١٢).
   static final ambientSecond = ValueNotifier<String>('none');
   static final ambientVolume2 = ValueNotifier<double>(0.35);
@@ -403,6 +412,8 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     ambient8d.value = prefs.getBool('ambient8d') ?? false;
     syncHighlight.value = prefs.getInt('sync_hl') ?? 2;
+    final sc = prefs.getInt('sync_color');
+    syncColor.value = sc == null ? 0xFF20C7E8 : (sc == -1 ? null : sc);
     ambientSecond.value = prefs.getString('ambient2') ?? 'none';
     ambientVolume2.value = prefs.getDouble('ambientVolume2') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;

@@ -45,7 +45,8 @@ String western(String s) => s.replaceAllMapped(
 /// ناعم — مفيش مستطيل ولا حدود. [mode]: 1 = سطر (٥ كلمات)، 2 = كلمة-كلمة.
 /// [progress] نسبة اللي اتقرا من الوحدة (0..1).
 TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
-  if (mode <= 0) return TextSpan(text: text, style: style);
+  final tint = AppState.syncColor.value;
+  if (mode <= 0 || tint == null) return TextSpan(text: text, style: style);
   final words = text.split(' ');
   if (words.length < 2) return TextSpan(text: text, style: style);
   final step = mode == 2 ? 1 : 5;
@@ -53,12 +54,13 @@ TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
   final done =
       (progress.clamp(0.0, 1.0) * units).ceil().clamp(0, units) * step;
   final cut = done.clamp(0, words.length);
+  final c = Color(tint);
   final onStyle = style.copyWith(
-    color: V3.cyan,
+    color: c,
     fontWeight: FontWeight.w600,
     shadows: [
-      Shadow(color: V3.cyan.withValues(alpha: 0.55), blurRadius: 14),
-      Shadow(color: V3.cyan.withValues(alpha: 0.25), blurRadius: 26),
+      Shadow(color: c.withValues(alpha: 0.55), blurRadius: 14),
+      Shadow(color: c.withValues(alpha: 0.25), blurRadius: 26),
     ],
   );
   final spans = <InlineSpan>[];
@@ -2391,9 +2393,36 @@ class V3GlassBox extends StatelessWidget {
 class V3InkRow extends StatelessWidget {
   const V3InkRow({super.key});
 
+  Widget _sq({
+    required Color color,
+    required bool on,
+    required VoidCallback onTap,
+    Widget? child,
+  }) =>
+      V3Pressable(
+        radius: 15,
+        onTap: onTap,
+        builder: (pressed) => Container(
+          width: 30,
+          height: V3.h(30),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(9),
+            color: color,
+            border: Border.all(
+              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+              width: on ? 2 : 1,
+            ),
+          ),
+          child: on && child == null
+              ? const Icon(Icons.check_rounded, size: 16, color: V3.cyan)
+              : child,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: AppState.verseColor,
+        animation: Listenable.merge([AppState.verseColor, AppState.syncColor]),
         builder: (context, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -2403,43 +2432,51 @@ class V3InkRow extends StatelessWidget {
                   style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
             ),
             const SizedBox(height: 6),
-            Row(children: [
-              for (var i = 0; i < AppState.verseInks.length; i++) ...[
-                V3Pressable(
-                  radius: 17,
-                  onTap: () =>
-                      AppState.setVerseColor(AppState.verseInks[i].$2),
-                  builder: (pressed) => Container(
-                    width: 34,
-                    height: V3.h(34),
-                    alignment: Alignment.center,
-                    // مربعات بزوايا صغيرة زي مربعات اختيار الصور والفيديو
-                    // (ماركو ٢٢/١٢)، والمختار عليه حد لبني وعلامة صح.
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Color(AppState.verseInks[i].$2),
-                      border: Border.all(
-                        color: AppState.verseColor.value ==
-                                AppState.verseInks[i].$2
-                            ? V3.cyan
-                            : Colors.white.withValues(alpha: 0.18),
-                        width: AppState.verseColor.value ==
-                                AppState.verseInks[i].$2
-                            ? 2
-                            : 1,
-                      ),
-                    ),
-                    child: AppState.verseColor.value ==
-                            AppState.verseInks[i].$2
-                        ? const Icon(Icons.check_rounded,
-                            size: 18, color: V3.cyan)
-                        : null,
+            // Wrap مش Row: السبعة + «بدون تظليل» أوسع من الشيت، والـWrap
+            // بينزلهم سطر تاني بدل ما يتقصّوا (ماركو ٢٢/١٢).
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: [
+                for (final ink in AppState.verseInks)
+                  _sq(
+                    color: Color(ink.$2),
+                    on: AppState.verseColor.value == ink.$2,
+                    onTap: () => AppState.setVerseColor(ink.$2),
                   ),
-                ),
-                if (i != AppState.verseInks.length - 1)
-                  const SizedBox(width: 8),
               ],
-            ]),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text('لون التظليل',
+                  style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: [
+                for (final ink in AppState.verseInks)
+                  _sq(
+                    color: Color(ink.$2),
+                    on: AppState.syncColor.value == ink.$2,
+                    onTap: () => AppState.setSyncColor(ink.$2),
+                  ),
+                _sq(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  on: AppState.syncColor.value == null,
+                  onTap: () => AppState.setSyncColor(null),
+                  child: Icon(Icons.not_interested_rounded,
+                      size: 15,
+                      color: AppState.syncColor.value == null
+                          ? V3.cyan
+                          : V3.ink3),
+                ),
+              ],
+            ),
           ],
         ),
       );

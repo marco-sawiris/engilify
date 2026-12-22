@@ -222,8 +222,9 @@ class V3Reader extends StatelessWidget {
     final c = kHighlightColors[highlights[v]];
     if (c != null) return c.withValues(alpha: 0.30);
     // مع التظليل مفيش بوكس حوالين الآية (ماركو ٢٢/١٢: مفيش بوكس في بوكس).
-    if (v - 1 == activeVerse && AppState.syncHighlight.value == 0) {
-      return V3.cyan.withValues(alpha: 0.10);
+    final sc = AppState.syncColor.value;
+    if (v - 1 == activeVerse && AppState.syncHighlight.value == 0 && sc != null) {
+      return Color(sc).withValues(alpha: 0.10);
     }
     return Colors.transparent;
   }
@@ -233,8 +234,9 @@ class V3Reader extends StatelessWidget {
     // التلوين تعبئة بس من غير حافة — الحافة معناها «مختارة».
     final c = kHighlightColors[highlights[v]];
     if (c != null) return Colors.transparent;
-    if (v - 1 == activeVerse && AppState.syncHighlight.value == 0) {
-      return V3.cyan.withValues(alpha: 0.45);
+    final sc2 = AppState.syncColor.value;
+    if (v - 1 == activeVerse && AppState.syncHighlight.value == 0 && sc2 != null) {
+      return Color(sc2).withValues(alpha: 0.45);
     }
     return Colors.transparent;
   }
