@@ -316,13 +316,12 @@ class V3PlayerBar extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        // سطح متحدد: غامق شبه مصمت بحد أوضح، عشان المشغل مايبقاش سايب على
-        // الخلفية (ماركو ٢٢/١٢).
+        // زجاج شفاف: تعبئة خفيفة + حد رفيع واضح (ماركو ٢٢/١٢).
         decoration: BoxDecoration(
-          color: const Color(0xFF07080A).withValues(alpha: 0.93),
+          color: Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-              color: Colors.white.withValues(alpha: 0.20), width: 1),
+              color: Colors.white.withValues(alpha: 0.18), width: 1),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [

@@ -846,13 +846,21 @@ class V3Claude extends StatelessWidget {
       bool css = true}) {
     // مسطح (ماركو ٢١/١٢: «آخر جولة»): مفيش زجاج ولا لمعة ولا حافة بيضا في
     // التطبيق كله. الحالة النشطة تعبئة سماوية خفيفة، والضغط تظليل خفيف.
+    // زجاج شفاف (ماركو ٢٢/١٢: «دي قولنا قزاز شفاف»): الخلفية تبان من
+    // ورا السطح، والتحديد يبقى في العنصر نفسه — تعبئة خفيفة + حد رفيع.
     return BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
       color: on
           ? V3.cyan.withValues(alpha: 0.12)
           : pressed
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.transparent,
+              ? Colors.white.withValues(alpha: 0.09)
+              : Colors.white.withValues(alpha: 0.055),
+      border: Border.all(
+        color: on
+            ? V3.cyan.withValues(alpha: 0.85)
+            : Colors.white.withValues(alpha: 0.15),
+        width: on ? 1.3 : 1,
+      ),
     );
   }
 

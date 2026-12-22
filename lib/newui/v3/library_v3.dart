@@ -234,19 +234,23 @@ class V3Stats extends StatelessWidget {
     final wd = DateTime.now().subtract(Duration(days: 6 - i)).weekday;
     return Container(
       height: V3.h(20),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(5),
         color: on
             ? V3.cyan.withValues(alpha: 0.85)
             : Colors.white.withValues(alpha: 0.08),
       ),
-      child: Text(
-        _weekdayLetters[wd - 1],
-        maxLines: 1,
-        softWrap: false,
-        style: V3.ui(11.5, FontWeight.w700,
-            on ? const Color(0xFF071B3B) : V3.ink.withValues(alpha: 0.92)),
+      // الحرف في نص المربع بالظبط أفقياً ورأسياً (ماركو ٢٢/١٢).
+      child: Center(
+        child: Text(
+          _weekdayLetters[wd - 1],
+          maxLines: 1,
+          softWrap: false,
+          textAlign: TextAlign.center,
+          style: V3.ui(9.5, FontWeight.w700,
+                  on ? const Color(0xFF071B3B) : V3.ink.withValues(alpha: 0.9))
+              .copyWith(height: 1.0),
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
@@ -83,12 +85,17 @@ class V3FontSheet extends StatelessWidget {
             // (ماركو ٢٠/١٢: «الشيت بيتقص من تحت»).
             margin: EdgeInsets.fromLTRB(
                 12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
+            // بلور حقيقي على اللي ورا الشيت — الزجاج يبان قزاز مش سطح غامق.
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: BoxDecoration(
-              // مش أسود صريح: خلفية التطبيق تبان من ورا الشيت (ماركو ٢١/١٢).
-              // متحدد أكتر من الأول: الخلفية تبان بس الشيت يبقى سطح واضح
-              // (ماركو ٢٢/١٢: «حدد كل حاجة بدل ما هي سايحة»).
-              color: const Color(0xFF07080A).withValues(alpha: 0.92),
+              // زجاج شفاف حقيقي (ماركو ٢٢/١٢: «دي قولنا قزاز شفاف»):
+              // الخلفية بتبان وبتتبلر من ورا الشيت، والتحديد في العناصر.
+              color: const Color(0xFF07080A).withValues(alpha: 0.42),
               borderRadius: BorderRadius.circular(26),
               border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
@@ -249,6 +256,9 @@ class V3FontSheet extends StatelessWidget {
               ),
             ]),
                 ),
+              ),
+            ),
+            ),
               ),
             ),
           ),

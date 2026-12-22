@@ -2006,8 +2006,8 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
         filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(
           decoration: BoxDecoration(
-            // سطح متحدد بدل اللبن الشفاف: غامق شبه مصمت بحد علوي واضح.
-            color: const Color(0xFF07080A).withValues(alpha: 0.94),
+            // زجاج شفاف (ماركو ٢٢/١٢): الخلفية بتبان وبتتبلر من ورا الشيت.
+            color: const Color(0xFF07080A).withValues(alpha: 0.42),
             border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.18))),
           ),
