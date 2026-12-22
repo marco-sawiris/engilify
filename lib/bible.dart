@@ -52,6 +52,25 @@ class Bible {
   static List<Book> booksEn = const [];
   static bool loaded = false;
 
+  /// يتحقق إن تقسيمة الأسفار القانونية الأصلية (٦٦) والقانونية الثانية (٧)
+  /// ما اتغيّرتش — أرقام الأسفار المحفوظة عند المستخدم مبنية على الترتيب ده.
+  static void validateBookCounts(int bibleCount, int deuteroCount) {
+    if (bibleCount != 66 || deuteroCount != 7) {
+      throw StateError(
+        'Invalid local Bible pack: expected 66 + 7 books, got $bibleCount + $deuteroCount.',
+      );
+    }
+  }
+
+  /// الأسفار الأصلية وبعدها القانونية الثانية، من غير ما يتغيّر أي ترتيب.
+  static List<Book> composeCanonicalBooks(
+    List<Book> mainBooks,
+    List<Book> deuteroBooks,
+  ) {
+    validateBookCounts(mainBooks.length, deuteroBooks.length);
+    return [...mainBooks, ...deuteroBooks];
+  }
+
   /// الإصحاح بالإنجليزي لسفر/إصحاح معيّن، أو null لو مش متاح (الأسفار القانونية الثانية).
   static List<String>? englishChapter(int bookIndex, int chapter) {
     if (bookIndex < 0 || bookIndex >= booksEn.length) return null;
