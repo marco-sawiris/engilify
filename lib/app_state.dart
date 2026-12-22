@@ -198,7 +198,8 @@ class AppState {
   /// الصوت بيلف حوالين الودن (8D) ولا ثابت في النص.
   static final ambient8d = ValueNotifier<bool>(false);
   /// تظليل النص مع الصوت: 0 = مقفول، 1 = سطر-سطر، 2 = كلمة-كلمة.
-  static final syncHighlight = ValueNotifier<int>(0);
+  /// الافتراضي كلمة-كلمة (ماركو ٢٢/١٢)، والاختيار لسه في شيت الخيارات.
+  static final syncHighlight = ValueNotifier<int>(2);
 
   /// الصوت التاني اللي بيشتغل مع الأول، ولكل واحد مستوى (ماركو ٢٢/١٢).
   static final ambientSecond = ValueNotifier<String>('none');
@@ -383,7 +384,7 @@ class AppState {
     ambientId.value = prefs.getString('ambient') ?? 'none';
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     ambient8d.value = prefs.getBool('ambient8d') ?? false;
-    syncHighlight.value = prefs.getInt('sync_hl') ?? 0;
+    syncHighlight.value = prefs.getInt('sync_hl') ?? 2;
     ambientSecond.value = prefs.getString('ambient2') ?? 'none';
     ambientVolume2.value = prefs.getDouble('ambientVolume2') ?? 0.35;
     fontScale.value = prefs.getDouble('fontScale') ?? 1.0;
