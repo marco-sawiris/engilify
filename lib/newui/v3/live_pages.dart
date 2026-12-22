@@ -1139,12 +1139,29 @@ class V3StatsPage extends StatelessWidget {
     for (final b in Bible.books) {
       total += b.chapterCount;
     }
+    final now = DateTime.now();
+    final week = [
+      for (var i = 6; i >= 0; i--)
+        ListenStats.minutesOn(now.subtract(Duration(days: i)))
+    ];
+    final tops = <(String, int)>[];
+    var done = 0;
+    for (var i = 0; i < Bible.books.length; i++) {
+      final n = AppState.readCountInBook(i);
+      if (n > 0) tops.add((Bible.books[i].name, n));
+      if (n >= Bible.books[i].chapterCount) done++;
+    }
+    tops.sort((a, b) => b.$2.compareTo(a.$2));
     return V3Stats(
       todayMinutes: ListenStats.todayMinutes(),
       totalHours: ListenStats.totalHours(),
       streakDays: ListenStats.streakDays(),
       readChapters: read,
       totalChapters: total,
+      weekMinutes: week,
+      topBooks: tops,
+      goalMinutes: ListenStats.goalMinutes,
+      completedBooks: done,
       onBack: () => Navigator.maybePop(context),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
@@ -1700,7 +1717,15 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final hasWanted = wanted != null && wanted.isNotEmpty && voices.contains(wanted);
     // الصوت المختار مش موجود للإصحاح ده → ONAV (أول صوت) مع تنبيه صغير.
     _voiceFallback = wanted != null && wanted.isNotEmpty && !hasWanted;
-    final want = hasWanted ? wanted : voices.first;
+    // الافتراضي أول قارئ في ترتيب الشريط (ماركو ٢٢/١٢)، وإلا أول صوت متاح.
+    String firstByOrder() {
+      for (final n in kReaderOrder) {
+        if (voices.contains(n)) return n;
+      }
+      return voices.first;
+    }
+
+    final want = hasWanted ? wanted : firstByOrder();
     // بنسيب _voice زي ما هو (اختيار المستخدم)، ونسجّل اللي شغال في _effective.
     _effective = want;
     for (final t in tracks) {

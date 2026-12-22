@@ -23,6 +23,7 @@ import 'package:engilify/newui/v3/reader_v3.dart';
 import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/options_sheet_v3.dart';
+import 'package:engilify/newui/v3/font_sheet_v3.dart' show showV3FontSheet;
 import 'package:engilify/newui/v3/reader_tools_v3.dart'
     show showV3AmbientSheet, showV3BackgroundSheet;
 import 'package:engilify/screens/module_screen.dart' show showAgpeyaReaderSheet;
@@ -225,6 +226,12 @@ void main() {
   testWidgets('05', (t) async =>
       snap(t, '05-books', const V3BooksPage(tab: 1), seed: seedUser));
 
+  // 05b شيت خط النص — كل نمط زرار لوحده
+  testWidgets('05b', (t) async => snap(
+      t, '05b-font-sheet', _SheetHost((c) => showV3FontSheet(c),
+          behind: const V3ReaderPage(bookIndex: 42, chapter: 8)),
+      seed: seedUser, settleMs: 1600));
+
   // 06 اختيار الإصحاح
   testWidgets('06', (t) async => snap(
       t,
@@ -323,8 +330,24 @@ void main() {
       snap(t, '14-mangalia', const V3MangaliaPage(), seed: seedUser));
 
   // 15 الإحصائيات
-  testWidgets('15', (t) async =>
-      snap(t, '15-stats', const V3StatsPage(), seed: seedUser));
+  // 15 الإحصائيات الروحية — بيانات حقيقية بصيغة التطبيق (دقايق سمع لكل يوم)
+  testWidgets('15', (t) async => snap(
+      t, '15-stats', const V3StatsPage(), seed: () async {
+        await seedUser();
+        final now = DateTime.now();
+        const mins = [12, 0, 25, 18, 30, 22, 18];
+        var total = 0.0;
+        for (var i = 0; i < 7; i++) {
+          final d = now.subtract(Duration(days: 6 - i));
+          final k = 'listen_${d.year.toString().padLeft(4, '0')}-'
+              '${d.month.toString().padLeft(2, '0')}-'
+              '${d.day.toString().padLeft(2, '0')}';
+          final secs = mins[i] * 60.0;
+          await AppState.prefs.setDouble(k, secs);
+          total += secs;
+        }
+        await AppState.prefs.setDouble('listen_total', total + 4 * 3600);
+      }, settleMs: 1400));
 
   // 16 العلامات/مكتبتي
   testWidgets('16', (t) async =>

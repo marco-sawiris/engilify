@@ -116,6 +116,18 @@ class V3Stats extends StatelessWidget {
   final int streakDays;
   final int readChapters;
   final int totalChapters;
+
+  /// دقايق السمع في آخر ٧ أيام (الأقدم الأول، وآخرهم النهاردة).
+  final List<int> weekMinutes;
+
+  /// أكثر الأسفار قراءة: (اسم السفر، عدد الإصحاحات المقروءة).
+  final List<(String, int)> topBooks;
+
+  /// هدف السمع اليومي بالدقايق.
+  final int goalMinutes;
+
+  /// عدد الأسفار اللي خلصت.
+  final int completedBooks;
   const V3Stats({
     this.onBack,
     this.onItem,
@@ -127,6 +139,10 @@ class V3Stats extends StatelessWidget {
     this.streakDays = 0,
     this.readChapters = 0,
     this.totalChapters = 0,
+    this.weekMinutes = const [],
+    this.topBooks = const [],
+    this.goalMinutes = 30,
+    this.completedBooks = 0,
   });
 
   Widget _tile(String label, String value, IconData icon) => Expanded(
@@ -144,6 +160,200 @@ class V3Stats extends StatelessWidget {
             Text(label, style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
           ]),
         ),
+      );
+
+  static const _weekdayNames = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'
+  ];
+
+  /// هدف النهاردة: دايرة التقدّم + الدقايق.
+  Widget _goalCard() {
+    final pct = goalMinutes == 0
+        ? 0.0
+        : (todayMinutes / goalMinutes).clamp(0.0, 1.0).toDouble();
+    final left = goalMinutes - todayMinutes;
+    return V3GlassBox(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: V3.card(strong: true),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('هدف اليوم', style: V3.ui(13.5, FontWeight.w800, V3.ink)),
+            const SizedBox(height: 4),
+            Text(
+                left > 0
+                    ? 'فاضل ${isolateDigits('$left')} دقيقة وتكون خلّصت وعدك'
+                    : 'خلّصت هدف النهاردة',
+                style: V3.ui(11, FontWeight.w500, V3.ink3)),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: V3.h(72),
+          height: V3.h(72),
+          child: Stack(alignment: Alignment.center, children: [
+            SizedBox(
+              width: V3.h(72),
+              height: V3.h(72),
+              child: CircularProgressIndicator(
+                value: pct,
+                strokeWidth: 6,
+                backgroundColor: Colors.white.withValues(alpha: 0.10),
+                valueColor: const AlwaysStoppedAnimation(V3.cyan),
+              ),
+            ),
+            Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(isolateDigits('$todayMinutes'),
+                  style: V3.ui(18, FontWeight.w800, V3.ink)),
+              Text('من ${isolateDigits('$goalMinutes')} دقيقة',
+                  style: V3.ui(9, FontWeight.w500, V3.ink3)),
+            ]),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// أيام متتالية + نقط آخر ٧ أيام.
+  Widget _streakCard() => Expanded(
+        child: V3GlassBox(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: V3.card(radius: 18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text('أيام متتالية', style: V3.ui(12, FontWeight.w700, V3.ink)),
+              const Spacer(),
+              Text(isolateDigits('$streakDays'),
+                  style: V3.ui(17, FontWeight.w800, V3.cyan)),
+            ]),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (var i = 0; i < 7; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(
+                    child: Container(
+                      height: V3.h(20),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5),
+                        color: i < weekMinutes.length && weekMinutes[i] > 0
+                            ? V3.cyan.withValues(alpha: 0.85)
+                            : Colors.white.withValues(alpha: 0.08),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ]),
+        ),
+      );
+
+  /// أكثر سفر قُرأ.
+  Widget _topBookCard() {
+    final top = topBooks.isEmpty ? ('', 0) : topBooks.first;
+    return Expanded(
+      child: V3GlassBox(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        decoration: V3.card(radius: 18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('أكثر سفر', style: V3.ui(12, FontWeight.w700, V3.ink)),
+          const SizedBox(height: 10),
+          Text(top.$1.isEmpty ? 'لسه مفيش' : top.$1,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: V3.ui(14, FontWeight.w800, V3.cyan)),
+          const SizedBox(height: 3),
+          Text(
+              top.$2 == 0
+                  ? 'ابدأ قراية أول إصحاح'
+                  : '${isolateDigits('${top.$2}')} إصحاح مقروء',
+              style: V3.ui(10, FontWeight.w500, V3.ink3)),
+        ]),
+      ),
+    );
+  }
+
+  /// آخر ٧ أيام: أعمدة دقايق السمع.
+  Widget _weekCard() {
+    final maxV = weekMinutes.isEmpty
+        ? 0
+        : weekMinutes.reduce((a, b) => a > b ? a : b);
+    final today = DateTime.now();
+    return V3GlassBox(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: V3.card(strong: true),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text('آخر ٧ أيام', style: V3.ui(13, FontWeight.w700, V3.ink)),
+          const Spacer(),
+          Text(
+              '${isolateDigits('${weekMinutes.fold<int>(0, (a, b) => a + b)}')} دقيقة سمع',
+              style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+        ]),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: V3.h(86),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < 7; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        height: V3.h(56) *
+                            (maxV == 0
+                                ? 0.06
+                                : (i < weekMinutes.length
+                                        ? weekMinutes[i] / maxV
+                                        : 0)
+                                    .clamp(0.06, 1.0)),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(5),
+                          color: i == 6
+                              ? V3.cyan
+                              : V3.cyan.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                          _weekdayNames[
+                              today.subtract(Duration(days: 6 - i)).weekday - 1],
+                          maxLines: 1,
+                          overflow: TextOverflow.clip,
+                          style: V3.ui(8, FontWeight.w500, V3.ink3)),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
+
+  /// أكثر الأسفار قراءة: أعلى ٣ أسفار.
+  Widget _topBooksCard() => V3GlassBox(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        decoration: V3.card(radius: 18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('أكثر الأسفار قراءة', style: V3.ui(13, FontWeight.w700, V3.ink)),
+          const SizedBox(height: 4),
+          for (var i = 0; i < topBooks.length && i < 3; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                Text(topBooks[i].$1, style: V3.ui(12.5, FontWeight.w600, V3.ink2)),
+                const Spacer(),
+                Text('${isolateDigits('${topBooks[i].$2}')} إصحاح',
+                    style: V3.ui(11, FontWeight.w600, V3.cyan)),
+              ]),
+            ),
+        ]),
       );
 
   @override
@@ -171,17 +381,26 @@ class V3Stats extends StatelessWidget {
                     const SizedBox(width: 38),
                   ]),
                   const SizedBox(height: 14),
-                  Row(children: [
-                    _tile(unitOf(todayMinutes, 'دقيقة النهاردة', 'دقيقتان النهاردة', 'دقائق النهاردة'),
-                        '$todayMinutes', Icons.timer_outlined),
-                    const SizedBox(width: 10),
-                    _tile(unitOf(totalHours.round(), 'ساعة السمع', 'ساعتان السمع', 'ساعات السمع'),
-                        '${totalHours.round()}', Icons.headphones_rounded),
-                  ]),
+                  // هدف اليوم (ماركو ٢٢/١٢): دايرة التقدّم والدقايق الحقيقية.
+                  _goalCard(),
                   const SizedBox(height: 10),
                   Row(children: [
-                    _tile(unitOf(streakDays, 'يوم متتالي', 'يومان متتاليان', 'أيام متتالية'),
-                        '$streakDays', Icons.local_fire_department_rounded),
+                    _streakCard(),
+                    const SizedBox(width: 10),
+                    _topBookCard(),
+                  ]),
+                  const SizedBox(height: 10),
+                  _weekCard(),
+                  if (topBooks.length > 1) ...[
+                    const SizedBox(height: 10),
+                    _topBooksCard(),
+                  ],
+                  const SizedBox(height: 10),
+                  // الدقايق والأيام المتتالية بقوا فوق في كروت الحالة،
+                  // فمش بنكررهم هنا تاني.
+                  Row(children: [
+                    _tile(unitOf(totalHours.round(), 'ساعة السمع', 'ساعتان السمع', 'ساعات السمع'),
+                        '${totalHours.round()}', Icons.headphones_rounded),
                     const SizedBox(width: 10),
                     _tile(unitOf(readChapters, 'إصحاح مقروء', 'إصحاحان مقروءان', 'إصحاحات مقروءة'),
                         '$readChapters', Icons.menu_book_rounded),
