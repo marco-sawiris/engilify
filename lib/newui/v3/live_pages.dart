@@ -63,6 +63,7 @@ Future<void> _push(BuildContext context, Widget screen) async {
     context,
     v3Route(screen),
   );
+  if (!context.mounted) return;
   final s = context.findAncestorStateOfType<_V3HomePageState>();
   if (s != null && s.mounted) await s._load();
 }
