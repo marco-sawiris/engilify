@@ -336,7 +336,13 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 3}) =>
           builder: (context, _) {
             final active = AppState.ambientId.value;
             final second = AppState.ambientSecond.value;
-            final items = AppState.ambients;
+            // ترتيب الشبكة من manifest الأصوات نفسه: كل نوع جنب بعضه.
+            // صراصير الليل مش معروضة (ماركو ٢٢/١٢: «شيله وخليه في الريبو
+            // فقط») — الملف والـmanifest لسه موجودين، بس البلوك مش بيظهر.
+            const hiddenAmbients = {'crickets'};
+            final items = AppState.ambients
+                .where((a) => !hiddenAmbients.contains(a.id))
+                .toList();
             // مستوى لكل صوت شغال — صوت واحد أو صوتين مع بعض.
             final levels = <(String, double, ValueChanged<double>)>[
               if (active != 'none')
