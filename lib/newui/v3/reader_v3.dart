@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -239,12 +241,13 @@ class V3Reader extends StatelessWidget {
 
   /// رقم إصحاح في شريط الأصحاحات: مسطح تمامًا — مفيش زجاج ولا لمعة ولا
   /// حافة بيضا (ماركو ٢١/١٢). المختار بس سماوي.
-  Widget _chapterChip(int n, bool on) => V3Pressable(
-        radius: 21,
+  /// [size] بتصغّر الشيب لما يقعد في البار الثابت (ماركو ٢٢/١٢).
+  Widget _chapterChip(int n, bool on, {double size = 42}) => V3Pressable(
+        radius: size / 2,
         onTap: onChapter == null ? null : () => onChapter!(n),
         builder: (pressed) => Container(
-          width: V3.h(42),
-          height: V3.h(42),
+          width: V3.h(size),
+          height: V3.h(size),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -255,7 +258,8 @@ class V3Reader extends StatelessWidget {
                     : Colors.transparent,
           ),
           child: Text(isolateDigits('$n'),
-              style: V3.ui(14, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+              style: V3.ui(size < 34 ? 11.5 : 14, FontWeight.w700,
+                  on ? V3.cyan : V3.ink2)),
         ),
       );
 
@@ -420,31 +424,43 @@ class V3Reader extends StatelessWidget {
         body: SafeArea(
           bottom: false,
           child: Column(children: [
+            // سطر العنوان (رجوع + اسم السفر + العلامة) ثابت فوق، هو والبار
+            // اللي تحته (ماركو ٢٢/١٢).
+            Padding(
+                padding: EdgeInsets.fromLTRB(
+                    V3.h(18), V3.h(4), V3.h(18), V3.h(2)),
+                child: _header(context)),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onTap: onClearVerse,
                 child: Stack(children: [
                 Positioned.fill(
-                  child: (_mode == 1 || _mode == 2)
-                  ? Column(children: [
-                      Padding(
-                          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(0)),
-                          child: _header(context)),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(0)),
-                          child: _verseArea(context),
-                        ),
-                      ),
-                    ])
-                  : _AutoCenterList(
-                      controller: controller,
-                      activeVerse: activeVerse,
-                      keys: verseKeys,
-                      bottomPad: voices.length > 1 ? 132 : 96,
-                      children: [_header(context), _verseArea(context)],
-                    ),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: _barH),
+                    child: (_mode == 1 || _mode == 2)
+                        ? Padding(
+                            padding: EdgeInsets.fromLTRB(
+                                V3.h(18), V3.h(0), V3.h(18), V3.h(0)),
+                            child: _verseArea(context),
+                          )
+                        : _AutoCenterList(
+                            controller: controller,
+                            activeVerse: activeVerse,
+                            keys: verseKeys,
+                            bottomPad: voices.length > 1 ? 132 : 96,
+                            children: [_verseArea(context)],
+                          ),
+                  ),
+                ),
+                // بار واحد ثابت فوق مساحة القراية: الأدوات الخمسة + أرقام
+                // الأصحاح في بار واحد، والنص بيسكرول تحته والزجاج بيبلّره
+                // (ماركو ٢٢/١٢: «دول كلهم خليهم في بار وخليه ثابت»).
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: _pinnedBar(context),
                 ),
                 // تلاشي تحت مساحة القراية: السطر اللي بيطلع من تحت يتلاشى بدل
                 // ما يتقص نصه عند حافة الشريط (ماركو ١٨/١٢).
@@ -585,87 +601,125 @@ class V3Reader extends StatelessWidget {
 
   /// هيدر الشاشة: رجوع/علامة، أدوات القراءة، وشريط الأصحاحات.
   /// في وضع التركيز الأدوات والشريط بيتخفوا والنص يبقى هو الشاشة.
-  Widget _header(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(children: [
-          V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
-          const Spacer(),
-          V3PillHead(
-              title: book,
-              sub: 'الأصحاح ${isolateDigits('$chapter')}',
-              sound: true,
-              onTap: onPickBook == null ? null : () => _openBooks(context)),
-          const Spacer(),
-          V3IconBtn(
-              bookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
-              onTap: onBookmark,
-              iconSize: 19,
-              color: bookmarked ? V3.cyan : V3.ink2),
-        ]),
-        const SizedBox(height: 10),
-        // أدوات القراءة وشريط الأصحاحات ظاهرين دايمًا — حتى في وضع التركيز.
-        // (قبل كده كانوا بيختفوا، وماركو شافهم «اختفوا تمامًا» لأن الإعداد
-        //  كان محفوظ من تجربة قديمة.)
-        ...[
-          // أدوات القراءة الخمسة ظاهرين مع بعض من غير سحب (ماركو ١٨/١٢):
-          // أيقونة فوق وليبل تحتها، خمسة أعمدة بعرض الشاشة.
-          Row(children: [
-            for (final t in const [
-              ('الحجم', Icons.format_size_rounded, 'tool_size'),
-              ('الخط', Icons.text_fields_rounded, 'tool_font'),
-              ('التفسير', Icons.menu_book_rounded, 'tool_comm'),
-              ('الصوت', Icons.graphic_eq_rounded, 'tool_ambient'),
-              ('الخلفية', Icons.wallpaper_rounded, 'tool_bg'),
-            ])
-              Expanded(
-                child: V3Pressable(
-                  key: ValueKey(t.$3),
-                  onTap: switch (t.$3) {
-                    'tool_size' => onSize ?? onFont,
-                    'tool_font' => onFont,
-                    'tool_comm' => onCommentary,
-                    'tool_ambient' => onAmbient,
-                    _ => onBackground,
-                  },
-                  radius: 14,
-                  builder: (pressed) => V3GlassBox(
-                    height: V3.h(44),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: _flat(radius: 14, pressed: pressed),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(t.$2, size: 15, color: V3.ink),
-                        const SizedBox(height: 2),
-                        Text(t.$1,
-                            maxLines: 1,
-                            style: V3.ui(8.5, FontWeight.w600, V3.ink2)),
-                      ],
+  /// ارتفاع البار الثابت: أدوات + أرقام الأصحاح (ماركو ٢٢/١٢).
+  double get _barH => V3.h(6) + V3.h(44) + V3.h(5) + V3.h(28) + V3.h(6);
+
+  /// بار واحد ثابت فوق مساحة القراية: أدوات القراءة الخمسة وأرقام الأصحاح
+  /// في زجاج شفاف مضغوط، وبينهم وبين النص خط رفيع (ماركو ٢٢/١٢).
+  Widget _pinnedBar(BuildContext context) => ClipRect(
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(V3.h(10), V3.h(6), V3.h(10), V3.h(6)),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              border: Border(
+                  bottom: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      width: 0.8)),
+            ),
+            child: Column(children: [
+              SizedBox(
+                child: Row(children: [
+                  for (final t in const [
+                    ('الحجم', Icons.format_size_rounded, 'tool_size'),
+                    ('الخط', Icons.text_fields_rounded, 'tool_font'),
+                    ('التفسير', Icons.menu_book_rounded, 'tool_comm'),
+                    ('الصوت', Icons.graphic_eq_rounded, 'tool_ambient'),
+                    ('الخلفية', Icons.wallpaper_rounded, 'tool_bg'),
+                  ])
+                    Expanded(
+                      child: V3Pressable(
+                        key: ValueKey(t.$3),
+                        onTap: switch (t.$3) {
+                          'tool_size' => onSize ?? onFont,
+                          'tool_font' => onFont,
+                          'tool_comm' => onCommentary,
+                          'tool_ambient' => onAmbient,
+                          _ => onBackground,
+                        },
+                        radius: 12,
+                        builder: (pressed) => Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          padding: EdgeInsets.symmetric(vertical: V3.h(4)),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: pressed
+                                ? Colors.white.withValues(alpha: 0.10)
+                                : Colors.transparent,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(t.$2, size: V3.h(21), color: V3.ink),
+                              SizedBox(height: V3.h(3)),
+                              Text(t.$1,
+                                  maxLines: 1,
+                                  style: V3.ui(9.5, FontWeight.w600, V3.ink2,
+                                      h: 1.15)),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                ]),
+              ),
+              SizedBox(height: V3.h(5)),
+              SizedBox(
+                height: V3.h(28),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: chapters,
+                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  itemBuilder: (_, i) =>
+                      _chapterChip(i + 1, i + 1 == chapter, size: 28),
                 ),
               ),
-          ]),
-          const SizedBox(height: 12),
-          // شريط الأصحاحات بشكل كلود
-          SizedBox(
-            // ارتفاع الشريط يكفي الشيب (نص + بادنج) بعد التصغير.
-            height: V3.h(42),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: chapters,
-              separatorBuilder: (_, __) => const SizedBox(width: 7),
-              itemBuilder: (_, i) => _chapterChip(i + 1, i + 1 == chapter),
-            ),
+            ]),
           ),
-          const SizedBox(height: 14),
-        ],
-      ],
-    );
+        ),
+      );
+
+  /// زرار الشريط العلوي: مربع زجاج واضح ومقاسه ثابت، والأيقونة لبني
+  /// موحّد مع اسم السفر (ماركو ٢٢/١٢: «صغيرة أوي ووحّد لونهم للبني»).
+  Widget _headBtn(IconData icon, VoidCallback? onTap, {bool on = false}) =>
+      V3Pressable(
+        radius: 16,
+        onTap: onTap,
+        builder: (pressed) => Container(
+          width: V3.h(46),
+          height: V3.h(46),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: on
+                ? V3.cyan.withValues(alpha: 0.16)
+                : pressed
+                    ? Colors.white.withValues(alpha: 0.13)
+                    : Colors.white.withValues(alpha: 0.07),
+            border: Border.all(
+                color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+                width: 1),
+          ),
+          child: Icon(icon, size: V3.h(24), color: V3.cyan),
+        ),
+      );
+
+  Widget _header(BuildContext context) {
+    return Row(children: [
+      _headBtn(Icons.chevron_left_rounded, onBack),
+      const Spacer(),
+      V3PillHead(
+          title: book,
+          sub: 'الأصحاح ${isolateDigits('$chapter')}',
+          sound: true,
+          onTap: onPickBook == null ? null : () => _openBooks(context)),
+      const Spacer(),
+      _headBtn(
+          bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          onBookmark,
+          on: bookmarked),
+    ]);
   }
 
   /// آية واحدة: رقمها على اليمين والنص بعدّه، بالتلوين والاختيار والآية

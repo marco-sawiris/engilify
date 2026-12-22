@@ -270,6 +270,11 @@ void main() {
       t, '07b-reader', const V3ReaderPage(bookIndex: 42, chapter: 8),
       seed: seedUser, settleMs: 1500));
 
+  // 07e القارئ بعد التمرير: البار الثابت فوق والنص بيتحرك تحته (ماركو ٢٢/١٢)
+  testWidgets('07e', (t) async => snap(
+      t, '07e-reader-scrolled', const V3ReaderPage(bookIndex: 42, chapter: 8),
+      seed: seedUser, settleMs: 1500, preScroll: 560));
+
   // 07c المشغل مفتوح جوه شاشة القراءة
   testWidgets('07c', (t) async => snap(
       t, '07c-reader-player', const V3ReaderPage(bookIndex: 42, chapter: 8),

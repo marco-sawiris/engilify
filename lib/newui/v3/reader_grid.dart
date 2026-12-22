@@ -66,7 +66,7 @@ class V3ReaderGrid extends StatelessWidget {
       onTap: () => onPick(name),
       builder: (pressed) => Container(
         height: tileHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           color: on
@@ -79,19 +79,20 @@ class V3ReaderGrid extends StatelessWidget {
             width: on ? 1.4 : 1,
           ),
         ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        // الصورة أكبر وملزوقة فوق في الكارت، والاسم تحتها (ماركو ٢٢/١٢).
+        child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
           ReaderAvatar(name: name, size: avatarSize),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           // الاسم على سطر واحد كامل، وسطر «تحميل» تحته لوحده (ماركو ٢٢/١٢).
           SizedBox(
-            height: 16,
+            height: 19,
             child: Center(
               child: Text(name,
                   maxLines: 1,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: V3.ui(
-                      9.5, on ? FontWeight.w700 : FontWeight.w600,
+                      11.5, on ? FontWeight.w700 : FontWeight.w600,
                       on ? V3.cyan : V3.ink, h: 1.2)),
             ),
           ),

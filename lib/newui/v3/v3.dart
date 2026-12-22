@@ -1306,16 +1306,17 @@ class V3PillHead extends StatelessWidget {
   Widget build(BuildContext context) {
     if (onTap == null) return _body(false);
     return V3Pressable(
-      radius: 22,
+      radius: 24,
       onTap: onTap,
       builder: (pressed) => _body(pressed),
     );
   }
 
   Widget _body(bool pressed) => V3GlassBox(
-        padding: EdgeInsets.fromLTRB(V3.h(12), V3.h(8), V3.h(12), V3.h(8)),
+        // الحبة أكبر شوية ومساحة اللمس أوضح (ماركو ٢٢/١٢).
+        padding: EdgeInsets.fromLTRB(V3.h(16), V3.h(10), V3.h(16), V3.h(10)),
         // مفيش زجاج خلاص في التطبيق غير زرار كلود الحقيقي (ماركو ٢١/١٢).
-        decoration: V3Claude.shell(radius: 22, pressed: pressed),
+        decoration: V3Claude.shell(radius: 24, pressed: pressed),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.
@@ -1325,20 +1326,20 @@ class V3PillHead extends StatelessWidget {
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: V3.ui(15, FontWeight.w700, V3.ink, h: 1.45)),
+                  style: V3.ui(17, FontWeight.w700, V3.cyan, h: 1.45)),
             ),
-            const SizedBox(width: 5),
-            Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.ink2),
+            const SizedBox(width: 6),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: V3.cyan),
           ]),
           if (sub != null) ...[
             const SizedBox(height: 2),
             Row(mainAxisSize: MainAxisSize.min, children: [
               if (sound) ...[
-                const Icon(Icons.graphic_eq_rounded, size: 10, color: V3.cyan),
-                const SizedBox(width: 3),
+                const Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
+                const SizedBox(width: 4),
               ],
               Text(sub!,
-                  style: V3.ui(11, FontWeight.w500, V3.ink3, h: 2.0),
+                  style: V3.ui(12.5, FontWeight.w600, V3.cyan, h: 2.0),
                   maxLines: 1,
                   overflow: TextOverflow.visible),
             ]),
@@ -2058,8 +2059,8 @@ class V3IconBtn extends StatelessWidget {
   const V3IconBtn(this.icon,
       {super.key,
       this.onTap,
-      this.iconSize = 18,
-      this.box = 36,
+      this.iconSize = 22,
+      this.box = 42,
       this.raw = false,
       this.color});
 

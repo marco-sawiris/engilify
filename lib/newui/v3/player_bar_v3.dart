@@ -167,7 +167,7 @@ class V3PlayerBar extends StatelessWidget {
     return V3ReaderGrid(
       names: list,
       selected: voice,
-      avatarSize: 30,
+      avatarSize: 56,
       tileHeight: 104,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
@@ -354,7 +354,8 @@ class V3PlayerBar extends StatelessWidget {
             ],
           ]),
           if (voices.length > 1) ...[
-            const SizedBox(height: 6),
+            // الشبكة تبدأ أعلى تحت العنوان على طول (ماركو ٢٢/١٢).
+            const SizedBox(height: 2),
             _voiceGrid(context),
           ],
           if (voiceFallback)
