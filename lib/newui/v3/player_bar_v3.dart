@@ -280,34 +280,15 @@ class V3PlayerBar extends StatelessWidget {
   }
 
   Widget _progressRow(BuildContext context) {
+    // الصف الأخير زي صورة ماركو (٢٢/١٢): «نوم» على الشمال، الشريط في النص
+    // بيمتد وياخد المساحة اللي في الوسط، و«1.0x» على اليمين.
     return Row(children: [
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, box) => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: onSeek == null
-                ? null
-                : (d) => onSeek!(
-                    (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
-            child: SizedBox(
-              height: V3.h(16),
-              child: Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 4,
-                    backgroundColor: const Color(0xFF12325A),
-                    valueColor: const AlwaysStoppedAnimation(V3.cyan),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      if (speedLabel != null) ...[
+        _miniChip(Icons.speed_rounded, speedLabel!, onSpeed,
+            key: const ValueKey('player_speed')),
+        const SizedBox(width: 6),
+      ],
       if (onDownload != null) ...[
-        const SizedBox(width: 8),
         V3Pressable(
           radius: 14,
           onTap: onDownload,
@@ -338,12 +319,36 @@ class V3PlayerBar extends StatelessWidget {
             );
           },
         ),
-      ],
-      if (speedLabel != null) ...[
         const SizedBox(width: 6),
-        _miniChip(Icons.speed_rounded, speedLabel!, onSpeed,
-            key: const ValueKey('player_speed')),
       ],
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: LayoutBuilder(
+            builder: (context, box) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: onSeek == null
+                  ? null
+                  : (d) => onSeek!(
+                      (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
+              child: SizedBox(
+                height: V3.h(16),
+                child: Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 4,
+                      backgroundColor: const Color(0xFF12325A),
+                      valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       if (onSleep != null) ...[
         const SizedBox(width: 6),
         _miniChip(Icons.bedtime_outlined, 'نوم', onSleep,
