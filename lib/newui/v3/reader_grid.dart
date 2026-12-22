@@ -17,6 +17,7 @@ class V3ReaderGrid extends StatelessWidget {
     this.avatarSize = 44,
     this.tileHeight = 88,
     this.footer,
+    this.card = false,
   });
 
   final List<String> names;
@@ -25,6 +26,10 @@ class V3ReaderGrid extends StatelessWidget {
   final int perRow;
   final double avatarSize;
   final double tileHeight;
+
+  /// true = كارت مستطيل بزوايا مدوّرة، الصورة دايرية في النص فوق والاسم
+  /// تحتها في النص (شيت الأجبية — سكرين ماركو ٢٢/١٢).
+  final bool card;
 
   /// سطر إضافي تحت الاسم جوه الكارت (زي «تحميل») — بيرجع null لو مش محتاج.
   final Widget? Function(String name)? footer;
@@ -62,6 +67,42 @@ class V3ReaderGrid extends StatelessWidget {
   Widget _tile(String name) {
     final on = name == selected;
     final f = footer?.call(name);
+    if (card) {
+      return V3Pressable(
+        radius: 18,
+        onTap: () => onPick(name),
+        builder: (pressed) => Container(
+          height: tileHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            color: on
+                ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+                : Colors.white.withValues(alpha: pressed ? 0.14 : 0.06),
+            border: Border.all(
+              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+              width: on ? 1.4 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ReaderAvatar(name: name, size: avatarSize),
+              const SizedBox(height: 8),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
+                    on ? V3.cyan : V3.ink, h: 1.2),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     // حبة صغيرة زي صورة ماركو (٢٢/١٢): صورة دايرية صغيرة في آخر الحبة على
     // اليمين، والاسم على شمالها في سطر واحد، والاسم الطويل خطه بيصغر مش
     // سطرين. المختار: حد لبني والاسم لبني.

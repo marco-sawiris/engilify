@@ -2038,9 +2038,10 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
                   'فريق الشهيد العظيم أبو فام',
                 ],
                 selected: p.readerName,
-                avatarSize: 34,
-                tileHeight: 92,
+                avatarSize: 52,
+                tileHeight: 104,
                 perRow: 3,
+                card: true,
                 onPick: (name) async {
                   Navigator.pop(ctx);
                   await p.switchReader(name);
