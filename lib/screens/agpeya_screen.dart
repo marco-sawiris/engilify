@@ -666,13 +666,10 @@ class _AgpeyaScreenState extends State<AgpeyaScreen> with SingleTickerProviderSt
   final id = _AgpeyaScreenState._nowHourId();
   final time = _AgpeyaScreenState._hourLabel[id] ?? '';
   var name = '';
-  final m = ContentRegistry.byId('agpeya');
-  if (m != null) {
-    for (final e in m.entries) {
-      if (e.id == id) {
-        name = e.title;
-        break;
-      }
+  for (final e in ContentRegistry.byId('agpeya').entries) {
+    if (e.id == id) {
+      name = e.title;
+      break;
     }
   }
   return (name, time);
