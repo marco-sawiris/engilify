@@ -1,3 +1,4 @@
+import '../newui/v3/reader_grid.dart';
 import 'package:flutter/material.dart';
 import '../glass_core/glass_core.dart';
 import 'package:flutter/rendering.dart';
@@ -2012,33 +2013,20 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
               const Text('التبديل بيحافظ على نفس الصلاة ونفس الموضع اللي واقف فيه.',
                   style: TextStyle(color: Colors.white60, fontSize: 12)),
               const SizedBox(height: 8),
+              // شبكة قراء ٣ في السطر، الصورة فوق والاسم تحتها (ماركو ٢٢/١٢).
               // الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢)، والاسمين
               // اللي بنفس الطول بيفضلوا بترتيبهم الأصلي.
-              for (final name in agpeyaReadersByLength())
-                DecoratedBox(
-                  decoration: const BoxDecoration(),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: GlassListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      leading: ReaderAvatar(name: name, size: 34),
-                      title: Text(name,
-                          style: TextStyle(
-                              color: name == p.readerName ? cyan : Colors.white,
-                              fontSize: 15,
-                              fontWeight: name == p.readerName ? FontWeight.w800 : FontWeight.w500)),
-                      trailing: name == p.readerName
-                          ? const Icon(Icons.check_rounded, color: cyan, size: 18)
-                          : null,
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        await p.switchReader(name);
-                        onChanged?.call();
-                      },
-                    ),
-                  ),
-                ),
+              V3ReaderGrid(
+                names: agpeyaReadersByLength(),
+                selected: p.readerName,
+                avatarSize: 40,
+                tileHeight: 92,
+                onPick: (name) async {
+                  Navigator.pop(ctx);
+                  await p.switchReader(name);
+                  onChanged?.call();
+                },
+              ),
             ],
           ),
         ),

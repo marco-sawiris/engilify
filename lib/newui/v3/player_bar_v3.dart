@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../reader_images.dart' show ReaderAvatar;
+import 'reader_grid.dart';
 import '../../tracks.dart' show kReaderOrder;
 import 'v3.dart';
 
@@ -150,10 +151,9 @@ class V3PlayerBar extends StatelessWidget {
         ),
       );
 
-  /// شريط الأصوات: ٢×٢ عشان الأربع قراء ما ياخدوش نص الشاشة.
+  /// شريط الأصوات: شبكة ٣ في السطر زي شبكة الفيديو (ماركو ٢٢/١٢)،
+  /// الصورة فوق والاسم تحتها، وترتيب القراء ثابت زي ما ماركو عايزه.
   Widget _voiceGrid(BuildContext context) {
-    // ترتيب القراء ثابت زي ما ماركو عايزه (٢٢/١٢): برسوم، عادل، الدرامي،
-    // الترجمة العربية الجديدة — مش مضروب بالطول ولا بيتقلب من إصحاح لإصحاح.
     final list = [...voices];
     list.sort((a, b) {
       final ia = kReaderOrder.indexOf(a);
@@ -165,58 +165,12 @@ class V3PlayerBar extends StatelessWidget {
       if (ib == -1) return -1;
       return ia.compareTo(ib);
     });
-    return LayoutBuilder(
-      builder: (context, box) {
-        final w = (box.maxWidth - 8) / 2;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          alignment: WrapAlignment.start,
-          children: [
-            for (final v in list)
-              SizedBox(
-                width: w,
-                child: V3Pressable(
-                  onTap: onVoice == null ? null : () => onVoice!(v),
-                  builder: (pressed) {
-                    final sel = v == voice;
-                    return V3GlassBox(
-                      decoration:
-                          _flat(radius: 15, pressed: pressed, surface: true, on: sel),
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
-                        decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Row(children: [
-                          ReaderAvatar(name: v, size: 22),
-                          const SizedBox(width: 6),
-                          // اسم القارئ ملزوق في صورته (ماركو ٢١/١٢: الأيقونة
-                          // بعيدة عن نصها) — وبيتصغّر بدل ما يتقص لو طويل.
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(v,
-                                    maxLines: 1,
-                                    style: V3.ui(
-                                        11,
-                                        sel ? FontWeight.w700 : FontWeight.w500,
-                                        sel ? V3.cyan : V3.ink2)),
-                              ),
-                            ),
-                          ),
-                        ]),
-                      ),
-                    );
-                  },
-                ),
-              ),
-          ],
-        );
-      },
+    return V3ReaderGrid(
+      names: list,
+      selected: voice,
+      avatarSize: 30,
+      tileHeight: 80,
+      onPick: (v) => onVoice?.call(v),
     );
   }
 

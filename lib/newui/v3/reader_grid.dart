@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+
+import '../../reader_images.dart' show ReaderAvatar;
+import 'v3.dart';
+
+/// شبكة قراء: ٣ في السطر، صورة القارئ فوق واسمه تحتها، والمختار لبني.
+/// ماركو ٢٢/١٢: «خليهم شبكة زي الفيديو بجانب بعض» — نفس الفكرة في شيت
+/// الأجبية وشيت الإصحاح.
+class V3ReaderGrid extends StatelessWidget {
+  const V3ReaderGrid({
+    super.key,
+    required this.names,
+    required this.selected,
+    required this.onPick,
+    this.perRow = 3,
+    this.avatarSize = 44,
+    this.tileHeight = 88,
+  });
+
+  final List<String> names;
+  final String? selected;
+  final ValueChanged<String> onPick;
+  final int perRow;
+  final double avatarSize;
+  final double tileHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 8.0;
+    if (names.isEmpty) return const SizedBox.shrink();
+    final rows = <Widget>[];
+    for (var i = 0; i < names.length; i += perRow) {
+      final end = i + perRow > names.length ? names.length : i + perRow;
+      final row = names.sublist(i, end);
+      final cells = <Widget>[
+        for (var k = 0; k < row.length; k++) ...[
+          if (k > 0) const SizedBox(width: gap),
+          Expanded(child: _tile(row[k])),
+        ],
+        // الصف الناقص بيتحاذى لبداية السطر بدل ما يتوسّط (زي شبكة الخلفيات).
+        for (var k = row.length; k < perRow; k++) ...[
+          const SizedBox(width: gap),
+          const Expanded(child: SizedBox.shrink()),
+        ],
+      ];
+      // كل الصفوف بنفس الارتفاع بالظبط (مش ارتفاع المحتوى).
+      rows.add(SizedBox(
+          height: tileHeight + 2, child: Row(children: cells)));
+      if (end < names.length) rows.add(const SizedBox(height: gap));
+    }
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+    );
+  }
+
+  Widget _tile(String name) {
+    final on = name == selected;
+    return V3Pressable(
+      radius: 14,
+      onTap: () => onPick(name),
+      builder: (pressed) => Container(
+        height: tileHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: on
+              ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+              : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
+          border: Border.all(
+            color: on
+                ? V3.cyan.withValues(alpha: 0.9)
+                : Colors.white.withValues(alpha: 0.10),
+            width: on ? 1.4 : 1,
+          ),
+        ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          ReaderAvatar(name: name, size: avatarSize),
+          const SizedBox(height: 6),
+          // ارتفاع ثابت لسطرين: كل الخانات تطلع بنفس الطول مهما كان الاسم.
+          SizedBox(
+            height: 24,
+            child: Center(
+              child: Text(name,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: V3.ui(
+                      9.5, on ? FontWeight.w700 : FontWeight.w600,
+                      on ? V3.cyan : V3.ink, h: 1.2)),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
