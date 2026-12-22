@@ -2017,11 +2017,19 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
               // الاسم الأقصر الأول والأطول الأخير (ماركو ١٧/١٢)، والاسمين
               // اللي بنفس الطول بيفضلوا بترتيبهم الأصلي.
               V3ReaderGrid(
-                names: agpeyaReadersByLength(),
+                // ترتيب ماركو الثابت (٢٢/١٢)، ٣ في السطر × صفين.
+                names: const [
+                  'بولس ملاك',
+                  'برسوم القمص إسحق',
+                  'ساتر ميخائيل',
+                  'عادل ماهر',
+                  'جرجس فلتاؤس',
+                  'فريق الشهيد العظيم أبو فام',
+                ],
                 selected: p.readerName,
-                avatarSize: 40,
-                tileHeight: 94,
-                perRow: 2,
+                avatarSize: 34,
+                tileHeight: 92,
+                perRow: 3,
                 onPick: (name) async {
                   Navigator.pop(ctx);
                   await p.switchReader(name);
