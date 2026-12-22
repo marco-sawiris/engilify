@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -382,6 +383,11 @@ class AppState {
   static String lastBook = '';
   static int lastChapter = 1;
 
+  /// عدّاد بيتحرّك كل مرة آخر موضع قراءة يتغيّر. أي شاشة بتعرض «تابع
+  /// القراءة» بتسمع عليه، عشان الكارت مايفضلش على سفر قديم بعد ما الموضع
+  /// يتغيّر من شاشة تانية (باج ماركو ٢٢/١٢: كارت مكتوب عليه مرقس وبيفتح يونان).
+  static final ValueNotifier<int> positionTick = ValueNotifier<int>(0);
+
   /// إصحاحات اتفتحت واتقرأت: "bookIndex:chapter".
   static Set<String> readChapters = {};
 
@@ -428,6 +434,7 @@ class AppState {
     bookmarks = prefs.getStringList('bookmarks') ?? [];
     lastBook = prefs.getString('lastBook') ?? '';
     lastChapter = prefs.getInt('lastChapter') ?? 1;
+    _bumpPosition();
     readChapters = (prefs.getStringList('readChapters') ?? []).toSet();
     planDone = (prefs.getStringList('planDone') ?? []).toSet();
 
@@ -706,10 +713,23 @@ class AppState {
   }
 
   static void savePosition(String book, int chapter) {
+    final changed = lastBook != book || lastChapter != chapter;
     lastBook = book;
     lastChapter = chapter;
     prefs.setString('lastBook', book);
     prefs.setInt('lastChapter', chapter);
+    if (changed) _bumpPosition();
+  }
+
+  /// تنبيه المستمعين بموضع جديد. لو إحنا جوه بناء واجهة بنأجّله لبعد
+  /// الفريم، وإلا markNeedsBuild وقت البناء بيفشل.
+  static void _bumpPosition() {
+    final b = WidgetsBinding.instance;
+    if (b.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      b.addPostFrameCallback((_) => positionTick.value++);
+    } else {
+      positionTick.value++;
+    }
   }
 
   /// الآية المحفوظة صراحة لهذا الأصحاح (أو 0 لو مفيش).

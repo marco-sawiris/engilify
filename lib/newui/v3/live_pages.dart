@@ -148,21 +148,30 @@ class _V3HomePageState extends State<V3HomePage> {
       _verse = verse.isEmpty ? 'آية اليوم لسه مش محمّلة' : verse;
       _verseRef = ref;
       // «تابع» من آخر موضع محفوظ في AppState نفسه.
-      final book = AppState.lastBook;
-      final idx = book.isEmpty ? -1 : Bible.indexOfBook(book);
-      if (idx >= 0) {
-        _contBook = idx;
-        _contChapter = AppState.lastChapter;
-        _contTitle = '$book — الأصحاح ${AppState.lastChapter}';
-        final total = Bible.books[idx].chapters.length;
-        _contProgress = total == 0 ? 0 : (_contChapter / total).clamp(0.0, 1.0);
-        _contMeta = 'الأصحاح ${AppState.lastChapter} من $total';
-      } else {
-        _contTitle = '';
-        _contMeta = '';
-        _contProgress = 0;
-      }
+      _refreshContinueCard();
     });
+  }
+
+  /// كارت «تابع» بيتقري من AppState لحظة البناء — نفس المصدر اللي
+  /// _openLast بيفتح منه بالظبط — عشان الاسم والإصحاح مايفضلوش قديمين.
+  void _refreshContinueCard() {
+    final book = AppState.lastBook;
+    final idx = book.isEmpty ? -1 : Bible.indexOfBook(book);
+    if (idx < 0) {
+      _contBook = null;
+      _contChapter = 1;
+      _contTitle = '';
+      _contMeta = '';
+      _contProgress = 0;
+      return;
+    }
+    final chapter = AppState.lastChapter.clamp(1, Bible.books[idx].chapters.length);
+    _contBook = idx;
+    _contChapter = chapter;
+    _contTitle = '$book — الأصحاح $chapter';
+    final total = Bible.books[idx].chapters.length;
+    _contProgress = total == 0 ? 0 : (chapter / total).clamp(0.0, 1.0);
+    _contMeta = 'الأصحاح $chapter من $total';
   }
 
   static String _monthName(int m) => _months[m - 1];
@@ -188,7 +197,19 @@ class _V3HomePageState extends State<V3HomePage> {
   }
 
   @override
-  Widget build(BuildContext context) => V3Home(
+  Widget build(BuildContext context) {
+    // الكارت يسمع على آخر موضع قراءة: أي تغيير من أي شاشة بيحدّثه فورًا،
+    // مش بس لما الرئيسية تتعاد من _open.
+    return ListenableBuilder(
+      listenable: AppState.positionTick,
+      builder: (context, _) {
+        _refreshContinueCard();
+        return _home();
+      },
+    );
+  }
+
+  Widget _home() => V3Home(
         datePill: _datePill,
         verse: _verse,
         verseRef: _verseRef,
