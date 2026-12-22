@@ -314,8 +314,10 @@ class V3PlayerBar extends StatelessWidget {
       // المشغل وحدة واحدة بإطار واضح (ماركو ٢١/١٢: «الإطار الخارجي للمشغل
       // يبقى محدد أوضح عشان ميتوهش في الخلفية»).
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        // البوكس يبدأ على طول تحت النص/البار من غير مسافة فوقه (ماركو ٢٢/١٢:
+        // «خلي مساحة البوكس ارفع من كده بكتير»).
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
         // زجاج شفاف: تعبئة خفيفة + حد رفيع واضح (ماركو ٢٢/١٢).
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
