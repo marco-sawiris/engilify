@@ -18,21 +18,6 @@
     "asset8d": "assets/ambient/8d/rain2.opus"
   },
   {
-    "id": "candle",
-    "label": "شمعة",
-    "asset": "assets/ambient/candle.ogg",
-    "credit": "فري ساوند — CC0 (تسجيل شمعة خشب)",
-    "asset8d": "assets/ambient/8d/candle.opus"
-  },
-  {
-    "id": "storm2",
-    "label": "عاصفة",
-    "asset": "https://engilify-ambience-2.pages.dev/storm-60s.mp3",
-    "credit": "Mixkit — Sound Effects Free License (storm)",
-    "videos": [],
-    "asset8d": "assets/ambient/8d/storm2.opus"
-  },
-  {
     "id": "thunder",
     "label": "رعد",
     "asset": "assets/ambient/thunder.ogg",
@@ -44,30 +29,30 @@
     "asset8d": "assets/ambient/8d/thunder.opus"
   },
   {
-    "id": "night",
-    "label": "ليل",
-    "asset": "assets/ambient/night.ogg",
-    "credit": "The Designer's Choice UCS Collection — CC0",
-    "videos": [
-      "https://engilify-ambience.pages.dev/night-1.mp4",
-      "https://engilify-ambience.pages.dev/night-2.mp4"
-    ],
-    "asset8d": "assets/ambient/8d/night.opus"
-  },
-  {
-    "id": "owl",
-    "label": "بومة",
-    "asset": "assets/ambient/owl.mp3",
-    "credit": "ملف من ماركو (٢٢/١٢)",
+    "id": "storm2",
+    "label": "عاصفة",
+    "asset": "https://engilify-ambience-2.pages.dev/storm-60s.mp3",
+    "credit": "Mixkit — Sound Effects Free License (storm)",
     "videos": [],
-    "asset8d": "assets/ambient/8d/owl.opus"
+    "asset8d": "assets/ambient/8d/storm2.opus"
   },
   {
-    "id": "shuriya",
-    "label": "بخور الشورية",
-    "asset": "assets/ambient/shuriya.ogg",
-    "credit": "فري ساوند — CC0 (جمر + جرس)",
-    "asset8d": "assets/ambient/8d/shuriya.opus"
+    "id": "wind",
+    "label": "ريح",
+    "asset": "assets/ambient/wind.ogg",
+    "credit": "ويكيميديا كومنز — CC0 (Howling wind)",
+    "videos": [],
+    "asset8d": "assets/ambient/8d/wind.opus"
+  },
+  {
+    "id": "sea",
+    "label": "بحر",
+    "asset": "assets/ambient/sea.ogg",
+    "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)",
+    "videos": [
+      "https://engilify-ambience.pages.dev/sea-1.mp4"
+    ],
+    "asset8d": "assets/ambient/8d/sea.opus"
   },
   {
     "id": "lake",
@@ -81,22 +66,30 @@
     "asset8d": "assets/ambient/8d/lake.opus"
   },
   {
-    "id": "sea",
-    "label": "بحر",
-    "asset": "assets/ambient/sea.ogg",
-    "credit": "Wikimedia Commons — CC BY-SA 4.0 (Sea waves)",
-    "videos": [
-      "https://engilify-ambience.pages.dev/sea-1.mp4"
-    ],
-    "asset8d": "assets/ambient/8d/sea.opus"
-  },
-  {
     "id": "whale",
     "label": "حوت",
     "asset": "assets/ambient/whale.mp3",
     "credit": "ملف من ماركو (٢٢/١٢)",
     "videos": [],
     "asset8d": "assets/ambient/8d/whale.opus"
+  },
+  {
+    "id": "owl",
+    "label": "بومة",
+    "asset": "assets/ambient/owl.mp3",
+    "credit": "ملف من ماركو (٢٢/١٢)",
+    "videos": [],
+    "asset8d": "assets/ambient/8d/owl.opus"
+  },
+  {
+    "id": "birds",
+    "label": "عصافير",
+    "asset": "assets/ambient/birds.ogg",
+    "credit": "The Designer's Choice UCS Collection — CC0",
+    "videos": [
+      "https://engilify-ambience.pages.dev/birds-1.mp4"
+    ],
+    "asset8d": "assets/ambient/8d/birds.opus"
   },
   {
     "id": "forest",
@@ -110,24 +103,6 @@
     "asset8d": "assets/ambient/8d/forest.opus"
   },
   {
-    "id": "birds",
-    "label": "عصافير",
-    "asset": "assets/ambient/birds.ogg",
-    "credit": "The Designer's Choice UCS Collection — CC0",
-    "videos": [
-      "https://engilify-ambience.pages.dev/birds-1.mp4"
-    ],
-    "asset8d": "assets/ambient/8d/birds.opus"
-  },
-  {
-    "id": "wind",
-    "label": "ريح",
-    "asset": "assets/ambient/wind.ogg",
-    "credit": "ويكيميديا كومنز — CC0 (Howling wind)",
-    "videos": [],
-    "asset8d": "assets/ambient/8d/wind.opus"
-  },
-  {
     "id": "fire",
     "label": "نار",
     "asset": "assets/ambient/fire.ogg",
@@ -137,6 +112,31 @@
       "https://engilify-ambience.pages.dev/fire-2.mp4"
     ],
     "asset8d": "assets/ambient/8d/fire.opus"
+  },
+  {
+    "id": "candle",
+    "label": "شمعة",
+    "asset": "assets/ambient/candle.ogg",
+    "credit": "فري ساوند — CC0 (تسجيل شمعة خشب)",
+    "asset8d": "assets/ambient/8d/candle.opus"
+  },
+  {
+    "id": "shuriya",
+    "label": "بخور الشورية",
+    "asset": "assets/ambient/shuriya.ogg",
+    "credit": "فري ساوند — CC0 (جمر + جرس)",
+    "asset8d": "assets/ambient/8d/shuriya.opus"
+  },
+  {
+    "id": "night",
+    "label": "ليل",
+    "asset": "assets/ambient/night.ogg",
+    "credit": "The Designer's Choice UCS Collection — CC0",
+    "videos": [
+      "https://engilify-ambience.pages.dev/night-1.mp4",
+      "https://engilify-ambience.pages.dev/night-2.mp4"
+    ],
+    "asset8d": "assets/ambient/8d/night.opus"
   },
   {
     "id": "train",
