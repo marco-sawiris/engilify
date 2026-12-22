@@ -395,8 +395,7 @@ class V3PlayerBar extends StatelessWidget {
               child: Text(statusText,
                   maxLines: totalPos.isEmpty ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
-                  // العنوان على اليمين جنب السهم زي ما ماركو عايزه (٢٢/١٢).
-                  textAlign: TextAlign.start,
+                  textAlign: onCollapse == null ? TextAlign.start : TextAlign.end,
                   style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
             ),
             if (totalPos.isNotEmpty) ...[
