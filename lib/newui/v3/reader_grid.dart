@@ -61,50 +61,46 @@ class V3ReaderGrid extends StatelessWidget {
 
   Widget _tile(String name) {
     final on = name == selected;
+    final f = footer?.call(name);
+    // حبة صغيرة زي صورة ماركو (٢٢/١٢): صورة دايرية صغيرة في آخر الحبة على
+    // اليمين، والاسم على شمالها في سطر واحد، والاسم الطويل خطه بيصغر مش
+    // سطرين. المختار: حد لبني والاسم لبني.
+    final r = tileHeight / 2;
     return V3Pressable(
-      radius: 14,
+      radius: r,
       onTap: () => onPick(name),
       builder: (pressed) => Container(
         height: tileHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        padding: EdgeInsets.symmetric(horizontal: V3.h(6)),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(r),
           color: on
-              ? V3.cyan.withValues(alpha: pressed ? 0.30 : 0.20)
-              : Colors.white.withValues(alpha: pressed ? 0.16 : 0.11),
+              ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
+              : Colors.white.withValues(alpha: pressed ? 0.14 : 0.06),
           border: Border.all(
-            color: on
-                ? V3.cyan.withValues(alpha: 0.9)
-                : Colors.white.withValues(alpha: 0.18),
+            color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
             width: on ? 1.4 : 1,
           ),
         ),
-        // الصورة والاسم في سطر واحد: الصورة على اليمين والاسم جنبها
-        // (ماركو ٢٢/١٢: «خلي الصورة والاسم في سطر واحد»).
         child: Row(children: [
           ReaderAvatar(name: name, size: avatarSize),
-          const SizedBox(width: 7),
+          SizedBox(width: V3.h(7)),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // سطرين بدل سطر واحد: الاسم بيطول جنب الصورة ومش بيتقص
-                // (ماركو ٢٢/١٢: «برسوم القمص إ...»).
-                Text(name,
-                    maxLines: 3,
-                    textAlign: TextAlign.start,
-                    overflow: TextOverflow.ellipsis,
-                    style: V3.ui(
-                        11.5, on ? FontWeight.w700 : FontWeight.w600,
-                        on ? V3.cyan : V3.ink, h: 1.25)),
-                if (footer?.call(name) != null) ...[
-                  const SizedBox(height: 3),
-                  footer!(name)!,
-                ],
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(name,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: V3.ui(
+                      11.5, on ? FontWeight.w700 : FontWeight.w600,
+                      on ? V3.cyan : V3.ink, h: 1.2)),
             ),
           ),
+          if (f != null) ...[
+            SizedBox(width: V3.h(4)),
+            f,
+          ],
         ]),
       ),
     );

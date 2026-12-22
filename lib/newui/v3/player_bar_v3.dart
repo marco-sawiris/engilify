@@ -167,8 +167,8 @@ class V3PlayerBar extends StatelessWidget {
     return V3ReaderGrid(
       names: list,
       selected: voice,
-      avatarSize: 68,
-      tileHeight: 134,
+      avatarSize: 28,
+      tileHeight: 44,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
       // «تحميل» تحت اسم القارئ الشغال بس، في سطر لوحده جوه الكارت.
@@ -318,10 +318,10 @@ class V3PlayerBar extends StatelessWidget {
         // «خلي مساحة البوكس ارفع من كده بكتير»).
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-        // البوكس أطول من الأول وحدّه العلوي بيطلع لفوق، ومساحة النص تحته
-        // بتصغر (ماركو ٢٢/١٢: «هتكون ارفع»).
+        // الحبات بقت صغيرة، فالبوكس بيرجع لطوله الطبيعي بدل ما يسيب فراغ
+        // في وسطه (ماركو ٢٢/١٢).
         constraints: BoxConstraints(
-            minHeight: MediaQuery.sizeOf(context).height * 0.52),
+            minHeight: MediaQuery.sizeOf(context).height * 0.30),
         // زجاج شفاف: تعبئة خفيفة + حد رفيع واضح (ماركو ٢٢/١٢).
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.06),
@@ -331,11 +331,12 @@ class V3PlayerBar extends StatelessWidget {
         ),
         // الكروت فوق والتحكّم تحت: الزيادة في طول البوكس بتقع في النص
         // بينهم، مش فوق الكروت (ماركو ٢٢/١٢).
+        // المجموعة كلها (العنوان + الكروت + التحكّم) بتتوسّط رأسيًا في البوكس
+        // بدل ما تسيب فراغ في النص (ماركو ٢٢/١٢).
         child: Column(
             mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-          Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             if (onCollapse != null)
               V3Pressable(
@@ -379,13 +380,10 @@ class V3PlayerBar extends StatelessWidget {
                     style: V3.ui(10, FontWeight.w500, V3.ink3)),
               ),
             ),
-          ]),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 8),
-            _transport(context),
-            const SizedBox(height: 6),
-            _progressRow(context),
-          ]),
+          const SizedBox(height: 8),
+          _transport(context),
+          const SizedBox(height: 6),
+          _progressRow(context),
         ]),
       ),
     );
