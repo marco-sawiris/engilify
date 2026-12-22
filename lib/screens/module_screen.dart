@@ -2020,7 +2020,8 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
                 names: agpeyaReadersByLength(),
                 selected: p.readerName,
                 avatarSize: 40,
-                tileHeight: 92,
+                tileHeight: 94,
+                perRow: 2,
                 onPick: (name) async {
                   Navigator.pop(ctx);
                   await p.switchReader(name);

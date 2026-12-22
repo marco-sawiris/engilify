@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../reader_images.dart' show ReaderAvatar;
 import 'v3.dart';
 
-/// شبكة قراء: ٣ في السطر، صورة القارئ فوق واسمه تحتها، والمختار لبني.
+/// شبكة قراء: ٢ في السطر بكروت أعرض (ماركو ٢٢/١٢: «كل ٢ في صف وعروض»)،
+/// صورة القارئ فوق واسمه تحتها، والمختار لبني.
 /// ماركو ٢٢/١٢: «خليهم شبكة زي الفيديو بجانب بعض» — نفس الفكرة في شيت
 /// الأجبية وشيت الإصحاح.
 class V3ReaderGrid extends StatelessWidget {
@@ -12,7 +13,7 @@ class V3ReaderGrid extends StatelessWidget {
     required this.names,
     required this.selected,
     required this.onPick,
-    this.perRow = 3,
+    this.perRow = 2,
     this.avatarSize = 44,
     this.tileHeight = 88,
   });

@@ -169,7 +169,8 @@ class V3PlayerBar extends StatelessWidget {
       names: list,
       selected: voice,
       avatarSize: 30,
-      tileHeight: 80,
+      tileHeight: 82,
+      perRow: 2,
       onPick: (v) => onVoice?.call(v),
     );
   }
