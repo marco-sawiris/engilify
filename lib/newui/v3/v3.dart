@@ -312,14 +312,17 @@ class V3 {
 
   static const cyanDeep = Color(0xFF123FCE);
   /// النص: أبيض على الخلفيات الغامقة، غامق على الثيم الفاتح (ماركو ١٩/١٢).
-  static Color get ink => _onLight ? const Color(0xFF0B1220) : const Color(0xFFFFFFFF);
+  /// الأبيض الصريح كان قاسي على العين (ماركو ٢٣/١٢: «الأبيض قوي أوي على
+  /// العين هديه للنص»): أبيض مايل للرمادي الهادي، بدرجات متتابعة عشان
+  /// الترتيب يفضل باين. الثيم الفاتح زي ما هو.
+  static Color get ink => _onLight ? const Color(0xFF0B1220) : const Color(0xFFE6EBF0);
   static bool get _onLight => AppState.bgById(AppState.bgId.value).light;
   static Color get ink2 => _onLight
       ? const Color(0xFF243044)
-      : const Color(0xFFFFFFFF);
+      : const Color(0xFFDCE3EA);
   static Color get ink3 => _onLight
       ? const Color(0xFF3B4859)
-      : const Color(0xFFFFFFFF);
+      : const Color(0xFFCFD8E1);
 
   /// أبيض شفاف بيتقلب أسود بنفس الشفافية على الثيم الفاتح: الحدود والشيبس
   /// والحالات المختارة لازم تبان على الخلفية الفاتحة كمان (ماركو ١٩/١٢).
@@ -1516,6 +1519,8 @@ class V3Nav extends StatelessWidget {
                   selected: false,
                   selectedTint: Colors.white,
                   semanticLabel: _items[i].$2,
+                  // التابات من غير أي ميل/سكيل عند الضغط (ماركو ٢٣/١٢) —
+                  // السطح نفسه مابيتحركش، التأثير كله لون حافة خفيف.
                   onTap: onPick == null ? null : () => onPick!(i),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
@@ -2167,17 +2172,12 @@ Route<T> v3Route<T>(Widget page) => PageRouteBuilder<T>(
       transitionDuration: const Duration(milliseconds: 260),
       reverseTransitionDuration: const Duration(milliseconds: 200),
       pageBuilder: (_, __, ___) => page,
-      transitionsBuilder: (_, a, __, child) {
-        final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
-        return FadeTransition(
-          opacity: c,
-          child: SlideTransition(
-            position: Tween(begin: const Offset(0.05, 0), end: Offset.zero)
-                .animate(c),
-            child: child,
-          ),
-        );
-      },
+      // انتقال نضيف من غير إزاحة (ماركو ٢٣/١٢: «هو ايه التهريج والهز ده»):
+      // تلاشي بسيط بس، مفيش سحب للشاشة من الجنب.
+      transitionsBuilder: (_, a, __, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
+        child: child,
+      ),
     );
 
 /// دخول متتالي لعنصر: fade + انزلاق لفوق ١٠px، ٢١٠ms، ease-out،
@@ -2212,13 +2212,14 @@ class _V3EnterState extends State<V3Enter>
     super.dispose();
   }
 
+  // مفيش دخول متحرك خلاص (ماركو ٢٣/١٢: «هو ايه التهريج والهز ده»): العناصر
+  // بتظهر ثابتة من غير إزاحة ولا تلاشي، فالتنقل بين الشاشات ما بيهزش.
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _a,
         builder: (_, child) => Opacity(
-          opacity: _a.value,
-          child: Transform.translate(
-              offset: Offset(0, (1 - _a.value) * 10), child: child),
+          opacity: 1,
+          child: child,
         ),
         child: widget.child,
       );

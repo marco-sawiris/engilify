@@ -281,16 +281,13 @@ class V3Agpeya extends StatelessWidget {
                       onTap: onRow == null ? null : () => onRow!(ri),
                       builder: (p) => V3ListRow(
                       pressed: p,
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            // سطر المقتطف الرمادي اتشال (ماركو ٢٣/١٢: «شيل
+                            // السطر اللي تحت») — العنوان لوحده والصف أقصر.
                             Text(western(rows[ri].$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
-                            const SizedBox(height: 3),
-                            Text(western(rows[ri].$2),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             if (ri == nowRow || ri == lastRow || notes[ri] != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),

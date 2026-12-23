@@ -474,18 +474,28 @@ class V3LayoutBar extends StatelessWidget {
           ),
         ),
     ];
+    // الزرار المختار يبقى آخر واحد في الصف (ماركو ٢٣/١٢: «خلي اللي متعلم
+    // عليها آخر وحدة في الترتيب»)، والباقي بيفضل بترتيبه ويتزحزح.
+    final sel = _kinds.indexOf(layout);
+    final ordered = sel < 0
+        ? cells
+        : <Widget>[
+            for (var i = 0; i < cells.length; i++)
+              if (i != sel) cells[i],
+            cells[sel],
+          ];
     if (expand) {
       return Row(children: [
-        for (var i = 0; i < cells.length; i++) ...[
+        for (var i = 0; i < ordered.length; i++) ...[
           if (i > 0) const SizedBox(width: 8),
-          Expanded(child: cells[i]),
+          Expanded(child: ordered[i]),
         ],
       ]);
     }
     return Row(children: [
-      for (var i = 0; i < cells.length; i++) ...[
+      for (var i = 0; i < ordered.length; i++) ...[
         if (i > 0) const SizedBox(width: 8),
-        cells[i],
+        ordered[i],
       ],
     ]);
   }
