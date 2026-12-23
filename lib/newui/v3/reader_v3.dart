@@ -762,19 +762,21 @@ class V3Reader extends StatelessWidget {
         // اختيار السفر واختيار الأصحاح في بار واحد جانب بعض، وبينهم فاصل،
         // وكل واحد واخد مساحته — مفيش تراكب (ماركو ٢٣/١٢).
         child: _bar(
-          padding: EdgeInsets.symmetric(horizontal: V3.h(8), vertical: V3.h(3)),
-          // بار واحد فيه اسم السفر ورقم الأصحاح جانب بعض، نص عادي من غير
-          // أي زجاج أو فواصل جوه البار (ماركو ٢٣/١٢).
+          padding: EdgeInsets.symmetric(horizontal: V3.h(4), vertical: V3.h(3)),
           child: Row(children: [
             Expanded(
               flex: 3,
-              child: _plainPick(book,
+              child: _pickerCell(
+                  book,
+                  Icons.menu_book_rounded,
                   onPickBook == null ? null : () => _openBooks(context)),
             ),
-            SizedBox(width: V3.h(10)),
+            _barSep,
             Expanded(
               flex: 2,
-              child: _plainPick('الأصحاح ${isolateDigits('$chapter')}',
+              child: _pickerCell(
+                  'الأصحاح ${isolateDigits('$chapter')}',
+                  Icons.tag_rounded,
                   onChapter == null ? null : () => _openChapters(context)),
             ),
           ]),
@@ -788,24 +790,33 @@ class V3Reader extends StatelessWidget {
     ]);
   }
 
-  /// نص اختيار جوه بار الهيدر: الاسم وسهم لتحت، من غير أي زجاج أو خلفية
-  /// جوه البار (ماركو ٢٣/١٢).
-  Widget _plainPick(String label, VoidCallback? onTap) => V3Pressable(
+  /// خانة اختيار في بار الهيدر: أيقونة + الاسم + سهم لتحت، زجاج جوه البار
+  /// وبينهم فاصل «|» (ماركو ٢٣/١٢: «زي دي» على نسخة 9a14a77).
+  Widget _pickerCell(String label, IconData icon, VoidCallback? onTap) =>
+      V3Pressable(
         glass: false,
-        radius: 8,
+        radius: 10,
         onTap: onTap,
-        builder: (pressed) => SizedBox(
+        builder: (pressed) => Container(
           height: V3.h(34),
+          padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: pressed
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.transparent,
+          ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: V3.h(15), color: V3.cyan),
+            SizedBox(width: V3.h(5)),
             Flexible(
               child: Text(label,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: V3.ui(13, FontWeight.w700,
-                      pressed ? V3.ink : V3.cyan)),
+                  style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
             ),
-            SizedBox(width: V3.h(2)),
+            SizedBox(width: V3.h(1)),
             Icon(Icons.keyboard_arrow_down_rounded,
                 size: V3.h(16), color: V3.cyan),
           ]),
