@@ -348,11 +348,11 @@ extension _BooksBody on V3Books {
               for (var j = first; j < first + n && j < books.length; j++)
                 SizedBox(
                   width: w,
-                  // ٣px حشو عشان حافة الزجاج واللمعة يبانوا حوالين
-                  // صورة السفر — من غيرهم الصورة بتغطي المادة كلها.
+                  // مفيش حشو: صورة السفر بتملا الكارت للحافة، ومفيش حافة
+                  // زجاج حوالين الصورة (ماركو ٢٣/١٢). المادة والميل وقت
+                  // الضغط لسه على الكارت.
                   child: HomeGlass(
                     radius: 18,
-                    padding: const EdgeInsets.all(3),
                     onTap: onBook == null ? null : () => onBook!(j),
                     child: _BookTile(books[j],
                         cols: cols,
@@ -743,7 +743,8 @@ class _BookTile extends StatelessWidget {
     final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
     final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
     return ClipRRect(
-      borderRadius: BorderRadius.circular(15),
+      // نفس نصف قطر الكارت الزجاجي عشان الصورة تملا للحافة.
+      borderRadius: BorderRadius.circular(18),
       child: AspectRatio(
         aspectRatio: ratio,
         child: Stack(fit: StackFit.expand, children: [
@@ -821,7 +822,8 @@ extension _BookSquare on _BookTile {
     // من غير طبقة الزجاج البيضا فوق الصورة خالص (ماركو ٢٠/١٢: «بياض كتير
     // على الصور») — قص دايرة بس، وألوان الصورة زي ما هي.
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      // نفس نصف قطر الكارت الزجاجي (18) عشان الصورة تملا للحافة.
+      borderRadius: BorderRadius.circular(18),
       child: AspectRatio(
         aspectRatio: 1,
         child: Stack(fit: StackFit.expand, children: [
