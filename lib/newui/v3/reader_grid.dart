@@ -135,9 +135,11 @@ class V3ReaderGrid extends StatelessWidget {
               child: Text(name,
                   maxLines: 1,
                   softWrap: false,
-                  style: V3.ui(
-                      11.5, on ? FontWeight.w700 : FontWeight.w600,
-                      on ? V3.cyan : V3.ink, h: 1.2)),
+                  // اسم القارئ أكبر وبولد (ماركو ٢٣/١٢). الحبة ارتفاعها
+                  // قصير، فالخط الكبير بيتصغّر لوحده لو الاسم طويل
+                  // (FittedBox) — سطر واحد من غير قص.
+                  style: V3.ui(14, FontWeight.w700, on ? V3.cyan : V3.ink,
+                      h: 1.15)),
             ),
           ),
           if (f != null) ...[
