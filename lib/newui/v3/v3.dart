@@ -2,21 +2,128 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
 import '../../liquid_glass.dart';
-import '../glass_button.dart';
-import '../glass_css.dart';
-import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
-import 'mini_player_v3.dart';
-import 'home_glass.dart';
-
+import 'glass_button.dart'; // المرجع: كل أزرار الملف بتمرّ من GlassButton
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
 /// وبيتحقّق منها اختبار `version_matches_pubspec` فمستحيل تفضل قديمة.
 export 'version.g.dart';
+import 'mini_player_v3.dart';
+// hide: الملف ده فيه نسخته من HomeGlass، وده اللي بيستخدمه.
+import 'home_glass.dart' hide HomeGlass;
+
+/// نسخة محلية من `HomeGlass` بتمرّ من [GlassButton] بتاعنا بدل
+/// `NxPressSurface`، عشان كل زرار في الرئيسية ياخد نفس الإيفيكت.
+class HomeGlass extends StatelessWidget {
+  const HomeGlass({
+    super.key,
+    this.child,
+    this.label,
+    this.icon,
+    this.onTap,
+    this.radius = HomeTokens.rButton,
+    this.padding,
+    this.minHeight = 0,
+    this.blur = true,
+    this.isButton = false,
+    this.semanticLabel,
+  });
+
+  const HomeGlass.button({
+    super.key,
+    required this.label,
+    required this.icon,
+    this.onTap,
+    this.minHeight = HomeTokens.compact,
+    this.blur = true,
+  })  : child = null,
+        radius = HomeTokens.rButton,
+        padding = const EdgeInsets.symmetric(
+            horizontal: HomeTokens.s2, vertical: HomeTokens.s2),
+        isButton = true,
+        semanticLabel = null;
+
+  static ValueNotifier<double?> get debugPress => GlassButton.debugPress;
+
+  final Widget? child;
+  final String? label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final double radius;
+  final EdgeInsetsGeometry? padding;
+  final double minHeight;
+  final bool blur;
+  final bool isButton;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final em = kV3GlassEm; // إيفيكت موحّد لكل زرار في الملف
+    Widget? content = child;
+    if (content == null && label != null) {
+      content = Center(
+        heightFactor: 1,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: HomeTokens.buttonIcon, color: HomeTokens.iconCyan),
+            const SizedBox(width: HomeTokens.s1),
+            Text(label!,
+                textAlign: TextAlign.center,
+                style: HomeTokens.text(HomeTokens.buttonText, FontWeight.w600)),
+          ]),
+        ),
+      );
+    }
+    return v3GlassButton(
+      onTap: onTap,
+      radius: radius,
+      em: em,
+      padding: padding ?? EdgeInsets.zero,
+      minHeight: minHeight,
+      blur: blur,
+      interactive: isButton || onTap != null,
+      semanticLabel: semanticLabel,
+      child: content ?? const SizedBox.shrink(),
+    );
+  }
+}
+
+/// قيمة `1em` موحّدة لكل زرار في الملف عشان الإيفيكت يطلع متطابق:
+/// نفس الحافة الكونيك، نفس اللمعة، نفس الظل، نفس البلور، نفس الهوفر والميل.
+const double kV3GlassEm = 14.0;
+
+/// البوابة الوحيدة لكل زرار في `v3.dart`.
+Widget v3GlassButton({
+  required Widget child,
+  required VoidCallback? onTap,
+  double radius = 20,
+  EdgeInsetsGeometry? padding,
+  double minHeight = 0,
+  bool blur = true,
+  bool interactive = true,
+  bool haptic = true,
+  String? semanticLabel,
+  double em = kV3GlassEm,
+}) =>
+    GlassButton(
+      onPressed: onTap,
+      fontSize: em,
+      textColor: V3.ink,
+      letterSpacing: 0,
+      radius: radius,
+      padding: padding ?? EdgeInsets.zero,
+      minHeight: minHeight,
+      blur: blur,
+      haptic: haptic,
+      isButton: interactive && onTap != null,
+      semanticLabel: semanticLabel,
+      child: child,
+    );
+
 
 /// الاتجاه البصري الجديد (من صور ماركو المرجعية، ١٦ ديسمبر):
 /// كحلي غامق جدًا كأرضية، كروت كحلية أفتح بحدود سماوية خفيفة، أكسنت سماوي،
@@ -289,7 +396,7 @@ class AnimatedRotation3d extends StatelessWidget {
 }
 
 class _V3PressableState extends State<V3Pressable>
-    with TickerProviderStateMixin, GlassInteractionState<V3Pressable> {
+    with TickerProviderStateMixin {
   bool _down = false;
 
   bool get _on => widget.onTap != null || widget.onLongPress != null;
@@ -298,22 +405,22 @@ class _V3PressableState extends State<V3Pressable>
   @override
   void initState() {
     super.initState();
-    if (_forced) pressC.value = 1.0;
+    if (_forced) GlassButton.debugPress.value = 1.0;
   }
 
   @override
   void didUpdateWidget(covariant V3Pressable old) {
     super.didUpdateWidget(old);
     if (_forced) {
-      pressC.value = 1.0;
-    } else if ((!_on || old.forcePressed) && !_down && pressC.value > 0) {
-      pressC.reverse();
+      GlassButton.debugPress.value = 1.0;
+    } else if (old.forcePressed && GlassButton.debugPress.value != null) {
+      GlassButton.debugPress.value = null;
     }
   }
 
   @override
   void dispose() {
-    disposeInteraction();
+    if (_forced) GlassButton.debugPress.value = null;
     super.dispose();
   }
 
@@ -321,51 +428,23 @@ class _V3PressableState extends State<V3Pressable>
     if (!_on || _down == v) return;
     if (v) HapticFeedback.selectionClick();
     setState(() => _down = v);
-    if (!_forced) setPressed(v);
   }
 
   @override
   Widget build(BuildContext context) {
     final pressed = _down || _forced;
-    // ديكورات الزجاج اللي بتتبني مباشرة جوه الـbuilder بتلتقط الضغط من هنا،
-    // والباقي (بلاطات، صفوف) بياخده من GlassPressScope.
-    final prev = V3ClaudeDeco.activeLive;
-    V3ClaudeDeco.activeLive = press;
-    final Widget built;
-    try {
-      built = widget.builder(pressed);
-    } finally {
-      V3ClaudeDeco.activeLive = prev;
-    }
-    return GlassPressScope(
-      press: press,
-      fine: fine,
-      child: Listener(
-        onPointerDown: (e) => fine = e.kind == PointerDeviceKind.mouse,
-        child: MouseRegion(
-          onEnter: (_) {
-            fine = true;
-            setHover(true);
-          },
-          onExit: (_) => setHover(false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: _on ? (_) => _set(true) : null,
-            onTapUp: _on ? (_) => _set(false) : null,
-            onTapCancel: _on ? () => _set(false) : null,
-            onTap: widget.onTap,
-            onLongPress: widget.onLongPress,
-            child: AnimatedBuilder(
-              animation: Listenable.merge([press, hover]),
-              child: built,
-              builder: (context, child) => Transform(
-                alignment: Alignment.center,
-                transform: tilt(press.value, hover.value),
-                child: child,
-              ),
-            ),
-          ),
-        ),
+    // كل عنصر بيلفّه V3Pressable بقى سطحه GlassButton بنفس الإيفيكت.
+    return v3GlassButton(
+      onTap: _on ? widget.onTap : null,
+      radius: widget.radius,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _on ? (_) => _set(true) : null,
+        onTapUp: _on ? (_) => _set(false) : null,
+        onTapCancel: _on ? () => _set(false) : null,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        child: widget.builder(pressed),
       ),
     );
   }
@@ -376,12 +455,11 @@ class V3Chip extends StatelessWidget {
   final bool audio;
   const V3Chip(this.text, {super.key, this.audio = false});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => v3GlassButton(
+        onTap: null,
+        radius: 20,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: V3.cyan.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(20),
-        ),
+        interactive: false,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (audio) ...[
             const Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
@@ -443,28 +521,18 @@ class V3ClaudeButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => NxPressSurface(
-        label: label,
-        em: em,
+  Widget build(BuildContext context) => v3GlassButton(
         onTap: onTap,
-        selected: on,
-        mode: NxGlassMode.multiply,
-        gloss: NxGloss.full,
-        glossOnLabel: true,
-        glossAlpha: 0.0,
-        rimTopWeight: 1.0,
-        radius: radius,
+        radius: radius ?? 20,
+        padding: child == null
+            ? (padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 6))
+            : EdgeInsets.zero,
         child: child ??
-            (padding == null
-                ? null
-                : Padding(
-                    padding: padding!,
-                    child: Text(label,
-                        textDirection: TextDirection.rtl,
-                        maxLines: 1,
-                        style: V3.ui(em, on ? FontWeight.w700 : FontWeight.w600,
-                            on ? V3.cyan : V3.ink2)),
-                  )),
+            Text(label,
+                textDirection: TextDirection.rtl,
+                maxLines: 1,
+                style: V3.ui(em, on ? FontWeight.w700 : FontWeight.w600,
+                    on ? V3.cyan : V3.ink2)),
       );
 }
 
@@ -494,102 +562,13 @@ class V3GlassPanel extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    final inner = ClipRRect(
-      borderRadius: r,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: r,
-            gradient: const LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [
-                Color(0x0DFFFFFF),
-                Color(0x33FFFFFF),
-                Color(0x0DFFFFFF),
-              ],
-              stops: [0.0, 0.5, 1.0],
-            ),
-            border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22), width: 1),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8)),
-            ],
-          ),
-          child: Stack(children: [
-            Padding(padding: padding ?? EdgeInsets.zero, child: child),
-            // لمعة الحد العلوي.
-            Positioned(
-              top: 0,
-              left: radius * 0.5,
-              right: radius * 0.5,
-              child: IgnorePointer(
-                child: Container(
-                  height: 1.3,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.white.withValues(alpha: 0.0),
-                      Colors.white.withValues(alpha: 0.55),
-                      Colors.white.withValues(alpha: 0.0),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-            // وهج أبيض من جوه على الحد السفلي (inset في المرجع).
-            Positioned(
-              bottom: 0,
-              left: radius * 0.5,
-              right: radius * 0.5,
-              child: IgnorePointer(
-                child: Container(
-                  height: 1.6,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.white.withValues(alpha: 0.0),
-                      Colors.white.withValues(alpha: 0.30),
-                      Colors.white.withValues(alpha: 0.0),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-            // لمعة قطرية (mix-blend screen في المرجع).
-            Positioned.fill(
-              child: IgnorePointer(
-                child: ClipRRect(
-                  borderRadius: r,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: const Alignment(-1.0, -1.0),
-                        end: const Alignment(0.35, 0.25),
-                        colors: [
-                          Colors.white.withValues(alpha: 0.0),
-                          Colors.white.withValues(alpha: 0.10),
-                          Colors.white.withValues(alpha: 0.0),
-                        ],
-                        stops: const [0.35, 0.5, 0.62],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
-    if (onTap == null) return inner;
-    return GestureDetector(
-        behavior: HitTestBehavior.opaque, onTap: onTap, child: inner);
-  }
+  Widget build(BuildContext context) => v3GlassButton(
+        onTap: onTap,
+        radius: radius,
+        padding: padding ?? EdgeInsets.zero,
+        interactive: false,
+        child: child,
+      );
 }
 
 class V3ClaudeDeco extends BoxDecoration {
@@ -729,31 +708,9 @@ class _V3GlossPainter extends BoxPainter {
       inner.paint(canvas, offset, configuration);
       return;
     }
-    final br = deco.borderRadius?.resolve(configuration.textDirection) ??
-        BorderRadius.zero;
-    final rect = offset & size;
-    final rrect = br.toRRect(rect);
-    final e = deco.em;
-    // مادة الزجاج: للعناصر الصغيرة (≤٣٫٢em)، ولأي عنصر تفاعلي بأي حجم.
-    // الأسطح الكبيرة الساكنة بتفضل على المادة القديمة عشان التباين.
-    final small = rect.height <= 3.2 * e;
-    final live = deco.live;
-    if (!(deco.css && (small || live != null))) {
-      inner.paint(canvas, offset, configuration);
-      _legacy(canvas, rect, rrect, size);
-      return;
-    }
-    final p = live?.value ?? deco.press;
-    final sel = deco.on ? 1.0 : 0.0;
-    if (deco.layer != V3GlossLayer.rim) {
-      if (small) GlassPaint.shadowRing(canvas, rect, null, e, p, deco.hover);
-      GlassPaint.outer(canvas, rrect, e, p, deco.hover);
-    }
-    if (deco.layer == V3GlossLayer.shadow) return;
-    GlassPaint.body(canvas, rrect, e, p, deco.hover, sel);
-    GlassPaint.rim(
-        canvas, rrect, e, GlassTokens.rimAngle(p, deco.hover, deco.fine), sel);
-    GlassPaint.sheen(canvas, rrect, e, p, deco.hover, deco.fine);
+    // المادة القديمة اتستبدلت كلها بـ GlassButton؛ الديكور بيرسم التعبئة
+    // الأساسية بس من غير أي طبقة زجاج تانية.
+    inner.paint(canvas, offset, configuration);
   }
 
   /// المادة القديمة: حلقة داخلية بيضا بتخفت لتحت + قوس لمعة فوق.
@@ -894,34 +851,23 @@ class V3StyleButton extends StatelessWidget {
   Widget build(BuildContext context) => V3Pressable(
         radius: 14,
         onTap: onTap,
-        builder: (pressed) => Container(
+        builder: (pressed) => SizedBox(
           height: V3.h(46),
           width: double.infinity,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: on
-                ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
-                : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
-            border: Border.all(
-              color: on
-                  ? V3.cyan.withValues(alpha: 0.9)
-                  : Colors.white.withValues(alpha: 0.10),
-              width: on ? 1.4 : 1,
-            ),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: fontFamily,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: on ? V3.cyan : V3.ink,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: fontFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: on ? V3.cyan : V3.ink,
+                  ),
                 ),
               ),
             ),
@@ -1056,14 +1002,6 @@ class V3Claude extends StatelessWidget {
       builder: (pressed) => Container(
         height: height,
         padding: padding,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(height / 2),
-          color: on
-              ? V3.cyan.withValues(alpha: 0.12)
-              : pressed
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.transparent,
-        ),
           child: Row(
             mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1122,24 +1060,14 @@ class V3Glass extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    const em = 14.0;
-    final sigma = GlassTokens.blurSigma(em, 0);
-    var deco = V3Claude.shell(radius: radius, on: on, pressed: pressed);
-    final scope = GlassPressScope.maybeOf(context);
-    if (deco is V3ClaudeDeco && deco.live == null && scope != null) {
-      deco = deco.copyGlass(live: scope.press, fine: scope.fine);
-    }
-    return Container(
-      height: height,
-      width: width,
-      margin: margin,
-      alignment: alignment,
-      decoration: deco,
-      padding: padding,
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => v3GlassButton(
+        onTap: null,
+        radius: radius,
+        padding: padding ?? EdgeInsets.zero,
+        minHeight: height ?? 0,
+        interactive: false,
+        child: SizedBox(width: width, child: child),
+      );
 }
 
 /// دايرة كلود: نفس التعبئة والحافة، للأيقونة لوحدها (تشغيل/سهم/قفل).
@@ -1151,17 +1079,13 @@ class V3ClaudeRound extends StatelessWidget {
   const V3ClaudeRound(this.icon, {super.key, this.size = 40, this.on = false, this.onTap});
   @override
   Widget build(BuildContext context) => V3Pressable(
+        radius: size / 2,
         onTap: onTap,
-        builder: (pressed) => V3Claude.frosted(
-          radius: size / 2,
-          on: on,
-          pressed: pressed,
-          child: SizedBox(
-            width: V3.h(size),
-            height: V3.h(size),
-            child: Icon(icon,
-                size: V3.h(size) * 0.46, color: on ? V3.cyan : V3.ink),
-          ),
+        builder: (pressed) => SizedBox(
+          width: V3.h(size),
+          height: V3.h(size),
+          child: Icon(icon,
+              size: V3.h(size) * 0.46, color: on ? V3.cyan : V3.ink),
         ),
       );
 }
@@ -1173,10 +1097,12 @@ class V3ClaudeChip extends StatelessWidget {
   final bool on;
   const V3ClaudeChip(this.text, {super.key, this.icon, this.on = false});
   @override
-  Widget build(BuildContext context) => V3GlassBox(
+  Widget build(BuildContext context) => v3GlassButton(
+        onTap: null,
+        radius: 20,
         padding:
             EdgeInsets.symmetric(horizontal: V3.h(12), vertical: V3.h(4)),
-        decoration: V3Claude.shell(radius: 20, on: on),
+        interactive: false,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
             Icon(icon, size: V3.h(12), color: on ? V3.cyan : V3.ink2),
@@ -1203,12 +1129,9 @@ class V3ClaudeSeg extends StatelessWidget {
               Expanded(
                 child: V3Pressable(
                   onTap: onPick == null ? null : () => onPick!(i),
-                  builder: (pressed) => Container(
+                  builder: (pressed) => SizedBox(
                     height: V3.h(34),
-                    alignment: Alignment.center,
-                    decoration: i == active
-                        ? V3Claude.shell(radius: 18, on: true, pressed: pressed)
-                        : null,
+                    width: double.infinity,
                     // الليبل الطويل (زي «الأسفار القانونية الثانية») بيصغّر
                     // بدل ما يتقطع في سيجمنت من تلاتة.
                     child: FittedBox(
@@ -1268,9 +1191,12 @@ class V3Nav extends StatelessWidget {
       padding: EdgeInsets.only(bottom: navInset + 4),
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-      child: _PureGlass(
+      child: v3GlassButton(
+        onTap: null,
         radius: 26,
-        height: V3.h(80),
+        minHeight: V3.h(80),
+        interactive: false,
+        semanticLabel: 'شريط التنقل',
         child: Stack(children: [
         // سبوت لايت: نور بينزل من فوق على التاب النشط وبيتلاشى عند الليبل،
         // من غير أي إطار أو صندوق حوالين التاب (ماركو ٢٠/١٢).
@@ -1355,18 +1281,9 @@ class V3Nav extends StatelessWidget {
           children: [
             for (var i = 0; i < _items.length; i++)
               Expanded(
-                child: GlassSurface(
-                  overlay: true,
-                  quiet: true,
-                  expand: true,
-                  inset: false,
-                  em: 12,
+                child: v3GlassButton(
                   radius: 20,
-                  // مفيش أي إطار أو تعبئة للتاب النشط: البار ليه حافة واحدة
-                  // بس، والاختيار بيتعرف من الشرطة السماوية فوق (ماركو ٢٠/١٢:
-                  // «سبوت من جوه زر» و«خليها تبان لاين»).
-                  selected: false,
-                  selectedTint: Colors.white,
+                  blur: false, // البار عمل بلور بالفعل
                   semanticLabel: _items[i].$2,
                   onTap: onPick == null ? null : () => onPick!(i),
                   child: Column(
@@ -1441,14 +1358,10 @@ class V3PillHead extends StatelessWidget {
     );
   }
 
-  Widget _body(bool pressed) => V3GlassBox(
-        // الحبة أكبر شوية ومساحة اللمس أوضح (ماركو ٢٢/١٢).
-        // من غير سطر تحتي بتصغر فعلاً: حشو رأسي 6 مش 10 (ماركو ٢٣/١٢).
+  Widget _body(bool pressed) => Padding(
         padding: sub == null
             ? EdgeInsets.fromLTRB(V3.h(14), V3.h(6), V3.h(14), V3.h(6))
             : EdgeInsets.fromLTRB(V3.h(16), V3.h(10), V3.h(16), V3.h(10)),
-        // مفيش زجاج خلاص في التطبيق غير زرار كلود الحقيقي (ماركو ٢١/١٢).
-        decoration: V3Claude.shell(radius: 24, pressed: pressed),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             // 15pt مش 13.5: «صلوات» كانت بتتقري «ملوات» في الحجم الصغير.
@@ -1543,16 +1456,19 @@ class V3HomeGlass extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => GlassSurface(
-        label: label,
-        icon: icon,
+  Widget build(BuildContext context) => v3GlassButton(
         onTap: onTap,
         radius: radius,
         em: em,
-        overlay: overlay,
-        inset: !overlay,
-        topAlpha: kHomeGlassTop,
-        child: child,
+        child: child ??
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              if (icon != null) ...[
+                Icon(icon, size: em, color: V3.cyan),
+                if (label != null) const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(label!, style: V3.ui(em, FontWeight.w600, V3.ink)),
+            ]),
       );
 }
 
@@ -1642,29 +1558,29 @@ class V3HomeTopBar extends StatelessWidget {
                             child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  // الجرس مش زرار، فمساحته بالعرض على قد
-                                  // الأيقونة — عشان سطر الاسم والتاريخ ياخد
-                                  // عرضه كامل في النص (ماركو ٢٣/١٢).
-                                  const SizedBox(
-                                    width: 28,
-                                    height: HomeTokens.touch,
-                                    child: Icon(
-                                        Icons.notifications_none_rounded,
-                                        size: HomeTokens.headerIcon,
-                                        color: V3.cyan),
+                                  v3GlassButton(
+                                    onTap: () {},
+                                    radius: 20,
+                                    minHeight: 40,
+                                    semanticLabel: 'الإشعارات',
+                                    child: const SizedBox.square(
+                                      dimension: 32,
+                                      child: Icon(
+                                          Icons.notifications_none_rounded,
+                                          size: 20,
+                                          color: V3.cyan),
+                                    ),
                                   ),
-                                  Semantics(
-                                    button: true,
-                                    label: 'بحث',
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: onSearch,
-                                      child: const SizedBox.square(
-                                        dimension: HomeTokens.touch,
-                                        child: Icon(Icons.search_rounded,
-                                            size: HomeTokens.headerIcon,
-                                            color: V3.cyan),
-                                      ),
+                                  const SizedBox(width: 4),
+                                  v3GlassButton(
+                                    onTap: onSearch,
+                                    radius: 20,
+                                    minHeight: 40,
+                                    semanticLabel: 'بحث',
+                                    child: const SizedBox.square(
+                                      dimension: 32,
+                                      child: Icon(Icons.search_rounded,
+                                          size: 20, color: V3.cyan),
                                     ),
                                   ),
                                 ]),
@@ -2237,12 +2153,11 @@ class V3IconBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return V3Pressable(
+      radius: 12,
       onTap: onTap,
-      builder: (p) => V3GlassBox(
+      builder: (p) => SizedBox(
         width: raw ? box : V3.h(box),
         height: raw ? box : V3.h(box),
-        alignment: Alignment.center,
-        decoration: V3Claude.shell(radius: 12, pressed: p),
         // أيقونات الشريط العلوي بلون التطبيق اللبني، مش أبيض باهت
         // (ماركو ٢١/١٢).
         child: Icon(icon,
@@ -2268,14 +2183,6 @@ class V3Switch extends StatelessWidget {
         width: V3.h(46),
         height: V3.h(26),
         padding: const EdgeInsets.all(3),
-        // مسار مسطح: سماوي لما شغال، رمادي خفيف لما مقفول — من غير زجاج
-        // ولا لمعة (ماركو ٢١/١٢).
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13),
-          color: on
-              ? V3.cyan.withValues(alpha: p ? 0.85 : 0.75)
-              : Colors.white.withValues(alpha: p ? 0.24 : 0.16),
-        ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
@@ -2397,43 +2304,16 @@ class V3GlassBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var d = decoration;
-    final scope = GlassPressScope.maybeOf(context);
-    if (d is V3ClaudeDeco && d.live == null && scope != null) {
-      d = d.copyGlass(live: scope.press, fine: scope.fine);
-    }
-    final br = d is BoxDecoration ? d.borderRadius : null;
-    final radius = br is BorderRadius ? br : BorderRadius.circular(18);
     final body = padding == null
         ? (child ?? const SizedBox.shrink())
         : Padding(padding: padding!, child: child ?? const SizedBox.shrink());
-    final Widget inner;
-    if (d is V3ClaudeDeco && d.live != null && d.css) {
-      // عنصر تفاعلي: الظل تحت المحتوى، والجسم والحافة واللمعة فوقه، عشان
-      // الصورة (كارت كتاب/إصحاح) ماتغطّيش الحافة.
-      inner = DecoratedBox(
-        decoration: d.copyGlass(layer: V3GlossLayer.shadow),
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: d.copyGlass(layer: V3GlossLayer.rim),
-          child: body,
-        ),
-      );
-    } else {
-      inner = DecoratedBox(decoration: d ?? const BoxDecoration(), child: body);
-    }
     return Container(
       height: height,
       width: width,
       margin: margin,
       alignment: alignment,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 2.2, sigmaY: 2.2),
-          child: inner,
-        ),
-      ),
+      decoration: decoration,
+      child: body,
     );
   }
 }

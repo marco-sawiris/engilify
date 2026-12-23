@@ -25,7 +25,7 @@ import 'package:engilify/content/local_content.dart';
 import 'package:engilify/content/liturgy_content.dart';
 import 'package:engilify/newui/v3/search_page_v3.dart';
 import 'package:engilify/newui/v3/home_glass.dart';
-import 'package:engilify/newui/v3/v3.dart';
+import 'package:engilify/newui/v3/v3.dart' hide HomeGlass;
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/options_sheet_v3.dart';
 import 'package:engilify/newui/v3/font_sheet_v3.dart' show showV3FontSheet;
