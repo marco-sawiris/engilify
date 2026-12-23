@@ -104,6 +104,9 @@ class HomeGlass extends StatelessWidget {
 /// نفس الحافة الكونيك، نفس اللمعة، نفس الظل، نفس البلور، نفس الهوفر والميل.
 const double kV3GlassEm = 14.0;
 
+/// سطوع الحافة الرفيعة في أزرار شاشة الأسفار: نص لمعة الملف (ماركو ٢٣/١٢).
+const double kV3BooksRim = 0.5;
+
 /// تعبئة أغمق لأزرار الزجاج في شاشة الأسفار (ماركو ٢٣/١٢) — نفس تدرّج الملف
 /// بس الأبيض أوطى، فالزر يبان أغمق من غير لمعة.
 const List<Color> kV3BooksFill = [
@@ -126,6 +129,7 @@ Widget v3GlassButton({
   double em = kV3GlassEm,
   bool glossAbove = false,
   List<Color>? fillColors,
+  double rimAlpha = 1.0,
   bool shine = true,
   double pressTiltDeg = 25.0,
   double pressScale = 1.0,
@@ -141,6 +145,7 @@ Widget v3GlassButton({
       blur: blur,
       glossAbove: glossAbove,
       fillColors: fillColors,
+      rimAlpha: rimAlpha,
       shine: shine,
       pressTiltDeg: pressTiltDeg,
       pressScale: pressScale,
@@ -1169,6 +1174,7 @@ class V3ClaudeSeg extends StatelessWidget {
                 interactive: onPick != null,
                 shine: false,
                 fillColors: kV3BooksFill,
+                rimAlpha: kV3BooksRim,
                 pressTiltDeg: 8,
                 pressScale: 0.94,
                 child: SizedBox(
@@ -2239,6 +2245,7 @@ class V3IconBtn extends StatelessWidget {
         interactive: onTap != null,
         shine: false,
         fillColors: kV3BooksFill,
+        rimAlpha: kV3BooksRim,
         pressTiltDeg: 8,
         pressScale: 0.94,
         child: child,

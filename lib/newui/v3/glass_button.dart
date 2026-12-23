@@ -28,6 +28,7 @@ class GlassButton extends StatefulWidget {
     this.padding,
     this.minHeight = 0,
     this.fillColors,
+    this.rimAlpha = 1.0,
     this.glossAbove = false,
     this.shine = true,
     this.pressTiltDeg = 25.0,
@@ -68,6 +69,10 @@ class GlassButton extends StatefulWidget {
 
   /// تدرّج التعبئة. null = أبيض ٠٫٠٥ / ٠٫٢ / ٠٫٠٥ زي الملف.
   final List<Color>? fillColors;
+
+  /// سطوع الحافة الرفيعة: ١ = زي الملف، ٠٫٥ = نص اللمعة (ماركو ٢٣/١٢).
+  /// التعبئة واللمعة مش متأثرين.
+  final double rimAlpha;
 
   /// الزجاج فوق المحتوى بدل تحته: الحافة واللمعة والظل بيتورسوا فوق الصورة
   /// من غير تعبئة (التعبئة كانت هتغسل الصورة) — للكروت اللي صورتها بتملا
@@ -182,6 +187,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
               press: p,
               radius: widget.radius,
               fillColors: widget.fillColors,
+              rimAlpha: widget.rimAlpha,
               glossAbove: widget.glossAbove,
               shine: widget.shine,
             ),
@@ -292,6 +298,7 @@ class _GlassPainter extends CustomPainter {
     required this.press,
     this.radius,
     this.fillColors,
+    this.rimAlpha = 1.0,
     this.glossAbove = false,
     this.shine = true,
   });
@@ -301,6 +308,7 @@ class _GlassPainter extends CustomPainter {
   final double press;
   final double? radius;
   final List<Color>? fillColors;
+  final double rimAlpha;
   final bool glossAbove;
   final bool shine;
 
@@ -552,7 +560,7 @@ class _GlassPainter extends CustomPainter {
       start + 2 * math.pi,
     );
 
-    canvas.drawPath(ringPath, Paint()..color = _white(0.5));
+    canvas.drawPath(ringPath, Paint()..color = _white(0.5 * rimAlpha));
     canvas.drawPath(ringPath, Paint()..shader = conic);
 
     // box-shadow: inset 0 0 0 calc(var(--border-width)/2) rgba(255,255,255,.5)
@@ -561,7 +569,7 @@ class _GlassPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = bw / 2
-        ..color = _white(0.5),
+        ..color = _white(0.5 * rimAlpha),
     );
   }
 
@@ -610,6 +618,7 @@ class _GlassPainter extends CustomPainter {
       old.press != press ||
       old.radius != radius ||
       old.fillColors != fillColors ||
+      old.rimAlpha != rimAlpha ||
       old.glossAbove != glossAbove ||
       old.shine != shine;
 }
