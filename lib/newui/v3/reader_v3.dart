@@ -451,39 +451,21 @@ class V3Reader extends StatelessWidget {
                                 V3.h(18), V3.h(0), V3.h(18), V3.h(0)),
                             child: _verseArea(context),
                           )
-                        : _AutoCenterList(
-                            controller: controller,
-                            activeVerse: activeVerse,
+                        : _CleanBottom(
                             keys: verseKeys,
-                            bottomPad: voices.length > 1 ? 132 : 96,
-                            children: [_verseArea(context)],
+                            gap: _bottomGap,
+                            // مع خلفية صورة مفيش ستارة بلون الأرضية.
+                            mask: !transparentBg,
+                            child: _AutoCenterList(
+                              controller: controller,
+                              activeVerse: activeVerse,
+                              keys: verseKeys,
+                              bottomPad: voices.length > 1 ? 132 : 96,
+                              children: [_verseArea(context)],
+                            ),
                           ),
                   ),
                 ),
-                // تلاشي رفيع عند حد منطقة القراية تحت: آخر سطر بيدخل تحت
-                // البانل بتلاشي مش بقصّة حادة (ماركو ٢٣/١٢). مع خلفية صورة
-                // مفيش تلاشي لأن الأرضية مش لون واحد.
-                if (!transparentBg)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: V3.h(30),
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              V3.ground.withValues(alpha: 0.0),
-                              V3.ground,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 // بار واحد ثابت فوق مساحة القراية: الأدوات الخمسة + أرقام
                 // الأصحاح في بار واحد، والنص بيسكرول تحته والزجاج بيبلّره
                 // (ماركو ٢٢/١٢: «دول كلهم خليهم في بار وخليه ثابت»).
@@ -647,6 +629,10 @@ class V3Reader extends StatelessWidget {
   /// بار لوحدة»): بار الهيدر فوق، وبار الأدوات، وبار أرقام الأصحاح — كل واحد
   /// بزجاجه وحوافه، وبينهم مسافة. مفيش بار واحد بيشيل السطور كلها.
   double get _barH => V3.h(84);
+
+  /// مسافة الأمان تحت النص قبل بانل الصوت — نفس المستوى سواء البانل
+  /// مفتوح أو مطوي (ماركو ٢٣/١٢: «نفس الجاب … عشان نريح العين»).
+  double get _bottomGap => V3.h(56);
 
   /// بار زجاج مستقل بحواف — السطر بيقعد فيه لوحده.
   Widget _bar({required Widget child, EdgeInsets? padding}) => ClipRRect(
@@ -1182,7 +1168,7 @@ class V3Reader extends StatelessWidget {
     return Container(
       // مساحة أمان فوق أول سطر وتحت آخر سطر (ماركو ٢٣/١٢: «عايز جاب
       // أمان مش كل حاجة لازقة كظه في بعض»).
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: transparentBg
           ? const BoxDecoration(color: Color(0x08FFFFFF))
           : null,
@@ -1398,4 +1384,134 @@ List<List<int>> v3Paragraphs(List<String> verses) {
   }
   if (cur.isNotEmpty) out.add(cur);
   return out.isEmpty ? [<int>[]] : out;
+}
+
+/// مساحة القراية العادية: النص بيتقص عند حد سطر كامل، مش في نص سطر
+/// (ماركو ٢٣/١٢: «خلي اخر حاجة تتعرض الكلمة اللي فوق»). بنقيس آخر سطر
+/// كامل من الـrender الحقيقي (RenderEditable) وبنحط ستارة بلون الأرضية
+/// على الجزء اللي فاضل من السطر المقطوع، فآخر حاجة بتتعرض دايمًا سطر
+/// كامل، وتحته مسافة ثابتة [gap] قبل بانل الصوت — نفس المستوى سواء
+/// البانل مفتوح أو مطوي.
+class _CleanBottom extends StatefulWidget {
+  final Widget child;
+  final Map<int, GlobalKey> keys;
+  final double gap;
+  final bool mask;
+  const _CleanBottom({
+    required this.child,
+    required this.keys,
+    required this.gap,
+    required this.mask,
+  });
+
+  @override
+  State<_CleanBottom> createState() => _CleanBottomState();
+}
+
+class _CleanBottomState extends State<_CleanBottom> {
+  final GlobalKey _viewportKey = GlobalKey();
+  double _maskH = 0;
+  bool _queued = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _queue();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CleanBottom old) {
+    super.didUpdateWidget(old);
+    _queue();
+  }
+
+  void _queue() {
+    if (_queued) return;
+    _queued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _queued = false;
+      _measure();
+    });
+  }
+
+  static RenderEditable? _editableIn(RenderObject root) {
+    RenderEditable? found;
+    void visit(RenderObject o) {
+      if (found != null) return;
+      if (o is RenderEditable) {
+        found = o;
+        return;
+      }
+      o.visitChildren(visit);
+    }
+
+    visit(root);
+    return found;
+  }
+
+  void _measure() {
+    if (!mounted || !widget.mask) return;
+    final box = _viewportKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+    var lastFull = double.negativeInfinity;
+    for (final k in widget.keys.values) {
+      final vb = k.currentContext?.findRenderObject();
+      if (vb is! RenderBox || !vb.hasSize) continue;
+      final vTop = vb.localToGlobal(Offset.zero).dy;
+      final vBottom = vTop + vb.size.height;
+      if (vBottom < top || vTop > bottom) continue;
+      final ed = _editableIn(vb);
+      if (ed == null) continue;
+      final plain = ed.text?.toPlainText() ?? '';
+      if (plain.isEmpty) continue;
+      // حدود السطور = صندوق السطر (مش حدود الحبر): صناديق السطر مش
+      // متداخلة، فحدها بيقطع بين سطر وسطر من غير ما يقطع حرف. علامات
+      // التشكيل فوق الحروف بتطلع فوق صندوق سطرها، فالستارة بتبدأ من حد
+      // الصندوق وبتغطيها.
+      final lh = ed.preferredLineHeight;
+      final lines = ed
+          .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: plain.length))
+          .length;
+      final textTop = ed.localToGlobal(Offset.zero).dy;
+      for (var i = 1; i <= lines; i++) {
+        final lineBottom = textTop + i * lh;
+        if (lineBottom <= bottom + 0.5 && lineBottom > lastFull) {
+          lastFull = lineBottom;
+        }
+      }
+    }
+    final h = lastFull.isFinite ? (bottom - lastFull).clamp(0.0, 400.0) : 0.0;
+    if ((h - _maskH).abs() > 0.5) setState(() => _maskH = h);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(children: [
+      Positioned.fill(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: widget.gap),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (_) {
+              _queue();
+              return false;
+            },
+            child: KeyedSubtree(key: _viewportKey, child: widget.child),
+          ),
+        ),
+      ),
+      if (widget.mask && _maskH > 0.5)
+        Positioned(
+          left: 0,
+          right: 0,
+          // ٤ تحت حد مساحة القراية كمان: طرف السطر اللي بيتقص عند الحد
+          // نفسه مايبانش كخط رفيع (ماركو ٢٣/١٢).
+          bottom: widget.gap - 4,
+          height: _maskH + 4,
+          child: IgnorePointer(child: ColoredBox(color: V3.ground)),
+        ),
+    ]);
+  }
 }

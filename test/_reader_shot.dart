@@ -19,7 +19,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shoot(WidgetTester t, String name,
-      {String? tap, bool scroll = false}) async {
+      {String? tap, bool scroll = false, bool collapsed = false}) async {
     FlutterError.onError = (d) {
       // ignore: avoid_print
       print('WIDGET-ERROR $name: ${d.exception}');
@@ -54,6 +54,13 @@ void main() {
         await t.pump(const Duration(milliseconds: 90));
       }
     }
+    if (collapsed) {
+      await t.tap(find.byKey(const ValueKey('player_collapse')),
+          warnIfMissed: false);
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 90));
+      }
+    }
     if (tap != null) {
       final f = find.byType(V3PillHead);
       if (f.evaluate().length > 1) {
@@ -85,4 +92,6 @@ void main() {
   testWidgets('rd-scrolled', (t) async => shoot(t, 'rd-scrolled', scroll: true));
   testWidgets('rd-chapters', (t) async =>
       shoot(t, 'rd-chapters', tap: 'الأصحاح'));
+  testWidgets('rd-collapsed',
+      (t) async => shoot(t, 'rd-collapsed', collapsed: true));
 }
