@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../agpeya_player.dart';
 import 'agpeya_read_v3.dart';
+import 'home_glass.dart';
 import 'v3.dart';
 
 /// المشغل الصغير الثابت: شريط رفيع فوق شريط التنقل، بيبان على أي شاشة
@@ -14,7 +15,10 @@ import 'v3.dart';
 /// (صورة/فيديو/لون) بتبان منه زي ما هي على كل الشاشات (ماركو ٢١/١٢:
 /// «عايزهم الاتنين شفافين زي بعض»).
 class V3MiniPlayer extends StatelessWidget {
-  const V3MiniPlayer({super.key});
+  const V3MiniPlayer({super.key, this.home = false});
+
+  /// الرئيسية: سطح زجاجي، نص كامل من غير قص، ومساحة لمس ٤٤.
+  final bool home;
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +54,9 @@ class V3MiniPlayer extends StatelessWidget {
       required VoidCallback onToggle}) {
     final reader = AgpeyaPlayer.instance.readerName;
     final sub = reader.isEmpty ? 'الأجبية' : 'الأجبية · $reader';
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-      decoration: BoxDecoration(
+    final row = Container(
+      margin: home ? null : const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      decoration: home ? null : BoxDecoration(
         color: Colors.transparent,
         border: Border(
           top: BorderSide(
@@ -83,12 +87,12 @@ class V3MiniPlayer extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: home ? null : 1,
+                          overflow: home ? null : TextOverflow.ellipsis,
                           style: V3.ui(12, FontWeight.w700, V3.ink)),
                       Text(sub,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: home ? null : 1,
+                          overflow: home ? null : TextOverflow.ellipsis,
                           style: V3.ui(10, FontWeight.w500, V3.ink3)),
                     ],
                   ),
@@ -97,17 +101,29 @@ class V3MiniPlayer extends StatelessWidget {
             ),
           ),
         ),
-        V3Pressable(
+        Semantics(
+          button: true,
+          label: playing ? 'إيقاف مؤقت' : 'تشغيل',
+          child: V3Pressable(
           onTap: onToggle,
           builder: (pressed) => Padding(
-            padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
+            // ٢٢ أيقونة + ١١ من كل ناحية = ٤٤.
+            padding: home
+                ? const EdgeInsets.all(11)
+                : const EdgeInsets.fromLTRB(6, 8, 12, 8),
             child: Icon(
                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 size: 22,
                 color: pressed ? V3.ink : V3.cyan),
           ),
         ),
+        ),
       ]),
+    );
+    if (!home) return row;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: HomeGlass(radius: HomeTokens.rButton, child: row),
     );
   }
 }

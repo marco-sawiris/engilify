@@ -12,6 +12,7 @@ import '../glass_css.dart';
 import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
 import 'mini_player_v3.dart';
+import 'home_glass.dart';
 
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
 /// وبيتحقّق منها اختبار `version_matches_pubspec` فمستحيل تفضل قديمة.
@@ -1233,7 +1234,14 @@ class V3Nav extends StatelessWidget {
   /// المشغل الصغير فوق البار. بيتقفل في صفحة الأجبية نفسها لأن فيها مشغّل
   /// الصفحة الكامل، وإلا يبقى فيه بارين تحت بعض (ماركو ٢١/١٢).
   final bool showMini;
-  const V3Nav({super.key, this.active = 0, this.onPick, this.showMini = true});
+  final bool home;
+  const V3Nav({
+    super.key,
+    this.active = 0,
+    this.onPick,
+    this.showMini = true,
+    this.home = false,
+  });
 
   // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
   static const _items = <(IconData?, String)>[
@@ -1255,7 +1263,7 @@ class V3Nav extends StatelessWidget {
     final navInset = MediaQuery.viewPaddingOf(context).bottom;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       // المشغل الصغير فوق شريط التنقل: بيبان لوحده لما يكون فيه صوت شغال.
-      if (showMini) const V3MiniPlayer(),
+      if (showMini) V3MiniPlayer(home: home),
       Padding(
       padding: EdgeInsets.only(bottom: navInset + 4),
       child: Container(
@@ -1599,26 +1607,22 @@ class V3HomeTopBar extends StatelessWidget {
                                           h: 1.5)
                                       .copyWith(fontSize: 18)),
                               const Spacer(),
-                              const SizedBox(
-                                width: 28,
-                                height: 44,
-                                child: Center(
-                                  child: Icon(
-                                      Icons.notifications_none_rounded,
-                                      size: 20,
-                                      color: V3.cyan),
-                                ),
+                              const SizedBox.square(
+                                dimension: HomeTokens.touch,
+                                child: Icon(Icons.notifications_none_rounded,
+                                    size: HomeTokens.headerIcon, color: V3.cyan),
                               ),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 30,
-                                height: 44,
-                                child: Center(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: onSearch,
-                                    child: const Icon(Icons.search_rounded,
-                                        size: 20, color: V3.cyan),
+                              Semantics(
+                                button: true,
+                                label: 'بحث',
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: onSearch,
+                                  child: const SizedBox.square(
+                                    dimension: HomeTokens.touch,
+                                    child: Icon(Icons.search_rounded,
+                                        size: HomeTokens.headerIcon,
+                                        color: V3.cyan),
                                   ),
                                 ),
                               ),
@@ -1629,10 +1633,11 @@ class V3HomeTopBar extends StatelessWidget {
                           // مع الأيقونات (ماركو ٢٠/١٢).
                           Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: _PureGlass(
-                              radius: 18,
+                            child: HomeGlass(
+                              radius: HomeTokens.rCard,
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 7),
+                                  horizontal: HomeTokens.s3,
+                                  vertical: HomeTokens.s2),
                               child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -1641,8 +1646,6 @@ class V3HomeTopBar extends StatelessWidget {
                                     const SizedBox(width: 5),
                                     Flexible(
                                       child: Text(isolateDigits(datePill),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
                                           style: V3.ui(13, FontWeight.w600,
                                                   V3.ink)
                                               .copyWith(fontSize: 11)),
@@ -1776,15 +1779,19 @@ class V3Home extends StatelessWidget {
                   // ومش بعيدة).
                   padding: EdgeInsets.fromLTRB(
                       V3.h(18), _kHomeHeaderH + 4, V3.h(18), 10),
-                  child: Column(children: [
-                    const Expanded(child: SizedBox()),
+                  child: LayoutBuilder(
+                    builder: (context, box) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
                     // كارت آية اليوم — زجاج صافي ببلور، مفيش تعبئة تحته.
                     V3Enter(
                       index: 1,
-                      child: _PureGlass(
-                        radius: 18,
-                        padding: EdgeInsets.fromLTRB(
-                            V3.h(12), V3.h(6), V3.h(12), V3.h(6)),
+                      child: HomeGlass(
+                        radius: HomeTokens.rCard,
+                        padding: const EdgeInsets.all(HomeTokens.s2),
                         child: Column(children: [
                           Row(children: [
                             // مفيش شارة «مسموع» على الكارت (ماركو ٢٠/١٢).
@@ -1820,33 +1827,30 @@ class V3Home extends StatelessWidget {
                           // مشاركة / حفظ — نفس وزن الأزرار.
                           Row(children: [
                             Expanded(
-                              child: V3HomeGlass(
+                              child: HomeGlass.button(
                                 label: 'استمع',
                                 icon: Icons.play_arrow_rounded,
-                                radius: 16,
-                                em: 12,
+                                blur: false,
                                 onTap: onListenVerse,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: HomeTokens.s2),
                             Expanded(
-                              child: V3HomeGlass(
+                              child: HomeGlass.button(
                                 label: 'مشاركة',
                                 icon: Icons.ios_share_rounded,
-                                radius: 16,
-                                em: 12,
+                                blur: false,
                                 onTap: onShareVerse,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: HomeTokens.s2),
                             Expanded(
-                              child: V3HomeGlass(
+                              child: HomeGlass.button(
                                 label: verseSaved ? 'محفوظة' : 'حفظ',
                                 icon: verseSaved
                                     ? Icons.bookmark_rounded
                                     : Icons.bookmark_border_rounded,
-                                radius: 16,
-                                em: 12,
+                                blur: false,
                                 onTap: onSaveVerse,
                               ),
                             ),
@@ -1863,9 +1867,8 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 3,
-                      child: V3HomeGlass(
-                        overlay: true,
-                        radius: 18,
+                      child: HomeGlass(
+                        radius: HomeTokens.rCard,
                         onTap: onSection == null ? null : () => onSection!(0),
                         child: _SectionCard(_sections[0], wide: true, pressed: false),
                       ),
@@ -1873,19 +1876,22 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: _kHomeGap),
                     V3Enter(
                       index: 4,
-                      child: Row(children: [
+                      child: IntrinsicHeight(
+                        child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                         for (var c = 1; c <= 2; c++) ...[
                           Expanded(
-                            child: V3HomeGlass(
-                              overlay: true,
-                              radius: 18,
+                            child: HomeGlass(
+                              radius: HomeTokens.rCard,
                               onTap: onSection == null ? null : () => onSection!(c),
                               child: _SectionCard(_sections[c], pressed: false),
                             ),
                           ),
-                          if (c == 1) const SizedBox(width: 10),
+                          if (c == 1) const SizedBox(width: HomeTokens.s3),
                         ],
                       ]),
+                      ),
                     ),
                     // كارت «تابع» بيتعرض بس لما فيه قراءة سابقة فعلية
                     // (ماركو ٢٠/١٢).
@@ -1899,23 +1905,34 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 6,
-                      child: V3HomeGlass(
-                        overlay: true,
-                        radius: 18,
+                      child: HomeGlass(
+                        radius: HomeTokens.rCard,
                         onTap: onContinue,
-                        child: _PureGlass(
-                          radius: 18,
-                          padding: const EdgeInsets.all(12),
-                          child: Row(children: [
-                            V3ClaudeRound(Icons.play_arrow_rounded,
-                                size: 38, onTap: onContinue),
+                        padding: const EdgeInsets.all(HomeTokens.s3),
+                        child: Row(children: [
+                            SizedBox.square(
+                              dimension: HomeTokens.touch,
+                              child: HomeGlass(
+                                radius: HomeTokens.touch / 2,
+                                blur: false,
+                                semanticLabel: 'تابع',
+                                onTap: onContinue,
+                                child: const SizedBox.square(
+                                  dimension: HomeTokens.touch,
+                                  child: Icon(Icons.play_arrow_rounded,
+                                      size: HomeTokens.sectionIcon,
+                                      color: Colors.white),
+                                ),
+                              ),
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(continueTitle,
-                                        style: V3.ui(13.5, FontWeight.w700, V3.ink)),
+                                        style: HomeTokens.text(
+                                            HomeTokens.titleText, FontWeight.w700)),
                                     const SizedBox(height: 6),
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(3),
@@ -1929,15 +1946,18 @@ class V3Home extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(isolateDigits(continueMeta),
-                                        style: V3.ui(10.5, FontWeight.w500, V3.ink)),
+                                        style: HomeTokens.text(
+                                            HomeTokens.captionText, FontWeight.w500)),
                                   ]),
                             ),
                           ]),
-                        ),
                       ),
                     ),
                     ],
                   ],
+                  ),
+                  ),
+                  ),
                   ),
                   ),
                   // البار العلوي ثابت فوق المحتوى (ماركو ٢٠/١٢): البحث والجرس
@@ -1966,7 +1986,7 @@ class V3Home extends StatelessWidget {
                   ),
                 ]),
               ),
-              V3Nav(active: navActive, onPick: onNav),
+              V3Nav(active: navActive, onPick: onNav, home: true),
             ]),
           ),
         ]),
@@ -2124,36 +2144,29 @@ class _SectionCard extends StatelessWidget {
     // التلاتة كروت بنفس الارتفاع ونفس الحشو الرأسي ونفس الخطوط (ماركو ١٩/١٢)،
     // والفرق بس في العرض. في الكارت العريض الشيب بيقعد على الطرف الشمال
     // عشان الصف مايبقاش فاضي من ناحية الشمال.
-    return _PureGlass(
-      radius: 18,
-      height: V3.h(58),
-      padding: EdgeInsets.symmetric(vertical: V3.h(6), horizontal: V3.h(11)),
-      child: Row(children: [
-        _glyph(V3.h(34)),
-        SizedBox(width: V3.h(10)),
-        Expanded(
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Flexible(
-                    child: Text(western(s.$2),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: V3.ui(12.5, FontWeight.w700, V3.ink, h: 1.35)),
-                  ),
-                  // مفيش شارة «مسموع/نصي» جنب الاسم (ماركو ٢٠/١٢).
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: HomeTokens.large),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            vertical: HomeTokens.s2, horizontal: HomeTokens.s3),
+        child: Row(children: [
+          _glyph(HomeTokens.sectionIcon),
+          const SizedBox(width: HomeTokens.s2),
+          Expanded(
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(western(s.$2),
+                      style: HomeTokens.text(
+                          HomeTokens.titleText, FontWeight.w700)),
+                  Text(western(s.$3),
+                      style: HomeTokens.text(
+                          HomeTokens.captionText, FontWeight.w500)),
                 ]),
-                const SizedBox(height: 2),
-                Text(western(s.$3),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: V3.ui(9.5, FontWeight.w500, V3.ink, h: 1.3)),
-              ]),
-        ),
-      ]),
+          ),
+        ]),
+      ),
     );
   }
 }

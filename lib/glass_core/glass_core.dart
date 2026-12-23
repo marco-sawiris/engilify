@@ -210,6 +210,7 @@ class GlassPaint {
     double h,
     double sel, {
     Color tint = GlassTokens.cyan,
+    List<Color>? fill,
   }) {
     final rect = rr.outerRect;
     c.save();
@@ -220,7 +221,7 @@ class GlassPaint {
         ..shader = _cssLinear(
           rect,
           -75,
-          const [
+          fill ?? const [
             // تعبئة المرجع ٠٫٠٥/٠٫٢ مش باينة على خلفية كحلي غامقة،
             // فبقت أوضح شوية بنفس التدرّج (ماركو ٢٢/١٢).
             Color.fromRGBO(255, 255, 255, 0.10),

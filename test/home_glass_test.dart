@@ -1,0 +1,114 @@
+import 'package:engilify/newui/v3/home_glass.dart';
+import 'package:engilify/newui/v3/v3.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _host(Widget child) => MaterialApp(
+  home: Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(body: Center(child: child)),
+  ),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final n in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
+      m.setMockMethodCallHandler(MethodChannel(n), (_) async => null);
+    }
+  });
+
+  test('tokens: شفافية، ونص أكبر من الأيقونة', () {
+    for (final c in HomeTokens.tint) {
+      expect(c.a, lessThan(0.15));
+    }
+    expect(HomeTokens.buttonIcon, lessThan(HomeTokens.buttonText));
+    expect(HomeTokens.sectionIcon, lessThan(HomeTokens.titleText));
+  });
+
+  testWidgets('زر: ٤٨ ارتفاع، بلور، ضغط بيغيّر الشكل، والـcallback شغال', (
+    t,
+  ) async {
+    var taps = 0;
+    await t.pumpWidget(
+      _host(
+        SizedBox(
+          width: 120,
+          child: HomeGlass.button(
+            label: 'استمع',
+            icon: Icons.play_arrow_rounded,
+            onTap: () => taps++,
+          ),
+        ),
+      ),
+    );
+    final button = find.byType(HomeGlass);
+    expect(t.getSize(button).height, HomeTokens.standard);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+
+    Matrix4 matrix() => t
+        .widget<Transform>(
+          find.descendant(of: button, matching: find.byType(Transform)).first,
+        )
+        .transform
+        .clone();
+    final rest = matrix();
+    final g = await t.startGesture(t.getCenter(button));
+    await t.pump(const Duration(milliseconds: 150));
+    await t.pump(const Duration(milliseconds: 250));
+    expect(matrix(), isNot(rest));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(taps, 1);
+  });
+
+  for (final width in [320.0, 360.0, 430.0]) {
+    testWidgets('الرئيسية $width: صف الآية، نص كامل، والأفعال', (t) async {
+      t.view.physicalSize = Size(width, 720);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final calls = <String>[];
+      const long = 'إنجيل يوحنا الإنجيلي البشير — الأصحاح الحادي والعشرون';
+      await t.pumpWidget(
+        MaterialApp(
+          home: V3Home(
+            continueTitle: long,
+            onSearch: () => calls.add('search'),
+            onListenVerse: () => calls.add('listen'),
+            onShareVerse: () => calls.add('share'),
+            onSaveVerse: () => calls.add('save'),
+            onSection: (i) => calls.add('s$i'),
+            onContinue: () => calls.add('continue'),
+          ),
+        ),
+      );
+      await t.pumpAndSettle(const Duration(seconds: 1));
+      expect(t.takeException(), isNull);
+
+      final y = [
+        for (final l in ['استمع', 'مشاركة', 'حفظ'])
+          t.getCenter(find.text(l)).dy,
+      ];
+      expect(y.toSet().length, 1);
+      for (final s in [long, 'صلوات السواعي', 'الكتاب المقدس']) {
+        final w = t.widget<Text>(find.text(s).first);
+        expect(w.overflow, isNot(TextOverflow.ellipsis));
+      }
+
+      Future<void> tap(Finder f) async {
+        await t.ensureVisible(f);
+        await t.pumpAndSettle();
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      await tap(find.byIcon(Icons.search_rounded));
+      for (final l in ['استمع', 'مشاركة', 'حفظ', 'صلوات السواعي', long]) {
+        await tap(find.text(l));
+      }
+      expect(calls, ['search', 'listen', 'share', 'save', 's1', 'continue']);
+    });
+  }
+}
