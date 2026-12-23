@@ -307,10 +307,11 @@ extension _BooksBody on V3Books {
       return [
         for (var bi = 0; bi < books.length; bi++) ...[
           if (_headAt(bi)) _groupHead(_groupOf(bi)),
-          V3Pressable(
+          // نفس زجاج أزرار الرئيسية (ماركو ٢٣/١٢).
+          HomeGlass(
+            radius: 16,
             onTap: onBook == null ? null : () => onBook!(bi),
-            builder: (pressed) => _BookRow(books[bi],
-                pressed: pressed,
+            child: _BookRow(books[bi],
                 readers: readers[books[bi].$1] ?? const [],
                 read: read[books[bi].$1] ?? 0,
                 onTap: onBook == null ? null : () => onBook!(bi)),
@@ -347,10 +348,13 @@ extension _BooksBody on V3Books {
               for (var j = first; j < first + n && j < books.length; j++)
                 SizedBox(
                   width: w,
-                  child: V3Pressable(
+                  // ٣px حشو عشان حافة الزجاج واللمعة يبانوا حوالين
+                  // صورة السفر — من غيرهم الصورة بتغطي المادة كلها.
+                  child: HomeGlass(
+                    radius: 18,
+                    padding: const EdgeInsets.all(3),
                     onTap: onBook == null ? null : () => onBook!(j),
-                    builder: (pressed) => _BookTile(books[j],
-                        pressed: pressed,
+                    child: _BookTile(books[j],
                         cols: cols,
                         nameOnImage: onImage,
                         read: read[books[j].$1] ?? 0),
@@ -495,7 +499,6 @@ class V3LayoutGlyph extends CustomPainter {
 
 class _BookRow extends StatelessWidget {
   final (String, int, bool, String) b;
-  final bool pressed;
 
   /// القراء اللي ليهم تسجيل للسفر ده (شارات المتاحين).
   final List<String> readers;
@@ -504,15 +507,13 @@ class _BookRow extends StatelessWidget {
   final int read;
   final VoidCallback? onTap;
   const _BookRow(this.b,
-      {this.pressed = false,
-      this.readers = const [],
+      {this.readers = const [],
       this.read = 0,
       this.onTap});
   @override
   Widget build(BuildContext context) {
-    return V3GlassBox(
+    return Padding(
       padding: EdgeInsets.all(V3.h(12)),
-      decoration: V3Claude.shell(radius: 16, pressed: pressed),
       child: Row(children: [
         Container(
           width: V3.h(36),
@@ -732,13 +733,11 @@ class V3BookProgress extends StatelessWidget {
 /// الاسم بيتكتب فوق الصورة نفسها من غير شريط كحلي تحتها.
 class _BookTile extends StatelessWidget {
   final (String, int, bool, String) b;
-  final bool pressed;
   final int cols;
   final bool nameOnImage;
   final int read;
   const _BookTile(this.b,
-      {this.pressed = false,
-      this.cols = 2,
+      {this.cols = 2,
       this.nameOnImage = true,
       this.read = 0});
 
@@ -748,9 +747,8 @@ class _BookTile extends StatelessWidget {
     final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
     final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
     final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
-    return V3GlassBox(
-      decoration: V3Claude.shell(radius: 18, pressed: pressed),
-      clipBehavior: Clip.antiAlias,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(15),
       child: AspectRatio(
         aspectRatio: ratio,
         child: Stack(fit: StackFit.expand, children: [
@@ -858,8 +856,6 @@ extension _BookSquare on _BookTile {
               ),
             ),
           ),
-          // إحساس اللمس: تغميق خفيف بس، مش فلتر أبيض.
-          if (pressed) const ColoredBox(color: Color(0x1F000000)),
           Positioned(
             left: 4,
             right: 4,
