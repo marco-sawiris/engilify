@@ -213,14 +213,15 @@ class _HomeGlassState extends State<HomeGlass>
         }
         return Transform(
           alignment: Alignment.center,
+          // الضغط = ميل ٣D حقيقي ٢٥° حوالين المحور الأفقي (زي
+          // `.button-wrap:has(button:active) { rotate3d(1,0,0,25deg) }` في
+          // glass-button.html) — مش تصغير. الـscale(0.975) في المرجع للهوفر
+          // بس، فاتشال من الضغط (ماركو ٢٣/١٢).
           transform: reduce
               ? Matrix4.identity()
               : (Matrix4.identity()
-                  ..setEntry(3, 2, 0.0008)
-                  ..rotateX(tilt * p * math.pi / 180)
-                  ..multiply(
-                    Matrix4.diagonal3Values(1 - 0.025 * p, 1 - 0.025 * p, 1),
-                  )),
+                  ..setEntry(3, 2, 0.001)
+                  ..rotateX(tilt * p * math.pi / 180)),
           child: CustomPaint(
             painter: _Shadow(em, widget.radius, p, h),
             foregroundPainter: _Top(em, widget.radius, p, h, fine, _focused),
