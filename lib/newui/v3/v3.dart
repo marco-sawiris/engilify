@@ -1779,6 +1779,8 @@ class V3Home extends StatelessWidget {
                           child: HomeGlass.button(
                             label: 'استمع',
                             icon: Icons.play_arrow_rounded,
+                            // أقصر من «حفظ» (ماركو ٢٣/١٢): ٤٠ بدل ٤٤.
+                            minHeight: 40,
                             onTap: onListenVerse,
                           ),
                         ),
@@ -1787,6 +1789,7 @@ class V3Home extends StatelessWidget {
                           child: HomeGlass.button(
                             label: 'شارك الآية',
                             icon: Icons.ios_share_rounded,
+                            minHeight: 40,
                             onTap: onShareVerse,
                           ),
                         ),
