@@ -544,7 +544,11 @@ class _GlassPainter extends CustomPainter {
 
   /// button span::after — animated screen-blended specular shine.
   void _paintShine(Canvas canvas, Rect innerRect, RRect innerPill) {
-    final angle2 = _lerp(-45, -15, press);
+    // الكروت اللي صورتها بتملا للحافة (glossAbove): اللمعة أضيق وأخف،
+    // لأن اللمعة الكاملة بتغسل ركن الصورة على مقاس كارت كبير (ماركو ٢٣/١٢).
+    final card = glossAbove;
+    final angle2 =
+        card ? _lerp(-62, -40, press) : _lerp(-45, -15, press);
     final posX = _lerp(_lerp(0.0, 0.25, hover), 0.50, press);
     final posY = _lerp(0.50, 0.15, press);
 
@@ -556,6 +560,7 @@ class _GlassPainter extends CustomPainter {
       innerRect.height * 2,
     );
     final axis = _cssAxis(angle2, bg);
+    final peak = card ? 0.22 : 0.5;
 
     canvas.save();
     canvas.clipRRect(innerPill);
@@ -565,8 +570,10 @@ class _GlassPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           axis.begin,
           axis.end,
-          [_white(0), _white(0.5), _white(0.5), _white(0)],
-          const [0, 0.40, 0.50, 0.55],
+          [_white(0), _white(peak), _white(peak), _white(0)],
+          card
+              ? const [0, 0.44, 0.50, 0.54]
+              : const [0, 0.40, 0.50, 0.55],
         )
         ..blendMode = BlendMode.screen,
     );
