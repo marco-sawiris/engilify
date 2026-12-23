@@ -45,7 +45,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 90));
     }
     if (scroll) {
-      await t.drag(find.byType(Scrollable).last, const Offset(0, -560));
+      await t.dragFrom(const Offset(180, 430), const Offset(0, -320));
       await t.pump();
       await t.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 600));

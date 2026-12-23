@@ -430,23 +430,13 @@ class V3Reader extends StatelessWidget {
         body: SafeArea(
           bottom: false,
           child: Column(children: [
-            // سطر العنوان (رجوع + اسم السفر + الأصحاح + العلامة) ثابت فوق،
-            // في بلوك لوحده بخلفية خفيفة وخط رفيع تحته يفصله عن صف الأدوات
-            // (ماركو ٢٣/١٢: «افصل الفوق عن اللي تحت»). الترتيب والمقاسات
-            // زي ما هي، الفصل بس.
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.035),
-                border: Border(
-                  bottom: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      width: 0.8),
-                ),
-              ),
-              padding: EdgeInsets.fromLTRB(
-                  V3.h(18), V3.h(6), V3.h(18), V3.h(8)),
-              child: _header(context),
-            ),
+            // السطر الأول: رجوع + بار اختيار السفر والأصحاح + العلامة.
+            // بار لوحده، ومفيش أي خلفية أو خط بيشيله مع اللي تحته
+            // (ماركو ٢٣/١٢).
+            Padding(
+                padding: EdgeInsets.fromLTRB(
+                    V3.h(18), V3.h(6), V3.h(18), V3.h(2)),
+                child: _header(context)),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -617,15 +607,41 @@ class V3Reader extends StatelessWidget {
     );
   }
 
-  /// هيدر الشاشة: رجوع/علامة، أدوات القراءة، وشريط الأصحاحات.
-  /// في وضع التركيز الأدوات والشريط بيتخفوا والنص يبقى هو الشاشة.
-  /// ارتفاع البار الثابت: أدوات + أرقام الأصحاح (ماركو ٢٢/١٢).
-  double get _barH => V3.h(6) + V3.h(34) + V3.h(5) + V3.h(28) + V3.h(6);
+  /// هيدر الشاشة: رجوع/علامة، اختيار السفر والأصحاح، أدوات القراءة، وشريط
+  /// الأصحاحات. في وضع التركيز الأدوات والشريط بيتخفوا والنص يبقى هو الشاشة.
+  ///
+  /// كل سطر في بار لوحده (ماركو ٢٣/١٢: «شيل البار اللي تحتهم وخلي كل سطر في
+  /// بار لوحدة»): بار الهيدر فوق، وبار الأدوات، وبار أرقام الأصحاح — كل واحد
+  /// بزجاجه وحوافه، وبينهم مسافة. مفيش بار واحد بيشيل السطور كلها.
+  double get _barH => V3.h(84);
 
-  /// بار واحد ثابت فوق مساحة القراية: أدوات القراءة الخمسة وأرقام الأصحاح
-  /// في زجاج شفاف مضغوط، وبينهم وبين النص خط رفيع (ماركو ٢٢/١٢).
-  Widget _pinnedBar(BuildContext context) {
-    // أدوات القراءة الخمسة (ماركو ٢٣/١٢): كل واحدة لوحدها.
+  /// بار زجاج مستقل بحواف — السطر بيقعد فيه لوحده.
+  Widget _bar({required Widget child, EdgeInsets? padding}) => ClipRRect(
+        borderRadius: BorderRadius.circular(V3.h(14)),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            padding: padding ??
+                EdgeInsets.symmetric(horizontal: V3.h(8), vertical: V3.h(5)),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(V3.h(14)),
+              border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+            ),
+            child: child,
+          ),
+        ),
+      );
+
+  /// فاصل «|» رفيع بين عناصر البار الواحد.
+  Widget get _barSep => Container(
+      width: 0.8,
+      height: V3.h(18),
+      color: Colors.white.withValues(alpha: 0.16));
+
+  /// السطر التاني: بار أدوات القراءة الخمسة، كل أداة لوحدها وبينها فاصل.
+  Widget _toolsBar() {
     const tools = <(String, IconData, String)>[
       ('الحجم', Icons.format_size_rounded, 'tool_size'),
       ('الخط', Icons.text_fields_rounded, 'tool_font'),
@@ -633,89 +649,79 @@ class V3Reader extends StatelessWidget {
       ('الصوت', Icons.graphic_eq_rounded, 'tool_ambient'),
       ('الخلفية', Icons.wallpaper_rounded, 'tool_bg'),
     ];
-    return ClipRect(
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(V3.h(10), V3.h(6), V3.h(10), V3.h(6)),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              border: Border(
-                  bottom: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      width: 0.8)),
-            ),
-            child: Column(children: [
-              SizedBox(
-                child: Row(children: [
-                  for (var ti = 0; ti < tools.length; ti++) ...[
-                    // كل أداة لوحدها وبينها فاصل «|» زي البار السفلي،
-                    // مش الخمسة بلوك واحد (ماركو ٢٣/١٢).
-                    if (ti > 0)
-                      Container(
-                        width: 0.8,
-                        height: V3.h(20),
-                        color: Colors.white.withValues(alpha: 0.16),
+    return _bar(
+      child: SizedBox(
+        height: V3.h(30),
+        child: Row(children: [
+          for (var ti = 0; ti < tools.length; ti++) ...[
+            if (ti > 0) _barSep,
+            Expanded(
+              child: V3Pressable(
+                glass: false,
+                key: ValueKey(tools[ti].$3),
+                onTap: switch (tools[ti].$3) {
+                  'tool_size' => onSize ?? onFont,
+                  'tool_font' => onFont,
+                  'tool_comm' => onCommentary,
+                  'tool_ambient' => onAmbient,
+                  _ => onBackground,
+                },
+                radius: 10,
+                builder: (pressed) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: pressed
+                        ? Colors.white.withValues(alpha: 0.10)
+                        : Colors.transparent,
+                  ),
+                  // الأيقونة جانب النص في صف واحد: الزرار أقصر (ماركو ٢٣/١٢).
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(tools[ti].$2, size: V3.h(17), color: V3.ink),
+                      SizedBox(width: V3.h(4)),
+                      Flexible(
+                        child: Text(tools[ti].$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: V3.ui(10, FontWeight.w600, V3.ink2,
+                                h: 1.15)),
                       ),
-                    Expanded(
-                      child: V3Pressable(
-                        glass: false,
-                        key: ValueKey(tools[ti].$3),
-                        onTap: switch (tools[ti].$3) {
-                          'tool_size' => onSize ?? onFont,
-                          'tool_font' => onFont,
-                          'tool_comm' => onCommentary,
-                          'tool_ambient' => onAmbient,
-                          _ => onBackground,
-                        },
-                        radius: 12,
-                        builder: (pressed) => Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          padding: EdgeInsets.symmetric(vertical: V3.h(4)),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            color: pressed
-                                ? Colors.white.withValues(alpha: 0.10)
-                                : Colors.transparent,
-                          ),
-                          // الأيقونة جانب النص في صف واحد: الزرار أقصر
-                          // (ماركو ٢٣/١٢).
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(tools[ti].$2, size: V3.h(17), color: V3.ink),
-                              SizedBox(width: V3.h(4)),
-                              Flexible(
-                                child: Text(tools[ti].$1,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: V3.ui(10, FontWeight.w600, V3.ink2,
-                                        h: 1.15)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ]),
-              ),
-              SizedBox(height: V3.h(5)),
-              SizedBox(
-                height: V3.h(28),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: chapters,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
-                  itemBuilder: (_, i) =>
-                      _chapterChip(i + 1, i + 1 == chapter, size: 28),
+                    ],
+                  ),
                 ),
               ),
-            ]),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  /// السطر التالت: بار أرقام الأصحاحات لوحده.
+  Widget _chaptersBar() => _bar(
+        padding: EdgeInsets.symmetric(horizontal: V3.h(6), vertical: V3.h(5)),
+        child: SizedBox(
+          height: V3.h(28),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: chapters,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (_, i) => _chapterChip(i + 1, i + 1 == chapter, size: 28),
           ),
         ),
       );
-  }
+
+  /// البارين الثابتين فوق النص: الأدوات، وتحتها أرقام الأصحاح.
+  Widget _pinnedBar(BuildContext context) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: V3.h(12)),
+        child: Column(children: [
+          _toolsBar(),
+          SizedBox(height: V3.h(6)),
+          _chaptersBar(),
+        ]),
+      );
 
   /// زرار الشريط العلوي: مربع زجاج واضح ومقاسه ثابت، والأيقونة لبني
   /// موحّد مع اسم السفر (ماركو ٢٢/١٢: «صغيرة أوي ووحّد لونهم للبني»).
@@ -746,32 +752,70 @@ class V3Reader extends StatelessWidget {
   Widget _header(BuildContext context) {
     return Row(children: [
       _headBtn(Icons.chevron_left_rounded, onBack),
+      const SizedBox(width: 10),
       Expanded(
-        child: Center(
-          // اختيار السفر واختيار الأصحاح زرارين منفصلين جانب بعض
-          // (ماركو ٢٣/١٢)، مش سطرين جوه زرار واحد.
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Flexible(
-              child: V3PillHead(
-                  title: book,
-                  onTap:
-                      onPickBook == null ? null : () => _openBooks(context)),
+        // اختيار السفر واختيار الأصحاح في بار واحد جانب بعض، وبينهم فاصل،
+        // وكل واحد واخد مساحته — مفيش تراكب (ماركو ٢٣/١٢).
+        child: _bar(
+          padding: EdgeInsets.symmetric(horizontal: V3.h(4), vertical: V3.h(3)),
+          child: Row(children: [
+            Expanded(
+              flex: 3,
+              child: _pickerCell(
+                  book,
+                  Icons.menu_book_rounded,
+                  onPickBook == null ? null : () => _openBooks(context)),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: V3PillHead(
-                  title: 'الأصحاح ${isolateDigits('$chapter')}',
-                  onTap: onChapter == null ? null : () => _openChapters(context)),
+            _barSep,
+            Expanded(
+              flex: 2,
+              child: _pickerCell(
+                  'الأصحاح ${isolateDigits('$chapter')}',
+                  Icons.tag_rounded,
+                  onChapter == null ? null : () => _openChapters(context)),
             ),
           ]),
         ),
       ),
+      const SizedBox(width: 10),
       _headBtn(
           bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           onBookmark,
           on: bookmarked),
     ]);
   }
+
+  /// خانة اختيار في بار الهيدر: أيقونة + الاسم + سهم لتحت.
+  Widget _pickerCell(String label, IconData icon, VoidCallback? onTap) =>
+      V3Pressable(
+        glass: false,
+        radius: 10,
+        onTap: onTap,
+        builder: (pressed) => Container(
+          height: V3.h(34),
+          padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: pressed
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.transparent,
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: V3.h(15), color: V3.cyan),
+            SizedBox(width: V3.h(5)),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
+            ),
+            SizedBox(width: V3.h(1)),
+            Icon(Icons.keyboard_arrow_down_rounded,
+                size: V3.h(16), color: V3.cyan),
+          ]),
+        ),
+      );
 
   /// قايمة أرقام الأصحاحات: زرار «الأصحاح ١» في الهيدر بيفتحها (ماركو ٢٣/١٢).
   Future<void> _openChapters(BuildContext context) async {
