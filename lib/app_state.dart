@@ -822,11 +822,16 @@ class AppState {
 String _migrateVoiceName(String v) {
   switch (v) {
     case 'برسوم القمص إسحق':
-      return 'برسوم القمص';
+    case 'برسوم القمص':
+      return 'برسوم ق. إسحق';
+    case 'د. عادل نصحي':
+      return 'عادل نصحي';
     case 'الكتاب المقدس الدرامي':
-      return 'صوت درامي';
+    case 'صوت درامي':
+      return 'الدرامي';
     case 'الترجمة العربية الجديدة':
-      return 'الترجمة الجديدة';
+    case 'الترجمة الجديدة':
+      return 'العربية الجديدة';
   }
   return v;
 }
