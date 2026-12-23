@@ -460,14 +460,47 @@ class V3Reader extends StatelessWidget {
                           ),
                   ),
                 ),
+                // تلاشي رفيع عند حد منطقة القراية تحت: آخر سطر بيدخل تحت
+                // البانل بتلاشي مش بقصّة حادة (ماركو ٢٣/١٢). مع خلفية صورة
+                // مفيش تلاشي لأن الأرضية مش لون واحد.
+                if (!transparentBg)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: V3.h(30),
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              V3.ground.withValues(alpha: 0.0),
+                              V3.ground,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 // بار واحد ثابت فوق مساحة القراية: الأدوات الخمسة + أرقام
                 // الأصحاح في بار واحد، والنص بيسكرول تحته والزجاج بيبلّره
                 // (ماركو ٢٢/١٢: «دول كلهم خليهم في بار وخليه ثابت»).
+                // خلفية صلدة ورا البارين بنفس أرضية الشاشة: النص اللي
+                // بيسكرول مايبانش نصّه ورا البارات ولا في المسافة بينهم
+                // (ماركو ٢٣/١٢).
                 Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: _pinnedBar(context),
+                  child: Container(
+                    color: transparentBg
+                        ? V3.ground.withValues(alpha: 0.86)
+                        : V3.ground,
+                    padding: EdgeInsets.only(top: V3.h(4)),
+                    child: _pinnedBar(context),
+                  ),
                 ),
                 // تلاشي تحت مساحة القراية: السطر اللي بيطلع من تحت يتلاشى بدل
                 // ما يتقص نصه عند حافة الشريط (ماركو ١٨/١٢).
@@ -1143,16 +1176,16 @@ class V3Reader extends StatelessWidget {
         ),
       ]);
     }
+    // مفيش كارت مدوّر حوالين النص في الوضع العادي (ماركو ٢٣/١٢): الكارت
+    // بهوامشه كان بيسيب شرايط سودة فوقه وتحت. مساحة القراية بقت ملاّنة
+    // المسافة بين البارات والمشغل، والنص على أرضية الشاشة نفسها.
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 26),
-      // نفس قاعدة الخلفية: النص بيقرا على الصورة نفسها زي الشاشة القديمة.
+      // مساحة أمان فوق أول سطر وتحت آخر سطر (ماركو ٢٣/١٢: «عايز جاب
+      // أمان مش كل حاجة لازقة كظه في بعض»).
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       decoration: transparentBg
-          ? BoxDecoration(
-              color: V3.veil(0.03),
-              borderRadius: BorderRadius.circular(V3.rCard),
-              border: Border.all(color: V3.veil(0.10)),
-            )
-          : V3.card(strong: true),
+          ? const BoxDecoration(color: Color(0x08FFFFFF))
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
