@@ -1525,76 +1525,57 @@ class V3HomeTopBar extends StatelessWidget {
   final VoidCallback? onSearch;
   const V3HomeTopBar({super.key, required this.datePill, this.onSearch});
 
+  /// أيقونة عريانة على الشمال: من غير دايرة زجاج وراها (ماركو ٢٣/١٢).
+  /// مساحة اللمس ٤٠×٤٠ من غير أي شكل ظاهر.
+  static Widget _bareIcon(IconData icon, String label, VoidCallback? onTap) =>
+      Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 40,
+            child: Icon(icon, size: 20, color: V3.cyan),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => V3Enter(
-                      index: 0,
-                      // صف واحد: اسم التطبيق والتاريخ جنبه، والأيقونات على
-                      // الطرف التاني. الصليب اللي كان على اليمين اتشال،
-                      // وشريحة التاريخ اللي كانت تحت اتحولت لسطر جنب الاسم
-                      // (ماركو ٢٣/١٢).
-                      child: SizedBox(
-                        height: 44,
-                        // الاسم والتاريخ في نص الهيدر بالظبط (ماركو ٢٣/١٢):
-                        // التوسيط على عرض الهيدر كله، والأيقونات على الشمال
-                        // فوقه. الحشو الجانبي متساوي فمايحرّكش المركز.
-                        child: Stack(children: [
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 72),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(kAppName,
-                                        style: V3.ui(26, FontWeight.w800,
-                                                V3.ink, h: 1.5)
-                                            .copyWith(fontSize: 18)),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(isolateDigits(datePill),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: V3.ui(13, FontWeight.w600,
-                                                  V3.ink)
-                                              .copyWith(fontSize: 10.5)),
-                                    ),
-                                  ]),
-                            ),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  v3GlassButton(
-                                    onTap: () {},
-                                    radius: 20,
-                                    minHeight: 40,
-                                    semanticLabel: 'الإشعارات',
-                                    child: const SizedBox.square(
-                                      dimension: 32,
-                                      child: Icon(
-                                          Icons.notifications_none_rounded,
-                                          size: 20,
-                                          color: V3.cyan),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  v3GlassButton(
-                                    onTap: onSearch,
-                                    radius: 20,
-                                    minHeight: 40,
-                                    semanticLabel: 'بحث',
-                                    child: const SizedBox.square(
-                                      dimension: 32,
-                                      child: Icon(Icons.search_rounded,
-                                          size: 20, color: V3.cyan),
-                                    ),
-                                  ),
-                                ]),
-                          ),
-                        ]),
-                      ),
-                    );
+    index: 0,
+    // سطر واحد (ماركو ٢٣/١٢): الاسم ملزوق في الحرف اليمين، التاريخ في نص
+    // الهيدر بالظبط، والأيقونات عريانة على الشمال.
+    child: SizedBox(
+      height: 44,
+      child: Stack(children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            kAppName,
+            style: V3.ui(26, FontWeight.w800, V3.ink, h: 1.5)
+                .copyWith(fontSize: 18),
+          ),
+        ),
+        Center(
+          child: Text(
+            isolateDigits(datePill),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: V3.ui(13, FontWeight.w600, V3.ink).copyWith(fontSize: 10.5),
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            _bareIcon(Icons.notifications_none_rounded, 'الإشعارات', () {}),
+            const SizedBox(width: 4),
+            _bareIcon(Icons.search_rounded, 'بحث', onSearch),
+          ]),
+        ),
+      ]),
+    ),
+  );
 }
 
 class V3Home extends StatelessWidget {
