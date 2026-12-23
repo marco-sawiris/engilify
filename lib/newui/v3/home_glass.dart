@@ -34,6 +34,10 @@ class HomeTokens {
     Color(0x08FFFFFF),
   ];
 
+  /// لون الضرب (multiply) — نفس زجاج ماركو ٢٣/١٢: السطح بيلوّن اللي وراه
+  /// بدل ما يحط أبيض فوقه، فمايبقاش «دهان أبيض».
+  static const Color multiplyTint = Color(0x59E3EBF5);
+
   /// ميل الضغط: ٢٥° للزر (المرجع)، وأهدى للكروت العريضة.
   static const double buttonTilt = 25, cardTilt = 6;
 
@@ -64,6 +68,7 @@ class HomeGlass extends StatefulWidget {
     this.minHeight = 0,
     this.blur = true,
     this.isButton = false,
+    this.multiply = false,
     this.semanticLabel,
   });
 
@@ -75,6 +80,7 @@ class HomeGlass extends StatefulWidget {
     this.onTap,
     this.minHeight = HomeTokens.standard,
     this.blur = true,
+    this.multiply = false,
   }) : child = null,
        radius = HomeTokens.rButton,
        padding = const EdgeInsets.symmetric(
@@ -94,6 +100,9 @@ class HomeGlass extends StatefulWidget {
 
   /// false للعنصر اللي جوه كارت بيعمل بلور أصلًا (مفيش BackdropFilter متداخل).
   final bool blur;
+
+  /// true = تعبئة بضرب (multiply) بدل التعبئة البيضا (ماركو ٢٣/١٢).
+  final bool multiply;
   final bool isButton;
   final String? semanticLabel;
 
@@ -181,9 +190,16 @@ class _HomeGlassState extends State<HomeGlass>
       builder: (context, child) {
         final p = press.value, h = hover.value;
         Widget body = CustomPaint(
-          painter: _Body(em, widget.radius, p, h),
+          painter: _Body(em, widget.radius, p, h, widget.multiply),
           child: child,
         );
+        if (widget.multiply) {
+          // الضرب جوه البلور: السطح بياخد لون الخلفية بدل ما يفتحها.
+          body = BackdropFilter(
+            filter: ColorFilter.mode(HomeTokens.multiplyTint, BlendMode.multiply),
+            child: body,
+          );
+        }
         if (widget.blur) {
           // الضغط بيقلّل البلور: السطح بيقرّب من اللي وراه.
           final sigma = HomeTokens.blur * (1 - 0.5 * p);
@@ -274,7 +290,8 @@ class _Shadow extends _Layer {
 }
 
 class _Body extends _Layer {
-  _Body(super.em, super.radius, super.p, super.h);
+  _Body(super.em, super.radius, super.p, super.h, this.multiply);
+  final bool multiply;
 
   @override
   void paint(Canvas canvas, Size size) => GlassPaint.body(
@@ -284,8 +301,15 @@ class _Body extends _Layer {
     p,
     h,
     0,
-    fill: HomeTokens.tint,
+    // مع الضرب مفيش تعبئة بيضا خالص — الحافة واللمعة بس.
+    fill: multiply
+        ? const [Color(0x00000000), Color(0x00000000), Color(0x00000000)]
+        : HomeTokens.tint,
   );
+
+  @override
+  bool shouldRepaint(covariant _Body o) =>
+      super.shouldRepaint(o) || o.multiply != multiply;
 }
 
 class _Top extends _Layer {

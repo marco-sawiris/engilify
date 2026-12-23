@@ -1611,46 +1611,63 @@ class V3HomeTopBar extends StatelessWidget {
                       // (ماركو ٢٣/١٢).
                       child: SizedBox(
                         height: 44,
-                        // الاسم والتاريخ في وسط الهيدر، والأيقونات على الطرف
-                        // (ماركو ٢٣/١٢). التوسيط في المساحة اللي جانب
-                        // الأيقونات عشان مايتداخلوش.
-                        child: Row(children: [
-                          Expanded(
+                        // الاسم والتاريخ في نص الهيدر بالظبط (ماركو ٢٣/١٢):
+                        // التوسيط على عرض الهيدر كله، والأيقونات على الشمال
+                        // فوقه. الحشو الجانبي متساوي فمايحرّكش المركز.
+                        child: Stack(children: [
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 72),
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(kAppName,
+                                        style: V3.ui(26, FontWeight.w800,
+                                                V3.ink, h: 1.5)
+                                            .copyWith(fontSize: 18)),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(isolateDigits(datePill),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: V3.ui(13, FontWeight.w600,
+                                                  V3.ink)
+                                              .copyWith(fontSize: 10.5)),
+                                    ),
+                                  ]),
+                            ),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
                             child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(kAppName,
-                                      style: V3.ui(26, FontWeight.w800, V3.ink,
-                                              h: 1.5)
-                                          .copyWith(fontSize: 18)),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(isolateDigits(datePill),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: V3.ui(13, FontWeight.w600,
-                                                V3.ink)
-                                            .copyWith(fontSize: 11)),
+                                  // الجرس مش زرار، فمساحته بالعرض على قد
+                                  // الأيقونة — عشان سطر الاسم والتاريخ ياخد
+                                  // عرضه كامل في النص (ماركو ٢٣/١٢).
+                                  const SizedBox(
+                                    width: 28,
+                                    height: HomeTokens.touch,
+                                    child: Icon(
+                                        Icons.notifications_none_rounded,
+                                        size: HomeTokens.headerIcon,
+                                        color: V3.cyan),
+                                  ),
+                                  Semantics(
+                                    button: true,
+                                    label: 'بحث',
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: onSearch,
+                                      child: const SizedBox.square(
+                                        dimension: HomeTokens.touch,
+                                        child: Icon(Icons.search_rounded,
+                                            size: HomeTokens.headerIcon,
+                                            color: V3.cyan),
+                                      ),
+                                    ),
                                   ),
                                 ]),
-                          ),
-                          const SizedBox.square(
-                            dimension: HomeTokens.touch,
-                            child: Icon(Icons.notifications_none_rounded,
-                                size: HomeTokens.headerIcon, color: V3.cyan),
-                          ),
-                          Semantics(
-                            button: true,
-                            label: 'بحث',
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: onSearch,
-                              child: const SizedBox.square(
-                                dimension: HomeTokens.touch,
-                                child: Icon(Icons.search_rounded,
-                                    size: HomeTokens.headerIcon, color: V3.cyan),
-                              ),
-                            ),
                           ),
                         ]),
                       ),
@@ -1794,6 +1811,7 @@ class V3Home extends StatelessWidget {
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
                         padding: const EdgeInsets.all(HomeTokens.s2),
+                        multiply: true,
                         child: Column(children: [
                           Row(children: [
                             // مفيش شارة «مسموع» على الكارت (ماركو ٢٠/١٢).
@@ -1824,41 +1842,44 @@ class V3Home extends StatelessWidget {
                             textAlign: TextAlign.center,
                             textDirection: TextDirection.rtl,
                           ),
-                          const SizedBox(height: 8),
-                          // صف أفعال زي كارت الآية في المرجع: استمع /
-                          // مشاركة / حفظ — نفس وزن الأزرار.
-                          Row(children: [
-                            Expanded(
-                              child: HomeGlass.button(
-                                label: 'استمع',
-                                icon: Icons.play_arrow_rounded,
-                                blur: false,
-                                onTap: onListenVerse,
-                              ),
-                            ),
-                            const SizedBox(width: HomeTokens.s2),
-                            Expanded(
-                              child: HomeGlass.button(
-                                label: 'مشاركة',
-                                icon: Icons.ios_share_rounded,
-                                blur: false,
-                                onTap: onShareVerse,
-                              ),
-                            ),
-                            const SizedBox(width: HomeTokens.s2),
-                            Expanded(
-                              child: HomeGlass.button(
-                                label: verseSaved ? 'محفوظة' : 'حفظ',
-                                icon: verseSaved
-                                    ? Icons.bookmark_rounded
-                                    : Icons.bookmark_border_rounded,
-                                blur: false,
-                                onTap: onSaveVerse,
-                              ),
-                            ),
-                          ]),
                         ]),
                       ),
+                    ),
+                    // الأزرار بره كارت الآية، على الخلفية كأزرار لوحدها
+                    // (ماركو ٢٣/١٢): الكارت بقى فيه الآية والشاهد بس.
+                    const SizedBox(height: HomeTokens.s2),
+                    V3Enter(
+                      index: 1,
+                      child: Row(children: [
+                        Expanded(
+                          child: HomeGlass.button(
+                            label: 'استمع',
+                            icon: Icons.play_arrow_rounded,
+                            multiply: true,
+                            onTap: onListenVerse,
+                          ),
+                        ),
+                        const SizedBox(width: HomeTokens.s2),
+                        Expanded(
+                          child: HomeGlass.button(
+                            label: 'شارك الآية',
+                            icon: Icons.ios_share_rounded,
+                            multiply: true,
+                            onTap: onShareVerse,
+                          ),
+                        ),
+                        const SizedBox(width: HomeTokens.s2),
+                        Expanded(
+                          child: HomeGlass.button(
+                            label: verseSaved ? 'محفوظة' : 'حفظ',
+                            icon: verseSaved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            multiply: true,
+                            onTap: onSaveVerse,
+                          ),
+                        ),
+                      ]),
                     ),
                     const SizedBox(height: _kHomeGap),
                     V3Enter(
@@ -1871,6 +1892,7 @@ class V3Home extends StatelessWidget {
                       index: 3,
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
+                        multiply: true,
                         onTap: onSection == null ? null : () => onSection!(0),
                         child: _SectionCard(_sections[0], wide: true, pressed: false),
                       ),
@@ -1886,6 +1908,7 @@ class V3Home extends StatelessWidget {
                           Expanded(
                             child: HomeGlass(
                               radius: HomeTokens.rCard,
+                              multiply: true,
                               onTap: onSection == null ? null : () => onSection!(c),
                               child: _SectionCard(_sections[c], pressed: false),
                             ),
