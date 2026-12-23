@@ -28,6 +28,7 @@ class GlassButton extends StatefulWidget {
     this.padding,
     this.minHeight = 0,
     this.fillColors,
+    this.glossAbove = false,
     this.blur = true,
     this.haptic = false,
     this.isButton = false,
@@ -64,6 +65,11 @@ class GlassButton extends StatefulWidget {
 
   /// تدرّج التعبئة. null = أبيض ٠٫٠٥ / ٠٫٢ / ٠٫٠٥ زي الملف.
   final List<Color>? fillColors;
+
+  /// الزجاج فوق المحتوى بدل تحته: الحافة واللمعة والظل بيتورسوا فوق الصورة
+  /// من غير تعبئة (التعبئة كانت هتغسل الصورة) — للكروت اللي صورتها بتملا
+  /// للحافة (ماركو ٢٣/١٢).
+  final bool glossAbove;
   final bool blur;
   final bool haptic;
   final bool isButton;
@@ -155,6 +161,19 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
           ),
         );
 
+        final glassLayer = Positioned.fill(
+          child: CustomPaint(
+            painter: _GlassPainter(
+              em: em,
+              hover: h,
+              press: p,
+              radius: widget.radius,
+              fillColors: widget.fillColors,
+              glossAbove: widget.glossAbove,
+            ),
+          ),
+        );
+
         final button = Stack(
           alignment: Alignment.center,
           children: [
@@ -171,18 +190,9 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
                   ),
                 ),
               ),
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _GlassPainter(
-                  em: em,
-                  hover: h,
-                  press: p,
-                  radius: widget.radius,
-                  fillColors: widget.fillColors,
-                ),
-              ),
-            ),
+            if (!widget.glossAbove) glassLayer,
             content,
+            if (widget.glossAbove) glassLayer,
           ],
         );
 
@@ -261,6 +271,7 @@ class _GlassPainter extends CustomPainter {
     required this.press,
     this.radius,
     this.fillColors,
+    this.glossAbove = false,
   });
 
   final double em;
@@ -268,6 +279,7 @@ class _GlassPainter extends CustomPainter {
   final double press;
   final double? radius;
   final List<Color>? fillColors;
+  final bool glossAbove;
 
   double _r(Size size) =>
       math.min(radius ?? size.height / 2, size.height / 2);
@@ -311,7 +323,9 @@ class _GlassPainter extends CustomPainter {
 
     _paintOuterShadow(canvas, rect, bw, rr);
     _paintButtonShadows(canvas, rect, rr);
-    _paintGlassFill(canvas, rect, pill, innerPill);
+    // على الكروت اللي صورتها بتملا للحافة مفيش تعبئة: التعبئة كانت هتغسل
+    // الصورة. الحافة واللمعة والظل بس اللي بيتورسوا فوقها.
+    if (!glossAbove) _paintGlassFill(canvas, rect, pill, innerPill);
     _paintBorder(canvas, rect, ringPath, innerPill, bw);
     _paintShine(canvas, innerRect, innerPill);
   }
@@ -565,7 +579,8 @@ class _GlassPainter extends CustomPainter {
       old.hover != hover ||
       old.press != press ||
       old.radius != radius ||
-      old.fillColors != fillColors;
+      old.fillColors != fillColors ||
+      old.glossAbove != glossAbove;
 }
 
 Color _white(double a) => Color.fromRGBO(255, 255, 255, _clamp(a, 0, 1));

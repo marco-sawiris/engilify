@@ -348,11 +348,12 @@ extension _BooksBody on V3Books {
               for (var j = first; j < first + n && j < books.length; j++)
                 SizedBox(
                   width: w,
-                  // مفيش حشو: صورة السفر بتملا الكارت للحافة، ومفيش حافة
-                  // زجاج حوالين الصورة (ماركو ٢٣/١٢). المادة والميل وقت
-                  // الضغط لسه على الكارت.
+                  // مفيش حشو: صورة السفر بتملا الكارت للحافة، والزجاج
+                  // (الحافة + اللمعة + الظل) بيتورس فوق الصورة عشان الكارت
+                  // يفضل حاسس إنه نفس زر الزجاج (ماركو ٢٣/١٢).
                   child: HomeGlass(
                     radius: 18,
+                    glossAbove: true,
                     onTap: onBook == null ? null : () => onBook!(j),
                     child: _BookTile(books[j],
                         cols: cols,

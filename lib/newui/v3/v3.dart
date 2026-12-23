@@ -29,6 +29,7 @@ class HomeGlass extends StatelessWidget {
     this.padding,
     this.minHeight = 0,
     this.blur = true,
+    this.glossAbove = false,
     this.isButton = false,
     this.semanticLabel,
   });
@@ -42,6 +43,7 @@ class HomeGlass extends StatelessWidget {
     this.blur = true,
   })  : child = null,
         radius = HomeTokens.rButton,
+        glossAbove = false,
         padding = const EdgeInsets.symmetric(
             horizontal: HomeTokens.s2, vertical: HomeTokens.s2),
         isButton = true,
@@ -59,6 +61,10 @@ class HomeGlass extends StatelessWidget {
   final bool blur;
   final bool isButton;
   final String? semanticLabel;
+
+  /// الزجاج فوق المحتوى: الحافة واللمعة والظل بس، من غير تعبئة —
+  /// للكروت اللي صورتها بتملا للحافة (ماركو ٢٣/١٢).
+  final bool glossAbove;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +92,7 @@ class HomeGlass extends StatelessWidget {
       padding: padding ?? EdgeInsets.zero,
       minHeight: minHeight,
       blur: blur,
+      glossAbove: glossAbove,
       interactive: isButton || onTap != null,
       semanticLabel: semanticLabel,
       child: content ?? const SizedBox.shrink(),
@@ -109,6 +116,7 @@ Widget v3GlassButton({
   bool haptic = true,
   String? semanticLabel,
   double em = kV3GlassEm,
+  bool glossAbove = false,
 }) =>
     GlassButton(
       onPressed: onTap,
@@ -119,6 +127,7 @@ Widget v3GlassButton({
       padding: padding ?? EdgeInsets.zero,
       minHeight: minHeight,
       blur: blur,
+      glossAbove: glossAbove,
       haptic: haptic,
       isButton: interactive && onTap != null,
       semanticLabel: semanticLabel,

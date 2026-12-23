@@ -55,6 +55,7 @@ class HomeGlass extends StatelessWidget {
     this.padding,
     this.minHeight = 0,
     this.blur = true,
+    this.glossAbove = false,
     this.isButton = false,
     this.semanticLabel,
   });
@@ -70,6 +71,7 @@ class HomeGlass extends StatelessWidget {
     this.blur = true,
   }) : child = null,
        radius = HomeTokens.rButton,
+       glossAbove = false,
        padding = const EdgeInsets.symmetric(
          horizontal: HomeTokens.s2,
          vertical: HomeTokens.s2,
@@ -87,6 +89,10 @@ class HomeGlass extends StatelessWidget {
 
   /// false للعنصر اللي جوه كارت بيعمل بلور أصلًا (مفيش BackdropFilter متداخل).
   final bool blur;
+
+  /// الزجاج فوق المحتوى: للحافة واللمعة والظل بس، من غير تعبئة — للكروت
+  /// اللي صورتها بتملا للحافة (ماركو ٢٣/١٢).
+  final bool glossAbove;
 
   final bool isButton;
   final String? semanticLabel;
@@ -134,6 +140,7 @@ class HomeGlass extends StatelessWidget {
       padding: padding ?? EdgeInsets.zero,
       minHeight: minHeight,
       blur: blur,
+      glossAbove: glossAbove,
       haptic: true,
       isButton: isButton,
       semanticLabel: semanticLabel,
