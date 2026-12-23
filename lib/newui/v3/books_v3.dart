@@ -354,6 +354,8 @@ extension _BooksBody on V3Books {
                   child: GlassImageButton(
                     image: AssetImage(books[j].$4),
                     size: w,
+                    // نصف قطر كروت التطبيق (٢٠) مش ٣٨ افتراضي الملف (ماركو ٢٣/١٢).
+                    borderRadius: 20,
                     imageAlignment: Alignment.centerLeft,
                     onPressed: onBook == null ? null : () => onBook!(j),
                     overlay:

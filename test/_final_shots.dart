@@ -581,8 +581,13 @@ void main() {
     }
 
     final card = find.byType(GlassImageButton).first;
+    // راحة قبل الضغط
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 40));
+      await frame();
+    }
     final g = await t.startGesture(t.getCenter(card));
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < 18; i++) {
       await t.pump(const Duration(milliseconds: 40));
       await frame();
     }
