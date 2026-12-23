@@ -139,7 +139,7 @@ class V3Agpeya extends StatelessWidget {
                     for (final e in extras) ...[
                       v3DarkGlass(
                         onTap: onExtra == null ? null : () => onExtra!(e.$2, e.$1),
-                        radius: 16,
+                        radius: V3.debugPillRadius ?? 14,
                         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                         child: Row(children: [
                             const Icon(Icons.play_circle_fill_rounded,
@@ -174,6 +174,7 @@ class V3Agpeya extends StatelessWidget {
                         child: V3SelectChip(hours[i],
                             dense: true,
                             glass: true,
+                            radius: V3.debugPillRadius ?? 14,
                             on: i == selectedHour,
                             onTap: onHour == null ? null : () => onHour!(i)),
                       ),
@@ -232,7 +233,7 @@ class V3Agpeya extends StatelessWidget {
                         Center(
                           child: v3DarkGlass(
                             onTap: onReader,
-                            radius: 14,
+                            radius: V3.debugPillRadius ?? 14,
                             padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.record_voice_over_rounded,
@@ -271,7 +272,7 @@ class V3Agpeya extends StatelessWidget {
                   for (var ri = 0; ri < rows.length; ri++) ...[
                     v3DarkGlass(
                       onTap: onRow == null ? null : () => onRow!(ri),
-                      radius: 16,
+                      radius: V3.debugPillRadius ?? 14,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       child: Row(children: [
                         Expanded(
@@ -454,7 +455,8 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
               child: V3GlassBox(
                 height: V3.h(46),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: V3Claude.shell(radius: 23),
+                decoration:
+                    V3Claude.shell(radius: V3.debugPillRadius ?? 14),
                 child: Row(children: [
                   const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
                   const SizedBox(width: 8),
@@ -506,7 +508,7 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
                             Navigator.maybePop(context);
                             f(h.$1, h.$2, h.$3);
                           },
-                          radius: 16,
+                          radius: V3.debugPillRadius ?? 14,
                           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                           child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

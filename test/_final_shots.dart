@@ -799,6 +799,16 @@ void main() {
   testWidgets('12', (t) async =>
       snap(t, '12-agpeya', const V3AgpeyaPage(), seed: seedUser));
 
+  // 12r8 نفس شاشة الأجبية بكرف ٨ بدل ١٤ (مقارنة ماركو ٢٣/١٢).
+  testWidgets('12r8', (t) async {
+    V3.debugPillRadius = 8;
+    try {
+      await snap(t, '12-agpeya-r8', const V3AgpeyaPage(), seed: seedUser);
+    } finally {
+      V3.debugPillRadius = null;
+    }
+  });
+
   // 13 الأجبية — شاشة الصلاة والتظليل شغال
   testWidgets('13', (t) async {
     await snap(t, '13-agpeya-read',

@@ -302,6 +302,10 @@ class V3 {
   static const cardLine = Color(0xFF17395F);
   static const chip = Color(0xFF12233F);
   static const cyan = Color(0xFF20C7E8);
+
+  /// للرندرات بس: بيجبر كرف الأزرار اللي شكلها بيل في شاشة الأجبية
+  /// (مقارنة ١٤ / ٨ لماركو ٢٣/١٢). null = ١٤.
+  static double? debugPillRadius;
   static const cyanDeep = Color(0xFF123FCE);
   /// النص: أبيض على الخلفيات الغامقة، غامق على الثيم الفاتح (ماركو ١٩/١٢).
   static Color get ink => _onLight ? const Color(0xFF0B1220) : const Color(0xFFFFFFFF);
@@ -543,12 +547,16 @@ class V3SelectChip extends StatelessWidget {
 
   /// true = مادة الزرار الزجاج المعتمدة (ماركو ٢٣/١٢) بدل السطح القديم.
   final bool glass;
+
+  /// كرف الشيب (ماركو ٢٣/١٢: نفس كرف كروت الكتاب المقدس = ١٤).
+  final double? radius;
   const V3SelectChip(this.text,
       {super.key,
       this.on = false,
       this.onTap,
       this.dense = false,
-      this.glass = false});
+      this.glass = false,
+      this.radius});
   @override
   Widget build(BuildContext context) => V3ClaudeButton(
         text,
@@ -556,6 +564,7 @@ class V3SelectChip extends StatelessWidget {
         on: on,
         onTap: onTap,
         glass: glass,
+        radius: radius,
         padding: dense
             ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
             : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1100,7 +1109,7 @@ class V3Claude extends StatelessWidget {
     if (glass) {
       return v3GlassButton(
         onTap: onTap,
-        radius: 20,
+        radius: V3.debugPillRadius ?? 14,
         padding: padding,
         minHeight: height,
         interactive: onTap != null,
