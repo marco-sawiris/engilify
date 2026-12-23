@@ -26,7 +26,7 @@ class GlassImageButton extends StatefulWidget {
     this.size = 180,
     this.borderRadius = 38,
     this.borderWidth = 3.0,
-    this.pressTiltAngle = 0.262, // ~ 15 degrees — 5° مكانتش بتقرأ على كارت كبير (ماركو ٢٣/١٢)
+    this.pressTiltAngle = 0.1396, // 8 درجات (ماركو ٢٣/١٢ — ١٥ كتير)
     this.overlay,
     this.imageAlignment = Alignment.center,
   });
@@ -137,7 +137,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
                             colors: [
                               Colors.white.withOpacity(0.0),
                               Colors.white.withOpacity(_isPressed
-                                  ? 0.55
+                                  ? 0.62
                                   : (_isHovered ? 0.34 : 0.22)),
                               Colors.white.withOpacity(0.0),
                             ],
@@ -171,6 +171,8 @@ class _GlassImageButtonState extends State<GlassImageButton>
                       IgnorePointer(child: widget.overlay!),
 
                     // 4. الإطار الزجاجي المتدرج (Conic Gradient Border)
+                    // الحافة رفيعة (١٫٥ من الشاشة) وبتفضل موجودة وقت الضغط،
+                    // من غير أي نور زايد — الإحساس بييجي من اللمعة (ماركو ٢٣/١٢).
                     IgnorePointer(
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: angle1, end: angle1),
@@ -180,13 +182,8 @@ class _GlassImageButtonState extends State<GlassImageButton>
                           return CustomPaint(
                             painter: _GlassBorderPainter(
                               radius: widget.borderRadius,
-                              strokeWidth: _isPressed
-                                  ? widget.borderWidth * 1.5
-                                  : widget.borderWidth,
+                              strokeWidth: widget.borderWidth,
                               angle: animatedAngle,
-                              press: _isPressed
-                                  ? 1.0
-                                  : (_isHovered ? 0.5 : 0.0),
                             ),
                           );
                         },
@@ -208,14 +205,10 @@ class _GlassBorderPainter extends CustomPainter {
   final double strokeWidth;
   final double angle;
 
-  /// 0 = عادي، ١ = مضغوط: الحافة بتلمع أكثر وقت الضغط (ماركو ٢٣/١٢).
-  final double press;
-
   _GlassBorderPainter({
     required this.radius,
     required this.strokeWidth,
     required this.angle,
-    this.press = 0,
   });
 
   @override
@@ -230,11 +223,11 @@ class _GlassBorderPainter extends CustomPainter {
       center: Alignment.center,
       transform: GradientRotation(angle),
       colors: [
-        Colors.white.withOpacity(0.75 + 0.22 * press),
-        Colors.white.withOpacity(0.08 + 0.10 * press),
-        Colors.white.withOpacity(0.65 + 0.30 * press),
-        Colors.white.withOpacity(0.08 + 0.10 * press),
-        Colors.white.withOpacity(0.75 + 0.22 * press),
+        Colors.white.withOpacity(0.75),
+        Colors.white.withOpacity(0.08),
+        Colors.white.withOpacity(0.65),
+        Colors.white.withOpacity(0.08),
+        Colors.white.withOpacity(0.75),
       ],
       stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
     );
@@ -251,7 +244,6 @@ class _GlassBorderPainter extends CustomPainter {
   bool shouldRepaint(covariant _GlassBorderPainter oldDelegate) {
     return oldDelegate.angle != angle ||
         oldDelegate.radius != radius ||
-        oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.press != press;
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

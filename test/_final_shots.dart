@@ -600,6 +600,80 @@ void main() {
     print('SHOT press frames 03v = $fi');
   });
 
+  // 03c مقارنة حافة ٤٫٥ مع ١٫٥ على نفس كارت السفر (ماركو ٢٣/١٢).
+  testWidgets('03c', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 1000);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR 03c: ${d.exception}');
+    };
+    final key = GlobalKey();
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+    });
+    Widget card(double bw, String tag) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassImageButton(
+              image: const AssetImage('assets/headers/hdr_moses.webp'),
+              size: 150,
+              borderRadius: 20,
+              borderWidth: bw,
+              imageAlignment: Alignment.centerLeft,
+            ),
+            const SizedBox(height: 10),
+            Text(tag,
+                style: const TextStyle(
+                    fontFamily: 'Cairo', fontSize: 15, color: Colors.white)),
+          ],
+        );
+    await t.pumpWidget(RepaintBoundary(
+      key: key,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: ColoredBox(
+            color: const Color(0xFF071B3B),
+            child: Center(
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                card(4.5, '4.5'),
+                const SizedBox(width: 22),
+                card(1.5, '1.5'),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    });
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    await t.runAsync(() async {
+      final ro = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final img = await ro.toImage(pixelRatio: 3.0);
+      final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+      File('test/shots/03c-border.png').writeAsBytesSync(bd!.buffer.asUint8List());
+    });
+    // ignore: avoid_print
+    print('SHOT 03c-border.png');
+  });
+
   // 04 قايمة القرّاء
   testWidgets('04', (t) async => snap(
       t,

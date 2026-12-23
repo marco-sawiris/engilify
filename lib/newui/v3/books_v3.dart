@@ -356,6 +356,8 @@ extension _BooksBody on V3Books {
                     size: w,
                     // نصف قطر كروت التطبيق (٢٠) مش ٣٨ افتراضي الملف (ماركو ٢٣/١٢).
                     borderRadius: 20,
+                    // حافة رفيعة زي زر كلود (ماركو ٢٣/١٢).
+                    borderWidth: 1.5,
                     imageAlignment: Alignment.centerLeft,
                     onPressed: onBook == null ? null : () => onBook!(j),
                     overlay:
