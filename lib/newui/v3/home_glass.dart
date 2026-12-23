@@ -120,12 +120,13 @@ class HomeGlass extends StatefulWidget {
   State<HomeGlass> createState() => _HomeGlassState();
 }
 
-/// ميل الضغط مع تعويض القصر: ٢٥° حوالين X، وعرض الحجم ثابت.
+/// ميل الضغط زي المرجع بالحرف: rotate3d(1,0,0,25deg) على الزر كله.
+/// مفيش تعويض مقاس ومفيش scale — الدوران بيقصّر الارتفاع المرئي بـcos25
+/// (≈٩٫٤٪) وده اللي الملف بيعمله بالظبط (ماركو ٢٣/١٢).
 Matrix4 _pressTransform(double deg) {
   final th = deg * math.pi / 180;
   return Matrix4.identity()
-    ..setEntry(3, 2, 0.0025)
-    ..multiply(Matrix4.diagonal3Values(1, 1 / math.cos(th), 1))
+    ..setEntry(3, 2, GlassTokens.perspective)
     ..rotateX(th);
 }
 
@@ -213,8 +214,8 @@ class _HomeGlassState extends State<HomeGlass>
           child: child,
         );
         if (widget.blur) {
-          // الضغط بيقلّل البلور: السطح بيقرّب من اللي وراه.
-          final sigma = HomeTokens.blur * (1 - 0.5 * p);
+          // blur(clamp(1px, 0.125em, 4px)) — المرجع مش بيغيّره على :active.
+          final sigma = (0.125 * em).clamp(1.0, 4.0);
           body = BackdropFilter(
             filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
             child: body,
@@ -222,13 +223,10 @@ class _HomeGlassState extends State<HomeGlass>
         }
         return Transform(
           alignment: Alignment.center,
-          // الضغط = ميل ٣D حقيقي ٢٥° حوالين المحور الأفقي (زي
-          // `.button-wrap:has(button:active) { rotate3d(1,0,0,25deg) }` في
-          // glass-button.html) — مش تصغير. الـscale(0.975) في المرجع للهوفر
-          // بس، فاتشال من الضغط (ماركو ٢٣/١٢).
-          // الضغط = ميل ٣D ٢٥° بس، من غير أي تصغير: الدوران حوالين
-          // المحور الأفقي بيقصّر الارتفاع المرئي بـcos(θ)، فبنعوّضه بنفس
-          // النسبة عشان الزرار مايصغرش — بيميل وخلاص (ماركو ٢٣/١٢).
+          // الضغط = ميل ٣D ٢٥° حوالين المحور الأفقي على الزر كله، من غير
+          // أي تصغير ولا تعويض: `.button-wrap:has(button:active)
+          // { transform: rotate3d(1,0,0,25deg) }` في glass-button.html
+          // بالحرف، وقصره ٩٫٤٪ وقت الضغط هو نفسه اللي في الملف (ماركو ٢٣/١٢).
           transform: reduce
               ? Matrix4.identity()
               : _pressTransform(tilt * p),

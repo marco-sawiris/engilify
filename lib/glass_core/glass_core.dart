@@ -323,7 +323,10 @@ class GlassPaint {
     final r = inner.outerRect;
     final posX = _l(0.25 * h, 0.5, p);
     final posY = _l(0.5, 0.15, p);
-    final angle = -45.0 + (fine ? 30 * p : 0);
+    // --angle-2: -45° ساكنة → -15° على :active. المرجع بيثبّتها -45 على
+    // التاتش في media query، لكن ماركو عايز الزاوية والمكان يتغيّروا مع
+    // الضغط (٢٣/١٢)، فالزاوية بتلف دايمًا.
+    final angle = -45.0 + 30 * p;
     final img = Rect.fromLTWH(
       r.left - posX * r.width,
       r.top - posY * r.height,
