@@ -25,15 +25,15 @@ class HomeTokens {
 
   static const double rButton = 16, rCard = 20;
 
-  /// بلور أخف (ماركو ٢٣/١٢): البلور الغامق كان بيعمل مستطيل غامق جوه
-  /// الزرار بدل ما الخلفية تبان منه.
-  static const double blur = 6;
+  /// بلور المرجع: clamp(1px, 0.125em, 4px) — خفيف جدًا عشان الخلفية تبان
+  /// من جوه الزرار، مش متوسط غامق.
+  static const double blur = 2;
 
   /// تعبئة شفافة بتدرّج المرجع (طرف / وسط / طرف).
   static const List<Color> tint = [
-    Color(0x08FFFFFF),
-    Color(0x1FFFFFFF),
-    Color(0x08FFFFFF),
+    Color(0x0DFFFFFF),
+    Color(0x33FFFFFF),
+    Color(0x0DFFFFFF),
   ];
 
   /// لون الضرب (multiply) — نفس زجاج ماركو ٢٣/١٢: السطح بيلوّن اللي وراه
@@ -195,9 +195,6 @@ class _HomeGlassState extends State<HomeGlass>
           painter: _Body(em, widget.radius, p, h, widget.multiply),
           child: child,
         );
-        // السطح من غير أي تعبئة: حافة وبلور بس. طبقة الضرب كانت بتعمل
-        // شريط غامق جوه الزرار (ماركو ٢٣/١٢: «ظل غامق تحت الزرار») فاتشالت
-        // هي والتعبئة البيضا الاتنين.
         if (widget.blur) {
           // الضغط بيقلّل البلور: السطح بيقرّب من اللي وراه.
           final sigma = HomeTokens.blur * (1 - 0.5 * p);
@@ -217,9 +214,7 @@ class _HomeGlassState extends State<HomeGlass>
                     Matrix4.diagonal3Values(1 - 0.025 * p, 1 - 0.025 * p, 1),
                   )),
           child: CustomPaint(
-            // مع الضرب مفيش ظل غامق تحت السطح (ماركو ٢٣/١٢): الزر يبقى على
-            // الخلفية بحافته وبلوره بس، من غير شريط غامق تحته.
-            painter: widget.multiply ? null : _Shadow(em, widget.radius, p, h),
+            painter: _Shadow(em, widget.radius, p, h),
             foregroundPainter: _Top(em, widget.radius, p, h, fine, _focused),
             child: ClipRRect(borderRadius: radius, child: body),
           ),
@@ -305,7 +300,6 @@ class _Body extends _Layer {
     fill: multiply
         ? const [Color(0x00000000), Color(0x00000000), Color(0x00000000)]
         : HomeTokens.tint,
-    insets: !multiply,
   );
 
   @override
