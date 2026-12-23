@@ -1698,11 +1698,14 @@ class V3Home extends StatelessWidget {
 
   // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
   // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
-  static const _sections = <(IconData?, String, String, bool)>[
-    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين', true),
+  static const _sections = <(IconData?, String, String, bool, bool)>[
+    // (أيقونة، العنوان، السطر التحتي، كتاب صلوات، السطر جنب العنوان)
+    // ماركو ٢٣/١٢: «العهدين» جنب «الكتاب المقدس» في سطر واحد، وشال السطر
+    // التحتي من الأجبية والمنجلية — الكروت زي ما هي في المقاس.
+    (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين', true, true),
     // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
-    (null, 'الأجبية', 'صلوات السواعي', true),
-    (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
+    (null, 'الأجبية', '', true, false),
+    (Icons.library_books_rounded, 'المنجلية', '', false, false),
   ];
 
   /// البار العلوي الثابت (البحث/الجرس/شريحة اليوم) — ماركو ٢٠/١٢.
@@ -2130,7 +2133,7 @@ class _PrayerBookPainter extends CustomPainter {
 }
 
 class _SectionCard extends StatelessWidget {
-  final (IconData?, String, String, bool) s;
+  final (IconData?, String, String, bool, bool) s;
   final bool wide;
   final bool pressed;
   const _SectionCard(this.s, {this.wide = false, this.pressed = false});
@@ -2157,12 +2160,34 @@ class _SectionCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(western(s.$2),
-                      style: HomeTokens.text(
-                          HomeTokens.titleText, FontWeight.w700)),
-                  Text(western(s.$3),
-                      style: HomeTokens.text(
-                          HomeTokens.captionText, FontWeight.w500)),
+                  if (s.$5)
+                    // السطر جنب العنوان في نفس السطر (ماركو ٢٣/١٢).
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(
+                          child: Text(western(s.$2),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HomeTokens.text(
+                                  HomeTokens.titleText, FontWeight.w700)),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(western(s.$3),
+                            style: HomeTokens.text(
+                                HomeTokens.captionText, FontWeight.w500)),
+                      ],
+                    )
+                  else ...[
+                    Text(western(s.$2),
+                        style: HomeTokens.text(
+                            HomeTokens.titleText, FontWeight.w700)),
+                    // سطر فاضي بيحفظ نفس ارتفاع الكارت لما الكابشن يتشال.
+                    Text(western(s.$3),
+                        style: HomeTokens.text(
+                            HomeTokens.captionText, FontWeight.w500)),
+                  ],
                 ]),
           ),
         ]),

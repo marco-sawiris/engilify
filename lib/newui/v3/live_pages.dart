@@ -169,10 +169,11 @@ class _V3HomePageState extends State<V3HomePage> {
     final chapter = AppState.lastChapter.clamp(1, Bible.books[idx].chapters.length);
     _contBook = idx;
     _contChapter = chapter;
-    _contTitle = '$book — الأصحاح $chapter';
     final total = Bible.books[idx].chapters.length;
+    // سطر واحد بدل سطرين (ماركو ٢٣/١٢): «يوحنا — الأصحاح ٨ من ٢١».
+    _contTitle = '$book — الأصحاح $chapter من $total';
     _contProgress = total == 0 ? 0 : (chapter / total).clamp(0.0, 1.0);
-    _contMeta = 'الأصحاح $chapter من $total';
+    _contMeta = '';
   }
 
   static String _monthName(int m) => _months[m - 1];
