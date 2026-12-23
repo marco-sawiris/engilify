@@ -29,6 +29,7 @@ class GlassButton extends StatefulWidget {
     this.minHeight = 0,
     this.fillColors,
     this.glossAbove = false,
+    this.shine = true,
     this.pressTiltDeg = 25.0,
     this.pressScale = 1.0,
     this.blur = true,
@@ -78,6 +79,10 @@ class GlassButton extends StatefulWidget {
   final String? semanticLabel;
   final Duration hoverDuration;
   final Duration pressDuration;
+
+  /// false = من غير لمعة (شاين) خالص: لا ستاتيك ولا وقت الضغط — زجاج نضيف
+  /// بحافة رفيعة بس (ماركو ٢٣/١٢).
+  final bool shine;
 
   /// ميل الضغط بالدرجات (افتراضي الملف ٢٥°).
   final double pressTiltDeg;
@@ -178,6 +183,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
               radius: widget.radius,
               fillColors: widget.fillColors,
               glossAbove: widget.glossAbove,
+              shine: widget.shine,
             ),
           ),
         );
@@ -287,6 +293,7 @@ class _GlassPainter extends CustomPainter {
     this.radius,
     this.fillColors,
     this.glossAbove = false,
+    this.shine = true,
   });
 
   final double em;
@@ -295,6 +302,7 @@ class _GlassPainter extends CustomPainter {
   final double? radius;
   final List<Color>? fillColors;
   final bool glossAbove;
+  final bool shine;
 
   double _r(Size size) =>
       math.min(radius ?? size.height / 2, size.height / 2);
@@ -342,7 +350,7 @@ class _GlassPainter extends CustomPainter {
     // الصورة. الحافة واللمعة والظل بس اللي بيتورسوا فوقها.
     if (!glossAbove) _paintGlassFill(canvas, rect, pill, innerPill);
     _paintBorder(canvas, rect, ringPath, innerPill, bw);
-    _paintShine(canvas, innerRect, innerPill);
+    if (shine) _paintShine(canvas, innerRect, innerPill);
   }
 
   /// .button-shadow::after — blurred dark capsule ring behind the button.
@@ -602,7 +610,8 @@ class _GlassPainter extends CustomPainter {
       old.press != press ||
       old.radius != radius ||
       old.fillColors != fillColors ||
-      old.glossAbove != glossAbove;
+      old.glossAbove != glossAbove ||
+      old.shine != shine;
 }
 
 Color _white(double a) => Color.fromRGBO(255, 255, 255, _clamp(a, 0, 1));

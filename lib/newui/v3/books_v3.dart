@@ -435,6 +435,7 @@ class V3LayoutBar extends StatelessWidget {
             radius: 13,
             padding: EdgeInsets.zero,
             interactive: onPick != null,
+            shine: false,
             pressTiltDeg: 8,
             pressScale: 0.94,
             child: SizedBox(

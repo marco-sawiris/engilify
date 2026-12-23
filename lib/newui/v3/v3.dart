@@ -117,6 +117,7 @@ Widget v3GlassButton({
   String? semanticLabel,
   double em = kV3GlassEm,
   bool glossAbove = false,
+  bool shine = true,
   double pressTiltDeg = 25.0,
   double pressScale = 1.0,
 }) =>
@@ -130,6 +131,7 @@ Widget v3GlassButton({
       minHeight: minHeight,
       blur: blur,
       glossAbove: glossAbove,
+      shine: shine,
       pressTiltDeg: pressTiltDeg,
       pressScale: pressScale,
       haptic: haptic,
@@ -1155,6 +1157,7 @@ class V3ClaudeSeg extends StatelessWidget {
                 radius: 20,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 interactive: onPick != null,
+                shine: false,
                 pressTiltDeg: 8,
                 pressScale: 0.94,
                 child: SizedBox(
@@ -2223,6 +2226,7 @@ class V3IconBtn extends StatelessWidget {
         radius: 12,
         padding: EdgeInsets.zero,
         interactive: onTap != null,
+        shine: false,
         pressTiltDeg: 8,
         pressScale: 0.94,
         child: child,
