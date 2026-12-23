@@ -825,7 +825,8 @@ String _migrateVoiceName(String v) {
     case 'برسوم القمص':
       return 'برسوم ق. إسحق';
     case 'د. عادل نصحي':
-      return 'عادل نصحي';
+    case 'عادل نصحي':
+      return 'د.عادل نصحي';
     case 'الكتاب المقدس الدرامي':
     case 'صوت درامي':
       return 'الدرامي';
