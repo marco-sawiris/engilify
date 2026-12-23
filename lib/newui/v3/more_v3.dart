@@ -80,7 +80,7 @@ class V3Mangalia extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -237,7 +237,7 @@ class V3More extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
                 children: v3Stagger([
                   Row(children: [
                     const Spacer(),
@@ -625,7 +625,7 @@ class V3Settings extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(132)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(160)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -841,7 +841,7 @@ class V3About extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),

@@ -104,7 +104,7 @@ class V3PlayerBar extends StatelessWidget {
             : pressed
                 ? Colors.white.withValues(alpha: 0.12)
                 : surface
-                    ? Colors.white.withValues(alpha: 0.07)
+                    ? Colors.white.withValues(alpha: 0.05)
                     : Colors.transparent,
         border: (surface || on)
             ? Border.all(
@@ -145,8 +145,8 @@ class V3PlayerBar extends StatelessWidget {
         radius: 8,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
-          height: V3.h(28),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          height: V3.h(32),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.ink2),

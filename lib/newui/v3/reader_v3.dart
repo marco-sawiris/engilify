@@ -207,7 +207,7 @@ class V3Reader extends StatelessWidget {
             : pressed
                 ? Colors.white.withValues(alpha: 0.12)
                 : surface
-                    ? Colors.white.withValues(alpha: 0.07)
+                    ? Colors.white.withValues(alpha: 0.05)
                     : Colors.transparent,
         border: (surface || on)
             ? Border.all(

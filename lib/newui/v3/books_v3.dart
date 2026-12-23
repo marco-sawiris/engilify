@@ -181,7 +181,7 @@ class V3Books extends StatelessWidget {
               child: ListView(
                 // مسافة تحت القايمة أكبر من باقي الصفحات عشان آخر صف
                 // مربعات يوصل فوق البار السفلي بمسافة مريحة (ماركو ٢٠/١٢).
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(124)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(152)),
                 children: [
                   V3Enter(
                     index: 0,

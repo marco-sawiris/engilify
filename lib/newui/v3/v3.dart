@@ -111,17 +111,24 @@ const double kV3GlassDarkRim = 0.5;
 /// تعبئة أغمق للزرار الزجاج (ماركو ٢٣/١٢) — نفس تدرّج الملف بس الأبيض أوطى،
 /// فالزر يبان أغمق من غير لمعة.
 const List<Color> kV3GlassDarkFill = [
-  Color(0x08FFFFFF),
-  Color(0x14FFFFFF),
-  Color(0x08FFFFFF),
+  Color(0x05FFFFFF),
+  Color(0x0DFFFFFF),
+  Color(0x05FFFFFF),
 ];
 
 /// تعبئة الزرار المختار: أغمق من التعبئة العادية (ماركو ٢٣/١٢)، واللون
 /// اللبني يفضل على الأيقونة/النص بس.
 const List<Color> kV3GlassDarkFillOn = [
-  Color(0x02FFFFFF),
-  Color(0x07FFFFFF),
-  Color(0x02FFFFFF),
+  Color(0x01FFFFFF),
+  Color(0x05FFFFFF),
+  Color(0x01FFFFFF),
+];
+
+/// تعبئة بار التشغيل الصغير: أغمق من باقي الأزرار (ماركو ٢٣/١٢).
+const List<Color> kV3GlassBarFill = [
+  Color(0x01FFFFFF),
+  Color(0x05FFFFFF),
+  Color(0x01FFFFFF),
 ];
 
 /// الزرار الزجاج بالمواصفات المعتمدة (ماركو ٢٣/١٢): تعبئة غامقة، حافة ١٫٥
@@ -537,7 +544,7 @@ class V3Chip extends StatelessWidget {
   Widget build(BuildContext context) => v3GlassButton(
         onTap: null,
         radius: 8,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         interactive: false,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (audio) ...[
@@ -579,8 +586,8 @@ class V3SelectChip extends StatelessWidget {
         glass: glass,
         radius: radius,
         padding: dense
-            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
-            : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            ? const EdgeInsets.symmetric(horizontal: 11, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       );
 }
 
@@ -628,7 +635,7 @@ class V3ClaudeButton extends StatelessWidget {
         pressTiltDeg: glass ? 8 : 25,
         pressScale: glass ? 0.94 : 1,
         padding: child == null
-            ? (padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 6))
+            ? (padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 9))
             : EdgeInsets.zero,
         child: child ??
             Text(label,

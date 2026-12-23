@@ -29,7 +29,7 @@ class V3Bookmarks extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -400,7 +400,7 @@ class V3Stats extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
@@ -500,7 +500,7 @@ class V3Plan extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
+                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
                 children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),

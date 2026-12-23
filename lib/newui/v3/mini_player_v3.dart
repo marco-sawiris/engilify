@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../agpeya_player.dart';
 import 'agpeya_read_v3.dart';
-import 'home_glass.dart';
 // hide: HomeGlass هنا من home_glass.dart، وv3.dart فيه نسخة تانية.
-import 'v3.dart' hide HomeGlass;
+import 'v3.dart';
+import 'home_glass.dart' show HomeTokens;
 
 /// المشغل الصغير الثابت: شريط رفيع فوق شريط التنقل، بيبان على أي شاشة
 /// والصوت شغال، وبيرجّعك للمكان اللي بيتشغّل فيه.
@@ -55,79 +55,50 @@ class V3MiniPlayer extends StatelessWidget {
       required VoidCallback onToggle}) {
     final reader = AgpeyaPlayer.instance.readerName;
     final sub = reader.isEmpty ? 'الأجبية' : 'الأجبية · $reader';
-    final row = Container(
-      margin: home ? null : const EdgeInsets.fromLTRB(12, 0, 12, 6),
-      decoration: home ? null : BoxDecoration(
-        color: Colors.transparent,
-        border: Border(
-          top: BorderSide(
-              color: Colors.white.withValues(alpha: 0.09), width: 0.8),
-          bottom: BorderSide(
-              color: Colors.white.withValues(alpha: 0.09), width: 0.8),
-        ),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    // البار كله هو الزرار (ماركو ٢٣/١٢: «شيل زرار البلاي الصغير اللي جواه
+    // خالص — البار كله هو اللي يتضغط»)، وتعبئته أغمق من باقي الأزرار.
+    final content = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Row(children: [
-        // الضغط على الشريط نفسه بيرجّعك للمكان اللي بيتشغّل فيه.
+        const Icon(Icons.graphic_eq_rounded, size: 15, color: V3.cyan),
+        const SizedBox(width: 8),
         Expanded(
-          child: InkWell(
-            onTap: () {
-              if (entry.isEmpty) return;
-              Navigator.of(context).push(v3Route(
-                  V3AgpeyaReadPage(entryId: entry, title: title)));
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              child: Row(children: [
-                const Icon(Icons.graphic_eq_rounded,
-                    size: 15, color: V3.cyan),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(title,
-                          maxLines: home ? null : 1,
-                          overflow: home ? null : TextOverflow.ellipsis,
-                          style: V3.ui(12, FontWeight.w700, V3.ink)),
-                      Text(sub,
-                          maxLines: home ? null : 1,
-                          overflow: home ? null : TextOverflow.ellipsis,
-                          style: V3.ui(10, FontWeight.w500, V3.ink3)),
-                    ],
-                  ),
-                ),
-              ]),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title,
+                  maxLines: home ? null : 1,
+                  overflow: home ? null : TextOverflow.ellipsis,
+                  style: V3.ui(12, FontWeight.w700, V3.ink)),
+              Text(sub,
+                  maxLines: home ? null : 1,
+                  overflow: home ? null : TextOverflow.ellipsis,
+                  style: V3.ui(10, FontWeight.w500, V3.ink3)),
+            ],
           ),
         ),
-        Semantics(
-          button: true,
-          label: playing ? 'إيقاف مؤقت' : 'تشغيل',
-          child: V3Pressable(
-          // أيقونة مسطحة جوه الشريط: مفيش شكل زرار على الكارت
-          // (ماركو ٢٣/١٢: «مفيش زرار فوق كارت»).
-          glass: false,
-          onTap: onToggle,
-          builder: (pressed) => Padding(
-            // ٢٢ أيقونة + ١١ من كل ناحية = ٤٤.
-            padding: home
-                ? const EdgeInsets.all(11)
-                : const EdgeInsets.fromLTRB(6, 8, 12, 8),
-            child: Icon(
-                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                size: 22,
-                color: pressed ? V3.ink : V3.cyan),
-          ),
-        ),
-        ),
+        const SizedBox(width: 8),
+        Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            size: 22, color: V3.cyan),
       ]),
     );
-    if (!home) return row;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      child: HomeGlass(radius: HomeTokens.rButton, child: row),
+      padding: home
+          ? const EdgeInsets.fromLTRB(12, 0, 12, 8)
+          : const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: v3GlassButton(
+        onTap: onToggle,
+        radius: home ? HomeTokens.rButton : 14,
+        padding: EdgeInsets.zero,
+        shine: false,
+        fillColors: kV3GlassBarFill,
+        rimAlpha: kV3GlassDarkRim,
+        pressTiltDeg: 8,
+        pressScale: 0.98,
+        semanticLabel: playing ? 'إيقاف مؤقت' : 'تشغيل',
+        child: content,
+      ),
     );
   }
 }
