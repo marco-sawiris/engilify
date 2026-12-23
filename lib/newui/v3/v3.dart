@@ -1582,78 +1582,45 @@ class V3HomeTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => V3Enter(
                       index: 0,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // الأيقونات بقى حجمها قريب من حجم النص (ماركو
-                          // ٢٠/١٢: «صغر دول للنص تقريباً»): ٢٢ زي اسم
-                          // التطبيق ٢١ تقريباً، مش ٣٢/٣٠.
-                          SizedBox(
-                            height: 44,
-                            child: Row(children: [
-                              // مفيش دايرة زجاج ورا الأيقونات، وكلها لبني
-                              // التطبيق (ماركو ٢٠/١٢). مساحة اللمس محفوظة
-                              // بلا شكل مرئي.
-                              SizedBox(
-                                width: 26,
-                                height: 44,
-                                child: Center(
-                                  child: V3Cross(size: 20, color: V3.cyan),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(kAppName,
-                                  style: V3.ui(26, FontWeight.w800, V3.ink,
-                                          h: 1.5)
-                                      .copyWith(fontSize: 18)),
-                              const Spacer(),
-                              const SizedBox.square(
+                      // صف واحد: اسم التطبيق والتاريخ جنبه، والأيقونات على
+                      // الطرف التاني. الصليب اللي كان على اليمين اتشال،
+                      // وشريحة التاريخ اللي كانت تحت اتحولت لسطر جنب الاسم
+                      // (ماركو ٢٣/١٢).
+                      child: SizedBox(
+                        height: 44,
+                        child: Row(children: [
+                          Text(kAppName,
+                              style: V3.ui(26, FontWeight.w800, V3.ink, h: 1.5)
+                                  .copyWith(fontSize: 18)),
+                          const SizedBox(width: 10),
+                          // Expanded مش Flexible: الـSpacer كان بياخد نص
+                          // المساحة الفاضية فالتاريخ يتقص (ماركو ٢٣/١٢).
+                          Expanded(
+                            child: Text(isolateDigits(datePill),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: V3.ui(13, FontWeight.w600, V3.ink)
+                                    .copyWith(fontSize: 11)),
+                          ),
+                          const SizedBox.square(
+                            dimension: HomeTokens.touch,
+                            child: Icon(Icons.notifications_none_rounded,
+                                size: HomeTokens.headerIcon, color: V3.cyan),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: 'بحث',
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: onSearch,
+                              child: const SizedBox.square(
                                 dimension: HomeTokens.touch,
-                                child: Icon(Icons.notifications_none_rounded,
+                                child: Icon(Icons.search_rounded,
                                     size: HomeTokens.headerIcon, color: V3.cyan),
                               ),
-                              Semantics(
-                                button: true,
-                                label: 'بحث',
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: onSearch,
-                                  child: const SizedBox.square(
-                                    dimension: HomeTokens.touch,
-                                    child: Icon(Icons.search_rounded,
-                                        size: HomeTokens.headerIcon,
-                                        color: V3.cyan),
-                                  ),
-                                ),
-                              ),
-                            ]),
-                          ),
-                          const SizedBox(height: 6),
-                          // شريحة اليوم في سطر لوحدها عشان تكبر من غير زحمة
-                          // مع الأيقونات (ماركو ٢٠/١٢).
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: HomeGlass(
-                              radius: HomeTokens.rCard,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: HomeTokens.s3,
-                                  vertical: HomeTokens.s2),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.calendar_month_rounded,
-                                        size: 12, color: V3.cyan),
-                                    const SizedBox(width: 5),
-                                    Flexible(
-                                      child: Text(isolateDigits(datePill),
-                                          style: V3.ui(13, FontWeight.w600,
-                                                  V3.ink)
-                                              .copyWith(fontSize: 11)),
-                                    ),
-                                  ]),
                             ),
                           ),
-                        ],
+                        ]),
                       ),
                     );
 }

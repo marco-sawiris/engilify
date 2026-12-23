@@ -145,7 +145,7 @@ class _V3HomePageState extends State<V3HomePage> {
               .trim();
       _datePill = d == null
           ? '${now.day} ${_monthName(now.month)}'
-          : '$coptic — ${now.day} ${_monthName(now.month)}';
+          : '$coptic / ${now.day} ${_monthName(now.month)}';
       _verse = verse.isEmpty ? 'آية اليوم لسه مش محمّلة' : verse;
       _verseRef = ref;
       // «تابع» من آخر موضع محفوظ في AppState نفسه.
