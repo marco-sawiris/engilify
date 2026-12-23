@@ -26,6 +26,7 @@ import 'package:engilify/content/liturgy_content.dart';
 import 'package:engilify/newui/v3/search_page_v3.dart';
 import 'package:engilify/newui/v3/home_glass.dart' show HomeTokens;
 import 'package:engilify/newui/v3/v3.dart';
+import 'package:engilify/newui/v3/glass_image_button.dart';
 import 'package:engilify/newui/v3/agpeya_read_v3.dart';
 import 'package:engilify/newui/v3/options_sheet_v3.dart';
 import 'package:engilify/newui/v3/font_sheet_v3.dart' show showV3FontSheet;
@@ -463,6 +464,136 @@ void main() {
   // 03 الكتاب المقدس — بطاقات العهدين
   testWidgets('03', (t) async =>
       snap(t, '03-bible', const V3BooksPage(tab: 0), seed: seedUser));
+
+  // 03p كارت السفر مضغوط — إيماءة حقيقية مش حالة مزيفة (ماركو ٢٣/١٢).
+  testWidgets('03p', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
+    t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR 03p: ${d.exception}');
+    };
+    final key = GlobalKey();
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await seedUser();
+    });
+    await t.pumpWidget(
+        RepaintBoundary(key: key, child: host(const V3BooksPage(tab: 0))));
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 1800));
+    });
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+
+    Future<void> shoot(String name) async {
+      await t.runAsync(() async {
+        final ro =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final img = await ro.toImage(pixelRatio: 2.0);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('test/shots/$name.png').writeAsBytesSync(bd!.buffer.asUint8List());
+      });
+    }
+
+    // أول كارت سفر مضغوط ومتساب (إلغاء بدل الرفع عشان مايفتحش السفر).
+    final card = find.byType(GlassImageButton).first;
+    final g = await t.startGesture(t.getCenter(card));
+    await t.pump(const Duration(milliseconds: 150));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump(const Duration(milliseconds: 120));
+    await shoot('03p-book-press');
+    await g.cancel();
+    await t.pump(const Duration(milliseconds: 400));
+    // ignore: avoid_print
+    print('SHOT press 03p');
+  });
+
+  // 03v فيديو ضغط كارت السفر — إطارات من إيماءة حقيقية (ماركو ٢٣/١٢).
+  testWidgets('03v', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
+    t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR 03v: ${d.exception}');
+    };
+    final dir = Directory('test/shots/press3');
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    dir.createSync(recursive: true);
+    final key = GlobalKey();
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await seedUser();
+    });
+    await t.pumpWidget(
+        RepaintBoundary(key: key, child: host(const V3BooksPage(tab: 0))));
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 1800));
+    });
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+
+    var fi = 0;
+    Future<void> frame() async {
+      final name = 'press3/f${fi.toString().padLeft(2, '0')}';
+      fi++;
+      await t.runAsync(() async {
+        final ro =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final img = await ro.toImage(pixelRatio: 2.0);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('test/shots/$name.png').writeAsBytesSync(bd!.buffer.asUint8List());
+      });
+    }
+
+    final card = find.byType(GlassImageButton).first;
+    final g = await t.startGesture(t.getCenter(card));
+    for (var i = 0; i < 16; i++) {
+      await t.pump(const Duration(milliseconds: 40));
+      await frame();
+    }
+    await g.cancel();
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 40));
+      await frame();
+    }
+    // ignore: avoid_print
+    print('SHOT press frames 03v = $fi');
+  });
 
   // 04 قايمة القرّاء
   testWidgets('04', (t) async => snap(

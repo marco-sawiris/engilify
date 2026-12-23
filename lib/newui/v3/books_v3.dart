@@ -4,6 +4,7 @@ import '../../app_state.dart';
 import '../../bible.dart';
 import '../../reader_images.dart';
 import 'v3.dart';
+import 'glass_image_button.dart';
 
 /// قائمة الأسفار بالشكل الجديد: pill علوي، سيجمنت عهدين، وصفوف أسفار
 /// كل صف فيه اسم السفر وعدد الأصحاحات وزر اختيار بشكل كلود.
@@ -326,7 +327,6 @@ extension _BooksBody on V3Books {
       'squares' => 4,
       _ => 2,
     };
-    final onImage = layout != 'list';
     // كل قسم بيترسم لوحده عشان عدد الأعمدة يتظبط على عدد أسفاره، فمافيش
     // صف فاضي في الآخر (ماركو ٢٠/١٢: «أعمال الرسل» كان لوحده في صف كامل).
     final out = <Widget>[];
@@ -348,17 +348,16 @@ extension _BooksBody on V3Books {
               for (var j = first; j < first + n && j < books.length; j++)
                 SizedBox(
                   width: w,
-                  // مفيش حشو: صورة السفر بتملا الكارت للحافة، والزجاج
-                  // (الحافة + اللمعة + الظل) بيتورس فوق الصورة عشان الكارت
-                  // يفضل حاسس إنه نفس زر الزجاج (ماركو ٢٣/١٢).
-                  child: HomeGlass(
-                    radius: 18,
-                    glossAbove: true,
-                    onTap: onBook == null ? null : () => onBook!(j),
-                    child: _BookTile(books[j],
-                        cols: cols,
-                        nameOnImage: onImage,
-                        read: read[books[j].$1] ?? 0),
+                  // كارت السفر بقى زر ماركو الجديد GlassImageButton
+                  // (ماركو ٢٣/١٢): الصورة بتملا الكارت، إطار conic، لمعة،
+                  // ظل خارجي، وميل ٥° وقت الضغط.
+                  child: GlassImageButton(
+                    image: AssetImage(books[j].$4),
+                    size: w,
+                    imageAlignment: Alignment.centerLeft,
+                    onPressed: onBook == null ? null : () => onBook!(j),
+                    overlay:
+                        _BookLabel(books[j], read: read[books[j].$1] ?? 0),
                   ),
                 ),
             ],
@@ -725,179 +724,50 @@ class V3BookProgress extends StatelessWidget {
   }
 }
 
-/// كارت السفر في أوضاع الشبكة: ٢ مستطيلات / ٣ مصغّرات / ٤ مربعات.
-/// الاسم بيتكتب فوق الصورة نفسها من غير شريط كحلي تحتها.
-class _BookTile extends StatelessWidget {
+/// اسم السفر وعدد الإصحاحات فوق صورة الكارت — بيتحط جوه GlassImageButton
+/// عشان يتحرك مع الكارت وقت الضغط (ماركو ٢٣/١٢).
+class _BookLabel extends StatelessWidget {
   final (String, int, bool, String) b;
-  final int cols;
-  final bool nameOnImage;
   final int read;
-  const _BookTile(this.b,
-      {this.cols = 2,
-      this.nameOnImage = true,
-      this.read = 0});
+  const _BookLabel(this.b, {this.read = 0});
 
   @override
   Widget build(BuildContext context) {
-    if (cols >= 3) return _square();
-    final ratio = switch (cols) { 2 => 16 / 9, 3 => 4 / 3, _ => 1.0 };
-    final nameSize = switch (cols) { 2 => 13.0, 3 => 10.0, _ => 8.8 };
-    final chapSize = switch (cols) { 2 => 9.5, 3 => 9.0, _ => 8.0 };
-    return ClipRRect(
-      // نفس نصف قطر الكارت الزجاجي عشان الصورة تملا للحافة.
-      borderRadius: BorderRadius.circular(18),
-      child: AspectRatio(
-        aspectRatio: ratio,
-        child: Stack(fit: StackFit.expand, children: [
-          Image.asset(
-            b.$4,
-            fit: BoxFit.cover,
-            alignment: Alignment.centerLeft,
-            errorBuilder: (_, __, ___) => Container(
-              color: V3.cyan.withValues(alpha: 0.10),
-              child: const Icon(Icons.menu_book_rounded, size: 22, color: V3.cyan),
-            ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+      child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+        // الاسم سطر واحد دايمًا: بيصغّر نفسه بدل ما يلتف على سطرين.
+        SizedBox(
+          width: double.infinity,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Text(b.$1,
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.center,
+                style: V3.ui(11.5, FontWeight.w800, V3.ink, h: 1.12)),
           ),
-          // تعتيم سفلي خفيف باشر الاسم يتقري، من غير شريط كحلي
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  V3.ground.withValues(alpha: 0.45),
-                  V3.ground.withValues(alpha: 0.93),
-                ],
-                stops: const [0.38, 0.62, 1],
-              ),
-            ),
+        ),
+        const SizedBox(height: 2),
+        SizedBox(
+          width: double.infinity,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Text(
+                arCount(b.$2, 'إصحاح واحد', 'إصحاحان', 'إصحاحات', 'إصحاحًا'),
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.center,
+                style: V3.ui(8.5, FontWeight.w500, V3.ink3, h: 1.1)),
           ),
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(8, 0, 8, cols >= 4 ? 8 : 8),
-              child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(b.$1,
-                        maxLines: cols >= 3 ? 2 : 1,
-                        softWrap: true,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.start,
-                        style: V3.ui(nameSize, FontWeight.w700, V3.ink, h: 1.3)
-                            .copyWith(shadows: const [
-                          Shadow(
-                              color: Color(0xCC000000),
-                              blurRadius: 6,
-                              offset: Offset(0, 1)),
-                        ])),
-                    if (read > 0) ...[
-                      const SizedBox(height: 5),
-                      V3BookProgress(read: read, total: b.$2),
-                      const SizedBox(height: 4),
-                    ],
-                    if (cols <= 3)
-                      Row(children: [
-                        Text(
-                            arCount(b.$2, 'أصحاح واحد', 'أصحاحان',
-                                'أصحاحات', 'أصحاحًا'),
-                            style: V3.ui(chapSize, FontWeight.w500, V3.ink3)),
-                        const Spacer(),
-                        if (b.$3)
-                          const Icon(Icons.graphic_eq_rounded,
-                              size: 12, color: V3.cyan),
-                      ]),
-                  ]),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-/// مربع السفر في وضع الشبكة (٤ في الصف): صورة السفر بتغطي الكارت كله
-/// والاسم وعدد الإصحاحات فوقها (ماركو ١١–١٢/١٢، ورجّعها ٢٠/١٢).
-extension _BookSquare on _BookTile {
-  Widget _square() {
-    // من غير طبقة الزجاج البيضا فوق الصورة خالص (ماركو ٢٠/١٢: «بياض كتير
-    // على الصور») — قص دايرة بس، وألوان الصورة زي ما هي.
-    return ClipRRect(
-      // نفس نصف قطر الكارت الزجاجي (18) عشان الصورة تملا للحافة.
-      borderRadius: BorderRadius.circular(18),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Stack(fit: StackFit.expand, children: [
-          Image.asset(
-            b.$4,
-            fit: BoxFit.cover,
-            // محاذاة شمال عشان شخصية الصورة ما تتقصّش.
-            alignment: Alignment.centerLeft,
-            errorBuilder: (_, __, ___) => Container(
-              color: V3.cyan.withValues(alpha: 0.10),
-              child: const Icon(Icons.menu_book_rounded,
-                  size: 22, color: V3.cyan),
-            ),
-          ),
-          // تعتيم سفلي باشر الاسم يتقري من غير شريط كحلي.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x00000000),
-                  Color(0x33071B3B),
-                  Color(0xD9071B3B),
-                ],
-                stops: [0.0, 0.55, 1.0],
-              ),
-            ),
-          ),
-          Positioned(
-            left: 4,
-            right: 4,
-            bottom: read > 0 ? 8 : 6,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              // الاسم سطر واحد دايمًا: بيصغّر نفسه بدل ما يلتف على سطرين
-              // (قاعدة ماركو ٢٠/١٢).
-              SizedBox(
-                width: double.infinity,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
-                  child: Text(b.$1,
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.center,
-                      style: V3.ui(11.5, FontWeight.w800, V3.ink, h: 1.12)),
-                ),
-              ),
-              const SizedBox(height: 2),
-              SizedBox(
-                width: double.infinity,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
-                  child: Text(
-                      arCount(b.$2, 'إصحاح واحد', 'إصحاحان', 'إصحاحات', 'إصحاحًا'),
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.center,
-                      style: V3.ui(8.5, FontWeight.w500, V3.ink3, h: 1.1)),
-                ),
-              ),
-            ]),
-          ),
-          if (read > 0)
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 3,
-              child: V3BookProgress(read: read, total: b.$2),
-            ),
-        ]),
-      ),
+        ),
+        if (read > 0) ...[
+          const SizedBox(height: 4),
+          V3BookProgress(read: read, total: b.$2),
+        ],
+      ]),
     );
   }
 }
