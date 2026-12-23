@@ -644,64 +644,61 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 // جوه حاوية زجاج واحدة بحواف واضحة، عشان الستة مايبقوش
                 // عناصر سايبة على الخلفية.
                 const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: V3.card(strong: true),
-                  child: LayoutBuilder(builder: (context, b) {
-                    final w = (b.maxWidth - 12) / 3;
-                    Widget cell(Widget c) => SizedBox(width: w, child: c);
-                    return Wrap(spacing: 6, runSpacing: 6, children: [
-                      cell(V3Claude(
-                        text: 'الفهرس',
-                        icon: Icons.list_rounded,
-                        height: V3.h(34),
-                        fontSize: 11.5,
-                        onTap: total == 0
-                            ? null
-                            : () => _openIndex(context, total),
-                      )),
-                      // الخط والحجم من جوه الأجبية كمان (قرار ماركو ١٨/١٢).
-                      cell(V3Claude(
-                        text: 'الخط',
-                        icon: Icons.text_fields_rounded,
-                        height: V3.h(34),
-                        fontSize: 11.5,
-                        onTap: () => showV3FontSheet(context),
-                      )),
-                      cell(V3Claude(
-                        text: 'الحجم',
-                        icon: Icons.format_size_rounded,
-                        height: V3.h(34),
-                        fontSize: 11.5,
-                        onTap: () => showV3SizeSheet(context),
-                      )),
+                // ستة أزرار منفصلة، كل واحد بزجاجه لوحده (ماركو ٢٣/١٢): مش
+                // حاوية واحدة. ٣ في السطر، عرض متساوي ومسافات متساوية.
+                LayoutBuilder(builder: (context, b) {
+                  const gap = 6.0;
+                  final w = (b.maxWidth - gap * 2) / 3;
+                  Widget btn(
+                          String label, IconData icon, VoidCallback? onTap) =>
+                      SizedBox(
+                        width: w,
+                        height: V3.h(38),
+                        child: V3MultiplyGlass(
+                          radius: 14,
+                          child: V3Claude(
+                            text: label,
+                            icon: icon,
+                            height: V3.h(38),
+                            fontSize: 11.5,
+                            fill: true,
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4),
+                            onTap: onTap,
+                          ),
+                        ),
+                      );
+                  return Column(children: [
+                    Row(children: [
+                      btn(
+                          'الفهرس',
+                          Icons.list_rounded,
+                          total == 0
+                              ? null
+                              : () => _openIndex(context, total)),
+                      const SizedBox(width: gap),
+                      btn('الخط', Icons.text_fields_rounded,
+                          () => showV3FontSheet(context)),
+                      const SizedBox(width: gap),
+                      btn('الحجم', Icons.format_size_rounded,
+                          () => showV3SizeSheet(context)),
+                    ]),
+                    const SizedBox(height: gap),
+                    Row(children: [
                       // نفس أدوات قارئ الإنجيل (ماركو ٢٣/١٢): الخلفية (صور/
                       // فيديو/ألوان/تغميق)، الأصوات المحيطة، ولون التظليل.
-                      cell(V3Claude(
-                        text: 'الخلفية',
-                        icon: Icons.image_rounded,
-                        height: V3.h(34),
-                        fontSize: 11.5,
-                        onTap: () => showV3BackgroundSheet(context),
-                      )),
-                      cell(V3Claude(
-                        text: 'الأصوات',
-                        icon: Icons.graphic_eq_rounded,
-                        height: V3.h(34),
-                        fontSize: 11.5,
-                        onTap: () => showV3AmbientSheet(context),
-                      )),
-                      cell(V3Claude(
-                        text: 'التظليل',
-                        icon: Icons.format_color_fill_rounded,
-                        height: V3.h(34),
-                        fontSize: 11.5,
-                        // من غير أدوات إصحاح: الأجبية مالهاش إصحاح.
-                        onTap: () => showV3OptionsSheet(context),
-                      )),
-                    ]);
-                  }),
-                ),
+                      btn('الخلفية', Icons.image_rounded,
+                          () => showV3BackgroundSheet(context)),
+                      const SizedBox(width: gap),
+                      btn('الأصوات', Icons.graphic_eq_rounded,
+                          () => showV3AmbientSheet(context)),
+                      const SizedBox(width: gap),
+                      // من غير أدوات إصحاح: الأجبية مالهاش إصحاح.
+                      btn('التظليل', Icons.format_color_fill_rounded,
+                          () => showV3OptionsSheet(context)),
+                    ]),
+                  ]);
+                }),
                 // شريط أرقام الأجزاء/المزامير (ماركو ٢١/١٢): نفس شريط
                 // أرقام الأصحاحات في قارئ الإنجيل. الدوس بيغيّر اللي على
                 // الشاشة بس — الصوت مايتحركش (توقيتات الأجبية اتشالت).
@@ -717,18 +714,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     ),
                   ),
                 ],
+                // اسم الجزء الصغير تحت شريط الأرقام اتشال (ماركو ٢٣/١٢):
+                // مكرر — اسم الجزء موجود في عنوان كارت النص.
                 const SizedBox(height: 6),
-                Row(children: [
-                  Flexible(
-                    child: Text(
-                        total == 0 ? '' : _short(_sections[_i]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.start,
-                        style: V3.ui(11.5, FontWeight.w700, V3.cyan)),
-                  ),
-                  const Spacer(),
-                ]),
               ]),
             ),
             const SizedBox(height: 14),
@@ -869,14 +857,11 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       },
                       child: Container(
                         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.16)),
-                        ),
-                        child: Row(children: [
+                        child: V3MultiplyGlass(
+                          radius: 18,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                            child: Row(children: [
                           V3Pressable(
                             radius: 17,
                             onTap: _playPause,
@@ -898,24 +883,24 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                   color: playing ? V3.cyan : V3.ink),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(_short(_sections[_i]),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: V3.ui(12.5, FontWeight.w700, V3.ink)),
-                          ),
+                          // اسم الجزء اتشال من المشغل المطوي (ماركو ٢٣/١٢):
+                          // «الصلاة» كانت بتتكرر. المشغل: تشغيل + وقت + سهم.
+                          const Spacer(),
                           if (dur.inMilliseconds > 0)
                             Text(ltr('${_mmss(pos)} / ${_mmss(dur)}'),
                                 style: V3.ui(11, FontWeight.w600, V3.ink3)),
                           const SizedBox(width: 6),
-                          const Icon(Icons.keyboard_arrow_up_rounded,
-                              size: 20, color: V3.cyan),
-                        ]),
+                              const Icon(Icons.keyboard_arrow_up_rounded,
+                                  size: 20, color: V3.cyan),
+                            ]),
+                          ),
+                        ),
                       ),
                     );
                   }
                   return V3PlayerBar(
+                    // أزاز بضرب بدل التعبئة البيضا (ماركو ٢٣/١٢).
+                    multiplyGlass: true,
                     onCollapse: () =>
                         setState(() => _playerCollapsed = true),
                     playing: playing,

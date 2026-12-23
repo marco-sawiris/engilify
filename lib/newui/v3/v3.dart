@@ -2420,6 +2420,49 @@ class V3GlassBox extends StatelessWidget {
 }
 
 
+/// أزاز بالضرب (multiply) — ماركو ٢٣/١٢: «الأبيض بيبان دهان».
+/// بدل ما نحط تعبئة بيضا فوق الخلفية، السطح بيلوّن اللي وراه بـ multiply،
+/// فياخد لون الخلفية نفسه ويبان أزاز مش دِهان أبيض. البلور والحافة الرفيعة
+/// هما اللي بيعرّفوا الشكل.
+class V3MultiplyGlass extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final Color tint;
+  final double blur;
+  final Border? border;
+  const V3MultiplyGlass({
+    super.key,
+    required this.child,
+    this.radius = 18,
+    this.tint = const Color(0x59E3EBF5),
+    this.blur = 2.2,
+    this.border,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    return ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: BackdropFilter(
+          filter: ColorFilter.mode(tint, BlendMode.multiply),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              border: border ??
+                  Border.all(
+                      color: Colors.white.withValues(alpha: 0.16), width: 1),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// صف «لون النص»: الخمس دواير. ماركو ٢٢/١٢: مكانه فوق قسم الخط في شيت
 /// «حجم الخط» وشيت «خط النص» وخيارات القراءة والإعدادات — مش تحت.
 class V3InkRow extends StatelessWidget {

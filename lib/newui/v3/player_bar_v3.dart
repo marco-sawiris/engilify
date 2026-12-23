@@ -33,6 +33,7 @@ class V3PlayerBar extends StatelessWidget {
     this.onSleep,
     this.onOptions,
     this.onCollapse,
+    this.multiplyGlass = false,
     this.showChapterVerse = false,
     this.prevLabel = 'السابق',
     this.nextLabel = 'التالي',
@@ -73,6 +74,9 @@ class V3PlayerBar extends StatelessWidget {
 
   /// سهم طي المشغل — null يعني مفيش طي (الأجبية).
   final VoidCallback? onCollapse;
+
+  /// أزاز بضرب (multiply) بدل التعبئة البيضا (ماركو ٢٣/١٢).
+  final bool multiplyGlass;
 
   /// أسهم الإصحاح والآية (الإنجيل بس؛ الأجبية مالهاش إصحاح).
   final bool showChapterVerse;
@@ -302,6 +306,26 @@ class V3PlayerBar extends StatelessWidget {
     ]);
   }
 
+  /// السطح: تعبئة بيضا خفيفة (القديم) أو أزاز بضرب (ماركو ٢٣/١٢).
+  Widget _panel(Widget body) {
+    const pad = EdgeInsets.fromLTRB(10, 6, 10, 8);
+    if (multiplyGlass) {
+      return V3MultiplyGlass(
+        radius: 18,
+        child: Padding(padding: pad, child: body),
+      );
+    }
+    return Container(
+      padding: pad,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1),
+      ),
+      child: body,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -317,29 +341,38 @@ class V3PlayerBar extends StatelessWidget {
         // البوكس يبدأ على طول تحت النص/البار من غير مسافة فوقه (ماركو ٢٢/١٢:
         // «خلي مساحة البوكس ارفع من كده بكتير»).
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-        // زجاج شفاف: تعبئة خفيفة + حد رفيع واضح (ماركو ٢٢/١٢).
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-              color: Colors.white.withValues(alpha: 0.18), width: 1),
-        ),
         // الكروت فوق والتحكّم تحت: الزيادة في طول البوكس بتقع في النص
         // بينهم، مش فوق الكروت (ماركو ٢٢/١٢).
         // المجموعة كلها (العنوان + الكروت + التحكّم) بتتوسّط رأسيًا في البوكس
         // بدل ما تسيب فراغ في النص (ماركو ٢٢/١٢).
-        child: Column(
+        child: _panel(Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+          // الجملة بتاخد عرض الصف كله (ماركو ٢٣/١٢): زرار الطي كان بياكل
+          // نص العرض فالنص بيتقص. الزرار بقى في آخر الصف جانب الوقت، والسطر
+          // بيمتد لسطرين بدل ما يتقص.
           Row(children: [
-            if (onCollapse != null)
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(statusText,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+            ),
+            if (totalPos.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              Text('\u2066$nowPos / $totalPos\u2069',
+                  style: V3.ui(10, FontWeight.w600, V3.ink2)),
+            ],
+            if (onCollapse != null) ...[
+              const SizedBox(width: 4),
               V3Pressable(
                 key: const ValueKey('player_collapse'),
                 radius: 14,
                 onTap: onCollapse,
                 builder: (pressed) => V3GlassBox(
-                  width: 30,
+                  width: 26,
                   height: V3.h(24),
                   decoration:
                       _flat(radius: 12, pressed: pressed, surface: true),
@@ -347,18 +380,6 @@ class V3PlayerBar extends StatelessWidget {
                       size: 15, color: V3.ink2),
                 ),
               ),
-            if (onCollapse == null) const SizedBox(width: 6) else const Spacer(),
-            Expanded(
-              child: Text(statusText,
-                  maxLines: totalPos.isEmpty ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: onCollapse == null ? TextAlign.start : TextAlign.end,
-                  style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
-            ),
-            if (totalPos.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              Text('\u2066$nowPos / $totalPos\u2069',
-                  style: V3.ui(10, FontWeight.w600, V3.ink2)),
             ],
           ]),
           if (voices.length > 1) ...[
@@ -379,7 +400,7 @@ class V3PlayerBar extends StatelessWidget {
           _transport(context),
           const SizedBox(height: 6),
           _progressRow(context),
-        ]),
+        ])),
       ),
     );
   }
