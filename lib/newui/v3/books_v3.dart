@@ -395,28 +395,23 @@ class V3LayoutBar extends StatelessWidget {
   });
   static const _kinds = ['compact', 'list', 'squares', 'grid'];
 
-  /// مستطيل زجاجي واضح لكل طريقة عرض، والمختار بإطار لبني وتعبئة زرقا خفيفة
-  /// (ماركو ٢٠/١٢: «رجع دول» — القديم كان مستطيلات زجاجية مش أيقونات سايبة).
-  static BoxDecoration _layoutPill(bool on, bool pressed) => BoxDecoration(
+  /// مستطيل زجاجي واضح لكل طريقة عرض (ماركو ٢٠/١٢: «رجع دول» — القديم كان
+  /// مستطيلات زجاجية مش أيقونات سايبة).
+  /// المختار بيتعرّف من لون الأيقونة بس: مفيش إطار ولا تعبئة مميزة عليه،
+  /// والخانات الأربعة شكلها واحد (ماركو ٢٣/١٢).
+  static BoxDecoration _layoutPill(bool pressed) => BoxDecoration(
         borderRadius: BorderRadius.circular(13),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: on
-              ? [
-                  V3.cyan.withValues(alpha: pressed ? 0.26 : 0.20),
-                  V3.cyan.withValues(alpha: pressed ? 0.16 : 0.11),
-                ]
-              : [
-                  Colors.white.withValues(alpha: pressed ? 0.16 : 0.10),
-                  Colors.white.withValues(alpha: pressed ? 0.10 : 0.05),
-                ],
+          colors: [
+            Colors.white.withValues(alpha: pressed ? 0.16 : 0.10),
+            Colors.white.withValues(alpha: pressed ? 0.10 : 0.05),
+          ],
         ),
         border: Border.all(
-          color: on
-              ? V3.cyan.withValues(alpha: 0.85)
-              : Colors.white.withValues(alpha: 0.30),
-          width: on ? 1.2 : 0.8,
+          color: Colors.white.withValues(alpha: 0.30),
+          width: 0.8,
         ),
       );
   @override
@@ -429,7 +424,7 @@ class V3LayoutBar extends StatelessWidget {
             width: expand ? null : V3.h(38),
             height: V3.h(height),
             alignment: Alignment.center,
-            decoration: _layoutPill(layout == k, p),
+            decoration: _layoutPill(p),
             // Center عشان الزجاج ياخد عرض الخانة كلها مش مقاس الأيقونة بس.
             child: Center(
               child: CustomPaint(
