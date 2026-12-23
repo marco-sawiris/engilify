@@ -1186,14 +1186,12 @@ class V3Reader extends StatelessWidget {
       decoration: transparentBg
           ? const BoxDecoration(color: Color(0x08FFFFFF))
           : null,
+      // مفيش عنوان «السفر + الأصحاح» جوه مساحة القراية (ماركو ٢٣/١٢:
+      // «شيل يوحنا ٨ اللي فوق») — الاسم والرقم ظاهرين في البار فوق،
+      // فالنص بيبدأ على آية ١ على طول.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child:
-                Text('$book $chapter', style: V3.ui(16, FontWeight.w800, V3.ink)),
-          ),
           for (var i = 0; i < verses.length; i++) _verseTile(i + 1),
         ],
       ),
