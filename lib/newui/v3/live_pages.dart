@@ -723,14 +723,6 @@ class V3BooksPage extends StatefulWidget {
 class _V3BooksPageState extends State<V3BooksPage> {
   late int _tab = widget.tab;
 
-  /// ترتيب القراء زي شاشة الاختيار القديمة (BibleScreen → ReaderChoiceScreen).
-  static const _readerOrder = <String>[
-    kReaderBarsoumName,
-    kReaderNosshyName,
-    kReaderOnav,
-    kReaderDramaName,
-  ];
-
   /// فهرس كل سفر في [Bible.books] للتاب الحالي:
   /// 0 العهد القديم (٤٦ سفرًا: ٣٩ + الأسفار القانونية السبعة)، 1 العهد الجديد.
   /// فهارس أسفار التاب بترتيب الأقسام (مش بترتيب الملف)، عشان الأسفار
@@ -785,31 +777,6 @@ class _V3BooksPageState extends State<V3BooksPage> {
     return out;
   }
 
-  /// القراء المتاحين لكل سفر: من التركات نفسها (اسم السفر + القارئ)،
-  /// بترتيب شاشة الاختيار القديمة.
-  Map<String, List<String>> _readers() {
-    final map = <String, List<String>>{};
-    for (var i = 0; i < Bible.books.length; i++) {
-      final b = Bible.books[i];
-      final found = <String>{};
-      for (final t in tracks) {
-        // تركات الترجمة العربية الجديدة (أونلاين) مربوطة بالفهرس مش بالاسم،
-        // فبنستخدم trackIsBook زي شاشة القارئ القديمة بالظبط.
-        if (!trackIsBook(t, i, b.name)) continue;
-        if (t.subtitle.isEmpty) continue;
-        found.add(t.subtitle);
-      }
-      if (found.isEmpty) continue;
-      final ordered = [
-        for (final r in _readerOrder)
-          if (found.contains(r)) r,
-        ...found.where((r) => !_readerOrder.contains(r)),
-      ];
-      map[b.name] = ordered;
-    }
-    return map;
-  }
-
   /// تقدمك لكل سفر جوه القايمة: من [AppState.isRead] نفسها.
   Map<String, int> _read() {
     final map = <String, int>{};
@@ -848,7 +815,6 @@ class _V3BooksPageState extends State<V3BooksPage> {
       books: books,
       tab: _tab,
       groups: _groupsFor(_tab),
-      readers: _readers(),
       read: _read(),
       progress: V3ReadProgress.fromAppState(),
       onBack: () => Navigator.maybePop(context),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
 import '../../bible.dart';
-import '../../reader_images.dart';
 import 'v3.dart';
 import 'glass_image_button.dart';
 
@@ -120,9 +119,6 @@ class V3Books extends StatelessWidget {
   final List<(String, int, bool, String)> books; // (الاسم، الأصحاحات، فيه صوت؟، صورة السفر)
   final int tab; // 0 العهد القديم، 1 العهد الجديد، 2 الأسفار القانونية الثانية
 
-  /// القراء المتاحين لكل سفر: اسم السفر → أسماء القراء اللي ليهم تسجيل.
-  final Map<String, List<String>> readers;
-
   /// إصحاحات مقروءة لكل سفر: اسم السفر → العدد (٠ = لسه ما اتقراش).
   final Map<String, int> read;
 
@@ -143,7 +139,6 @@ class V3Books extends StatelessWidget {
     this.sub = '٦٦ سفرًا · العهدان',
     this.books = const [],
     this.tab = 1,
-    this.readers = const {},
     this.read = const {},
     this.progress,
     this.searchHint = 'ابحث في الأسفار أو الأصحاحات',
@@ -320,7 +315,6 @@ extension _BooksBody on V3Books {
               pressed: p,
               padding: EdgeInsets.zero,
               child: _BookRow(books[bi],
-                  readers: readers[books[bi].$1] ?? const [],
                   read: read[books[bi].$1] ?? 0),
             ),
           ),
@@ -544,12 +538,9 @@ class V3LayoutGlyph extends CustomPainter {
 class _BookRow extends StatelessWidget {
   final (String, int, bool, String) b;
 
-  /// القراء اللي ليهم تسجيل للسفر ده (شارات المتاحين).
-  final List<String> readers;
-
   /// عدد الإصحاحات المقروءة من السفر (تقدمك لكل سفر).
   final int read;
-  const _BookRow(this.b, {this.readers = const [], this.read = 0});
+  const _BookRow(this.b, {this.read = 0});
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -567,7 +558,9 @@ class _BookRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(7),
             child: Image.asset(
               b.$4,
-              fit: BoxFit.contain,
+              // الصورة تملأ المربع كله من غير شرايط سودة فوق وتحت
+              // (ماركو ٢٣/١٢)، والحواف الدائرية زي ما هي.
+              fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
                 color: V3.cyan.withValues(alpha: 0.10),
                 child: const Icon(Icons.menu_book_rounded, size: 18, color: V3.cyan),
@@ -596,8 +589,6 @@ class _BookRow extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 8),
-        if (readers.isNotEmpty) _ReaderBadges(readers),
-        const SizedBox(width: 6),
         Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
       ]),
     );
@@ -670,69 +661,6 @@ class V3BooksProgress extends StatelessWidget {
             overflow: TextOverflow.visible,
             softWrap: false,
             style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
-      ]),
-    );
-  }
-}
-
-/// شارات المتاحين: دواير صور القراء اللي ليهم تسجيل للسفر ده، متراكبة شوية،
-/// وتلاتة بالكتير وورا آخرهم «+N» لو فيه أكتر.
-class _ReaderBadges extends StatelessWidget {
-  final List<String> names;
-  const _ReaderBadges(this.names);
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = names.take(2).toList();
-    final extra = names.length - shown.length;
-    const d = 22.0;
-    const step = 15.0;
-    return SizedBox(
-      width: d + step * (shown.length - 1) + (extra > 0 ? step : 0),
-      height: d,
-      child: Stack(children: [
-        for (var i = 0; i < shown.length; i++)
-          Positioned(
-            // من اليمين للشمال: الشارة الأولى على اليمين
-            right: step * i,
-            top: 0,
-            child: Container(
-              width: d,
-              height: d,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: V3.ground, width: 1.4),
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  readerImage(shown[i]),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: V3.cyan.withValues(alpha: 0.16),
-                    child: const Icon(Icons.person_rounded,
-                        size: 12, color: V3.cyan),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (extra > 0)
-          Positioned(
-            right: step * shown.length,
-            top: 0,
-            child: Container(
-              width: d,
-              height: d,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: V3.cyan.withValues(alpha: 0.14),
-                border: Border.all(color: V3.ground, width: 1.4),
-              ),
-              child: Text('+${western('$extra')}',
-                  style: V3.ui(8.5, FontWeight.w700, V3.cyan)),
-            ),
-          ),
       ]),
     );
   }

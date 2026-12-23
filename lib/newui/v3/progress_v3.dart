@@ -180,7 +180,9 @@ class V3Progress extends StatelessWidget {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(7),
-                            child: Image.asset(b.$4, fit: BoxFit.contain),
+                            // تملأ المربع من غير فراغ أسود (ماركو ٢٣/١٢).
+                            child:
+                                Image.asset(b.$4, fit: BoxFit.cover),
                           ),
                         ),
                         const SizedBox(width: 10),
