@@ -84,7 +84,7 @@ class V3Liturgy extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
+            const V3Nav(active: 5),
           ]),
         ),
       ),

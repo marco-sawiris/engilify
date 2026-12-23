@@ -609,7 +609,7 @@ class V3Reader extends StatelessWidget {
   /// هيدر الشاشة: رجوع/علامة، أدوات القراءة، وشريط الأصحاحات.
   /// في وضع التركيز الأدوات والشريط بيتخفوا والنص يبقى هو الشاشة.
   /// ارتفاع البار الثابت: أدوات + أرقام الأصحاح (ماركو ٢٢/١٢).
-  double get _barH => V3.h(6) + V3.h(44) + V3.h(5) + V3.h(28) + V3.h(6);
+  double get _barH => V3.h(6) + V3.h(34) + V3.h(5) + V3.h(28) + V3.h(6);
 
   /// بار واحد ثابت فوق مساحة القراية: أدوات القراءة الخمسة وأرقام الأصحاح
   /// في زجاج شفاف مضغوط، وبينهم وبين النص خط رفيع (ماركو ٢٢/١٢).
@@ -656,15 +656,20 @@ class V3Reader extends StatelessWidget {
                                 ? Colors.white.withValues(alpha: 0.10)
                                 : Colors.transparent,
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                          // الأيقونة جانب النص في صف واحد: الزرار أقصر
+                          // (ماركو ٢٣/١٢).
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(t.$2, size: V3.h(21), color: V3.ink),
-                              SizedBox(height: V3.h(3)),
-                              Text(t.$1,
-                                  maxLines: 1,
-                                  style: V3.ui(9.5, FontWeight.w600, V3.ink2,
-                                      h: 1.15)),
+                              Icon(t.$2, size: V3.h(17), color: V3.ink),
+                              SizedBox(width: V3.h(4)),
+                              Flexible(
+                                child: Text(t.$1,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: V3.ui(10, FontWeight.w600, V3.ink2,
+                                        h: 1.15)),
+                              ),
                             ],
                           ),
                         ),

@@ -1388,6 +1388,8 @@ class V3Nav extends StatelessWidget {
     (Icons.menu_book_rounded, 'الكتاب المقدس'),
     (null, 'الأجبية'),
     (Icons.auto_stories_rounded, 'القراءات'),
+    // المنجلية جنب القراءات (ماركو ٢٣/١٢).
+    (Icons.library_books_rounded, 'المنجلية'),
     (Icons.more_horiz_rounded, 'المزيد'),
   ];
 
@@ -1492,7 +1494,14 @@ class V3Nav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
           children: [
-            for (var i = 0; i < _items.length; i++)
+            for (var i = 0; i < _items.length; i++) ...[
+              if (i > 0)
+                // فاصل «|» رفيع بين كل عنصر واللي بعده (ماركو ٢٣/١٢).
+                Container(
+                  width: 0.8,
+                  height: V3.h(34),
+                  color: Colors.white.withValues(alpha: 0.16),
+                ),
               Expanded(
                 child: GlassSurface(
                   overlay: true,
@@ -1540,6 +1549,7 @@ class V3Nav extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
           ],
           ),
         ),

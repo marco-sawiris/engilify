@@ -370,7 +370,8 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     );
   }
 
-  /// زرار من أدوات الأصحاح: أيقونة فوق وليبل تحت، بنفس مادة زر كلود.
+  /// زرار من أدوات الأصحاح: الأيقونة جانب النص في نفس الصف، فالزرار أقصر
+  /// (ماركو ٢٣/١٢: «خلي الأيقونة بجانب النص عشان تقلل ارتفاع الزر»).
   Widget _chapBtn(String label, IconData icon, VoidCallback onTap) =>
       Expanded(
         child: V3Pressable(
@@ -378,15 +379,18 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           radius: 8,
           onTap: onTap,
           builder: (pressed) => V3GlassBox(
-            height: V3.h(62),
+            height: V3.h(40),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: _optSurface(on: false, pressed: pressed, radius: 8),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 18, color: V3.ink2),
-              const SizedBox(height: 4),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 16, color: V3.ink2),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+              ),
             ]),
           ),
         ),

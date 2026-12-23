@@ -92,7 +92,7 @@ class V3Synaxarium extends StatelessWidget {
                 ]),
               ),
             ),
-            const V3Nav(active: 4),
+            const V3Nav(active: 5),
           ]),
         ),
       ),

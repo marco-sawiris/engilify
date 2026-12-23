@@ -700,6 +700,7 @@ class V3NavRoute {
       1 => const V3BooksPage(),
       2 => const V3AgpeyaPage(),
       3 => const V3ReadingsPage(),
+      4 => const V3MangaliaPage(),
       _ => const V3MorePage(),
     };
     // التابات بتتراكم على بعض من غير نهاية لو عملنا push كل مرة، والرجوع

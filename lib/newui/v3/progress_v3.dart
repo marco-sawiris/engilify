@@ -172,8 +172,8 @@ class V3Progress extends StatelessWidget {
                         // صورة السفر مربع بحواف دائرية ٨ زي الزرار، والصورة
                         // كاملة مش مقصوصة (ماركو ٢٣/١٢).
                         Container(
-                          width: 36,
-                          height: V3.h(36),
+                          width: V3.h(38),
+                          height: V3.h(38),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: V3.cardLine),
