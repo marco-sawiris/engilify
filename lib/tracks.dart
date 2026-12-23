@@ -2,7 +2,7 @@ import 'bible.dart';
 import 'hosted_audio.dart';
 
 /// ONAV: Biblica Open New Arabic Version (CC BY-SA 4.0). صوت بس، بيتبث من موقع ebible.org الرسمي، مفيش استضافة عندنا.
-const String kReaderOnav = 'الترجمة العربية الجديدة';
+const String kReaderOnav = 'الترجمة الجديدة';
 // ONAV بث فقط: ممنوع تحميله أوفلاين (قرار مارك). أي تصميم تحميلات لازم يستثني القارئ ده.
 const bool kOnavOfflineAllowed = false;
 const String kOnavBase = 'https://ebible.org/arbnav/mp3/';
@@ -99,9 +99,9 @@ class Track {
   });
 }
 
-const String kReaderBarsoumName = 'برسوم القمص إسحق';
+const String kReaderBarsoumName = 'برسوم القمص';
 const String kReaderNosshyName = 'د. عادل نصحي';
-const String kReaderDramaName = 'الكتاب المقدس الدرامي';
+const String kReaderDramaName = 'صوت درامي';
 
 /// ترتيب القراء في شريط الأصوات جوه الإصحاح (ماركو ٢٢/١٢: «عايزها كده»):
 /// برسوم، عادل، الدرامي، الترجمة العربية الجديدة.

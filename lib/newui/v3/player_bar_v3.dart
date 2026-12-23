@@ -122,8 +122,8 @@ class V3PlayerBar extends StatelessWidget {
         radius: 8,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
-          width: V3.h(50),
-          height: V3.h(50),
+          width: V3.h(44),
+          height: V3.h(44),
           decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Icon(icon,
               size: 24,
@@ -173,8 +173,8 @@ class V3PlayerBar extends StatelessWidget {
     return V3ReaderGrid(
       names: list,
       selected: voice,
-      avatarSize: 34,
-      tileHeight: 56,
+      avatarSize: 26,
+      tileHeight: 44,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
       // أيقونة تحميل واضحة تحت اسم القارئ الشغال بس، من غير كلمة
@@ -209,8 +209,8 @@ class V3PlayerBar extends StatelessWidget {
       radius: 8,
       onTap: onListen,
       builder: (pressed) => Container(
-        width: V3.h(62),
-        height: V3.h(62),
+        width: V3.h(56),
+        height: V3.h(56),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -224,7 +224,7 @@ class V3PlayerBar extends StatelessWidget {
               width: 1),
         ),
         child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            size: V3.h(62) * 0.46, color: playing ? V3.cyan : V3.ink),
+            size: V3.h(56) * 0.46, color: playing ? V3.cyan : V3.ink),
       ),
     );
     if (showChapterVerse) {
@@ -311,7 +311,7 @@ class V3PlayerBar extends StatelessWidget {
 
   /// السطح: تعبئة بيضا خفيفة (القديم) أو أزاز بضرب (ماركو ٢٣/١٢).
   Widget _panel(Widget body) {
-    const pad = EdgeInsets.fromLTRB(10, 6, 10, 8);
+    const pad = EdgeInsets.fromLTRB(10, 4, 10, 6);
     if (multiplyGlass) {
       return V3MultiplyGlass(
         radius: 18,
@@ -400,9 +400,9 @@ class V3PlayerBar extends StatelessWidget {
                     style: V3.ui(10, FontWeight.w500, V3.ink3)),
               ),
             ),
-          const SizedBox(height: 8),
-          _transport(context),
           const SizedBox(height: 6),
+          _transport(context),
+          const SizedBox(height: 4),
           _progressRow(context),
         ])),
       ),

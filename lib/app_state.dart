@@ -420,7 +420,7 @@ class AppState {
     verseWeightValue.value = prefs.getInt('verse_weight');
     verseColor.value = prefs.getInt('verse_color');
     tashkeel.value = prefs.getBool('tashkeel') ?? true;
-    bibleVoice.value = prefs.getString('bible_voice') ?? '';
+    bibleVoice.value = _migrateVoiceName(prefs.getString('bible_voice') ?? '');
     // طريقة العرض: المفتاح الجديد، ولو مش موجود بنشتقها من المفتاحين القديمين.
     final dm = prefs.getInt('display_mode');
     if (dm != null) {
@@ -814,4 +814,19 @@ class AppState {
     if (q.isEmpty) return bookmarks;
     return bookmarks.where((b) => b.contains(q)).toList();
   }
+}
+
+/// أسماء القراء اتقصرت (ماركو ٢٣/١٢)، والقارئ المختار محفوظ بالاسم في
+/// الإعدادات — بنحوّل الاسم القديم للجديد عند التحميل عشان الاختيار
+/// مايتلخبطش بعد التحديث.
+String _migrateVoiceName(String v) {
+  switch (v) {
+    case 'برسوم القمص إسحق':
+      return 'برسوم القمص';
+    case 'الكتاب المقدس الدرامي':
+      return 'صوت درامي';
+    case 'الترجمة العربية الجديدة':
+      return 'الترجمة الجديدة';
+  }
+  return v;
 }
