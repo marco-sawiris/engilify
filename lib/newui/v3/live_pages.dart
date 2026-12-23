@@ -1318,6 +1318,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
                   final d = widget.plan.days[i];
                   final done = _done[i];
                   return V3Pressable(
+                    glass: false,
                     onTap: () => _open(i),
                     builder: (p) => V3ListRow(
                       pressed: p,

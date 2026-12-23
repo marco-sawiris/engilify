@@ -169,17 +169,18 @@ class V3Progress extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       decoration: V3Claude.row(radius: 16),
                       child: Row(children: [
+                        // صورة السفر مربع بحواف دائرية ٨ زي الزرار، والصورة
+                        // كاملة مش مقصوصة (ماركو ٢٣/١٢).
                         Container(
-                          width: 34,
-                          height: V3.h(34),
+                          width: 36,
+                          height: V3.h(36),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: V3.cardLine),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(9),
-                            child: Image.asset(b.$4,
-                                fit: BoxFit.cover, alignment: Alignment.centerLeft),
+                            borderRadius: BorderRadius.circular(7),
+                            child: Image.asset(b.$4, fit: BoxFit.contain),
                           ),
                         ),
                         const SizedBox(width: 10),

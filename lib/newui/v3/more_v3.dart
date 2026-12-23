@@ -125,6 +125,7 @@ class V3Mangalia extends StatelessWidget {
                         Expanded(
                           child: r * 2 + c < rows.length
                               ? V3Pressable(
+                                  glass: false,
                                   onTap: onRow == null
                                       ? null
                                       : () => onRow!(r * 2 + c),
@@ -809,7 +810,7 @@ class V3Settings extends StatelessWidget {
                 ]),
               ),
             ),
-            V3Nav(active: navActive, onPick: onNav),
+            V3Nav(active: navActive, onPick: onNav, showMini: false),
           ]),
         ),
       ),

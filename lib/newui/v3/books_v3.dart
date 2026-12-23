@@ -545,20 +545,19 @@ class _BookRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.all(V3.h(12)),
       child: Row(children: [
+        // صورة السفر مربع بكرف ٨، والصورة كاملة مش مقصوصة (ماركو ٢٣/١٢).
         Container(
-          width: V3.h(36),
-          height: V3.h(36),
+          width: V3.h(38),
+          height: V3.h(38),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: V3.cardLine),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(7),
             child: Image.asset(
               b.$4,
-              fit: BoxFit.cover,
-              // فن السفر الشخصية على شمال الصورة، فبناخد المربع الشمال
-              alignment: Alignment.centerLeft,
+              fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => Container(
                 color: V3.cyan.withValues(alpha: 0.10),
                 child: const Icon(Icons.menu_book_rounded, size: 18, color: V3.cyan),
