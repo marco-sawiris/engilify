@@ -379,6 +379,14 @@ void main() {
       t, '13c-agpeya-collapsed', const _AgpeyaReadHost(),
       seed: seedUser, settleMs: 2000, swipePlayerDown: true));
 
+  // 13d الأجبية وفهرس الساعة مفتوح — زي ما هو في الكود دلوقتي (ماركو ٢٣/١٢)
+  testWidgets('13d', (t) async => snap(
+      t, '13d-agpeya-index', const _AgpeyaReadHost(),
+      seed: seedUser,
+      settleMs: 2000,
+      tapText: 'الفهرس',
+      afterTapMs: 1600));
+
   // 13b الأجبية بخلفية مختارة — الخلفية تبان ورا النص والمشغل
   testWidgets('13b', (t) async => snap(
       t, '13b-agpeya-bg', const _AgpeyaReadHost(), seed: () async {

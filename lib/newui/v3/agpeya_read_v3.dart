@@ -907,7 +907,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     onListen: _playPause,
                     statusText: playing
                         ? 'بيتقرأ: ${_short(_sections[_i])}'
-                        : 'اسمع الساعة والصفحة بتمشي مع الصوت',
+                        // نص ماركو ٢٣/١٢ بالحرف.
+                        : 'النص بتبع الصوت تلقائياً',
                     progress: prog,
                     nowPos: dur.inMilliseconds > 0 ? _mmss(pos) : '',
                     totalPos: dur.inMilliseconds > 0 ? _mmss(dur) : '',
