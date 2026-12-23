@@ -19,6 +19,10 @@ class HomeTokens {
   static const double s1 = 4, s2 = 8, s3 = 12;
 
   static const double buttonText = 14, buttonIcon = 12;
+
+  /// لون أيقونات الأزرار: نفس سماوي التطبيق (V3.cyan) — مش أبيض
+  /// (ماركو ٢٣/١٢).
+  static const Color iconCyan = Color(0xFF20C7E8);
   static const double titleText = 15, sectionIcon = 14;
   static const double captionText = 11.5;
   static const double headerIcon = 22;
@@ -59,6 +63,10 @@ class HomeTokens {
 
 /// سطح الزجاج الوحيد للرئيسية: زر (label) أو كارت (child).
 class HomeGlass extends StatefulWidget {
+  /// للرندرات بس: تثبيت قيمة الضغط 0..1 عشان نصور أنيميشن الضغط إطار
+  /// بإطار (ماركو ٢٣/١٢). null = السلوك العادي.
+  static final ValueNotifier<double?> debugPress = ValueNotifier<double?>(null);
+
   const HomeGlass({
     super.key,
     this.child,
@@ -158,7 +166,7 @@ class _HomeGlassState extends State<HomeGlass>
               Icon(
                 widget.icon,
                 size: HomeTokens.buttonIcon,
-                color: Colors.white,
+                color: HomeTokens.iconCyan,
               ),
               const SizedBox(width: HomeTokens.s1),
               Text(
@@ -187,10 +195,10 @@ class _HomeGlassState extends State<HomeGlass>
     final content = _content();
 
     final surface = AnimatedBuilder(
-      animation: Listenable.merge([press, hover]),
+      animation: Listenable.merge([press, hover, HomeGlass.debugPress]),
       child: content,
       builder: (context, child) {
-        final p = press.value, h = hover.value;
+        final p = HomeGlass.debugPress.value ?? press.value, h = hover.value;
         Widget body = CustomPaint(
           painter: _Body(em, widget.radius, p, h, widget.multiply),
           child: child,

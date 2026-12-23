@@ -1946,7 +1946,7 @@ class V3Home extends StatelessWidget {
                                   dimension: HomeTokens.touch,
                                   child: Icon(Icons.play_arrow_rounded,
                                       size: HomeTokens.sectionIcon,
-                                      color: Colors.white),
+                                      color: V3.cyan),
                                 ),
                               ),
                             ),
