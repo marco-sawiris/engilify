@@ -194,14 +194,26 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     await _p.toggle(link: url, entry: widget.entryId, name: widget.title);
   }
 
+  /// المشغل مطوي؟ (ماركو ٢٣/١٢: يتشال من نص الشاشة ويرجع بضغطة أو لما
+  /// التشغيل يبدأ.)
+  bool _playerCollapsed = false;
+
   @override
   void initState() {
     super.initState();
     _p.position.addListener(_onPlayer);
     _p.duration.addListener(_onPlayer);
     _p.playing.addListener(_onPlayer);
+    // أول ما التشغيل يبدأ المشغل بيرجع يظهر لو كان مطوي (ماركو ٢٣/١٢).
+    _p.playing.addListener(_expandOnPlay);
     _p.finished.addListener(_onFinished);
     _load();
+  }
+
+  void _expandOnPlay() {
+    if (!mounted || !_playerCollapsed) return;
+    if (!_p.playing.value || _p.entryId.value != widget.entryId) return;
+    setState(() => _playerCollapsed = false);
   }
 
   /// تسجيل الساعة خلص: ننقل للساعة اللي بعدها ونكمّل لوحدنا لحد آخر
@@ -620,66 +632,76 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   V3PillHead(
                     title: widget.title,
                     onTap: () => _openHours(context),
-                    // ماركو ٢١/١٢: العدّاد («جزء ٥ من ٣٨») بيتشال من الهيدر،
-                    // ويفضل اسم البند بس. التنقّل زي ما هو.
-                    sub: _loading || total == 0
-                        ? 'بيتحمّل…'
-                        : _short(_sections[_i]),
-                    sound: true,
+                    // سطر «الصلاة» اتشال خالص (ماركو ٢٣/١٢) — الحبة سطر واحد
+                    // وبقت أقصر.
+                    sub: null,
                   ),
                   const Spacer(),
                   const SizedBox(width: 36),
                 ]),
                 const SizedBox(height: 8),
-                // سطر ٢: أدوات القراءة (الفهرس/الخط/الحجم) — بتلف لو ضاقت.
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  V3Claude(
-                    text: 'الفهرس',
-                    icon: Icons.list_rounded,
-                    height: V3.h(34),
-                    fontSize: 11.5,
-                    onTap: total == 0 ? null : () => _openIndex(context, total),
-                  ),
-                  // الخط والحجم من جوه الأجبية كمان (قرار ماركو ١٨/١٢).
-                  V3Claude(
-                    text: 'الخط',
-                    icon: Icons.text_fields_rounded,
-                    height: V3.h(34),
-                    fontSize: 11.5,
-                    onTap: () => showV3FontSheet(context),
-                  ),
-                  V3Claude(
-                    text: 'الحجم',
-                    icon: Icons.format_size_rounded,
-                    height: V3.h(34),
-                    fontSize: 11.5,
-                    onTap: () => showV3SizeSheet(context),
-                  ),
-                  // نفس أدوات قارئ الإنجيل (ماركو ٢٣/١٢): الخلفية (صور/فيديو/
-                  // ألوان/تغميق)، الأصوات المحيطة، ولون التظليل.
-                  V3Claude(
-                    text: 'الخلفية',
-                    icon: Icons.image_rounded,
-                    height: V3.h(34),
-                    fontSize: 11.5,
-                    onTap: () => showV3BackgroundSheet(context),
-                  ),
-                  V3Claude(
-                    text: 'الأصوات',
-                    icon: Icons.graphic_eq_rounded,
-                    height: V3.h(34),
-                    fontSize: 11.5,
-                    onTap: () => showV3AmbientSheet(context),
-                  ),
-                  V3Claude(
-                    text: 'التظليل',
-                    icon: Icons.format_color_fill_rounded,
-                    height: V3.h(34),
-                    fontSize: 11.5,
-                    // من غير أدوات إصحاح: الأجبية مالهاش إصحاح (bookIndex -1).
-                    onTap: () => showV3OptionsSheet(context),
-                  ),
-                ]),
+                // سطر ٢: شريط أدوات واحد مجمّع (ماركو ٢٣/١٢) — ٣ في السطر
+                // جوه حاوية زجاج واحدة بحواف واضحة، عشان الستة مايبقوش
+                // عناصر سايبة على الخلفية.
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: V3.card(strong: true),
+                  child: LayoutBuilder(builder: (context, b) {
+                    final w = (b.maxWidth - 12) / 3;
+                    Widget cell(Widget c) => SizedBox(width: w, child: c);
+                    return Wrap(spacing: 6, runSpacing: 6, children: [
+                      cell(V3Claude(
+                        text: 'الفهرس',
+                        icon: Icons.list_rounded,
+                        height: V3.h(34),
+                        fontSize: 11.5,
+                        onTap: total == 0
+                            ? null
+                            : () => _openIndex(context, total),
+                      )),
+                      // الخط والحجم من جوه الأجبية كمان (قرار ماركو ١٨/١٢).
+                      cell(V3Claude(
+                        text: 'الخط',
+                        icon: Icons.text_fields_rounded,
+                        height: V3.h(34),
+                        fontSize: 11.5,
+                        onTap: () => showV3FontSheet(context),
+                      )),
+                      cell(V3Claude(
+                        text: 'الحجم',
+                        icon: Icons.format_size_rounded,
+                        height: V3.h(34),
+                        fontSize: 11.5,
+                        onTap: () => showV3SizeSheet(context),
+                      )),
+                      // نفس أدوات قارئ الإنجيل (ماركو ٢٣/١٢): الخلفية (صور/
+                      // فيديو/ألوان/تغميق)، الأصوات المحيطة، ولون التظليل.
+                      cell(V3Claude(
+                        text: 'الخلفية',
+                        icon: Icons.image_rounded,
+                        height: V3.h(34),
+                        fontSize: 11.5,
+                        onTap: () => showV3BackgroundSheet(context),
+                      )),
+                      cell(V3Claude(
+                        text: 'الأصوات',
+                        icon: Icons.graphic_eq_rounded,
+                        height: V3.h(34),
+                        fontSize: 11.5,
+                        onTap: () => showV3AmbientSheet(context),
+                      )),
+                      cell(V3Claude(
+                        text: 'التظليل',
+                        icon: Icons.format_color_fill_rounded,
+                        height: V3.h(34),
+                        fontSize: 11.5,
+                        // من غير أدوات إصحاح: الأجبية مالهاش إصحاح.
+                        onTap: () => showV3OptionsSheet(context),
+                      )),
+                    ]);
+                  }),
+                ),
                 // شريط أرقام الأجزاء/المزامير (ماركو ٢١/١٢): نفس شريط
                 // أرقام الأصحاحات في قارئ الإنجيل. الدوس بيغيّر اللي على
                 // الشاشة بس — الصوت مايتحركش (توقيتات الأجبية اتشالت).
@@ -836,7 +858,66 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       ? (pos.inMilliseconds / dur.inMilliseconds)
                           .clamp(0.0, 1.0)
                       : 0.0;
+                  if (_playerCollapsed) {
+                    // المشغل المطوي: سطر واحد فيه التشغيل واسم الجزء
+                    // والوقت. الضغط أو السحب لفوق بيرجّعه.
+                    return GestureDetector(
+                      onTap: () => setState(() => _playerCollapsed = false),
+                      onVerticalDragEnd: (d) {
+                        final v = d.primaryVelocity ?? 0;
+                        if (v < -140) setState(() => _playerCollapsed = false);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16)),
+                        ),
+                        child: Row(children: [
+                          V3Pressable(
+                            radius: 17,
+                            onTap: _playPause,
+                            builder: (pressed) => Container(
+                              width: V3.h(34),
+                              height: V3.h(34),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: playing
+                                    ? V3.cyan.withValues(alpha: 0.12)
+                                    : Colors.transparent,
+                              ),
+                              child: Icon(
+                                  playing
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  size: V3.h(34) * 0.52,
+                                  color: playing ? V3.cyan : V3.ink),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(_short(_sections[_i]),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: V3.ui(12.5, FontWeight.w700, V3.ink)),
+                          ),
+                          if (dur.inMilliseconds > 0)
+                            Text(ltr('${_mmss(pos)} / ${_mmss(dur)}'),
+                                style: V3.ui(11, FontWeight.w600, V3.ink3)),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.keyboard_arrow_up_rounded,
+                              size: 20, color: V3.cyan),
+                        ]),
+                      ),
+                    );
+                  }
                   return V3PlayerBar(
+                    onCollapse: () =>
+                        setState(() => _playerCollapsed = true),
                     playing: playing,
                     onListen: _playPause,
                     statusText: playing

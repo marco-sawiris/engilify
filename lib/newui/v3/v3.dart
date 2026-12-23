@@ -1418,6 +1418,9 @@ class V3PillHead extends StatelessWidget {
   final String? sub;
   final bool sound;
 
+  /// true = العنوان والسطر التحتي في سطر واحد (ماركو ٢٣/١٢).
+  final bool inline;
+
   /// لو اتبعتت، العنوان نفسه بيبقى زرار (ماركو ٢١/١٢: عنوان الصلاة فوق
   /// بيفتح قايمة الصلوات).
   final VoidCallback? onTap;
@@ -1426,6 +1429,7 @@ class V3PillHead extends StatelessWidget {
       required this.title,
       this.sub,
       this.sound = false,
+      this.inline = false,
       this.onTap});
   @override
   Widget build(BuildContext context) {
@@ -1439,7 +1443,10 @@ class V3PillHead extends StatelessWidget {
 
   Widget _body(bool pressed) => V3GlassBox(
         // الحبة أكبر شوية ومساحة اللمس أوضح (ماركو ٢٢/١٢).
-        padding: EdgeInsets.fromLTRB(V3.h(16), V3.h(10), V3.h(16), V3.h(10)),
+        // من غير سطر تحتي بتصغر فعلاً: حشو رأسي 6 مش 10 (ماركو ٢٣/١٢).
+        padding: sub == null
+            ? EdgeInsets.fromLTRB(V3.h(14), V3.h(6), V3.h(14), V3.h(6))
+            : EdgeInsets.fromLTRB(V3.h(16), V3.h(10), V3.h(16), V3.h(10)),
         // مفيش زجاج خلاص في التطبيق غير زرار كلود الحقيقي (ماركو ٢١/١٢).
         decoration: V3Claude.shell(radius: 24, pressed: pressed),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1451,12 +1458,28 @@ class V3PillHead extends StatelessWidget {
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: V3.ui(17, FontWeight.w700, V3.cyan, h: 1.45)),
+                  style: V3.ui(sub == null ? 15.5 : 17, FontWeight.w700,
+                      V3.cyan, h: 1.45)),
             ),
+            // سطر واحد: العنوان وبعده السطر التحتي في نفس السطر (ماركو ٢٣/١٢).
+            if (inline && sub != null) ...[
+              const SizedBox(width: 6),
+              if (sound) ...[
+                const Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(sub!,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(12.5, FontWeight.w600, V3.cyan, h: 1.45)),
+              ),
+            ],
             const SizedBox(width: 6),
             Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: V3.cyan),
           ]),
-          if (sub != null) ...[
+          if (sub != null && !inline) ...[
             const SizedBox(height: 2),
             Row(mainAxisSize: MainAxisSize.min, children: [
               if (sound) ...[
@@ -1588,19 +1611,28 @@ class V3HomeTopBar extends StatelessWidget {
                       // (ماركو ٢٣/١٢).
                       child: SizedBox(
                         height: 44,
+                        // الاسم والتاريخ في وسط الهيدر، والأيقونات على الطرف
+                        // (ماركو ٢٣/١٢). التوسيط في المساحة اللي جانب
+                        // الأيقونات عشان مايتداخلوش.
                         child: Row(children: [
-                          Text(kAppName,
-                              style: V3.ui(26, FontWeight.w800, V3.ink, h: 1.5)
-                                  .copyWith(fontSize: 18)),
-                          const SizedBox(width: 10),
-                          // Expanded مش Flexible: الـSpacer كان بياخد نص
-                          // المساحة الفاضية فالتاريخ يتقص (ماركو ٢٣/١٢).
                           Expanded(
-                            child: Text(isolateDigits(datePill),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: V3.ui(13, FontWeight.w600, V3.ink)
-                                    .copyWith(fontSize: 11)),
+                            child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(kAppName,
+                                      style: V3.ui(26, FontWeight.w800, V3.ink,
+                                              h: 1.5)
+                                          .copyWith(fontSize: 18)),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(isolateDigits(datePill),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: V3.ui(13, FontWeight.w600,
+                                                V3.ink)
+                                            .copyWith(fontSize: 11)),
+                                  ),
+                                ]),
                           ),
                           const SizedBox.square(
                             dimension: HomeTokens.touch,

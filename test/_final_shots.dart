@@ -97,6 +97,7 @@ void main() {
     String? tapText,
     int afterTapMs = 1200,
     bool scrollLast = false,
+    bool swipePlayerDown = false,
     List<String> precache = const [],
   }) async {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -173,6 +174,17 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 900));
       });
       for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 90));
+      }
+    }
+    if (swipePlayerDown) {
+      // سحب لتحت على المشغل عشان يطوى (ماركو ٢٣/١٢).
+      await t.flingFrom(const Offset(180, 640), const Offset(0, 220), 1200);
+      await t.pump();
+      await t.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+      });
+      for (var i = 0; i < 10; i++) {
         await t.pump(const Duration(milliseconds: 90));
       }
     }
@@ -361,6 +373,11 @@ void main() {
     await snap(t, '13-agpeya-read',
         const _AgpeyaReadHost(), seed: seedUser, settleMs: 2000);
   });
+
+  // 13c الأجبية والمشغل مطوي — الشاشة بترجع مساحة القراءة
+  testWidgets('13c', (t) async => snap(
+      t, '13c-agpeya-collapsed', const _AgpeyaReadHost(),
+      seed: seedUser, settleMs: 2000, swipePlayerDown: true));
 
   // 13b الأجبية بخلفية مختارة — الخلفية تبان ورا النص والمشغل
   testWidgets('13b', (t) async => snap(
