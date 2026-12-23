@@ -138,6 +138,7 @@ class V3Readings extends StatelessWidget {
                   const SizedBox(height: 10),
                   for (var ri = 0; ri < readings.length; ri++) ...[
                     V3Pressable(
+                      glass: false,
                       onTap: onReading == null ? null : () => onReading!(ri),
                       builder: (p) => V3ListRow(
                       pressed: p,

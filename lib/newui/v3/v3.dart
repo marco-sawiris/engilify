@@ -418,12 +418,17 @@ class V3Pressable extends StatefulWidget {
   /// نصف قطر حواف العنصر — الإطار والوهج بيرسموا بنفس الحواف.
   /// ٨ = كرف كل الأزرار في التطبيق (ماركو ٢٣/١٢).
   final double radius;
+
+  /// true = سطح الزرار الزجاج. false = صف عادي في قايمة: نص وأيقونة وفاصل
+  /// رفيع بس، من غير تعبئة ولا بوردر (ماركو ٢٣/١٢).
+  final bool glass;
   const V3Pressable(
       {super.key,
       required this.builder,
       this.onTap,
       this.onLongPress,
       this.forcePressed = false,
+      this.glass = true,
       this.radius = 8});
 
   @override
@@ -497,19 +502,22 @@ class _V3PressableState extends State<V3Pressable>
   @override
   Widget build(BuildContext context) {
     final pressed = _down || _forced;
+    final tap = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: _on ? (_) => _set(true) : null,
+      onTapUp: _on ? (_) => _set(false) : null,
+      onTapCancel: _on ? () => _set(false) : null,
+      onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
+      child: widget.builder(pressed),
+    );
+    // الصفوف العادية بتعدي من هنا من غير سطح زرار (ماركو ٢٣/١٢).
+    if (!widget.glass) return tap;
     // كل عنصر بيلفّه V3Pressable بقى سطحه GlassButton بنفس الإيفيكت.
     return v3GlassButton(
       onTap: _on ? widget.onTap : null,
       radius: widget.radius,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: _on ? (_) => _set(true) : null,
-        onTapUp: _on ? (_) => _set(false) : null,
-        onTapCancel: _on ? () => _set(false) : null,
-        onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
-        child: widget.builder(pressed),
-      ),
+      child: tap,
     );
   }
 }

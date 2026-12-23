@@ -187,6 +187,7 @@ class V3More extends StatelessWidget {
 
   Widget _row(BuildContext c, (IconData, String, String) r, {String? badge}) =>
       V3Pressable(
+        glass: false,
         onTap: onRow == null ? null : () => onRow!(r.$2),
         builder: (p) => _rowBody(r, badge: badge, pressed: p),
       );
@@ -352,6 +353,7 @@ class V3Settings extends StatelessWidget {
     VoidCallback? onTap,
   }) =>
       V3Pressable(
+        glass: false,
         radius: 0,
         onTap: onTap,
         builder: (p) => V3ListRow(

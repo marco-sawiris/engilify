@@ -312,16 +312,18 @@ extension _BooksBody on V3Books {
       return [
         for (var bi = 0; bi < books.length; bi++) ...[
           if (_headAt(bi)) _groupHead(_groupOf(bi)),
-          // نفس زجاج أزرار الرئيسية (ماركو ٢٣/١٢).
-          HomeGlass(
-            radius: 16,
+          // صف عادي في قايمة، مش زرار زجاج (ماركو ٢٣/١٢).
+          V3Pressable(
+            glass: false,
             onTap: onBook == null ? null : () => onBook!(bi),
-            child: _BookRow(books[bi],
-                readers: readers[books[bi].$1] ?? const [],
-                read: read[books[bi].$1] ?? 0,
-                onTap: onBook == null ? null : () => onBook!(bi)),
+            builder: (p) => V3ListRow(
+              pressed: p,
+              padding: EdgeInsets.zero,
+              child: _BookRow(books[bi],
+                  readers: readers[books[bi].$1] ?? const [],
+                  read: read[books[bi].$1] ?? 0),
+            ),
           ),
-          const SizedBox(height: 8),
         ],
       ];
     }
@@ -536,11 +538,7 @@ class _BookRow extends StatelessWidget {
 
   /// عدد الإصحاحات المقروءة من السفر (تقدمك لكل سفر).
   final int read;
-  final VoidCallback? onTap;
-  const _BookRow(this.b,
-      {this.readers = const [],
-      this.read = 0,
-      this.onTap});
+  const _BookRow(this.b, {this.readers = const [], this.read = 0});
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -590,7 +588,7 @@ class _BookRow extends StatelessWidget {
         const SizedBox(width: 8),
         if (readers.isNotEmpty) _ReaderBadges(readers),
         const SizedBox(width: 6),
-        V3ClaudeRound(Icons.chevron_right_rounded, size: 30, onTap: onTap),
+        Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
       ]),
     );
   }

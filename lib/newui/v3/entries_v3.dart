@@ -183,6 +183,7 @@ class V3Module extends StatelessWidget {
                   const SizedBox(height: 12),
                   for (var i = 0; i < rows.length; i++) ...[
                     V3Pressable(
+                      glass: false,
                       onTap: onItem == null ? null : () => onItem!(i),
                       builder: (p) => V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),

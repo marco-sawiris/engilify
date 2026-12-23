@@ -252,6 +252,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                   else
                     for (final h in hits) ...[
                       V3Pressable(
+                        glass: false,
                         onTap: () => Navigator.of(context).push(
                           v3Route(V3ReaderPage(
                                 bookIndex: h.book,

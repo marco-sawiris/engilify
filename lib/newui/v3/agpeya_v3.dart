@@ -137,9 +137,11 @@ class V3Agpeya extends StatelessWidget {
                     ]),
                     const SizedBox(height: 8),
                     for (final e in extras) ...[
-                      v3DarkGlass(
+                      V3Pressable(
+                        glass: false,
                         onTap: onExtra == null ? null : () => onExtra!(e.$2, e.$1),
-                        radius: 8,
+                        builder: (p) => V3ListRow(
+                        pressed: p,
                         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                         child: Row(children: [
                             const Icon(Icons.play_circle_fill_rounded,
@@ -151,6 +153,7 @@ class V3Agpeya extends StatelessWidget {
                             Text('تسجيل واحد',
                                 style: V3.ui(10, FontWeight.w500, V3.ink3)),
                           ]),
+                        ),
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -231,9 +234,11 @@ class V3Agpeya extends StatelessWidget {
                       if (reader.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Center(
-                          child: v3DarkGlass(
+                          child: V3Pressable(
+                            glass: false,
                             onTap: onReader,
-                            radius: 8,
+                            builder: (p) => V3ListRow(
+                            pressed: p,
                             padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.record_voice_over_rounded,
@@ -245,6 +250,7 @@ class V3Agpeya extends StatelessWidget {
                                 Icon(Icons.expand_more_rounded,
                                     size: 15, color: V3.ink3),
                               ]),
+                            ),
                           ),
                         ),
                       ],
@@ -270,9 +276,11 @@ class V3Agpeya extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var ri = 0; ri < rows.length; ri++) ...[
-                    v3DarkGlass(
+                    V3Pressable(
+                      glass: false,
                       onTap: onRow == null ? null : () => onRow!(ri),
-                      radius: 8,
+                      builder: (p) => V3ListRow(
+                      pressed: p,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                       child: Row(children: [
                         Expanded(
@@ -309,6 +317,7 @@ class V3Agpeya extends StatelessWidget {
                         else
                           const Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
                       ]),
+                    ),
                     ),
                     const SizedBox(height: 8),
                   ],

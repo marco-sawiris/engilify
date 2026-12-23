@@ -63,6 +63,7 @@ class V3Highlights extends StatelessWidget {
                   else
                     for (var ii = 0; ii < items.length; ii++) ...[
                       V3Pressable(
+                        glass: false,
                         onTap: onItem == null ? null : () => onItem!(ii),
                         builder: (pressed) => V3GlassBox(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),

@@ -359,6 +359,7 @@ class V3Katameros extends StatelessWidget {
                       child: Column(children: [
                         for (final r in sv.$2)
                           V3Pressable(
+                            glass: false,
                             onTap: onReading == null ? null : () => onReading!(r.$2),
                             builder: (p) => Container(
                               margin: const EdgeInsets.only(bottom: 6),

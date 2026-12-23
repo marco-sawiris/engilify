@@ -71,6 +71,7 @@ class V3Bookmarks extends StatelessWidget {
                   else
                     for (var bi = 0; bi < items.length; bi++) ...[
                       V3Pressable(
+                        glass: false,
                         onTap: onItem == null ? null : () => onItem!(bi),
                         builder: (p) => V3GlassBox(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
