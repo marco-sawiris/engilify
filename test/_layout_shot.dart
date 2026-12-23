@@ -16,7 +16,8 @@ import 'final_test.dart' show host;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> shoot(WidgetTester t, String layout) async {
+  Future<void> shoot(WidgetTester t, String layout,
+      {bool toEnd = false}) async {
     FlutterError.onError = (d) {
       // ignore: avoid_print
       print('WIDGET-ERROR $layout: ${d.exception}');
@@ -42,20 +43,33 @@ void main() {
     for (var i = 0; i < 12; i++) {
       await t.pump(const Duration(milliseconds: 90));
     }
+    if (toEnd) {
+      for (var k = 0; k < 6; k++) {
+        await t.drag(find.byType(Scrollable).first, const Offset(0, -1200));
+        await t.pump();
+        await t.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        });
+        for (var i = 0; i < 8; i++) {
+          await t.pump(const Duration(milliseconds: 90));
+        }
+      }
+    }
     t.takeException();
     await t.runAsync(() async {
       final ro = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
       final img = await ro.toImage(pixelRatio: 3.0);
       final bd = await img.toByteData(format: ui.ImageByteFormat.png);
-      File('test/shots/lay-$layout.png')
-          .writeAsBytesSync(bd!.buffer.asUint8List());
+      final f = toEnd ? 'lay-$layout-end' : 'lay-$layout';
+      File('test/shots/$f.png').writeAsBytesSync(bd!.buffer.asUint8List());
     });
     // ignore: avoid_print
-    print('SHOT lay-$layout.png');
+    print('SHOT lay-$layout.png${toEnd ? ' end' : ''}');
   }
 
   for (final k in ['compact', 'list', 'squares', 'grid']) {
     testWidgets('lay-$k', (t) async => shoot(t, k));
+    testWidgets('end-$k', (t) async => shoot(t, k, toEnd: true));
   }
 
   // صفحة التقدّم: صور الكتب بتملا المربع من غير شرايط سودة.
