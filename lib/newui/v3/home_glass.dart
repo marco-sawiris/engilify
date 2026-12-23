@@ -1,13 +1,9 @@
-// نظام أزرار وزجاج الرئيسية: Tokens + سطح واحد فوق رسامي GlassPaint
-// (نفس نواة lib/glass_core المبنية على glass-button.html).
-import 'dart:math' as math;
-import 'dart:ui' as ui;
-
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+// أزرار وزجاج الرئيسية: المقاسات والألوان بتاعة التطبيق فوق زر ماركو الجاهز
+// (lib/newui/v3/glass_button.dart = بورت glass-button.html، وهو المرجع
+// اللي بيتحكم في الشكل — ماركو ٢٣/١٢).
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
 
-import '../../glass_core/glass_core.dart';
+import 'glass_button.dart';
 
 /// مقاسات الرئيسية. المسافات مضاعفات ٤، والأيقونة دايمًا أصغر من النص.
 class HomeTokens {
@@ -29,8 +25,7 @@ class HomeTokens {
 
   static const double rButton = 16, rCard = 20;
 
-  /// بلور المرجع: clamp(1px, 0.125em, 4px) — خفيف جدًا عشان الخلفية تبان
-  /// من جوه الزرار، مش متوسط غامق.
+  /// بلور المرجع: clamp(1px, 0.125em, 4px).
   static const double blur = 2;
 
   /// تعبئة شفافة بتدرّج المرجع (طرف / وسط / طرف).
@@ -40,12 +35,13 @@ class HomeTokens {
     Color(0x0DFFFFFF),
   ];
 
-  /// لون الضرب (multiply) — نفس زجاج ماركو ٢٣/١٢: السطح بيلوّن اللي وراه
-  /// بدل ما يحط أبيض فوقه، فمايبقاش «دهان أبيض».
-  static const Color multiplyTint = Color(0x59E3EBF5);
-
-  /// ميل الضغط: ٢٥° للزر (المرجع)، وأهدى للكروت العريضة.
-  static const double buttonTilt = 25, cardTilt = 6;
+  /// تعبئة «الضرب»: مفيش أبيض خالص — السطح بيلوّن اللي وراه
+  /// (ماركو ٢٣/١٢).
+  static const List<Color> bare = [
+    Color(0x00000000),
+    Color(0x00000000),
+    Color(0x00000000),
+  ];
 
   static const List<Shadow> textShadow = [
     Shadow(color: Color(0x99000000), blurRadius: 6),
@@ -62,10 +58,10 @@ class HomeTokens {
 }
 
 /// سطح الزجاج الوحيد للرئيسية: زر (label) أو كارت (child).
-class HomeGlass extends StatefulWidget {
+class HomeGlass extends StatelessWidget {
   /// للرندرات بس: تثبيت قيمة الضغط 0..1 عشان نصور أنيميشن الضغط إطار
   /// بإطار (ماركو ٢٣/١٢). null = السلوك العادي.
-  static final ValueNotifier<double?> debugPress = ValueNotifier<double?>(null);
+  static ValueNotifier<double?> get debugPress => GlassButton.debugPress;
 
   const HomeGlass({
     super.key,
@@ -111,60 +107,18 @@ class HomeGlass extends StatefulWidget {
   /// false للعنصر اللي جوه كارت بيعمل بلور أصلًا (مفيش BackdropFilter متداخل).
   final bool blur;
 
-  /// true = تعبئة بضرب (multiply) بدل التعبئة البيضا (ماركو ٢٣/١٢).
+  /// true = تعبئة من غير أبيض (السطح بيلوّن اللي وراه) — ماركو ٢٣/١٢.
   final bool multiply;
   final bool isButton;
   final String? semanticLabel;
 
   @override
-  State<HomeGlass> createState() => _HomeGlassState();
-}
+  Widget build(BuildContext context) {
+    final em = isButton ? HomeTokens.buttonText : 16.0;
 
-/// ميل الضغط زي المرجع بالحرف: rotate3d(1,0,0,25deg) على الزر كله.
-/// مفيش تعويض مقاس ومفيش scale — الدوران بيقصّر الارتفاع المرئي بـcos25
-/// (≈٩٫٤٪) وده اللي الملف بيعمله بالظبط (ماركو ٢٣/١٢).
-Matrix4 _pressTransform(double deg) {
-  final th = deg * math.pi / 180;
-  return Matrix4.identity()
-    ..setEntry(3, 2, GlassTokens.perspective)
-    ..rotateX(th);
-}
-
-class _HomeGlassState extends State<HomeGlass>
-    with TickerProviderStateMixin, GlassInteractionState<HomeGlass> {
-  bool _focused = false;
-
-  bool get _on => widget.onTap != null;
-
-  @override
-  void didUpdateWidget(covariant HomeGlass old) {
-    super.didUpdateWidget(old);
-    if (!_on && pressC.value > 0) pressC.reverse();
-  }
-
-  @override
-  void dispose() {
-    disposeInteraction();
-    super.dispose();
-  }
-
-  /// اللمسة السريعة لازم تبان برضه: نكمّل لنص الضغط على الأقل وبعدين نرجع.
-  void _release() {
-    if (pressC.value < 0.6) {
-      pressC.animateTo(0.6, duration: const Duration(milliseconds: 90)).then((
-        _,
-      ) {
-        if (mounted) pressC.reverse();
-      });
-    } else {
-      pressC.reverse();
-    }
-  }
-
-  Widget _content() {
-    var c = widget.child ?? const SizedBox.shrink();
-    if (widget.label != null && widget.child == null) {
-      c = Center(
+    Widget? content = child;
+    if (content == null && label != null) {
+      content = Center(
         heightFactor: 1,
         // آخر حل بس: لو تكبير خط الجهاز خلّى الكلمة أعرض من الزر، تصغر
         // من غير ما تتقص. في المقاس العادي مفيش أي تصغير.
@@ -174,171 +128,36 @@ class _HomeGlassState extends State<HomeGlass>
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                widget.icon,
+                icon,
                 size: HomeTokens.buttonIcon,
                 color: HomeTokens.iconCyan,
               ),
               const SizedBox(width: HomeTokens.s1),
               Text(
-                widget.label!,
+                label!,
+                textAlign: TextAlign.center,
                 style: HomeTokens.text(HomeTokens.buttonText, FontWeight.w600),
               ),
             ],
           ),
         ),
       );
-      if (!_on) c = Opacity(opacity: 0.4, child: c);
     }
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: widget.minHeight),
-      child: Padding(padding: widget.padding ?? EdgeInsets.zero, child: c),
-    );
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    final interactive = _on || widget.isButton;
-    final em = widget.isButton ? HomeTokens.buttonText : 16.0;
-    final tilt = widget.isButton ? HomeTokens.buttonTilt : HomeTokens.cardTilt;
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final radius = BorderRadius.circular(widget.radius);
-    final content = _content();
-
-    final surface = AnimatedBuilder(
-      animation: Listenable.merge([press, hover, HomeGlass.debugPress]),
+    return GlassButton(
+      onPressed: onTap,
+      fontSize: em,
+      textColor: Colors.white,
+      letterSpacing: 0,
+      radius: radius,
+      padding: padding,
+      minHeight: minHeight,
+      fillColors: multiply ? HomeTokens.bare : HomeTokens.tint,
+      blur: blur,
+      haptic: true,
+      isButton: isButton,
+      semanticLabel: semanticLabel,
       child: content,
-      builder: (context, child) {
-        final p = HomeGlass.debugPress.value ?? press.value, h = hover.value;
-        Widget body = CustomPaint(
-          painter: _Body(em, widget.radius, p, h, widget.multiply),
-          child: child,
-        );
-        if (widget.blur) {
-          // blur(clamp(1px, 0.125em, 4px)) — المرجع مش بيغيّره على :active.
-          final sigma = (0.125 * em).clamp(1.0, 4.0);
-          body = BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-            child: body,
-          );
-        }
-        return Transform(
-          alignment: Alignment.center,
-          // الضغط = ميل ٣D ٢٥° حوالين المحور الأفقي على الزر كله، من غير
-          // أي تصغير ولا تعويض: `.button-wrap:has(button:active)
-          // { transform: rotate3d(1,0,0,25deg) }` في glass-button.html
-          // بالحرف، وقصره ٩٫٤٪ وقت الضغط هو نفسه اللي في الملف (ماركو ٢٣/١٢).
-          transform: reduce
-              ? Matrix4.identity()
-              : _pressTransform(tilt * p),
-          child: CustomPaint(
-            painter: _Shadow(em, widget.radius, p, h),
-            foregroundPainter: _Top(em, widget.radius, p, h, fine, _focused),
-            child: ClipRRect(borderRadius: radius, child: body),
-          ),
-        );
-      },
-    );
-
-    if (!interactive) return RepaintBoundary(child: surface);
-    return Semantics(
-      button: true,
-      enabled: _on,
-      label: widget.semanticLabel,
-      child: FocusableActionDetector(
-        enabled: _on,
-        mouseCursor: _on ? SystemMouseCursors.click : MouseCursor.defer,
-        onShowHoverHighlight: (v) {
-          fine = true;
-          setHover(v);
-        },
-        onShowFocusHighlight: (v) => setState(() => _focused = v),
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              widget.onTap?.call();
-              return null;
-            },
-          ),
-        },
-        child: Listener(
-          onPointerDown: (e) => fine = e.kind == PointerDeviceKind.mouse,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: _on
-                ? (_) {
-                    HapticFeedback.selectionClick();
-                    setPressed(true);
-                  }
-                : null,
-            onTapUp: _on ? (_) => _release() : null,
-            onTapCancel: _on ? () => setPressed(false) : null,
-            onTap: widget.onTap,
-            child: RepaintBoundary(child: surface),
-          ),
-        ),
-      ),
     );
   }
-}
-
-abstract class _Layer extends CustomPainter {
-  _Layer(this.em, this.radius, this.p, this.h);
-  final double em, radius, p, h;
-
-  @override
-  bool shouldRepaint(covariant _Layer o) =>
-      o.em != em || o.radius != radius || o.p != p || o.h != h;
-}
-
-class _Shadow extends _Layer {
-  _Shadow(super.em, super.radius, super.p, super.h);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = Offset.zero & size;
-    GlassPaint.shadowRing(canvas, r, radius, em, p, h);
-    GlassPaint.outer(canvas, glassRRect(r, radius), em, p, h);
-  }
-}
-
-class _Body extends _Layer {
-  _Body(super.em, super.radius, super.p, super.h, this.multiply);
-  final bool multiply;
-
-  @override
-  void paint(Canvas canvas, Size size) => GlassPaint.body(
-    canvas,
-    glassRRect(Offset.zero & size, radius),
-    em,
-    p,
-    h,
-    0,
-    // مع الضرب مفيش تعبئة بيضا خالص — الحافة واللمعة بس.
-    fill: multiply
-        ? const [Color(0x00000000), Color(0x00000000), Color(0x00000000)]
-        : HomeTokens.tint,
-  );
-
-  @override
-  bool shouldRepaint(covariant _Body o) =>
-      super.shouldRepaint(o) || o.multiply != multiply;
-}
-
-class _Top extends _Layer {
-  _Top(super.em, super.radius, super.p, super.h, this.fine, this.focused);
-  final bool fine, focused;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rr = glassRRect(Offset.zero & size, radius);
-    // على اللمس الحافة ثابتة عند -75° زي المرجع.
-    final angle = fine ? GlassTokens.rimAngle(p, h, true) : -75.0;
-    GlassPaint.rim(canvas, rr, em, angle, 0);
-    GlassPaint.sheen(canvas, rr, em, p, h, fine);
-    if (focused) GlassPaint.focus(canvas, rr);
-  }
-
-  @override
-  bool shouldRepaint(covariant _Top o) =>
-      super.shouldRepaint(o) || o.fine != fine || o.focused != focused;
 }
