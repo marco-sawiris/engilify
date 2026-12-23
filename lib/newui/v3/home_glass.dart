@@ -305,6 +305,7 @@ class _Body extends _Layer {
     fill: multiply
         ? const [Color(0x00000000), Color(0x00000000), Color(0x00000000)]
         : HomeTokens.tint,
+    insets: !multiply,
   );
 
   @override

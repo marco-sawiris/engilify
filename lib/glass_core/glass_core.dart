@@ -211,6 +211,9 @@ class GlassPaint {
     double sel, {
     Color tint = GlassTokens.cyan,
     List<Color>? fill,
+    /// false = سطح من غير الطبقات الداخلية (الظل الداخلي والوميض) — حافة
+    /// وبلور بس (ماركو ٢٣/١٢: «الشريط الغامق اللي تحت الزرار»).
+    bool insets = true,
   }) {
     final rect = rr.outerRect;
     c.save();
@@ -237,23 +240,25 @@ class GlassPaint {
         Paint()..color = tint.withValues(alpha: 0.12 * sel),
       );
     }
-    _inset(c, rr, 0, 0.125 * em, 0.125 * em, 0, const Color.fromRGBO(0, 0, 0, 0.05));
-    _inset(c, rr, 0, -0.125 * em, 0.125 * em, 0, const Color.fromRGBO(255, 255, 255, 0.5));
-    _inset(
-      c,
-      rr,
-      0,
-      0,
-      _l(_l(0.1, 0.05, h), 0.1, p) * em,
-      _l(_l(0.25, 0.1, h), 0.25, p) * em,
-      Color.fromRGBO(255, 255, 255, _l(_l(0.2, 0.5, h), 0.2, p)),
-    );
-    if (p > 0) {
-      _inset(c, rr, 0, 0.25 * em, 0.05 * em, 0, Color.fromRGBO(0, 0, 0, 0.15 * p));
-    }
-    if (sel > 0) {
-      _inset(c, rr, 0, 0, 0.3 * em, 0.25 * em,
-          tint.withValues(alpha: 0.38 * sel));
+    if (insets) {
+      _inset(c, rr, 0, 0.125 * em, 0.125 * em, 0, const Color.fromRGBO(0, 0, 0, 0.05));
+      _inset(c, rr, 0, -0.125 * em, 0.125 * em, 0, const Color.fromRGBO(255, 255, 255, 0.5));
+      _inset(
+        c,
+        rr,
+        0,
+        0,
+        _l(_l(0.1, 0.05, h), 0.1, p) * em,
+        _l(_l(0.25, 0.1, h), 0.25, p) * em,
+        Color.fromRGBO(255, 255, 255, _l(_l(0.2, 0.5, h), 0.2, p)),
+      );
+      if (p > 0) {
+        _inset(c, rr, 0, 0.25 * em, 0.05 * em, 0, Color.fromRGBO(0, 0, 0, 0.15 * p));
+      }
+      if (sel > 0) {
+        _inset(c, rr, 0, 0, 0.3 * em, 0.25 * em,
+            tint.withValues(alpha: 0.38 * sel));
+      }
     }
     c.restore();
   }
