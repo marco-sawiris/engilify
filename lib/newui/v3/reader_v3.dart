@@ -707,7 +707,12 @@ class V3Reader extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: chapters,
-            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            // نفس فاصل صف الأدوات (الخط/التفسير) بين كل رقم والتاني
+            // (ماركو ٢٣/١٢): نفس العرض واللون والارتفاع.
+            separatorBuilder: (_, __) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
+              child: Center(child: _barSep),
+            ),
             itemBuilder: (_, i) => _chapterChip(i + 1, i + 1 == chapter, size: 28),
           ),
         ),
