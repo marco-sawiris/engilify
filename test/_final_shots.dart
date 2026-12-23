@@ -460,7 +460,20 @@ void main() {
         load: () async =>
             docFromLiturgy(await LiturgyContent.sections(LiturgyContent.sagda)),
       ), seed: seedUser, settleMs: 2000));
+
+  testWidgets('31', (t) async => snap(t, '31-psalmody-kiahk',
+      const V3MangaliaPage(), seed: seedUser, settleMs: 1500,
+      tapText: 'الإبصلمودية الكيهكية', afterTapMs: 2200));
+
+  testWidgets('32', (t) async => snap(t, '32-psalmody-annual',
+      const V3MangaliaPage(), seed: seedUser, settleMs: 1500,
+      tapText: 'الإبصلمودية السنوية', afterTapMs: 2200));
+
+  testWidgets('33', (t) async => snap(t, '33-laqan-group',
+      const V3MangaliaPage(), seed: seedUser, settleMs: 1500,
+      tapText: 'صلوات اللقان', afterTapMs: 2200));
 }
+
 
 
 
