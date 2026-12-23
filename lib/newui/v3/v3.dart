@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
 import '../../liquid_glass.dart';
+import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
 import 'glass_button.dart'; // المرجع: كل أزرار الملف بتمرّ من GlassButton
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
@@ -1191,12 +1192,9 @@ class V3Nav extends StatelessWidget {
       padding: EdgeInsets.only(bottom: navInset + 4),
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-      child: v3GlassButton(
-        onTap: null,
+      child: _PureGlass(
         radius: 26,
-        minHeight: V3.h(80),
-        interactive: false,
-        semanticLabel: 'شريط التنقل',
+        height: V3.h(80),
         child: Stack(children: [
         // سبوت لايت: نور بينزل من فوق على التاب النشط وبيتلاشى عند الليبل،
         // من غير أي إطار أو صندوق حوالين التاب (ماركو ٢٠/١٢).
@@ -1281,9 +1279,18 @@ class V3Nav extends StatelessWidget {
           children: [
             for (var i = 0; i < _items.length; i++)
               Expanded(
-                child: v3GlassButton(
+                child: GlassSurface(
+                  overlay: true,
+                  quiet: true,
+                  expand: true,
+                  inset: false,
+                  em: 12,
                   radius: 20,
-                  blur: false, // البار عمل بلور بالفعل
+                  // مفيش أي إطار أو تعبئة للتاب النشط: البار ليه حافة واحدة
+                  // بس، والاختيار بيتعرف من الشرطة السماوية فوق (ماركو ٢٠/١٢:
+                  // «سبوت من جوه زر» و«خليها تبان لاين»).
+                  selected: false,
+                  selectedTint: Colors.white,
                   semanticLabel: _items[i].$2,
                   onTap: onPick == null ? null : () => onPick!(i),
                   child: Column(
