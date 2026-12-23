@@ -1526,7 +1526,8 @@ class V3HomeTopBar extends StatelessWidget {
   const V3HomeTopBar({super.key, required this.datePill, this.onSearch});
 
   /// أيقونة عريانة على الشمال: من غير دايرة زجاج وراها (ماركو ٢٣/١٢).
-  /// مساحة اللمس ٤٠×٤٠ من غير أي شكل ظاهر.
+  /// الصندوق ٣٢ مش ٤٠ عشان الأيقونتين يقرّبوا من بعض، ونفس حجم الأيقونة
+  /// ومساحة لمس مريحة.
   static Widget _bareIcon(IconData icon, String label, VoidCallback? onTap) =>
       Semantics(
         button: true,
@@ -1535,7 +1536,7 @@ class V3HomeTopBar extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox.square(
-            dimension: 40,
+            dimension: 32,
             child: Icon(icon, size: 20, color: V3.cyan),
           ),
         ),
@@ -1567,11 +1568,15 @@ class V3HomeTopBar extends StatelessWidget {
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            _bareIcon(Icons.notifications_none_rounded, 'الإشعارات', () {}),
-            const SizedBox(width: 4),
-            _bareIcon(Icons.search_rounded, 'بحث', onSearch),
-          ]),
+          child: Padding(
+            // ٤ بره الصندوق عشان الأيقونة تفضل على نفس مسافة الهيدر
+            // اليسرى زي قبل التغيير.
+            padding: const EdgeInsetsDirectional.only(start: 4),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              _bareIcon(Icons.notifications_none_rounded, 'الإشعارات', () {}),
+              _bareIcon(Icons.search_rounded, 'بحث', onSearch),
+            ]),
+          ),
         ),
       ]),
     ),
