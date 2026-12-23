@@ -187,8 +187,9 @@ class V3Books extends StatelessWidget {
                     index: 0,
                     child: Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack, glass: true),
-                    Expanded(
-                        child: Center(child: V3PillHead(title: title, sub: sub))),
+                    // العنوان لوحده من غير سطر «46 سفراً · العهد القديم»
+                    // (ماركو ٢٣/١٢).
+                    Expanded(child: Center(child: V3PillHead(title: title))),
                     V3IconBtn(Icons.search_rounded, onTap: onSearch, glass: true),
                     const SizedBox(width: 12),
                     V3IconBtn(Icons.bookmark_border_rounded,
@@ -436,6 +437,7 @@ class V3LayoutBar extends StatelessWidget {
             padding: EdgeInsets.zero,
             interactive: onPick != null,
             shine: false,
+            fillColors: kV3BooksFill,
             pressTiltDeg: 8,
             pressScale: 0.94,
             child: SizedBox(

@@ -104,6 +104,14 @@ class HomeGlass extends StatelessWidget {
 /// نفس الحافة الكونيك، نفس اللمعة، نفس الظل، نفس البلور، نفس الهوفر والميل.
 const double kV3GlassEm = 14.0;
 
+/// تعبئة أغمق لأزرار الزجاج في شاشة الأسفار (ماركو ٢٣/١٢) — نفس تدرّج الملف
+/// بس الأبيض أوطى، فالزر يبان أغمق من غير لمعة.
+const List<Color> kV3BooksFill = [
+  Color(0x08FFFFFF),
+  Color(0x14FFFFFF),
+  Color(0x08FFFFFF),
+];
+
 /// البوابة الوحيدة لكل زرار في `v3.dart`.
 Widget v3GlassButton({
   required Widget child,
@@ -117,6 +125,7 @@ Widget v3GlassButton({
   String? semanticLabel,
   double em = kV3GlassEm,
   bool glossAbove = false,
+  List<Color>? fillColors,
   bool shine = true,
   double pressTiltDeg = 25.0,
   double pressScale = 1.0,
@@ -131,6 +140,7 @@ Widget v3GlassButton({
       minHeight: minHeight,
       blur: blur,
       glossAbove: glossAbove,
+      fillColors: fillColors,
       shine: shine,
       pressTiltDeg: pressTiltDeg,
       pressScale: pressScale,
@@ -1158,6 +1168,7 @@ class V3ClaudeSeg extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 interactive: onPick != null,
                 shine: false,
+                fillColors: kV3BooksFill,
                 pressTiltDeg: 8,
                 pressScale: 0.94,
                 child: SizedBox(
@@ -2227,6 +2238,7 @@ class V3IconBtn extends StatelessWidget {
         padding: EdgeInsets.zero,
         interactive: onTap != null,
         shine: false,
+        fillColors: kV3BooksFill,
         pressTiltDeg: 8,
         pressScale: 0.94,
         child: child,
