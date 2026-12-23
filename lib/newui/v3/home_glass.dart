@@ -59,13 +59,14 @@ class HomeGlass extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// زر بنص وأيقونة.
+  /// زر بنص وأيقونة. الارتفاع ٤٤ مش ٤٨: ماركو عايز الأزرار التلاتة أقصر
+  /// (٢٣/١٢) — لسه فوق الحد الأدنى للمس (٤٤).
   const HomeGlass.button({
     super.key,
     required String this.label,
     required IconData this.icon,
     this.onTap,
-    this.minHeight = HomeTokens.standard,
+    this.minHeight = HomeTokens.compact,
     this.blur = true,
   }) : child = null,
        radius = HomeTokens.rButton,

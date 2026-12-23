@@ -1736,7 +1736,9 @@ class V3Home extends StatelessWidget {
     // فوق الكروت نسبة من ارتفاع الشاشة الفعلي، والباقي بيتوزّع على الكروت.
     // لو فيه كارت «تابع» بناخد مساحته من مساحة الصورة عشان الكل يفضل
     // في شاشة واحدة.
-    final contH = continueTitle.isEmpty ? 0.0 : 68.0;
+    // ٦٠ بدل ٦٨: ماركو عايز كارت «تابع» أقل ارتفاع (٢٣/١٢) — الزر الدائري
+    // ٤٤ + حشو ٨ فوق وتحت.
+    final contH = continueTitle.isEmpty ? 0.0 : 60.0;
     final lead = (h * 0.415) - contH;
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -1927,7 +1929,7 @@ class V3Home extends StatelessWidget {
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
                         onTap: onContinue,
-                        padding: const EdgeInsets.all(HomeTokens.s3),
+                        padding: const EdgeInsets.all(HomeTokens.s2),
                         child: Row(children: [
                             SizedBox.square(
                               dimension: HomeTokens.touch,

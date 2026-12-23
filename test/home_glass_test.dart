@@ -42,7 +42,7 @@ void main() {
       ),
     );
     final button = find.byType(HomeGlass);
-    expect(t.getSize(button).height, HomeTokens.standard);
+    expect(t.getSize(button).height, HomeTokens.compact);
     expect(find.byType(BackdropFilter), findsOneWidget);
 
     Matrix4 matrix() => t

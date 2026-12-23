@@ -367,6 +367,95 @@ void main() {
     print('SHOT press stills');
   });
 
+  // 02r فيديو الضغط الحقيقي: زر «استمع» وكارت «تابع» — إطار بإطار من
+  // إيماءة حقيقية (ماركو ٢٣/١٢).
+  testWidgets('02r', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
+    t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR 02r: ${d.exception}');
+    };
+    final dir = Directory('test/shots/press2');
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    dir.createSync(recursive: true);
+    final key = GlobalKey();
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await seedUser();
+    });
+    await t.pumpWidget(
+        RepaintBoundary(key: key, child: host(const V3HomePage())));
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 1800));
+    });
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+
+    Future<void> shot(String prefix, int i) async {
+      await t.runAsync(() async {
+        final ro =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final img = await ro.toImage(pixelRatio: 2.0);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('test/shots/press2/$prefix${i.toString().padLeft(2, '0')}.png')
+            .writeAsBytesSync(bd!.buffer.asUint8List());
+      });
+    }
+
+    Future<void> cycle(String prefix, Offset at, double holdMs) async {
+      var i = 0;
+      await shot(prefix, i++);
+      await shot(prefix, i++);
+      final g = await t.startGesture(at);
+      for (var k = 0; k < 14; k++) {
+        await t.pump(const Duration(milliseconds: 16));
+        await shot(prefix, i++);
+      }
+      for (var k = 0; k < holdMs ~/ 33; k++) {
+        await t.pump(const Duration(milliseconds: 33));
+        await shot(prefix, i++);
+      }
+      await g.cancel();
+      for (var k = 0; k < 14; k++) {
+        await t.pump(const Duration(milliseconds: 16));
+        await shot(prefix, i++);
+      }
+      await t.pump(const Duration(milliseconds: 200));
+      await shot(prefix, i++);
+      await shot(prefix, i++);
+      // ignore: avoid_print
+      print('SHOT $prefix frames=$i');
+    }
+
+    // ١) زر «استمع»
+    await cycle('a', t.getCenter(find.text('استمع')), 500);
+    // ٢) كارت «تابع» — الضغط بعيد عن الزر اللي جواه
+    final cont = find
+        .ancestor(
+            of: find.textContaining('من 21'), matching: find.byType(HomeGlass))
+        .first;
+    final r = t.getRect(cont);
+    await cycle('b', Offset(r.center.dx + r.width * 0.2, r.center.dy), 500);
+  });
+
   // 07f القارئ أثناء التشغيل — الآية كلها متلوّنة
   testWidgets('07f', (t) async =>
       snap(t, '07f-reader-sync', playingReader(), seed: seedUser));
