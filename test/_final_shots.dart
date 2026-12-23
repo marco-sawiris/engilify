@@ -294,6 +294,79 @@ void main() {
     print('SHOT press frames');
   });
 
+  // 02q ضغط حقيقي (مش debugPress) على زر آية وكارت «تابع» — صور ثابتة
+  // عشان نتأكد إن الكارت والزر اللي جواه بيميلوا مع بعض (ماركو ٢٣/١٢).
+  testWidgets('02q', (t) async {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers'), (c) async => null);
+    m.setMockMethodCallHandler(
+        const MethodChannel('xyz.luan/audioplayers.global'), (c) async => null);
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3.0;
+    t.view.padding = const FakeViewPadding(top: 72, bottom: 144);
+    t.view.viewPadding = const FakeViewPadding(top: 72, bottom: 144);
+    addTearDown(t.view.reset);
+    final prev = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = prev);
+    FlutterError.onError = (d) {
+      // ignore: avoid_print
+      print('WIDGET-ERROR 02q: ${d.exception}');
+    };
+    final key = GlobalKey();
+    await t.runAsync(() async {
+      await loadFonts();
+      await AppState.init();
+      await Bible.load();
+      await seedUser();
+    });
+    await t.pumpWidget(
+        RepaintBoundary(key: key, child: host(const V3HomePage())));
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 1800));
+    });
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+
+    Future<void> shoot(String name) async {
+      await t.runAsync(() async {
+        final ro =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final img = await ro.toImage(pixelRatio: 2.0);
+        final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('test/shots/$name.png').writeAsBytesSync(bd!.buffer.asUint8List());
+      });
+    }
+
+    // زر «استمع» مضغوط
+    var g = await t.startGesture(t.getCenter(find.text('استمع')));
+    await t.pump(const Duration(milliseconds: 300));
+    await shoot('02q-press-verse');
+    // إلغاء بدل الرفع: الرفع بيعمل tap ويفتح المشغّل، وإحنا عايزين
+    // الرئيسية زي ما هي للصورة اللي بعدها.
+    await g.cancel();
+    await t.pump(const Duration(milliseconds: 400));
+
+    // كارت «تابع» مضغوط مطوّل — الضغط بعيد عن الزر اللي جواه
+    final cont = find
+        .ancestor(
+            of: find.textContaining('من 21'), matching: find.byType(HomeGlass))
+        .first;
+    final r = t.getRect(cont);
+    g = await t.startGesture(Offset(r.center.dx + r.width * 0.2, r.center.dy));
+    await t.pump(const Duration(milliseconds: 400));
+    await shoot('02q-press-continue');
+    await g.cancel();
+    await t.pump(const Duration(milliseconds: 400));
+    // ignore: avoid_print
+    print('SHOT press stills');
+  });
+
   // 07f القارئ أثناء التشغيل — الآية كلها متلوّنة
   testWidgets('07f', (t) async =>
       snap(t, '07f-reader-sync', playingReader(), seed: seedUser));

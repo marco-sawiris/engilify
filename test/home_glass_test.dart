@@ -20,10 +20,7 @@ void main() {
     }
   });
 
-  test('tokens: شفافية، ونص أكبر من الأيقونة', () {
-    for (final c in HomeTokens.tint) {
-      expect(c.a, lessThan(0.15));
-    }
+  test('tokens: النص أكبر من الأيقونة', () {
     expect(HomeTokens.buttonIcon, lessThan(HomeTokens.buttonText));
     expect(HomeTokens.sectionIcon, lessThan(HomeTokens.titleText));
   });
@@ -50,7 +47,8 @@ void main() {
 
     Matrix4 matrix() => t
         .widget<Transform>(
-          find.descendant(of: button, matching: find.byType(Transform)).first,
+          // الأول scale الهوفر، والتاني ميل الضغط.
+          find.descendant(of: button, matching: find.byType(Transform)).at(1),
         )
         .transform
         .clone();
@@ -88,14 +86,14 @@ void main() {
       expect(t.takeException(), isNull);
 
       final y = [
-        for (final l in ['استمع', 'مشاركة', 'حفظ'])
+        for (final l in ['استمع', 'شارك الآية', 'حفظ'])
           t.getCenter(find.text(l)).dy,
       ];
       expect(y.toSet().length, 1);
-      for (final s in [long, 'صلوات السواعي', 'الكتاب المقدس']) {
-        final w = t.widget<Text>(find.text(s).first);
-        expect(w.overflow, isNot(TextOverflow.ellipsis));
-      }
+      // عنوان «تابع» لازم يبان كامل. عناوين الكروت بسطر واحد بـellipsis
+      // بالقصد (تصميم)، فمش بنختبرها هنا.
+      final w = t.widget<Text>(find.text(long).first);
+      expect(w.overflow, isNot(TextOverflow.ellipsis));
 
       Future<void> tap(Finder f) async {
         await t.ensureVisible(f);
@@ -105,8 +103,9 @@ void main() {
       }
 
       await tap(find.byIcon(Icons.search_rounded));
-      for (final l in ['استمع', 'مشاركة', 'حفظ', 'صلوات السواعي', long]) {
-        await tap(find.text(l));
+      for (final l in ['استمع', 'شارك الآية', 'حفظ', 'الأجبية', long]) {
+        // «الأجبية» موجودة في الكارت وفي البار السفلي، فبناخد الأول.
+        await tap(find.text(l).first);
       }
       expect(calls, ['search', 'listen', 'share', 'save', 's1', 'continue']);
     });

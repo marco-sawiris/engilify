@@ -25,24 +25,6 @@ class HomeTokens {
 
   static const double rButton = 16, rCard = 20;
 
-  /// بلور المرجع: clamp(1px, 0.125em, 4px).
-  static const double blur = 2;
-
-  /// تعبئة شفافة بتدرّج المرجع (طرف / وسط / طرف).
-  static const List<Color> tint = [
-    Color(0x0DFFFFFF),
-    Color(0x33FFFFFF),
-    Color(0x0DFFFFFF),
-  ];
-
-  /// تعبئة «الضرب»: مفيش أبيض خالص — السطح بيلوّن اللي وراه
-  /// (ماركو ٢٣/١٢).
-  static const List<Color> bare = [
-    Color(0x00000000),
-    Color(0x00000000),
-    Color(0x00000000),
-  ];
-
   static const List<Shadow> textShadow = [
     Shadow(color: Color(0x99000000), blurRadius: 6),
   ];
@@ -74,7 +56,6 @@ class HomeGlass extends StatelessWidget {
     this.minHeight = 0,
     this.blur = true,
     this.isButton = false,
-    this.multiply = false,
     this.semanticLabel,
   });
 
@@ -86,7 +67,6 @@ class HomeGlass extends StatelessWidget {
     this.onTap,
     this.minHeight = HomeTokens.standard,
     this.blur = true,
-    this.multiply = false,
   }) : child = null,
        radius = HomeTokens.rButton,
        padding = const EdgeInsets.symmetric(
@@ -107,8 +87,6 @@ class HomeGlass extends StatelessWidget {
   /// false للعنصر اللي جوه كارت بيعمل بلور أصلًا (مفيش BackdropFilter متداخل).
   final bool blur;
 
-  /// true = تعبئة من غير أبيض (السطح بيلوّن اللي وراه) — ماركو ٢٣/١٢.
-  final bool multiply;
   final bool isButton;
   final String? semanticLabel;
 
@@ -150,9 +128,10 @@ class HomeGlass extends StatelessWidget {
       textColor: Colors.white,
       letterSpacing: 0,
       radius: radius,
-      padding: padding,
+      // الكروت بتظبط حشوها بنفسها؛ حشو الملف الافتراضي (1.5em) للزر
+      // النصي بس، فبنمرّر صفر لما مفيش حشو مطلوب.
+      padding: padding ?? EdgeInsets.zero,
       minHeight: minHeight,
-      fillColors: multiply ? HomeTokens.bare : HomeTokens.tint,
       blur: blur,
       haptic: true,
       isButton: isButton,

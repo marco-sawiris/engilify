@@ -1811,7 +1811,6 @@ class V3Home extends StatelessWidget {
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
                         padding: const EdgeInsets.all(HomeTokens.s2),
-                        multiply: true,
                         child: Column(children: [
                           Row(children: [
                             // مفيش شارة «مسموع» على الكارت (ماركو ٢٠/١٢).
@@ -1855,7 +1854,6 @@ class V3Home extends StatelessWidget {
                           child: HomeGlass.button(
                             label: 'استمع',
                             icon: Icons.play_arrow_rounded,
-                            multiply: true,
                             onTap: onListenVerse,
                           ),
                         ),
@@ -1864,7 +1862,6 @@ class V3Home extends StatelessWidget {
                           child: HomeGlass.button(
                             label: 'شارك الآية',
                             icon: Icons.ios_share_rounded,
-                            multiply: true,
                             onTap: onShareVerse,
                           ),
                         ),
@@ -1875,7 +1872,6 @@ class V3Home extends StatelessWidget {
                             icon: verseSaved
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_border_rounded,
-                            multiply: true,
                             onTap: onSaveVerse,
                           ),
                         ),
@@ -1892,7 +1888,6 @@ class V3Home extends StatelessWidget {
                       index: 3,
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
-                        multiply: true,
                         onTap: onSection == null ? null : () => onSection!(0),
                         child: _SectionCard(_sections[0], wide: true, pressed: false),
                       ),
@@ -1908,7 +1903,6 @@ class V3Home extends StatelessWidget {
                           Expanded(
                             child: HomeGlass(
                               radius: HomeTokens.rCard,
-                              multiply: true,
                               onTap: onSection == null ? null : () => onSection!(c),
                               child: _SectionCard(_sections[c], pressed: false),
                             ),
