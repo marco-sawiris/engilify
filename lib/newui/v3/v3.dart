@@ -117,6 +117,8 @@ Widget v3GlassButton({
   String? semanticLabel,
   double em = kV3GlassEm,
   bool glossAbove = false,
+  double pressTiltDeg = 25.0,
+  double pressScale = 1.0,
 }) =>
     GlassButton(
       onPressed: onTap,
@@ -128,6 +130,8 @@ Widget v3GlassButton({
       minHeight: minHeight,
       blur: blur,
       glossAbove: glossAbove,
+      pressTiltDeg: pressTiltDeg,
+      pressScale: pressScale,
       haptic: haptic,
       isButton: interactive && onTap != null,
       semanticLabel: semanticLabel,
@@ -1128,36 +1132,80 @@ class V3ClaudeSeg extends StatelessWidget {
   final List<String> items;
   final int active;
   final ValueChanged<int>? onPick;
-  const V3ClaudeSeg({super.key, required this.items, this.active = 0, this.onPick});
+
+  /// true = كل خيار زر زجاج لوحده (GlassButton) بدل السطح القديم.
+  final bool glass;
+  const V3ClaudeSeg(
+      {super.key,
+      required this.items,
+      this.active = 0,
+      this.onPick,
+      this.glass = false});
+
   @override
-  Widget build(BuildContext context) => V3GlassBox(
-        padding: const EdgeInsets.all(3),
-        decoration: V3Claude.shell(radius: 24),
-        child: Row(
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: V3Pressable(
-                  onTap: onPick == null ? null : () => onPick!(i),
-                  builder: (pressed) => SizedBox(
-                    height: V3.h(34),
-                    width: double.infinity,
-                    // الليبل الطويل (زي «الأسفار القانونية الثانية») بيصغّر
-                    // بدل ما يتقطع في سيجمنت من تلاتة.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(items[i],
-                          maxLines: 1,
-                          softWrap: false,
-                          style: V3.ui(12, i == active ? FontWeight.w700 : FontWeight.w500,
-                              i == active ? V3.cyan : V3.ink2)),
-                    ),
+  Widget build(BuildContext context) {
+    if (glass) {
+      return Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: v3GlassButton(
+                onTap: onPick == null ? null : () => onPick!(i),
+                radius: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                interactive: onPick != null,
+                pressTiltDeg: 8,
+                pressScale: 0.94,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: V3.h(38),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(items[i],
+                        maxLines: 1,
+                        softWrap: false,
+                        style: V3.ui(
+                            12,
+                            i == active ? FontWeight.w700 : FontWeight.w500,
+                            i == active ? V3.cyan : V3.ink2)),
                   ),
                 ),
               ),
+            ),
           ],
-        ),
+        ],
       );
+    }
+    return V3GlassBox(
+      padding: const EdgeInsets.all(3),
+      decoration: V3Claude.shell(radius: 24),
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: V3Pressable(
+                onTap: onPick == null ? null : () => onPick!(i),
+                builder: (pressed) => SizedBox(
+                  height: V3.h(34),
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(items[i],
+                        maxLines: 1,
+                        softWrap: false,
+                        style: V3.ui(
+                            12,
+                            i == active ? FontWeight.w700 : FontWeight.w500,
+                            i == active ? V3.cyan : V3.ink2)),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// بار التنقل السفلي: ٥ تابات، النشِط سماوي بخط فوقه.
@@ -2147,27 +2195,43 @@ class V3IconBtn extends StatelessWidget {
 
   /// فاضي = لون النص الحالي (أبيض في الثيم الغامق، غامق في الفاتح).
   final Color? color;
+
+  /// true = مادة زر الزجاج (GlassButton) بدل السطح القديم.
+  final bool glass;
   const V3IconBtn(this.icon,
       {super.key,
       this.onTap,
       this.iconSize = 22,
       this.box = 42,
       this.raw = false,
-      this.color});
+      this.color,
+      this.glass = false});
 
   @override
   Widget build(BuildContext context) {
+    final child = SizedBox(
+      width: raw ? box : V3.h(box),
+      height: raw ? box : V3.h(box),
+      // أيقونات الشريط العلوي بلون التطبيق اللبني، مش أبيض باهت
+      // (ماركو ٢١/١٢).
+      child: Icon(icon,
+          size: raw ? iconSize : V3.h(iconSize), color: color ?? V3.cyan),
+    );
+    if (glass) {
+      return v3GlassButton(
+        onTap: onTap,
+        radius: 12,
+        padding: EdgeInsets.zero,
+        interactive: onTap != null,
+        pressTiltDeg: 8,
+        pressScale: 0.94,
+        child: child,
+      );
+    }
     return V3Pressable(
       radius: 12,
       onTap: onTap,
-      builder: (p) => SizedBox(
-        width: raw ? box : V3.h(box),
-        height: raw ? box : V3.h(box),
-        // أيقونات الشريط العلوي بلون التطبيق اللبني، مش أبيض باهت
-        // (ماركو ٢١/١٢).
-        child: Icon(icon,
-            size: raw ? iconSize : V3.h(iconSize), color: color ?? V3.cyan),
-      ),
+      builder: (p) => child,
     );
   }
 }

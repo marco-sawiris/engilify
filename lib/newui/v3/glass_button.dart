@@ -29,6 +29,8 @@ class GlassButton extends StatefulWidget {
     this.minHeight = 0,
     this.fillColors,
     this.glossAbove = false,
+    this.pressTiltDeg = 25.0,
+    this.pressScale = 1.0,
     this.blur = true,
     this.haptic = false,
     this.isButton = false,
@@ -76,6 +78,12 @@ class GlassButton extends StatefulWidget {
   final String? semanticLabel;
   final Duration hoverDuration;
   final Duration pressDuration;
+
+  /// ميل الضغط بالدرجات (افتراضي الملف ٢٥°).
+  final double pressTiltDeg;
+
+  /// تصغير الزر وقت الضغط (١ = من غير تصغير).
+  final double pressScale;
 
   @override
   State<GlassButton> createState() => _GlassButtonState();
@@ -200,13 +208,20 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
         Widget child = Transform(
           transform: Matrix4.identity()
             ..setEntry(3, 2, 0.001)
-            ..rotateX(25 * math.pi / 180 * p),
+            ..rotateX(widget.pressTiltDeg * math.pi / 180 * p),
           alignment: Alignment.center,
           child: button,
         );
 
         // button:hover { transform: scale(0.975) }
         child = Transform.scale(scale: 1 - 0.025 * h, child: child);
+        // ضغط: تصغير إضافي لو مطلوب (أزرار شاشة الأسفار ٠٫٩٤).
+        if (widget.pressScale != 1) {
+          child = Transform.scale(
+            scale: _lerp(1, widget.pressScale, p),
+            child: child,
+          );
+        }
         return child;
       },
     );

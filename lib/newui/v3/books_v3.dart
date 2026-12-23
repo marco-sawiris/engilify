@@ -186,12 +186,13 @@ class V3Books extends StatelessWidget {
                   V3Enter(
                     index: 0,
                     child: Row(children: [
-                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
+                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack, glass: true),
                     Expanded(
                         child: Center(child: V3PillHead(title: title, sub: sub))),
-                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
+                    V3IconBtn(Icons.search_rounded, onTap: onSearch, glass: true),
                     const SizedBox(width: 12),
-                    V3IconBtn(Icons.bookmark_border_rounded, onTap: onBookmarks),
+                    V3IconBtn(Icons.bookmark_border_rounded,
+                        onTap: onBookmarks, glass: true),
                   ])),
                   const SizedBox(height: 12),
                   // خانة بحث بشكل كلود
@@ -216,6 +217,7 @@ class V3Books extends StatelessWidget {
                         'العهد الجديد',
                       ],
                       active: tab,
+                      glass: true,
                       onPick: onTab)),
                   const SizedBox(height: 14),
                   V3Enter(
@@ -226,6 +228,7 @@ class V3Books extends StatelessWidget {
                         layout: layout,
                         onPick: onLayout,
                         expand: true,
+                        glass: true,
                         height: 44)),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
@@ -390,12 +393,16 @@ class V3LayoutBar extends StatelessWidget {
   /// بعرض الشاشة (الإعدادات): أربع خانات متساوية من غير كلام.
   final bool expand;
   final double height;
+
+  /// true = كل خانة زر زجاج (GlassButton) بدل السطح القديم.
+  final bool glass;
   const V3LayoutBar({
     super.key,
     required this.layout,
     this.onPick,
     this.expand = false,
     this.height = 32,
+    this.glass = false,
   });
   static const _kinds = ['compact', 'list', 'squares', 'grid'];
 
@@ -422,7 +429,27 @@ class V3LayoutBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cells = [
       for (final k in _kinds)
-        V3Pressable(
+        if (glass)
+          v3GlassButton(
+            onTap: onPick == null ? null : () => onPick!(k),
+            radius: 13,
+            padding: EdgeInsets.zero,
+            interactive: onPick != null,
+            pressTiltDeg: 8,
+            pressScale: 0.94,
+            child: SizedBox(
+              width: expand ? double.infinity : V3.h(38),
+              height: V3.h(height),
+              child: Center(
+                child: CustomPaint(
+                  size: const Size(16, 16),
+                  painter: V3LayoutGlyph(k, layout == k ? V3.cyan : V3.ink3),
+                ),
+              ),
+            ),
+          )
+        else
+          V3Pressable(
           onTap: onPick == null ? null : () => onPick!(k),
           builder: (p) => V3GlassBox(
             width: expand ? null : V3.h(38),
