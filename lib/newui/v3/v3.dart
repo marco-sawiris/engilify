@@ -1687,7 +1687,7 @@ class V3Home extends StatelessWidget {
     // فوق الكروت نسبة من ارتفاع الشاشة الفعلي، والباقي بيتوزّع على الكروت.
     // لو فيه كارت «تابع» بناخد مساحته من مساحة الصورة عشان الكل يفضل
     // في شاشة واحدة.
-    final contH = continueTitle.isEmpty ? 0.0 : 92.0;
+    final contH = continueTitle.isEmpty ? 0.0 : 68.0;
     final lead = (h * 0.415) - contH;
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -1914,10 +1914,8 @@ class V3Home extends StatelessWidget {
                                             const AlwaysStoppedAnimation(V3.cyan),
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(isolateDigits(continueMeta),
-                                        style: HomeTokens.text(
-                                            HomeTokens.captionText, FontWeight.w500)),
+                                    // سطر «الأصحاح ٨ من ٢١» اتشال: بقى جوه
+                                    // العنوان في سطر واحد (ماركو ٢٣/١٢).
                                   ]),
                             ),
                           ]),
@@ -2115,7 +2113,9 @@ class _SectionCard extends StatelessWidget {
     // والفرق بس في العرض. في الكارت العريض الشيب بيقعد على الطرف الشمال
     // عشان الصف مايبقاش فاضي من ناحية الشمال.
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: HomeTokens.large),
+      // الكارت بيصغر على قد محتواه (ماركو ٢٣/١٢)، والحد الأدنى مساحة
+      // لمس مريحة 44 مش 56.
+      constraints: const BoxConstraints(minHeight: HomeTokens.touch),
       child: Padding(
         padding: const EdgeInsets.symmetric(
             vertical: HomeTokens.s2, horizontal: HomeTokens.s3),
@@ -2146,15 +2146,12 @@ class _SectionCard extends StatelessWidget {
                                 HomeTokens.captionText, FontWeight.w500)),
                       ],
                     )
-                  else ...[
+                  else
+                    // كارت بسطر واحد: مفيش سطر فاضي بيحفظ الارتفاع القديم
+                    // (ماركو ٢٣/١٢ — الكروت تبقى أقصر).
                     Text(western(s.$2),
                         style: HomeTokens.text(
                             HomeTokens.titleText, FontWeight.w700)),
-                    // سطر فاضي بيحفظ نفس ارتفاع الكارت لما الكابشن يتشال.
-                    Text(western(s.$3),
-                        style: HomeTokens.text(
-                            HomeTokens.captionText, FontWeight.w500)),
-                  ],
                 ]),
           ),
         ]),
