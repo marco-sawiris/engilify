@@ -613,7 +613,16 @@ class V3Reader extends StatelessWidget {
 
   /// بار واحد ثابت فوق مساحة القراية: أدوات القراءة الخمسة وأرقام الأصحاح
   /// في زجاج شفاف مضغوط، وبينهم وبين النص خط رفيع (ماركو ٢٢/١٢).
-  Widget _pinnedBar(BuildContext context) => ClipRect(
+  Widget _pinnedBar(BuildContext context) {
+    // أدوات القراءة الخمسة (ماركو ٢٣/١٢): كل واحدة لوحدها.
+    const tools = <(String, IconData, String)>[
+      ('الحجم', Icons.format_size_rounded, 'tool_size'),
+      ('الخط', Icons.text_fields_rounded, 'tool_font'),
+      ('التفسير', Icons.menu_book_rounded, 'tool_comm'),
+      ('الصوت', Icons.graphic_eq_rounded, 'tool_ambient'),
+      ('الخلفية', Icons.wallpaper_rounded, 'tool_bg'),
+    ];
+    return ClipRect(
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
@@ -628,18 +637,20 @@ class V3Reader extends StatelessWidget {
             child: Column(children: [
               SizedBox(
                 child: Row(children: [
-                  for (final t in const [
-                    ('الحجم', Icons.format_size_rounded, 'tool_size'),
-                    ('الخط', Icons.text_fields_rounded, 'tool_font'),
-                    ('التفسير', Icons.menu_book_rounded, 'tool_comm'),
-                    ('الصوت', Icons.graphic_eq_rounded, 'tool_ambient'),
-                    ('الخلفية', Icons.wallpaper_rounded, 'tool_bg'),
-                  ])
+                  for (var ti = 0; ti < tools.length; ti++) ...[
+                    // كل أداة لوحدها وبينها فاصل «|» زي البار السفلي،
+                    // مش الخمسة بلوك واحد (ماركو ٢٣/١٢).
+                    if (ti > 0)
+                      Container(
+                        width: 0.8,
+                        height: V3.h(20),
+                        color: Colors.white.withValues(alpha: 0.16),
+                      ),
                     Expanded(
                       child: V3Pressable(
                         glass: false,
-                        key: ValueKey(t.$3),
-                        onTap: switch (t.$3) {
+                        key: ValueKey(tools[ti].$3),
+                        onTap: switch (tools[ti].$3) {
                           'tool_size' => onSize ?? onFont,
                           'tool_font' => onFont,
                           'tool_comm' => onCommentary,
@@ -661,10 +672,10 @@ class V3Reader extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(t.$2, size: V3.h(17), color: V3.ink),
+                              Icon(tools[ti].$2, size: V3.h(17), color: V3.ink),
                               SizedBox(width: V3.h(4)),
                               Flexible(
-                                child: Text(t.$1,
+                                child: Text(tools[ti].$1,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: V3.ui(10, FontWeight.w600, V3.ink2,
@@ -675,6 +686,7 @@ class V3Reader extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ],
                 ]),
               ),
               SizedBox(height: V3.h(5)),
@@ -692,6 +704,7 @@ class V3Reader extends StatelessWidget {
           ),
         ),
       );
+  }
 
   /// زرار الشريط العلوي: مربع زجاج واضح ومقاسه ثابت، والأيقونة لبني
   /// موحّد مع اسم السفر (ماركو ٢٢/١٢: «صغيرة أوي ووحّد لونهم للبني»).
@@ -722,18 +735,108 @@ class V3Reader extends StatelessWidget {
   Widget _header(BuildContext context) {
     return Row(children: [
       _headBtn(Icons.chevron_left_rounded, onBack),
-      const Spacer(),
-      V3PillHead(
-          title: book,
-          sub: 'الأصحاح ${isolateDigits('$chapter')}',
-          sound: true,
-          onTap: onPickBook == null ? null : () => _openBooks(context)),
-      const Spacer(),
+      Expanded(
+        child: Center(
+          // اختيار السفر واختيار الأصحاح زرارين منفصلين جانب بعض
+          // (ماركو ٢٣/١٢)، مش سطرين جوه زرار واحد.
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: V3PillHead(
+                  title: book,
+                  onTap:
+                      onPickBook == null ? null : () => _openBooks(context)),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: V3PillHead(
+                  title: 'الأصحاح ${isolateDigits('$chapter')}',
+                  onTap: onChapter == null ? null : () => _openChapters(context)),
+            ),
+          ]),
+        ),
+      ),
       _headBtn(
           bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           onBookmark,
           on: bookmarked),
     ]);
+  }
+
+  /// قايمة أرقام الأصحاحات: زرار «الأصحاح ١» في الهيدر بيفتحها (ماركو ٢٣/١٢).
+  Future<void> _openChapters(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.62),
+      isScrollControlled: true,
+      builder: (sheetCtx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF07080A),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.62),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                Text('الأصحاحات', style: V3.ui(15, FontWeight.w800, V3.ink)),
+                const Spacer(),
+                Text(
+                    ltr('${isolateDigits('$chapter')} / '
+                        '${isolateDigits('$chapters')}'),
+                    style: V3.ui(12, FontWeight.w700, V3.cyan)),
+              ]),
+              const SizedBox(height: 10),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (var n = 1; n <= chapters; n++)
+                        V3Pressable(
+                          glass: false,
+                          radius: 8,
+                          onTap: () {
+                            Navigator.pop(sheetCtx);
+                            if (n != chapter) onChapter?.call(n);
+                          },
+                          builder: (pressed) => Container(
+                            width: V3.h(46),
+                            height: V3.h(46),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: n == chapter
+                                  ? V3.cyan.withValues(alpha: 0.16)
+                                  : pressed
+                                      ? Colors.white.withValues(alpha: 0.12)
+                                      : Colors.white.withValues(alpha: 0.05),
+                              border: Border.all(
+                                color: n == chapter
+                                    ? V3.cyan.withValues(alpha: 0.55)
+                                    : Colors.white.withValues(alpha: 0.10),
+                              ),
+                            ),
+                            child: Text(isolateDigits('$n'),
+                                style: V3.ui(13, FontWeight.w700,
+                                    n == chapter ? V3.cyan : V3.ink)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   /// آية واحدة: رقمها على اليمين والنص بعدّه، بالتلوين والاختيار والآية
