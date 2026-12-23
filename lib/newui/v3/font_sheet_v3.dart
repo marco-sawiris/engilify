@@ -116,6 +116,7 @@ class V3FontSheet extends StatelessWidget {
                 const V3PillHead(title: 'خط النص', sub: 'يتغيّر النص فورًا'),
                 const Spacer(),
                 V3Pressable(
+                  glass: false,
                   onTap: () => Navigator.maybePop(context),
                   builder: (pressed) => V3GlassBox(
                     width: 30,
@@ -151,6 +152,7 @@ class V3FontSheet extends StatelessWidget {
                 for (var i = 0; i < _weights.length; i++) ...[
                   Expanded(
                     child: V3Pressable(
+                      glass: false,
                       onTap: () => AppState.setVerseWeight(_weights[i].$2),
                       builder: (pressed) => Container(
                         height: V3.h(34),
@@ -181,6 +183,7 @@ class V3FontSheet extends StatelessWidget {
               const SizedBox(height: 6),
               Row(children: [
                 V3Pressable(
+                  glass: false,
                   onTap: () => _bump(-1),
                   builder: (pressed) => Container(
                     width: 44,
@@ -203,6 +206,7 @@ class V3FontSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 V3Pressable(
+                  glass: false,
                   onTap: () => _bump(1),
                   builder: (pressed) => Container(
                     width: 44,
@@ -236,6 +240,7 @@ class V3FontSheet extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               V3Pressable(
+                glass: false,
                 onTap: () => AppState.setTashkeel(!AppState.tashkeel.value),
                 builder: (pressed) => Container(
                   height: V3.h(44),
@@ -281,6 +286,7 @@ class V3FontSheet extends StatelessWidget {
 Widget _fontTile(int i, ScriptureFont f) {
   final on = f.id == AppState.fontFamily.value;
   return V3Pressable(
+    glass: false,
     radius: 8,
     onTap: () => AppState.setFontFamily(f.id),
     builder: (pressed) => Container(

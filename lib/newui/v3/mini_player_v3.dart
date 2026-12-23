@@ -106,6 +106,9 @@ class V3MiniPlayer extends StatelessWidget {
           button: true,
           label: playing ? 'إيقاف مؤقت' : 'تشغيل',
           child: V3Pressable(
+          // أيقونة مسطحة جوه الشريط: مفيش شكل زرار على الكارت
+          // (ماركو ٢٣/١٢: «مفيش زرار فوق كارت»).
+          glass: false,
           onTap: onToggle,
           builder: (pressed) => Padding(
             // ٢٢ أيقونة + ١١ من كل ناحية = ٤٤.

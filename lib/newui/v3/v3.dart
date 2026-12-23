@@ -2051,20 +2051,13 @@ class V3Home extends StatelessWidget {
                         onTap: onContinue,
                         padding: const EdgeInsets.all(HomeTokens.s2),
                         child: Row(children: [
-                            SizedBox.square(
+                            // الكارت نفسه هو الزرار، فمفيش زرار تاني جواه
+                            // (ماركو ٢٣/١٢: «مفيش زرار جوه زرار») — الأيقونة بس.
+                            const SizedBox.square(
                               dimension: HomeTokens.touch,
-                              child: HomeGlass(
-                                radius: HomeTokens.touch / 2,
-                                blur: false,
-                                semanticLabel: 'تابع',
-                                onTap: onContinue,
-                                child: const SizedBox.square(
-                                  dimension: HomeTokens.touch,
-                                  child: Icon(Icons.play_arrow_rounded,
-                                      size: HomeTokens.sectionIcon,
-                                      color: V3.cyan),
-                                ),
-                              ),
+                              child: Icon(Icons.play_arrow_rounded,
+                                  size: HomeTokens.sectionIcon,
+                                  color: V3.cyan),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -2399,6 +2392,7 @@ class V3Switch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return V3Pressable(
+      glass: false,
       onTap: onTap,
       builder: (p) => AnimatedContainer(
         duration: const Duration(milliseconds: 160),
@@ -2597,6 +2591,7 @@ class V3InkRow extends StatelessWidget {
     Widget? child,
   }) =>
       V3Pressable(
+        glass: false,
         radius: 8,
         onTap: onTap,
         builder: (pressed) => Container(

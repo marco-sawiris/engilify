@@ -118,6 +118,7 @@ class V3PlayerBar extends StatelessWidget {
     final dim = onTap == null;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       V3Pressable(
+        glass: false,
         radius: 8,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
@@ -139,6 +140,7 @@ class V3PlayerBar extends StatelessWidget {
   Widget _miniChip(IconData icon, String label, VoidCallback? onTap,
           {Key? key}) =>
       V3Pressable(
+        glass: false,
         key: key,
         radius: 8,
         onTap: onTap,
@@ -175,7 +177,9 @@ class V3PlayerBar extends StatelessWidget {
       tileHeight: 56,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
-      // «تحميل» تحت اسم القارئ الشغال بس، في سطر لوحده جوه الكارت.
+      // أيقونة تحميل واضحة تحت اسم القارئ الشغال بس، من غير كلمة
+      // (ماركو ٢٣/١٢: «أيقونة تحميل واضحة بس — شيل كلمة تحميل»).
+      // نسبة التحميل تفضل رقم جنبها وهي شغالة.
       footer: (name) {
         if (onDownload == null || name != voice) return null;
         final dl = downloadProgress;
@@ -186,15 +190,13 @@ class V3PlayerBar extends StatelessWidget {
                   : (offline
                       ? Icons.download_done_rounded
                       : Icons.download_rounded),
-              size: 12,
-              color: offline ? V3.cyan : V3.ink2),
-          const SizedBox(width: 3),
-          Text(
-              dl != null
-                  ? '${(dl * 100).round()}%'
-                  : (offline ? 'محمّل' : 'تحميل'),
-              style: V3.ui(9.5, FontWeight.w700,
-                  offline ? V3.cyan : V3.ink2)),
+              size: 15,
+              color: offline || dl != null ? V3.cyan : V3.ink2),
+          if (dl != null) ...[
+            const SizedBox(width: 3),
+            Text('${(dl * 100).round()}%',
+                style: V3.ui(9.5, FontWeight.w700, V3.cyan)),
+          ],
         ]);
       },
     );
@@ -203,6 +205,7 @@ class V3PlayerBar extends StatelessWidget {
   /// صف التنقّل: السابق · ▶ · التالي — وفي الإنجيل أسهم إصحاح/آية كمان.
   Widget _transport(BuildContext context) {
     final play = V3Pressable(
+      glass: false,
       radius: 8,
       onTap: onListen,
       builder: (pressed) => Container(
@@ -368,6 +371,7 @@ class V3PlayerBar extends StatelessWidget {
             if (onCollapse != null) ...[
               const SizedBox(width: 4),
               V3Pressable(
+                glass: false,
                 key: const ValueKey('player_collapse'),
                 radius: 8,
                 onTap: onCollapse,

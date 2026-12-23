@@ -177,6 +177,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         style: V3.ui(15, FontWeight.w800, V3.ink)),
                     const Spacer(),
                     V3Pressable(
+                      glass: false,
                       radius: 8,
                       onTap: () => Navigator.maybePop(context),
                       builder: (pressed) => Container(
@@ -225,6 +226,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   const SizedBox(height: 6),
                   Row(children: [
                     V3Pressable(
+                      glass: false,
                       key: const ValueKey('size_down'),
                       radius: 8,
                       onTap: () => AppState.setFontScale(
@@ -251,6 +253,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     ),
                     const SizedBox(width: 10),
                     V3Pressable(
+                      glass: false,
                       key: const ValueKey('size_up'),
                       radius: 8,
                       onTap: () => AppState.setFontScale(
@@ -273,6 +276,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     for (var i = 0; i < _weights.length; i++) ...[
                       Expanded(
                         child: V3Pressable(
+                          glass: false,
                           key: ValueKey('weight_$i'),
                           radius: 8,
                           onTap: () => AppState.setVerseWeight(_weights[i].$2),
@@ -370,6 +374,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   Widget _chapBtn(String label, IconData icon, VoidCallback onTap) =>
       Expanded(
         child: V3Pressable(
+          glass: false,
           radius: 8,
           onTap: onTap,
           builder: (pressed) => V3GlassBox(
@@ -391,6 +396,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   Widget _commentaryCard() {
     final has = widget.bookIndex >= 0 && Commentary.has(widget.bookIndex);
     return V3Pressable(
+      glass: false,
       radius: 8,
       onTap: has ? _openCommentary : null,
       builder: (pressed) => V3GlassBox(
@@ -428,6 +434,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     final f = AppState.scriptureFonts[i];
     final on = f.id == font.id;
     return V3Pressable(
+      glass: false,
       key: ValueKey('stylerow_$i'),
       radius: 8,
       onTap: () => AppState.setFontFamily(f.id),
@@ -459,6 +466,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     final f = AppState.scriptureFonts[i];
     final on = f.id == font.id;
     return V3Pressable(
+      glass: false,
       key: ValueKey('style_$i'),
       radius: 8,
       onTap: () => AppState.setFontFamily(f.id),

@@ -67,6 +67,7 @@ class V3HighlightSheet extends StatelessWidget {
             Row(children: [
               for (final e in _names) ...[
                 V3Pressable(
+                  glass: false,
                   onTap: () {
                     Navigator.maybePop(context);
                     onPick(e.$1);
@@ -545,6 +546,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: V3Pressable(
+                            glass: false,
                             onTap: () => setState(() {
                               if (!_expanded.remove(i)) _expanded.add(i);
                             }),

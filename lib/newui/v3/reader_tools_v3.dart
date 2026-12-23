@@ -55,6 +55,7 @@ Widget _shell(BuildContext context,
                 V3PillHead(title: title, sub: sub),
                 const Spacer(),
                 V3Pressable(
+                  glass: false,
                   onTap: () => Navigator.maybePop(context),
                   builder: (pressed) => V3GlassBox(
                     width: 30,
@@ -170,6 +171,7 @@ Widget _levelRow(String title, double value, ValueChanged<double> onChanged) =>
 
 /// خيار 8D / ثابت — نفس شكل بلوكات الأصوات: مسطح، والمختار لبني.
 Widget _ambientModeChip(String label, bool on, VoidCallback onTap) => V3Pressable(
+  glass: false,
       radius: 8,
       onTap: onTap,
       builder: (pressed) => Container(
@@ -251,6 +253,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
               const SizedBox(height: 14),
               Row(children: [
                 V3Pressable(
+                  glass: false,
                   onTap: () => _bumpSize(-1),
                   builder: (pressed) => V3GlassBox(
                     width: 62,
@@ -272,6 +275,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                 ),
                 const SizedBox(width: 12),
                 V3Pressable(
+                  glass: false,
                   onTap: () => _bumpSize(1),
                   builder: (pressed) => V3GlassBox(
                     width: 62,
@@ -287,6 +291,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                 for (var i = 0; i < _sizeSteps.length; i++) ...[
                   Expanded(
                     child: V3Pressable(
+                      glass: false,
                       onTap: () => AppState.setFontScale(_sizeSteps[i]),
                       builder: (pressed) => V3GlassBox(
                         height: V3.h(50),
@@ -470,6 +475,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
                       width: w,
                       height: h,
                       child: V3Pressable(
+                        glass: false,
                         radius: 8,
                         onTap: onTap,
                         // كل صوت بلوك واضح بسطح مسطح وحافة، والمختار لبني
@@ -728,6 +734,7 @@ class _BgTabsState extends State<_BgTabs> {
 
 /// تاب واحد: سطح مسطح بلون خفيف، والمختار لبني — نفس أسلوب باقي الأزرار.
 Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
+  glass: false,
       radius: 8,
       onTap: onTap,
       builder: (pressed) => Container(
@@ -903,6 +910,7 @@ List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel,
 Widget _bgTile(BgTheme b, bool on) {
   final thumb = b.preview ?? b.asset;
   return V3Pressable(
+    glass: false,
     radius: 8,
     onTap: () => AppState.setBg(b.id),
     builder: (pressed) => Transform.scale(
@@ -991,6 +999,7 @@ Widget _dimSeg(
           for (final e in opts)
             Expanded(
               child: V3Pressable(
+                glass: false,
                 radius: 8,
                 onTap: enabled ? () => onTap(e.$1) : null,
                 builder: (pressed) => Container(

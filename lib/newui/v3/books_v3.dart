@@ -457,6 +457,7 @@ class V3LayoutBar extends StatelessWidget {
           )
         else
           V3Pressable(
+            glass: false,
           onTap: onPick == null ? null : () => onPick!(k),
           builder: (p) => V3GlassBox(
             width: expand ? null : V3.h(38),

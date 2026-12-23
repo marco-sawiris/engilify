@@ -189,6 +189,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                   else
                     for (var i = 0; i < total; i++) ...[
                       V3Pressable(
+                        glass: false,
                         onTap: () => _open(i),
                         builder: (p) => V3ListRow(
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -329,6 +330,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                     itemBuilder: (_, i) {
                       final on = i == _i;
                       return V3Pressable(
+                        glass: false,
                         onTap: () {
                           Navigator.of(sheetCtx).pop();
                           _goTo(i);
@@ -384,6 +386,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
               child: Column(children: [
                 Row(children: [
                   V3Pressable(
+                    glass: false,
                     onTap: () => Navigator.maybePop(context),
                     builder: (p) => V3GlassBox(
                       width: 36,
@@ -634,6 +637,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                   const SizedBox(height: 12),
                   for (var i = 0; i < widget.items.length; i++) ...[
                     V3Pressable(
+                      glass: false,
                       onTap: () => Navigator.of(context).push(
                         v3Route(V3DocListPage(
                             title: widget.items[i].$1,

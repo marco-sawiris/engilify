@@ -536,6 +536,7 @@ class V3Settings extends StatelessWidget {
     final f = AppState.scriptureFonts[i];
     final on = f.id == AppState.fontFamily.value;
     return V3Pressable(
+      glass: false,
       onTap: () => onFontFamily == null
           ? AppState.setFontFamily(f.id)
           : onFontFamily!(f.id),

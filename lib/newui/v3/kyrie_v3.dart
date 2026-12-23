@@ -48,6 +48,7 @@ class V3KyrieCounterState extends State<V3KyrieCounter> {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: V3Pressable(
+        glass: false,
         onTap: done ? null : tap,
         builder: (p) => V3GlassBox(
           key: const ValueKey('kyrie_counter'),

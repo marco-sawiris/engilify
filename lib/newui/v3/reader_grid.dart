@@ -69,6 +69,7 @@ class V3ReaderGrid extends StatelessWidget {
     final f = footer?.call(name);
     if (card) {
       return V3Pressable(
+        glass: false,
         radius: 18,
         onTap: () => onPick(name),
         builder: (pressed) => Container(
@@ -108,6 +109,7 @@ class V3ReaderGrid extends StatelessWidget {
     // سطرين. المختار: حد لبني والاسم لبني.
     final r = tileHeight / 2;
     return V3Pressable(
+      glass: false,
       radius: r,
       onTap: () => onPick(name),
       builder: (pressed) => Container(

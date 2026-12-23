@@ -413,6 +413,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         ? name
         : isolateDigits('${no ?? i + 1}');
     return V3Pressable(
+      glass: false,
       radius: 8,
       onTap: () => _goTo(i),
       builder: (pressed) => Container(
@@ -634,6 +635,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 // سطر ١: رجوع + عنوان الساعة في النص
                 Row(children: [
                   V3Pressable(
+                    glass: false,
                     onTap: () => Navigator.maybePop(context),
                     builder: (p) => V3GlassBox(
                       width: 36,
@@ -781,6 +783,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: V3Pressable(
+                                        glass: false,
                                         radius: 8,
                                         builder: (pressed) => AnimatedContainer(
                                           duration: const Duration(
@@ -879,6 +882,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
                             child: Row(children: [
                           V3Pressable(
+                            glass: false,
                             radius: 8,
                             onTap: _playPause,
                             builder: (pressed) => Container(

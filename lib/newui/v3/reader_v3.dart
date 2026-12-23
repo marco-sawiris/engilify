@@ -245,6 +245,7 @@ class V3Reader extends StatelessWidget {
   /// حافة بيضا (ماركو ٢١/١٢). المختار بس سماوي.
   /// [size] بتصغّر الشيب لما يقعد في البار الثابت (ماركو ٢٢/١٢).
   Widget _chapterChip(int n, bool on, {double size = 42}) => V3Pressable(
+    glass: false,
         radius: size / 2,
         onTap: onChapter == null ? null : () => onChapter!(n),
         builder: (pressed) => Container(
@@ -268,6 +269,7 @@ class V3Reader extends StatelessWidget {
   /// زرار صغير في شريط الآية: أيقونة ١٣ ونص ١١ في مساحة ضيقة.
   Widget _barBtn(String label, IconData icon, VoidCallback? onTap) => Expanded(
         child: V3Pressable(
+          glass: false,
           radius: 8,
           onTap: onTap,
           builder: (pressed) => V3GlassBox(
@@ -326,6 +328,7 @@ class V3Reader extends StatelessWidget {
           ),
           child: Row(children: [
             V3Pressable(
+              glass: false,
               radius: 8,
               onTap: onListen,
               builder: (pressed) => Container(
@@ -365,6 +368,7 @@ class V3Reader extends StatelessWidget {
                 style: V3.ui(10, FontWeight.w600, V3.ink2)),
             const SizedBox(width: 6),
             V3Pressable(
+              glass: false,
               key: const ValueKey('player_expand'),
               radius: 8,
               onTap: () => onPlayerCollapsed?.call(false),
@@ -554,6 +558,7 @@ class V3Reader extends StatelessWidget {
                 final b = Bible.books[i];
                 final on = i == cur;
                 return V3Pressable(
+                  glass: false,
                   radius: 8,
                   onTap: () {
                     Navigator.pop(sheetCtx);
@@ -632,6 +637,7 @@ class V3Reader extends StatelessWidget {
                   ])
                     Expanded(
                       child: V3Pressable(
+                        glass: false,
                         key: ValueKey(t.$3),
                         onTap: switch (t.$3) {
                           'tool_size' => onSize ?? onFont,
@@ -686,6 +692,7 @@ class V3Reader extends StatelessWidget {
   /// موحّد مع اسم السفر (ماركو ٢٢/١٢: «صغيرة أوي ووحّد لونهم للبني»).
   Widget _headBtn(IconData icon, VoidCallback? onTap, {bool on = false}) =>
       V3Pressable(
+        glass: false,
         radius: 8,
         onTap: onTap,
         builder: (pressed) => Container(
@@ -739,6 +746,7 @@ class V3Reader extends StatelessWidget {
 
   Widget _verseTile(int v) {
     return V3Pressable(
+      glass: false,
       radius: 8,
       onTap: onVerseTap == null ? null : () => onVerseTap!(v),
       onLongPress:
