@@ -384,7 +384,7 @@ void main() {
       t, '13d-agpeya-index', const _AgpeyaReadHost(),
       seed: seedUser,
       settleMs: 2000,
-      tapText: 'الفهرس',
+      tapText: 'المحتويات',
       afterTapMs: 1600));
 
   // 13b الأجبية بخلفية مختارة — الخلفية تبان ورا النص والمشغل

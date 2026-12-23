@@ -394,31 +394,45 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       );
 
   /// عنوان مختصر للبند في الفهرس: «المزمور ٥٠» بدل «المزمور الخمسون».
-  String _short(ContentSection s) {
-    final t = s.title.trim();
-    return t.isEmpty ? 'جزء' : t;
-  }
 
   /// رقم جزء في شريط الأرقام — نفس مقاس أرقام الأصحاحات في الإنجيل.
-  Widget _sectionChip(int i, bool on) => V3Pressable(
-        radius: 21,
-        onTap: () => _goTo(i),
-        builder: (pressed) => Container(
-          width: V3.h(42),
-          height: V3.h(42),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on
-                ? V3.cyan.withValues(alpha: 0.12)
-                : pressed
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.transparent,
-          ),
-          child: Text(isolateDigits('${i + 1}'),
-              style: V3.ui(14, FontWeight.w700, on ? V3.cyan : V3.ink2)),
+  Widget _sectionChip(int i, bool on) {
+    final s = _sections[i];
+    final name = _partName(s);
+    final style = V3.ui(12, FontWeight.w700, on ? V3.cyan : V3.ink2);
+    // لو الاسم مش داخل في عرض الشيب، بندوس لرقم المزمور بالأرقام لوحده
+    // (ماركو ٢٣/١٢) — الاسم الكامل بيفضل في الفهرس والكارت.
+    final tp = TextPainter(
+      text: TextSpan(text: name, style: style),
+      textDirection: TextDirection.rtl,
+      maxLines: 1,
+    )..layout();
+    const maxW = 128.0;
+    final no = _psalmNo(s.title);
+    final label = tp.width + 26 <= maxW
+        ? name
+        : isolateDigits('${no ?? i + 1}');
+    return V3Pressable(
+      radius: 21,
+      onTap: () => _goTo(i),
+      builder: (pressed) => Container(
+        height: V3.h(42),
+        constraints: const BoxConstraints(minWidth: 42),
+        padding: EdgeInsets.symmetric(horizontal: V3.h(14)),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(V3.h(21)),
+          color: on
+              ? V3.cyan.withValues(alpha: 0.12)
+              : pressed
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.transparent,
         ),
-      );
+        child: Text(label,
+            maxLines: 1, softWrap: false, style: style),
+      ),
+    );
+  }
 
   /// قايمة الصلوات بالترتيب: الدوس على عنوان الصلاة فوق بيفتحها
   /// (ماركو ٢١/١٢) — تنقّل من غير ما تخرج للهب.
@@ -543,7 +557,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 Row(children: [
                   // سطر «اضغط على أي جزء» اتشال (ماركو ٢٣/١٢): العنوان
                   // والعدّاد بس.
-                  const V3PillHead(title: 'فهرس الساعة'),
+                  const V3PillHead(title: 'المحتويات'),
                   const Spacer(),
                   Text(ltr('${_i + 1} / $total'),
                       style: V3.ui(12, FontWeight.w700, V3.cyan)),
@@ -573,7 +587,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                     on ? V3.cyan : V3.ink3)),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(_short(_sections[i]),
+                              child: Text(_partName(_sections[i]),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: V3.ui(12.5,
@@ -673,7 +687,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   return Column(children: [
                     Row(children: [
                       btn(
-                          'الفهرس',
+                          'المحتويات',
                           Icons.list_rounded,
                           total == 0
                               ? null
@@ -756,7 +770,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(cur.title,
+                                  Text(_partName(cur),
                                       style: V3.ui(17, FontWeight.w800, V3.ink)),
                                   const SizedBox(height: 10),
                                   // كل سطر نص عادي قابل للتحديد والنسخ.
@@ -908,7 +922,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     playing: playing,
                     onListen: _playPause,
                     statusText: playing
-                        ? 'بيتقرأ: ${_short(_sections[_i])}'
+                        ? 'بيتقرأ: ${_partName(_sections[_i])}'
                         // نص ماركو ٢٣/١٢ بالحرف.
                         : 'النص بتبع الصوت تلقائياً',
                     progress: prog,
@@ -1006,4 +1020,79 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       ),
     );
   }
+}
+
+
+/// أسماء الأجزاء وأرقام المزامير (ماركو ٢٣/١٢): العنوان اللي بيتعرض في الكارت
+/// والفهرس وشريط الأجزاء اسم وصفي حقيقي، مش «الصلاة» العامة.
+
+/// أرقام المزامير مكتوبة بالحروف في عناوين الأجبية.
+const Map<String, int> _arNums = {
+  'الأول': 1,
+  'الثاني': 2,
+  'الثالث': 3,
+  'الرابع': 4,
+  'الخامس': 5,
+  'السادس': 6,
+  'السابع': 7,
+  'الثامن': 8,
+  'التاسع': 9,
+  'العاشر': 10,
+  'الحادي': 1,
+  'الحادي عشر': 11,
+  'الثاني عشر': 12,
+  'الثالث عشر': 13,
+  'الرابع عشر': 14,
+  'الخامس عشر': 15,
+  'السادس عشر': 16,
+  'السابع عشر': 17,
+  'الثامن عشر': 18,
+  'التاسع عشر': 19,
+  'العشرون': 20,
+  'الثلاثون': 30,
+  'الأربعون': 40,
+  'الخمسون': 50,
+  'الستون': 60,
+  'السبعون': 70,
+  'الثمانون': 80,
+  'التسعون': 90,
+  'المائة': 100,
+};
+
+/// رقم المزمور من عنوانه: «المزمور المائة والثاني والأربعون» = 142.
+/// بيرجع null لو العنوان مش مزمور أو مش مفهوم.
+int? _psalmNo(String title) {
+  final i = title.indexOf('المزمور');
+  if (i < 0) return null;
+  var w = title.substring(i + 'المزمور'.length).trim();
+  w = w.replaceAll(RegExp(r'[()\[\]:]'), ' ').trim();
+  if (w.isEmpty) return null;
+  var total = 0;
+  for (final raw in w.split(RegExp(r'\s+و'))) {
+    final p = raw.trim();
+    if (p.isEmpty) continue;
+    final v = _arNums[p];
+    if (v == null) return null;
+    total += v;
+  }
+  return total == 0 ? null : total;
+}
+
+/// اسم الجزء اللي بيتعرض (ماركو ٢٣/١٢).
+/// - رقم التتابع في أول العنوان «(3) » بيتشال.
+/// - عنوان فاضي = مقدمة الساعة (اتأكدت من نص الجزء الأول في كل الساعات
+///   العشر: «في هذه الصلاة نشكر الله…»، «رتبت هذه الصلاة…») → «مقدمة الصلاة».
+/// - الإنجيل اسمه «الإنجيل»، ولو فيه إنجيل تاني في نفس الساعة بيفضل باسمه
+///   الكامل عشان مايتكررش في الفهرس.
+String _partName(ContentSection s) {
+  var t = s.title.trim();
+  t = t.replaceFirst(RegExp(r'^\(\s*\d+\s*\)\s*'), '').trim();
+  t = t.replaceFirst(RegExp(r'^\(\s*'), '').trim();
+  t = t.replaceFirst(RegExp(r'\s*\)$'), '').trim();
+  t = t.replaceFirst(RegExp(r'\s*[:：]\s*$'), '').trim();
+  // المحمّل بيحوّل العنوان الفاضي لـ«الصلاة» (AgpeyaContent.sections)، وده
+  // الاسم العام اللي ماركو رفضه: الجزء الأول هو مقدمة الساعة.
+  if (t.isEmpty || t == 'الصلاة') return 'مقدمة الصلاة';
+  if (t.contains('إنجيل') && !t.startsWith('فصل من')) return 'الإنجيل';
+  return t;
 }
