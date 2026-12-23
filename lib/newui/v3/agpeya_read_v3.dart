@@ -541,7 +541,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                 ),
                 const SizedBox(height: 10),
                 Row(children: [
-                  const V3PillHead(title: 'فهرس الساعة', sub: 'اضغط على أي جزء'),
+                  // سطر «اضغط على أي جزء» اتشال (ماركو ٢٣/١٢): العنوان
+                  // والعدّاد بس.
+                  const V3PillHead(title: 'فهرس الساعة'),
                   const Spacer(),
                   Text(ltr('${_i + 1} / $total'),
                       style: V3.ui(12, FontWeight.w700, V3.cyan)),
