@@ -104,16 +104,47 @@ class HomeGlass extends StatelessWidget {
 /// نفس الحافة الكونيك، نفس اللمعة، نفس الظل، نفس البلور، نفس الهوفر والميل.
 const double kV3GlassEm = 14.0;
 
-/// سطوع الحافة الرفيعة في أزرار شاشة الأسفار: نص لمعة الملف (ماركو ٢٣/١٢).
-const double kV3BooksRim = 0.5;
+/// مواصفات الزرار الزجاج المعتمدة (ماركو ٢٣/١٢، اتعتمدت على شاشة الأسفار
+/// وبقت مرجع لباقي الشاشات): سطوع الحافة الرفيعة نص لمعة الملف.
+const double kV3GlassDarkRim = 0.5;
 
-/// تعبئة أغمق لأزرار الزجاج في شاشة الأسفار (ماركو ٢٣/١٢) — نفس تدرّج الملف
-/// بس الأبيض أوطى، فالزر يبان أغمق من غير لمعة.
-const List<Color> kV3BooksFill = [
+/// تعبئة أغمق للزرار الزجاج (ماركو ٢٣/١٢) — نفس تدرّج الملف بس الأبيض أوطى،
+/// فالزر يبان أغمق من غير لمعة.
+const List<Color> kV3GlassDarkFill = [
   Color(0x08FFFFFF),
   Color(0x14FFFFFF),
   Color(0x08FFFFFF),
 ];
+
+/// تعبئة الزرار المختار: أغمق من التعبئة العادية (ماركو ٢٣/١٢)، واللون
+/// اللبني يفضل على الأيقونة/النص بس.
+const List<Color> kV3GlassDarkFillOn = [
+  Color(0x02FFFFFF),
+  Color(0x07FFFFFF),
+  Color(0x02FFFFFF),
+];
+
+/// الزرار الزجاج بالمواصفات المعتمدة (ماركو ٢٣/١٢): تعبئة غامقة، حافة ١٫٥
+/// بسطوع النص، من غير أي لمعة، ميل ٨، وscale ٠٫٩٤. نفس شاشة الأسفار بالحرف.
+Widget v3DarkGlass({
+  required Widget child,
+  required VoidCallback? onTap,
+  double radius = 20,
+  EdgeInsetsGeometry? padding,
+  bool on = false,
+}) =>
+    v3GlassButton(
+      onTap: onTap,
+      radius: radius,
+      padding: padding ?? EdgeInsets.zero,
+      interactive: onTap != null,
+      shine: false,
+      fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
+      rimAlpha: kV3GlassDarkRim,
+      pressTiltDeg: 8,
+      pressScale: 0.94,
+      child: child,
+    );
 
 /// البوابة الوحيدة لكل زرار في `v3.dart`.
 Widget v3GlassButton({
@@ -509,14 +540,22 @@ class V3SelectChip extends StatelessWidget {
 
   /// نسخة مضغوطة للشرائط اللي لازم تدخل كلها في الشاشة (زي شريط السواعي).
   final bool dense;
+
+  /// true = مادة الزرار الزجاج المعتمدة (ماركو ٢٣/١٢) بدل السطح القديم.
+  final bool glass;
   const V3SelectChip(this.text,
-      {super.key, this.on = false, this.onTap, this.dense = false});
+      {super.key,
+      this.on = false,
+      this.onTap,
+      this.dense = false,
+      this.glass = false});
   @override
   Widget build(BuildContext context) => V3ClaudeButton(
         text,
         em: dense ? 10 : 11.5,
         on: on,
         onTap: onTap,
+        glass: glass,
         padding: dense
             ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
             : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -540,6 +579,9 @@ class V3ClaudeButton extends StatelessWidget {
   final EdgeInsets? padding;
   final Widget? child;
   final VoidCallback? onTap;
+
+  /// true = مادة الزرار الزجاج المعتمدة (ماركو ٢٣/١٢).
+  final bool glass;
   const V3ClaudeButton(
     this.label, {
     super.key,
@@ -549,12 +591,20 @@ class V3ClaudeButton extends StatelessWidget {
     this.padding,
     this.child,
     this.onTap,
+    this.glass = false,
   });
 
   @override
   Widget build(BuildContext context) => v3GlassButton(
         onTap: onTap,
         radius: radius ?? 20,
+        shine: !glass,
+        fillColors: glass
+            ? (on ? kV3GlassDarkFillOn : kV3GlassDarkFill)
+            : null,
+        rimAlpha: glass ? kV3GlassDarkRim : 1.0,
+        pressTiltDeg: glass ? 8 : 25,
+        pressScale: glass ? 0.94 : 1,
         padding: child == null
             ? (padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 6))
             : EdgeInsets.zero,
@@ -918,6 +968,9 @@ class V3Claude extends StatelessWidget {
   final VoidCallback? onTap;
   /// للرندرات بس: يجبر حالة الضغط على الزرار ده لوحده.
   final bool forcePressed;
+
+  /// true = مادة الزرار الزجاج المعتمدة (ماركو ٢٣/١٢).
+  final bool glass;
   const V3Claude({
     super.key,
     this.text = '',
@@ -929,6 +982,7 @@ class V3Claude extends StatelessWidget {
     this.fill = false,
     this.onTap,
     this.forcePressed = false,
+    this.glass = false,
   });
 
   /// الزرار المرجعي — صورة ماركو + 1.html (١٨/١٢):
@@ -1025,6 +1079,39 @@ class V3Claude extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = on ? V3.cyan : V3.ink;
+    final body = Row(
+      mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: fontSize + 5, color: fg),
+          if (text.isNotEmpty) const SizedBox(width: 7),
+        ],
+        if (text.isNotEmpty)
+          Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: V3.ui(fontSize, FontWeight.w600, fg)),
+          ),
+      ],
+    );
+    if (glass) {
+      return v3GlassButton(
+        onTap: onTap,
+        radius: 20,
+        padding: padding,
+        minHeight: height,
+        interactive: onTap != null,
+        shine: false,
+        fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
+        rimAlpha: kV3GlassDarkRim,
+        pressTiltDeg: 8,
+        pressScale: 0.94,
+        child: body,
+      );
+    }
     return V3Pressable(
       onTap: onTap,
       forcePressed: forcePressed,
@@ -1107,18 +1194,38 @@ class V3ClaudeRound extends StatelessWidget {
   final double size;
   final bool on;
   final VoidCallback? onTap;
-  const V3ClaudeRound(this.icon, {super.key, this.size = 40, this.on = false, this.onTap});
+
+  /// true = مادة الزرار الزجاج المعتمدة (ماركو ٢٣/١٢).
+  final bool glass;
+  const V3ClaudeRound(this.icon,
+      {super.key, this.size = 40, this.on = false, this.onTap, this.glass = false});
   @override
-  Widget build(BuildContext context) => V3Pressable(
-        radius: size / 2,
+  Widget build(BuildContext context) {
+    final child = SizedBox(
+      width: V3.h(size),
+      height: V3.h(size),
+      child: Icon(icon, size: V3.h(size) * 0.46, color: on ? V3.cyan : V3.ink),
+    );
+    if (glass) {
+      return v3GlassButton(
         onTap: onTap,
-        builder: (pressed) => SizedBox(
-          width: V3.h(size),
-          height: V3.h(size),
-          child: Icon(icon,
-              size: V3.h(size) * 0.46, color: on ? V3.cyan : V3.ink),
-        ),
+        radius: 9999,
+        padding: EdgeInsets.zero,
+        interactive: onTap != null,
+        shine: false,
+        fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
+        rimAlpha: kV3GlassDarkRim,
+        pressTiltDeg: 8,
+        pressScale: 0.94,
+        child: child,
       );
+    }
+    return V3Pressable(
+      radius: size / 2,
+      onTap: onTap,
+      builder: (pressed) => child,
+    );
+  }
 }
 
 /// شيب صغير بشكل كلود (بدل الشيب السماوي القديم).
@@ -1173,8 +1280,9 @@ class V3ClaudeSeg extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 interactive: onPick != null,
                 shine: false,
-                fillColors: kV3BooksFill,
-                rimAlpha: kV3BooksRim,
+                fillColors:
+                    i == active ? kV3GlassDarkFillOn : kV3GlassDarkFill,
+                rimAlpha: kV3GlassDarkRim,
                 pressTiltDeg: 8,
                 pressScale: 0.94,
                 child: SizedBox(
@@ -2244,8 +2352,8 @@ class V3IconBtn extends StatelessWidget {
         padding: EdgeInsets.zero,
         interactive: onTap != null,
         shine: false,
-        fillColors: kV3BooksFill,
-        rimAlpha: kV3BooksRim,
+        fillColors: kV3GlassDarkFill,
+        rimAlpha: kV3GlassDarkRim,
         pressTiltDeg: 8,
         pressScale: 0.94,
         child: child,

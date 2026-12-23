@@ -437,8 +437,9 @@ class V3LayoutBar extends StatelessWidget {
             padding: EdgeInsets.zero,
             interactive: onPick != null,
             shine: false,
-            fillColors: kV3BooksFill,
-            rimAlpha: kV3BooksRim,
+            fillColors:
+                layout == k ? kV3GlassDarkFillOn : kV3GlassDarkFill,
+            rimAlpha: kV3GlassDarkRim,
             pressTiltDeg: 8,
             pressScale: 0.94,
             child: SizedBox(

@@ -111,16 +111,19 @@ class V3Agpeya extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(92)),
                 children: v3Stagger([
                   Row(children: [
-                    V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
+                    V3IconBtn(Icons.chevron_left_rounded,
+                        onTap: onBack, glass: true),
                     Expanded(
                         child: Center(
                             child: V3PillHead(
                                 title: 'الأجبية',
                                 sub: 'صلوات السواعي · صوت مسموع',
                                 sound: true))),
-                    V3IconBtn(Icons.search_rounded, onTap: onSearch),
+                    V3IconBtn(Icons.search_rounded,
+                        onTap: onSearch, glass: true),
                     const SizedBox(width: 12),
-                    V3IconBtn(Icons.settings_outlined, onTap: onSettings),
+                    V3IconBtn(Icons.settings_outlined,
+                        onTap: onSettings, glass: true),
                   ]),
                   const SizedBox(height: 14),
                   if (extras.isNotEmpty) ...[
@@ -134,12 +137,11 @@ class V3Agpeya extends StatelessWidget {
                     ]),
                     const SizedBox(height: 8),
                     for (final e in extras) ...[
-                      V3Pressable(
+                      v3DarkGlass(
                         onTap: onExtra == null ? null : () => onExtra!(e.$2, e.$1),
-                        builder: (p) => V3GlassBox(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                          decoration: V3Claude.shell(radius: 16, pressed: p),
-                          child: Row(children: [
+                        radius: 16,
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                        child: Row(children: [
                             const Icon(Icons.play_circle_fill_rounded,
                                 color: V3.cyan, size: 22),
                             const SizedBox(width: 10),
@@ -149,7 +151,6 @@ class V3Agpeya extends StatelessWidget {
                             Text('تسجيل واحد',
                                 style: V3.ui(10, FontWeight.w500, V3.ink3)),
                           ]),
-                        ),
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -172,6 +173,7 @@ class V3Agpeya extends StatelessWidget {
                       itemBuilder: (_, i) => Center(
                         child: V3SelectChip(hours[i],
                             dense: true,
+                            glass: true,
                             on: i == selectedHour,
                             onTap: onHour == null ? null : () => onHour!(i)),
                       ),
@@ -228,12 +230,11 @@ class V3Agpeya extends StatelessWidget {
                       if (reader.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Center(
-                          child: V3Pressable(
+                          child: v3DarkGlass(
                             onTap: onReader,
-                            builder: (p) => V3ListRow(
-                              padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
-                              pressed: p,
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            radius: 14,
+                            padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const Icon(Icons.record_voice_over_rounded,
                                     size: 13, color: V3.cyan),
                                 const SizedBox(width: 5),
@@ -243,7 +244,6 @@ class V3Agpeya extends StatelessWidget {
                                 Icon(Icons.expand_more_rounded,
                                     size: 15, color: V3.ink3),
                               ]),
-                            ),
                           ),
                         ),
                       ],
@@ -254,6 +254,7 @@ class V3Agpeya extends StatelessWidget {
                         height: V3.h(46),
                         fontSize: 12.5,
                         fill: true,
+                        glass: true,
                         onTap: onPlay,
                       ),
                       const SizedBox(height: 8),
@@ -268,11 +269,10 @@ class V3Agpeya extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   for (var ri = 0; ri < rows.length; ri++) ...[
-                    V3Pressable(
+                    v3DarkGlass(
                       onTap: onRow == null ? null : () => onRow!(ri),
-                      builder: (p) => V3ListRow(
+                      radius: 16,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      pressed: p,
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -301,13 +301,13 @@ class V3Agpeya extends StatelessWidget {
                         if (rows[ri].$3 == 0)
                           V3ClaudeRound(Icons.play_arrow_rounded,
                               size: 32,
+                              glass: true,
                               onTap: onRow == null ? null : () => onRow!(ri))
                         else if (rows[ri].$3 == 1)
                           Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
                         else
                           const Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
                       ]),
-                    ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -343,7 +343,8 @@ class V3Agpeya extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(width: 10),
-                  V3ClaudeRound(Icons.pause_rounded, size: 34, onTap: onPause),
+                  V3ClaudeRound(Icons.pause_rounded,
+                      size: 34, glass: true, onTap: onPause),
                 ]),
               ),
             V3Nav(active: navActive, onPick: onNav, showMini: false),
@@ -433,7 +434,7 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
               padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), 0),
               child: Row(children: [
                 V3IconBtn(Icons.chevron_left_rounded,
-                    onTap: () => Navigator.maybePop(context)),
+                    onTap: () => Navigator.maybePop(context), glass: true),
                 const Spacer(),
                 V3PillHead(
                     title: 'بحث الأجبية',
@@ -498,17 +499,16 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (_, i) {
                         final h = _hits[i];
-                        return V3Pressable(
+                        return v3DarkGlass(
                           onTap: () {
                             final f = widget.onOpen;
                             if (f == null) return;
                             Navigator.maybePop(context);
                             f(h.$1, h.$2, h.$3);
                           },
-                          builder: (p) => V3GlassBox(
-                            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                            decoration: V3Claude.shell(radius: 16, pressed: p),
-                            child: Column(
+                          radius: 16,
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                          child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(children: [
@@ -531,7 +531,6 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
                                       style: V3.scripture.copyWith(
                                           fontSize: 14, height: 1.7)),
                                 ]),
-                          ),
                         );
                       }),
             ),
