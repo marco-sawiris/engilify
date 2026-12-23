@@ -186,7 +186,7 @@ class V3Module extends StatelessWidget {
                       onTap: onItem == null ? null : () => onItem!(i),
                       builder: (p) => V3GlassBox(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      decoration: V3Claude.row(radius: 16, pressed: p),
+                      decoration: V3Claude.row(radius: 8, pressed: p),
                       child: Row(children: [
                         Container(
                           width: 28,

@@ -379,7 +379,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// زرار في شريط التحديد (أيقونة + ليبل).
   Widget _selBtn(String label, IconData icon, VoidCallback onTap) =>
       V3Pressable(
-        radius: 12,
+        radius: 8,
         onTap: onTap,
         builder: (pressed) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -413,7 +413,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         ? name
         : isolateDigits('${no ?? i + 1}');
     return V3Pressable(
-      radius: 21,
+      radius: 8,
       onTap: () => _goTo(i),
       builder: (pressed) => Container(
         height: V3.h(42),
@@ -470,7 +470,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     final e = entries[i];
                     final on = e.id == widget.entryId;
                     return V3Pressable(
-                      radius: 14,
+                      radius: 8,
                       onTap: () {
                         Navigator.pop(sheetCtx);
                         if (on) return;
@@ -639,7 +639,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       width: 36,
                       height: V3.h(36),
                       alignment: Alignment.center,
-                      decoration: V3Claude.shell(radius: 18, pressed: p),
+                      decoration: V3Claude.shell(radius: 8, pressed: p),
                       child: Icon(Icons.chevron_left_rounded,
                           size: 22, color: V3.cyan),
                     ),
@@ -781,7 +781,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: V3Pressable(
-                                        radius: 10,
+                                        radius: 8,
                                         builder: (pressed) => AnimatedContainer(
                                           duration: const Duration(
                                               milliseconds: 200),
@@ -879,7 +879,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
                             child: Row(children: [
                           V3Pressable(
-                            radius: 17,
+                            radius: 8,
                             onTap: _playPause,
                             builder: (pressed) => Container(
                               width: V3.h(34),

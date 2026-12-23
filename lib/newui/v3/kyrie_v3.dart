@@ -52,7 +52,7 @@ class V3KyrieCounterState extends State<V3KyrieCounter> {
         builder: (p) => V3GlassBox(
           key: const ValueKey('kyrie_counter'),
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: V3Claude.shell(radius: 18, pressed: p).copyWith(
+          decoration: V3Claude.shell(radius: 8, pressed: p).copyWith(
             border: Border.all(
                 color: V3.cyan.withValues(alpha: done ? 0.55 : 0.35)),
           ),

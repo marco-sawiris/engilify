@@ -23,7 +23,8 @@ class HomeTokens {
   static const double captionText = 11.5;
   static const double headerIcon = 22;
 
-  static const double rButton = 16, rCard = 20;
+  // كرف ٨ لكل زرار في التطبيق (ماركو ٢٣/١٢)، والكروت ٢٠ زي ما هي.
+  static const double rButton = 8, rCard = 20;
 
   static const List<Shadow> textShadow = [
     Shadow(color: Color(0x99000000), blurRadius: 6),

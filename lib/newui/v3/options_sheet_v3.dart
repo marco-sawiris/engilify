@@ -177,13 +177,13 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         style: V3.ui(15, FontWeight.w800, V3.ink)),
                     const Spacer(),
                     V3Pressable(
-                      radius: 14,
+                      radius: 8,
                       onTap: () => Navigator.maybePop(context),
                       builder: (pressed) => Container(
                         width: 30,
                         height: V3.h(30),
                         decoration:
-                            V3Claude.shell(radius: 15, pressed: pressed),
+                            V3Claude.shell(radius: 8, pressed: pressed),
                         child: Icon(Icons.close_rounded,
                             size: 15, color: V3.ink2),
                       ),
@@ -226,7 +226,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   Row(children: [
                     V3Pressable(
                       key: const ValueKey('size_down'),
-                      radius: 19,
+                      radius: 8,
                       onTap: () => AppState.setFontScale(
                           (_size - 1).clamp(_minSize, _maxSize) / kNxFontBase),
                       builder: (pressed) => Container(
@@ -234,7 +234,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         height: V3.h(38),
                         alignment: Alignment.center,
                         decoration:
-                            _optSurface(on: false, pressed: pressed, radius: 19),
+                            _optSurface(on: false, pressed: pressed, radius: 8),
                         child: Icon(Icons.remove_rounded,
                             size: 18, color: V3.ink),
                       ),
@@ -244,7 +244,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       child: Container(
                         height: V3.h(38),
                         alignment: Alignment.center,
-                        decoration: _optSurface(on: false, radius: 19),
+                        decoration: _optSurface(on: false, radius: 8),
                         child: Text(_sizeLabel,
                             style: V3.ui(13, FontWeight.w700, V3.cyan)),
                       ),
@@ -252,7 +252,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     const SizedBox(width: 10),
                     V3Pressable(
                       key: const ValueKey('size_up'),
-                      radius: 19,
+                      radius: 8,
                       onTap: () => AppState.setFontScale(
                           (_size + 1).clamp(_minSize, _maxSize) / kNxFontBase),
                       builder: (pressed) => Container(
@@ -260,7 +260,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         height: V3.h(38),
                         alignment: Alignment.center,
                         decoration:
-                            _optSurface(on: false, pressed: pressed, radius: 19),
+                            _optSurface(on: false, pressed: pressed, radius: 8),
                         child: Icon(Icons.add_rounded,
                             size: 18, color: V3.ink),
                       ),
@@ -274,7 +274,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       Expanded(
                         child: V3Pressable(
                           key: ValueKey('weight_$i'),
-                          radius: 16,
+                          radius: 8,
                           onTap: () => AppState.setVerseWeight(_weights[i].$2),
                           builder: (pressed) {
                             final on = _weights[i].$2 == _currentWeight;
@@ -282,7 +282,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                               height: V3.h(34),
                               alignment: Alignment.center,
                               decoration: _optSurface(
-                                  on: on, pressed: pressed, radius: 16),
+                                  on: on, pressed: pressed, radius: 8),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(_weights[i].$1,
@@ -370,11 +370,11 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   Widget _chapBtn(String label, IconData icon, VoidCallback onTap) =>
       Expanded(
         child: V3Pressable(
-          radius: 16,
+          radius: 8,
           onTap: onTap,
           builder: (pressed) => V3GlassBox(
             height: V3.h(62),
-            decoration: _optSurface(on: false, pressed: pressed, radius: 16),
+            decoration: _optSurface(on: false, pressed: pressed, radius: 8),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 18, color: V3.ink2),
               const SizedBox(height: 4),
@@ -391,11 +391,11 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
   Widget _commentaryCard() {
     final has = widget.bookIndex >= 0 && Commentary.has(widget.bookIndex);
     return V3Pressable(
-      radius: 18,
+      radius: 8,
       onTap: has ? _openCommentary : null,
       builder: (pressed) => V3GlassBox(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: _optSurface(on: false, pressed: pressed, radius: 18),
+        decoration: _optSurface(on: false, pressed: pressed, radius: 8),
         child: Row(children: [
           Icon(Icons.menu_book_outlined,
               size: 20, color: has ? V3.cyan : Colors.white24),
@@ -429,12 +429,12 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     final on = f.id == font.id;
     return V3Pressable(
       key: ValueKey('stylerow_$i'),
-      radius: 12,
+      radius: 8,
       onTap: () => AppState.setFontFamily(f.id),
       builder: (pressed) => Container(
         height: V3.h(42),
         alignment: Alignment.center,
-        decoration: _optSurface(on: on, pressed: pressed, radius: 12),
+        decoration: _optSurface(on: on, pressed: pressed, radius: 8),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(
@@ -460,12 +460,12 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     final on = f.id == font.id;
     return V3Pressable(
       key: ValueKey('style_$i'),
-      radius: 14,
+      radius: 8,
       onTap: () => AppState.setFontFamily(f.id),
       builder: (pressed) => V3GlassBox(
         height: V3.h(34),
         alignment: Alignment.center,
-        decoration: V3Claude.shell(radius: 14, on: on, pressed: pressed),
+        decoration: V3Claude.shell(radius: 8, on: on, pressed: pressed),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(

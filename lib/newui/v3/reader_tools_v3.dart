@@ -60,7 +60,7 @@ Widget _shell(BuildContext context,
                     width: 30,
                     height: V3.h(30),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 15, pressed: pressed),
+                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
                     child:
                         Icon(Icons.close_rounded, size: 17, color: V3.ink),
                   ),
@@ -170,7 +170,7 @@ Widget _levelRow(String title, double value, ValueChanged<double> onChanged) =>
 
 /// خيار 8D / ثابت — نفس شكل بلوكات الأصوات: مسطح، والمختار لبني.
 Widget _ambientModeChip(String label, bool on, VoidCallback onTap) => V3Pressable(
-      radius: 14,
+      radius: 8,
       onTap: onTap,
       builder: (pressed) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -256,7 +256,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                     width: 62,
                     height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 29, pressed: pressed),
+                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
                     child: Icon(Icons.remove_rounded, size: 28, color: V3.ink),
                   ),
                 ),
@@ -277,7 +277,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                     width: 62,
                     height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 29, pressed: pressed),
+                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
                     child: Icon(Icons.add_rounded, size: 28, color: V3.ink),
                   ),
                 ),
@@ -292,7 +292,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                         height: V3.h(50),
                         alignment: Alignment.center,
                         decoration: V3Claude.shell(
-                            radius: 25,
+                            radius: 8,
                             on: i == _sizeIndex(),
                             pressed: pressed),
                         child: Text(ltr('${(_sizeSteps[i] * 100).round()}%'),
@@ -470,7 +470,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
                       width: w,
                       height: h,
                       child: V3Pressable(
-                        radius: 16,
+                        radius: 8,
                         onTap: onTap,
                         // كل صوت بلوك واضح بسطح مسطح وحافة، والمختار لبني
                         // (ماركو ٢١/١٢: الأيقونات كانت سايحة على الخلفية).
@@ -728,7 +728,7 @@ class _BgTabsState extends State<_BgTabs> {
 
 /// تاب واحد: سطح مسطح بلون خفيف، والمختار لبني — نفس أسلوب باقي الأزرار.
 Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
-      radius: 14,
+      radius: 8,
       onTap: onTap,
       builder: (pressed) => Container(
         height: V3.h(46),
@@ -903,7 +903,7 @@ List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel,
 Widget _bgTile(BgTheme b, bool on) {
   final thumb = b.preview ?? b.asset;
   return V3Pressable(
-    radius: 14,
+    radius: 8,
     onTap: () => AppState.setBg(b.id),
     builder: (pressed) => Transform.scale(
       scale: pressed ? 0.96 : 1,
@@ -991,7 +991,7 @@ Widget _dimSeg(
           for (final e in opts)
             Expanded(
               child: V3Pressable(
-                radius: 14,
+                radius: 8,
                 onTap: enabled ? () => onTap(e.$1) : null,
                 builder: (pressed) => Container(
                   alignment: Alignment.center,

@@ -118,12 +118,12 @@ class V3PlayerBar extends StatelessWidget {
     final dim = onTap == null;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       V3Pressable(
-        radius: 24,
+        radius: 8,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
           width: V3.h(50),
           height: V3.h(50),
-          decoration: _flat(radius: 24, pressed: pressed, surface: true),
+          decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Icon(icon,
               size: 24,
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
@@ -140,12 +140,12 @@ class V3PlayerBar extends StatelessWidget {
           {Key? key}) =>
       V3Pressable(
         key: key,
-        radius: 14,
+        radius: 8,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
           height: V3.h(28),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: _flat(radius: 14, pressed: pressed, surface: true),
+          decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.ink2),
             const SizedBox(width: 3),
@@ -203,7 +203,7 @@ class V3PlayerBar extends StatelessWidget {
   /// صف التنقّل: السابق · ▶ · التالي — وفي الإنجيل أسهم إصحاح/آية كمان.
   Widget _transport(BuildContext context) {
     final play = V3Pressable(
-      radius: 24,
+      radius: 8,
       onTap: onListen,
       builder: (pressed) => Container(
         width: V3.h(62),
@@ -369,13 +369,13 @@ class V3PlayerBar extends StatelessWidget {
               const SizedBox(width: 4),
               V3Pressable(
                 key: const ValueKey('player_collapse'),
-                radius: 14,
+                radius: 8,
                 onTap: onCollapse,
                 builder: (pressed) => V3GlassBox(
                   width: 26,
                   height: V3.h(24),
                   decoration:
-                      _flat(radius: 12, pressed: pressed, surface: true),
+                      _flat(radius: 8, pressed: pressed, surface: true),
                   child: Icon(Icons.keyboard_arrow_down_rounded,
                       size: 15, color: V3.ink2),
                 ),

@@ -552,7 +552,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                               decoration: V3Claude.shell(
-                                  radius: 12, on: _expanded.contains(i), pressed: pressed),
+                                  radius: 8, on: _expanded.contains(i), pressed: pressed),
                               child: Text(
                                   _expanded.contains(i)
                                       ? 'اقصر على تفسير الآية'

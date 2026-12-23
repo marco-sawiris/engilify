@@ -365,7 +365,7 @@ class V3Katameros extends StatelessWidget {
                               padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
                               // صفوف القراءات مسطّحة بخط فاصل، مش شرائح زجاج
                               // (ماركو ٢١/١٢).
-                              decoration: V3Claude.row(radius: 14, pressed: p),
+                              decoration: V3Claude.row(radius: 8, pressed: p),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

@@ -66,7 +66,7 @@ class V3Highlights extends StatelessWidget {
                         onTap: onItem == null ? null : () => onItem!(ii),
                         builder: (pressed) => V3GlassBox(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                        decoration: V3Claude.row(radius: 16, pressed: pressed),
+                        decoration: V3Claude.row(radius: 8, pressed: pressed),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             Container(

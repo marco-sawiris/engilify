@@ -337,7 +337,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                           height: V3.h(40),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration:
-                              V3Claude.shell(radius: 14, on: on, pressed: p),
+                              V3Claude.shell(radius: 8, on: on, pressed: p),
                           child: Row(children: [
                             Text(isolateDigits('${i + 1}'),
                                 style: V3.ui(11, FontWeight.w700,
@@ -389,7 +389,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                       width: 36,
                       height: V3.h(36),
                       alignment: Alignment.center,
-                      decoration: V3Claude.shell(radius: 18, pressed: p),
+                      decoration: V3Claude.shell(radius: 8, pressed: p),
                       child: Icon(Icons.chevron_left_rounded,
                           size: 22, color: V3.cyan),
                     ),

@@ -121,7 +121,7 @@ class V3FontSheet extends StatelessWidget {
                     width: 30,
                     height: V3.h(30),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 15, pressed: pressed),
+                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
                     child: Icon(Icons.close_rounded, size: 17, color: V3.ink),
                   ),
                 ),
@@ -156,7 +156,7 @@ class V3FontSheet extends StatelessWidget {
                         height: V3.h(34),
                         alignment: Alignment.center,
                         decoration:
-                            _surf(on: i == wIndex, pressed: pressed, radius: 17),
+                            _surf(on: i == wIndex, pressed: pressed, radius: 8),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(_weights[i].$1,
@@ -187,7 +187,7 @@ class V3FontSheet extends StatelessWidget {
                     height: V3.h(38),
                     alignment: Alignment.center,
                     decoration:
-                        _surf(on: false, pressed: pressed, radius: 19),
+                        _surf(on: false, pressed: pressed, radius: 8),
                     child: Icon(Icons.remove_rounded, size: 18, color: V3.ink),
                   ),
                 ),
@@ -196,7 +196,7 @@ class V3FontSheet extends StatelessWidget {
                   child: Container(
                     height: V3.h(38),
                     alignment: Alignment.center,
-                    decoration: _surf(on: false, radius: 19),
+                    decoration: _surf(on: false, radius: 8),
                     child: Text('${(fs * 100).round()}%',
                         style: V3.ui(13, FontWeight.w700, V3.cyan)),
                   ),
@@ -209,7 +209,7 @@ class V3FontSheet extends StatelessWidget {
                     height: V3.h(38),
                     alignment: Alignment.center,
                     decoration:
-                        _surf(on: false, pressed: pressed, radius: 19),
+                        _surf(on: false, pressed: pressed, radius: 8),
                     child: Icon(Icons.add_rounded, size: 18, color: V3.ink),
                   ),
                 ),
@@ -240,7 +240,7 @@ class V3FontSheet extends StatelessWidget {
                 builder: (pressed) => Container(
                   height: V3.h(44),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: _surf(on: false, pressed: pressed, radius: 16),
+                  decoration: _surf(on: false, pressed: pressed, radius: 8),
                   child: Row(children: [
                     Expanded(
                         child: Text('تشكيل النص العربي',
@@ -281,7 +281,7 @@ class V3FontSheet extends StatelessWidget {
 Widget _fontTile(int i, ScriptureFont f) {
   final on = f.id == AppState.fontFamily.value;
   return V3Pressable(
-    radius: 12,
+    radius: 8,
     onTap: () => AppState.setFontFamily(f.id),
     builder: (pressed) => Container(
       height: V3.h(46),

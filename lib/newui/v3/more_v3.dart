@@ -194,7 +194,7 @@ class V3More extends StatelessWidget {
   Widget _rowBody((IconData, String, String) r, {String? badge, bool pressed = false}) => V3GlassBox(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         // صف مسطّح بخط فاصل، مش كارت زجاج (ماركو ٢١/١٢).
-        decoration: V3Claude.row(radius: 16, pressed: pressed),
+        decoration: V3Claude.row(radius: 8, pressed: pressed),
         child: Row(children: [
           V3BareIcon(
             box: 34,

@@ -47,7 +47,7 @@ class V3Search extends StatelessWidget {
                   V3GlassBox(
                     height: V3.h(46),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: V3Claude.shell(radius: 23, on: true),
+                    decoration: V3Claude.shell(radius: 8, on: true),
                     child: Row(children: [
                       const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
                       const SizedBox(width: 8),

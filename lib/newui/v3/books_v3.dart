@@ -202,7 +202,7 @@ class V3Books extends StatelessWidget {
                     child: V3GlassBox(
                     height: V3.h(42),
                     padding: EdgeInsets.symmetric(horizontal: V3.h(12)),
-                    decoration: V3Claude.shell(radius: 21),
+                    decoration: V3Claude.shell(radius: 8),
                     child: Row(children: [
                       Icon(Icons.search_rounded, size: 18, color: V3.ink2),
                       const SizedBox(width: 8),

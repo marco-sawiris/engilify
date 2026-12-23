@@ -261,7 +261,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                         ),
                         builder: (p) => V3GlassBox(
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                          decoration: V3Claude.row(radius: 16, pressed: p),
+                          decoration: V3Claude.row(radius: 8, pressed: p),
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
