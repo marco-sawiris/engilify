@@ -513,10 +513,17 @@ class _V3PressableState extends State<V3Pressable>
     );
     // الصفوف العادية بتعدي من هنا من غير سطح زرار (ماركو ٢٣/١٢).
     if (!widget.glass) return tap;
-    // كل عنصر بيلفّه V3Pressable بقى سطحه GlassButton بنفس الإيفيكت.
+    // كل عنصر بيلفّه V3Pressable بقى سطحه GlassButton بنفس الإيفيكت —
+    // وبنفس مواصفات الزرار المعتمدة: تعبئة غامقة، حافة ١٫٥ بسطوع النص،
+    // من غير لمعة، ميل ٨، scale ٠٫٩٤ (ماركو ٢٣/١٢).
     return v3GlassButton(
       onTap: _on ? widget.onTap : null,
       radius: widget.radius,
+      shine: false,
+      fillColors: kV3GlassDarkFill,
+      rimAlpha: kV3GlassDarkRim,
+      pressTiltDeg: 8,
+      pressScale: 0.94,
       child: tap,
     );
   }
