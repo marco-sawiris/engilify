@@ -430,12 +430,23 @@ class V3Reader extends StatelessWidget {
         body: SafeArea(
           bottom: false,
           child: Column(children: [
-            // سطر العنوان (رجوع + اسم السفر + العلامة) ثابت فوق، هو والبار
-            // اللي تحته (ماركو ٢٢/١٢).
-            Padding(
-                padding: EdgeInsets.fromLTRB(
-                    V3.h(18), V3.h(4), V3.h(18), V3.h(2)),
-                child: _header(context)),
+            // سطر العنوان (رجوع + اسم السفر + الأصحاح + العلامة) ثابت فوق،
+            // في بلوك لوحده بخلفية خفيفة وخط رفيع تحته يفصله عن صف الأدوات
+            // (ماركو ٢٣/١٢: «افصل الفوق عن اللي تحت»). الترتيب والمقاسات
+            // زي ما هي، الفصل بس.
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.035),
+                border: Border(
+                  bottom: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      width: 0.8),
+                ),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                  V3.h(18), V3.h(6), V3.h(18), V3.h(8)),
+              child: _header(context),
+            ),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
