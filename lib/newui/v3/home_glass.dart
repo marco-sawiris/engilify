@@ -120,6 +120,15 @@ class HomeGlass extends StatefulWidget {
   State<HomeGlass> createState() => _HomeGlassState();
 }
 
+/// ميل الضغط مع تعويض القصر: ٢٥° حوالين X، وعرض الحجم ثابت.
+Matrix4 _pressTransform(double deg) {
+  final th = deg * math.pi / 180;
+  return Matrix4.identity()
+    ..setEntry(3, 2, 0.0025)
+    ..multiply(Matrix4.diagonal3Values(1, 1 / math.cos(th), 1))
+    ..rotateX(th);
+}
+
 class _HomeGlassState extends State<HomeGlass>
     with TickerProviderStateMixin, GlassInteractionState<HomeGlass> {
   bool _focused = false;
@@ -217,11 +226,12 @@ class _HomeGlassState extends State<HomeGlass>
           // `.button-wrap:has(button:active) { rotate3d(1,0,0,25deg) }` في
           // glass-button.html) — مش تصغير. الـscale(0.975) في المرجع للهوفر
           // بس، فاتشال من الضغط (ماركو ٢٣/١٢).
+          // الضغط = ميل ٣D ٢٥° بس، من غير أي تصغير: الدوران حوالين
+          // المحور الأفقي بيقصّر الارتفاع المرئي بـcos(θ)، فبنعوّضه بنفس
+          // النسبة عشان الزرار مايصغرش — بيميل وخلاص (ماركو ٢٣/١٢).
           transform: reduce
               ? Matrix4.identity()
-              : (Matrix4.identity()
-                  ..setEntry(3, 2, 0.001)
-                  ..rotateX(tilt * p * math.pi / 180)),
+              : _pressTransform(tilt * p),
           child: CustomPaint(
             painter: _Shadow(em, widget.radius, p, h),
             foregroundPainter: _Top(em, widget.radius, p, h, fine, _focused),
