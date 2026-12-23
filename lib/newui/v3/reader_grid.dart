@@ -127,7 +127,7 @@ class V3ReaderGrid extends StatelessWidget {
         ),
         child: Row(children: [
           ReaderAvatar(name: name, size: avatarSize),
-          SizedBox(width: V3.h(7)),
+          SizedBox(width: V3.h(10)),
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -138,8 +138,13 @@ class V3ReaderGrid extends StatelessWidget {
                   // اسم القارئ أكبر وبولد (ماركو ٢٣/١٢). الحبة ارتفاعها
                   // قصير، فالخط الكبير بيتصغّر لوحده لو الاسم طويل
                   // (FittedBox) — سطر واحد من غير قص.
-                  style: V3.ui(14, FontWeight.w700, on ? V3.cyan : V3.ink,
-                      h: 1.15)),
+                  // الحجم هنا بالبكسل الحقيقي: V3.ui بتضرب في 0.8،
+                  // فبنرجّع المقاس بعدها لـ ١٤ فعلي (وإلا يفضل صغير زي
+                  // ما ماركو شافه: «الخط مش بولد»). الوزن ٨٠٠ (Cairo
+                  // ExtraBold) عشان الفرق يبان مش مجرد رقم في الكود.
+                  style: V3.ui(14, FontWeight.w800, on ? V3.cyan : V3.ink,
+                          h: 1.15)
+                      .copyWith(fontSize: 14)),
             ),
           ),
           if (f != null) ...[

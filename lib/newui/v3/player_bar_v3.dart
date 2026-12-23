@@ -122,8 +122,8 @@ class V3PlayerBar extends StatelessWidget {
         radius: 8,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
-          width: V3.h(44),
-          height: V3.h(44),
+          width: V3.h(56),
+          height: V3.h(56),
           decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Icon(icon,
               size: 24,
@@ -173,7 +173,7 @@ class V3PlayerBar extends StatelessWidget {
     return V3ReaderGrid(
       names: list,
       selected: voice,
-      avatarSize: 26,
+      avatarSize: 24,
       tileHeight: 44,
       perRow: 2,
       onPick: (v) => onVoice?.call(v),
@@ -209,8 +209,8 @@ class V3PlayerBar extends StatelessWidget {
       radius: 8,
       onTap: onListen,
       builder: (pressed) => Container(
-        width: V3.h(56),
-        height: V3.h(56),
+        width: V3.h(64),
+        height: V3.h(64),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -224,38 +224,37 @@ class V3PlayerBar extends StatelessWidget {
               width: 1),
         ),
         child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            size: V3.h(56) * 0.46, color: playing ? V3.cyan : V3.ink),
+            size: V3.h(64) * 0.46, color: playing ? V3.cyan : V3.ink),
       ),
     );
     if (showChapterVerse) {
       // مجموعتين مترابطتين حوالين زرار التشغيل: تنقّل الإصحاح/الآية
       // بمسافة ٦ جوه المجموعة، و١٤ بين المجموعة والتشغيل (ماركو ٢١/١٢:
       // «قرّبهم في مجموعات مترابطة بدل ما هما موزعين على عرض الشاشة»).
+      // الأزرار بتملا عرض البانل: أول زرار يبدأ مع حرف الكارت فوقه وآخر
+      // زرار ينتهي معه، والفراغات بينهم متساوية (ماركو ٢٣/١٢: «البداية
+      // والنهايات تكون واحدة»).
       return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _transportBtn(Icons.chevron_left_rounded, prevLabel,
               hasPrev ? onPrev : null),
-          const SizedBox(width: 6),
           _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse),
-          const SizedBox(width: 14),
           play,
-          const SizedBox(width: 14),
           _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse),
-          const SizedBox(width: 6),
           _transportBtn(Icons.chevron_right_rounded, nextLabel,
               hasNext ? onNext : null),
         ],
       );
     }
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _transportBtn(Icons.chevron_left_rounded, prevLabel,
             hasPrev ? onPrev : null),
-        const SizedBox(width: 18),
         play,
-        const SizedBox(width: 18),
         _transportBtn(Icons.chevron_right_rounded, nextLabel,
             hasNext ? onNext : null),
       ],
