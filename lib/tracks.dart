@@ -101,7 +101,7 @@ class Track {
 
 const String kReaderBarsoumName = 'برسوم ق. إسحق';
 const String kReaderNosshyName = 'د.عادل نصحي';
-const String kReaderDramaName = 'الدرامي';
+const String kReaderDramaName = 'صوت درامي';
 
 /// ترتيب القراء في شريط الأصوات جوه الإصحاح (ماركو ٢٢/١٢: «عايزها كده»):
 /// برسوم، عادل، الدرامي، الترجمة العربية الجديدة.
