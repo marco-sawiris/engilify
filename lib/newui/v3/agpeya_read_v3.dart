@@ -16,6 +16,7 @@ import '../../audio.dart';
 import 'font_sheet_v3.dart';
 import 'reader_tools_v3.dart';
 import 'kyrie_v3.dart';
+import 'options_sheet_v3.dart';
 import 'player_bar_v3.dart';
 import 'v3.dart';
 
@@ -586,11 +587,17 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   Widget build(BuildContext context) {
     final total = _sections.length;
     final cur = total == 0 ? null : _sections[_i];
+    // خلفية المستخدم من نفس إعدادات قارئ الإنجيل (ماركو ٢٣/١٢): الشاشة كانت
+    // بتتجاهلها وبترسم كحلي ثابت. لو مفيش خلفية مختارة، كحلي زي الأول.
+    final bg = AppState.bgById(AppState.bgId.value);
+    final bgActive = bg.id != AppState.defaultBg;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: V3.pageBg,
-        body: SafeArea(
+        body: Stack(children: [
+          if (bgActive) Positioned.fill(child: V3Backdrop(bg: bg)),
+          SafeArea(
           bottom: false,
           child: Column(children: [
             Padding(
@@ -647,6 +654,30 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     height: V3.h(34),
                     fontSize: 11.5,
                     onTap: () => showV3SizeSheet(context),
+                  ),
+                  // نفس أدوات قارئ الإنجيل (ماركو ٢٣/١٢): الخلفية (صور/فيديو/
+                  // ألوان/تغميق)، الأصوات المحيطة، ولون التظليل.
+                  V3Claude(
+                    text: 'الخلفية',
+                    icon: Icons.image_rounded,
+                    height: V3.h(34),
+                    fontSize: 11.5,
+                    onTap: () => showV3BackgroundSheet(context),
+                  ),
+                  V3Claude(
+                    text: 'الأصوات',
+                    icon: Icons.graphic_eq_rounded,
+                    height: V3.h(34),
+                    fontSize: 11.5,
+                    onTap: () => showV3AmbientSheet(context),
+                  ),
+                  V3Claude(
+                    text: 'التظليل',
+                    icon: Icons.format_color_fill_rounded,
+                    height: V3.h(34),
+                    fontSize: 11.5,
+                    // من غير أدوات إصحاح: الأجبية مالهاش إصحاح (bookIndex -1).
+                    onTap: () => showV3OptionsSheet(context),
                   ),
                 ]),
                 // شريط أرقام الأجزاء/المزامير (ماركو ٢١/١٢): نفس شريط
@@ -706,7 +737,10 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                   BoxConstraints(minHeight: box.maxHeight - 16),
                               // شكل الكارت واحد في التشغيل والوقف — مفيش
                               // إطار بيظهر لما الصوت يقف (ماركو ٢١/١٢).
-                              decoration: V3.card(strong: true),
+                              // مع خلفية مختارة الكارت بيبقى شفاف عشان
+                              // الخلفية تبان ورا النص (زي قارئ الإنجيل).
+                              decoration:
+                                  bgActive ? null : V3.card(strong: true),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -897,6 +931,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
               ]),
             ),
           ]),
+        ),
+          ],
         ),
       ),
     );

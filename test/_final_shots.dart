@@ -362,6 +362,13 @@ void main() {
         const _AgpeyaReadHost(), seed: seedUser, settleMs: 2000);
   });
 
+  // 13b الأجبية بخلفية مختارة — الخلفية تبان ورا النص والمشغل
+  testWidgets('13b', (t) async => snap(
+      t, '13b-agpeya-bg', const _AgpeyaReadHost(), seed: () async {
+        await seedUser();
+        AppState.setBg('ph-sea');
+      }, settleMs: 2000, precache: const ['assets/bg/ph-sea.jpg']));
+
   // 14 المنجلية
   testWidgets('14', (t) async =>
       snap(t, '14-mangalia', const V3MangaliaPage(), seed: seedUser));
