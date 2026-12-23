@@ -623,14 +623,14 @@ void main() {
       await AppState.init();
       await Bible.load();
     });
-    Widget card(double bw, String tag) => Column(
+    Widget card(double radius, String tag) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             GlassImageButton(
               image: const AssetImage('assets/headers/hdr_moses.webp'),
               size: 150,
-              borderRadius: 20,
-              borderWidth: bw,
+              borderRadius: radius,
+              borderWidth: 1.5,
               imageAlignment: Alignment.centerLeft,
             ),
             const SizedBox(height: 10),
@@ -649,9 +649,9 @@ void main() {
             color: const Color(0xFF071B3B),
             child: Center(
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                card(4.5, '4.5'),
+                card(20, '20'),
                 const SizedBox(width: 22),
-                card(1.5, '1.5'),
+                card(14, '14'),
               ]),
             ),
           ),

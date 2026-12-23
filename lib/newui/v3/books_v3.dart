@@ -354,8 +354,8 @@ extension _BooksBody on V3Books {
                   child: GlassImageButton(
                     image: AssetImage(books[j].$4),
                     size: w,
-                    // نصف قطر كروت التطبيق (٢٠) مش ٣٨ افتراضي الملف (ماركو ٢٣/١٢).
-                    borderRadius: 20,
+                    // كرف الكارت ١٤ (ماركو ٢٣/١٢)، مش ٣٨ افتراضي الملف ولا ٢٠.
+                    borderRadius: 14,
                     // حافة رفيعة زي زر كلود (ماركو ٢٣/١٢).
                     borderWidth: 1.5,
                     imageAlignment: Alignment.centerLeft,
