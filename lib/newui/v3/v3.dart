@@ -246,6 +246,38 @@ TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
   return TextSpan(style: style, children: spans);
 }
 
+/// تلوين الكلمة اللي بتتقرأ لوحدها في الأجبية (ماركو ٢٣/١٢: «تحديد كلمة
+/// كلمة مش موجود»): كلمة واحدة بس متلوّنة — اللي الصوت واقف عليها — والباقي
+/// عادي. [progress] نسبة اللي اتقرا من الفقرة (0..1)، وnull معناها إن الصوت
+/// مش شغال على الجزء ده، فمفيش أي تلوين.
+TextSpan syncWordSpan(
+    String text, double? progress, TextStyle style, int mode) {
+  final tint = AppState.syncColor.value;
+  if (progress == null || mode <= 0 || tint == null) {
+    return TextSpan(text: text, style: style);
+  }
+  final words = text.split(' ');
+  if (words.length < 2) return TextSpan(text: text, style: style);
+  final c = Color(tint);
+  final at = (progress.clamp(0.0, 1.0) * words.length)
+      .floor()
+      .clamp(0, words.length - 1);
+  final onStyle = style.copyWith(
+    color: c,
+    fontWeight: FontWeight.w700,
+    shadows: [
+      Shadow(color: c.withValues(alpha: 0.60), blurRadius: 12),
+      Shadow(color: c.withValues(alpha: 0.30), blurRadius: 24),
+    ],
+  );
+  final spans = <InlineSpan>[];
+  for (var i = 0; i < words.length; i++) {
+    spans.add(TextSpan(text: words[i], style: i == at ? onStyle : style));
+    if (i != words.length - 1) spans.add(const TextSpan(text: ' '));
+  }
+  return TextSpan(style: style, children: spans);
+}
+
 String tidyPunct(String s) => s
     .replaceAllMapped(RegExp(r'\s+([،؛:.!؟\)\]])'), (m) => m.group(1)!)
     .replaceAllMapped(RegExp(r'([\(\[])\s+'), (m) => m.group(1)!);

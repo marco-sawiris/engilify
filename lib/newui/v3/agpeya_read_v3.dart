@@ -107,51 +107,52 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     return '$m:$s';
   }
 
-  /// نسبة اللي اتقرا من الجزء المعروض (0..1)، أو null لو الصوت مش في الجزء
-  /// ده. مفيش توقيتات للأسطر، فبنقسّم مدة الساعة على الأجزاء بنسبة طول نصها
-  /// — نفس تقريب الإنجيل (ماركو ٢٢/١٢: التظليل يمشي مع الصوت).
+  /// طول نص كل جزء متجمّع: `_cum[k]` = عدد حروف النص قبل الجزء k،
+  /// و`_total` = حروف الساعة كلها. بيتحسبوا مرة واحدة بعد تحميل الأجزاء.
+  List<int> _cum = const [0];
+  int _total = 0;
+
+  void _measure() {
+    final c = <int>[0];
+    var t = 0;
+    for (final s in _sections) {
+      for (final p in s.paragraphs) {
+        t += p.length;
+      }
+      c.add(t);
+    }
+    _cum = c;
+    _total = t;
+  }
+
+  /// نسبة اللي اتقرا من الجزء المعروض (0..1)، أو null لو الصوت مش شغال على
+  /// الساعة دي. مفيش توقيتات مقاسة، فبنقسّم مدة الساعة على الأجزاء بنسبة طول
+  /// نصها. التقدير ممكن يسبق القراءة الحقيقية أو يتأخر عنها، فبنثبّت المؤشر
+  /// جوه الجزء المعروض بدل ما التلوين يختفي (ماركو ٢٣/١٢).
   double? get _sectionProgress {
     if (!_audioOn || !_mine || _sections.isEmpty) return null;
     final dur = _p.duration.value.inMilliseconds;
-    if (dur <= 0) return null;
-    if (_i < 0 || _i >= _sections.length) return null;
+    if (dur <= 0 || _total <= 0) return null;
+    if (_i < 0 || _i + 1 >= _cum.length) return null;
     final f = (_p.position.value.inMilliseconds / dur).clamp(0.0, 1.0);
-    var total = 0;
-    for (final s in _sections) {
-      for (final p in s.paragraphs) {
-        total += p.length;
-      }
-    }
-    if (total == 0) return null;
-    var before = 0;
-    for (var k = 0; k < _i; k++) {
-      for (final p in _sections[k].paragraphs) {
-        before += p.length;
-      }
-    }
-    var len = 0;
-    for (final p in _sections[_i].paragraphs) {
-      len += p.length;
-    }
-    if (len == 0) return null;
-    final a = before / total;
-    final b = (before + len) / total;
+    final a = _cum[_i] / _total;
+    final b = _cum[_i + 1] / _total;
     if (b <= a) return null;
-    if (f < a || f > b) return null;
     return ((f - a) / (b - a)).clamp(0.0, 1.0);
   }
 
-  /// نسبة التظليل جوه فقرة واحدة من الجزء المعروض.
-  double _paraProgress(int pi) {
+  /// نسبة التظليل جوه فقرة واحدة من الجزء المعروض، أو null لو مفيش صوت على
+  /// الجزء ده (فمافيش كلمة متلوّنة).
+  double? _paraProgress(int pi) {
     final sp = _sectionProgress;
-    if (sp == null) return 0;
+    if (sp == null) return null;
     final ps = _sections[_i].paragraphs;
-    if (pi < 0 || pi >= ps.length) return 0;
+    if (pi < 0 || pi >= ps.length) return null;
     var total = 0;
     for (final p in ps) {
       total += p.length;
     }
-    if (total == 0) return 0;
+    if (total == 0) return null;
     var before = 0;
     for (var k = 0; k < pi; k++) {
       before += ps[k].length;
@@ -159,8 +160,6 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     final a = before / total;
     final b = (before + ps[pi].length) / total;
     if (b <= a) return 0;
-    if (sp <= a) return 0;
-    if (sp >= b) return 1;
     return ((sp - a) / (b - a)).clamp(0.0, 1.0);
   }
 
@@ -258,6 +257,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     if (!mounted) return;
     setState(() {
       _sections = secs;
+      _measure();
       _loading = false;
       if (widget.startSection > 0 && widget.startSection < secs.length) {
         _i = widget.startSection;
@@ -322,10 +322,32 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         content: Text(ok ? 'اتحمّل للاستماع أوفلاين' : 'فشل التحميل، جرّب تاني')));
   }
 
-  void _goTo(int i) {
+  /// يودّي الصوت لبداية الجزء [i] في الساعة الشغالة (ماركو ٢٣/١٢:
+  /// «لما بدوس التالي الصلاة شغالة مع نفسها»). البداية بتتقدّر بنسبة طول نص
+  /// الجزء من الساعة كلها — مفيش توقيتات مقاسة للتسجيلات. البث المباشر مالوش
+  /// مدة، فمافيش تمرير فيه.
+  Future<void> _seekToSection(int i) async {
+    if (!_audioOn || !_mine) return;
+    final ms = agpeyaSectionStartMs(
+      cum: _cum,
+      total: _total,
+      i: i,
+      durMs: _p.duration.value.inMilliseconds,
+    );
+    if (ms < 0) return;
+    try {
+      await _p.seekTo(Duration(milliseconds: ms));
+    } catch (_) {
+      // المشغل مش جاهز للتمرير (بث مباشر أو لسه بيتحمّل): الصفحة تتحرك
+      // لوحدها والصوت يفضل زي ما هو.
+    }
+  }
+
+  void _goTo(int i, {bool withAudio = false}) {
     if (i < 0 || i >= _sections.length || i == _i) return;
-    // التنقل بين الأجزاء بيغيّر اللي على الشاشة بس — الصوت مايتحركش
-    // (ماركو ٢١/١٢: «الضغط على مزمور ما ينقلش الصوت»).
+    // الدوس على شيب/بند في الفهرس بيغيّر اللي على الشاشة بس — الصوت مايتحركش
+    // (ماركو ٢١/١٢: «الضغط على مزمور ما ينقلش الصوت»). «التالي»/«السابق»
+    // بس هما اللي بينقلوا الصوت مع الصفحة (ماركو ٢٣/١٢).
     final mine = _mine;
     if (!mine) {
       // صوت تاني شغال (ساعة تانية أو قارئ الإنجيل): يفضل يقف زي الأول.
@@ -339,6 +361,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     AppState.prefs.setInt(_posKey, i);
     AppState.prefs.setDouble('${_posKey}_off', 0);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (withAudio) unawaited(_seekToSection(i));
     // الفهرس بيتزحزح عشان البند الحالي يبقى باين.
     if (_indexScroll.hasClients) {
       final w = _indexScroll.position.viewportDimension;
@@ -809,7 +832,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                           // نص قابل للتحديد والنسخ
                                           // (ماركو ٢١/١٢).
                                           child: SelectableText.rich(
-                                            syncGlowSpan(
+                                            syncWordSpan(
                                               tidyPunct(cur.paragraphs[pi]),
                                               _paraProgress(pi),
                                               TextStyle(
@@ -941,8 +964,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     nextLabel: 'التالي',
                     hasPrev: _i > 0,
                     hasNext: _i + 1 < total,
-                    onPrev: () => _goTo(_i - 1),
-                    onNext: () => _goTo(_i + 1),
+                    onPrev: () => _goTo(_i - 1, withAudio: true),
+                    onNext: () => _goTo(_i + 1, withAudio: true),
                   );
                 },
               ),
@@ -993,7 +1016,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     height: V3.h(44),
                     fill: true,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    onTap: _i > 0 ? () => _goTo(_i - 1) : null,
+                    onTap: _i > 0
+                        ? () => _goTo(_i - 1, withAudio: true)
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1011,7 +1036,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     on: true,
                     // آخر جزء: بنقفل الساعة ونرجع للمكان اللي جيت منه.
                     onTap: _i + 1 < total
-                        ? () => _goTo(_i + 1)
+                        ? () => _goTo(_i + 1, withAudio: true)
                         : () => Navigator.maybePop(context),
                   ),
                 ),
@@ -1026,6 +1051,21 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   }
 }
 
+
+/// بداية الجزء [i] داخل تسجيل الساعة بالمللي ثانية: نسبة طول نص الجزء من
+/// طول نص الساعة كلها × مدة التسجيل. مفيش توقيتات مقاسة للتسجيلات، فده تقدير
+/// (زي تقدير التظليل). بيرجع -1 لو مفيش مدة معروفة (بث مباشر).
+int agpeyaSectionStartMs({
+  required List<int> cum,
+  required int total,
+  required int i,
+  required int durMs,
+}) {
+  if (durMs <= 0 || total <= 0) return -1;
+  if (i <= 0) return 0;
+  if (i >= cum.length) return durMs;
+  return (cum[i] / total * durMs).round();
+}
 
 /// أسماء الأجزاء وأرقام المزامير (ماركو ٢٣/١٢): العنوان اللي بيتعرض في الكارت
 /// والفهرس وشريط الأجزاء اسم وصفي حقيقي، مش «الصلاة» العامة.
