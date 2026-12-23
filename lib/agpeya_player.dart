@@ -1,5 +1,8 @@
 
+import 'dart:convert' show jsonDecode;
+
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/foundation.dart';
 
 import 'app_state.dart';
@@ -359,26 +362,86 @@ class AgpeyaTimings {
 
   static Map<String, dynamic>? _raw;
 
-  /// مفيش تحميل خالص: توقيتات الأجبية اتشالت بالكامل (ماركو ٢١/١٢ —
-  /// «ارمي كل التوقيتات في الزبالة بتاعت الأجبية بالكامل»). الملف
-  /// assets/agpeya_timings.json اتمسح من الريبو ومن الـassets.
+  /// تحميل توقيتات الأجبية المقاسة (assets/agpeya_timings.json).
+  /// الشكل: `agpeya-<hour>` قايمة عامة، و`agpeya-<hour>__by_audio` خريطة
+  /// مفتاحها مسار التسجيل (barsoum/01.opus) وقيمتها نفس القايمة متقاسة
+  /// للتسجيل ده. القيمة -1 معناها «الجزء ده ملوش توقيت».
+  /// أي فشل في القراءة بيسيب الماب فاضي، والتطبيق بيرجع للتقدير من طول النص.
   static Future<void> load() async {
-    _raw ??= <String, dynamic>{};
+    if (_raw != null) return;
+    try {
+      final raw = await rootBundle.loadString('assets/agpeya_timings.json');
+      final map = jsonDecode(raw);
+      _raw = map is Map<String, dynamic> ? map : <String, dynamic>{};
+    } catch (_) {
+      _raw = <String, dynamic>{};
+    }
+  }
+
+  /// مفتاح التسجيل من رابطه: آخر جزئين من المسار (barsoum/01.opus).
+  static String? audioKeyOf(String url) {
+    if (url.isEmpty) return null;
+    final path = Uri.tryParse(url)?.path ?? url;
+    final segs = path.split('/').where((s) => s.isNotEmpty).toList();
+    if (segs.isEmpty) return null;
+    if (segs.length == 1) return segs.first;
+    return '${segs[segs.length - 2]}/${segs.last}';
+  }
+
+  /// قايمة أرقام من JSON، أو null لو الشكل مش سليم (عنصر مش رقم).
+  /// ضمان إن التوقيت مايرجعش لورا: أي قيمة أقل من اللي قبلها بتترفع ليه
+  /// (في ملف night3/boles ظهرت قيمتين متعاكستين بفارق ١٫٤ ثانية من القياس).
+  static List<int>? _ints(Object? v) {
+    if (v is! List) return null;
+    final out = <int>[];
+    var last = -1;
+    for (final e in v) {
+      if (e is! num) return null;
+      var t = e.toInt();
+      if (t >= 0 && t < last) t = last;
+      if (t >= 0) last = t;
+      out.add(t);
+    }
+    return out;
   }
 
   /// فيه خريطة توقيتات مربوطة بتسجيل معيّن للساعة دي؟
-  static bool hasAudioMap(String entry) => false;
+  static bool hasAudioMap(String entry) {
+    final m = _raw?['${entry}__by_audio'];
+    return m is Map && m.isNotEmpty;
+  }
 
   /// توقيتات ساعة معيّنة للتسجيل اللي شغال.
   ///
   /// لو الملف فيه خريطة `__by_audio`، التوقيتات بترجع فقط لما التسجيل الشغال
   /// يكون هو نفسه اللي اتقاس — غير كده null، ومفيش أي توقيتات تتطبق على
   /// تسجيل تاني. ولو مفيش خريطة (الساعات القديمة) بترجع القايمة العامة.
-  /// مفيش توقيتات أجبية خالص — بترجع null دايمًا (ماركو ٢١/١٢).
-  static List<int>? blockStartsFor(String entry, String url) => null;
+  static List<int>? blockStartsFor(String entry, String url) {
+    final raw = _raw;
+    if (raw == null) return null;
+    final byAudio = raw['${entry}__by_audio'];
+    if (byAudio is Map) {
+      if (byAudio.isEmpty) return _ints(raw[entry]);
+      final key = audioKeyOf(url);
+      if (key == null) return null;
+      return _ints(byAudio[key]);
+    }
+    return _ints(raw[entry]);
+  }
 
-  /// بدايات الأجزاء لصلاة معيّنة، أو null لو لسه مفيش توقيتات.
-  static List<int>? startsFor(String entry) => null;
+  /// مفاتيح التسجيلات المقاسة للساعة دي (barsoum/01.opus ...)، فاضية لو مفيش.
+  static List<String> audioKeysFor(String entry) {
+    final m = _raw?['${entry}__by_audio'];
+    if (m is! Map) return const [];
+    return m.keys.map((k) => k.toString()).toList();
+  }
+
+  /// بدايات الأجزاء لصلاة معيّنة (القايمة العامة)، أو null لو لسه مفيش توقيتات.
+  static List<int>? startsFor(String entry) {
+    final raw = _raw;
+    if (raw == null) return null;
+    return _ints(raw[entry]);
+  }
 
   /// رقم الجزء اللي الصوت واقف فيه، أو -1 لو مفيش توقيتات.
   /// القيمة -1 في الملف معناها «الجزء ده ملوش توقيت» — بنتخطاها خالص،
