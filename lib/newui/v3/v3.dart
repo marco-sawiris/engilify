@@ -446,8 +446,8 @@ class _CrossPainter extends CustomPainter {
   bool shouldRepaint(covariant _CrossPainter old) => old.color != color;
 }
 
-/// أي عنصر قابل للضغط: scale ٠.٩٧ عند الضغط + الحافة تنوّر
-/// (نفس إحساس الأزاز المرجعي). كل الأزرار والشيبس بتلف في الـwidget ده.
+/// أي عنصر قابل للضغط: scale ٠٫٩٤ وميل ٨° من GlassTokens.
+/// الصفوف العادية تقدر تلغي سطح الزجاج مع الاحتفاظ برد فعل الضغط.
 class V3Pressable extends StatefulWidget {
   final Widget Function(bool pressed) builder;
   final VoidCallback? onTap;
@@ -489,12 +489,12 @@ class AnimatedRotation3d extends StatelessWidget {
       {super.key,
       required this.pressed,
       required this.child,
-      this.duration = const Duration(milliseconds: 120)});
+      this.duration = GlassTokens.pressDuration});
 
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: pressed ? 25 * 3.1415926535 / 180 : 0.0),
+      tween: Tween<double>(end: pressed ? GlassTokens.pressTiltDeg * 3.1415926535 / 180 : 0.0),
       duration: duration,
       curve: Curves.easeOut,
       builder: (context, angle, _) => Transform(
@@ -1282,7 +1282,7 @@ class V3ClaudeRound extends StatelessWidget {
     if (glass) {
       return v3GlassButton(
         onTap: onTap,
-        radius: 9999,
+        radius: GlassTokens.circularRadius,
         padding: EdgeInsets.zero,
         interactive: onTap != null,
         shine: false,

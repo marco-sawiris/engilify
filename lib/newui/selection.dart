@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
+import '../glass_core/glass_core.dart';
 
 /// تولبار التحديد: كبسولة زجاجية عائمة فوق النص المحدد، ٥ أيقونات بمسافات
 /// متساوية — نسخ، مشاركة، تظليل، بوكمارك، إلغاء التحديد.
@@ -31,7 +32,7 @@ class NxSelectionToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(GlassTokens.circularRadius),
         boxShadow: [
           BoxShadow(
               color: const Color(0xFF02091A).withValues(alpha: 0.50),
@@ -40,7 +41,7 @@ class NxSelectionToolbar extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(GlassTokens.circularRadius),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
           child: Material(
