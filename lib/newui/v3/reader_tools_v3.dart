@@ -915,8 +915,9 @@ Widget _bgTile(BgTheme b, bool on) {
     glass: false,
     radius: GlassTokens.buttonRadius,
     onTap: () => AppState.setBg(b.id),
+    // استثناء مقصود: اختيار خلفيات الصور/الفيديو يحتفظ بحركته الخفيفة الحالية.
     builder: (pressed) => Transform.scale(
-      scale: pressed ? GlassTokens.pressScale : 1,
+      scale: pressed ? 0.96 : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
