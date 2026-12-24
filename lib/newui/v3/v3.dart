@@ -496,7 +496,7 @@ class AnimatedRotation3d extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: pressed ? GlassTokens.pressTiltDeg * 3.1415926535 / 180 : 0.0),
       duration: duration,
-      curve: Curves.easeOut,
+      curve: GlassTokens.ease,
       builder: (context, angle, _) => Transform(
         alignment: Alignment.center,
         transform: Matrix4.identity()
