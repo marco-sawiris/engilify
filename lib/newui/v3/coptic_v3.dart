@@ -7,11 +7,15 @@ class V3Synaxarium extends StatelessWidget {
   final String datePill;
   final List<String> memorials;
   final List<(String, String)> entries; // (العنوان، النص)
+  final int navActive;
+  final ValueChanged<int>? onNav;
   const V3Synaxarium({
     super.key,
     this.datePill = '',
     this.memorials = const [],
     this.entries = const [],
+    this.navActive = 4,
+    this.onNav,
   });
 
   @override
@@ -92,7 +96,7 @@ class V3Synaxarium extends StatelessWidget {
                 ]),
               ),
             ),
-            const V3Nav(active: 5),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),

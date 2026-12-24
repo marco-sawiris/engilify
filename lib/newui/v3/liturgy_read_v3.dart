@@ -645,6 +645,8 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                             icon: widget.icon,
                             posKey: '${widget.title}_$i',
                             load: widget.items[i].$3,
+                            navActive: widget.navActive,
+                            onNav: widget.onNav,
                           ),
                         ),
                       ),

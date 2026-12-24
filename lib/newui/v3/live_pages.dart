@@ -553,7 +553,13 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
       readings: rows,
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),
-      onSaint: () => _push(context, const V3SynaxariumPage()),
+      onSaint: () => _push(
+          context,
+          V3SynaxariumPage(
+            navActive: 3,
+            onNav: (i) => V3NavRoute.open(context, i),
+          ),
+        ),
       onSearch: () => _push(context, const V3SearchPage()),
       onBookmarks: () => _push(context, const V3BookmarksPage()),
       onReading: (_) => _push(context, const V3KatamerosPage()),
@@ -566,10 +572,17 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
 // ───────────────────────────────────────────── التنقل السفلي الموحّد
 /// السنكسار: مدخلات اليوم من نفس مصدر القراءات، مع إمكانية فتح قديس واحد.
 class V3SynaxariumPage extends StatefulWidget {
-  const V3SynaxariumPage({super.key, this.only});
+  const V3SynaxariumPage({
+    super.key,
+    this.only,
+    this.navActive = 4,
+    this.onNav,
+  });
 
   /// عنوان قديس معيّن (من شاشة القراءات) — فاضي = كل سنكسار اليوم.
   final String? only;
+  final int navActive;
+  final ValueChanged<int>? onNav;
 
   @override
   State<V3SynaxariumPage> createState() => _V3SynaxariumPageState();
@@ -600,6 +613,8 @@ class _V3SynaxariumPageState extends State<V3SynaxariumPage> {
   Widget build(BuildContext context) => V3Synaxarium(
         datePill: _datePill,
         entries: _entries,
+        navActive: widget.navActive,
+        onNav: widget.onNav,
       );
 }
 
@@ -861,7 +876,9 @@ class V3MangaliaPage extends StatelessWidget {
       onRow: (i) {
         final w = switch (i) {
           0 => const V3KatamerosPage(),
-          1 => const V3SynaxariumPage(),
+          1 => V3SynaxariumPage(
+              onNav: (i) => V3NavRoute.open(context, i),
+            ),
           2 => const _PsalmodyGroup(
               title: 'الإبصلمودية السنوية',
               cats: {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'}),
