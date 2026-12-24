@@ -28,7 +28,7 @@ class NxEmptyState extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(Nx.rCardBig),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+        filter: ui.ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),

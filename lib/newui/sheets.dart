@@ -51,7 +51,7 @@ class NxGlassSheet extends StatelessWidget {
             top: Radius.circular(Nx.rCardBig),
           ),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 38, sigmaY: 38),
+            filter: ImageFilter.blur(sigmaX: GlassTokens.backdropBlur, sigmaY: GlassTokens.backdropBlur),
             child: Material(
               type: MaterialType.transparency,
               child: Container(
