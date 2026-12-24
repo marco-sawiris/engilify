@@ -20,6 +20,25 @@ import 'package:flutter/material.dart';
 class GlassTokens {
   const GlassTokens._();
 
+  /// قيم Glass & Motion المشتركة للتطبيق.
+  /// أنصاف الأقطار حسب نوع السطح، بدل أرقام متفرقة بين المكونات.
+  static const double buttonRadius = 8;
+  static const double cardRadius = 28;
+  static const double sheetRadius = 32;
+  static const double circularRadius = 999;
+
+  /// بلور موحد لكل الأسطح الزجاجية.
+  static const double backdropBlur = 16;
+
+  /// مقاييس الضغط الموحدة لعناصر التحكم.
+  static const double pressScale = 0.94;
+  static const double pressTiltDeg = 8;
+  static const Duration pressDuration = Duration(milliseconds: 180);
+
+  /// استثناء مقصود لكروت الرئيسية الكبيرة: نحافظ على ميلها الحالي كما هو.
+  static const double homeHeroTiltDeg = 25;
+  static const double homeHeroPressScale = 1.0;
+
   /// --anim--hover-time / --anim--hover-ease
   static const Duration time = Duration(milliseconds: 400);
   static const Curve ease = Cubic(0.25, 1, 0.5, 1);
@@ -27,8 +46,8 @@ class GlassTokens {
   /// button:hover { transform: scale(0.975) }
   static const double hoverScale = 0.975;
 
-  /// .button-wrap:has(button:active) { transform: rotate3d(1, 0, 0, 25deg) }
-  static const double tiltDeg = 25;
+  /// زاوية المرجع الأصلية، محفوظة للاستخدامات التي تطلبها صراحةً.
+  static const double tiltDeg = homeHeroTiltDeg;
 
   /// perspective الميل. المرجع مفيهوش perspective، فالقيمة الحرفية ٠ (الميل
   /// بيطلع انضغاط رأسي cos 25° بس). قيمة حوالين ٠٫٠٠٠٨ بتدّي ميل ثلاثي
@@ -59,12 +78,8 @@ class GlassTokens {
   /// --border-width: clamp(1px, 0.0625em, 4px)
   static double border(double em) => (0.0625 * em).clamp(1.0, 4.0);
 
-  /// backdrop-filter: blur(clamp(1px,0.125em,4px)) -> blur(0.01em) عند الهوفر.
-  static double blurSigma(double em, double hover) {
-    // مقاس المرجع لزر صغير؛ على كارت كبير لازم بلور يبان (ماركو ٢٢/١٢).
-    final rest = (0.9 * em).clamp(8.0, 22.0);
-    return math.max(0.01, ui.lerpDouble(rest, 0.01 * em, hover)!);
-  }
+  /// كل أسطح الزجاج تستخدم نفس قيمة البلور المعتمدة.
+  static double blurSigma(double em, double hover) => backdropBlur;
 
   /// زاوية --angle-1: -75 ساكنة، -125 هوفر (ماوس)، -75 مضغوط. على التاتش
   /// ثابتة -75 في المرجع، فهنا بتلف بنسبة [touchRimSweep] مع الضغط.
