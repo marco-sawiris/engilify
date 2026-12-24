@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
@@ -91,7 +92,7 @@ class GlassButton extends StatefulWidget {
   /// بحافة رفيعة بس (ماركو ٢٣/١٢).
   final bool shine;
 
-  /// ميل الضغط بالدرجات (القيمة الموحدة ٨°؛ الاستثناءات تمرر قيمة صريحة).
+  /// ميل الضغط بالدرجات (القيمة الموحدة ٢٥°؛ كروت الرئيسية تمرر ٨° صراحةً).
   final double pressTiltDeg;
 
   /// تصغير الزر وقت الضغط (١ = من غير تصغير).
@@ -270,17 +271,19 @@ class _GlassButtonState extends State<GlassButton>
         child: Listener(
           onPointerDown: (event) => fine = event.kind == PointerDeviceKind.mouse,
           child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: widget.onPressed == null
-              ? null
-              : (_) {
-                  if (widget.haptic) HapticFeedback.selectionClick();
-                  setPressed(true);
-                },
-          onTapUp: widget.onPressed == null ? null : (_) => setPressed(false),
-          onTapCancel: widget.onPressed == null ? null : () => setPressed(false),
-          onTap: widget.onPressed,
-          child: built,
+            behavior: HitTestBehavior.opaque,
+            onTapDown: widget.onPressed == null
+                ? null
+                : (_) {
+                    if (widget.haptic) HapticFeedback.selectionClick();
+                    setPressed(true);
+                  },
+            onTapUp:
+                widget.onPressed == null ? null : (_) => setPressed(false),
+            onTapCancel:
+                widget.onPressed == null ? null : () => setPressed(false),
+            onTap: widget.onPressed,
+            child: built,
           ),
         ),
       ),
