@@ -56,13 +56,14 @@ void main() {
           )
           .transform
           .clone();
-      final rest = matrix();
+      final rest = matrix().entry(1, 1);
       final g = await t.startGesture(t.getCenter(button));
       await t.pump(const Duration(milliseconds: 150));
       await t.pump(const Duration(milliseconds: 250));
-      expect(matrix(), isNot(rest));
+      expect(matrix().entry(1, 1), lessThan(rest));
       await g.up();
       await t.pumpAndSettle();
+      expect(matrix().entry(1, 1), closeTo(rest, 0.001));
       expect(taps, 1);
     });
 
