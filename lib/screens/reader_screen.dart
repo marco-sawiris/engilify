@@ -1271,18 +1271,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     child: NxPressable(
                                       onTap: _showReadingOptions,
                                       child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(22),
+                                        borderRadius: BorderRadius.circular(GlassTokens.rowRadius),
                                         child: BackdropFilter(
                                           filter: ImageFilter.blur(
-                                            sigmaX: 14,
-                                            sigmaY: 14,
+                                            sigmaX: GlassTokens.backdropBlur,
+                                            sigmaY: GlassTokens.backdropBlur,
                                           ),
                                           child: Container(
                                             height: 44,
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 18,
                                             ),
-                                            decoration: RefGlass.glassSurface(22),
+                                            decoration: RefGlass.glassSurface(GlassTokens.rowRadius),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
