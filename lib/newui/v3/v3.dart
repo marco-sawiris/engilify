@@ -159,7 +159,7 @@ Widget v3DarkGlass({
 Widget v3GlassButton({
   required Widget child,
   required VoidCallback? onTap,
-  double radius = 8,
+  double radius = GlassTokens.buttonRadius,
   EdgeInsetsGeometry? padding,
   double minHeight = 0,
   bool blur = true,
@@ -1102,7 +1102,7 @@ class V3Claude extends StatelessWidget {
   /// نفس مادة الزجاج القديمة — محفوظة للشريط العلوي بس (كبسولة العنوان).
   /// كل حاجة تانية بقت مسطحة (ماركو ٢١/١٢).
   static BoxDecoration glassShell(
-      {double radius = 22,
+      {double radius = GlassTokens.cardRadius,
       bool on = false,
       bool pressed = false,
       bool css = true}) {
@@ -2607,7 +2607,7 @@ class V3MultiplyGlass extends StatelessWidget {
   const V3MultiplyGlass({
     super.key,
     required this.child,
-    this.radius = 18,
+    this.radius = GlassTokens.cardRadius,
     this.tint = const Color(0x59E3EBF5),
     this.blur = GlassTokens.backdropBlur,
     this.border,
