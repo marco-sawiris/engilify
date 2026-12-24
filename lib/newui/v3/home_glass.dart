@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'glass_button.dart';
+import '../../glass_core/glass_core.dart';
 
 /// مقاسات الرئيسية. المسافات مضاعفات ٤، والأيقونة دايمًا أصغر من النص.
 class HomeTokens {
@@ -143,6 +144,8 @@ class HomeGlass extends StatelessWidget {
       blur: blur,
       glossAbove: glossAbove,
       haptic: true,
+      pressTiltDeg: isButton ? GlassTokens.pressTiltDeg : GlassTokens.homeHeroTiltDeg,
+      pressScale: isButton ? GlassTokens.pressScale : GlassTokens.homeHeroPressScale,
       isButton: isButton,
       semanticLabel: semanticLabel,
       child: content,

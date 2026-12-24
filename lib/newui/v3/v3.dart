@@ -148,8 +148,8 @@ Widget v3DarkGlass({
       shine: false,
       fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
       rimAlpha: kV3GlassDarkRim,
-      pressTiltDeg: 8,
-      pressScale: 0.94,
+      pressTiltDeg: GlassTokens.pressTiltDeg,
+      pressScale: GlassTokens.pressScale,
       child: child,
     );
 
@@ -169,8 +169,8 @@ Widget v3GlassButton({
   List<Color>? fillColors,
   double rimAlpha = 1.0,
   bool shine = true,
-  double pressTiltDeg = 25.0,
-  double pressScale = 1.0,
+  double pressTiltDeg = GlassTokens.pressTiltDeg,
+  double pressScale = GlassTokens.pressScale,
 }) =>
     GlassButton(
       onPressed: onTap,
@@ -667,8 +667,8 @@ class V3ClaudeButton extends StatelessWidget {
             ? (on ? kV3GlassDarkFillOn : kV3GlassDarkFill)
             : null,
         rimAlpha: glass ? kV3GlassDarkRim : 1.0,
-        pressTiltDeg: glass ? 8 : 25,
-        pressScale: glass ? 0.94 : 1,
+        pressTiltDeg: GlassTokens.pressTiltDeg,
+        pressScale: GlassTokens.pressScale,
         padding: child == null
             ? (padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 9))
             : EdgeInsets.zero,
@@ -1172,8 +1172,8 @@ class V3Claude extends StatelessWidget {
         shine: false,
         fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
+        pressTiltDeg: GlassTokens.pressTiltDeg,
+        pressScale: GlassTokens.pressScale,
         child: body,
       );
     }
@@ -1280,8 +1280,8 @@ class V3ClaudeRound extends StatelessWidget {
         shine: false,
         fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
+        pressTiltDeg: GlassTokens.pressTiltDeg,
+        pressScale: GlassTokens.pressScale,
         child: child,
       );
     }

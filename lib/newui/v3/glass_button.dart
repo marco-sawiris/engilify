@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
+import '../../glass_core/glass_core.dart';
+
 /// بورت ماركو الجاهز لزر الزجاج (glass-button.html) — الملف ده هو المرجع
 /// اللي بيتحكم في الشكل (ماركو ٢٣/١٢)، وأي حاجة تتعارض معاه هو اللي يكسب.
 ///
@@ -31,14 +33,14 @@ class GlassButton extends StatefulWidget {
     this.rimAlpha = 1.0,
     this.glossAbove = false,
     this.shine = true,
-    this.pressTiltDeg = 25.0,
-    this.pressScale = 1.0,
+    this.pressTiltDeg = GlassTokens.pressTiltDeg,
+    this.pressScale = GlassTokens.pressScale,
     this.blur = true,
     this.haptic = false,
     this.isButton = false,
     this.semanticLabel,
-    this.hoverDuration = const Duration(milliseconds: 400),
-    this.pressDuration = const Duration(milliseconds: 180),
+    this.hoverDuration = GlassTokens.time,
+    this.pressDuration = GlassTokens.pressDuration,
   });
 
   /// للرندرات بس: تثبيت قيمة الضغط 0..1 عشان نصور إطار بإطار.
@@ -160,8 +162,8 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
         final h = dbg != null ? 0.0 : _ease.transform(_hover.value);
         final p = dbg ?? Curves.easeOut.transform(_press.value);
 
-        // backdrop-filter: blur(clamp(1px, 0.125em, 4px)) -> blur(0.01em)
-        final backdropBlur = _lerp(_clamp(0.125 * em, 1, 4), 0.01 * em, h);
+        // كل الأسطح بتستخدم نفس قيمة البلور من GlassTokens.
+        final backdropBlur = GlassTokens.blurSigma(em, h);
 
         final content = ConstrainedBox(
           constraints: BoxConstraints(minHeight: widget.minHeight),
