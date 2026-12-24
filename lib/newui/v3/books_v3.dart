@@ -438,8 +438,8 @@ class V3LayoutBar extends StatelessWidget {
             fillColors:
                 layout == k ? kV3GlassDarkFillOn : kV3GlassDarkFill,
             rimAlpha: kV3GlassDarkRim,
-            pressTiltDeg: 8,
-            pressScale: 0.94,
+            pressTiltDeg: GlassTokens.pressTiltDeg,
+            pressScale: GlassTokens.pressScale,
             child: SizedBox(
               width: expand ? double.infinity : V3.h(38),
               height: V3.h(height),
