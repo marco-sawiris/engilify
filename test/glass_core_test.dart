@@ -63,6 +63,23 @@ void main() {
     expect(GlassTokens.border(100), 4.0);
   });
 
+  test('shared glass and motion tokens stay consistent', () {
+    expect(GlassTokens.buttonRadius, 8);
+    expect(GlassTokens.rowRadius, 16);
+    expect(GlassTokens.cardRadius, 28);
+    expect(GlassTokens.sheetRadius, 32);
+    expect(GlassTokens.imageCardRadius, 14);
+    expect(GlassTokens.circularRadius, 999);
+    expect(GlassTokens.backdropBlur, 16);
+    expect(GlassTokens.blurSigma(14, 0), 16);
+    expect(GlassTokens.pressScale, 0.94);
+    expect(GlassTokens.pressTiltDeg, 8);
+    expect(GlassTokens.pressDuration, const Duration(milliseconds: 180));
+    expect(GlassTokens.time, const Duration(milliseconds: 400));
+    expect(GlassTokens.homeHeroTiltDeg, 25);
+    expect(GlassTokens.homeHeroPressScale, 1.0);
+  });
+
   test('motion presets are adjustable', () {
     final sweep = GlassTokens.touchRimSweep, persp = GlassTokens.perspective;
     addTearDown(() {

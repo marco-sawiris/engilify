@@ -51,9 +51,8 @@ class GlassTokens {
   /// زاوية المرجع الأصلية، محفوظة للاستخدامات التي تطلبها صراحةً.
   static const double tiltDeg = homeHeroTiltDeg;
 
-  /// perspective الميل. المرجع مفيهوش perspective، فالقيمة الحرفية ٠ (الميل
-  /// بيطلع انضغاط رأسي cos 25° بس). قيمة حوالين ٠٫٠٠٠٨ بتدّي ميل ثلاثي
-  /// الأبعاد أوضح. قابلة للتعديل وقت التشغيل (انظر [strictReference] و[clearMotion]).
+  /// منظور موحّد لحركة الضغط. strictReference وclearMotion يقدرا يبدّلاه
+  /// وقت التشغيل لو احتجنا مقارنة حرفية بالمرجع أو حركة أخف.
   static double perspective = 0.001;
 
   /// على التاتش المرجع بيثبّت --angle-1 على -75° (media hover:none)، يعني
