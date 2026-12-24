@@ -28,27 +28,25 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # الأخطاء بس هي اللي بتفشّل الـjob. الريبو فيه ٥١ warning و٥١ info
-      # قديمة كلها كود مش مستخدم/imports زيادة (مش من التغييرات الجديدة)،
-      # ولو خليها تفشّل الـCI كل push هيبقى أحمر على حاجة مش متعلقة بيه.
+      # الأخطاء بس هي اللي بتفشّل الـjob. الـwarnings في الريبو بقت صفر
+      # (اتنضفت في 1fa988a)، بس الـinfos القديمة (lints أسلوب) لسه موجودة
+      # ومش منطقي إنها تفشّل الـCI.
       - name: Analyze lib
         run: flutter analyze lib --no-fatal-warnings --no-fatal-infos
 
-      # ملفات الاختبار الحقيقية بس:
-      # - اللي بتبدأ بشرطة سفلية (test/_*.dart) سكربتات رندر/تشخيص مش اختبارات.
-      # - review_all_test بيرندر كل الشاشات وطويل أوي على ماشين GitHub.
-      # - اختبارات الصور (matchesGoldenFile): render_test, render_phone_test,
-      #   render_content_test, coptic_render_test, sync_test. الصور المرجعية
-      #   بتتقارن بكسل ببكسل، وأي تغيير تصميم أو اختلاف رندر/خطوط بين
-      #   الماشين بيفشّلها — مش فشل في الكود.
-      # - overlap_sweep_test و p1_test و p5_test عندهم حالات فاشلة على
-      #   ماشين التطوير نفسها (تأكيدات على شاشات قديمة)، مش من التغييرات
-      #   الجديدة ولا من الرندر.
       - name: Tests
         run: |
+          # ملفات الاختبار الحقيقية بس:
+          # - اللي بتبدأ بشرطة سفلية (test/_*.dart) سكربتات رندر/تشخيص مش اختبارات.
+          # - review_all_test بيرندر كل الشاشات وطويل أوي على ماشين GitHub.
+          # - أي ملف فيه matchesGoldenFile بيتخطى آليًا: صور مرجعية بتتقارن
+          #   بكسل ببكسل وبتفشل على رندر GitHub مهما كان الكود.
+          # - p1/p5/overlap_sweep عندهم حالات فاشلة على ماشين التطوير نفسها.
           FILES=$(ls test/*_test.dart \
             | grep -v '/_' \
-            | grep -vE '/(review_all_test|render_test|render_phone_test|coptic_render_test|render_content_test|sync_test|overlap_sweep_test|p1_test|p5_test)\.dart$' \
+            | grep -v 'review_all_test.dart' \
+            | xargs grep -L 'matchesGoldenFile' \
+            | grep -vE '/(p1_test|p5_test|overlap_sweep_test)\.dart$' \
             | tr '\n' ' ')
-          echo "Test files: $FILES"
+          echo "Test files ($(echo $FILES | wc -w)): $FILES"
           flutter test $FILES
