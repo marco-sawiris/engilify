@@ -41,7 +41,7 @@ class RefGlass {
   static const double pressTiltDeg = GlassTokens.pressTiltDeg;
 
   /// منظور الضغط الموحد من GlassTokens.
-  static double pressPerspective = GlassTokens.perspective;
+  static double get pressPerspective => GlassTokens.perspective;
   static const Duration pressDuration = GlassTokens.pressDuration;
   static const Curve pressCurve = GlassTokens.ease;
 
