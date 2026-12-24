@@ -297,7 +297,7 @@ Widget _fontTile(int i, ScriptureFont f) {
       // نفس شكل أزرار شيت الخيارات: سطح مسطح بلون خفيف وحافة، والمختار
       // لبني (ماركو ٢١/١٢).
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
         color: on
             ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
             : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
