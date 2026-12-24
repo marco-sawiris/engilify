@@ -2222,47 +2222,14 @@ Route<T> v3Route<T>(Widget page) => PageRouteBuilder<T>(
 
 /// دخول متتالي لعنصر: fade + انزلاق لفوق ١٠px، ٢١٠ms، ease-out،
 /// والتأخير بيتزود ٤٥ms لكل عنصر بعده (بحد أقصى ٨ عناصر).
-class V3Enter extends StatefulWidget {
+class V3Enter extends StatelessWidget {
   final Widget child;
   final int index;
   const V3Enter({super.key, required this.child, this.index = 0});
-  @override
-  State<V3Enter> createState() => _V3EnterState();
-}
 
-class _V3EnterState extends State<V3Enter>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 210));
-  late final Animation<double> _a =
-      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
-
+  // مفيش دخول متحرك: العناصر بتظهر ثابتة من غير تأخير أو مؤقتات مؤجلة.
   @override
-  void initState() {
-    super.initState();
-    final delay = widget.index.clamp(0, 8) * 45;
-    Future<void>.delayed(Duration(milliseconds: delay), () {
-      if (mounted) _c.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  // مفيش دخول متحرك خلاص (ماركو ٢٣/١٢: «هو ايه التهريج والهز ده»): العناصر
-  // بتظهر ثابتة من غير إزاحة ولا تلاشي، فالتنقل بين الشاشات ما بيهزش.
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _a,
-        builder: (_, child) => Opacity(
-          opacity: 1,
-          child: child,
-        ),
-        child: widget.child,
-      );
+  Widget build(BuildContext context) => child;
 }
 
 /// يلف قايمة عناصر بدخول متتالي.
