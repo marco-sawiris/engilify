@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import '../../reader_images.dart' show ReaderAvatar;
 import 'v3.dart';
 
@@ -70,13 +72,13 @@ class V3ReaderGrid extends StatelessWidget {
     if (card) {
       return V3Pressable(
         glass: false,
-        radius: 18,
+        radius: GlassTokens.buttonRadius,
         onTap: () => onPick(name),
         builder: (pressed) => Container(
           height: tileHeight,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
             color: on
                 ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
                 : Colors.white.withValues(alpha: pressed ? 0.14 : 0.06),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import 'v3.dart';
 
 /// إعداد القراءة بالشكل الجديد (v3): معاينة الخلفية، صفوف الإعدادات بشكل
@@ -105,7 +107,7 @@ class V3Setup extends StatelessWidget {
   }
 
   Widget _preview() => ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(GlassTokens.cardRadius),
         child: SizedBox(
           height: V3.h(148),
           child: Stack(fit: StackFit.expand, children: [
@@ -133,7 +135,7 @@ class V3Setup extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFF071B3B).withValues(alpha: 0.80),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(GlassTokens.circularRadius),
                   border: Border.all(color: V3.cyan.withValues(alpha: 0.55)),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
