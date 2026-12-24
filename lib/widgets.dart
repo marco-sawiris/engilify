@@ -273,7 +273,7 @@ class GlassSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(GlassTokens.sheetRadius)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
@@ -1039,7 +1039,7 @@ class _LiquidGlassConicState extends State<LiquidGlassConic>
       child: ClipRRect(
         borderRadius: r,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          filter: ImageFilter.blur(sigmaX: GlassTokens.backdropBlur, sigmaY: GlassTokens.backdropBlur),
           child: Stack(
             children: [
               // عمق مصنفر: فتحة علوية هادية لغمقان سفلي خفيف

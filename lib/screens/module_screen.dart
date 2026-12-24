@@ -1999,9 +1999,9 @@ void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.55),
     builder: (ctx) => ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(GlassTokens.sheetRadius)),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        filter: ImageFilter.blur(sigmaX: GlassTokens.backdropBlur, sigmaY: GlassTokens.backdropBlur),
         child: Container(
           decoration: BoxDecoration(
             // زجاج شفاف (ماركو ٢٢/١٢): الخلفية بتبان وبتتبلر من ورا الشيت.
