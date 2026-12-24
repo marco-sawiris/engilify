@@ -95,7 +95,7 @@ class V3PlayerBar extends StatelessWidget {
   /// سطح مسطح لكل أزرار المشغل: مفيش زجاج ولا لمعة ولا حافة بيضا
   /// (ماركو ٢١/١٢). الحالة النشطة بتتعلّم بالسماوي بس.
   BoxDecoration _flat(
-          {double radius = 14,
+          {double radius = GlassTokens.rowRadius,
           bool on = false,
           bool pressed = false,
           bool surface = false}) =>

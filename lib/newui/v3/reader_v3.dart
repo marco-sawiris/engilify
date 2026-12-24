@@ -198,7 +198,7 @@ class V3Reader extends StatelessWidget {
   /// والمختار سماوي. [surface] بيتفعّل جوه المشغل عشان الأزرار ما تختفيش
   /// على خلفية غامقة (ماركو ٢١/١٢).
   BoxDecoration _flat(
-          {double radius = 14,
+          {double radius = GlassTokens.rowRadius,
           bool on = false,
           bool pressed = false,
           bool surface = false}) =>
