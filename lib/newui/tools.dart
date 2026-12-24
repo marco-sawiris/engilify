@@ -28,9 +28,9 @@ class NxToolsCapsule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(Nx.rCard),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+          filter: ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(

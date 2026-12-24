@@ -42,7 +42,7 @@ class NxSelectionToolbar extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(999),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+          filter: ImageFilter.blur(sigmaX: Nx.glassBlur, sigmaY: Nx.glassBlur),
           child: Material(
             type: MaterialType.transparency,
             child: Container(
