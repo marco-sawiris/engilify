@@ -2,6 +2,8 @@ import 'package:engilify/newui/v3/home_glass.dart' show HomeTokens;
 import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/glass_button.dart' show GlassButton;
 import 'package:engilify/glass_core/glass_core.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,21 +88,30 @@ void main() {
       expect(t.getSize(button).height, HomeTokens.compact);
       expect(find.byType(BackdropFilter), findsOneWidget);
 
-      Matrix4 matrix() => t
-          .widget<Transform>(
-            // الأول scale الهوفر، والتاني ميل الضغط.
-            find.descendant(of: button, matching: find.byType(Transform)).at(1),
-          )
-          .transform
-          .clone();
-      final rest = matrix().entry(1, 1);
+      final transforms =
+          find.descendant(of: button, matching: find.byType(Transform));
+      Matrix4 pressScaleMatrix() =>
+          t.widget<Transform>(transforms.at(0)).transform.clone();
+      Matrix4 pressTiltMatrix() =>
+          t.widget<Transform>(transforms.at(2)).transform.clone();
+
+      final restScale = pressScaleMatrix().entry(1, 1);
+      final restTilt = pressTiltMatrix().entry(1, 1);
       final g = await t.startGesture(t.getCenter(button));
       await t.pump(const Duration(milliseconds: 150));
       await t.pump(const Duration(milliseconds: 250));
-      expect(matrix().entry(1, 1), lessThan(rest));
+      expect(
+        pressScaleMatrix().entry(1, 1),
+        closeTo(restScale * GlassTokens.pressScale, 0.01),
+      );
+      expect(
+        pressTiltMatrix().entry(1, 1),
+        closeTo(math.cos(GlassTokens.pressTiltDeg * math.pi / 180), 0.002),
+      );
       await g.up();
       await t.pumpAndSettle();
-      expect(matrix().entry(1, 1), closeTo(rest, 0.001));
+      expect(pressScaleMatrix().entry(1, 1), closeTo(restScale, 0.001));
+      expect(pressTiltMatrix().entry(1, 1), closeTo(restTilt, 0.001));
       expect(taps, 1);
     });
 
