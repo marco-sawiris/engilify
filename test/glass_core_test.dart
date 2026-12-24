@@ -55,6 +55,37 @@ void main() {
     expect(taps, 0);
   });
 
+  testWidgets('GlassSurface uses the shared press scale', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: GlassSurface(
+            onTap: () {},
+            child: const Text('press'),
+          ),
+        ),
+      ),
+    ));
+    final surface = find.byType(GlassSurface);
+    final transform = find.descendant(
+      of: surface,
+      matching: find.byType(Transform),
+    ).first;
+    double scale() => tester
+        .widget<Transform>(transform)
+        .transform
+        .entry(0, 0);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('press')),
+    );
+    await tester.pump(GlassTokens.pressDuration);
+    expect(scale(), closeTo(GlassTokens.pressScale, 0.01));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(scale(), closeTo(1, 0.001));
+  });
+
   test('rim angle follows the reference', () {
     expect(GlassTokens.rimAngle(0, 0, true), -75);
     expect(GlassTokens.rimAngle(0, 1, true), -125); // hover

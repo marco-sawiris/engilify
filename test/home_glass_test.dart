@@ -1,5 +1,7 @@
 import 'package:engilify/newui/v3/home_glass.dart' show HomeTokens;
 import 'package:engilify/newui/v3/v3.dart';
+import 'package:engilify/newui/v3/glass_button.dart' show GlassButton;
+import 'package:engilify/glass_core/glass_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,41 @@ void main() {
   test('tokens: النص أكبر من الأيقونة', () {
     expect(HomeTokens.buttonIcon, lessThan(HomeTokens.buttonText));
     expect(HomeTokens.sectionIcon, lessThan(HomeTokens.titleText));
+  });
+
+  testWidgets('زر الرئيسية يستخدم حركة الضغط الموحدة', (t) async {
+    await t.pumpWidget(_host(
+      HomeGlass.button(
+        label: 'استمع',
+        icon: Icons.play_arrow_rounded,
+        onTap: () {},
+      ),
+    ));
+    final button = t.widget<GlassButton>(
+      find.descendant(
+        of: find.byType(HomeGlass),
+        matching: find.byType(GlassButton),
+      ),
+    );
+    expect(button.pressTiltDeg, GlassTokens.pressTiltDeg);
+    expect(button.pressScale, GlassTokens.pressScale);
+  });
+
+  testWidgets('كارت الرئيسية الكبير يحتفظ بميله الحالي', (t) async {
+    await t.pumpWidget(_host(
+      HomeGlass(
+        onTap: () {},
+        child: const SizedBox(width: 160, height: 100),
+      ),
+    ));
+    final button = t.widget<GlassButton>(
+      find.descendant(
+        of: find.byType(HomeGlass),
+        matching: find.byType(GlassButton),
+      ),
+    );
+    expect(button.pressTiltDeg, GlassTokens.homeHeroTiltDeg);
+    expect(button.pressScale, GlassTokens.homeHeroPressScale);
   });
 
   for (final width in [320.0, 360.0, 430.0]) {

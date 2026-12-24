@@ -10,7 +10,7 @@ class GlassImageButton extends StatefulWidget {
   final double borderRadius;
   final double borderWidth;
 
-  /// شدة الدوران للداخل عند الضغط بالراديان (القيمة الافتراضية صغيرة جداً ~ 5 درجات)
+  /// شدة الدوران للداخل عند الضغط بالراديان (٨ درجات من GlassTokens).
   final double pressTiltAngle;
 
   /// طبقة فوق الصورة جوه الكارت (اسم السفر وعدد الإصحاحات) — بتتحرك مع
