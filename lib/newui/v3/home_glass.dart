@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'glass_button.dart';
+import 'v3.dart';
 
 /// مقاسات الرئيسية. المسافات مضاعفات ٤، والأيقونة دايمًا أصغر من النص.
 class HomeTokens {
@@ -14,11 +15,14 @@ class HomeTokens {
 
   static const double s1 = 4, s2 = 8, s3 = 12;
 
-  static const double buttonText = 14, buttonIcon = 12;
+  // ١٣ بدل ١٤: خط أزرار كارت آية اليوم نزل درجة وبقى بولد (ماركو ٢٤/١٢).
+  static const double buttonText = 13, buttonIcon = 12;
 
   /// لون أيقونات الأزرار: نفس سماوي التطبيق (V3.cyan) — مش أبيض
   /// (ماركو ٢٣/١٢).
-  static const Color iconCyan = Color(0xFF20C7E8);
+  /// الفاتح: الأيقونات كحلي موحّد (ماركو ٢٤/١٢)، الغامق: تركواز زي ما هو.
+  static Color get iconCyan =>
+      V3.onLight ? const Color(0xFF071B3B) : const Color(0xFF20C7E8);
   static const double titleText = 15, sectionIcon = 14;
   static const double captionText = 11.5;
   static const double headerIcon = 22;
@@ -26,17 +30,25 @@ class HomeTokens {
   // كرف ٨ لكل زرار في التطبيق (ماركو ٢٣/١٢)، والكروت ٢٠ زي ما هي.
   static const double rButton = 8, rCard = 20;
 
-  static const List<Shadow> textShadow = [
-    Shadow(color: Color(0x99000000), blurRadius: 6),
-  ];
+  static List<Shadow> get textShadow => V3.onLight
+      ? const <Shadow>[]
+      : const [
+          Shadow(color: Color(0x99000000), blurRadius: 6),
+          Shadow(color: Color(0x66000000), blurRadius: 2),
+        ];
 
   static TextStyle text(double size, FontWeight weight) => TextStyle(
     fontFamily: 'Cairo',
     fontSize: size,
     fontWeight: weight,
     height: 1.35,
+    // الفاتح: نص أبيض (ماركو ٢٤/١٢) + ظل خفيف تحته عشان يبان على الصورة.
     color: Colors.white,
-    shadows: textShadow,
+    shadows: V3.onLight
+        ? const <Shadow>[
+            Shadow(color: Color(0x66000000), blurRadius: 4, offset: Offset(0, 1)),
+          ]
+        : textShadow,
   );
 }
 
@@ -122,7 +134,7 @@ class HomeGlass extends StatelessWidget {
               Text(
                 label!,
                 textAlign: TextAlign.center,
-                style: HomeTokens.text(HomeTokens.buttonText, FontWeight.w600),
+                style: HomeTokens.text(HomeTokens.buttonText, FontWeight.w700),
               ),
             ],
           ),
@@ -130,10 +142,10 @@ class HomeGlass extends StatelessWidget {
       );
     }
 
-    return GlassButton(
+    final glass = GlassButton(
       onPressed: onTap,
       fontSize: em,
-      textColor: Colors.white,
+      textColor: V3.onLight ? V3.ink : Colors.white,
       letterSpacing: 0,
       radius: radius,
       // الكروت بتظبط حشوها بنفسها؛ حشو الملف الافتراضي (1.5em) للزر
@@ -142,10 +154,16 @@ class HomeGlass extends StatelessWidget {
       minHeight: minHeight,
       blur: blur,
       glossAbove: glossAbove,
+      // كارت الرئيسية في الثيم الفاتح: تعبئة بيضا عشان النص الغامق يبان
+      // فوق صورة الهيرو الغامقة (ماركو ٢٤/١٢).
+      fillColors: V3.onLight ? V3.glassFillLight : null,
       haptic: true,
       isButton: isButton,
       semanticLabel: semanticLabel,
       child: content,
     );
+
+    // الثيم الفاتح: زجاج شفاف من غير أي سطح أبيض تحته (ماركو ٢٤/١٢).
+    return glass;
   }
 }

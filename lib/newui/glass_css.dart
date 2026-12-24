@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
+
 /// بورت حرفي لزر الزجاج في `glass-button.html` (مرجع ماركو، ١٩ ديسمبر).
 ///
 /// كل المقاسات هنا بالـ em زي الـCSS: em = حجم خط النص.
@@ -203,6 +205,8 @@ void paintCssShadow(
   double hover,
 ) {
   if (body.width <= 0 || body.height <= 0) return;
+  // الثيم الفاتح: مفيش ظل أسود تحت الزر (ماركو ٢٤/١٢).
+  if (AppState.bgById(AppState.bgId.value).light) return;
   // 0 0.25em 0.125em -0.125em rgba(0,0,0,.2)
   final drop = _rr(body.deflate(0.125 * em), null);
   canvas.drawRRect(

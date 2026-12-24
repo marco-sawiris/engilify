@@ -207,13 +207,13 @@ class V3Reader extends StatelessWidget {
         color: on
             ? V3.cyan.withValues(alpha: 0.16)
             : pressed
-                ? Colors.white.withValues(alpha: 0.12)
+                ? V3.veil(0.12)
                 : surface
-                    ? Colors.white.withValues(alpha: 0.05)
+                    ? V3.veil(0.05)
                     : Colors.transparent,
         border: (surface || on)
             ? Border.all(
-                color: on ? V3.cyan : Colors.white.withValues(alpha: 0.14),
+                color: on ? V3.cyan : V3.veil(0.14),
                 width: 1)
             : null,
       );
@@ -259,7 +259,7 @@ class V3Reader extends StatelessWidget {
             color: on
                 ? V3.cyan.withValues(alpha: 0.12)
                 : pressed
-                    ? Colors.white.withValues(alpha: 0.05)
+                    ? V3.veil(0.05)
                     : Colors.transparent,
           ),
           child: Text(isolateDigits('$n'),
@@ -323,10 +323,10 @@ class V3Reader extends StatelessWidget {
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: V3.veil(0.05),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-                color: Colors.white.withValues(alpha: 0.16), width: 1),
+                color: V3.veil(0.16), width: 1),
           ),
           child: Row(children: [
             V3Pressable(
@@ -342,7 +342,7 @@ class V3Reader extends StatelessWidget {
                   color: playing
                       ? V3.cyan.withValues(alpha: 0.12)
                       : pressed
-                          ? Colors.white.withValues(alpha: 0.05)
+                          ? V3.veil(0.05)
                           : Colors.transparent,
                 ),
                 child: Icon(
@@ -492,7 +492,7 @@ class V3Reader extends StatelessWidget {
                   right: 0,
                   child: Container(
                     color: transparentBg
-                        ? V3.ground.withValues(alpha: 0.86)
+                        ? V3.pageSolid.withValues(alpha: 0.86)
                         : V3.ground,
                     padding: EdgeInsets.only(top: V3.h(4)),
                     child: _pinnedBar(context),
@@ -514,9 +514,9 @@ class V3Reader extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            V3.ground.withValues(alpha: 0),
-                            V3.ground.withValues(alpha: 0.72),
-                            V3.ground,
+                            V3.pageSolid.withValues(alpha: 0),
+                            V3.pageSolid.withValues(alpha: 0.72),
+                            V3.pageSolid,
                           ],
                           stops: const [0.0, 0.55, 1.0],
                         ),
@@ -557,7 +557,7 @@ class V3Reader extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.62),
+      barrierColor: V3.barrier,
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -567,7 +567,7 @@ class V3Reader extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            border: Border.all(color: V3.veil(0.22)),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -602,12 +602,12 @@ class V3Reader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: pressed
                           ? V3.veil(0.82)
-                          : Colors.white.withValues(alpha: 0.05),
+                          : V3.veil(0.05),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: on
                             ? V3.cyan.withValues(alpha: 0.55)
-                            : Colors.white.withValues(alpha: 0.10),
+                            : V3.veil(0.10),
                       ),
                     ),
                     child: Row(children: [
@@ -657,10 +657,12 @@ class V3Reader extends StatelessWidget {
             padding: padding ??
                 EdgeInsets.symmetric(horizontal: V3.h(8), vertical: V3.h(5)),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              // الثيم الفاتح: البار سطح فاتح مصمت تقريبًا؛ veil الغامق كان
+              // بيسيب شريط غامق على صفحة بيضا (ماركو ٢٤/١٢).
+              color: V3.onLight ? V3.bar : V3.veil(0.06),
               borderRadius: BorderRadius.circular(V3.h(14)),
               border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+                  color: V3.onLight ? V3.line : V3.veil(0.12), width: 0.8),
             ),
             child: child,
           ),
@@ -689,7 +691,7 @@ class V3Reader extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             color: pressed
-                ? Colors.white.withValues(alpha: 0.10)
+                ? V3.veil(0.10)
                 : Colors.transparent,
           ),
           child: Row(
@@ -746,7 +748,7 @@ class V3Reader extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     color: pressed
-                        ? Colors.white.withValues(alpha: 0.10)
+                        ? V3.veil(0.10)
                         : Colors.transparent,
                   ),
                   // الأيقونة جانب النص في صف واحد: الزرار أقصر (ماركو ٢٣/١٢).
@@ -813,10 +815,10 @@ class V3Reader extends StatelessWidget {
             color: on
                 ? V3.cyan.withValues(alpha: 0.16)
                 : pressed
-                    ? Colors.white.withValues(alpha: 0.13)
-                    : Colors.white.withValues(alpha: 0.07),
+                    ? V3.veil(0.13)
+                    : V3.veil(0.07),
             border: Border.all(
-                color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+                color: on ? V3.cyan : V3.veil(0.18),
                 width: 1),
           ),
           child: Icon(icon, size: V3.h(24), color: V3.cyan),
@@ -875,7 +877,7 @@ class V3Reader extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: pressed
-              ? Colors.white.withValues(alpha: 0.10)
+              ? V3.veil(0.10)
               : Colors.transparent,
         ),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -919,7 +921,7 @@ class V3Reader extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.62),
+      barrierColor: V3.barrier,
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -929,7 +931,7 @@ class V3Reader extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            border: Border.all(color: V3.veil(0.22)),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -967,12 +969,12 @@ class V3Reader extends StatelessWidget {
                               color: n == chapter
                                   ? V3.cyan.withValues(alpha: 0.16)
                                   : pressed
-                                      ? Colors.white.withValues(alpha: 0.12)
-                                      : Colors.white.withValues(alpha: 0.05),
+                                      ? V3.veil(0.12)
+                                      : V3.veil(0.05),
                               border: Border.all(
                                 color: n == chapter
                                     ? V3.cyan.withValues(alpha: 0.55)
-                                    : Colors.white.withValues(alpha: 0.10),
+                                    : V3.veil(0.10),
                               ),
                             ),
                             child: Text(isolateDigits('$n'),
@@ -1140,7 +1142,7 @@ class V3Reader extends StatelessWidget {
                 // لون الكارت بعد ما يتركّب على أرضية الشاشة (ستارة معتمة
                 // بتخفي السطر المقطوع تمامًا، وبنفس لون الكارت فمفيش شريط).
                 maskColor: Color.alphaBlend(
-                    Colors.white.withValues(alpha: 0.055), V3.ground),
+                    V3.veil(0.055), V3.pageSolid),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 320),
                   switchInCurve: Curves.easeOutCubic,
@@ -1341,7 +1343,7 @@ class _AutoCenterListState extends State<_AutoCenterList> {
 Widget _thinSep({double height = 18}) => Container(
     width: 0.8,
     height: V3.h(height),
-    color: Colors.white.withValues(alpha: 0.16));
+    color: V3.veil(0.16));
 
 /// شريط أرقام الأصحاحات: نافذة ٨ أرقام بس، وسهم يمين وسهم شمال للتنقل
 /// السريع بين النوافذ. الأسهم بتزحزح النافذة بس — الأصحاح مايتغيّرش غير لما

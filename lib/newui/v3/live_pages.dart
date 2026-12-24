@@ -536,8 +536,8 @@ class _V3ReadingsPageState extends State<V3ReadingsPage> {
       // التاريخ الميلادي بس — القبطي في العنوان فوق، ومفيش تكرار.
       sub: '${now.day} ${_months[now.month - 1]}',
       tab: _tab,
-      saintTitle: syn.isEmpty ? 'لا يوجد سنكسار لهذا اليوم' : syn.first.$1,
-      saintText: syn.isEmpty ? '' : syn.first.$2,
+      // كل مدخلات اليوم، مش الأول بس (ماركو ٢٤/١٢).
+      saints: syn.isEmpty ? const [('لا يوجد سنكسار لهذا اليوم', '')] : syn,
       readings: rows,
       onBack: () => Navigator.maybePop(context),
       onTab: (i) => setState(() => _tab = i),

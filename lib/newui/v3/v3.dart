@@ -36,6 +36,7 @@ class HomeGlass extends StatelessWidget {
     this.sheen = 0,
     this.pressGlow = 0,
     this.shinePeak = kV3GlassShine,
+    this.iconColor,
   });
 
   const HomeGlass.button({
@@ -45,6 +46,7 @@ class HomeGlass extends StatelessWidget {
     this.onTap,
     this.minHeight = HomeTokens.compact,
     this.blur = true,
+    this.iconColor,
   })  : child = null,
         radius = HomeTokens.rButton,
         glossAbove = false,
@@ -64,6 +66,10 @@ class HomeGlass extends StatelessWidget {
   final String? label;
   final IconData? icon;
   final VoidCallback? onTap;
+
+  /// لون أيقونة الزر. null = لون أيقونات الرئيسية الافتراضي. ماركو ٢٤/١٢:
+  /// أيقونات «استمع/شارك الآية/حفظ» في الفاتح بقت لبني فاتح #20C7E8.
+  final Color? iconColor;
   final double radius;
   final EdgeInsetsGeometry? padding;
   final double minHeight;
@@ -93,11 +99,13 @@ class HomeGlass extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: HomeTokens.buttonIcon, color: HomeTokens.iconCyan),
+            Icon(icon,
+                size: HomeTokens.buttonIcon,
+                color: iconColor ?? HomeTokens.iconCyan),
             const SizedBox(width: HomeTokens.s1),
             Text(label!,
                 textAlign: TextAlign.center,
-                style: HomeTokens.text(HomeTokens.buttonText, FontWeight.w600)),
+                style: HomeTokens.text(HomeTokens.buttonText, FontWeight.w700)),
           ]),
         ),
       );
@@ -112,7 +120,9 @@ class HomeGlass extends StatelessWidget {
       glossAbove: glossAbove,
       interactive: isButton || onTap != null,
       semanticLabel: semanticLabel,
-      fillColors: fillColors,
+      // الفاتح: تعبئة زجاج خفيفة (مش لبن أبيض) — النص الغامق يفضل مقروء
+      // على صورة الهيرو (ماركو ٢٤/١٢: «خف الابيض ده للنص»).
+      fillColors: fillColors ?? (V3.onLight ? V3.glassFillLight : null),
       rimAlpha: rimAlpha,
       sheen: sheen,
       pressGlow: pressGlow,
@@ -206,7 +216,7 @@ Widget v3GlassButton({
     GlassButton(
       onPressed: onTap,
       fontSize: em,
-      textColor: V3.ink,
+      textColor: Colors.white,
       letterSpacing: 0,
       radius: radius,
       padding: padding ?? EdgeInsets.zero,
@@ -366,6 +376,10 @@ class V3 {
 
   static const ground = Color(0xFF040A17);
 
+  /// أرضية الصفحة المصمتة (اللي بتغطي الخلفية ورا البارات والتلاشي):
+  /// غامق زي ما هو، وفي الثيم الفاتح بيضا (ماركو ٢٤/١٢).
+  static Color get pageSolid => _onLight ? const Color(0xFFF7F8FA) : ground;
+
   /// أرضية الشاشة: لو المستخدم مختار خلفية، بتبقى شفافة عشان الخلفية تبان
   /// من ورا كل الشاشات (قرار ماركو ١٨/١٢: الخلفية على التطبيق كله).
   // شفاف دايمًا: الصورة اللي ورا التطبيق هي الخلفية (ماركو ١٩/١٢).
@@ -374,9 +388,71 @@ class V3 {
   static const cardBottom = Color(0xFF081428);
   static const cardLine = Color(0xFF17395F);
   static const chip = Color(0xFF12233F);
-  static const cyan = Color(0xFF20C7E8);
+  /// السماوي في الثيم الغامق — زي ما هو بالحرف.
+  static const cyanDark = Color(0xFF20C7E8);
+
+  /// أكسنت الثيم الفاتح = كحلي #071B3B (ماركو ٢٤/١٢: «أي لبني أو تركواز في
+  /// أيقونة أو أكسنت يتحوّل كحلي»). الغامق بيفضل #20C7E8 بالحرف.
+  static const cyanLight = Color(0xFF071B3B);
+
+  /// اللون السماوي بتاع الشاشة الحالية.
+  static Color get cyan => _onLight ? cyanLight : cyanDark;
 
   static const cyanDeep = Color(0xFF123FCE);
+
+  // --- توكِنز الثيم (ماركو ٢٤/١٢: «الثيم الفاتح محتاج هيكلة شاملة») ---
+  // الغامق بيرجع نفس القيم القديمة بالحرف، فالغامق ما بيتغيّرش ولا بكسل.
+  static bool get onLight => _onLight;
+
+  /// سطح الكارت.
+  static Color get surface =>
+      _onLight ? const Color(0xFFFFFFFF) : V3.veil(0.055);
+
+  /// سطح الكارت وقت الضغط.
+  static Color get surfacePressed =>
+      _onLight ? const Color(0xFFE9EDF2) : V3.veil(0.09);
+
+  /// سطح الشيت (التفسير/الخط/الخلفية): مصمت في الفاتح عشان النص يبان.
+  static Color get sheet => _onLight
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFF07080A).withValues(alpha: 0.96);
+
+  /// سطح البار (أدوات القارئ، شريط التنقل): فاتح شبه مصمت في الفاتح.
+  static Color get bar => _onLight
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.94)
+      : const Color(0xFF07080A).withValues(alpha: 0.42);
+
+  /// ستارة الشيت: سودا في الغامق، بيضا في الفاتح عشان الصفحة اللي ورا
+  /// الشيت تفضل فاتحة (ماركو ٢٤/١٢).
+  static Color get barrier => _onLight
+      ? Colors.black.withValues(alpha: 0.18)
+      : Colors.black.withValues(alpha: 0.62);
+
+  /// زجاج الثيم الفاتح: شفاف حقيقي — ٢٨٪ → ٣٧٪ أبيض بس، والباقي بلور
+  /// (ماركو ٢٤/١٢: «خلي الزر شفاف، خف الأبيض اللي تحت الزرارير»).
+  static const List<Color> glassFillLight = <Color>[
+    Color(0x00FFFFFF),
+    Color(0x00FFFFFF),
+    Color(0x00FFFFFF),
+  ];
+
+  /// لوحات الزجاج في الفاتح: نفس الشفافية تقريباً، بس لمحة أبيض ٨٪ عشان
+  /// اللوحة تبان على الخلفية من غير ما تبقى لبن (ماركو ٢٤/١٢).
+  static const List<Color> glassPanelLight = <Color>[
+    Color(0x14FFFFFF),
+    Color(0x1FFFFFFF),
+    Color(0x14FFFFFF),
+  ];
+
+  /// حدود العناصر.
+  static Color get line => _onLight
+      ? Colors.black.withValues(alpha: 0.12)
+      : V3.veil(0.15);
+
+  /// الفواصل بين الصفوف.
+  static Color get divider => _onLight
+      ? Colors.black.withValues(alpha: 0.08)
+      : V3.veil(0.07);
   /// النص: أبيض على الخلفيات الغامقة، غامق على الثيم الفاتح (ماركو ١٩/١٢).
   /// الأبيض الصريح كان قاسي على العين (ماركو ٢٣/١٢: «الأبيض قوي أوي على
   /// العين هديه للنص»): أبيض مايل للرمادي الهادي، بدرجات متتابعة عشان
@@ -438,7 +514,7 @@ class V3 {
 class V3Cross extends StatelessWidget {
   final double size;
   final Color color;
-  const V3Cross({super.key, this.size = 22, this.color = V3.cyan});
+  V3Cross({super.key, this.size = 22, Color? color}) : color = color ?? V3.cyan;
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size(size, size),
@@ -617,7 +693,7 @@ class V3Chip extends StatelessWidget {
         interactive: false,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (audio) ...[
-            const Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
+            Icon(Icons.graphic_eq_rounded, size: 12, color: V3.cyan),
             const SizedBox(width: 4),
           ],
           Text(text, style: V3.ui(10.5, FontWeight.w600, V3.cyan)),
@@ -746,7 +822,15 @@ class V3GlassPanel extends StatelessWidget {
         radius: radius,
         padding: padding ?? EdgeInsets.zero,
         interactive: false,
-        child: child,
+        // القص على البار نفسه: أي إضاءة/هالة جوه البار ما تطلعش بره الحافة
+        // المستديرة (ماركو ٢٤/١٢: «اللون خارج من برة»).
+        // الثيم الفاتح: سطح فاتح حقيقي للكارت (الكروت بتقع على صورة الهيرو
+        // الغامقة، فالتعبئة البيضا هي اللي بتخلي النص الغامق يتقري).
+        fillColors: V3.onLight ? V3.glassPanelLight : null,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: child,
+        ),
       );
 }
 
@@ -1052,14 +1136,12 @@ class V3Claude extends StatelessWidget {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
       color: on
-          ? V3.cyan.withValues(alpha: 0.12)
+          ? V3.cyan.withValues(alpha: V3.onLight ? 0.14 : 0.12)
           : pressed
-              ? Colors.white.withValues(alpha: 0.09)
-              : Colors.white.withValues(alpha: 0.055),
+              ? V3.surfacePressed
+              : V3.surface,
       border: Border.all(
-        color: on
-            ? V3.cyan.withValues(alpha: 0.85)
-            : Colors.white.withValues(alpha: 0.15),
+        color: on ? V3.cyan.withValues(alpha: 0.85) : V3.line,
         width: on ? 1.3 : 1,
       ),
     );
@@ -1120,11 +1202,11 @@ class V3Claude extends StatelessWidget {
         color: on
             ? V3.cyan.withValues(alpha: 0.10)
             : pressed
-                ? Colors.white.withValues(alpha: 0.05)
+                ? V3.veil(0.05)
                 : Colors.transparent,
         border: Border(
           bottom: BorderSide(
-              color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+              color: V3.veil(0.07), width: 0.8),
         ),
       );
 
@@ -1188,7 +1270,7 @@ class V3Claude extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,
                       style: V3.ui(fontSize, FontWeight.w600, fg).copyWith(
-                          shadows: pressed
+                          shadows: pressed && !V3.onLight
                               ? const [
                                   Shadow(
                                       color: Color(0x66000000),
@@ -1397,12 +1479,16 @@ class V3Nav extends StatelessWidget {
   /// الصفحة الكامل، وإلا يبقى فيه بارين تحت بعض (ماركو ٢١/١٢).
   final bool showMini;
   final bool home;
+  /// أيقونات البار السفلي بلبني فاتح #20C7E8 في الفاتح — للرئيسية بس
+  /// (ماركو ٢٤/١٢). باقي الشاشات بتفضل كحلي #071B3B.
+  final bool brightIcons;
   const V3Nav({
     super.key,
     this.active = 0,
     this.onPick,
     this.showMini = true,
     this.home = false,
+    this.brightIcons = false,
   });
 
   // الأجبية كتاب صلوات مش كاس (ماركو ١٩/١٢): null = أيقونة الكتاب والصليب.
@@ -1413,7 +1499,9 @@ class V3Nav extends StatelessWidget {
     (Icons.auto_stories_rounded, 'القراءات'),
     // المنجلية جنب القراءات (ماركو ٢٣/١٢).
     (Icons.library_books_rounded, 'المنجلية'),
-    (Icons.more_horiz_rounded, 'المزيد'),
+    // آخر تاب بقى «الإعدادات» (ماركو ٢٤/١٢) — الاسم بس، والصفوف زي ما هي.
+    // ترس بدل الثلاث نقط (ماركو ٢٤/١٢) — في الفاتح والغامق.
+    (Icons.settings_rounded, 'الإعدادات'),
   ];
 
   @override
@@ -1425,6 +1513,12 @@ class V3Nav extends StatelessWidget {
     // يفتح، وviewPadding بتفضل ثابتة. مفيش أي رقم ثابت هنا (ماركو ٢٠/١٢:
     // أسماء التابات كانت بتتقص تحت شريط التنقل).
     final navInset = MediaQuery.viewPaddingOf(context).bottom;
+    // ماركو ٢٤/١٢: أيقونات البار السفلي في الرئيسية لبني فاتح في الفاتح.
+    final iconAccent =
+        (brightIcons && V3.onLight) ? const Color(0xFF20C7E8) : null;
+    // ماركو ٢٤/١٢: أسماء التابات والشرطة الصغيرة فوق التاب المختار في
+    // الرئيسية بقت أبيض (الأيقونات بس هي اللي لبني فاتح).
+    final homeLight = brightIcons && V3.onLight;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       // المشغل الصغير فوق شريط التنقل: بيبان لوحده لما يكون فيه صوت شغال.
       if (showMini) V3MiniPlayer(home: home),
@@ -1502,7 +1596,7 @@ class V3Nav extends StatelessWidget {
                     width: 18,
                     height: 2.5,
                     decoration: BoxDecoration(
-                      color: V3.cyan,
+                      color: homeLight ? Colors.white : V3.cyan,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1523,7 +1617,8 @@ class V3Nav extends StatelessWidget {
                 Container(
                   width: 0.8,
                   height: V3.h(34),
-                  color: Colors.white.withValues(alpha: 0.16),
+                  // ماركو ٢٤/١٢: الفاصل بين التابات في الرئيسية الفاتحة أبيض.
+                  color: homeLight ? Colors.white : V3.veil(0.16),
                 ),
               Expanded(
                 child: GlassSurface(
@@ -1552,10 +1647,16 @@ class V3Nav extends StatelessWidget {
                       // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
                       if (_items[i].$1 == null)
                         V3PrayerBook(
-                            size: 21, color: i == active ? V3.cyan : V3.ink)
+                            size: 21,
+                            color: iconAccent ??
+                                (V3.onLight
+                                    ? const Color(0xFF071B3B)
+                                    : (i == active ? V3.cyan : V3.ink)))
                       else
                         Icon(_items[i].$1!,
-                            size: 21, color: i == active ? V3.cyan : V3.ink),
+                            size: 21,
+                            color: iconAccent ??
+                                (i == active ? V3.cyan : V3.ink)),
                       const SizedBox(height: 3),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -1567,7 +1668,9 @@ class V3Nav extends StatelessWidget {
                               style: V3.ui(
                                   8.5,
                                   i == active ? FontWeight.w700 : FontWeight.w500,
-                                  i == active ? V3.cyan : V3.ink)),
+                                  homeLight
+                                      ? Colors.white
+                                      : (i == active ? V3.cyan : V3.ink))),
                         ),
                       ),
                     ],
@@ -1642,7 +1745,7 @@ class V3PillHead extends StatelessWidget {
             if (inline && sub != null) ...[
               const SizedBox(width: 6),
               if (sound) ...[
-                const Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
+                Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
                 const SizedBox(width: 4),
               ],
               Flexible(
@@ -1661,7 +1764,7 @@ class V3PillHead extends StatelessWidget {
             const SizedBox(height: 2),
             Row(mainAxisSize: MainAxisSize.min, children: [
               if (sound) ...[
-                const Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
+                Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
                 const SizedBox(width: 4),
               ],
               Text(sub!,
@@ -1796,7 +1899,9 @@ class V3HomeTopBar extends StatelessWidget {
           onTap: onTap,
           child: SizedBox.square(
             dimension: 32,
-            child: Icon(icon, size: 20, color: V3.cyan),
+            child: Icon(icon,
+                size: 20,
+                color: V3.onLight ? Colors.white : V3.cyan),
           ),
         ),
       );
@@ -1813,7 +1918,8 @@ class V3HomeTopBar extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             kAppName,
-            style: V3.ui(26, FontWeight.w800, V3.ink, h: 1.5)
+            style: V3.ui(26, FontWeight.w800,
+                V3.onLight ? Colors.white : V3.ink, h: 1.5)
                 .copyWith(fontSize: 18),
           ),
         ),
@@ -1822,7 +1928,9 @@ class V3HomeTopBar extends StatelessWidget {
             isolateDigits(datePill),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: V3.ui(13, FontWeight.w600, V3.ink).copyWith(fontSize: 10.5),
+            style: V3.ui(13, FontWeight.w600,
+                    V3.onLight ? Colors.white : V3.ink)
+                .copyWith(fontSize: 10.5),
           ),
         ),
         Align(
@@ -1909,7 +2017,8 @@ class V3Home extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF071B3B),
+        backgroundColor:
+            V3.onLight ? const Color(0xFFF5F6F8) : const Color(0xFF071B3B),
         // الخلفية بتمتد ورا شريط التنقل، والبار السفلي في مكانه بالظبط
         // (SafeArea تحت لسه شايلة مسافة الشريط) — ماركو ٢٠/١٢.
         extendBody: true,
@@ -1932,19 +2041,32 @@ class V3Home extends StatelessWidget {
             right: 0,
             bottom: 0,
             height: h * 0.64,
-            child: const IgnorePointer(
+            child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [
-                      Color(0x85071B3B),
-                      Color(0x5C071B3B),
-                      Color(0x29071B3B),
-                      Color(0x00071B3B),
-                    ],
-                    stops: [0.0, 0.30, 0.62, 1.0],
+                    // الثيم الفاتح: التغميق الكحلي بيتحوّل لبياض، وإلا الشاشة
+                    // تفضل غامقة مهما اتغيّرت التوكِنز (ماركو ٢٤/١٢).
+                    colors: V3.onLight
+                        ? const [
+                            // رمادي غامق مش أبيض فوق صورة الهوم في الفاتح
+                            // (ماركو ٢٤/١٢: «التدرج اللوني اللي فوق الصورة
+                            // خليه رمادي»). الرمادي الفاتح #C4C9D0 كان لسه
+                            // بيتقري أبيض على الصورة، فبقى #6F7680.
+                            Color(0xB06F7680),
+                            Color(0x8A6F7680),
+                            Color(0x426F7680),
+                            Color(0x006F7680),
+                          ]
+                        : const [
+                            Color(0x85071B3B),
+                            Color(0x5C071B3B),
+                            Color(0x29071B3B),
+                            Color(0x00071B3B),
+                          ],
+                    stops: const [0.0, 0.30, 0.62, 1.0],
                   ),
                 ),
               ),
@@ -1983,9 +2105,19 @@ class V3Home extends StatelessWidget {
                           Row(children: [
                             // مفيش شارة «مسموع» على الكارت (ماركو ٢٠/١٢).
                             const Spacer(),
-                            const Icon(Icons.wb_sunny_rounded, size: 14, color: V3.cyan),
+                            Icon(Icons.wb_sunny_rounded,
+                                size: 14,
+                                color: V3.onLight
+                                    ? const Color(0xFF20C7E8)
+                                    : V3.cyan),
                             const SizedBox(width: 5),
-                            Text('آية اليوم', style: V3.ui(14, FontWeight.w700, V3.ink)),
+                            Text('آية اليوم',
+                                style: V3.ui(
+                                    14,
+                                    FontWeight.w700,
+                                    V3.onLight
+                                        ? const Color(0xFF20C7E8)
+                                        : V3.ink)),
                           ]),
                           const SizedBox(height: 4),
                           // الآية والشاهد على سطر واحد: الشاهد مكمّل في آخر
@@ -1995,7 +2127,9 @@ class V3Home extends StatelessWidget {
                               TextSpan(
                                   text: verse,
                                   style: V3.scripture.copyWith(
-                                      fontSize: 15.5, height: 1.52)),
+                                      fontSize: 15.5,
+                                      height: 1.52,
+                                      color: V3.onLight ? Colors.white : null)),
                               TextSpan(
                                   text: '  ' +
                                       isolateDigits(verseRef)
@@ -2004,7 +2138,9 @@ class V3Home extends StatelessWidget {
                                       .copyWith(
                                           fontSize: 11,
                                           height: 1.52,
-                                          color: V3.ink.withValues(alpha: 0.55))),
+                                          color: V3.onLight
+                                              ? Colors.white70
+                                              : V3.ink.withValues(alpha: 0.55))),
                             ]),
                             textAlign: TextAlign.center,
                             textDirection: TextDirection.rtl,
@@ -2022,6 +2158,8 @@ class V3Home extends StatelessWidget {
                           child: HomeGlass.button(
                             label: 'استمع',
                             icon: Icons.play_arrow_rounded,
+                            iconColor:
+                                V3.onLight ? const Color(0xFF20C7E8) : null,
                             // أقصر من «حفظ» (ماركو ٢٣/١٢): ٤٠ بدل ٤٤.
                             minHeight: 40,
                             onTap: onListenVerse,
@@ -2032,6 +2170,8 @@ class V3Home extends StatelessWidget {
                           child: HomeGlass.button(
                             label: 'شارك الآية',
                             icon: Icons.ios_share_rounded,
+                            iconColor:
+                                V3.onLight ? const Color(0xFF20C7E8) : null,
                             minHeight: 40,
                             onTap: onShareVerse,
                           ),
@@ -2040,6 +2180,8 @@ class V3Home extends StatelessWidget {
                         Expanded(
                           child: HomeGlass.button(
                             label: verseSaved ? 'محفوظة' : 'حفظ',
+                            iconColor:
+                                V3.onLight ? const Color(0xFF20C7E8) : null,
                             icon: verseSaved
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_border_rounded,
@@ -2049,11 +2191,10 @@ class V3Home extends StatelessWidget {
                       ]),
                     ),
                     const SizedBox(height: _kHomeGap),
-                    V3Enter(
-                        index: 2,
-                        child: Text('أقسام التطبيق الرئيسية',
-                            style: V3.ui(15, FontWeight.w700, V3.ink)
-                                .copyWith(shadows: _kTxtShadow))),
+                    // عنوان «أقسام التطبيق الرئيسية» اتشال (ماركو ٢٤/١٢)،
+                    // والفراغ اللي كان واخده فضل زي ما هو عشان التخطيط
+                    // ما يتلخبطش: ١٥ × kScale(0.80) × height 1.35 = 16.2.
+                    const SizedBox(height: 16.2),
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 3,
@@ -2102,7 +2243,7 @@ class V3Home extends StatelessWidget {
                         child: Row(children: [
                             // الكارت نفسه هو الزرار، فمفيش زرار تاني جواه
                             // (ماركو ٢٣/١٢: «مفيش زرار جوه زرار») — الأيقونة بس.
-                            const SizedBox.square(
+                            SizedBox.square(
                               dimension: HomeTokens.touch,
                               child: Icon(Icons.play_arrow_rounded,
                                   size: HomeTokens.sectionIcon,
@@ -2124,7 +2265,7 @@ class V3Home extends StatelessWidget {
                                         minHeight: 4,
                                         backgroundColor: V3.veil(0.18),
                                         valueColor:
-                                            const AlwaysStoppedAnimation(V3.cyan),
+                                            AlwaysStoppedAnimation(V3.cyan),
                                       ),
                                     ),
                                     // سطر «الأصحاح ٨ من ٢١» اتشال: بقى جوه
@@ -2167,7 +2308,11 @@ class V3Home extends StatelessWidget {
                   ),
                 ]),
               ),
-              V3Nav(active: navActive, onPick: onNav, home: true),
+              V3Nav(
+                  active: navActive,
+                  onPick: onNav,
+                  home: true,
+                  brightIcons: true),
             ]),
           ),
         ]),
@@ -2272,7 +2417,7 @@ class V3BareIcon extends StatelessWidget {
 class V3PrayerBook extends StatelessWidget {
   final double size;
   final Color color;
-  const V3PrayerBook({super.key, this.size = 24, this.color = V3.cyan});
+  V3PrayerBook({super.key, this.size = 24, Color? color}) : color = color ?? V3.cyan;
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size.square(size),
@@ -2312,9 +2457,15 @@ class _SectionCard extends StatelessWidget {
   final bool pressed;
   const _SectionCard(this.s, {this.wide = false, this.pressed = false});
 
+  // ماركو ٢٤/١٢: أيقونات كروت أقسام الرئيسية لبني فاتح #20C7E8 في الفاتح
+  // (كانت كحلي)، والغامق زي ما هو.
   Widget _glyph(double size) => s.$1 == null
-      ? V3PrayerBook(size: size, color: V3.cyan)
-      : Icon(s.$1!, size: size, color: V3.cyan);
+      ? V3PrayerBook(
+          size: size,
+          color: V3.onLight ? const Color(0xFF20C7E8) : V3.cyan)
+      : Icon(s.$1!,
+          size: size,
+          color: V3.onLight ? const Color(0xFF20C7E8) : V3.cyan);
 
   @override
   Widget build(BuildContext context) {
@@ -2445,6 +2596,14 @@ class V3Switch extends StatelessWidget {
         width: V3.h(46),
         height: V3.h(26),
         padding: const EdgeInsets.all(3),
+        // الفاتح: مسار السويتش لازم يبان — أبيض على أبيض كان بيدوب
+        // (ماركو ٢٤/١٢). الغامق زي ما هو من غير مسار.
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(13),
+          color: V3.onLight
+              ? (on ? V3.cyan : const Color(0xFFD3D8DF))
+              : (on ? V3.cyan.withValues(alpha: 0.45) : V3.veil(0.12)),
+        ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
@@ -2453,7 +2612,7 @@ class V3Switch extends StatelessWidget {
             width: V3.h(20),
             height: V3.h(20),
             decoration: BoxDecoration(
-              color: on ? Colors.white : V3.veil(0.75),
+              color: on || V3.onLight ? Colors.white : V3.veil(0.75),
               shape: BoxShape.circle,
             ),
           ),
@@ -2464,10 +2623,13 @@ class V3Switch extends StatelessWidget {
 }
 
 /// ظل خفيف للنص الأبيض اللي بيقع على الصورة مش جوه زجاج.
-const List<Shadow> _kTxtShadow = [
-  Shadow(color: Color(0x99000000), blurRadius: 6),
-  Shadow(color: Color(0x66000000), blurRadius: 2),
-];
+/// في الثيم الفاتح مفيش ظل أسود تحت النص الغامق (ماركو ٢٤/١٢).
+List<Shadow> get _kTxtShadow => V3.onLight
+    ? const <Shadow>[]
+    : const [
+        Shadow(color: Color(0x99000000), blurRadius: 6),
+        Shadow(color: Color(0x66000000), blurRadius: 2),
+      ];
 
 /// زجاج صافي: بلور حقيقي + تدرّج أبيض خفيف + حافة رقيقة. مفيش أي تعبئة
 /// كحلية أو سودا تحت الكارت (ماركو ١٩/١٢: «البلور يبان»).
@@ -2491,7 +2653,7 @@ class _PureGlass extends StatelessWidget {
     return V3GlassPanel(
       radius: radius,
       child: DefaultTextStyle.merge(
-        style: const TextStyle(shadows: _kTxtShadow),
+        style: TextStyle(shadows: _kTxtShadow),
         child: height == null ? child : SizedBox(height: height, child: child),
       ),
     );
@@ -2527,12 +2689,10 @@ class V3ListRow extends StatelessWidget {
         color: selected
             ? V3.cyan.withValues(alpha: 0.10)
             : pressed
-                ? Colors.white.withValues(alpha: 0.05)
+                ? V3.surfacePressed
                 : Colors.transparent,
         border: showDivider
-            ? Border(
-                bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.07), width: 0.8))
+            ? Border(bottom: BorderSide(color: V3.divider, width: 0.8))
             : null,
       ),
       child: child,
@@ -2611,7 +2771,7 @@ class V3MultiplyGlass extends StatelessWidget {
               borderRadius: r,
               border: border ??
                   Border.all(
-                      color: Colors.white.withValues(alpha: 0.16), width: 1),
+                      color: V3.veil(0.16), width: 1),
             ),
             child: child,
           ),
@@ -2631,25 +2791,29 @@ class V3InkRow extends StatelessWidget {
     required bool on,
     required VoidCallback onTap,
     Widget? child,
+    bool disabled = false,
   }) =>
       V3Pressable(
         glass: false,
         radius: 8,
-        onTap: onTap,
+        onTap: disabled ? null : onTap,
         builder: (pressed) => Container(
-          width: 30,
-          height: V3.h(30),
+          // ٢٤: التسعة ألوان بيقعدوا في سطر واحد في الشيت (ماركو ٢٤/١٢).
+          width: 23,
+          height: V3.h(23),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
-            color: color,
+            // المقفول (الأبيض/الرمادي الفاتح في الفاتح) لونه بيهتّ، والحد
+            // بيفضل باين عشان يبان إنه موجود بس مش متاح.
+            color: disabled ? color.withValues(alpha: 0.35) : color,
             border: Border.all(
-              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+              color: on ? V3.cyan : V3.veil(0.18),
               width: on ? 2 : 1,
             ),
           ),
           child: on && child == null
-              ? const Icon(Icons.check_rounded, size: 16, color: V3.cyan)
+              ? Icon(Icons.check_rounded, size: 16, color: V3.cyan)
               : child,
         ),
       );
@@ -2669,47 +2833,60 @@ class V3InkRow extends StatelessWidget {
             // Wrap مش Row: السبعة + «بدون تظليل» أوسع من الشيت، والـWrap
             // بينزلهم سطر تاني بدل ما يتقصّوا (ماركو ٢٢/١٢).
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 3,
+              runSpacing: 5,
               alignment: WrapAlignment.end,
               children: [
                 for (final ink in AppState.verseInks)
                   _sq(
                     color: Color(ink.$2),
                     on: AppState.verseColor.value == ink.$2,
+                    disabled: AppState.inkDisabledAsText(ink.$2),
                     onTap: () => AppState.setVerseColor(ink.$2),
                   ),
               ],
             ),
             const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text('لون التظليل',
+            // سويتش التظليل بدل مربع «بدون تظليل» (ماركو ٢٤/١٢): مقفول =
+            // مفيش تظليل وصف الألوان يبان باهت ومش بيتاخد، مفتوح = الألوان
+            // تحت متاحة للاختيار.
+            Row(children: [
+              Text('لون التظليل',
                   style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
-            ),
+              const Spacer(),
+              Text(
+                  AppState.syncColor.value == null ? 'مقفول' : 'مفعّل',
+                  style: V3.ui(11, FontWeight.w600,
+                      AppState.syncColor.value == null
+                          ? V3.ink3
+                          : V3.cyan)),
+              const SizedBox(width: 8),
+              V3Switch(
+                on: AppState.syncColor.value != null,
+                onTap: () =>
+                    AppState.setShadingOn(AppState.syncColor.value == null),
+              ),
+            ]),
             const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.end,
-              children: [
-                for (final ink in AppState.verseInks)
-                  _sq(
-                    color: Color(ink.$2),
-                    on: AppState.syncColor.value == ink.$2,
-                    onTap: () => AppState.setSyncColor(ink.$2),
-                  ),
-                _sq(
-                  color: Colors.white.withValues(alpha: 0.06),
-                  on: AppState.syncColor.value == null,
-                  onTap: () => AppState.setSyncColor(null),
-                  child: Icon(Icons.not_interested_rounded,
-                      size: 15,
-                      color: AppState.syncColor.value == null
-                          ? V3.cyan
-                          : V3.ink3),
+            Opacity(
+              // باهت ومش بيتاخد وهو مقفول.
+              opacity: AppState.syncColor.value == null ? 0.35 : 1,
+              child: IgnorePointer(
+                ignoring: AppState.syncColor.value == null,
+                child: Wrap(
+                  spacing: 3,
+                  runSpacing: 5,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    for (final ink in AppState.verseInks)
+                      _sq(
+                        color: Color(ink.$2),
+                        on: AppState.syncColor.value == ink.$2,
+                        onTap: () => AppState.setSyncColor(ink.$2),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ],
         ),

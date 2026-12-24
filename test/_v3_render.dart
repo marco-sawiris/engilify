@@ -228,8 +228,7 @@ void main() {
       screen = V3Readings(
         title: d == null ? 'القراءات اليومية' : 'القراءات اليومية — ${d.coptic.split(' ').take(2).join(' ')}',
         sub: d == null ? '' : '16 ديسمبر · قبطي: ${d.coptic}',
-        saintTitle: syn.isEmpty ? 'لا يوجد سنكسار لهذا اليوم' : syn.first.$1,
-        saintText: syn.isEmpty ? '' : syn.first.$2,
+        saints: syn.isEmpty ? const [('لا يوجد سنكسار لهذا اليوم', '')] : syn,
         readings: rows,
       );
     });

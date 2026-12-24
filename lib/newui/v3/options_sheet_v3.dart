@@ -105,7 +105,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
         border: Border.all(
           color: on
               ? V3.cyan.withValues(alpha: 0.9)
-              : Colors.white.withValues(alpha: 0.10),
+              : V3.veil(0.10),
           width: on ? 1.4 : 1,
         ),
       );
@@ -143,7 +143,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                 // (ماركو ٢١/١٢).
                 color: const Color(0xFF07080A).withValues(alpha: 0.985),
                 borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                border: Border.all(color: V3.veil(0.22)),
               ),
               // لو الشاشة أقصر من اللوحة، بتسكرول بدل ما تفيض.
               child: ConstrainedBox(
@@ -162,7 +162,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: V3.veil(0.25),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -192,9 +192,9 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: V3.veil(0.04),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: V3.veil(0.08),
                           width: 0.8),
                     ),
                     child: Text(
@@ -453,14 +453,14 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
+      barrierColor: V3.barrier,
       builder: (_) => Container(
         margin: const EdgeInsets.fromLTRB(12, 12, 12, 24),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFF07080A),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          border: Border.all(color: V3.veil(0.22)),
         ),
         child: Directionality(
           textDirection: TextDirection.rtl,

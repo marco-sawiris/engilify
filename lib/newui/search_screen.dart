@@ -100,7 +100,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                             color: V3.cyan.withValues(alpha: 0.85), width: 1.2))
                     : V3Claude.shell(radius: 16),
                 child: Row(children: [
-                  const Icon(Icons.search_rounded, size: 20, color: V3.cyan),
+                  Icon(Icons.search_rounded, size: 20, color: V3.cyan),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
@@ -129,7 +129,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                     ),
                   ),
                   if (_searching)
-                    const SizedBox(
+                    SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: V3.cyan)),

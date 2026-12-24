@@ -154,12 +154,12 @@ class _V3SearchPageState extends State<V3SearchPage> {
                       border: Border.all(
                         color: _focused
                             ? V3.cyan.withValues(alpha: 0.85)
-                            : Colors.white.withValues(alpha: 0.10),
+                            : V3.veil(0.10),
                         width: _focused ? 1.2 : 0.8,
                       ),
                     ),
                     child: Row(children: [
-                      const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
+                      Icon(Icons.search_rounded, size: 19, color: V3.cyan),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(

@@ -204,8 +204,8 @@ class V3Stats extends StatelessWidget {
               child: CircularProgressIndicator(
                 value: pct,
                 strokeWidth: 6,
-                backgroundColor: Colors.white.withValues(alpha: 0.10),
-                valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                backgroundColor: V3.veil(0.10),
+                valueColor: AlwaysStoppedAnimation(V3.cyan),
               ),
             ),
             // النص كله جوه الدايرة (ماركو ٢٢/١٢: «18 دقيقة خارجة برة الدايرة»).
@@ -239,7 +239,7 @@ class V3Stats extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
         color: on
             ? V3.cyan.withValues(alpha: 0.85)
-            : Colors.white.withValues(alpha: 0.08),
+            : V3.veil(0.08),
       ),
       // الحرف في نص المربع بالظبط أفقياً ورأسياً (ماركو ٢٢/١٢).
       child: Center(
@@ -455,7 +455,7 @@ class V3Stats extends StatelessWidget {
                           value: pct,
                           minHeight: 6,
                           backgroundColor: const Color(0xFF12325A),
-                          valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                          valueColor: AlwaysStoppedAnimation(V3.cyan),
                         ),
                       ),
                       const SizedBox(height: 8),

@@ -44,7 +44,7 @@ class V3Synaxarium extends StatelessWidget {
                       decoration: V3.card(strong: true),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          const Icon(Icons.auto_stories_rounded, size: 16, color: V3.cyan),
+                          Icon(Icons.auto_stories_rounded, size: 16, color: V3.cyan),
                           const SizedBox(width: 6),
                           Text('تذكارات النهاردة', style: V3.ui(12.5, FontWeight.w700, V3.ink)),
                           const Spacer(),
@@ -54,7 +54,7 @@ class V3Synaxarium extends StatelessWidget {
                         const SizedBox(height: 8),
                         for (final m in memorials) ...[
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.only(top: 4, left: 8),
                               child: Icon(Icons.circle, size: 5, color: V3.cyan),
                             ),
@@ -264,7 +264,7 @@ class V3Calendar extends StatelessWidget {
                         Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                               color: V3.cyan, shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 8),
@@ -374,7 +374,7 @@ class V3Katameros extends StatelessWidget {
                                     Container(
                                         width: 6,
                                         height: 6,
-                                        decoration: const BoxDecoration(
+                                        decoration: BoxDecoration(
                                             color: V3.cyan, shape: BoxShape.circle)),
                                     const SizedBox(width: 7),
                                     Text(r.$1,

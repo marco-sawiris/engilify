@@ -225,6 +225,8 @@ class V3Books extends StatelessWidget {
                         onPick: onLayout,
                         expand: true,
                         glass: true,
+                        // ماركو ٢٤/١٢: رجعهم ٤ في الصف (كان ٢×٢ لفترة قصيرة).
+                        columns: 4,
                         height: 44)),
                   if (progress != null) ...[
                     const SizedBox(height: 12),
@@ -304,22 +306,47 @@ extension _BooksBody on V3Books {
 
   List<Widget> _booksBody() {
     if (layout == 'list') {
-      return [
-        for (var bi = 0; bi < books.length; bi++) ...[
-          if (_headAt(bi)) _groupHead(_groupOf(bi)),
-          // صف عادي في قايمة، مش زرار زجاج (ماركو ٢٣/١٢).
-          V3Pressable(
+      // عمودين في الصف (ماركو ٢٤/١٢: «خليها عمودين ٢ في الصف»)، وعناوين
+      // الأقسام بتفضل بعرض الشاشة كلها.
+      Widget cell(int bi) => V3Pressable(
             glass: false,
             onTap: onBook == null ? null : () => onBook!(bi),
             builder: (p) => V3ListRow(
               pressed: p,
               padding: EdgeInsets.zero,
               child: _BookRow(books[bi],
-                  read: read[books[bi].$1] ?? 0),
+                  read: read[books[bi].$1] ?? 0, compact: true),
             ),
-          ),
-        ],
-      ];
+          );
+      final out = <Widget>[];
+      var i = 0;
+      while (i < books.length) {
+        // عنوان القسم بيتحط قبل السفر الأول فيه، والسفر نفسه لسه بيترسم
+        // (مفيش i++ هنا — أول سفر في القسم كان بيتشال).
+        if (_headAt(i)) out.add(_groupHead(_groupOf(i)));
+        final run = <int>[];
+        while (i < books.length && !(run.isNotEmpty && _headAt(i))) {
+          run.add(i);
+          i++;
+        }
+        for (var k = 0; k < run.length; k += 2) {
+          final a = run[k];
+          final b2 = (k + 1 < run.length) ? run[k + 1] : null;
+          // فاصل رأسي رفيع بين العمودين (ماركو ٢٤/١٢)، بارتفاع الصف.
+          out.add(IntrinsicHeight(
+            child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: cell(a)),
+                  const SizedBox(width: 6),
+                  Container(width: 0.8, color: V3.divider),
+                  const SizedBox(width: 6),
+                  Expanded(child: b2 == null ? const SizedBox() : cell(b2)),
+                ]),
+          ));
+        }
+      }
+      return out;
     }
     final base = switch (layout) {
       'compact' => 2,
@@ -393,6 +420,10 @@ class V3LayoutBar extends StatelessWidget {
 
   /// true = كل خانة زر زجاج (GlassButton) بدل السطح القديم.
   final bool glass;
+
+  /// عدد الخانات في الصف لما expand = true. ٤ = صف واحد (الافتراضي)،
+  /// ٢ = ٢×٢ (ماركو ٢٤/١٢: شاشة الكتاب المقدس).
+  final int columns;
   const V3LayoutBar({
     super.key,
     required this.layout,
@@ -400,6 +431,7 @@ class V3LayoutBar extends StatelessWidget {
     this.expand = false,
     this.height = 32,
     this.glass = false,
+    this.columns = 4,
   });
   static const _kinds = ['compact', 'list', 'squares', 'grid'];
 
@@ -418,7 +450,7 @@ class V3LayoutBar extends StatelessWidget {
           ],
         ),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.30),
+          color: V3.veil(0.30),
           width: 0.8,
         ),
       );
@@ -444,7 +476,15 @@ class V3LayoutBar extends StatelessWidget {
               child: Center(
                 child: CustomPaint(
                   size: const Size(16, 16),
-                  painter: V3LayoutGlyph(k, layout == k ? V3.cyan : V3.ink3),
+                  // ماركو ٢٤/١٢: المختار في شريط أشكال العرض بيلوّن
+                  // لبني فاتح #20C7E8 في الفاتح (زي شيت طريقة العرض).
+                  painter: V3LayoutGlyph(
+                      k,
+                      layout == k
+                          ? (V3.onLight
+                              ? const Color(0xFF20C7E8)
+                              : V3.cyan)
+                          : V3.ink3),
                 ),
               ),
             ),
@@ -479,12 +519,26 @@ class V3LayoutBar extends StatelessWidget {
             cells[sel],
           ];
     if (expand) {
-      return Row(children: [
-        for (var i = 0; i < ordered.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: ordered[i]),
-        ],
-      ]);
+      // صفوف من `columns` خانات (٢×٢ في الكتاب المقدس — ماركو ٢٤/١٢).
+      final rows = <Widget>[];
+      for (var i = 0; i < ordered.length; i += columns) {
+        final chunk = ordered.sublist(
+            i, (i + columns) > ordered.length ? ordered.length : i + columns);
+        if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
+        rows.add(Row(children: [
+          for (var j = 0; j < chunk.length; j++) ...[
+            if (j > 0) const SizedBox(width: 8),
+            Expanded(child: chunk[j]),
+          ],
+          // لو آخر صف ناقص، الخانات الفاضية بتاخد نفس المساحة عشان
+          // المقاسات تفضل زي الصف الكامل.
+          for (var j = chunk.length; j < columns; j++) ...[
+            const SizedBox(width: 8),
+            const Expanded(child: SizedBox()),
+          ],
+        ]));
+      }
+      return Column(mainAxisSize: MainAxisSize.min, children: rows);
     }
     return Row(children: [
       for (var i = 0; i < ordered.length; i++) ...[
@@ -540,16 +594,24 @@ class _BookRow extends StatelessWidget {
 
   /// عدد الإصحاحات المقروءة من السفر (تقدمك لكل سفر).
   final int read;
-  const _BookRow(this.b, {this.read = 0});
+
+  /// عمود من عمودين: حشو أصغر وصورة أصغر ومن غير سهم، عشان الصف يعدّي
+  /// نص عرض الشاشة (ماركو ٢٤/١٢).
+  final bool compact;
+  const _BookRow(this.b, {this.read = 0, this.compact = false});
   @override
   Widget build(BuildContext context) {
+    final ts = compact ? V3.h(34) : V3.h(38);
     return Padding(
-      padding: EdgeInsets.all(V3.h(12)),
+      padding: compact
+          // صفوف أقرب لبعض في وضع العمودين (ماركو ٢٤/١٢).
+          ? const EdgeInsets.fromLTRB(8, 5, 8, 5)
+          : EdgeInsets.all(V3.h(12)),
       child: Row(children: [
         // صورة السفر مربع بكرف ٨، والصورة كاملة مش مقصوصة (ماركو ٢٣/١٢).
         Container(
-          width: V3.h(38),
-          height: V3.h(38),
+          width: ts,
+          height: ts,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: V3.cardLine),
@@ -558,12 +620,16 @@ class _BookRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(7),
             child: Image.asset(
               b.$4,
+              // الشخص في صور الأسفار واقف على شمال اللوحة (١٦:٩)، والقص
+              // من النص كان بيقطع وشه. centerLeft بيوسّط الشخص نفسه في
+              // المربع (ماركو ٢٤/١٢: «خلي الصورة تكون في النص»).
+              alignment: Alignment.centerLeft,
               // الصورة تملأ المربع كله من غير شرايط سودة فوق وتحت
               // (ماركو ٢٣/١٢)، والحواف الدائرية زي ما هي.
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(
                 color: V3.cyan.withValues(alpha: 0.10),
-                child: const Icon(Icons.menu_book_rounded, size: 18, color: V3.cyan),
+                child: Icon(Icons.menu_book_rounded, size: 18, color: V3.cyan),
               ),
             ),
           ),
@@ -571,14 +637,23 @@ class _BookRow extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(western(b.$1), style: V3.ui(14, FontWeight.w700, V3.ink)),
+            Text(western(b.$1),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: V3.ui(14, FontWeight.w700, V3.ink)),
             const SizedBox(height: 2),
             Row(children: [
-              Text(arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
-                  style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
+              Flexible(
+                child: Text(
+                    arCount(b.$2, 'أصحاح واحد', 'أصحاحان', 'أصحاحات', 'أصحاحًا'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
+              ),
               if (read > 0) ...[
                 Text(' · ', style: V3.ui(11.5, FontWeight.w500, V3.ink3, h: 1.9)),
                 Text('قريت ${western('$read')}',
+                    maxLines: 1,
                     style: V3.ui(11.5, FontWeight.w700, V3.cyan, h: 1.9)),
               ],
             ]),
@@ -588,8 +663,10 @@ class _BookRow extends StatelessWidget {
             ],
           ]),
         ),
-        const SizedBox(width: 8),
-        Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
+        if (!compact) ...[
+          const SizedBox(width: 8),
+          Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
+        ],
       ]),
     );
   }

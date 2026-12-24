@@ -8,9 +8,9 @@ class V3Readings extends StatelessWidget {
   final String title;
   final String sub;
   final int tab; // 0 = السنكسار، 1 = القطمارس
-  final String saintTitle;
-  final String saintText;
-  final String? saintImage;
+  /// مدخلات السنكسار: (العنوان، النص). اليوم ممكن يكون فيه أكتر من قديس
+  /// (ماركو ٢٤/١٢)، فبيتعرضوا ورا بعض بالترتيب.
+  final List<(String, String)> saints;
   // (العنوان، المرجع، فيه نص مخزّن) — الشيب بيظهر بس لما فيه نص فعلاً.
   final List<(String, String, bool)> readings;
 
@@ -28,9 +28,12 @@ class V3Readings extends StatelessWidget {
     this.title = 'القراءات اليومية — 24 كيهك',
     this.sub = '3 يناير · قبطي: 24 كيهك',
     this.tab = 0,
-    this.saintTitle = 'تذكار نياحة القديس تكلا هيمانوت الحبشي',
-    this.saintText = 'في مثل هذا اليوم، تُذكارُ نياحة القدّيس العظيم الأنبا تكلا هيمانوت الحبشيّ. كان رجلًا مُمتلئًا من النعمة والروح القدس، جال مُبشِّرًا…',
-    this.saintImage,
+    this.saints = const [
+      (
+        'تذكار نياحة القديس تكلا هيمانوت الحبشي',
+        'في مثل هذا اليوم، تُذكارُ نياحة القدّيس العظيم الأنبا تكلا هيمانوت الحبشيّ. كان رجلًا مُمتلئًا من النعمة والروح القدس، جال مُبشِّرًا…'
+      ),
+    ],
     this.onBack,
     this.onTab,
     this.onReading,
@@ -70,13 +73,22 @@ class V3Readings extends StatelessWidget {
                   ]),
                   const SizedBox(height: 14),
                   // سيجمنت بشكل كلود
+                  // تابات زجاج من غير إطار خارجي (ماركو ٢٤/١٢): كل تاب زر
+                  // زجاج لوحده زي تابات «العهد القديم/الجديد» في الأسفار.
                   V3ClaudeSeg(
                     items: const ['السنكسار', 'القطمارس'],
                     active: tab,
+                    glass: true,
                     onPick: onTab,
                   ),
                   const SizedBox(height: 16),
-                  Text('السنكسار اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
+                  // كل تاب بيعرض قسمه بس (ماركو ٢٤/١٢): السنكسار لوحده،
+                  // والقطمارس لوحده.
+                  if (tab == 0) ...[
+                  // عنوان القسم في وسط النص (ماركو ٢٤/١٢).
+                  Center(
+                      child: Text('السنكسار',
+                          style: V3.ui(15.5, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 10),
                   // كارت السنكسار مسطّح مش زجاج (ماركو ٢١/١٢).
                   Container(
@@ -84,48 +96,39 @@ class V3Readings extends StatelessWidget {
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.07),
+                            color: V3.veil(0.07),
                             width: 0.8),
                       ),
                     ),
                     child: Column(children: [
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Container(
-                          width: 56,
-                          height: V3.h(56),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: V3.cyan.withValues(alpha: 0.7), width: 1.5),
-                            color: const Color(0xFF0A1F3A),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: saintImage == null
-                              ? Icon(Icons.person_rounded, size: 28, color: V3.ink3)
-                              : Image.asset(saintImage!, fit: BoxFit.cover),
-                        ),
-                        const SizedBox(width: 10),
-                        // العنوان سطر واحد بس (ماركو ٢١/١٢).
-                        Expanded(
-                          child: Text(saintTitle,
-                              maxLines: 1,
+                      // كل قديس: عنوانه وتحته نصه، ورا بعض بالترتيب (ماركو ٢٤/١٢).
+                      for (var si = 0; si < saints.length; si++) ...[
+                        if (si > 0) const SizedBox(height: 14),
+                        // عنوان القديس في وسط النص وباللون السماوي (ماركو ٢٤/١٢).
+                        Center(
+                          child: Text(saints[si].$1,
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
                               overflow: TextOverflow.ellipsis,
-                              style: V3.ui(15, FontWeight.w800, V3.ink, h: 1.45)),
+                              style: V3.ui(15, FontWeight.w800, V3.cyan, h: 1.45)),
                         ),
-                      ]),
-                      const SizedBox(height: 10),
-                      // النص كامل زي الأول — القص كان على العنوان مش عليه
-                      // (تصحيح ماركو ٢١/١٢).
-                      Text(saintText,
-                          textAlign: TextAlign.right,
-                          textDirection: TextDirection.rtl,
-                          style: V3.scripture.copyWith(fontSize: 16.5, height: 1.85)),
+                        if (saints[si].$2.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          // النص كامل زي الأول — القص كان على العنوان مش عليه
+                          // (تصحيح ماركو ٢١/١٢).
+                          Text(saints[si].$2,
+                              textAlign: TextAlign.right,
+                              textDirection: TextDirection.rtl,
+                              style: V3.scripture.copyWith(fontSize: 16.5, height: 1.85)),
+                        ],
+                      ],
                       const SizedBox(height: 10),
                       V3Pressable(
                         onTap: onSaint,
                         builder: (p) => Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.cyan),
+                          Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: V3.cyan),
                           const SizedBox(width: 4),
                           Text('قراءة السيرة كاملة', style: V3.ui(11.5, FontWeight.w600, V3.cyan)),
                         ]),
@@ -133,46 +136,22 @@ class V3Readings extends StatelessWidget {
                       ),
                     ]),
                   ),
-                  const SizedBox(height: 16),
-                  Text('القطمارس — قراءات اليوم', style: V3.ui(15.5, FontWeight.w700, V3.ink)),
+                  ],
+                  if (tab == 1) ...[
+                  Center(
+                      child: Text('القطمارس',
+                          style: V3.ui(15.5, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 10),
                   for (var ri = 0; ri < readings.length; ri++) ...[
-                    V3Pressable(
-                      glass: false,
-                      onTap: onReading == null ? null : () => onReading!(ri),
-                      builder: (p) => V3ListRow(
-                      pressed: p,
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                      child: Row(children: [
-                        Icon(Icons.chevron_left_rounded, size: 20, color: V3.ink3),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          // اسم القراءة والمرجع جنب بعض على سطر واحد
-                          // (ماركو ٢١/١٢ — نفس التقويم).
-                          child: Row(children: [
-                            Flexible(
-                              child: Text(western(readings[ri].$1),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: V3.ui(13, FontWeight.w700, V3.ink)),
-                            ),
-                            if (readings[ri].$2.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Text(formatRef(readings[ri].$2),
-                                  maxLines: 1,
-                                  style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
-                            ],
-                          ]),
-                        ),
-                        const SizedBox(width: 8),
-                        // الشيب بس للقراءات اللي عندها نص مخزّن (ماركو ٢١/١٢).
-                        if (readings[ri].$3)
-                          const V3ClaudeChip('اقرأ النص الكامل',
-                              icon: Icons.text_fields_rounded),
-                      ]),
-                    ),
+                    _V3ReadingRow(
+                      name: readings[ri].$1,
+                      ref: readings[ri].$2,
+                      hasText: readings[ri].$3,
+                      last: ri == readings.length - 1,
+                      onOpen: onReading == null ? null : () => onReading!(ri),
                     ),
                     const SizedBox(height: 8),
+                  ],
                   ],
                 ]),
               ),
@@ -180,6 +159,82 @@ class V3Readings extends StatelessWidget {
             V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// صف قراءة في القطمارس: الاسم كامل على سطر واحد من غير نقط، والمرجع
+/// («مزامير ١٣٢: ٩…») بيظهر تحت الاسم لما تدوس على الصف (ماركو ٢٤/١٢:
+/// «مزمور العشية مقطوعة… خليها لو دوست عليها يبان السطر اللي تحته»).
+/// الشيب «اقرأ النص الكامل» هو اللي بيفتح القراءة، عشان الدوسة على الصف
+/// بقت بتفتح المرجع.
+class _V3ReadingRow extends StatefulWidget {
+  const _V3ReadingRow({
+    required this.name,
+    required this.ref,
+    required this.hasText,
+    this.onOpen,
+    this.last = false,
+  });
+
+  final String name;
+  final String ref;
+  final bool hasText;
+  final VoidCallback? onOpen;
+  final bool last;
+
+  @override
+  State<_V3ReadingRow> createState() => _V3ReadingRowState();
+}
+
+class _V3ReadingRowState extends State<_V3ReadingRow> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final showRef = _open && widget.ref.isNotEmpty;
+    return V3Pressable(
+      glass: false,
+      onTap: () => setState(() => _open = !_open),
+      builder: (p) => V3ListRow(
+        pressed: p,
+        // مفيش فاصل تحت آخر قراءة (ماركو ٢٤/١٢).
+        showDivider: !widget.last,
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: Row(children: [
+          Icon(_open ? Icons.keyboard_arrow_down_rounded : Icons.chevron_left_rounded,
+              size: 20, color: V3.ink3),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // الاسم لوحده على سطر كامل — مفيش نقط قطع.
+                Text(western(widget.name),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(13, FontWeight.w700, V3.ink)),
+                if (showRef) ...[
+                  const SizedBox(height: 4),
+                  Text(formatRef(widget.ref),
+                      textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl,
+                      style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // الشيب بس للقراءات اللي عندها نص مخزّن (ماركو ٢١/١٢)، وهو اللي
+          // بيفتح القراءة بعد ما الصف بقى بيفتح المرجع.
+          if (widget.hasText)
+            GestureDetector(
+              onTap: widget.onOpen,
+              child: const V3ClaudeChip('اقرأ النص الكامل',
+                  icon: Icons.text_fields_rounded),
+            ),
+        ]),
       ),
     );
   }

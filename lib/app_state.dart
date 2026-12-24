@@ -212,10 +212,18 @@ class AppState {
   /// لون النص، والافتراضي لبني. null = بدون تظليل (ماركو ٢٢/١٢).
   static final ValueNotifier<int?> syncColor = ValueNotifier<int?>(0xFF20C7E8);
 
+  /// آخر لون تظليل اتختار — بيرجع لما سويتش التظليل يتفتح تاني (ماركو ٢٤/١٢).
+  static int lastSyncColor = 0xFF2B3037;
+
   static void setSyncColor(int? v) {
+    if (v != null) lastSyncColor = v;
     syncColor.value = v;
     prefs.setInt('sync_color', v ?? -1);
   }
+
+  /// سويتش التظليل: مقفول = مفيش تظليل، مفتوح = آخر لون اتختار.
+  static void setShadingOn(bool on) =>
+      setSyncColor(on ? lastSyncColor : null);
 
   /// الصوت التاني اللي بيشتغل مع الأول، ولكل واحد مستوى (ماركو ٢٢/١٢).
   static final ambientSecond = ValueNotifier<String>('none');
@@ -301,31 +309,33 @@ class AppState {
   /// كحلي، أغمق، لبني، أزرق فاتح، ذهبي، بيج، أبيض.
   /// الترتيب من الفاتح للغامق (ماركو ٢٢/١٢: «رتب الألوان حسب درجتهم وخلي
   /// الألوان تبدأ من الفاتح إلى الغامق»).
-  static const List<(String, int)> lightInks = [
-    ('أبيض', 0xFFFFFFFF),
+  /// بالِت النص/التظليل: ٩ ألوان، من الغامق للفاتح، ونفس الترتيب في الصفين
+  /// وفي الثيمين (ماركو ٢٤/١٢: «الصفين بنفس العدد ونفس الترتيب»، و«ضيف
+  /// الرمادي الغامق والفاتح والأبيض في الاتنين»).
+  static const List<(String, int)> inkPalette = [
+    ('كحلي', 0xFF071B3B),
+    ('بني', 0xFF3B2A17),
+    ('زيتي', 0xFF243521),
+    ('عنابي', 0xFF3E1E28),
+    ('رمادي غامق', 0xFF2B3037),
+    ('أسود', 0xFF000000),
+    ('رمادي فاتح', 0xFF9AA3AE),
     ('بيج', 0xFFE8D3A9),
     ('ذهبي', 0xFFD9B25F),
-    ('أزرق فاتح', 0xFF9EC8FF),
-    ('لبني', 0xFF20C7E8),
-    ('كحلي', 0xFF071B3B),
-    ('أغمق', 0xFF030711),
+    ('أبيض', 0xFFFFFFFF),
   ];
 
-  /// ألوان النص الغامقة (الخلفيات الفاتحة) — نفس الخمسة بدرجات غامقة،
-  /// عشان مايتحطش نص أبيض على خلفية بيضا (ماركو ٢١/١٢).
-  static const List<(String, int)> darkInks = [
-    ('كحلي غامق', 0xFF16233C),
-    ('بني غامق', 0xFF3B2A17),
-    ('زيتي غامق', 0xFF243521),
-    ('رمادي غامق', 0xFF2B3037),
-    ('عنابي', 0xFF3E1E28),
-  ];
+  /// في الثيم الفاتح الألوان الفاتحة (الأبيض والرمادي الفاتح) مقفولة في صف
+  /// «لون النص» — مش ينفع تختارها. في التظليل متاحة عادي (ماركو ٢٤/١٢).
+  /// في الغامق كله متاح (ماركو ٢٤/١٢) — مفيش أي لون مقفول.
+  static bool inkDisabledAsText(int argb) =>
+      bgIsLight && (argb == 0xFFFFFFFF || argb == 0xFF9AA3AE);
 
   /// الخلفية الحالية فاتحة؟
   static bool get bgIsLight => bgById(bgId.value).light;
 
-  /// ألوان النص المتاحة مع الخلفية الحالية: غامقة → فاتحة، فاتحة → غامقة.
-  static List<(String, int)> get verseInks => bgIsLight ? darkInks : lightInks;
+  /// ألوان النص/التظليل المتاحة — نفس التسعة في الثيمين.
+  static List<(String, int)> get verseInks => inkPalette;
 
   /// لون النص الحالي مش مقروء على الخلفية الجديدة؟ يتبدّل لأول لون مقروء
   /// (ماركو ٢١/١٢: «يبدّله أوتوماتيك بدل ما يسيب نص غير مقروء»).

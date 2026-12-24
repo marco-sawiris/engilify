@@ -59,7 +59,7 @@ class V3MiniPlayer extends StatelessWidget {
     final content = Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Row(children: [
-        const Icon(Icons.graphic_eq_rounded, size: 15, color: V3.cyan),
+        Icon(Icons.graphic_eq_rounded, size: 15, color: V3.cyan),
         const SizedBox(width: 8),
         Expanded(
           child: Column(

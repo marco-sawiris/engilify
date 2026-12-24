@@ -137,7 +137,7 @@ class V3Setup extends StatelessWidget {
                   border: Border.all(color: V3.cyan.withValues(alpha: 0.55)),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.check_circle_rounded,
+                  Icon(Icons.check_circle_rounded,
                       color: V3.cyan, size: 14),
                   const SizedBox(width: 4),
                   Text('الخلفية المختارة',

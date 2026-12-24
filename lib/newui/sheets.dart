@@ -38,7 +38,7 @@ class NxGlassSheet extends StatelessWidget {
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(Nx.rCardBig),
           ),
-          boxShadow: [
+          boxShadow: nxLight ? const <BoxShadow>[] : [
             BoxShadow(
               color: const Color(0xFF02091A).withValues(alpha: 0.55),
               blurRadius: 30,
@@ -856,7 +856,8 @@ class NxAmbientSheet extends StatelessWidget {
 /// والاتنين فضلوا مفتوحين).
 Route<void>? _settingsSheet;
 
-Future<void> nxShowSettingsSheet(BuildContext context, WidgetBuilder builder) async {
+Future<void> nxShowSettingsSheet(BuildContext context, WidgetBuilder builder,
+    {double barrierAlpha = 0.62}) async {
   final nav = Navigator.of(context);
   final prev = _settingsSheet;
   if (prev != null && prev.isActive) {
@@ -868,9 +869,13 @@ Future<void> nxShowSettingsSheet(BuildContext context, WidgetBuilder builder) as
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
-    // (ماركو ٢١/١٢).
+    // (ماركو ٢١/١٢). الشيت اللي محتوى وراه نص كتير (التفسير) بيطلب تعتيم
+    // أغمق بنفسه، والباقي بيفضل على ٠.٦٢ زي ما هو (ماركو ٢٤/١٢).
     barrierLabel: 'إغلاق',
-    modalBarrierColor: Colors.black.withValues(alpha: 0.62),
+    // الثيم الفاتح: الستارة بيضا، وإلا الصفحة الفاتحة اللي ورا الشيت
+    // بتتحوّل لسواد (ماركو ٢٤/١٢).
+    modalBarrierColor:
+        (V3.onLight ? Colors.white : Colors.black).withValues(alpha: barrierAlpha),
     capturedThemes: InheritedTheme.capture(from: context, to: nav.context),
   );
   _settingsSheet = route;

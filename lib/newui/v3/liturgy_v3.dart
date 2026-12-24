@@ -104,7 +104,7 @@ class V3Splash extends StatelessWidget {
         backgroundColor: V3.pageBg,
         body: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const V3Cross(size: 54),
+            V3Cross(size: 54),
             const SizedBox(height: 16),
             Text(kAppName, style: V3.ui(26, FontWeight.w800, V3.ink)),
             const SizedBox(height: 6),

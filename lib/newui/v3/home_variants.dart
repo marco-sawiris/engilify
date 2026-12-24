@@ -8,9 +8,11 @@ import 'v3.dart';
 /// التلاتة بنفس الخلفية full-bleed ونفس التغميق ونفس البار العلوي.
 
 /// نفس ظل النص اللي في v3.dart (خاص هناك).
-const _kTxtShadow = [
-  Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1)),
-];
+List<Shadow> get _kTxtShadow => V3.onLight
+    ? const <Shadow>[]
+    : const [
+        Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1)),
+      ];
 
 const _sections = <(IconData?, String, String, bool)>[
   (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
@@ -213,7 +215,7 @@ class V3HomeV2 extends StatelessWidget {
                   Row(children: [
                     const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
                     const Spacer(),
-                    const Icon(Icons.wb_sunny_rounded,
+                    Icon(Icons.wb_sunny_rounded,
                         size: 13, color: V3.cyan),
                     const SizedBox(width: 5),
                     Text('آية اليوم',
@@ -290,7 +292,7 @@ class V3HomeV2 extends StatelessWidget {
                                   minHeight: 4,
                                   backgroundColor: V3.veil(0.18),
                                   valueColor:
-                                      const AlwaysStoppedAnimation(V3.cyan),
+                                      AlwaysStoppedAnimation(V3.cyan),
                                 ),
                               ),
                               const SizedBox(height: 5),
@@ -394,7 +396,7 @@ class V3HomeV3 extends StatelessWidget {
                 Row(children: [
                   const V3PlainTag('مسموع', icon: Icons.graphic_eq_rounded),
                   const Spacer(),
-                  const Icon(Icons.wb_sunny_rounded, size: 13, color: V3.cyan),
+                  Icon(Icons.wb_sunny_rounded, size: 13, color: V3.cyan),
                   const SizedBox(width: 5),
                   Text('آية اليوم',
                       style: V3.ui(13, FontWeight.w700, V3.ink)),
@@ -467,7 +469,7 @@ class V3HomeV3 extends StatelessWidget {
                       value: continueProgress,
                       minHeight: 4,
                       backgroundColor: V3.veil(0.18),
-                      valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                      valueColor: AlwaysStoppedAnimation(V3.cyan),
                     ),
                   ),
                 ),

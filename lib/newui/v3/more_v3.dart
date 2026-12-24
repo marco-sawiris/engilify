@@ -15,36 +15,45 @@ class _MangaliaBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return V3GlassBox(
-      // ماركو ١٩/١٢: البلوكات تبقى أصغر شوية — نفس التقسيمة، ارتفاع أقصر.
-      height: V3.h(116),
+      // ماركو ٢٤/١٢: الأيقونة على اليمين والنص جانبها زي كارت «مكتبة الكنيسة
+      // في مكان واحد»، والارتفاع بقى على قد المحتوى (مش ١١٦ ثابتة).
       padding: EdgeInsets.fromLTRB(V3.h(11), V3.h(10), V3.h(11), V3.h(10)),
       // كل خلية زرار واضح: سطح مسطح خفيف (أبيض ٧٪) وحافة رفيعة تفصلها عن
       // اللي جنبها (ماركو ٢١/١٢). مفيش زجاج.
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         color: Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        border: Border.all(color: V3.veil(0.10)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Row(children: [
         V3BareIcon(
           box: 30,
           child: Icon(r.$1, size: V3.h(22), color: V3.cyan),
         ),
-        const Spacer(),
-        Text(western(r.$2),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: V3.ui(12.5, FontWeight.w700, V3.ink, h: 1.25)),
-        const SizedBox(height: 2),
-        Text(western(r.$3),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
-        if (r.$4 > 0) ...[
-          const SizedBox(height: 3),
-          Text(arCount(r.$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
-              style: V3.ui(9, FontWeight.w600, V3.cyan.withValues(alpha: 0.9))),
-        ],
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(western(r.$2),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(12.5, FontWeight.w700, V3.ink, h: 1.25)),
+                const SizedBox(height: 2),
+                // الوصف سطرين بحد أقصى: العمود بقى أضيق بعد ما الأيقونة
+                // اتحركت جنبه، فسطر واحد كان بيقص وصف «صلوات القداس» (ماركو ٢٤/١٢).
+                Text(western(r.$3),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
+                if (r.$4 > 0) ...[
+                  const SizedBox(height: 3),
+                  Text(arCount(r.$4, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
+                      style: V3.ui(9, FontWeight.w600, V3.cyan.withValues(alpha: 0.9))),
+                ],
+              ]),
+        ),
       ]),
     );
   }
@@ -106,7 +115,7 @@ class V3Mangalia extends StatelessWidget {
                               style: V3.ui(14, FontWeight.w700, V3.ink)),
                           const SizedBox(height: 4),
                           Text(
-                              'المنجلية هي حاملة الإنجيل في الكنيسة القبطية، وبيتُقرأ منها كتب الكنيسة على مدار السنة.',
+                              'المنجلية هي حاملة الإنجيل في الكنيسة القبطية.',
                               style: V3.ui(11, FontWeight.w500, V3.ink2, h: 1.7)),
                         ]),
                       ),
@@ -117,7 +126,12 @@ class V3Mangalia extends StatelessWidget {
                   // الشبكة بتترتب من الشمال لليمين، وفي RTL أول عنصر بيقع
                   // فوق-يمين، فمفيش داعي لعكس الترتيب.
                   for (var r = 0; r < (rows.length + 1) ~/ 2; r++) ...[
-                    Row(children: [
+                    // IntrinsicHeight: البلوكين في السطر ياخدوا نفس الارتفاع
+                    // (الارتفاع بقى على قد المحتوى، ماركو ٢٤/١٢).
+                    IntrinsicHeight(
+                      child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
                       // في RTL أول عنصر في Row بيطلع على اليمين، فالترتيب
                       // الطبيعي c = 0,1 بيدي القسم الأول فوق-يمين. مقاس فعليًا:
                       // القطمارس dx=717 · السنكسار dx=283.
@@ -136,7 +150,8 @@ class V3Mangalia extends StatelessWidget {
                         ),
                         if (c == 0) const SizedBox(width: 10),
                       ],
-                    ]),
+                          ]),
+                    ),
                     const SizedBox(height: 10),
                   ],
                 ]),
@@ -242,7 +257,7 @@ class V3More extends StatelessWidget {
                 children: v3Stagger([
                   Row(children: [
                     const Spacer(),
-                    const V3PillHead(title: 'المزيد', sub: 'كل الأقسام'),
+                    const V3PillHead(title: 'الإعدادات', sub: 'كل الأقسام'),
                     const Spacer(),
                   ]),
                   const SizedBox(height: 12),
@@ -368,7 +383,7 @@ class V3Settings extends StatelessWidget {
                   on ? V3.cyan : V3.ink)),
           if (on) ...[
             const SizedBox(width: 7),
-            const Icon(Icons.check_rounded, size: 17, color: V3.cyan),
+            Icon(Icons.check_rounded, size: 17, color: V3.cyan),
           ],
           const Spacer(),
         ]),
@@ -388,7 +403,7 @@ class V3Settings extends StatelessWidget {
                   on ? V3.cyan : V3.ink)),
           if (on) ...[
             const SizedBox(width: 7),
-            const Icon(Icons.check_rounded, size: 17, color: V3.cyan),
+            Icon(Icons.check_rounded, size: 17, color: V3.cyan),
           ],
           const Spacer(),
         ]),
@@ -493,7 +508,7 @@ class V3Settings extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.07), width: 0.8),
+                    color: V3.veil(0.07), width: 0.8),
               ),
             ),
             child: SizedBox(
@@ -612,7 +627,7 @@ class V3Settings extends StatelessWidget {
                       Divider(
                           height: V3.h(18),
                           thickness: 0.8,
-                          color: Colors.white.withValues(alpha: 0.07)),
+                          color: V3.veil(0.07)),
                     ]),
                   ),
                   // وزن النص: أربع درجات، كل واحدة سطر بعرض الشاشة.
@@ -652,7 +667,7 @@ class V3Settings extends StatelessWidget {
                   Divider(
                       height: V3.h(18),
                       thickness: 0.8,
-                      color: Colors.white.withValues(alpha: 0.07)),
+                      color: V3.veil(0.07)),
                   _toggleRow('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
                   // ── الثيم ──
                   _section('الثيم'),
@@ -725,7 +740,7 @@ class V3Settings extends StatelessWidget {
                     last: true,
                     onTap: onAbout,
                     child: Row(children: [
-                      const V3BareIcon(
+                      V3BareIcon(
                         box: 30,
                         child: Icon(Icons.info_outline_rounded,
                             size: 22, color: V3.cyan),
@@ -787,7 +802,7 @@ class V3About extends StatelessWidget {
                     const SizedBox(width: 38),
                   ]),
                   const SizedBox(height: 16),
-                  Center(child: const V3Cross(size: 34)),
+                  Center(child: V3Cross(size: 34)),
                   const SizedBox(height: 10),
                   Center(child: Text('إنجليفي', style: V3.ui(22, FontWeight.w800, V3.ink))),
                   const SizedBox(height: 4),

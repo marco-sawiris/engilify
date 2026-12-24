@@ -449,7 +449,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           color: on
               ? V3.cyan.withValues(alpha: 0.12)
               : pressed
-                  ? Colors.white.withValues(alpha: 0.05)
+                  ? V3.veil(0.05)
                   : Colors.transparent,
         ),
         child: Text(label,
@@ -465,7 +465,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.62),
+      barrierColor: V3.barrier,
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -475,7 +475,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            border: Border.all(color: V3.veil(0.22)),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -510,12 +510,12 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         decoration: BoxDecoration(
                           color: pressed
                               ? V3.veil(0.82)
-                              : Colors.white.withValues(alpha: 0.05),
+                              : V3.veil(0.05),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: on
                                 ? V3.cyan.withValues(alpha: 0.55)
-                                : Colors.white.withValues(alpha: 0.10),
+                                : V3.veil(0.10),
                           ),
                         ),
                         child: Row(children: [
@@ -552,7 +552,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
       backgroundColor: Colors.transparent,
       // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
       // (ماركو ٢١/١٢).
-      barrierColor: Colors.black.withValues(alpha: 0.62),
+      barrierColor: V3.barrier,
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -562,7 +562,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            border: Border.all(color: V3.veil(0.22)),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -574,7 +574,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
+                      color: V3.veil(0.25),
                       borderRadius: BorderRadius.circular(3)),
                 ),
                 const SizedBox(height: 10),
@@ -619,7 +619,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                       on ? V3.cyan : V3.ink)),
                             ),
                             if (on)
-                              const Icon(Icons.play_arrow_rounded,
+                              Icon(Icons.play_arrow_rounded,
                                   size: 16, color: V3.cyan),
                           ]),
                         ),
@@ -763,7 +763,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
             const SizedBox(height: 14),
             Expanded(
               child: _loading
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(color: V3.cyan, strokeWidth: 2))
                   : cur == null
                       ? Center(
@@ -933,7 +933,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                             Text(ltr('${_mmss(pos)} / ${_mmss(dur)}'),
                                 style: V3.ui(11, FontWeight.w600, V3.ink3)),
                           const SizedBox(width: 6),
-                              const Icon(Icons.keyboard_arrow_up_rounded,
+                              Icon(Icons.keyboard_arrow_up_rounded,
                                   size: 20, color: V3.cyan),
                             ]),
                           ),

@@ -49,7 +49,7 @@ class V3Search extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: V3Claude.shell(radius: 8, on: true),
                     child: Row(children: [
-                      const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
+                      Icon(Icons.search_rounded, size: 19, color: V3.cyan),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(query, style: V3.ui(13, FontWeight.w600, V3.ink)),

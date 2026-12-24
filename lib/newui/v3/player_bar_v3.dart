@@ -12,6 +12,14 @@ import 'v3.dart';
 /// بس)، وأسهم الإصحاح/الآية (الإنجيل بس)، ولِيبل التنقّل («إصحاح» أو
 /// «المزمور»)، وأزرار السرعة/النوم/الخيارات.
 class V3PlayerBar extends StatelessWidget {
+  /// للرندرات بس: نص أبيض جوه اللوحة عشان ماركو يختار (٢٤/١٢).
+  static bool debugWhiteText = false;
+
+  // البوكس فاتح بنص غامق في الثيم الفاتح (ماركو ٢٤/١٢: «رجّعها زي الأول»).
+  static Color get _ink => debugWhiteText ? Colors.white : V3.ink;
+  static Color get _ink2 => debugWhiteText ? Colors.white : V3.ink2;
+  static Color get _ink3 => debugWhiteText ? Colors.white70 : V3.ink3;
+
   const V3PlayerBar({
     super.key,
     required this.playing,
@@ -102,13 +110,13 @@ class V3PlayerBar extends StatelessWidget {
         color: on
             ? V3.cyan.withValues(alpha: 0.16)
             : pressed
-                ? Colors.white.withValues(alpha: 0.12)
+                ? V3.veil(0.12)
                 : surface
-                    ? Colors.white.withValues(alpha: 0.05)
+                    ? V3.veil(0.05)
                     : Colors.transparent,
         border: (surface || on)
             ? Border.all(
-                color: on ? V3.cyan : Colors.white.withValues(alpha: 0.14),
+                color: on ? V3.cyan : V3.veil(0.14),
                 width: 1)
             : null,
       );
@@ -133,7 +141,8 @@ class V3PlayerBar extends StatelessWidget {
       const SizedBox(height: 3),
       Text(label,
           style: V3.ui(11,
-              FontWeight.w700, dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink)),
+              FontWeight.w700,
+              dim ? _ink3.withValues(alpha: 0.45) : _ink)),
     ]);
   }
 
@@ -151,7 +160,7 @@ class V3PlayerBar extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.cyan),
             const SizedBox(width: 3),
-            Text(label, style: V3.ui(10, FontWeight.w700, V3.ink)),
+            Text(label, style: V3.ui(10, FontWeight.w700, _ink)),
           ]),
         ),
       );
@@ -217,10 +226,10 @@ class V3PlayerBar extends StatelessWidget {
           color: playing
               ? V3.cyan.withValues(alpha: 0.16)
               : pressed
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.07),
+                  ? V3.veil(0.12)
+                  : V3.veil(0.07),
           border: Border.all(
-              color: playing ? V3.cyan : Colors.white.withValues(alpha: 0.14),
+              color: playing ? V3.cyan : V3.veil(0.14),
               width: 1),
         ),
         child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -289,7 +298,7 @@ class V3PlayerBar extends StatelessWidget {
                       value: progress,
                       minHeight: 4,
                       backgroundColor: const Color(0xFF12325A),
-                      valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                      valueColor: AlwaysStoppedAnimation(V3.cyan),
                     ),
                   ),
                 ),
@@ -320,9 +329,9 @@ class V3PlayerBar extends StatelessWidget {
     return Container(
       padding: pad,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: V3.veil(0.06),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1),
+        border: Border.all(color: V3.veil(0.18), width: 1),
       ),
       child: body,
     );
@@ -360,12 +369,12 @@ class V3PlayerBar extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.start,
-                  style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+                  style: V3.ui(10.5, FontWeight.w600, _ink2)),
             ),
             if (totalPos.isNotEmpty) ...[
               const SizedBox(width: 6),
               Text('\u2066$nowPos / $totalPos\u2069',
-                  style: V3.ui(10, FontWeight.w600, V3.ink2)),
+                  style: V3.ui(10, FontWeight.w600, _ink2)),
             ],
             if (onCollapse != null) ...[
               const SizedBox(width: 4),

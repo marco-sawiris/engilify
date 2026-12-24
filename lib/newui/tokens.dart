@@ -7,6 +7,13 @@ import '../app_state.dart';
 /// رموز اللغة الجديدة (مواصفات ماركو/شات جي بي تي):
 /// كحلي وسماوي بس، Cairo للواجهة، Amiri للنص، هوامش 18، أزرار 48،
 /// radius 16 للأزرار و18-24 للكروت، زجاج هادي، والأرقام دايمًا LTR.
+/// الثيم الفاتح: مفيش ظل أسود على أي عنصر (ماركو ٢٤/١٢:
+/// «شيل دايماً الضل الاسود اللي تحت اللون الاسود والكحلي»).
+bool get nxLight => AppState.bgById(AppState.bgId.value).light;
+
+/// ظلال النص: في الغامق زي ما هي، وفي الفاتح مفيش.
+const List<Shadow> kNxNoShadows = <Shadow>[];
+
 class Nx {
   /// مادة الزجاج المعتمدة من وصفة البحث (ماركو: «شوف في الويب سات وارجعلي باوبشن»):
   /// backdrop blur 20px + saturate 1.35 (إضاءة 1.0، من غير تغمييق)، تعبئة أربع محطات
@@ -129,7 +136,7 @@ class Nx {
     stops: [0.0, 0.45, 0.75, 1.0],
   );
 
-  static List<BoxShadow> get glassShadow => [
+  static List<BoxShadow> get glassShadow => nxLight ? const <BoxShadow>[] : [
     BoxShadow(
       color: const Color(0xFF000000).withValues(alpha: 0.35),
       blurRadius: 30,

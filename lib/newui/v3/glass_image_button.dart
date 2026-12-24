@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import 'v3.dart';
+
 class GlassImageButton extends StatefulWidget {
   final ImageProvider image;
   final VoidCallback? onPressed;
@@ -102,7 +104,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
               height: widget.size,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(widget.borderRadius),
-                boxShadow: [
+                boxShadow: V3.onLight ? const <BoxShadow>[] : [
                   BoxShadow(
                     color: Colors.black.withOpacity(
                       _isPressed ? 0.25 : (_isHovered ? 0.32 : 0.38),

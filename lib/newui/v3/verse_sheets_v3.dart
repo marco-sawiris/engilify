@@ -107,7 +107,9 @@ Future<void> showV3CommentarySheet(
   int? verse,
 }) =>
     nxShowSettingsSheet(context,
-        (_) => V3CommentarySheet(bookIndex: bookIndex, chapter: chapter, verse: verse));
+        (_) => V3CommentarySheet(bookIndex: bookIndex, chapter: chapter, verse: verse),
+        // تعتيم أغمق ورا شيت التفسير عشان نص التفسير يبقى مقروء (ماركو ٢٤/١٢).
+        barrierAlpha: 0.95);
 
 class V3CommentarySheet extends StatefulWidget {
   final int bookIndex;
@@ -417,7 +419,11 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
           child: Container(
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-          decoration: V3.card(strong: true),
+          // تعبئة غامقة للبانل نفسه (ماركو ٢٤/١٢): النص اللي وراه ما يبانش
+          // جوه الشيت خالص، مع نفس الحرف والحدود والزوايا — الحرف والحدود
+          // زي ما هي، الغمقان في التعبئة بس.
+          decoration: V3.card(strong: true)
+              .copyWith(color: V3.sheet),
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.72),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
@@ -597,7 +603,7 @@ Future<void> showV3VerseShareSheet(
   await showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: V3.barrier,
     isScrollControlled: true,
     builder: (ctx) => Container(
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 24),
@@ -605,7 +611,7 @@ Future<void> showV3VerseShareSheet(
       decoration: BoxDecoration(
         color: const Color(0xFF07080A),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        border: Border.all(color: V3.veil(0.22)),
       ),
       child: Directionality(
         textDirection: TextDirection.rtl,

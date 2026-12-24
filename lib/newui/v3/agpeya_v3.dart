@@ -129,7 +129,7 @@ class V3Agpeya extends StatelessWidget {
                   if (extras.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     Row(children: [
-                      const Icon(Icons.library_music_rounded,
+                      Icon(Icons.library_music_rounded,
                           color: V3.cyan, size: 17),
                       const SizedBox(width: 7),
                       Text('تسجيلات أخرى',
@@ -144,7 +144,7 @@ class V3Agpeya extends StatelessWidget {
                         pressed: p,
                         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                         child: Row(children: [
-                            const Icon(Icons.play_circle_fill_rounded,
+                            Icon(Icons.play_circle_fill_rounded,
                                 color: V3.cyan, size: 22),
                             const SizedBox(width: 10),
                             Expanded(
@@ -241,7 +241,7 @@ class V3Agpeya extends StatelessWidget {
                             pressed: p,
                             padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Icon(Icons.record_voice_over_rounded,
+                                Icon(Icons.record_voice_over_rounded,
                                     size: 13, color: V3.cyan),
                                 const SizedBox(width: 5),
                                 Text('اسمع الصلاة بصوت: $reader',
@@ -266,7 +266,7 @@ class V3Agpeya extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
+                        Icon(Icons.graphic_eq_rounded, size: 11, color: V3.cyan),
                         const SizedBox(width: 4),
                         Text('صوت مسموع', style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
                         const SizedBox(width: 10),
@@ -312,7 +312,7 @@ class V3Agpeya extends StatelessWidget {
                         else if (rows[ri].$3 == 1)
                           Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3)
                         else
-                          const Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
+                          Icon(Icons.graphic_eq_rounded, size: 18, color: V3.cyan),
                       ]),
                     ),
                     ),
@@ -344,7 +344,7 @@ class V3Agpeya extends StatelessWidget {
                           value: progress,
                           minHeight: 3.5,
                           backgroundColor: const Color(0xFF12325A),
-                          valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                          valueColor: AlwaysStoppedAnimation(V3.cyan),
                         ),
                       ),
                     ]),
@@ -464,7 +464,7 @@ class _V3AgpeyaSearchPageState extends State<V3AgpeyaSearchPage> {
                 decoration:
                     V3Claude.shell(radius: 8),
                 child: Row(children: [
-                  const Icon(Icons.search_rounded, size: 19, color: V3.cyan),
+                  Icon(Icons.search_rounded, size: 19, color: V3.cyan),
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(

@@ -36,9 +36,9 @@ Widget _shell(BuildContext context,
             child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF07080A).withValues(alpha: 0.42),
+          color: V3.bar,
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          border: Border.all(color: V3.veil(0.22)),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -49,7 +49,7 @@ Widget _shell(BuildContext context,
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: V3.veil(0.25),
                     borderRadius: BorderRadius.circular(3)),
               ),
               const SizedBox(height: 10),
@@ -147,7 +147,7 @@ Widget _levelRow(String title, double value, ValueChanged<double> onChanged) =>
             data: SliderThemeData(
               trackHeight: 4,
               activeTrackColor: V3.cyan,
-              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+              inactiveTrackColor: V3.veil(0.12),
               thumbColor: V3.cyan,
               overlayColor: V3.cyan.withValues(alpha: 0.12),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
@@ -190,7 +190,7 @@ Widget _ambientModeChip(String label, bool on, VoidCallback onTap) => V3Pressabl
           border: Border.all(
             color: on
                 ? V3.cyan.withValues(alpha: 0.9)
-                : Colors.white.withValues(alpha: 0.10),
+                : V3.veil(0.10),
             width: on ? 1.4 : 1,
           ),
         ),
@@ -230,7 +230,14 @@ Future<void> showV3DisplaySheet(BuildContext context) => nxShowSettingsSheet(
                     padding: EdgeInsets.symmetric(
                         horizontal: V3.h(4), vertical: V3.h(14)),
                     child: Row(children: [
-                      Icon(icon, size: 19, color: V3.cyan),
+                      // ماركو ٢٤/١٢: المختار في شيت «طريقة العرض» بيبان
+                      // بلون مختلف — لبني فاتح #20C7E8 — عشان تعرف مين
+                      // المختار من أول نظرة.
+                      Icon(icon,
+                          size: 19,
+                          color: m == v
+                              ? const Color(0xFF20C7E8)
+                              : V3.cyan),
                       const SizedBox(width: 10),
                       // النص أبيض في كل الحالات (المختار بالوزن الأثقل
                       // بس)، والأيقونة هي السماوي (ماركو ٢٤/١٢).
@@ -238,11 +245,11 @@ Future<void> showV3DisplaySheet(BuildContext context) => nxShowSettingsSheet(
                           style: V3.ui(
                               14,
                               m == v ? FontWeight.w700 : FontWeight.w500,
-                              V3.ink)),
+                              m == v ? const Color(0xFF20C7E8) : V3.ink)),
                       if (m == v) ...[
                         const SizedBox(width: 7),
-                        const Icon(Icons.check_rounded,
-                            size: 17, color: V3.cyan),
+                        Icon(Icons.check_rounded,
+                            size: 17, color: const Color(0xFF20C7E8)),
                       ],
                       const Spacer(),
                     ]),
@@ -517,7 +524,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
                   activeThumbColor: V3.cyan,
                   activeTrackColor: V3.cyan.withValues(alpha: 0.35),
                   inactiveThumbColor: V3.ink3,
-                  inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+                  inactiveTrackColor: V3.veil(0.12),
                   onChanged: (v) {
                     mixOn.value = v;
                     if (!v) {
@@ -565,7 +572,7 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
                             border: Border.all(
                               color: on
                                   ? V3.cyan.withValues(alpha: 0.9)
-                                  : Colors.white.withValues(alpha: 0.10),
+                                  : V3.veil(0.10),
                               width: on ? 1.4 : 1,
                             ),
                           ),
@@ -821,7 +828,7 @@ Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
               : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.14)),
+              color: on ? V3.cyan : V3.veil(0.14)),
         ),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(label,

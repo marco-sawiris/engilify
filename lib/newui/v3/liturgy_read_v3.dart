@@ -173,7 +173,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                   ),
                   const SizedBox(height: 12),
                   if (_loading)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 40),
                       child: Center(
                           child: CircularProgressIndicator(
@@ -289,7 +289,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
       backgroundColor: Colors.transparent,
       // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
       // (ماركو ٢١/١٢).
-      barrierColor: Colors.black.withValues(alpha: 0.62),
+      barrierColor: V3.barrier,
       isScrollControlled: true,
       builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
@@ -299,7 +299,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            border: Border.all(color: V3.veil(0.22)),
           ),
           child: ConstrainedBox(
             constraints:
@@ -311,7 +311,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
+                      color: V3.veil(0.25),
                       borderRadius: BorderRadius.circular(3)),
                 ),
                 const SizedBox(height: 10),
@@ -354,7 +354,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
                                       on ? V3.cyan : V3.ink)),
                             ),
                             if (on)
-                              const Icon(Icons.play_arrow_rounded,
+                              Icon(Icons.play_arrow_rounded,
                                   size: 16, color: V3.cyan),
                           ]),
                         ),
@@ -762,7 +762,7 @@ class _V3DallalPageState extends State<V3DallalPage> {
                       const Spacer(),
                       const SizedBox(width: 36),
                     ]),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 40),
                       child: Center(
                           child: CircularProgressIndicator(

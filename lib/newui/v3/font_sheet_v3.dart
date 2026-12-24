@@ -95,9 +95,9 @@ class V3FontSheet extends StatelessWidget {
             decoration: BoxDecoration(
               // زجاج شفاف حقيقي (ماركو ٢٢/١٢: «دي قولنا قزاز شفاف»):
               // الخلفية بتبان وبتتبلر من ورا الشيت، والتحديد في العناصر.
-              color: const Color(0xFF07080A).withValues(alpha: 0.42),
+              color: V3.bar,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+              border: Border.all(color: V3.veil(0.22)),
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -108,7 +108,7 @@ class V3FontSheet extends StatelessWidget {
                 width: 42,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: V3.veil(0.25),
                     borderRadius: BorderRadius.circular(3)),
               ),
               const SizedBox(height: 10),
@@ -295,7 +295,7 @@ BoxDecoration _surf({required bool on, bool pressed = false, double radius = 12}
       border: Border.all(
         color: on
             ? V3.cyan.withValues(alpha: 0.9)
-            : Colors.white.withValues(alpha: 0.10),
+            : V3.veil(0.10),
         width: on ? 1.4 : 1,
       ),
     );

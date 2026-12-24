@@ -4,6 +4,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
+import '../../app_state.dart';
+
+/// الثيم الفاتح: مفيش ظل أسود تحت أي عنصر (ماركو ٢٤/١٢).
+bool get _lightTheme => AppState.bgById(AppState.bgId.value).light;
+
 /// بورت ماركو الجاهز لزر الزجاج (glass-button.html) — الملف ده هو المرجع
 /// اللي بيتحكم في الشكل (ماركو ٢٣/١٢)، وأي حاجة تتعارض معاه هو اللي يكسب.
 ///
@@ -295,7 +300,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
       fontWeight: FontWeight.w500,
       letterSpacing: widget.letterSpacing ?? -0.05 * em,
       color: widget.textColor,
-      shadows: [
+      shadows: _lightTheme ? const <Shadow>[] : [
         Shadow(
           offset: Offset(
             _lerp(_lerp(0, 0.025 * em, h), 0.025 * em, p),
@@ -387,6 +392,7 @@ class _GlassPainter extends CustomPainter {
 
   /// .button-shadow::after — blurred dark capsule ring behind the button.
   void _paintOuterShadow(Canvas canvas, Rect rect, double bw, double rr) {
+    if (_lightTheme) return; // مفيش ظل أسود في الفاتح (ماركو ٢٤/١٢)
     final blur = _lerp(
       _lerp(_clamp(0.125 * em, 2, 12), _clamp(0.0625 * em, 2, 6), hover),
       _clamp(0.125 * em, 2, 12),

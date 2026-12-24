@@ -18,6 +18,7 @@ class V3ReaderGrid extends StatelessWidget {
     this.tileHeight = 88,
     this.footer,
     this.card = false,
+    this.textColor,
   });
 
   final List<String> names;
@@ -30,6 +31,9 @@ class V3ReaderGrid extends StatelessWidget {
   /// true = كارت مستطيل بزوايا مدوّرة، الصورة دايرية في النص فوق والاسم
   /// تحتها في النص (شيت الأجبية — سكرين ماركو ٢٢/١٢).
   final bool card;
+
+  /// لون اسم القارئ (البوكس الغامق في الفاتح بيطلب أبيض).
+  final Color? textColor;
 
   /// سطر إضافي تحت الاسم جوه الكارت (زي «تحميل») — بيرجع null لو مش محتاج.
   final Widget? Function(String name)? footer;
@@ -81,7 +85,7 @@ class V3ReaderGrid extends StatelessWidget {
                 ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
                 : Colors.white.withValues(alpha: pressed ? 0.14 : 0.06),
             border: Border.all(
-              color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+              color: on ? V3.cyan : V3.veil(0.18),
               width: on ? 1.4 : 1,
             ),
           ),
@@ -97,7 +101,7 @@ class V3ReaderGrid extends StatelessWidget {
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
                 style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
-                    on ? V3.cyan : V3.ink, h: 1.2),
+                    on ? V3.cyan : (textColor ?? V3.ink), h: 1.2),
               ),
             ],
           ),
@@ -121,7 +125,7 @@ class V3ReaderGrid extends StatelessWidget {
               ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
               : Colors.white.withValues(alpha: pressed ? 0.14 : 0.06),
           border: Border.all(
-            color: on ? V3.cyan : Colors.white.withValues(alpha: 0.18),
+            color: on ? V3.cyan : V3.veil(0.18),
             width: on ? 1.4 : 1,
           ),
         ),

@@ -54,7 +54,7 @@ class V3Player extends StatelessWidget {
                     decoration: V3.card(strong: true),
                     child: Center(
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const V3Cross(size: 30),
+                        V3Cross(size: 30),
                         const SizedBox(height: 10),
                         Text(western(title), style: V3.ui(16, FontWeight.w800, V3.ink)),
                         const SizedBox(height: 4),
@@ -69,7 +69,7 @@ class V3Player extends StatelessWidget {
                       value: progress,
                       minHeight: 5,
                       backgroundColor: const Color(0xFF12325A),
-                      valueColor: const AlwaysStoppedAnimation(V3.cyan),
+                      valueColor: AlwaysStoppedAnimation(V3.cyan),
                     ),
                   ),
                   const SizedBox(height: 6),
