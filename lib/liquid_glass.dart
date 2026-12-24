@@ -2,21 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'glass_core/glass_core.dart';
 
-/// مرجع liquid glass اللي ماركو بعته بالكود، والقيم دي هي المرجع الوحيد
-/// لأي كارت أو شيت في التطبيق. ممنوع أي رقم يتكتب بره المكان ده.
-///
-/// ```css
-/// background: rgba(255, 255, 255, 0.1);
-/// backdrop-filter: blur(4px);
-/// border: 2px solid rgba(255, 255, 255, 0.2);
-/// border-radius: 25px;
-/// ```
+/// واجهة توافق للمكونات القديمة. القيم الحية بترجع إلى GlassTokens،
+/// عشان ميبقاش فيه Glass/Motion System منفصل عن النظام الموحد.
 class RefGlass {
   /// rgba(255,255,255,0.10)
   static const double fillAlpha = 0.10;
 
-  /// blur(4px) في CSS. Flutter بياخد sigma، وعلاقة الـ CSS بـ sigma ≈ ×2،
-  /// فالـ 4px بتساوي sigma 2.
+  /// قيمة CSS الأصلية في المرجع فقط؛ التطبيق يعتمد backdropBlur الموحد.
   static const double cssBlurPx = 4;
   static const double blurSigma = GlassTokens.backdropBlur;
 
@@ -24,7 +16,7 @@ class RefGlass {
   static const double borderWidth = 2;
   static const double borderAlpha = 0.20;
 
-  /// border-radius: 25px
+  /// نصف قطر الكارت الموحد.
   static const double radius = GlassTokens.cardRadius;
 
   /// مرجع ١٠ ديسمبر (CodePen: Frosted Glass Card / Jon Kantner، MIT):
@@ -43,12 +35,12 @@ class RefGlass {
   /// الشريط التاني بيتدرّج من السيان للأزرق — مزيج هادئ مش لون واحد.
   static const Color rimBlue = Color(0xFF267AFF);
 
-  /// حركة الضغط (مرجع glass-button.html): scale 0.975 · tilt 25° ·
-  /// conic + sheen متحركين · ظل خارجي ناعم. المنحنى ده بيعطي حركة هادئة.
+  /// حركة الضغط الموحدة: scale 0.94 وtilt 8°؛ كروت الرئيسية الكبيرة
+  /// لها استثناء مستقل في GlassTokens.
   static const double pressScale = GlassTokens.pressScale;
   static const double pressTiltDeg = GlassTokens.pressTiltDeg;
 
-  /// perspective خفيف عشان الميل يبان 3D مش squash مسطّح (0.0012 ≈ منظور موبايل).
+  /// منظور الضغط الموحد من GlassTokens.
   static double pressPerspective = GlassTokens.perspective;
   static const Duration pressDuration = GlassTokens.pressDuration;
   static const Curve pressCurve = GlassTokens.ease;

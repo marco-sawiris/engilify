@@ -91,7 +91,7 @@ class GlassButton extends StatefulWidget {
   /// بحافة رفيعة بس (ماركو ٢٣/١٢).
   final bool shine;
 
-  /// ميل الضغط بالدرجات (افتراضي الملف ٢٥°).
+  /// ميل الضغط بالدرجات (القيمة الموحدة ٨°؛ الاستثناءات تمرر قيمة صريحة).
   final double pressTiltDeg;
 
   /// تصغير الزر وقت الضغط (١ = من غير تصغير).
@@ -202,7 +202,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
             if (widget.blur)
               Positioned.fill(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(widget.radius ?? 9999),
+                  borderRadius: BorderRadius.circular(widget.radius ?? GlassTokens.circularRadius),
                   child: BackdropFilter(
                     filter: ui.ImageFilter.blur(
                       sigmaX: backdropBlur,
