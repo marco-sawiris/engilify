@@ -101,23 +101,34 @@ class GlassButton extends StatefulWidget {
   State<GlassButton> createState() => _GlassButtonState();
 }
 
-class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin {
-  late final AnimationController _hover = AnimationController(
-    vsync: this,
-    duration: widget.hoverDuration,
-  );
-  late final AnimationController _press = AnimationController(
-    vsync: this,
-    duration: widget.pressDuration,
-  );
+class _GlassButtonState extends State<GlassButton>
+    with TickerProviderStateMixin, GlassInteractionState<GlassButton> {
+  @override
+  void initState() {
+    super.initState();
+    // احتفظ بإمكانية تخصيص المدد القديمة، مع استخدام نفس محرك الحالة والمنحنى.
+    hoverC.duration = widget.hoverDuration;
+    hoverC.reverseDuration = widget.hoverDuration;
+    pressC.duration = widget.pressDuration;
+    pressC.reverseDuration = widget.pressDuration;
+  }
 
-  // cubic-bezier(0.25, 1, 0.5, 1)
-  static const Curve _ease = GlassTokens.ease;
+  @override
+  void didUpdateWidget(covariant GlassButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hoverDuration != widget.hoverDuration) {
+      hoverC.duration = widget.hoverDuration;
+      hoverC.reverseDuration = widget.hoverDuration;
+    }
+    if (oldWidget.pressDuration != widget.pressDuration) {
+      pressC.duration = widget.pressDuration;
+      pressC.reverseDuration = widget.pressDuration;
+    }
+  }
 
   @override
   void dispose() {
-    _hover.dispose();
-    _press.dispose();
+    disposeInteraction();
     super.dispose();
   }
 
@@ -156,11 +167,11 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
     final em = widget.fontSize;
 
     final built = AnimatedBuilder(
-      animation: Listenable.merge([_hover, _press, GlassButton.debugPress]),
+      animation: Listenable.merge([hover, press, GlassButton.debugPress]),
       builder: (context, _) {
         final dbg = GlassButton.debugPress.value;
-        final h = dbg != null ? 0.0 : _ease.transform(_hover.value);
-        final p = dbg ?? Curves.easeOut.transform(_press.value);
+        final h = dbg != null ? 0.0 : hover.value;
+        final p = dbg ?? press.value;
 
         // كل الأسطح بتستخدم نفس قيمة البلور من GlassTokens.
         final backdropBlur = GlassTokens.blurSigma(em, h);
@@ -251,23 +262,26 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
       label: widget.semanticLabel,
       child: MouseRegion(
         cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
-        onEnter: (_) => _hover.forward(),
+        onEnter: (_) => setHover(true),
         onExit: (_) {
-          _hover.reverse();
-          _press.reverse();
+          setHover(false);
+          setPressed(false);
         },
-        child: GestureDetector(
+        child: Listener(
+          onPointerDown: (event) => fine = event.kind == PointerDeviceKind.mouse,
+          child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: widget.onPressed == null
               ? null
               : (_) {
                   if (widget.haptic) HapticFeedback.selectionClick();
-                  _press.forward();
+                  setPressed(true);
                 },
-          onTapUp: widget.onPressed == null ? null : (_) => _press.reverse(),
-          onTapCancel: widget.onPressed == null ? null : () => _press.reverse(),
+          onTapUp: widget.onPressed == null ? null : (_) => setPressed(false),
+          onTapCancel: widget.onPressed == null ? null : () => setPressed(false),
           onTap: widget.onPressed,
           child: built,
+          ),
         ),
       ),
     );
