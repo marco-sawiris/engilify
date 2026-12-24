@@ -199,6 +199,57 @@ Widget _label(String t) => Align(
       child: Text(t, style: V3.ui(11.5, FontWeight.w500, V3.ink3)),
     );
 
+// ── طريقة العرض ──────────────────────────────────────────────────────────
+/// طريقة العرض (نص كامل / تركيز / فقرة) بقت من بار أدوات القارئ نفسه بدل ما
+/// المستخدم يمشي للإعدادات (ماركو ٢٤/١٢: «كنت عايزها أقرب في شاشة الكتاب
+/// المقدس»). نفس سطور الإعدادات بالظبط: الاسم والمختار سماوي بعلامة صح.
+Future<void> showV3DisplaySheet(BuildContext context) => nxShowSettingsSheet(
+    context,
+    (ctx) => AnimatedBuilder(
+          animation: AppState.displayMode,
+          builder: (context, _) {
+            final m = AppState.displayMode.value;
+            Widget opt(String label, IconData icon, int v,
+                    {bool last = false}) =>
+                V3Pressable(
+                  glass: false,
+                  radius: 0,
+                  onTap: () {
+                    Navigator.maybePop(ctx);
+                    AppState.setDisplayMode(v);
+                  },
+                  builder: (pressed) => V3ListRow(
+                    showDivider: !last,
+                    pressed: pressed,
+                    padding: EdgeInsets.symmetric(
+                        horizontal: V3.h(4), vertical: V3.h(14)),
+                    child: Row(children: [
+                      Icon(icon, size: 19, color: V3.cyan),
+                      const SizedBox(width: 10),
+                      Text(label,
+                          style: V3.ui(
+                              14,
+                              m == v ? FontWeight.w700 : FontWeight.w500,
+                              m == v ? V3.cyan : V3.ink)),
+                      if (m == v) ...[
+                        const SizedBox(width: 7),
+                        const Icon(Icons.check_rounded,
+                            size: 17, color: V3.cyan),
+                      ],
+                      const Spacer(),
+                    ]),
+                  ),
+                );
+            return _shell(context,
+                title: 'طريقة العرض',
+                sub: 'بتتغيّر وانت في القارئ',
+                children: [
+                  opt('نص كامل', Icons.subject_rounded, 0),
+                  opt('وضع التركيز', Icons.filter_center_focus_rounded, 1),
+                  opt('فقرة', Icons.notes_rounded, 2, last: true),
+                ]);
+          }));
+
 // ── الحجم ────────────────────────────────────────────────────────────────
 const List<double> kV3SizeSteps = [0.85, 1.0, 1.15, 1.3, 1.5];
 const List<double> _sizeSteps = kV3SizeSteps;

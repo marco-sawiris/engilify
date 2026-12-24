@@ -6,7 +6,9 @@ import 'package:flutter/rendering.dart';
 import '../../app_state.dart';
 import '../../highlights.dart' show kHighlightColors;
 import 'player_bar_v3.dart';
+import 'reader_tools_v3.dart' show showV3DisplaySheet;
 import '../../bible.dart' show Bible;
+import '../../book_names.dart' show headerBookName;
 import 'v3.dart';
 
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
@@ -279,7 +281,7 @@ class V3Reader extends StatelessWidget {
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 13, color: V3.ink),
+                  Icon(icon, size: 13, color: V3.cyan),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(label,
@@ -466,7 +468,7 @@ class V3Reader extends StatelessWidget {
                           ),
                   ),
                 ),
-                // بار واحد ثابت فوق مساحة القراية: الأدوات الخمسة + أرقام
+                // بار واحد ثابت فوق مساحة القراية: الأدوات + أرقام
                 // الأصحاح في بار واحد، والنص بيسكرول تحته والزجاج بيبلّره
                 // (ماركو ٢٢/١٢: «دول كلهم خليهم في بار وخليه ثابت»).
                 // خلفية صلدة ورا البارين بنفس أرضية الشاشة: النص اللي
@@ -656,8 +658,50 @@ class V3Reader extends StatelessWidget {
   /// فاصل «|» رفيع بين عناصر البار الواحد.
   Widget get _barSep => _thinSep();
 
-  /// السطر التاني: بار أدوات القراءة الخمسة، كل أداة لوحدها وبينها فاصل.
-  Widget _toolsBar() {
+  /// أداة «طريقة العرض» في البار: الضغط بيفتح الثلاثة (نص كامل / تركيز /
+  /// فقرة)، وأيقونتها بتتبع الوضع الشغال — نفس لغة باقي الأدوات.
+  Widget _displayTool(BuildContext context) {
+    final icon = switch (_mode) {
+      1 => Icons.filter_center_focus_rounded,
+      2 => Icons.notes_rounded,
+      _ => Icons.subject_rounded,
+    };
+    return Expanded(
+      child: V3Pressable(
+        glass: false,
+        key: const ValueKey('tool_display'),
+        onTap: () => showV3DisplaySheet(context),
+        radius: 10,
+        builder: (pressed) => Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: pressed
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.transparent,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: V3.h(17), color: V3.cyan),
+              SizedBox(width: V3.h(4)),
+              Flexible(
+                child: Text('العرض',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(10, FontWeight.w600, V3.ink, h: 1.15)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// السطر التاني: بار أدوات القراءة، كل أداة لوحدها وبينها فاصل.
+  /// طريقة العرض (نص كامل/تركيز/فقرة) بقت أول أداة فيه — أقرب للقارئ من
+  /// الإعدادات (ماركو ٢٤/١٢: «كنت عايزها أقرب في شاشة الكتاب المقدس»).
+  Widget _toolsBar(BuildContext context) {
     const tools = <(String, IconData, String)>[
       ('الحجم', Icons.format_size_rounded, 'tool_size'),
       ('الخط', Icons.text_fields_rounded, 'tool_font'),
@@ -669,6 +713,8 @@ class V3Reader extends StatelessWidget {
       child: SizedBox(
         height: V3.h(30),
         child: Row(children: [
+          _displayTool(context),
+          _barSep,
           for (var ti = 0; ti < tools.length; ti++) ...[
             if (ti > 0) _barSep,
             Expanded(
@@ -695,13 +741,13 @@ class V3Reader extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(tools[ti].$2, size: V3.h(17), color: V3.ink),
+                      Icon(tools[ti].$2, size: V3.h(17), color: V3.cyan),
                       SizedBox(width: V3.h(4)),
                       Flexible(
                         child: Text(tools[ti].$1,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: V3.ui(10, FontWeight.w600, V3.ink2,
+                            style: V3.ui(10, FontWeight.w600, V3.ink,
                                 h: 1.15)),
                       ),
                     ],
@@ -733,7 +779,7 @@ class V3Reader extends StatelessWidget {
   Widget _pinnedBar(BuildContext context) => Padding(
         padding: EdgeInsets.symmetric(horizontal: V3.h(12)),
         child: Column(children: [
-          _toolsBar(),
+          _toolsBar(context),
           SizedBox(height: V3.h(6)),
           _chaptersBar(),
         ]),
@@ -776,9 +822,9 @@ class V3Reader extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: V3.h(4), vertical: V3.h(3)),
           child: Row(children: [
             Expanded(
-              flex: 3,
+              flex: 4,
               child: _pickerCell(
-                  book,
+                  headerBookName(book),
                   Icons.menu_book_rounded,
                   onPickBook == null ? null : () => _openBooks(context)),
             ),
@@ -803,36 +849,58 @@ class V3Reader extends StatelessWidget {
 
   /// خانة اختيار في بار الهيدر: أيقونة + الاسم + سهم لتحت، زجاج جوه البار
   /// وبينهم فاصل «|» (ماركو ٢٣/١٢: «زي دي» على نسخة 9a14a77).
-  Widget _pickerCell(String label, IconData icon, VoidCallback? onTap) =>
-      V3Pressable(
-        glass: false,
-        radius: 10,
-        onTap: onTap,
-        builder: (pressed) => Container(
-          height: V3.h(34),
-          padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: pressed
-                ? Colors.white.withValues(alpha: 0.10)
-                : Colors.transparent,
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: V3.h(15), color: V3.cyan),
-            SizedBox(width: V3.h(5)),
-            Flexible(
-              child: Text(label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
-            ),
-            SizedBox(width: V3.h(1)),
-            Icon(Icons.keyboard_arrow_down_rounded,
-                size: V3.h(16), color: V3.cyan),
-          ]),
+  Widget _pickerCell(String label, IconData icon, VoidCallback? onTap) {
+    // اسم السفر على سطر واحد دايمًا (ماركو ٢٤/١٢): الاسم المختصر الكنسي من
+    // [headerBookName]، ولو لسه أطول من الخانة المقاس بينزل لحد أدنى ١٠ —
+    // مفيش لفّ على سطرين ومفيش قصّ ونقاط.
+    return V3Pressable(
+      glass: false,
+      radius: 10,
+      onTap: onTap,
+      builder: (pressed) => Container(
+        height: V3.h(34),
+        padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: pressed
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.transparent,
         ),
-      );
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: V3.h(15), color: V3.cyan),
+          SizedBox(width: V3.h(5)),
+          Flexible(child: _fitOneLine(label, V3.cyan)),
+          SizedBox(width: V3.h(1)),
+          Icon(Icons.keyboard_arrow_down_rounded,
+              size: V3.h(16), color: V3.cyan),
+        ]),
+      ),
+    );
+  }
+
+  /// نص في سطر واحد: أكبر مقاس (١٢٫٥) بيدخل في المساحة، ولو مش داخل بينزل
+  /// نص درجة لحد ١٠ — والقصّ مش بيحصل.
+  Widget _fitOneLine(String text, Color color) =>
+      LayoutBuilder(builder: (context, c) {
+        var size = 12.5;
+        while (size > 10.0) {
+          final tp = TextPainter(
+            text: TextSpan(
+                text: text, style: V3.ui(size, FontWeight.w700, color)),
+            maxLines: 1,
+            textDirection: TextDirection.rtl,
+          )..layout();
+          final w = tp.width;
+          tp.dispose();
+          if (w <= c.maxWidth) break;
+          size -= 0.5;
+        }
+        return Text(text,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.clip,
+            style: V3.ui(size, FontWeight.w700, color));
+      });
 
   /// قايمة أرقام الأصحاحات: زرار «الأصحاح ١» في الهيدر بيفتحها (ماركو ٢٣/١٢).
   Future<void> _openChapters(BuildContext context) async {

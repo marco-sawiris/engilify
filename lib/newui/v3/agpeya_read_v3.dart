@@ -407,7 +407,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         builder: (pressed) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 15, color: pressed ? V3.cyan : V3.ink),
+            Icon(icon, size: 15, color: V3.cyan),
             const SizedBox(width: 5),
             Text(label,
                 style: V3.ui(11.5, FontWeight.w700,

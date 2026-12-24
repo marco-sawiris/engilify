@@ -127,13 +127,13 @@ class V3PlayerBar extends StatelessWidget {
           decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Icon(icon,
               size: 24,
-              color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
+              color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.cyan),
         ),
       ),
       const SizedBox(height: 3),
       Text(label,
           style: V3.ui(11,
-              FontWeight.w700, dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink2)),
+              FontWeight.w700, dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink)),
     ]);
   }
 
@@ -149,9 +149,9 @@ class V3PlayerBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: _flat(radius: 8, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 13, color: V3.ink2),
+            Icon(icon, size: 13, color: V3.cyan),
             const SizedBox(width: 3),
-            Text(label, style: V3.ui(10, FontWeight.w700, V3.ink2)),
+            Text(label, style: V3.ui(10, FontWeight.w700, V3.ink)),
           ]),
         ),
       );

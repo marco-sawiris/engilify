@@ -285,11 +285,6 @@ class V3Settings extends StatelessWidget {
   final int fontStep; // 0 صغير، 1 عادي، 2 كبير
   final String fontId; // amiri / cairo / almarai
   final bool tashkeel;
-  /// طريقة العرض: 0 نص كامل، 1 تركيز، 2 فقرة.
-  final int displayMode;
-  final ValueChanged<int>? onDisplayMode;
-  final bool focusMode;
-  final bool paraMode;
   final String bgName;
   const V3Settings({
     this.onBack,
@@ -305,10 +300,6 @@ class V3Settings extends StatelessWidget {
     this.fontStep = 1,
     this.fontId = 'amiri',
     this.tashkeel = true,
-    this.displayMode = 0,
-    this.onDisplayMode,
-    this.focusMode = false,
-    this.paraMode = false,
     this.bgName = 'وهج أزرق متحرك',
   });
 
@@ -702,23 +693,6 @@ class V3Settings extends StatelessWidget {
                       thickness: 0.8,
                       color: Colors.white.withValues(alpha: 0.07)),
                   _toggleRow('تشكيل النص العربي', tashkeel, key: 'tashkeel'),
-                  _section('طريقة العرض'),
-                  _optIcon('نص كامل', Icons.subject_rounded,
-                      on: displayMode == 0,
-                      onTap: onDisplayMode == null
-                          ? null
-                          : () => onDisplayMode!(0)),
-                  _optIcon('وضع التركيز', Icons.filter_center_focus_rounded,
-                      on: displayMode == 1,
-                      onTap: onDisplayMode == null
-                          ? null
-                          : () => onDisplayMode!(1)),
-                  _optIcon('فقرة', Icons.notes_rounded,
-                      on: displayMode == 2,
-                      last: true,
-                      onTap: onDisplayMode == null
-                          ? null
-                          : () => onDisplayMode!(2)),
                   // ── الثيم ──
                   _section('الثيم'),
                   ValueListenableBuilder<String>(

@@ -383,13 +383,13 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: _optSurface(on: false, pressed: pressed, radius: 8),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 16, color: V3.ink2),
+              Icon(icon, size: 16, color: V3.cyan),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: V3.ui(10.5, FontWeight.w600, V3.ink2)),
+                    style: V3.ui(10.5, FontWeight.w600, V3.ink)),
               ),
             ]),
           ),

@@ -1355,10 +1355,6 @@ class V3SettingsPage extends StatelessWidget {
       fontStep: fs < 0.95 ? 0 : (fs > 1.05 ? 2 : 1),
       fontId: AppState.fontFamily.value,
       tashkeel: AppState.tashkeel.value,
-      displayMode: AppState.displayMode.value,
-      onDisplayMode: AppState.setDisplayMode,
-      focusMode: AppState.focusMode.value,
-      paraMode: AppState.paraMode.value,
       bgName: bg.label,
       onFontStep: (i) => AppState.setFontScale(
           i == 0 ? 0.9 : (i == 2 ? 1.15 : 1.0)),
