@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
 import '../../glass_core/glass_core.dart';
@@ -66,6 +67,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
             builder: (context, child) {
               final h = hover.value;
               final p = press.value;
+              double lerp(double a, double b, double t) => a + (b - a) * t;
               final scale = (1 - (1 - GlassTokens.hoverScale) * h) *
                   (1 - (1 - GlassTokens.pressScale) * p);
               final tiltX = widget.pressTiltAngle * p;
@@ -113,14 +115,11 @@ class _GlassImageButtonState extends State<GlassImageButton>
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(
-                          0.38 + (0.32 - 0.38) * h + (0.25 - (0.32 + (0.38 - 0.32) * h)) * p,
+                          lerp(lerp(0.38, 0.32, h), 0.25, p),
                         ),
-                        blurRadius: 22 + (14 - 22) * h + (8 - (14 + (22 - 14) * h)) * p,
-                        offset: Offset(
-                          0,
-                          10 + (6 - 10) * h + (3 - (6 + (10 - 6) * h)) * p,
-                        ),
-                        spreadRadius: -4 + (-4 + 4) * h + (-2 - (-4 + (-4 + 4) * h)) * p,
+                        blurRadius: lerp(lerp(22, 14, h), 8, p),
+                        offset: Offset(0, lerp(lerp(10, 6, h), 3, p)),
+                        spreadRadius: lerp(lerp(-4, -4, h), -2, p),
                       ),
                     ],
                   ),
