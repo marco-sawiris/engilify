@@ -201,7 +201,7 @@ class GlossRow extends StatelessWidget {
   }
 
   Widget _frost({required bool on, required Widget child}) => on
-      ? BackdropFilter(filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14), child: child)
+      ? BackdropFilter(filter: ImageFilter.blur(sigmaX: GlassTokens.backdropBlur, sigmaY: GlassTokens.backdropBlur), child: child)
       : child;
 }
 
