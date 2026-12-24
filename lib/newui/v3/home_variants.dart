@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'v3.dart';
+import '../../glass_core/glass_core.dart';
 
 /// نسخ الرئيسية للمقارنة (ماركو ٢٠/١٢): نسخة ١ هي [V3Home] نفسها،
 /// وده فيه نسخة ٢ (صورة أقصر + كروت أكبر) ونسخة ٣ (صفوف أفقية رفيعة).
@@ -118,11 +119,26 @@ class _Glass extends StatelessWidget {
   final double radius;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
-  const _Glass({required this.child, this.radius = 20, this.padding, this.onTap});
+  final double pressTiltDeg;
+  final double pressScale;
+  const _Glass({
+    required this.child,
+    this.radius = GlassTokens.cardRadius,
+    this.padding,
+    this.onTap,
+    this.pressTiltDeg = GlassTokens.pressTiltDeg,
+    this.pressScale = GlassTokens.pressScale,
+  });
 
   @override
-  Widget build(BuildContext context) =>
-      V3GlassPanel(radius: radius, padding: padding, onTap: onTap, child: child);
+  Widget build(BuildContext context) => V3GlassPanel(
+        radius: radius,
+        padding: padding,
+        onTap: onTap,
+        pressTiltDeg: pressTiltDeg,
+        pressScale: pressScale,
+        child: child,
+      );
 }
 
 Widget _glyph((IconData?, String, String, bool) s, double size) => s.$1 == null
@@ -164,9 +180,12 @@ class V3HomeV2 extends StatelessWidget {
   Widget _bigCard((IconData?, String, String, bool) s, int i,
           {bool withSub = true}) =>
       _Glass(
-        radius: 24,
+        radius: GlassTokens.cardRadius,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         onTap: onSection == null ? null : () => onSection!(i),
+        // قرار ميل كروت الرئيسية الكبيرة معلّق: نحافظ على القيمة الحالية.
+        pressTiltDeg: GlassTokens.homeHeroTiltDeg,
+        pressScale: GlassTokens.homeHeroPressScale,
         child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,

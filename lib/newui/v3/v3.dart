@@ -93,6 +93,8 @@ class HomeGlass extends StatelessWidget {
       minHeight: minHeight,
       blur: blur,
       glossAbove: glossAbove,
+      pressTiltDeg: isButton ? GlassTokens.pressTiltDeg : GlassTokens.homeHeroTiltDeg,
+      pressScale: isButton ? GlassTokens.pressScale : GlassTokens.homeHeroPressScale,
       interactive: isButton || onTap != null,
       semanticLabel: semanticLabel,
       child: content ?? const SizedBox.shrink(),
@@ -697,13 +699,17 @@ class V3GlassPanel extends StatelessWidget {
   final double radius;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
+  final double pressTiltDeg;
+  final double pressScale;
 
   const V3GlassPanel({
     super.key,
     required this.child,
-    this.radius = 20,
+    this.radius = GlassTokens.cardRadius,
     this.padding,
     this.onTap,
+    this.pressTiltDeg = GlassTokens.pressTiltDeg,
+    this.pressScale = GlassTokens.pressScale,
   });
 
   @override
@@ -712,6 +718,8 @@ class V3GlassPanel extends StatelessWidget {
         radius: radius,
         padding: padding ?? EdgeInsets.zero,
         interactive: false,
+        pressTiltDeg: pressTiltDeg,
+        pressScale: pressScale,
         child: child,
       );
 }
