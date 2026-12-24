@@ -2303,25 +2303,30 @@ class V3Home extends StatelessWidget {
                                 radius: HomeTokens.rCard,
                                 onTap: onStats,
                                 padding: const EdgeInsets.all(HomeTokens.s2),
-                                // نص بس من غير أيقونة: الخانة ضيقة والعنوان
-                                // كان بيتقطع «الإحصا…» (ماركو ٢٤/١٢).
+                                // أيقونة فوق الاسم (ماركو ٢٤/١٢: «الإحصائيات
+                                // ليه مفيهاش أيقونة») — الأيقونة فوق والعنوان
+                                // تحتها عشان الاسم يبان كامل في الخانة الضيقة.
                                 child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
+                                          Icon(Icons.insights_rounded,
+                                              size: 16,
+                                              color: V3.onLight
+                                                  ? const Color(0xFF20C7E8)
+                                                  : V3.cyan),
+                                          const SizedBox(height: 4),
                                           Text('الإحصائيات',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: HomeTokens.text(
-                                                  HomeTokens.titleText,
-                                                  FontWeight.w700)),
-                                          const SizedBox(height: 6),
+                                                  14, FontWeight.w700)),
+                                          const SizedBox(height: 2),
                                           Text('السمع والقراءة',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: HomeTokens.text(
-                                                  HomeTokens.captionText,
-                                                  FontWeight.w500)),
+                                                  11, FontWeight.w500)),
                                     ]),
                               ),
                             ),
