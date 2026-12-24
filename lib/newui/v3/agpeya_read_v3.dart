@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../glass_core/glass_core.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -696,7 +698,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         width: w,
                         height: V3.h(38),
                         child: V3MultiplyGlass(
-                          radius: 14,
+                          radius: GlassTokens.buttonRadius,
                           child: V3Claude(
                             text: label,
                             icon: icon,

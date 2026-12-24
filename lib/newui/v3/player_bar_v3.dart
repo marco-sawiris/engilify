@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import 'reader_grid.dart';
 import '../../tracks.dart' show kReaderOrder;
 import 'v3.dart';
@@ -313,7 +315,7 @@ class V3PlayerBar extends StatelessWidget {
     const pad = EdgeInsets.fromLTRB(10, 4, 10, 6);
     if (multiplyGlass) {
       return V3MultiplyGlass(
-        radius: 18,
+        radius: GlassTokens.cardRadius,
         child: Padding(padding: pad, child: body),
       );
     }
