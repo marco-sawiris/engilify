@@ -112,7 +112,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
   );
 
   // cubic-bezier(0.25, 1, 0.5, 1)
-  static const Curve _ease = Cubic(0.25, 1, 0.5, 1);
+  static const Curve _ease = GlassTokens.ease;
 
   @override
   void dispose() {
@@ -218,7 +218,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
           ],
         );
 
-        // .button-wrap:has(button:active) { transform: rotate3d(1,0,0,25deg) }
+        // الميل القياسي من GlassTokens؛ كروت الرئيسية الكبيرة تمرر استثناءها صراحةً.
         Widget child = Transform(
           transform: Matrix4.identity()
             ..setEntry(3, 2, GlassTokens.perspective)
@@ -228,7 +228,10 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
         );
 
         // button:hover { transform: scale(0.975) }
-        child = Transform.scale(scale: 1 - 0.025 * h, child: child);
+        child = Transform.scale(
+          scale: 1 - (1 - GlassTokens.hoverScale) * h,
+          child: child,
+        );
         // ضغط: تصغير إضافي لو مطلوب (أزرار شاشة الأسفار ٠٫٩٤).
         if (widget.pressScale != 1) {
           child = Transform.scale(

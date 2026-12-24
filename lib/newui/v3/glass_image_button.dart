@@ -45,7 +45,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
   @override
   Widget build(BuildContext context) {
     // حساب الزوايا والحركات بناءً على الحالة
-    // ٠٫٩٤ + ١٥° عشان الضغط يبان على كارت كبير (ماركو ٢٣/١٢).
+    // ٠٫٩٤ + ٨° من GlassTokens؛ نفس إحساس الضغط في باقي عناصر التطبيق.
     final double scale = _isPressed
         ? GlassTokens.pressScale
         : (_isHovered ? GlassTokens.hoverScale : 1.0);
@@ -67,7 +67,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
         : (_isHovered ? const Alignment(0.6, 0.6) : const Alignment(0.2, 0.4));
 
     const duration = GlassTokens.time;
-    const curve = Curves.easeOutCubic;
+    const curve = GlassTokens.ease;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -95,7 +95,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
           },
           child: AnimatedScale(
             scale: scale,
-            duration: duration,
+            duration: GlassTokens.pressDuration,
             curve: curve,
             child: AnimatedContainer(
               duration: duration,
