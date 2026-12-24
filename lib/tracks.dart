@@ -134,6 +134,13 @@ String? _syncKeyFor(String prefix, int? bookIndex, int chapter) {
   return '$reader-${_timingBases[bookIndex]}$chapter';
 }
 
+/// روابط بديلة لإصحاحات معيّنة على مشروع Pages منفصل، من غير ما نلمس بقية السفر.
+/// المفتاح بنفس شكل معرّف التراك: `<القارئ>-<رمز السفر>-<الإصحاح>`.
+const Map<String, String> _audioOverrides = {
+  // مزامير ٧١ (نصحي): التسجيل الكامل ٢٢١ ثانية، مرفوع لوحده على engilify-fixes.
+  'nosshy-PSA-71': 'https://engilify-fixes.pages.dev/PSA/PSA_071.opus',
+};
+
 /// تراكات الصوت المستضاف (Cloudflare Pages): بث أو تحميل أوفلاين.
 List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, Set<String> skip) {
   final out = <Track>[];
@@ -147,7 +154,8 @@ List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, 
         title: '${b.bookName ?? b.id} $c',
         subtitle: reader,
         // whole: السفر كله في ملف واحد، فالرابط ثابت على 001 لكل إصحاح.
-        audio: '${b.base}$sub${b.id}/${b.id}_${(b.whole ? 1 : c).toString().padLeft(3, '0')}.${b.ext}',
+        audio: _audioOverrides['$prefix-${b.id}-$c'] ??
+            '${b.base}$sub${b.id}/${b.id}_${(b.whole ? 1 : c).toString().padLeft(3, '0')}.${b.ext}',
         bookIndex: b.bookIndex,
         bookName: b.bookName,
         chapter: c,
