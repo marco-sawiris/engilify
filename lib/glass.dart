@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'glass_core/glass_core.dart';
 import 'liquid_glass.dart';
 import 'newui/widgets.dart' show NxPressable;
 
@@ -22,8 +23,8 @@ class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
     required this.child,
-    this.radius = const BorderRadius.all(Radius.circular(22)),
-    this.sigma = 16,
+    this.radius = const BorderRadius.all(Radius.circular(GlassTokens.cardRadius)),
+    this.sigma = GlassTokens.backdropBlur,
     this.opacity = 0.58,
     this.padding,
     this.glow,
@@ -105,8 +106,8 @@ class GlassSheetPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: GlassPanel(
-        radius: const BorderRadius.all(Radius.circular(RefGlass.radius)),
-        sigma: 22,
+        radius: const BorderRadius.all(Radius.circular(GlassTokens.sheetRadius)),
+        sigma: GlassTokens.backdropBlur,
         opacity: 0.62,
         liquid: true,
         child: SafeArea(

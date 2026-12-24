@@ -264,15 +264,16 @@ class NxGlassPill extends StatelessWidget {
       tilt = pressTilt ? p * RefGlass.pressTiltDeg * math.pi / 180 : 0.0;
       scale = 1 - (1 - RefGlass.pressScale) * p;
     } else {
-      tilt = pressed && pressTilt ? 25 * math.pi / 180 : 0.0;
-      scale = pressed && !pressTilt ? 0.98 : (hover && !pressed ? 0.975 : 1.0);
+      tilt = pressed && pressTilt ? RefGlass.pressTiltDeg * math.pi / 180 : 0.0;
+      scale = pressed
+          ? RefGlass.pressScale
+          : (hover ? GlassTokens.hoverScale : 1.0);
     }
     return Transform(
       alignment: Alignment.center,
-      // الحالة القديمة من غير perspective (زي المصدر). زر التطبيق بيستخدم
-      // perspective خفيف عشان الميل ثلاثي الأبعاد فعلاً.
+      // نفس منظور الضغط الموحد المستخدم في GlassButton وGlassImageButton.
       transform: Matrix4.identity()
-        ..setEntry(3, 2, p != null ? RefGlass.pressPerspective : 0)
+        ..setEntry(3, 2, RefGlass.pressPerspective)
         ..scaleByDouble(scale, scale, scale, 1)
         ..rotateX(tilt),
       child: Stack(
