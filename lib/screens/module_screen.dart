@@ -1129,7 +1129,7 @@ class _EntryScreenState extends State<EntryScreen> {
       barrierDismissible: true,
       builder: (ctx) => Dialog(
         backgroundColor: const Color(0xFF0B2247),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(GlassTokens.cardRadius)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1560,7 +1560,7 @@ class _RepeatCounterState extends State<RepeatCounter> {
           width: double.infinity,
           child: Material(
             color: done ? cyan.withValues(alpha: 0.3) : cyan,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
             child: NxPressable(
               borderRadius: BorderRadius.circular(14),
               onTap: done ? null : () => setState(() => taps++),
@@ -1739,7 +1739,7 @@ class _PartsFab extends StatelessWidget {
         context: context,
         isScrollControlled: true,
         backgroundColor: const Color(0xFF0B2247),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(GlassTokens.sheetRadius))),
         builder: (ctx) => SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),

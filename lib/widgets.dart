@@ -1140,7 +1140,7 @@ class FlatSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     if (glass || kGlassRowsDemo) {
       return GlassLens(
-        radius: BorderRadius.circular(20),
+        radius: BorderRadius.circular(GlassTokens.cardRadius),
         padding: padding,
         caustic: false,
         innerRim: false,

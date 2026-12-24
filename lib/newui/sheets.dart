@@ -299,7 +299,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                     for (final f in _families) ...[
                       SizedBox(
                         width: w,
-                        child: NxPressable(glass: true, borderRadius: BorderRadius.circular(14), 
+                        child: NxPressable(glass: true, borderRadius: BorderRadius.circular(Nx.rBtn), 
                           onTap: () {
                             setState(() {
                               _family = f;
@@ -314,7 +314,7 @@ class _NxFontSheetState extends State<NxFontSheet> {
                             height: 44,
                             alignment: Alignment.center,
                             decoration: glassStrip(BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(Nx.rBtn),
                               color: _family == f
                                   ? Nx.cyan.withValues(alpha: 0.14)
                                   : Colors.white.withValues(alpha: 0.04),
@@ -670,13 +670,13 @@ class _NxBackgroundSheetState extends State<NxBackgroundSheet> {
               children: [
                 for (final f in _familyFont.keys) ...[
                   Expanded(
-                    child: NxPressable(glass: true, borderRadius: BorderRadius.circular(14), 
+                    child: NxPressable(glass: true, borderRadius: BorderRadius.circular(Nx.rBtn), 
                       onTap: () => widget.onFamily?.call(f),
                       child: Container(
                         height: 42,
                         alignment: Alignment.center,
                         decoration: glassStrip(BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(Nx.rBtn),
                           color: widget.family == f
                               ? Nx.cyan.withValues(alpha: 0.14)
                               : Colors.white.withValues(alpha: 0.04),
