@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import '../../app_state.dart';
 import '../../highlights.dart' show kHighlightColors;
 import 'player_bar_v3.dart';
@@ -636,15 +638,15 @@ class V3Reader extends StatelessWidget {
 
   /// بار زجاج مستقل بحواف — السطر بيقعد فيه لوحده.
   Widget _bar({required Widget child, EdgeInsets? padding}) => ClipRRect(
-        borderRadius: BorderRadius.circular(V3.h(14)),
+        borderRadius: BorderRadius.circular(GlassTokens.cardRadius),
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ui.ImageFilter.blur(sigmaX: GlassTokens.backdropBlur, sigmaY: GlassTokens.backdropBlur),
           child: Container(
             padding: padding ??
                 EdgeInsets.symmetric(horizontal: V3.h(8), vertical: V3.h(5)),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(V3.h(14)),
+              borderRadius: BorderRadius.circular(GlassTokens.cardRadius),
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.12), width: 0.8),
             ),

@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import '../../app_state.dart';
 import '../sheets.dart' show nxShowSettingsSheet;
 import 'v3.dart';
@@ -87,16 +89,16 @@ class V3FontSheet extends StatelessWidget {
                 12, 12, 12, 12 + MediaQuery.viewPaddingOf(context).bottom),
             // بلور حقيقي على اللي ورا الشيت — الزجاج يبان قزاز مش سطح غامق.
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                filter: ImageFilter.blur(sigmaX: GlassTokens.backdropBlur, sigmaY: GlassTokens.backdropBlur),
                 child: Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: BoxDecoration(
               // زجاج شفاف حقيقي (ماركو ٢٢/١٢: «دي قولنا قزاز شفاف»):
               // الخلفية بتبان وبتتبلر من ورا الشيت، والتحديد في العناصر.
               color: const Color(0xFF07080A).withValues(alpha: 0.42),
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
               border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: ConstrainedBox(
