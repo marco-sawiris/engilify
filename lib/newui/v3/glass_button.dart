@@ -28,7 +28,10 @@ class GlassButton extends StatefulWidget {
     this.padding,
     this.minHeight = 0,
     this.fillColors,
-    this.rimAlpha = 1.0,
+    this.rimAlpha = 0.45,
+    this.sheen = 0,
+    this.pressGlow = 0,
+    this.shinePeak = 0.16,
     this.glossAbove = false,
     this.shine = true,
     this.pressTiltDeg = 25.0,
@@ -67,12 +70,24 @@ class GlassButton extends StatefulWidget {
   final EdgeInsetsGeometry? padding;
   final double minHeight;
 
-  /// تدرّج التعبئة. null = أبيض ٠٫٠٥ / ٠٫٢ / ٠٫٠٥ زي الملف.
+  /// تدرّج التعبئة. null = أبيض ٠٫٠٢ / ٠٫٠٧ / ٠٫٠٢ (ماركو ٢٤/١٢ —
+  /// كان ٠٫٠٥ / ٠٫٢ / ٠٫٠٥ زي الملف وده اللي كان بيخلي الزجاج لبن).
   final List<Color>? fillColors;
 
-  /// سطوع الحافة الرفيعة: ١ = زي الملف، ٠٫٥ = نص اللمعة (ماركو ٢٣/١٢).
-  /// التعبئة واللمعة مش متأثرين.
+  /// سطوع الحافة الرفيعة. الافتراضي بقى ٠٫٤٥ (ماركو ٢٤/١٢: «وريني كل
+  /// الزرارير بس سيب الشادو» — حافة أنعم في كل حاجة).
   final double rimAlpha;
+
+  /// الإضاءات الداخلية البيضا (شريط تحت + حلقة جوّه): ٠ = من غيرها خالص
+  /// (ماركو ٢٤/١٢: «ملوّن أبيض كثير»). ١ = زي ملف ماركو الأصلي.
+  final double sheen;
+
+  /// الهالة البيضا اللي بتطلع حوالين الشكل وقت الضغط: ٠ = من غيرها
+  /// (الهالة على كارت كبير بتبان كدهان أبيض). ١ = زي الملف.
+  final double pressGlow;
+
+  /// ذروة اللمعة (screen). الافتراضي ٠٫١٦ (أهدى من ٠٫٥/٠٫٢٢).
+  final double? shinePeak;
 
   /// الزجاج فوق المحتوى بدل تحته: الحافة واللمعة والظل بيتورسوا فوق الصورة
   /// من غير تعبئة (التعبئة كانت هتغسل الصورة) — للكروت اللي صورتها بتملا
@@ -188,6 +203,9 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
               radius: widget.radius,
               fillColors: widget.fillColors,
               rimAlpha: widget.rimAlpha,
+              sheen: widget.sheen,
+              pressGlow: widget.pressGlow,
+              shinePeak: widget.shinePeak,
               glossAbove: widget.glossAbove,
               shine: widget.shine,
             ),
@@ -298,7 +316,10 @@ class _GlassPainter extends CustomPainter {
     required this.press,
     this.radius,
     this.fillColors,
-    this.rimAlpha = 1.0,
+    this.rimAlpha = 0.45,
+    this.sheen = 0,
+    this.pressGlow = 0,
+    this.shinePeak = 0.16,
     this.glossAbove = false,
     this.shine = true,
   });
@@ -309,6 +330,9 @@ class _GlassPainter extends CustomPainter {
   final double? radius;
   final List<Color>? fillColors;
   final double rimAlpha;
+  final double sheen;
+  final double pressGlow;
+  final double? shinePeak;
   final bool glossAbove;
   final bool shine;
 
@@ -441,18 +465,20 @@ class _GlassPainter extends CustomPainter {
             math.max(1, 0.05 * em),
           ),
       );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          rect.shift(Offset(0, 0.25 * em)),
-          Radius.circular(rr),
-        ),
-        Paint()
-          ..color = _white(0.75 * press)
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            math.max(1, 0.02 * em),
+      if (pressGlow > 0) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            rect.shift(Offset(0, 0.25 * em)),
+            Radius.circular(rr),
           ),
-      );
+          Paint()
+            ..color = _white(0.75 * press * pressGlow)
+            ..maskFilter = MaskFilter.blur(
+              BlurStyle.normal,
+              math.max(1, 0.02 * em),
+            ),
+        );
+      }
     }
     canvas.restore();
   }
@@ -464,7 +490,7 @@ class _GlassPainter extends CustomPainter {
 
     // linear-gradient(-75deg, white .05, white .2, white .05)
     final axis = _cssAxis(-75, rect);
-    final fill = fillColors ?? [_white(0.05), _white(0.2), _white(0.05)];
+    final fill = fillColors ?? [_white(0.02), _white(0.07), _white(0.02)];
     canvas.drawRRect(
       pill,
       Paint()
@@ -490,29 +516,31 @@ class _GlassPainter extends CustomPainter {
     );
 
     // inset 0 -0.125em 0.125em rgba(255,255,255,.5)
-    final bottom = Rect.fromLTWH(0, rect.height - band, rect.width, band);
-    canvas.drawRect(
-      bottom,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [_white(0.5), _white(0)],
-        ).createShader(bottom),
-    );
+    if (sheen > 0) {
+      final bottom = Rect.fromLTWH(0, rect.height - band, rect.width, band);
+      canvas.drawRect(
+        bottom,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [_white(0.5 * sheen), _white(0)],
+          ).createShader(bottom),
+      );
 
-    // 0 0 0.1em 0.25em inset rgba(255,255,255,.2) -> .5 on hover
-    canvas.drawRRect(
-      innerPill,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.25 * em
-        ..color = _white(_lerp(0.2, 0.5, hover))
-        ..maskFilter = MaskFilter.blur(
-          BlurStyle.normal,
-          math.max(0.5, _lerp(0.1 * em, 0.05 * em, hover)),
-        ),
-    );
+      // 0 0 0.1em 0.25em inset rgba(255,255,255,.2) -> .5 on hover
+      canvas.drawRRect(
+        innerPill,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.25 * em
+          ..color = _white(_lerp(0.2, 0.5, hover) * sheen)
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            math.max(0.5, _lerp(0.1 * em, 0.05 * em, hover)),
+          ),
+      );
+    }
 
     // active: inset 0 0.25em 0.05em 0 rgba(0,0,0,.15)
     if (press > 0) {
@@ -591,7 +619,7 @@ class _GlassPainter extends CustomPainter {
       innerRect.height * 2,
     );
     final axis = _cssAxis(angle2, bg);
-    final peak = card ? 0.22 : 0.5;
+    final peak = shinePeak ?? (card ? 0.22 : 0.5);
 
     canvas.save();
     canvas.clipRRect(innerPill);
@@ -619,6 +647,9 @@ class _GlassPainter extends CustomPainter {
       old.radius != radius ||
       old.fillColors != fillColors ||
       old.rimAlpha != rimAlpha ||
+      old.sheen != sheen ||
+      old.pressGlow != pressGlow ||
+      old.shinePeak != shinePeak ||
       old.glossAbove != glossAbove ||
       old.shine != shine;
 }

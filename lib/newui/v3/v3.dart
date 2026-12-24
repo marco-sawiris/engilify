@@ -32,6 +32,11 @@ class HomeGlass extends StatelessWidget {
     this.glossAbove = false,
     this.isButton = false,
     this.semanticLabel,
+    this.fillColors,
+    this.rimAlpha = kV3GlassRim,
+    this.sheen = 0,
+    this.pressGlow = 0,
+    this.shinePeak = kV3GlassShine,
   });
 
   const HomeGlass.button({
@@ -47,7 +52,12 @@ class HomeGlass extends StatelessWidget {
         padding = const EdgeInsets.symmetric(
             horizontal: HomeTokens.s2, vertical: HomeTokens.s2),
         isButton = true,
-        semanticLabel = null;
+        semanticLabel = null,
+        fillColors = null,
+        rimAlpha = kV3GlassRim,
+        sheen = 0,
+        pressGlow = 0,
+        shinePeak = kV3GlassShine;
 
   static ValueNotifier<double?> get debugPress => GlassButton.debugPress;
 
@@ -65,6 +75,14 @@ class HomeGlass extends StatelessWidget {
   /// الزجاج فوق المحتوى: الحافة واللمعة والظل بس، من غير تعبئة —
   /// للكروت اللي صورتها بتملا للحافة (ماركو ٢٣/١٢).
   final bool glossAbove;
+
+  /// تعديل الزجاج لعنصر واحد (كروت الأقسام): تعبئة، حافة، إضاءات جوّه،
+  /// هالة الضغط، ذروة اللمعة. الافتراضي = زي الملف بالظبط.
+  final List<Color>? fillColors;
+  final double rimAlpha;
+  final double sheen;
+  final double pressGlow;
+  final double? shinePeak;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +113,11 @@ class HomeGlass extends StatelessWidget {
       glossAbove: glossAbove,
       interactive: isButton || onTap != null,
       semanticLabel: semanticLabel,
+      fillColors: fillColors,
+      rimAlpha: rimAlpha,
+      sheen: sheen,
+      pressGlow: pressGlow,
+      shinePeak: shinePeak,
       child: content ?? const SizedBox.shrink(),
     );
   }
@@ -104,9 +127,15 @@ class HomeGlass extends StatelessWidget {
 /// نفس الحافة الكونيك، نفس اللمعة، نفس الظل، نفس البلور، نفس الهوفر والميل.
 const double kV3GlassEm = 14.0;
 
-/// مواصفات الزرار الزجاج المعتمدة (ماركو ٢٣/١٢، اتعتمدت على شاشة الأسفار
-/// وبقت مرجع لباقي الشاشات): سطوع الحافة الرفيعة نص لمعة الملف.
-const double kV3GlassDarkRim = 0.5;
+/// سطوع الحافة الرفيعة لكل الزرارير (ماركو ٢٤/١٢: «وريني كل الزرارير بس
+/// سيب الشادو» — حافة أنعم من نص لمعة الملف، والظل زي ما هو).
+const double kV3GlassRim = 0.45;
+
+/// ذروة اللمعة لكل الزرارير — أهدى من لمعة الملف (ماركو ٢٤/١٢).
+const double kV3GlassShine = 0.16;
+
+/// حافة الزرار الغامق (بقت نفس حافة باقي الزرارير).
+const double kV3GlassDarkRim = kV3GlassRim;
 
 /// تعبئة أغمق للزرار الزجاج (ماركو ٢٣/١٢) — نفس تدرّج الملف بس الأبيض أوطى،
 /// فالزر يبان أغمق من غير لمعة.
@@ -167,7 +196,10 @@ Widget v3GlassButton({
   double em = kV3GlassEm,
   bool glossAbove = false,
   List<Color>? fillColors,
-  double rimAlpha = 1.0,
+  double rimAlpha = kV3GlassRim,
+  double sheen = 0,
+  double pressGlow = 0,
+  double? shinePeak = kV3GlassShine,
   bool shine = true,
   double pressTiltDeg = 25.0,
   double pressScale = 1.0,
@@ -184,6 +216,9 @@ Widget v3GlassButton({
       glossAbove: glossAbove,
       fillColors: fillColors,
       rimAlpha: rimAlpha,
+      sheen: sheen,
+      pressGlow: pressGlow,
+      shinePeak: shinePeak,
       shine: shine,
       pressTiltDeg: pressTiltDeg,
       pressScale: pressScale,

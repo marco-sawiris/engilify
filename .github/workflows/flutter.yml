@@ -1,0 +1,41 @@
+name: Flutter CI
+
+# ماركو ٢٤/١٢: «شغّل اختبار لما الشات يخلص من جت هب نفسه عشان نتأكد» —
+# التحليل والاختبارات بتتشغّل على GitHub مع كل push على main وكل pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.6
+          channel: stable
+          cache: true
+
+      - name: Versions
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze lib
+        run: flutter analyze lib
+
+      # ملفات الاختبار الحقيقية بس: اللي بتبدأ بشرطة سفلية (test/_*.dart)
+      # هي سكربتات رندر/تشخيص مش اختبارات، وreview_all_test بيرندر كل
+      # الشاشات وطويل أوي للماشين بتاعة GitHub فمستثنى بالاسم.
+      - name: Tests
+        run: |
+          FILES=$(ls test/*_test.dart | grep -v '/_' | grep -v 'review_all_test.dart' | tr '\n' ' ')
+          echo "Test files: $FILES"
+          flutter test $FILES
