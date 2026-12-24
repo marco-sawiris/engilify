@@ -221,7 +221,7 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
         // .button-wrap:has(button:active) { transform: rotate3d(1,0,0,25deg) }
         Widget child = Transform(
           transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
+            ..setEntry(3, 2, GlassTokens.perspective)
             ..rotateX(widget.pressTiltDeg * math.pi / 180 * p),
           alignment: Alignment.center,
           child: button,

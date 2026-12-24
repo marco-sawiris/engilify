@@ -53,7 +53,7 @@ class GlassTokens {
   /// perspective الميل. المرجع مفيهوش perspective، فالقيمة الحرفية ٠ (الميل
   /// بيطلع انضغاط رأسي cos 25° بس). قيمة حوالين ٠٫٠٠٠٨ بتدّي ميل ثلاثي
   /// الأبعاد أوضح. قابلة للتعديل وقت التشغيل (انظر [strictReference] و[clearMotion]).
-  static double perspective = 0.0;
+  static double perspective = 0.001;
 
   /// على التاتش المرجع بيثبّت --angle-1 على -75° (media hover:none)، يعني
   /// مفيش حافة بتتحرك على الموبايل. ٠ = حرفي زي المرجع، ١ = الحافة بتلف مع
