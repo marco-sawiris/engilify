@@ -93,7 +93,7 @@ double _l(double a, double b, double t) => a + (b - a) * t;
 
 RRect glassRRect(Rect r, double? radius) => RRect.fromRectAndRadius(
   r,
-  Radius.circular(math.min(radius ?? 999, r.shortestSide / 2)),
+  Radius.circular(math.min(radius ?? GlassTokens.circularRadius, r.shortestSide / 2)),
 );
 
 /// linear-gradient(<deg>, ...) بنفس تعريف CSS (0° فوق، مع عقارب الساعة).
@@ -404,8 +404,8 @@ mixin GlassInteractionState<T extends StatefulWidget>
     on State<T>, TickerProviderStateMixin<T> {
   late final AnimationController pressC = AnimationController(
     vsync: this,
-    duration: GlassTokens.time,
-    reverseDuration: GlassTokens.time,
+    duration: GlassTokens.pressDuration,
+    reverseDuration: GlassTokens.pressDuration,
   );
   late final AnimationController hoverC = AnimationController(
     vsync: this,
@@ -436,9 +436,15 @@ mixin GlassInteractionState<T extends StatefulWidget>
     hoverC.dispose();
   }
 
-  /// مفيش أي حركة عند الضغط (ماركو ٢٠/١٢: «لما بدوس على أي حاجة أحس
-  /// الأبلكيشن بيتهز») — لا scale ولا ميل. اللي بيتغير لون/لمعة المادة بس.
-  Matrix4 tilt(double p, double h) => Matrix4.identity();
+  /// حركة الضغط القياسية: ميل ٨° وتصغير ٠٫٩٤ من GlassTokens.
+  /// كروت الرئيسية الكبيرة لا تستخدم GlassSurface؛ استثناؤها محفوظ في HomeGlass.
+  Matrix4 tilt(double p, double h) {
+    final scale = 1 - (1 - GlassTokens.pressScale) * p;
+    return Matrix4.identity()
+      ..setEntry(3, 2, GlassTokens.perspective)
+      ..rotateX(GlassTokens.pressTiltDeg * math.pi / 180 * p)
+      ..scaleByDouble(scale, scale, scale, 1);
+  }
 }
 
 /// السطح التفاعلي الموحّد. أي حاجة بتتضغط أو بتتحدد في التطبيق بتتبني منه.
@@ -585,7 +591,7 @@ class _GlassSurfaceState extends State<GlassSurface>
       final bw = GlassTokens.border(em);
       c = ClipRRect(
         borderRadius: BorderRadius.circular(
-          math.max(0, (widget.radius ?? 999) - (widget.overlay ? 0 : bw)),
+          math.max(0, (widget.radius ?? GlassTokens.circularRadius) - (widget.overlay ? 0 : bw)),
         ),
         child: c,
       );
@@ -664,7 +670,7 @@ class _GlassSurfaceState extends State<GlassSurface>
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius:
-                                      BorderRadius.circular(radius ?? 999),
+                                      BorderRadius.circular(radius ?? GlassTokens.circularRadius),
                                   color: sel > 0.5
                                       ? widget.selectedTint
                                           .withValues(alpha: 0.12)
