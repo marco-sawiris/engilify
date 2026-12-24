@@ -980,7 +980,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     V3.h(18), V3.h(2), V3.h(18), V3.h(2)),
                 child: V3GlassBox(
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                  decoration: V3Claude.row(radius: 18),
+                  decoration: V3Claude.row(radius: GlassTokens.rowRadius),
                   child: Row(children: [
                     _selBtn('نسخ', Icons.copy_rounded, _copySel),
                     const SizedBox(width: 4),

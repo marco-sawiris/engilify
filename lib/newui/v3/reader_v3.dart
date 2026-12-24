@@ -299,7 +299,7 @@ class V3Reader extends StatelessWidget {
     return V3GlassBox(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      decoration: V3Claude.row(radius: 18),
+      decoration: V3Claude.row(radius: GlassTokens.rowRadius),
       // زراير صغيرة بعرض متساوي: الصف كان بيطلع منه ١٤px بره الشاشة (ماركو ١٨/١٢).
       child: Row(children: [
         _barBtn('تلوين', Icons.brush_rounded, onHighlight),

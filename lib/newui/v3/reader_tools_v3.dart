@@ -995,7 +995,7 @@ Widget _dimSeg(
     V3GlassBox(
       height: V3.h(56),
       padding: const EdgeInsets.all(4),
-      decoration: V3Claude.row(radius: 18),
+      decoration: V3Claude.row(radius: GlassTokens.rowRadius),
       child: Row(
         children: [
           for (final e in opts)
