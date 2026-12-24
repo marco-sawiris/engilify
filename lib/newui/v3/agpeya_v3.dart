@@ -3,10 +3,20 @@ import 'package:flutter/material.dart';
 import '../../bible.dart' show normalizeArabic;
 import '../../content/agpeya_content.dart';
 import '../../content/registry.dart';
+import 'books_v3.dart' show V3LayoutBar;
 import 'v3.dart';
 
 /// شاشة الأجبية بالشكل المرجعي: شريط سواعي أفقي + كارت الساعة + صفوف الأقسام
 /// + ميني بلير عائم + بار التنقل.
+/// لون الساعة المختارة في كروت الأجبية: بني غامق مقروء على الصور
+/// الدهبي (ماركو ٢٤/١٢: «اللون اللبني على الدهب مش متناسق»).
+const Color kV3AgpeyaSelected = Color(0xFF4A2E1A);
+
+/// حلقة دهبي موحّدة حوالين كل كارت ساعة في الأربع أوضاع (ماركو ٢٤/١٢:
+/// «التحديد كان حلو بصراحة اعمل الكل»). الدرجة متاخدة من ريم المداليات
+/// نفسها في أصول الصور.
+const Color kV3AgpeyaRing = Color(0xFFC9A15E);
+
 class V3Agpeya extends StatelessWidget {
   final List<String> hours;
   final int selectedHour;
@@ -51,6 +61,15 @@ class V3Agpeya extends StatelessWidget {
   final List<(String label, String url)> extras;
   final void Function(String url, String label)? onExtra;
   final ValueChanged<int>? onRow;
+
+  /// طريقة عرض السواعي — نفس أزرار طريقة العرض الأربعة اللي في الكتاب
+  /// المقدس (ماركو ٢٤/١٢): 'compact' / 'list' / 'squares' / 'grid'.
+  final String layout;
+
+  /// صورة كل ساعة بنفس ترتيب `hours` (من أصول التطبيق ap_*.jpg — ماركو
+  /// ٢٤/١٢: «الأجبية ليها صور»). فاضية = كارت نص من غير صورة.
+  final List<String> hourImages;
+  final ValueChanged<String>? onLayout;
   final int navActive;
   final ValueChanged<int>? onNav;
   const V3Agpeya({
@@ -81,6 +100,9 @@ class V3Agpeya extends StatelessWidget {
     this.extras = const [],
     this.onExtra,
     this.onRow,
+    this.layout = 'compact',
+    this.onLayout,
+    this.hourImages = const [],
     this.navActive = 2,
     this.onNav,
   });
@@ -160,29 +182,18 @@ class V3Agpeya extends StatelessWidget {
                   ],
                   Center(child: Text('شريط السواعي', style: V3.ui(13, FontWeight.w700, V3.ink))),
                   const SizedBox(height: 8),
-                  // الشريط كله داخل الشاشة: Wrap مضغوط بدل سكرول بيقص
-                  // أول وآخر شيبس (ملاحظة ماركو ١٦ ديسمبر).
-                  // شريط واحد بسكرول أفقي (مش Wrap): بيبدأ من باكر على اليمين
-                  // والساعة المختارة بتفضل في النص.
-                  SizedBox(
-                    height: V3.h(40),
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      controller: ScrollController(
-                          initialScrollOffset:
-                              ((selectedHour - 1).clamp(0, hours.length) * 72.0)),
-                      itemCount: hours.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 6),
-                      itemBuilder: (_, i) => Center(
-                        child: V3SelectChip(hours[i],
-                            dense: true,
-                            glass: true,
-                            radius: 8,
-                            on: i == selectedHour,
-                            onTap: onHour == null ? null : () => onHour!(i)),
-                      ),
-                    ),
-                  ),
+                  // أزرار طريقة العرض الأربعة (ماركو ٢٤/١٢) — نفس شريط شاشة
+                  // الكتاب المقدس بالظبط: نفس الشكل ونفس الترتيب ونفس الثبات
+                  // في المكان، واللي بيتغير لون المختار بس (#20C7E8).
+                  V3LayoutBar(
+                      layout: layout,
+                      onPick: onLayout,
+                      expand: true,
+                      glass: true,
+                      columns: 4,
+                      height: 44),
+                  const SizedBox(height: 10),
+                  _hours(),
                   const SizedBox(height: 14),
                   // كارت الساعة
                   V3GlassBox(
@@ -357,6 +368,170 @@ class V3Agpeya extends StatelessWidget {
             V3Nav(active: navActive, onPick: onNav, showMini: false),
           ]),
         ),
+      ),
+    );
+  }
+
+  /// السواعي بالشكل المختار من أزرار طريقة العرض — نفس عدد الأعمدة اللي
+  /// بيستخدمه الكتاب المقدس: ٢ (مستطيلات) / ١ (قائمة) / ٤ (مربعات) /
+  /// ٥ (شبكة).
+  ///
+  /// ماركو ٢٤/١٢: «خليها دايرة عشان الصورة دايرة» — صور السواعي مداليات
+  /// دايرية، فالمربعات والشبكة كارت دايرة كاملة على قد المدالية،
+  /// والمستطيلات دايرة على جنب والاسم جنبها.
+  Widget _hours() {
+    if (layout == 'list') {
+      return Column(children: [
+        for (var i = 0; i < hours.length; i++) ...[
+          _hourRow(i),
+          if (i < hours.length - 1) const SizedBox(height: 8),
+        ],
+      ]);
+    }
+    final cols = switch (layout) {
+      'squares' => 4,
+      'grid' => 5,
+      _ => 2,
+    };
+    return LayoutBuilder(builder: (context, c) {
+      const gap = 8.0;
+      final w = (c.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (var i = 0; i < hours.length; i++)
+            layout == 'compact' ? _hourWide(i, w) : _hourCircle(i, w),
+        ],
+      );
+    });
+  }
+
+  /// صف ساعة في وضع «قائمة»: صورة صغيرة مستديرة + الاسم + علامة صح
+  /// للمختار.
+  Widget _hourRow(int i) {
+    final on = i == selectedHour;
+    // ماركو ٢٤/١٢: اللبني مش متناسق على الدهبي — المختار في كروت
+    // السواعي بقى بني غامق، ونفس الدرجة في الأربع أوضاع.
+    const accent = kV3AgpeyaSelected;
+    final img = i < hourImages.length ? hourImages[i] : '';
+    return SizedBox(
+      height: V3.h(64),
+      child: v3GlassButton(
+        onTap: onHour == null ? null : () => onHour!(i),
+        radius: 14,
+        shine: false,
+        // نفس تعبئة كل الصفوف — الاختيار بيبان من لون الاسم بس.
+        fillColors: kV3GlassDarkFill,
+        rimAlpha: kV3GlassDarkRim,
+        pressTiltDeg: 8,
+        pressScale: 0.94,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(children: [
+          if (img.isNotEmpty)
+            // دايرة زي باقي الأوضاع (ماركو ٢٤/١٢).
+            _hourDisc(img, V3.h(48)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(western(hours[i]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: V3.ui(14, on ? FontWeight.w800 : FontWeight.w600,
+                    on ? accent : V3.ink)),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  /// قرص الساعة: الصورة مقصوصة جوه الدايرة، مكبّرة (١٫٢٠×) عشان الريم
+  /// الدهبي المرسوم جوه بعض الصور يخرج بره القص، وفوقها حلقة دهبي موحّدة
+  /// على كل الكروت (ماركو ٢٤/١٢: «التحديد كان حلو بصراحة اعمل الكل»).
+  Widget _hourDisc(String img, double d) {
+    final stroke = d >= 40 ? 3.0 : 2.0;
+    return SizedBox(
+      width: d,
+      height: d,
+      child: Stack(fit: StackFit.expand, children: [
+        ClipOval(
+          child: img.isEmpty
+              ? const ColoredBox(color: Color(0xFFE3D6B8))
+              : Transform.scale(
+                  scale: 1.20,
+                  child: Image.asset(img,
+                      width: d, height: d, fit: BoxFit.cover),
+                ),
+        ),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: kV3AgpeyaRing, width: stroke),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  /// كارت ساعة في «مربعات» و«شبكة»: دايرة كاملة على قد المدالية،
+  /// الصورة مالية الدايرة من الحافة للحافة، والاسم تحتها.
+  /// مفيش أي حلقة أو إطار أو علامة على المختار — الاختيار بيبان من لون
+  /// الاسم بس (ماركو ٢٤/١٢).
+  Widget _hourCircle(int i, double d) {
+    final on = i == selectedHour;
+    const accent = kV3AgpeyaSelected;
+    final img = i < hourImages.length ? hourImages[i] : '';
+    return SizedBox(
+      width: d,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        GestureDetector(
+          onTap: onHour == null ? null : () => onHour!(i),
+          child: _hourDisc(img, d),
+        ),
+        SizedBox(height: V3.h(6)),
+        Text(western(hours[i]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            style: V3.ui(11.5, on ? FontWeight.w800 : FontWeight.w600,
+                on ? accent : V3.ink)),
+      ]),
+    );
+  }
+
+  /// كارت ساعة في «مستطيلات»: دايرة على قد المدالية على جنب، والاسم
+  /// جنبها على كارت زي كروت القائمة.
+  Widget _hourWide(int i, double w) {
+    final on = i == selectedHour;
+    const accent = kV3AgpeyaSelected;
+    final img = i < hourImages.length ? hourImages[i] : '';
+    final d = V3.h(52);
+    return SizedBox(
+      width: w,
+      height: V3.h(66),
+      child: v3GlassButton(
+        onTap: onHour == null ? null : () => onHour!(i),
+        radius: 14,
+        shine: false,
+        fillColors: kV3GlassDarkFill,
+        rimAlpha: kV3GlassDarkRim,
+        pressTiltDeg: 8,
+        pressScale: 0.94,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(children: [
+          _hourDisc(img, d),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(western(hours[i]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                style: V3.ui(14, on ? FontWeight.w800 : FontWeight.w600,
+                    on ? accent : V3.ink)),
+          ),
+        ]),
       ),
     );
   }

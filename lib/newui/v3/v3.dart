@@ -1962,6 +1962,9 @@ class V3Home extends StatelessWidget {
   final VoidCallback? onSearch;
   final ValueChanged<int>? onSection;
   final VoidCallback? onContinue;
+
+  /// كارت «الإحصائيات» اللي جنب كارت «تابع» (ماركو ٢٤/١٢).
+  final VoidCallback? onStats;
   final VoidCallback? onListenVerse;
   /// آية اليوم: مشاركة الآية كصورة، وحفظها في العلامات.
   final VoidCallback? onShareVerse;
@@ -1980,6 +1983,7 @@ class V3Home extends StatelessWidget {
     this.onSearch,
     this.onSection,
     this.onContinue,
+    this.onStats,
     this.onListenVerse,
     this.onShareVerse,
     this.onSaveVerse,
@@ -2236,43 +2240,93 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 6,
-                      child: HomeGlass(
-                        radius: HomeTokens.rCard,
-                        onTap: onContinue,
-                        padding: const EdgeInsets.all(HomeTokens.s2),
-                        child: Row(children: [
-                            // الكارت نفسه هو الزرار، فمفيش زرار تاني جواه
-                            // (ماركو ٢٣/١٢: «مفيش زرار جوه زرار») — الأيقونة بس.
-                            SizedBox.square(
-                              dimension: HomeTokens.touch,
-                              child: Icon(Icons.play_arrow_rounded,
-                                  size: HomeTokens.sectionIcon,
-                                  color: V3.cyan),
-                            ),
-                            const SizedBox(width: 12),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // كارت «تابع» أعرض من كارت «الإحصائيات» (٣ : ٢)
+                            // عشان عنوان آخر قراءة ميتقطعش (ماركو ٢٤/١٢).
                             Expanded(
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(continueTitle,
-                                        style: HomeTokens.text(
-                                            HomeTokens.titleText, FontWeight.w700)),
-                                    const SizedBox(height: 6),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(3),
-                                      child: LinearProgressIndicator(
-                                        value: continueProgress,
-                                        minHeight: 4,
-                                        backgroundColor: V3.veil(0.18),
-                                        valueColor:
-                                            AlwaysStoppedAnimation(V3.cyan),
-                                      ),
-                                    ),
-                                    // سطر «الأصحاح ٨ من ٢١» اتشال: بقى جوه
-                                    // العنوان في سطر واحد (ماركو ٢٣/١٢).
-                                  ]),
+                              flex: 3,
+                              child: HomeGlass(
+                                radius: HomeTokens.rCard,
+                                onTap: onContinue,
+                                padding: const EdgeInsets.all(HomeTokens.s2),
+                                child: Row(children: [
+                                  // الكارت نفسه هو الزرار، فمفيش زرار تاني جواه
+                                  // (ماركو ٢٣/١٢: «مفيش زرار جوه زرار») — الأيقونة بس.
+                                  SizedBox.square(
+                                    dimension: HomeTokens.touch,
+                                    child: Icon(Icons.play_arrow_rounded,
+                                        size: HomeTokens.sectionIcon,
+                                        color: V3.cyan),
+                                  ),
+                                  const SizedBox(width: HomeTokens.s2),
+                                  Expanded(
+                                    child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(continueTitle,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: HomeTokens.text(
+                                                  HomeTokens.titleText,
+                                                  FontWeight.w700)),
+                                          const SizedBox(height: 6),
+                                          ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(3),
+                                            child: LinearProgressIndicator(
+                                              value: continueProgress,
+                                              minHeight: 4,
+                                              backgroundColor: V3.veil(0.18),
+                                              valueColor: AlwaysStoppedAnimation(
+                                                  V3.cyan),
+                                            ),
+                                          ),
+                                          // سطر «الأصحاح ٨ من ٢١» اتشال: بقى جوه
+                                          // العنوان في سطر واحد (ماركو ٢٣/١٢).
+                                        ]),
+                                  ),
+                                ]),
+                              ),
                             ),
-                          ]),
+                            const SizedBox(width: HomeTokens.s3),
+                            // كارت «الإحصائيات» جنب كارت «تابع» في نفس الصف
+                            // (ماركو ٢٤/١٢). المنجلية والأجبية فضلوا ٣ كروت
+                            // محتوى زي ما هما فوق.
+                            Expanded(
+                              flex: 2,
+                              child: HomeGlass(
+                                radius: HomeTokens.rCard,
+                                onTap: onStats,
+                                padding: const EdgeInsets.all(HomeTokens.s2),
+                                // نص بس من غير أيقونة: الخانة ضيقة والعنوان
+                                // كان بيتقطع «الإحصا…» (ماركو ٢٤/١٢).
+                                child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                          Text('الإحصائيات',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: HomeTokens.text(
+                                                  HomeTokens.titleText,
+                                                  FontWeight.w700)),
+                                          const SizedBox(height: 6),
+                                          Text('السمع والقراءة',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: HomeTokens.text(
+                                                  HomeTokens.captionText,
+                                                  FontWeight.w500)),
+                                    ]),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     ],

@@ -224,6 +224,8 @@ class _V3HomePageState extends State<V3HomePage> {
           );
         },
         onContinue: _openLast,
+        // كارت «الإحصائيات» على الرئيسية (ماركو ٢٤/١٢).
+        onStats: () => _open(const V3StatsPage()),
         // مشاركة آية اليوم كصورة (نفس شيت مشاركة الآية في القارئ).
         onShareVerse: _dvBook < 0
             ? null
@@ -277,6 +279,23 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
   static List<String> get _ids => [for (final e in _hourEntries) e.id];
   static List<String> get _labels =>
       [for (final e in _hourEntries) _shortLabel(e.title)];
+
+  /// صورة كل ساعة من أصول التطبيق الموجودة (نفس ملفات ap_*.jpg اللي
+  /// شاشة الأجبية القديمة بتستخدمها) — ماركو ٢٤/١٢.
+  static const Map<String, String> _hourImage = {
+    'agpeya-prime': 'assets/img/ap_prime.jpg',
+    'agpeya-terce': 'assets/img/ap_terce.jpg',
+    'agpeya-sext': 'assets/img/ap_sext.jpg',
+    'agpeya-none': 'assets/img/ap_none.jpg',
+    'agpeya-vespers': 'assets/img/ap_vespers.jpg',
+    'agpeya-compline': 'assets/img/ap_compline.jpg',
+    'agpeya-veil': 'assets/img/ap_veil.jpg',
+    'agpeya-night1': 'assets/img/ap_midnight.jpg',
+    'agpeya-night2': 'assets/img/ap_midnight2.jpg',
+    'agpeya-night3': 'assets/img/ap_midnight3.jpg',
+  };
+  static List<String> get _images =>
+      [for (final e in _hourEntries) _hourImage[e.id] ?? ''];
 
   /// اسم مختصر للشيبس: «صلاة الساعة الثالثة» ← «الثالثة»،
   /// «نصف الليل: الخدمة الثانية» ← «نصف الليل ٢».
@@ -478,6 +497,13 @@ class _V3AgpeyaPageState extends State<V3AgpeyaPage> {
           onPlay: _play,
           onPause: _pause,
           onRow: (i) => _openHour(_hour, section: i),
+          // أزرار طريقة العرض في الأجبية (ماركو ٢٤/١٢) — الاختيار بيتحفظ.
+          hourImages: _images,
+          layout: AppState.agpeyaLayout.value,
+          onLayout: (v) {
+            AppState.setAgpeyaLayout(v);
+            setState(() {});
+          },
           // بحث الأجبية نفسه (مش بحث الكتاب المقدس) — زي الشاشة القديمة.
           onSearch: () => _push(
                 context,

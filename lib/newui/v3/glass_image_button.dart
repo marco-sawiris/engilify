@@ -7,6 +7,11 @@ class GlassImageButton extends StatefulWidget {
   final ImageProvider image;
   final VoidCallback? onPressed;
   final double size;
+
+  /// عرض/ارتفاع الكارت لو مش مربع (ماركو ٢٤/١٢: كروت السواعي عريضة
+  /// في وضع «مستطيلات»). فاضيين = مربع بضلع `size` زي الأصل.
+  final double? width;
+  final double? height;
   final double borderRadius;
   final double borderWidth;
 
@@ -17,6 +22,11 @@ class GlassImageButton extends StatefulWidget {
   /// الكارت وقت الضغط. إضافة من التطبيق، مابتغيّرش شكل الكارت لوحدها.
   final Widget? overlay;
 
+  /// تكبير الصورة جوه الكارت (١ = زي الأصل). صور السواعي مدالية دايرية
+  /// على خلفية دهبي، فالتكبير بيخلي المشهد يملأ الكارت من غير ما تبان
+  /// حافة الدايرة (ماركو ٢٤/١٢: «الصور دايرية مش حلوة»).
+  final double imageScale;
+
   /// محاذاة الصورة جوه الكارت. صور الأسفار (بانر عريض) شخصيتها على
   /// الشمال، فالتطبيق بيمرّر centerLeft — الافتراضي زي الملف.
   final Alignment imageAlignment;
@@ -26,10 +36,13 @@ class GlassImageButton extends StatefulWidget {
     required this.image,
     this.onPressed,
     this.size = 180,
+    this.width,
+    this.height,
     this.borderRadius = 38,
     this.borderWidth = 3.0,
     this.pressTiltAngle = 0.1396, // 8 درجات (ماركو ٢٣/١٢ — ١٥ كتير)
     this.overlay,
+    this.imageScale = 1.0,
     this.imageAlignment = Alignment.center,
   });
 
@@ -100,8 +113,8 @@ class _GlassImageButtonState extends State<GlassImageButton>
             child: AnimatedContainer(
               duration: duration,
               curve: curve,
-              width: widget.size,
-              height: widget.size,
+              width: widget.width ?? widget.size,
+              height: widget.height ?? widget.size,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(widget.borderRadius),
                 boxShadow: V3.onLight ? const <BoxShadow>[] : [
@@ -121,11 +134,20 @@ class _GlassImageButtonState extends State<GlassImageButton>
                   fit: StackFit.expand,
                   children: [
                     // 1. الصورة الأساسية
-                    Image(
-                      image: widget.image,
-                      fit: BoxFit.cover,
-                      alignment: widget.imageAlignment,
-                    ),
+                    widget.imageScale == 1.0
+                        ? Image(
+                            image: widget.image,
+                            fit: BoxFit.cover,
+                            alignment: widget.imageAlignment,
+                          )
+                        : Transform.scale(
+                            scale: widget.imageScale,
+                            child: Image(
+                              image: widget.image,
+                              fit: BoxFit.cover,
+                              alignment: widget.imageAlignment,
+                            ),
+                          ),
 
                     // 2. طبقة اللمعة الزجاجية العلوية (Glass Sheen)
                     IgnorePointer(

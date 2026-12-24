@@ -371,6 +371,10 @@ class AppState {
   static final partNav = ValueNotifier<String>('fab');
   static final booksLayout = ValueNotifier<String>('squares');
 
+  /// طريقة عرض السواعي في شاشة الأجبية — نفس أزرار الكتاب المقدس
+  /// (ماركو ٢٤/١٢): 'compact' / 'list' / 'squares' / 'grid'.
+  static final agpeyaLayout = ValueNotifier<String>('compact');
+
   /// شكل اسم السفر على كروت الكتاب المقدس: 'full' الاسم الكامل
   /// («سفر صموئيل الأول»)، 'short' الاسم المختصر («صموئيل الأول»).
   static final bookNameStyle = ValueNotifier<String>('full');
@@ -450,6 +454,7 @@ class AppState {
     fontFamily.value = prefs.getString('font_family') ?? 'amiri';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'squares';
+    agpeyaLayout.value = prefs.getString('agpeya_layout') ?? 'compact';
     bookNameStyle.value = prefs.getString('book_name_style') ?? 'full';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
@@ -664,6 +669,11 @@ class AppState {
   static void setBooksLayout(String v) {
     booksLayout.value = v;
     prefs.setString('books_layout', v);
+  }
+
+  static void setAgpeyaLayout(String v) {
+    agpeyaLayout.value = v;
+    prefs.setString('agpeya_layout', v);
   }
 
   static void setBookNameStyle(String v) {
