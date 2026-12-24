@@ -121,12 +121,12 @@ class V3PlayerBar extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       V3Pressable(
         glass: false,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
           width: V3.h(56),
           height: V3.h(56),
-          decoration: _flat(radius: 8, pressed: pressed, surface: true),
+          decoration: _flat(radius: GlassTokens.buttonRadius, pressed: pressed, surface: true),
           child: Icon(icon,
               size: 24,
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.ink),
@@ -144,12 +144,12 @@ class V3PlayerBar extends StatelessWidget {
       V3Pressable(
         glass: false,
         key: key,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => V3GlassBox(
           height: V3.h(32),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: _flat(radius: 8, pressed: pressed, surface: true),
+          decoration: _flat(radius: GlassTokens.buttonRadius, pressed: pressed, surface: true),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 13, color: V3.ink2),
             const SizedBox(width: 3),
@@ -208,7 +208,7 @@ class V3PlayerBar extends StatelessWidget {
   Widget _transport(BuildContext context) {
     final play = V3Pressable(
       glass: false,
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: onListen,
       builder: (pressed) => Container(
         width: V3.h(64),
@@ -323,7 +323,7 @@ class V3PlayerBar extends StatelessWidget {
       padding: pad,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(GlassTokens.cardRadius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1),
       ),
       child: body,
@@ -374,13 +374,13 @@ class V3PlayerBar extends StatelessWidget {
               V3Pressable(
                 glass: false,
                 key: const ValueKey('player_collapse'),
-                radius: 8,
+                radius: GlassTokens.buttonRadius,
                 onTap: onCollapse,
                 builder: (pressed) => V3GlassBox(
                   width: 26,
                   height: V3.h(24),
                   decoration:
-                      _flat(radius: 8, pressed: pressed, surface: true),
+                      _flat(radius: GlassTokens.buttonRadius, pressed: pressed, surface: true),
                   child: Icon(Icons.keyboard_arrow_down_rounded,
                       size: 15, color: V3.ink2),
                 ),

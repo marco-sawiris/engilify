@@ -269,7 +269,7 @@ extension _BooksBody on V3Books {
         margin: EdgeInsets.only(bottom: V3.h(10)),
         padding: EdgeInsets.symmetric(horizontal: V3.h(12), vertical: V3.h(9)),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(GlassTokens.rowRadius),
           color: V3.cyan.withValues(alpha: 0.10),
           border: Border.all(color: V3.cyan.withValues(alpha: 0.32), width: 1),
         ),
