@@ -79,6 +79,8 @@ void main() {
     final gesture = await tester.startGesture(
       tester.getCenter(find.text('press')),
     );
+    // Dispatch pointer-down/onTapDown first; then advance the press animation.
+    await tester.pump();
     await tester.pump(GlassTokens.pressDuration);
     expect(scale(), closeTo(GlassTokens.pressScale, 0.01));
     await gesture.up();
