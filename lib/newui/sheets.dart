@@ -36,7 +36,7 @@ class NxGlassSheet extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: h * maxHeightFactor),
         decoration: BoxDecoration(
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(Nx.rCardBig),
+            top: Radius.circular(GlassTokens.sheetRadius),
           ),
           boxShadow: [
             BoxShadow(

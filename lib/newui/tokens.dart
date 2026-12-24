@@ -33,7 +33,7 @@ class Nx {
   static const double btn = 48;
   static const double rBtn = GlassTokens.buttonRadius;
   static const double rCard = GlassTokens.cardRadius;
-  static const double rCardBig = GlassTokens.sheetRadius;
+  static const double rCardBig = GlassTokens.cardRadius;
 
   /// مقياس المسافات الموحّد: كل الفراغات في الشاشات بترجع لأرقام المقياس دي
   /// (٤ / ٨ / ١٢ / ١٦ / ٢٠ / ٢٤ / ٢٨) بدل أرقام حرّة.
