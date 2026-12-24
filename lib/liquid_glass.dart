@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass_core/glass_core.dart';
+
 /// مرجع liquid glass اللي ماركو بعته بالكود، والقيم دي هي المرجع الوحيد
 /// لأي كارت أو شيت في التطبيق. ممنوع أي رقم يتكتب بره المكان ده.
 ///
@@ -16,14 +18,14 @@ class RefGlass {
   /// blur(4px) في CSS. Flutter بياخد sigma، وعلاقة الـ CSS بـ sigma ≈ ×2،
   /// فالـ 4px بتساوي sigma 2.
   static const double cssBlurPx = 4;
-  static const double blurSigma = cssBlurPx / 2;
+  static const double blurSigma = GlassTokens.backdropBlur;
 
   /// 2px solid rgba(255,255,255,0.20)
   static const double borderWidth = 2;
   static const double borderAlpha = 0.20;
 
   /// border-radius: 25px
-  static const double radius = 25;
+  static const double radius = GlassTokens.cardRadius;
 
   /// مرجع ١٠ ديسمبر (CodePen: Frosted Glass Card / Jon Kantner، MIT):
   /// الحافة مش خط أبيض مسطّح، لكن شريطين 1px فوق بعض، كل واحد مقصوص
@@ -43,13 +45,13 @@ class RefGlass {
 
   /// حركة الضغط (مرجع glass-button.html): scale 0.975 · tilt 25° ·
   /// conic + sheen متحركين · ظل خارجي ناعم. المنحنى ده بيعطي حركة هادئة.
-  static const double pressScale = 0.975;
-  static const double pressTiltDeg = 25;
+  static const double pressScale = GlassTokens.pressScale;
+  static const double pressTiltDeg = GlassTokens.pressTiltDeg;
 
   /// perspective خفيف عشان الميل يبان 3D مش squash مسطّح (0.0012 ≈ منظور موبايل).
-  static const double pressPerspective = 0.0012;
-  static const Duration pressDuration = Duration(milliseconds: 400);
-  static const Curve pressCurve = Cubic(0.25, 1, 0.5, 1);
+  static double pressPerspective = GlassTokens.perspective;
+  static const Duration pressDuration = GlassTokens.pressDuration;
+  static const Curve pressCurve = GlassTokens.ease;
 
   /// تدرّج نص الكارت (مرجع CodePen: background-clip:text). أبيض ← سيان فاتح.
   static const List<Color> textColors = [Colors.white, rimTint];

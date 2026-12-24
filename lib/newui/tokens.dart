@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../liquid_glass.dart';
+import '../glass_core/glass_core.dart';
 
 import '../app_state.dart';
 
@@ -13,7 +14,7 @@ class Nx {
   /// (أبيض 0.06 → 0.02 → 0.008 → 0.03)، rim من طبقتين، لمعة inset 1px 0.22،
   /// وظل 0 10 30 أسود 0.35. البلور لوحده مش بيبان على الكحلي السادة — التدرّج
   /// والـrim والإضاءة الأقل من 1 هما اللي بيعملوا إحساس الزجاج.
-  static const double glassBlur = 20;
+  static const double glassBlur = GlassTokens.backdropBlur;
   static const double glassSat = 1.35;
   static const double glassBright = 1.0;
   static const Color glassRimCool = Color(0xFF4EA8FF);
@@ -34,9 +35,9 @@ class Nx {
   // قياسات
   static const double gutter = 18;
   static const double btn = 48;
-  static const double rBtn = 16;
-  static const double rCard = 20;
-  static const double rCardBig = 24;
+  static const double rBtn = GlassTokens.buttonRadius;
+  static const double rCard = GlassTokens.cardRadius;
+  static const double rCardBig = GlassTokens.sheetRadius;
 
   /// مقياس المسافات الموحّد: كل الفراغات في الشاشات بترجع لأرقام المقياس دي
   /// (٤ / ٨ / ١٢ / ١٦ / ٢٠ / ٢٤ / ٢٨) بدل أرقام حرّة.
