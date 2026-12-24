@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 class GlassImageButton extends StatefulWidget {
   final ImageProvider image;
   final VoidCallback? onPressed;
@@ -24,9 +26,9 @@ class GlassImageButton extends StatefulWidget {
     required this.image,
     this.onPressed,
     this.size = 180,
-    this.borderRadius = 38,
+    this.borderRadius = GlassTokens.imageCardRadius,
     this.borderWidth = 3.0,
-    this.pressTiltAngle = 0.1396, // 8 درجات (ماركو ٢٣/١٢ — ١٥ كتير)
+    this.pressTiltAngle = GlassTokens.pressTiltDeg * math.pi / 180,
     this.overlay,
     this.imageAlignment = Alignment.center,
   });
@@ -45,8 +47,8 @@ class _GlassImageButtonState extends State<GlassImageButton>
     // حساب الزوايا والحركات بناءً على الحالة
     // ٠٫٩٤ + ١٥° عشان الضغط يبان على كارت كبير (ماركو ٢٣/١٢).
     final double scale = _isPressed
-        ? 0.94
-        : (_isHovered ? 0.98 : 1.0);
+        ? GlassTokens.pressScale
+        : (_isHovered ? GlassTokens.hoverScale : 1.0);
 
     final double tiltX = _isPressed ? widget.pressTiltAngle : 0.0;
 
@@ -64,7 +66,7 @@ class _GlassImageButtonState extends State<GlassImageButton>
         ? const Alignment(0.8, 0.8)
         : (_isHovered ? const Alignment(0.6, 0.6) : const Alignment(0.2, 0.4));
 
-    const duration = Duration(milliseconds: 350);
+    const duration = GlassTokens.time;
     const curve = Curves.easeOutCubic;
 
     return MouseRegion(
@@ -80,13 +82,13 @@ class _GlassImageButtonState extends State<GlassImageButton>
         onTapCancel: () => setState(() => _isPressed = false),
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: tiltX),
-          duration: const Duration(milliseconds: 220),
+          duration: GlassTokens.pressDuration,
           curve: curve,
           builder: (context, currentTilt, child) {
             return Transform(
               alignment: Alignment.center,
               transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0022) // منظور ثلاثي الأبعاد أوضح مع ميل ١٥°
+                ..setEntry(3, 2, GlassTokens.perspective) // منظور موحد من GlassTokens
                 ..rotateX(currentTilt),
               child: child,
             );

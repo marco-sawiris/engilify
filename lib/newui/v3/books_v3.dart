@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import '../../app_state.dart';
 import '../../bible.dart';
 import 'v3.dart';
@@ -355,7 +357,7 @@ extension _BooksBody on V3Books {
                     image: AssetImage(books[j].$4),
                     size: w,
                     // كرف الكارت ١٤ (ماركو ٢٣/١٢)، مش ٣٨ افتراضي الملف ولا ٢٠.
-                    borderRadius: 14,
+                    borderRadius: GlassTokens.imageCardRadius,
                     // حافة رفيعة زي زر كلود (ماركو ٢٣/١٢).
                     borderWidth: 1.5,
                     imageAlignment: Alignment.centerLeft,

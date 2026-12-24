@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import '../../agpeya_player.dart';
 import 'agpeya_read_v3.dart';
 // hide: HomeGlass هنا من home_glass.dart، وv3.dart فيه نسخة تانية.
@@ -89,13 +91,13 @@ class V3MiniPlayer extends StatelessWidget {
           : const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: v3GlassButton(
         onTap: onToggle,
-        radius: home ? HomeTokens.rButton : 14,
+        radius: GlassTokens.cardRadius,
         padding: EdgeInsets.zero,
         shine: false,
         fillColors: kV3GlassBarFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.98,
+        pressTiltDeg: GlassTokens.pressTiltDeg,
+        pressScale: GlassTokens.pressScale,
         semanticLabel: playing ? 'إيقاف مؤقت' : 'تشغيل',
         child: content,
       ),
