@@ -10,8 +10,8 @@ import 'package:engilify/newui/v3/live_pages.dart'
         V3BooksPage,
         V3MangaliaPage,
         V3NavRoute,
-        V3ReadingsPage;
-import 'package:engilify/newui/v3/more_v3.dart' show V3MorePage;
+        V3ReadingsPage,
+        V3MorePage;
 
 Widget _routeHost() => MaterialApp(
       home: Builder(

@@ -218,10 +218,10 @@ void main() {
     late Widget screen;
     await t.runAsync(() async {
       final d = await DailyReadingsStore.forDate(DateTime(2026, 12, 16));
-      final rows = <(String, String)>[];
+      final rows = <(String, String, bool)>[];
       for (final sv in d?.services ?? const <DailyService>[]) {
         for (final r in sv.readings) {
-          rows.add((r.type, r.ref));
+          rows.add((r.type, r.ref, r.hasText));
         }
       }
       final syn = d?.synaxariumEntries ?? const <(String, String)>[];
