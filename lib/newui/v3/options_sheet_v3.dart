@@ -4,7 +4,6 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../app_state.dart';
 import '../../bible.dart';
 import '../../commentary.dart';
-import '../../reading_plan.dart' show arNum;
 import '../sheets.dart' show nxShowSettingsSheet, kNxFontBase;
 import 'live_pages.dart' show v3HighlightsPage;
 import 'verse_sheets_v3.dart' show showV3CommentarySheet;
@@ -53,10 +52,6 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
 
   /// ألوان النص — خمسة ألوان حقيقية، والأبيض هو المحدد افتراضيًا لأن نص
   /// القراية أبيض أصلًا (ماركو ١٨/١٢).
-  /// ألوان النص المتاحة بتيجي من AppState حسب لون الخلفية الحالي
-  /// (ماركو ٢١/١٢): خلفية غامقة → الفاتحة بس، فاتحة → الغامقة بس.
-  List<(String, int)> get _inks => AppState.verseInks;
-
   double get _size =>
       (kNxFontBase * AppState.fontScale.value).clamp(_minSize, _maxSize);
 
@@ -425,75 +420,6 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
           if (has)
             const Icon(Icons.chevron_left_rounded, size: 18, color: Colors.white38),
         ]),
-      ),
-    );
-  }
-
-  /// سطر نمط: الاسم على اليمين وسطر معاينة بالخط نفسه، بخط فاصل رفيع،
-  /// والمختار عليه لون سماوي (مش كبسولة زجاج) — ماركو ١٦/١٢.
-  /// خلية نمط: الاسم بخط النمط نفسه. الستة في سطرين، تلاتة في كل سطر
-  /// (ماركو ٢١/١٢).
-  Widget _styleRow(int i, dynamic font, {bool last = false}) {
-    if (i >= AppState.scriptureFonts.length) return const SizedBox.shrink();
-    final f = AppState.scriptureFonts[i];
-    final on = f.id == font.id;
-    return V3Pressable(
-      glass: false,
-      key: ValueKey('stylerow_$i'),
-      radius: 8,
-      onTap: () => AppState.setFontFamily(f.id),
-      builder: (pressed) => Container(
-        height: V3.h(42),
-        alignment: Alignment.center,
-        decoration: _optSurface(on: on, pressed: pressed, radius: 8),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(_styleNames[i.clamp(0, _styleNames.length - 1)],
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: f.family,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: on ? V3.cyan : V3.ink2,
-                )),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// خلية نمط واحدة: الاسم بخط النمط نفسه، بتتظبط بالحجم لو ما دخلتش.
-  Widget _styleCell(int i, dynamic font) {
-    if (i >= AppState.scriptureFonts.length) return const SizedBox.shrink();
-    final f = AppState.scriptureFonts[i];
-    final on = f.id == font.id;
-    return V3Pressable(
-      glass: false,
-      key: ValueKey('style_$i'),
-      radius: 8,
-      onTap: () => AppState.setFontFamily(f.id),
-      builder: (pressed) => V3GlassBox(
-        height: V3.h(34),
-        alignment: Alignment.center,
-        decoration: V3Claude.shell(radius: 8, on: on, pressed: pressed),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              _styleNames[i.clamp(0, _styleNames.length - 1)],
-              maxLines: 1,
-              style: TextStyle(
-                fontFamily: f.family,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: on ? V3.cyan : V3.ink2,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

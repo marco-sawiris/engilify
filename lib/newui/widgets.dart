@@ -547,8 +547,6 @@ class NxGlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final br = BorderRadius.circular(radius);
-    final t = strength.clamp(0.0, 2.0);
-    final f = fill.clamp(0.0, 1.0);
     final surface = Container(
       // مسطح (ماركو ٢١/١٢): مفيش تعبئة زجاج ولا حافة ولا بلور — الكارت مجرد
       // مساحة على خلفية الشاشة.

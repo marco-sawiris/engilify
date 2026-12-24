@@ -4,7 +4,7 @@ import '../glass_core/glass_core.dart';
 import '../app_state.dart' show cyan;
 import '../content/daily_readings.dart';
 import '../feasts.dart';
-import '../reading_plan.dart' show arNum, arDigitsIn, uiNum;
+import '../reading_plan.dart' show arDigitsIn, uiNum;
 import '../widgets.dart';
 import '../newui/widgets.dart' show NxGlassIconButton, NxPressable, NxGlowBackdrop;
 import '../newui/tokens.dart' show Nx;

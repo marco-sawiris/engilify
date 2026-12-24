@@ -4,10 +4,9 @@ import '../glass_core/glass_core.dart';
 import '../app_state.dart';
 import '../content/models.dart';
 import '../content/local_content.dart';
-import '../reading_plan.dart' show arNum, uiNum;
+import '../reading_plan.dart' show uiNum;
 import '../liturgical_day.dart';
 import '../widgets.dart';
-import '../liquid_glass.dart' show RefGlass;
 import '../newui/widgets.dart' show NxPressable, NxGlassCard, NxGlowBackdrop;
 import '../newui/tokens.dart' show Nx;
 import 'nx_port_button.dart';
@@ -807,9 +806,8 @@ class _PsalmodyRow extends StatelessWidget {
 
 class _PsalmodyCard extends StatelessWidget {
   final ContentEntry entry;
-  final int? sections;
   final VoidCallback onTap;
-  const _PsalmodyCard({required this.entry, this.sections, required this.onTap});
+  const _PsalmodyCard({required this.entry, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -859,7 +857,7 @@ class _PsalmodyCard extends StatelessWidget {
                             Text(psalmodyTitle(entry), style: TextStyle(color: fg, fontSize: 16.5, fontWeight: FontWeight.w800)),
                             const SizedBox(height: Nx.space4),
                             Text(
-                              _countLabel(sections ?? _sectionCount(entry.subtitle), 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
+                              _countLabel(_sectionCount(entry.subtitle), 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا'),
                               style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 12),
                             ),
                           ],

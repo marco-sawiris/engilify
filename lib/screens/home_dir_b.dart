@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../widgets.dart';
 import 'bible_screen.dart';
 import 'home_dir_a.dart';
 import 'mangalia_screen.dart';

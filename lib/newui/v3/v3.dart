@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
-import '../../liquid_glass.dart';
 import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
 import 'glass_button.dart'; // المرجع: كل أزرار الملف بتمرّ من GlassButton
@@ -891,52 +890,6 @@ class _V3GlossPainter extends BoxPainter {
     // المادة القديمة اتستبدلت كلها بـ GlassButton؛ الديكور بيرسم التعبئة
     // الأساسية بس من غير أي طبقة زجاج تانية.
     inner.paint(canvas, offset, configuration);
-  }
-
-  /// المادة القديمة: حلقة داخلية بيضا بتخفت لتحت + قوس لمعة فوق.
-  void _legacy(Canvas canvas, Rect rect, RRect rrect, Size size) {
-    if (deco.ringAlpha > 0 && deco.ringWidth > 0) {
-      final ringShader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          V3.veil(deco.ringAlpha),
-          V3.veil(deco.ringAlpha * 0.45),
-          V3.veil(0.10),
-        ],
-        stops: const [0.0, 0.45, 0.72],
-      ).createShader(rect);
-      canvas.drawRRect(
-        rrect.deflate(deco.ringWidth / 2),
-        Paint()
-          ..shader = ringShader
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = deco.ringWidth,
-      );
-    }
-    if (deco.arcAlpha > 0 && deco.arcWidth > 0) {
-      canvas.save();
-      canvas.clipRect(
-          Rect.fromLTWH(rect.left, rect.top, rect.width, size.height * 0.46));
-      final shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          V3.veil(0),
-          V3.veil(deco.arcAlpha),
-          V3.veil(0),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(rect);
-      canvas.drawRRect(
-        rrect.deflate(deco.arcWidth / 2),
-        Paint()
-          ..shader = shader
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = deco.arcWidth,
-      );
-      canvas.restore();
-    }
   }
 }
 
@@ -1953,8 +1906,6 @@ class V3Home extends StatelessWidget {
     // في شاشة واحدة.
     // ٦٠ بدل ٦٨: ماركو عايز كارت «تابع» أقل ارتفاع (٢٣/١٢) — الزر الدائري
     // ٤٤ + حشو ٨ فوق وتحت.
-    final contH = continueTitle.isEmpty ? 0.0 : 60.0;
-    final lead = (h * 0.415) - contH;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -2524,12 +2475,10 @@ class _PureGlass extends StatelessWidget {
   final Widget child;
   final double radius;
   final double? height;
-  final EdgeInsetsGeometry? padding;
   const _PureGlass({
     required this.child,
     this.radius = 18,
     this.height,
-    this.padding,
   });
 
   @override
@@ -2541,7 +2490,6 @@ class _PureGlass extends StatelessWidget {
     // نفس مادة [V3GlassPanel] (ملف الزجاج بتاع ماركو ٢٢/١٢).
     return V3GlassPanel(
       radius: radius,
-      padding: padding,
       child: DefaultTextStyle.merge(
         style: const TextStyle(shadows: _kTxtShadow),
         child: height == null ? child : SizedBox(height: height, child: child),

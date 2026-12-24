@@ -37,7 +37,7 @@ const TextStyle _scripture = TextStyle(
 /// خط فاصل داخلي (مش حدود حوالين حاجة).
 class _Hair extends StatelessWidget {
   final double inset;
-  const _Hair({this.inset = 24});
+  const _Hair() : inset = 24;
   @override
   Widget build(BuildContext context) =>
       Container(height: 1, margin: EdgeInsets.symmetric(horizontal: inset), color: Look.hair);

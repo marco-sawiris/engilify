@@ -16,7 +16,6 @@ import '../bible.dart';
 import '../commentary.dart';
 import '../glass.dart';
 import '../newui/tokens.dart' show Nx;
-import 'nx_port_button.dart';
 import 'settings_screen.dart';
 import '../offline.dart';
 import '../media_bridge.dart';

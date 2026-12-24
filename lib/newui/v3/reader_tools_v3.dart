@@ -953,33 +953,6 @@ Widget _bgGrid(List<BgTheme> list, String sel, {double ratio = 0.78}) =>
       itemBuilder: (context, i) => _bgTile(list[i], list[i].id == sel),
     );
 
-/// المشاهد الموجودة فعلاً في [list]، كل مشهد بعنوانه وشبكته.
-List<Widget> _bgSceneBlocks(List<BgTheme> list, String sel,
-    {bool fill = false}) {
-  final known = {for (final g in _bgSceneOrder) g[0]};
-  List<BgTheme> pick(String key) => [
-        for (final b in list)
-          if ((b.group.isEmpty ? '' : b.group) == key) b
-      ]..sort((a, b) => _bgRank(a).compareTo(_bgRank(b)));
-  final rest = [
-    for (final b in list)
-      if (!known.contains(b.group.isEmpty ? '' : b.group)) b
-  ];
-  return [
-    for (final g in _bgSceneOrder)
-      if (pick(g[0]).isNotEmpty) ...[
-        _bgSceneHead(g[1]),
-        // مربعات متساوية في شبكة منتظمة ٤ في السطر (ماركو ٢٢/١٢:
-        // «الصور خليهم مربع وشبكة») — مش خانات بعرض مختلف لكل مجموعة.
-        _bgGridFill(pick(g[0]), sel, perRow: 4),
-      ],
-    if (rest.isNotEmpty) ...[
-      _bgSceneHead('أخرى'),
-      _bgGridFill(rest, sel, perRow: 4),
-    ],
-  ];
-}
-
 /// مربّع خلفية في الشبكة: الصورة/الفيديو نفسه من غير أي زجاج أو لمعة فوقه
 /// (ماركو ٢٠/١٢: «الشين بيتغطى فمش شايف الخلفية»)، والاسم تحته بحجم مقروء.
 Widget _bgTile(BgTheme b, bool on) {

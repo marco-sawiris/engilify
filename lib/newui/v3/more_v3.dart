@@ -522,45 +522,6 @@ class V3Settings extends StatelessWidget {
         },
       );
 
-  /// خلية نمط: الاسم مكتوب بخط النمط نفسه، من غير أسماء خطوط. الستة في
-  /// سطرين، تلاتة في كل سطر (ماركو ٢١/١٢).
-  Widget _fontCell(int i) {
-    final f = AppState.scriptureFonts[i];
-    final on = f.id == AppState.fontFamily.value;
-    return V3Pressable(
-      glass: false,
-      onTap: () => onFontFamily == null
-          ? AppState.setFontFamily(f.id)
-          : onFontFamily!(f.id),
-      builder: (pressed) => Container(
-        height: V3.h(46),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: on
-              ? V3.cyan.withValues(alpha: 0.12)
-              : pressed
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.transparent,
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text('النمط ${_ordinals[i.clamp(0, _ordinals.length - 1)]}',
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: f.family,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: on ? V3.cyan : V3.ink,
-                )),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// عرض الأسفار: أربع أيقونات في سطر واحد مسطح، المختار سماوي.
   static const _layouts = <(String, IconData)>[
     ('compact', Icons.view_agenda_rounded),

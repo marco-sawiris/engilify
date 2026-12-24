@@ -8,7 +8,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../bible.dart';
-import '../../reading_plan.dart' show arNum;
 import '../../verse_card.dart' show VerseCard;
 
 import '../../commentary.dart';

@@ -2,7 +2,6 @@ import 'dart:ui' show FontFeature, ImageFilter;
 
 import 'package:flutter/material.dart';
 
-import '../newui/v3/v3.dart' show V3GlassBox, V3Claude;
 
 /// شاشة البداية: الصورة اللي اعتمدها ماركو (١٠٨٠×٢٣٤٠) بتغطي الشاشة كلها.
 /// الاسم والوصف والعداد وشريط التحميل في نفس مكانهم وأحجامهم بالظبط زي السبلاش
@@ -13,10 +12,6 @@ const String splashImageAsset = 'assets/splash/splash_main_v4.jpg';
 String splashImageOverride = '';
 /// مسار AssetSource (من غير assets/) للنغمة؛ بتتبدل بملف بنفس الاسم.
 const String splashSoundAsset = 'audio/splash_bells.mp3';
-const _blue = Color(0xFF267AFF);
-/// نفس أزرق التطبيق المعتمد (cyan في lib/app_state.dart) — اللون اللي بيستخدم
-/// كـ accent في الواجهة كلها.
-const Color _accentBlue = Color(0xFF20C7E8);
 /// آية السبلاش: نص حقيقي من الكتاب المقدس في التطبيق (مزامير ١١٩:١٠٥).
 
 class SplashScreen extends StatelessWidget {

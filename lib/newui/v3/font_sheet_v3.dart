@@ -281,49 +281,6 @@ class V3FontSheet extends StatelessWidget {
 
 }
 
-/// خلية خط: «النمط الأول» مكتوب بالخط نفسه، من غير أسماء خطوط.
-/// الستة في سطرين، تلاتة في كل سطر (ماركو ٢١/١٢).
-Widget _fontTile(int i, ScriptureFont f) {
-  final on = f.id == AppState.fontFamily.value;
-  return V3Pressable(
-    glass: false,
-    radius: 8,
-    onTap: () => AppState.setFontFamily(f.id),
-    builder: (pressed) => Container(
-      height: V3.h(46),
-      alignment: Alignment.center,
-      // نفس شكل أزرار شيت الخيارات: سطح مسطح بلون خفيف وحافة، والمختار
-      // لبني (ماركو ٢١/١٢).
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: on
-            ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
-            : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
-        border: Border.all(
-          color: on
-              ? V3.cyan.withValues(alpha: 0.9)
-              : Colors.white.withValues(alpha: 0.10),
-          width: on ? 1.4 : 1,
-        ),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text('النمط ${_ordinal(i)}',
-              maxLines: 1,
-              style: TextStyle(
-                fontFamily: f.family,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: on ? V3.cyan : V3.ink,
-              )),
-        ),
-      ),
-    ),
-  );
-}
-
 const _ordinals = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 String _ordinal(int i) => _ordinals[i.clamp(0, _ordinals.length - 1)];
 

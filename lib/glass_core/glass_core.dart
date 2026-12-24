@@ -496,7 +496,6 @@ class GlassSurface extends StatefulWidget {
 
 class _GlassSurfaceState extends State<GlassSurface>
     with TickerProviderStateMixin, GlassInteractionState<GlassSurface> {
-  bool _focus = false;
 
   bool get _on =>
       widget.enabled &&
@@ -605,7 +604,6 @@ class _GlassSurfaceState extends State<GlassSurface>
           fine = true;
           setHover(v);
         },
-        onShowFocusHighlight: (v) => setState(() => _focus = v),
         actions: <Type, Action<Intent>>{
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
@@ -672,69 +670,6 @@ class _GlassSurfaceState extends State<GlassSurface>
       ),
     );
   }
-}
-
-enum _Layer { outer, body, top }
-
-class _GlassLayerPainter extends CustomPainter {
-  _GlassLayerPainter(
-    this.layer,
-    this.em,
-    this.radius,
-    this.p,
-    this.h,
-    this.sel,
-    this.fine,
-    this.focused,
-    this.tint,
-    this.alpha,
-  );
-
-  final _Layer layer;
-  final double em;
-  final double? radius;
-  final double p, h, sel;
-  final bool fine, focused;
-  final Color tint;
-  final double alpha;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    final rect = Offset.zero & s;
-    final rr = glassRRect(rect, radius);
-    switch (layer) {
-      case _Layer.outer:
-        GlassPaint.shadowRing(canvas, rect, radius, em, p, h);
-        GlassPaint.outer(canvas, rr, em, p, h);
-      case _Layer.body:
-        GlassPaint.body(canvas, rr, em, p, h, sel, tint: tint);
-      case _Layer.top:
-        if (alpha < 1) {
-          canvas.saveLayer(
-            rect.inflate(8),
-            Paint()..color = Color.fromRGBO(255, 255, 255, alpha),
-          );
-        }
-        GlassPaint.rim(canvas, rr, em, GlassTokens.rimAngle(p, h, fine), sel,
-            tint: tint);
-        GlassPaint.sheen(canvas, rr, em, p, h, fine);
-        if (alpha < 1) canvas.restore();
-        if (focused) GlassPaint.focus(canvas, rr);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GlassLayerPainter o) =>
-      o.layer != layer ||
-      o.em != em ||
-      o.radius != radius ||
-      o.p != p ||
-      o.h != h ||
-      o.sel != sel ||
-      o.fine != fine ||
-      o.tint != tint ||
-      o.alpha != alpha ||
-      o.focused != focused;
 }
 
 /// بديل ListTile على [GlassSurface]: نفس الباراميترات اللي بيستخدمها التطبيق

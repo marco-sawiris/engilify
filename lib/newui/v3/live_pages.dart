@@ -6,7 +6,6 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../agpeya_player.dart';
 import '../../audio.dart';
 import '../../app_state.dart';
-import '../../widgets.dart' show BgBackdrop;
 import '../../bible.dart';
 import '../../content/agpeya_content.dart';
 import '../../content/daily_readings.dart';
@@ -23,14 +22,10 @@ import '../../offline.dart';
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset, bookAbbr;
 import '../../content/liturgy_content.dart';
-import '../../screens/liturgy_screen.dart'
-    show LiturgyDocScreen;
 import '../../screens/module_screen.dart'
-    show EntryScreen, showAgpeyaReaderSheet;
+    show showAgpeyaReaderSheet;
 import '../../tracks.dart';
-import '../katameros_screen.dart';
 import '../module_screen.dart';
-import '../search_screen.dart';
 import 'verse_sheets_v3.dart';
 import 'reader_tools_v3.dart';
 import '../../listen_stats.dart';
@@ -44,7 +39,6 @@ import '../../content/local_content.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
 import '../sheets.dart';
-import 'font_sheet_v3.dart';
 import 'options_sheet_v3.dart';
 import 'more_v3.dart';
 import 'reader_v3.dart';
@@ -97,8 +91,6 @@ class _V3HomePageState extends State<V3HomePage> {
   String _contTitle = '';
   String _contMeta = '';
   double _contProgress = 0;
-  int? _contBook;
-  int _contChapter = 1;
   // آية اليوم نفسها (كتاب/إصحاح/آية) عشان المشاركة والحفظ.
   int _dvBook = -1;
   int _dvChapter = 1;
@@ -159,16 +151,12 @@ class _V3HomePageState extends State<V3HomePage> {
     final book = AppState.lastBook;
     final idx = book.isEmpty ? -1 : Bible.indexOfBook(book);
     if (idx < 0) {
-      _contBook = null;
-      _contChapter = 1;
       _contTitle = '';
       _contMeta = '';
       _contProgress = 0;
       return;
     }
     final chapter = AppState.lastChapter.clamp(1, Bible.books[idx].chapters.length);
-    _contBook = idx;
-    _contChapter = chapter;
     final total = Bible.books[idx].chapters.length;
     // سطر واحد بدل سطرين (ماركو ٢٣/١٢): «يوحنا — الأصحاح ٨ من ٢١».
     _contTitle = '$book — الأصحاح $chapter من $total';
@@ -834,7 +822,6 @@ class V3MangaliaPage extends StatelessWidget {
   const V3MangaliaPage({super.key});
 
   static ContentModule get _psalmody => ContentRegistry.byId('psalmody');
-  static ContentModule get _khulagy => ContentRegistry.byId('khulagy');
 
   static int _count(ContentModule m, Set<String> cats) =>
       m.entries.where((e) => cats.contains(e.category)).length;

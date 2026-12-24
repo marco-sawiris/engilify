@@ -7,7 +7,6 @@ import 'package:flutter/rendering.dart';
 import '../agpeya_player.dart';
 import '../agpeya/agpeya_timeline.dart';
 import '../hosted_audio.dart';
-import '../reader_images.dart';
 import '../app_state.dart';
 import '../offline.dart';
 import '../bible.dart';
@@ -424,7 +423,6 @@ class _EntryScreenState extends State<EntryScreen> {
   /// المستخدم سحب بإيده أو دوس على بلوك: بنوقف متابعة الصوت فورًا، لأن
   /// المتابعة كانت بترجّعه لأول المزمور كل ما الصوت يدخل جزء جديد
   /// (شكوى ماركو، ١٣ ديسمبر). بترجع تلقائي أول ما الصوت يتشغّل من جديد.
-  bool _wasPlaying = false;
 
   /// آخر جزء الشاشة نزلت عليه مع الصوت (عشان مايتنزّلش لنفس الجزء مرتين).
   int _followed = -1;
@@ -683,7 +681,6 @@ class _EntryScreenState extends State<EntryScreen> {
     // والصف بيتنزّل عليه لوحده — ماركو ماينزلش يدوس على اللي بعده.
     // آخر جزء في الصلاة مفيش بعده، فالتشغيل بيقف عنده ومابيكمّلش للساعة اللي بعدها.
     final playing = p.playing.value;
-    _wasPlaying = playing;
     if (playing && i != _followed && _followAllowed) {
       _followed = i;
       _acc.currentState?.jumpTo(i);
@@ -1061,10 +1058,6 @@ class _EntryScreenState extends State<EntryScreen> {
   void _onDownload() {
     if (mounted) setState(() {});
   }
-
-  /// قايمة القرّاء: التبديل بيحافظ على نفس الصلاة ونفس الموضع.
-  /// القراء مرتبين بطول الاسم المعروض: الأقصر الأول.
-  static List<String> _readersByLength() => agpeyaReadersByLength();
 
   void _showReaderSheet() =>
       showAgpeyaReaderSheet(context, onChanged: () => setState(() {}));
@@ -1623,19 +1616,6 @@ class SectionAccordionState extends State<SectionAccordion> {
     }
   }
 
-  void _ensure(int i) {
-    if (!mounted) return;
-    if (widget.onReveal != null) {
-      widget.onReveal!(i);
-      return;
-    }
-    final k = widget.keys != null && i < widget.keys!.length ? widget.keys![i].currentContext : null;
-    if (k != null) {
-      Scrollable.ensureVisible(k,
-          alignment: 0.0, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
-    }
-  }
-
   /// أول بلوك (جملة) لكل جزء على مستوى الساعة كلها.
   List<int> get _offsets => AgpeyaSentenceBlocks.of(widget.sections).sectionOffsets;
 
@@ -1900,7 +1880,6 @@ class _V3GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   final double radius;
-  final VoidCallback? onTap;
 
   /// مش مستخدمة — محفوظة عشان نداءات NxGlassCard القديمة (strength: 0.65) تفضل شغالة.
   final double strength;
@@ -1908,13 +1887,11 @@ class _V3GlassCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.radius = 18,
-    this.onTap,
     this.strength = 1,
   });
 
   @override
   Widget build(BuildContext context) => V3Pressable(
-        onTap: onTap,
         builder: (p) => V3GlassBox(
           padding: padding,
           decoration: V3Claude.shell(radius: radius, pressed: p),

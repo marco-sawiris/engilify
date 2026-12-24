@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../liquid_glass.dart';
-import 'glass_css.dart';
 import '../glass_core/glass_core.dart';
 import 'tokens.dart';
 

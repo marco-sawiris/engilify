@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'models.dart';
 
-ContentEntry _e(String m, String id, String title, String cat, {String? sub}) =>
-    ContentEntry(id: '$m-$id', moduleId: m, title: title, category: cat, subtitle: sub);
 
 /// هيكل الأقسام والعناوين بس. مفيش نصوص هنا: النصوص بتتضاف لما يبقى لها مصدر موثّق.
 class ContentRegistry {

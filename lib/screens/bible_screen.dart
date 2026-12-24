@@ -11,12 +11,10 @@ import '../widgets/library_items.dart';
 import 'reader_screen.dart';
 import 'search_screen.dart';
 import 'plan_screen.dart';
-import 'bookmarks_screen.dart';
 import 'library_screen.dart';
 import 'about_screen.dart';
 import '../newui/statistics.dart';
 import '../newui/widgets.dart' show NxPressable, NxGlassCard, NxIconBar, NxIconBarItem, NxLayoutToggle, NxLayoutOption;
-import '../liquid_glass.dart' show RefGlass;
 
 const List<String> _ordinals = [
   'الأول',
@@ -1669,50 +1667,6 @@ class _SearchRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// العلامات / إحصائيات / عن التطبيق: تلات كبسولات بعدسة الزجاج السائل تحت
-/// حقل البحث (العلامات يمين، إحصائيات في النص، عن التطبيق شمال).
-/// الكاوستك والإطار الداخلي مقفولين: على الحجم الصغير ده كانوا بيبانوا كإطار
-/// تاني جوه الكبسولة، فالزرار بيبقي بإطار واحد بس.
-class _TextAction extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-  const _TextAction({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: NxPressable(
-        borderRadius: BorderRadius.circular(_r),
-        onTap: onTap,
-        child: SizedBox(
- height: _rowH,
- child: NxGlassCard(radius: _r, padding: EdgeInsets.zero, child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: accentNow(), size: 20),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          )),
- ),
       ),
     );
   }
