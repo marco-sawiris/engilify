@@ -63,7 +63,7 @@ Widget _shell(BuildContext context,
                     width: 30,
                     height: V3.h(30),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
+                    decoration: V3Claude.shell(radius: GlassTokens.buttonRadius, pressed: pressed),
                     child:
                         Icon(Icons.close_rounded, size: 17, color: V3.ink),
                   ),
@@ -174,12 +174,12 @@ Widget _levelRow(String title, double value, ValueChanged<double> onChanged) =>
 /// خيار 8D / ثابت — نفس شكل بلوكات الأصوات: مسطح، والمختار لبني.
 Widget _ambientModeChip(String label, bool on, VoidCallback onTap) => V3Pressable(
   glass: false,
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: onTap,
       builder: (pressed) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
           color: on
               ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
               : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
@@ -261,7 +261,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                     width: 62,
                     height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
+                    decoration: V3Claude.shell(radius: GlassTokens.buttonRadius, pressed: pressed),
                     child: Icon(Icons.remove_rounded, size: 28, color: V3.ink),
                   ),
                 ),
@@ -283,7 +283,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                     width: 62,
                     height: V3.h(58),
                     alignment: Alignment.center,
-                    decoration: V3Claude.shell(radius: 8, pressed: pressed),
+                    decoration: V3Claude.shell(radius: GlassTokens.buttonRadius, pressed: pressed),
                     child: Icon(Icons.add_rounded, size: 28, color: V3.ink),
                   ),
                 ),
@@ -299,7 +299,7 @@ Future<void> showV3SizeSheet(BuildContext context) => nxShowSettingsSheet(
                         height: V3.h(50),
                         alignment: Alignment.center,
                         decoration: V3Claude.shell(
-                            radius: 8,
+                            radius: GlassTokens.buttonRadius,
                             on: i == _sizeIndex(),
                             pressed: pressed),
                         child: Text(ltr('${(_sizeSteps[i] * 100).round()}%'),
@@ -478,13 +478,13 @@ Future<void> showV3AmbientSheet(BuildContext context, {int columns = 4}) {
                       height: h,
                       child: V3Pressable(
                         glass: false,
-                        radius: 8,
+                        radius: GlassTokens.buttonRadius,
                         onTap: onTap,
                         // كل صوت بلوك واضح بسطح مسطح وحافة، والمختار لبني
                         // (ماركو ٢١/١٢: الأيقونات كانت سايحة على الخلفية).
                         builder: (pressed) => V3GlassBox(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(GlassTokens.rowRadius),
                             color: on
                                 ? V3.cyan.withValues(alpha: pressed ? 0.26 : 0.16)
                                 : Colors.white
@@ -737,7 +737,7 @@ class _BgTabsState extends State<_BgTabs> {
 /// تاب واحد: سطح مسطح بلون خفيف، والمختار لبني — نفس أسلوب باقي الأزرار.
 Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
   glass: false,
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: onTap,
       builder: (pressed) => Container(
         height: V3.h(46),
@@ -746,7 +746,7 @@ Widget _bgTab(String label, int n, bool on, VoidCallback onTap) => V3Pressable(
           color: on
               ? V3.cyan.withValues(alpha: 0.16)
               : Colors.white.withValues(alpha: pressed ? 0.12 : 0.07),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
           border: Border.all(
               color: on ? V3.cyan : Colors.white.withValues(alpha: 0.14)),
         ),
@@ -913,10 +913,10 @@ Widget _bgTile(BgTheme b, bool on) {
   final thumb = b.preview ?? b.asset;
   return V3Pressable(
     glass: false,
-    radius: 8,
+    radius: GlassTokens.buttonRadius,
     onTap: () => AppState.setBg(b.id),
     builder: (pressed) => Transform.scale(
-      scale: pressed ? 0.96 : 1,
+      scale: pressed ? GlassTokens.pressScale : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -924,7 +924,7 @@ Widget _bgTile(BgTheme b, bool on) {
             child: Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(GlassTokens.imageCardRadius),
                 border: Border.all(
                     color: on ? V3.cyan : V3.ink.withValues(alpha: 0.16),
                     width: on ? 2 : 1),
@@ -1002,7 +1002,7 @@ Widget _dimSeg(
             Expanded(
               child: V3Pressable(
                 glass: false,
-                radius: 8,
+                radius: GlassTokens.buttonRadius,
                 onTap: enabled ? () => onTap(e.$1) : null,
                 builder: (pressed) => Container(
                   alignment: Alignment.center,
@@ -1010,7 +1010,7 @@ Widget _dimSeg(
                     color: sel == e.$1
                         ? V3.cyan.withValues(alpha: 0.18)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
