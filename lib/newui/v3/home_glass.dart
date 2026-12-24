@@ -25,7 +25,7 @@ class HomeTokens {
   static const double headerIcon = 22;
 
   // كرف ٨ لكل زرار في التطبيق (ماركو ٢٣/١٢)، والكروت ٢٠ زي ما هي.
-  static const double rButton = 8, rCard = 20;
+  static const double rButton = GlassTokens.buttonRadius, rCard = GlassTokens.cardRadius;
 
   static const List<Shadow> textShadow = [
     Shadow(color: Color(0x99000000), blurRadius: 6),

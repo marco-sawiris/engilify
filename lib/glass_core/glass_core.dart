@@ -25,6 +25,7 @@ class GlassTokens {
   static const double buttonRadius = 8;
   static const double cardRadius = 28;
   static const double sheetRadius = 32;
+  static const double imageCardRadius = 14;
   static const double circularRadius = 999;
 
   /// بلور موحد لكل الأسطح الزجاجية.

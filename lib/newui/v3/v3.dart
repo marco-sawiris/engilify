@@ -138,7 +138,7 @@ const List<Color> kV3GlassBarFill = [
 Widget v3DarkGlass({
   required Widget child,
   required VoidCallback? onTap,
-  double radius = 8,
+  double radius = GlassTokens.buttonRadius,
   EdgeInsetsGeometry? padding,
   bool on = false,
 }) =>
@@ -473,7 +473,7 @@ class V3Pressable extends StatefulWidget {
       this.onLongPress,
       this.forcePressed = false,
       this.glass = true,
-      this.radius = 8});
+      this.radius = GlassTokens.buttonRadius});
 
   @override
   State<V3Pressable> createState() => _V3PressableState();
@@ -663,7 +663,7 @@ class V3ClaudeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => v3GlassButton(
         onTap: onTap,
-        radius: radius ?? 8,
+        radius: radius ?? GlassTokens.buttonRadius,
         shine: !glass,
         fillColors: glass
             ? (on ? kV3GlassDarkFillOn : kV3GlassDarkFill)
@@ -1061,7 +1061,7 @@ class V3Claude extends StatelessWidget {
   /// تعبئة سودا شبه مصمتة، حلقة داخلية بيضا ٠٫٢٨، قوس لمعة فوق بيتقوّس مع
   /// الحافة العلوية، غامق داخلي من فوق وإضاءة داخلية من تحت، وظل خارجي تحت.
   static BoxDecoration shell(
-      {double radius = 22,
+      {double radius = GlassTokens.cardRadius,
       bool on = false,
       bool pressed = false,
       bool css = true}) {
@@ -1453,7 +1453,7 @@ class V3Nav extends StatelessWidget {
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: _PureGlass(
-        radius: 26,
+        radius: GlassTokens.cardRadius,
         height: V3.h(80),
         child: Stack(children: [
         // سبوت لايت: نور بينزل من فوق على التاب النشط وبيتلاشى عند الليبل،
@@ -2491,7 +2491,7 @@ class _PureGlass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   const _PureGlass({
     required this.child,
-    this.radius = 18,
+    this.radius = GlassTokens.cardRadius,
     this.height,
     this.padding,
   });
@@ -2609,7 +2609,7 @@ class V3MultiplyGlass extends StatelessWidget {
     required this.child,
     this.radius = 18,
     this.tint = const Color(0x59E3EBF5),
-    this.blur = 2.2,
+    this.blur = GlassTokens.backdropBlur,
     this.border,
   });
 
