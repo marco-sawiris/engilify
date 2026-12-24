@@ -1135,7 +1135,7 @@ class V3Claude extends StatelessWidget {
   ///
   /// الزجاج بقى للزرار الحقيقي والشريط العلوي بس. الصفوف والكروت: سطح شفاف،
   /// خط فاصل رفيع تحت، وتظليل خفيف وقت الضغط بس، من غير حافة بيضا ولا لمعة.
-  static BoxDecoration row({double radius = 16, bool on = false, bool pressed = false}) =>
+  static BoxDecoration row({double radius = GlassTokens.rowRadius, bool on = false, bool pressed = false}) =>
       BoxDecoration(
         color: on
             ? V3.cyan.withValues(alpha: 0.10)
