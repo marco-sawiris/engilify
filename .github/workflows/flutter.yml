@@ -34,11 +34,17 @@ jobs:
       - name: Analyze lib
         run: flutter analyze lib --no-fatal-warnings --no-fatal-infos
 
-      # ملفات الاختبار الحقيقية بس: اللي بتبدأ بشرطة سفلية (test/_*.dart)
-      # هي سكربتات رندر/تشخيص مش اختبارات، وreview_all_test بيرندر كل
-      # الشاشات وطويل أوي للماشين بتاعة GitHub فمستثنى بالاسم.
+      # ملفات الاختبار الحقيقية بس:
+      # - اللي بتبدأ بشرطة سفلية (test/_*.dart) سكربتات رندر/تشخيص مش اختبارات.
+      # - review_all_test بيرندر كل الشاشات وطويل أوي على ماشين GitHub.
+      # - render_test و render_phone_test اختبارات صور (matchesGoldenFile)
+      #   وبتفشل على GitHub لأن الرندر/الخطوط مش زي الماشين اللي اتولدت
+      #   عليها الصور المرجعية — مش فشل في الكود.
       - name: Tests
         run: |
-          FILES=$(ls test/*_test.dart | grep -v '/_' | grep -v 'review_all_test.dart' | tr '\n' ' ')
+          FILES=$(ls test/*_test.dart \
+            | grep -v '/_' \
+            | grep -vE '/(review_all_test|render_test|render_phone_test)\.dart$' \
+            | tr '\n' ' ')
           echo "Test files: $FILES"
           flutter test $FILES
