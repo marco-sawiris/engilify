@@ -12,10 +12,6 @@ import 'v3.dart';
 /// الدهبي (ماركو ٢٤/١٢: «اللون اللبني على الدهب مش متناسق»).
 const Color kV3AgpeyaSelected = Color(0xFF4A2E1A);
 
-/// حلقة دهبي موحّدة حوالين كل كارت ساعة في الأربع أوضاع (ماركو ٢٤/١٢:
-/// «التحديد كان حلو بصراحة اعمل الكل»). الدرجة متاخدة من ريم المداليات
-/// نفسها في أصول الصور.
-const Color kV3AgpeyaRing = Color(0xFF8A6A34);
 
 class V3Agpeya extends StatelessWidget {
   final List<String> hours;
@@ -445,15 +441,12 @@ class V3Agpeya extends StatelessWidget {
   }
 
   /// قرص الساعة: الصورة مقصوصة جوه الدايرة، مكبّرة (١٫٢٠×) عشان الريم
-  /// الدهبي المرسوم جوه بعض الصور يخرج بره القص، وفوقها حلقة دهبي موحّدة
-  /// على كل الكروت (ماركو ٢٤/١٢: «التحديد كان حلو بصراحة اعمل الكل»).
-  Widget _hourDisc(String img, double d) {
-    final stroke = d >= 40 ? 3.0 : 2.0;
-    return SizedBox(
-      width: d,
-      height: d,
-      child: Stack(fit: StackFit.expand, children: [
-        ClipOval(
+  /// الدهبي المرسوم جوه بعض الصور يخرج بره القص. مفيش أي حلقة أو إطار
+  /// على أي كارت (ماركو ٢٤/١٢: «شيل التحديد اللي شبه الدايرة»).
+  Widget _hourDisc(String img, double d) => SizedBox(
+        width: d,
+        height: d,
+        child: ClipOval(
           child: img.isEmpty
               ? const ColoredBox(color: Color(0xFFE3D6B8))
               : Transform.scale(
@@ -462,17 +455,7 @@ class V3Agpeya extends StatelessWidget {
                       width: d, height: d, fit: BoxFit.cover),
                 ),
         ),
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: kV3AgpeyaRing, width: stroke),
-            ),
-          ),
-        ),
-      ]),
-    );
-  }
+      );
 
   /// كارت ساعة في «مربعات» و«شبكة»: دايرة كاملة على قد المدالية،
   /// الصورة مالية الدايرة من الحافة للحافة، والاسم تحتها.
