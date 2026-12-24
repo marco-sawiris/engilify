@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../glass_core/glass_core.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../app_state.dart';
@@ -147,7 +149,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                 // معتم: اللي ورا الشيت مايبانش ويتلخبط مع المحتوى
                 // (ماركو ٢١/١٢).
                 color: const Color(0xFF07080A).withValues(alpha: 0.985),
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
               ),
               // لو الشاشة أقصر من اللوحة، بتسكرول بدل ما تفيض.
@@ -196,7 +198,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(GlassTokens.cardRadius),
                       color: Colors.white.withValues(alpha: 0.04),
                       border: Border.all(
                           color: Colors.white.withValues(alpha: 0.08),
@@ -533,7 +535,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFF07080A),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
           border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
         ),
         child: Directionality(

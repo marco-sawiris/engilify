@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import '../../app_state.dart';
 import '../../content/liturgy_content.dart';
 import '../../content/models.dart';
@@ -298,7 +300,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
             border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: ConstrainedBox(
