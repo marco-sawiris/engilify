@@ -413,7 +413,14 @@ class V3Agpeya extends StatelessWidget {
     final img = i < hourImages.length ? hourImages[i] : '';
     return SizedBox(
       height: V3.h(64),
-      child: v3GlassButton(
+      child: Container(
+        foregroundDecoration: on
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: accent, width: 2),
+              )
+            : null,
+        child: v3GlassButton(
         onTap: onHour == null ? null : () => onHour!(i),
         radius: 14,
         shine: false,
@@ -436,6 +443,7 @@ class V3Agpeya extends StatelessWidget {
                     on ? accent : V3.ink)),
           ),
         ]),
+        ),
       ),
     );
   }
@@ -443,18 +451,31 @@ class V3Agpeya extends StatelessWidget {
   /// قرص الساعة: الصورة مقصوصة جوه الدايرة، مكبّرة (١٫٢٠×) عشان الريم
   /// الدهبي المرسوم جوه بعض الصور يخرج بره القص. مفيش أي حلقة أو إطار
   /// على أي كارت (ماركو ٢٤/١٢: «شيل التحديد اللي شبه الدايرة»).
-  Widget _hourDisc(String img, double d) => SizedBox(
+  Widget _hourDisc(String img, double d, {bool on = false}) => SizedBox(
         width: d,
         height: d,
-        child: ClipOval(
-          child: img.isEmpty
-              ? const ColoredBox(color: Color(0xFFE3D6B8))
-              : Transform.scale(
-                  scale: 1.20,
-                  child: Image.asset(img,
-                      width: d, height: d, fit: BoxFit.cover),
+        child: Stack(fit: StackFit.expand, children: [
+          ClipOval(
+            child: img.isEmpty
+                ? const ColoredBox(color: Color(0xFFE3D6B8))
+                : Transform.scale(
+                    scale: 1.20,
+                    child: Image.asset(img,
+                        width: d, height: d, fit: BoxFit.cover),
+                  ),
+          ),
+          // المختار بس: إطار بني غامق على أطراف الدايرة نفسها (ماركو ٢٤/١٢:
+          // «خلي التحديد على أطراف الدايرة»).
+          if (on)
+            IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: kV3AgpeyaSelected, width: 2),
                 ),
-        ),
+              ),
+            ),
+        ]),
       );
 
   /// كارت ساعة في «مربعات» و«شبكة»: دايرة كاملة على قد المدالية،
@@ -470,7 +491,7 @@ class V3Agpeya extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         GestureDetector(
           onTap: onHour == null ? null : () => onHour!(i),
-          child: _hourDisc(img, d),
+          child: _hourDisc(img, d, on: on),
         ),
         SizedBox(height: V3.h(6)),
         Text(western(hours[i]),
@@ -494,7 +515,14 @@ class V3Agpeya extends StatelessWidget {
     return SizedBox(
       width: w,
       height: V3.h(66),
-      child: v3GlassButton(
+      child: Container(
+        foregroundDecoration: on
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: accent, width: 2),
+              )
+            : null,
+        child: v3GlassButton(
         onTap: onHour == null ? null : () => onHour!(i),
         radius: 14,
         shine: false,
@@ -515,6 +543,7 @@ class V3Agpeya extends StatelessWidget {
                     on ? accent : V3.ink)),
           ),
         ]),
+        ),
       ),
     );
   }
