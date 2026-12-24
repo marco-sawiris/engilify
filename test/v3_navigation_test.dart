@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:engilify/app_state.dart';
 
 import 'package:engilify/newui/v3/v3.dart';
 import 'package:engilify/newui/v3/coptic_v3.dart';
@@ -27,6 +30,13 @@ Widget _routeHost() => MaterialApp(
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.init();
+  });
+
   group('V3 bottom navigation callbacks', () {
     testWidgets('V3Nav reports the selected tab index', (tester) async {
       int? selected;
