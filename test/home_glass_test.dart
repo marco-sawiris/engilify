@@ -25,42 +25,84 @@ void main() {
     expect(HomeTokens.sectionIcon, lessThan(HomeTokens.titleText));
   });
 
-  testWidgets('زر: ٤٨ ارتفاع، بلور، ضغط بيغيّر الشكل، والـcallback شغال', (
-    t,
-  ) async {
-    var taps = 0;
-    await t.pumpWidget(
-      _host(
-        SizedBox(
-          width: 120,
-          child: HomeGlass.button(
-            label: 'استمع',
-            icon: Icons.play_arrow_rounded,
-            onTap: () => taps++,
+  for (final width in [320.0, 360.0, 430.0]) {
+    testWidgets('زر الجلاس: البلور والضغط والـcallback على شاشة $width', (
+      t,
+    ) async {
+      t.view.physicalSize = Size(width, 720);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      var taps = 0;
+      await t.pumpWidget(
+        _host(
+          SizedBox(
+            width: 120,
+            child: HomeGlass.button(
+              label: 'استمع',
+              icon: Icons.play_arrow_rounded,
+              onTap: () => taps++,
+            ),
           ),
         ),
-      ),
-    );
-    final button = find.byType(HomeGlass);
-    expect(t.getSize(button).height, HomeTokens.compact);
-    expect(find.byType(BackdropFilter), findsOneWidget);
+      );
+      final button = find.byType(HomeGlass);
+      expect(t.getSize(button).height, HomeTokens.compact);
+      expect(find.byType(BackdropFilter), findsOneWidget);
 
-    Matrix4 matrix() => t
-        .widget<Transform>(
-          // الأول scale الهوفر، والتاني ميل الضغط.
-          find.descendant(of: button, matching: find.byType(Transform)).at(1),
-        )
-        .transform
-        .clone();
-    final rest = matrix();
-    final g = await t.startGesture(t.getCenter(button));
-    await t.pump(const Duration(milliseconds: 150));
-    await t.pump(const Duration(milliseconds: 250));
-    expect(matrix(), isNot(rest));
-    await g.up();
-    await t.pumpAndSettle();
-    expect(taps, 1);
-  });
+      Matrix4 matrix() => t
+          .widget<Transform>(
+            // الأول scale الهوفر، والتاني ميل الضغط.
+            find.descendant(of: button, matching: find.byType(Transform)).at(1),
+          )
+          .transform
+          .clone();
+      final rest = matrix();
+      final g = await t.startGesture(t.getCenter(button));
+      await t.pump(const Duration(milliseconds: 150));
+      await t.pump(const Duration(milliseconds: 250));
+      expect(matrix(), isNot(rest));
+      await g.up();
+      await t.pumpAndSettle();
+      expect(taps, 1);
+    });
+
+    testWidgets('V3Pressable يدخل ويخرج من حالة الضغط على شاشة $width', (
+      t,
+    ) async {
+      t.view.physicalSize = Size(width, 720);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      var pressed = false;
+      var taps = 0;
+      await t.pumpWidget(
+        _host(
+          SizedBox(
+            width: 160,
+            child: V3Pressable(
+              glass: false,
+              onTap: () => taps++,
+              builder: (isPressed) {
+                pressed = isPressed;
+                return const SizedBox(
+                  height: 44,
+                  child: Center(child: Text('اختبار الضغط')),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      final target = find.text('اختبار الضغط');
+      final gesture = await t.startGesture(t.getCenter(target));
+      await t.pump(const Duration(milliseconds: 20));
+      expect(pressed, isTrue);
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(pressed, isFalse);
+      expect(taps, 1);
+    });
+  }
 
   for (final width in [320.0, 360.0, 430.0]) {
     testWidgets('الرئيسية $width: صف الآية، نص كامل، والأفعال', (t) async {
