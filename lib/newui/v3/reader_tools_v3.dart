@@ -15,7 +15,9 @@ import '../../soft_grad.dart';
 Widget _shell(BuildContext context,
     {required String title,
     required String sub,
-    required List<Widget> children}) {
+    required List<Widget> children,
+    Color? titleColor,
+    Color? subColor}) {
   return Directionality(
     textDirection: TextDirection.rtl,
     child: Material(
@@ -52,7 +54,11 @@ Widget _shell(BuildContext context,
               ),
               const SizedBox(height: 10),
               Row(children: [
-                V3PillHead(title: title, sub: sub),
+                V3PillHead(
+                    title: title,
+                    sub: sub,
+                    titleColor: titleColor,
+                    subColor: subColor),
                 const Spacer(),
                 V3Pressable(
                   glass: false,
@@ -226,11 +232,13 @@ Future<void> showV3DisplaySheet(BuildContext context) => nxShowSettingsSheet(
                     child: Row(children: [
                       Icon(icon, size: 19, color: V3.cyan),
                       const SizedBox(width: 10),
+                      // النص أبيض في كل الحالات (المختار بالوزن الأثقل
+                      // بس)، والأيقونة هي السماوي (ماركو ٢٤/١٢).
                       Text(label,
                           style: V3.ui(
                               14,
                               m == v ? FontWeight.w700 : FontWeight.w500,
-                              m == v ? V3.cyan : V3.ink)),
+                              V3.ink)),
                       if (m == v) ...[
                         const SizedBox(width: 7),
                         const Icon(Icons.check_rounded,
@@ -240,13 +248,29 @@ Future<void> showV3DisplaySheet(BuildContext context) => nxShowSettingsSheet(
                     ]),
                   ),
                 );
+            // الوضع المختار آخر واحد في اللستة (ماركو ٢٤/١٢ — نفس قاعدة
+            // ٢٣/١٢ في قايمة الكتب): الباقي بترتيبهم الطبيعي، والمختار
+            // بينزل تحت خالص عشان إيده تبقى على اللي هو شغال بيه.
+            const all = <(String, IconData, int)>[
+              ('نص كامل', Icons.subject_rounded, 0),
+              ('وضع التركيز', Icons.filter_center_focus_rounded, 1),
+              ('فقرة', Icons.notes_rounded, 2),
+            ];
+            final order = <(String, IconData, int)>[
+              ...all.where((e) => e.$3 != m),
+              ...all.where((e) => e.$3 == m),
+            ];
             return _shell(context,
                 title: 'طريقة العرض',
                 sub: 'بتتغيّر وانت في القارئ',
+                // النص كله أبيض في الشيت ده، والأيقونات بس سماوي
+                // (ماركو ٢٤/١٢).
+                titleColor: V3.ink,
+                subColor: V3.ink,
                 children: [
-                  opt('نص كامل', Icons.subject_rounded, 0),
-                  opt('وضع التركيز', Icons.filter_center_focus_rounded, 1),
-                  opt('فقرة', Icons.notes_rounded, 2, last: true),
+                  for (var i = 0; i < order.length; i++)
+                    opt(order[i].$1, order[i].$2, order[i].$3,
+                        last: i == order.length - 1),
                 ]);
           }));
 

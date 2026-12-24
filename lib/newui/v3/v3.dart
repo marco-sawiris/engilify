@@ -1645,13 +1645,20 @@ class V3PillHead extends StatelessWidget {
   /// لو اتبعتت، العنوان نفسه بيبقى زرار (ماركو ٢١/١٢: عنوان الصلاة فوق
   /// بيفتح قايمة الصلوات).
   final VoidCallback? onTap;
+
+  /// ألوان النص. null = سماوي زي العادة (ماركو ٢٤/١٢: في شيت طريقة العرض
+  /// النص كله أبيض — العنوان والسطر التحتي — والأيقونات بس تفضل سماوي).
+  final Color? titleColor;
+  final Color? subColor;
   const V3PillHead(
       {super.key,
       required this.title,
       this.sub,
       this.sound = false,
       this.inline = false,
-      this.onTap});
+      this.onTap,
+      this.titleColor,
+      this.subColor});
   @override
   Widget build(BuildContext context) {
     if (onTap == null) return _body(false);
@@ -1676,7 +1683,7 @@ class V3PillHead extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: V3.ui(sub == null ? 15.5 : 17, FontWeight.w700,
-                      V3.cyan, h: 1.45)),
+                      titleColor ?? V3.cyan, h: 1.45)),
             ),
             // سطر واحد: العنوان وبعده السطر التحتي في نفس السطر (ماركو ٢٣/١٢).
             if (inline && sub != null) ...[
@@ -1690,7 +1697,8 @@ class V3PillHead extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: V3.ui(12.5, FontWeight.w600, V3.cyan, h: 1.45)),
+                    style: V3.ui(12.5, FontWeight.w600, subColor ?? V3.cyan,
+                        h: 1.45)),
               ),
             ],
             const SizedBox(width: 6),
@@ -1704,7 +1712,8 @@ class V3PillHead extends StatelessWidget {
                 const SizedBox(width: 4),
               ],
               Text(sub!,
-                  style: V3.ui(12.5, FontWeight.w600, V3.cyan, h: 2.0),
+                  style: V3.ui(12.5, FontWeight.w600, subColor ?? V3.cyan,
+                      h: 2.0),
                   maxLines: 1,
                   overflow: TextOverflow.visible),
             ]),

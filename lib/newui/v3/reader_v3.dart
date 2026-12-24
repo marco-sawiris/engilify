@@ -455,6 +455,9 @@ class V3Reader extends StatelessWidget {
                             keys: verseKeys,
                             gap: _bottomGap,
                             mask: !transparentBg,
+                            // وضع الفقرة عنده ستارة فوق جوه الكارت نفسه،
+                            // فالستارة هنا كانت بتقص سطر «فقرات … من …».
+                            topMask: _mode != 2,
                             child: Padding(
                               padding: EdgeInsets.fromLTRB(
                                   V3.h(18), V3.h(18), V3.h(18), V3.h(0)),
@@ -466,6 +469,7 @@ class V3Reader extends StatelessWidget {
                             gap: _bottomGap,
                             // مع خلفية صورة مفيش ستارة بلون الأرضية.
                             mask: !transparentBg,
+                            topMask: true,
                             child: _AutoCenterList(
                               controller: controller,
                               activeVerse: activeVerse,
@@ -1119,23 +1123,20 @@ class V3Reader extends StatelessWidget {
             child: Container(
               // الكارت بينتهي عند نفس مسافة [_bottomGap] قبل بانل الصوت.
               margin: EdgeInsets.zero,
-              // لو في خلفية صورة: الكارت شفاف عشان النص يقرا على الصورة نفسها
-              // زي الشاشة القديمة (BgBackdrop حوالين الـScaffold كله، من غير كارت).
-              decoration: transparentBg
-                  ? BoxDecoration(
-                      color: V3.veil(0.03),
-                      borderRadius: BorderRadius.circular(V3.rCard),
-                      border: Border.all(
-                          color: V3.veil(0.10)),
-                    )
-                  : V3.card(strong: true),
-              clipBehavior: Clip.antiAlias,
+              // مفيش كارت ولا ستارة وراء النص خالص (ماركو ٢٤/١٢):
+              // نص الفقرة بيقعد على خلفية القراية نفسها.
               // ستارة بلون الكارت نفسه: آخر سطر في الكارت كامل، ومفيش سطر
               // مقطوع ولا متلاشي عند حافته السفلية (ماركو ٢٤/١٢).
               child: _CleanBottom(
                 keys: verseKeys,
                 gap: V3.h(10),
-                mask: !transparentBg,
+                // مفيش ستارة ولا تلاشي جوه كارت الفقرة خالص (ماركو ٢٤/١٢:
+                // «شيلها خالص عشان أطرافها متأكلة ويكون واضح») — الكارت
+                // نفسه بيقص النص بحد نضيف، والتغميق اللي وراه كفاية للقراية.
+                mask: false,
+                topMask: false,
+                // السكرول يقف على بداية سطر: مفيش سطر بيتقص (ماركو ٢٤/١٢).
+                snapLines: true,
                 // لون الكارت بعد ما يتركّب على أرضية الشاشة (ستارة معتمة
                 // بتخفي السطر المقطوع تمامًا، وبنفس لون الكارت فمفيش شريط).
                 maskColor: Color.alphaBlend(
@@ -1463,6 +1464,12 @@ class _CleanBottom extends StatefulWidget {
   final double gap;
   final bool mask;
 
+  /// ستارة فوق كمان: أول سطر ظاهر يبقى كامل زي آخر سطر (ماركو ٢٤/١٢).
+  final bool topMask;
+
+  /// السكرول بعد ما يقف بيتظبّط على بداية سطر كامل (ماركو ٢٤/١٢).
+  final bool snapLines;
+
   /// لون الستارة: أرضية الشاشة في مساحة القراية، ولون الكارت جوه كارت
   /// الفقرات عشان الستارة ما تبانش كشريط غامق (ماركو ٢٤/١٢).
   final Color maskColor;
@@ -1471,6 +1478,8 @@ class _CleanBottom extends StatefulWidget {
     required this.keys,
     required this.gap,
     required this.mask,
+    this.topMask = false,
+    this.snapLines = false,
     this.maskColor = V3.ground,
   });
 
@@ -1481,6 +1490,7 @@ class _CleanBottom extends StatefulWidget {
 class _CleanBottomState extends State<_CleanBottom> {
   final GlobalKey _viewportKey = GlobalKey();
   double _maskH = 0;
+  double _topMaskH = 0;
   bool _queued = false;
 
   @override
@@ -1493,6 +1503,53 @@ class _CleanBottomState extends State<_CleanBottom> {
   void didUpdateWidget(covariant _CleanBottom old) {
     super.didUpdateWidget(old);
     _queue();
+  }
+
+  bool _snapping = false;
+
+  /// بعد ما السكرول يقف: نزحزحه لأقرب بداية سطر تحت الحد العلوي، فأول
+  /// سطر ظاهر يبقى كامل ومفيش نص مقصوص (ماركو ٢٤/١٢).
+  void _snapToLine() {
+    if (_snapping || !widget.snapLines) return;
+    final box = _viewportKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    var firstFull = double.infinity;
+    ScrollPosition? pos;
+    for (final k in widget.keys.values) {
+      final vb = k.currentContext?.findRenderObject();
+      if (vb is! RenderBox || !vb.hasSize) continue;
+      final ed = _editableIn(vb);
+      if (ed == null) continue;
+      final plain = ed.text?.toPlainText() ?? '';
+      if (plain.isEmpty) continue;
+      final vctx = k.currentContext;
+      if (vctx != null) pos ??= Scrollable.maybeOf(vctx)?.position;
+      final lh = ed.preferredLineHeight;
+      final lines = ed
+          .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: plain.length))
+          .length;
+      final textTop = ed.localToGlobal(Offset.zero).dy;
+      for (var i = 1; i <= lines; i++) {
+        final lineTop = textTop + (i - 1) * lh;
+        if (lineTop >= top - 0.5 && lineTop < firstFull) firstFull = lineTop;
+      }
+    }
+    if (pos == null || !firstFull.isFinite) return;
+    // مساحة زيادة فوق السطر عشان التشكيل اللي بيطلع فوق صندوق السطر
+    // ما يتقصش (ماركو ٢٤/١٢: «النص متأكل من فوق»).
+    const diacriticRoom = 10.0;
+    final delta = firstFull - top - diacriticRoom;
+    if (delta.abs() < 1) return;
+    final target = (pos.pixels + delta).clamp(0.0, pos.maxScrollExtent);
+    if ((target - pos.pixels).abs() < 1) return;
+    _snapping = true;
+    pos
+        .animateTo(target,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic)
+        .whenComplete(() => _snapping = false);
   }
 
   void _queue() {
@@ -1526,6 +1583,7 @@ class _CleanBottomState extends State<_CleanBottom> {
     final top = box.localToGlobal(Offset.zero).dy;
     final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
     var lastFull = double.negativeInfinity;
+    var firstFull = double.infinity;
     for (final k in widget.keys.values) {
       final vb = k.currentContext?.findRenderObject();
       if (vb is! RenderBox || !vb.hasSize) continue;
@@ -1548,13 +1606,23 @@ class _CleanBottomState extends State<_CleanBottom> {
       final textTop = ed.localToGlobal(Offset.zero).dy;
       for (var i = 1; i <= lines; i++) {
         final lineBottom = textTop + i * lh;
+        final lineTop = lineBottom - lh;
         if (lineBottom <= bottom + 0.5 && lineBottom > lastFull) {
           lastFull = lineBottom;
         }
+        if (lineTop >= top - 0.5 && lineTop < firstFull) firstFull = lineTop;
       }
     }
     final h = lastFull.isFinite ? (bottom - lastFull).clamp(0.0, 400.0) : 0.0;
-    if ((h - _maskH).abs() > 0.5) setState(() => _maskH = h);
+    final th = widget.topMask && firstFull.isFinite
+        ? (firstFull - top).clamp(0.0, 400.0)
+        : 0.0;
+    if ((h - _maskH).abs() > 0.5 || (th - _topMaskH).abs() > 0.5) {
+      setState(() {
+        _maskH = h;
+        _topMaskH = th;
+      });
+    }
   }
 
   @override
@@ -1562,16 +1630,30 @@ class _CleanBottomState extends State<_CleanBottom> {
     return Stack(children: [
       Positioned.fill(
         child: Padding(
-          padding: EdgeInsets.only(bottom: widget.gap),
+          padding: EdgeInsets.only(
+              top: widget.topMask ? widget.gap : 0, bottom: widget.gap),
           child: NotificationListener<ScrollNotification>(
-            onNotification: (_) {
+            onNotification: (n) {
               _queue();
+              // بعد ما نشاط السكرول يخلص خالص — وإلا الـanimateTo بيتلغي
+              // بالحركة اللي لسه بتقف.
+              if (n is ScrollEndNotification) {
+                WidgetsBinding.instance.addPostFrameCallback((_) => _snapToLine());
+              }
               return false;
             },
             child: KeyedSubtree(key: _viewportKey, child: widget.child),
           ),
         ),
       ),
+      if (widget.mask && widget.topMask && _topMaskH > 0.5)
+        Positioned(
+          left: 0,
+          right: 0,
+          top: widget.gap - 4,
+          height: _topMaskH + 4,
+          child: IgnorePointer(child: ColoredBox(color: widget.maskColor)),
+        ),
       if (widget.mask && _maskH > 0.5)
         Positioned(
           left: 0,
