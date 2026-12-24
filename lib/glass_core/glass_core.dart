@@ -34,11 +34,11 @@ class GlassTokens {
 
   /// مقاييس الضغط الموحدة لعناصر التحكم.
   static const double pressScale = 0.94;
-  static const double pressTiltDeg = 8;
+  static const double pressTiltDeg = 25;
   static const Duration pressDuration = Duration(milliseconds: 180);
 
   /// استثناء مقصود لكروت الرئيسية الكبيرة: نحافظ على ميلها الحالي كما هو.
-  static const double homeHeroTiltDeg = 25;
+  static const double homeHeroTiltDeg = 8;
   static const double homeHeroPressScale = 1.0;
 
   /// --anim--hover-time / --anim--hover-ease
@@ -49,7 +49,7 @@ class GlassTokens {
   static const double hoverScale = 0.975;
 
   /// زاوية المرجع الأصلية، محفوظة للاستخدامات التي تطلبها صراحةً.
-  static const double tiltDeg = homeHeroTiltDeg;
+  static const double tiltDeg = pressTiltDeg;
 
   /// منظور موحّد لحركة الضغط. strictReference وclearMotion يقدرا يبدّلاه
   /// وقت التشغيل لو احتجنا مقارنة حرفية بالمرجع أو حركة أخف.

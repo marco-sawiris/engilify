@@ -104,11 +104,12 @@ void main() {
     expect(GlassTokens.backdropBlur, 16);
     expect(GlassTokens.blurSigma(14, 0), 16);
     expect(GlassTokens.pressScale, 0.94);
-    expect(GlassTokens.pressTiltDeg, 8);
+    expect(GlassTokens.pressTiltDeg, 25);
     expect(GlassTokens.pressDuration, const Duration(milliseconds: 180));
     expect(GlassTokens.time, const Duration(milliseconds: 400));
-    expect(GlassTokens.homeHeroTiltDeg, 25);
+    expect(GlassTokens.homeHeroTiltDeg, 8);
     expect(GlassTokens.homeHeroPressScale, 1.0);
+    expect(GlassTokens.tiltDeg, 25);
   });
 
   test('motion presets are adjustable', () {
