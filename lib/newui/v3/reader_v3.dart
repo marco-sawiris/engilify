@@ -448,10 +448,18 @@ class V3Reader extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.only(top: _barH),
                     child: (_mode == 1 || _mode == 2)
-                        ? Padding(
-                            padding: EdgeInsets.fromLTRB(
-                                V3.h(18), V3.h(0), V3.h(18), V3.h(0)),
-                            child: _verseArea(context),
+                        // نفس معالجة «نص كامل»: مسافة ثابتة تحت النص قبل
+                        // بانل الصوت وستارة تخلي آخر سطر كامل — والمسافة
+                        // من البار فوق (ماركو ٢٤/١٢: النص ما يلمسش البار).
+                        ? _CleanBottom(
+                            keys: verseKeys,
+                            gap: _bottomGap,
+                            mask: !transparentBg,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                  V3.h(18), V3.h(18), V3.h(18), V3.h(0)),
+                              child: _verseArea(context),
+                            ),
                           )
                         : _CleanBottom(
                             keys: verseKeys,
@@ -1054,26 +1062,6 @@ class V3Reader extends StatelessWidget {
 
   int get _mode => mode >= 0 ? mode : (para ? 2 : (focus ? 1 : 0));
 
-  /// تلاشي فوق وتحت: بيقول إن في نص مخفي بره النافذة.
-  Widget _fadeEdge({required bool top}) => Positioned(
-        left: 0,
-        right: 0,
-        top: top ? 0 : null,
-        bottom: top ? null : 0,
-        height: V3.h(28),
-        child: IgnorePointer(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: top ? Alignment.topCenter : Alignment.bottomCenter,
-                end: top ? Alignment.bottomCenter : Alignment.topCenter,
-                colors: const [Color(0xFF0A1B33), Color(0x000A1B33)],
-              ),
-            ),
-          ),
-        ),
-      );
-
   /// كارت النص: كل الآيات، أو نافذة تركيز، أو نافذة فقرات.
   Widget _verseArea(BuildContext context) {
     if (_mode == 1) {
@@ -1129,7 +1117,8 @@ class V3Reader extends StatelessWidget {
               if (v > 180) onParaPage?.call((start - 1).clamp(0, paras.length - 1));
             },
             child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
+              // الكارت بينتهي عند نفس مسافة [_bottomGap] قبل بانل الصوت.
+              margin: EdgeInsets.zero,
               // لو في خلفية صورة: الكارت شفاف عشان النص يقرا على الصورة نفسها
               // زي الشاشة القديمة (BgBackdrop حوالين الـScaffold كله، من غير كارت).
               decoration: transparentBg
@@ -1141,8 +1130,17 @@ class V3Reader extends StatelessWidget {
                     )
                   : V3.card(strong: true),
               clipBehavior: Clip.antiAlias,
-              child: Stack(children: [
-                AnimatedSwitcher(
+              // ستارة بلون الكارت نفسه: آخر سطر في الكارت كامل، ومفيش سطر
+              // مقطوع ولا متلاشي عند حافته السفلية (ماركو ٢٤/١٢).
+              child: _CleanBottom(
+                keys: verseKeys,
+                gap: V3.h(10),
+                mask: !transparentBg,
+                // لون الكارت بعد ما يتركّب على أرضية الشاشة (ستارة معتمة
+                // بتخفي السطر المقطوع تمامًا، وبنفس لون الكارت فمفيش شريط).
+                maskColor: Color.alphaBlend(
+                    Colors.white.withValues(alpha: 0.055), V3.ground),
+                child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 320),
                   switchInCurve: Curves.easeOutCubic,
                   transitionBuilder: (child, anim) => SlideTransition(
@@ -1162,8 +1160,7 @@ class V3Reader extends StatelessWidget {
                         ]),
                   ),
                 ),
-                _fadeEdge(top: false),
-              ]),
+              ),
             ),
           ),
         ),
@@ -1465,11 +1462,16 @@ class _CleanBottom extends StatefulWidget {
   final Map<int, GlobalKey> keys;
   final double gap;
   final bool mask;
+
+  /// لون الستارة: أرضية الشاشة في مساحة القراية، ولون الكارت جوه كارت
+  /// الفقرات عشان الستارة ما تبانش كشريط غامق (ماركو ٢٤/١٢).
+  final Color maskColor;
   const _CleanBottom({
     required this.child,
     required this.keys,
     required this.gap,
     required this.mask,
+    this.maskColor = V3.ground,
   });
 
   @override
@@ -1578,7 +1580,7 @@ class _CleanBottomState extends State<_CleanBottom> {
           // نفسه مايبانش كخط رفيع (ماركو ٢٣/١٢).
           bottom: widget.gap - 4,
           height: _maskH + 4,
-          child: IgnorePointer(child: ColoredBox(color: V3.ground)),
+          child: IgnorePointer(child: ColoredBox(color: widget.maskColor)),
         ),
     ]);
   }
