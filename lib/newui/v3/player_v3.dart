@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../glass_core/glass_core.dart';
+
 import 'v3.dart';
 
 /// مشغل الصوت بالشكل الجديد: كارت التراك، شريط تقدم، أزرار كلود، السرعة، وقائمة التشغيل.
@@ -111,7 +113,7 @@ class V3Player extends StatelessWidget {
                           width: 30,
                           height: V3.h(30),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
                             color: V3.cyan.withValues(alpha: q.$3 ? 0.18 : 0.08),
                             border: Border.all(color: V3.cyan.withValues(alpha: q.$3 ? 0.7 : 0.3)),
                           ),

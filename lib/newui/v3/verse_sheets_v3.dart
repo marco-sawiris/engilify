@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../../glass_core/glass_core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:path_provider/path_provider.dart';
@@ -605,7 +607,7 @@ Future<void> showV3VerseShareSheet(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
         color: const Color(0xFF07080A),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
       ),
       child: Directionality(
