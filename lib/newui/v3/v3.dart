@@ -2303,30 +2303,36 @@ class V3Home extends StatelessWidget {
                                 radius: HomeTokens.rCard,
                                 onTap: onStats,
                                 padding: const EdgeInsets.all(HomeTokens.s2),
-                                // أيقونة فوق الاسم (ماركو ٢٤/١٢: «الإحصائيات
-                                // ليه مفيهاش أيقونة») — الأيقونة فوق والعنوان
-                                // تحتها عشان الاسم يبان كامل في الخانة الضيقة.
-                                child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                          Icon(Icons.insights_rounded,
-                                              size: 16,
-                                              color: V3.onLight
-                                                  ? const Color(0xFF20C7E8)
-                                                  : V3.cyan),
-                                          const SizedBox(height: 4),
+                                // أيقونة في صف واحد مع الاسم، على اليمين
+                                // (ماركو ٢٤/١٢: زي باقي كروت الهوم)، والخط
+                                // نازل شوية عشان «الإحصائيات» تبان كاملة.
+                                child: Row(children: [
+                                  Icon(Icons.insights_rounded,
+                                      size: 14,
+                                      color: V3.onLight
+                                          ? const Color(0xFF20C7E8)
+                                          : V3.cyan),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
                                           Text('الإحصائيات',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: HomeTokens.text(
-                                                  14, FontWeight.w700)),
+                                                  13, FontWeight.w700)),
                                           const SizedBox(height: 2),
                                           Text('السمع والقراءة',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: HomeTokens.text(
-                                                  11, FontWeight.w500)),
+                                                  10.5, FontWeight.w500)),
+                                        ]),
+                                  ),
                                     ]),
                               ),
                             ),
