@@ -272,12 +272,12 @@ class V3Reader extends StatelessWidget {
   Widget _barBtn(String label, IconData icon, VoidCallback? onTap) => Expanded(
         child: V3Pressable(
           glass: false,
-          radius: 8,
+          radius: GlassTokens.buttonRadius,
           onTap: onTap,
           builder: (pressed) => V3GlassBox(
             height: V3.h(32),
             margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: _flat(radius: 8, pressed: pressed),
+            decoration: _flat(radius: GlassTokens.buttonRadius, pressed: pressed),
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -324,14 +324,14 @@ class V3Reader extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(GlassTokens.cardRadius),
             border: Border.all(
                 color: Colors.white.withValues(alpha: 0.16), width: 1),
           ),
           child: Row(children: [
             V3Pressable(
               glass: false,
-              radius: 8,
+              radius: GlassTokens.buttonRadius,
               onTap: onListen,
               builder: (pressed) => Container(
                 width: V3.h(34),
@@ -372,12 +372,12 @@ class V3Reader extends StatelessWidget {
             V3Pressable(
               glass: false,
               key: const ValueKey('player_expand'),
-              radius: 8,
+              radius: GlassTokens.buttonRadius,
               onTap: () => onPlayerCollapsed?.call(false),
               builder: (pressed) => V3GlassBox(
                 width: 30,
                 height: V3.h(26),
-                decoration: _flat(radius: 8, pressed: pressed, surface: true),
+                decoration: _flat(radius: GlassTokens.buttonRadius, pressed: pressed, surface: true),
                 child: Icon(Icons.keyboard_arrow_up_rounded,
                     size: 16, color: V3.ink2),
               ),
@@ -554,7 +554,7 @@ class V3Reader extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
             border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: ConstrainedBox(
@@ -577,7 +577,7 @@ class V3Reader extends StatelessWidget {
                 final on = i == cur;
                 return V3Pressable(
                   glass: false,
-                  radius: 8,
+                  radius: GlassTokens.buttonRadius,
                   onTap: () {
                     Navigator.pop(sheetCtx);
                     if (on) return;
@@ -591,7 +591,7 @@ class V3Reader extends StatelessWidget {
                       color: pressed
                           ? V3.veil(0.82)
                           : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(GlassTokens.rowRadius),
                       border: Border.all(
                         color: on
                             ? V3.cyan.withValues(alpha: 0.55)
@@ -688,7 +688,7 @@ class V3Reader extends StatelessWidget {
                 builder: (pressed) => Container(
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
                     color: pressed
                         ? Colors.white.withValues(alpha: 0.10)
                         : Colors.transparent,
@@ -746,7 +746,7 @@ class V3Reader extends StatelessWidget {
   Widget _headBtn(IconData icon, VoidCallback? onTap, {bool on = false}) =>
       V3Pressable(
         glass: false,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => Container(
           width: V3.h(46),
@@ -814,7 +814,7 @@ class V3Reader extends StatelessWidget {
           height: V3.h(34),
           padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(GlassTokens.buttonRadius),
             color: pressed
                 ? Colors.white.withValues(alpha: 0.10)
                 : Colors.transparent,
@@ -850,7 +850,7 @@ class V3Reader extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
             border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: ConstrainedBox(
@@ -875,7 +875,7 @@ class V3Reader extends StatelessWidget {
                       for (var n = 1; n <= chapters; n++)
                         V3Pressable(
                           glass: false,
-                          radius: 8,
+                          radius: GlassTokens.buttonRadius,
                           onTap: () {
                             Navigator.pop(sheetCtx);
                             if (n != chapter) onChapter?.call(n);
@@ -929,7 +929,7 @@ class V3Reader extends StatelessWidget {
   Widget _verseTile(int v) {
     return V3Pressable(
       glass: false,
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: onVerseTap == null ? null : () => onVerseTap!(v),
       onLongPress:
           onVerseLongPress == null ? null : () => onVerseLongPress!(v),
@@ -1330,7 +1330,7 @@ class _ChapterStripState extends State<_ChapterStrip> {
 
   Widget _arrow(IconData icon, VoidCallback? onTap) => V3Pressable(
         glass: false,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => SizedBox(
           width: V3.h(24),

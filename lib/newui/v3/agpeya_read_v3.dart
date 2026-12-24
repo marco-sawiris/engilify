@@ -404,7 +404,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// زرار في شريط التحديد (أيقونة + ليبل).
   Widget _selBtn(String label, IconData icon, VoidCallback onTap) =>
       V3Pressable(
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -439,7 +439,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
         : isolateDigits('${no ?? i + 1}');
     return V3Pressable(
       glass: false,
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: () => _goTo(i),
       builder: (pressed) => Container(
         height: V3.h(42),
@@ -476,7 +476,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
             border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: ConstrainedBox(
@@ -496,7 +496,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                     final e = entries[i];
                     final on = e.id == widget.entryId;
                     return V3Pressable(
-                      radius: 8,
+                      radius: GlassTokens.buttonRadius,
                       onTap: () {
                         Navigator.pop(sheetCtx);
                         if (on) return;
@@ -513,7 +513,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           color: pressed
                               ? V3.veil(0.82)
                               : Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(GlassTokens.rowRadius),
                           border: Border.all(
                             color: on
                                 ? V3.cyan.withValues(alpha: 0.55)
@@ -563,7 +563,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: const Color(0xFF07080A),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(GlassTokens.sheetRadius),
             border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: ConstrainedBox(
@@ -666,7 +666,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       width: 36,
                       height: V3.h(36),
                       alignment: Alignment.center,
-                      decoration: V3Claude.shell(radius: 8, pressed: p),
+                      decoration: V3Claude.shell(radius: GlassTokens.buttonRadius, pressed: p),
                       child: Icon(Icons.chevron_left_rounded,
                           size: 22, color: V3.cyan),
                     ),
@@ -809,7 +809,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: V3Pressable(
                                         glass: false,
-                                        radius: 8,
+                                        radius: GlassTokens.buttonRadius,
                                         builder: (pressed) => AnimatedContainer(
                                           duration: const Duration(
                                               milliseconds: 200),
@@ -820,7 +820,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                                 ? V3.cyan.withValues(alpha: 0.16)
                                                 : Colors.transparent,
                                             borderRadius:
-                                                BorderRadius.circular(10),
+                                                BorderRadius.circular(GlassTokens.buttonRadius),
                                             border: Border.all(
                                               color: _sel == pi
                                                   ? V3.cyan
@@ -902,13 +902,13 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       child: Container(
                         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                         child: V3MultiplyGlass(
-                          radius: 18,
+                          radius: GlassTokens.cardRadius,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
                             child: Row(children: [
                           V3Pressable(
                             glass: false,
-                            radius: 8,
+                            radius: GlassTokens.buttonRadius,
                             onTap: _playPause,
                             builder: (pressed) => Container(
                               width: V3.h(34),
