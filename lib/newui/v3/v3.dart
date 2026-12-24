@@ -566,8 +566,8 @@ class _V3PressableState extends State<V3Pressable>
       shine: false,
       fillColors: kV3GlassDarkFill,
       rimAlpha: kV3GlassDarkRim,
-      pressTiltDeg: 8,
-      pressScale: 0.94,
+      pressTiltDeg: GlassTokens.pressTiltDeg,
+      pressScale: GlassTokens.pressScale,
       child: tap,
     );
   }
@@ -580,7 +580,7 @@ class V3Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => v3GlassButton(
         onTap: null,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         interactive: false,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1002,7 +1002,7 @@ class V3StyleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => V3Pressable(
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => SizedBox(
           height: V3.h(46),
@@ -1173,7 +1173,7 @@ class V3Claude extends StatelessWidget {
       return v3GlassButton(
         onTap: onTap,
         // كرف شاشة الأجبية (ماركو ٢٣/١٢: اعتمد ٨).
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         padding: padding,
         minHeight: height,
         interactive: onTap != null,
@@ -1310,7 +1310,7 @@ class V3ClaudeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => v3GlassButton(
         onTap: null,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         padding:
             EdgeInsets.symmetric(horizontal: V3.h(12), vertical: V3.h(4)),
         interactive: false,
@@ -1349,15 +1349,15 @@ class V3ClaudeSeg extends StatelessWidget {
             Expanded(
               child: v3GlassButton(
                 onTap: onPick == null ? null : () => onPick!(i),
-                radius: 8,
+                radius: GlassTokens.buttonRadius,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 interactive: onPick != null,
                 shine: false,
                 fillColors:
                     i == active ? kV3GlassDarkFillOn : kV3GlassDarkFill,
                 rimAlpha: kV3GlassDarkRim,
-                pressTiltDeg: 8,
-                pressScale: 0.94,
+                pressTiltDeg: GlassTokens.pressTiltDeg,
+                pressScale: GlassTokens.pressScale,
                 child: SizedBox(
                   width: double.infinity,
                   height: V3.h(38),
@@ -1380,7 +1380,7 @@ class V3ClaudeSeg extends StatelessWidget {
     }
     return V3GlassBox(
       padding: const EdgeInsets.all(3),
-      decoration: V3Claude.shell(radius: 24),
+      decoration: V3Claude.shell(radius: GlassTokens.cardRadius),
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++)
@@ -1552,7 +1552,7 @@ class V3Nav extends StatelessWidget {
                   expand: true,
                   inset: false,
                   em: 12,
-                  radius: 8,
+                  radius: GlassTokens.buttonRadius,
                   // مفيش أي إطار أو تعبئة للتاب النشط: البار ليه حافة واحدة
                   // بس، والاختيار بيتعرف من الشرطة السماوية فوق (ماركو ٢٠/١٢:
                   // «سبوت من جوه زر» و«خليها تبان لاين»).
@@ -1629,7 +1629,7 @@ class V3PillHead extends StatelessWidget {
   Widget build(BuildContext context) {
     if (onTap == null) return _body(false);
     return V3Pressable(
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: onTap,
       builder: (pressed) => _body(pressed),
     );
@@ -1727,7 +1727,7 @@ class V3HomeGlass extends StatelessWidget {
     this.label,
     this.icon,
     this.onTap,
-    this.radius = 22,
+    this.radius = GlassTokens.buttonRadius,
     this.overlay = false,
     this.em = 14,
   });
@@ -2422,19 +2422,19 @@ class V3IconBtn extends StatelessWidget {
     if (glass) {
       return v3GlassButton(
         onTap: onTap,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         padding: EdgeInsets.zero,
         interactive: onTap != null,
         shine: false,
         fillColors: kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
+        pressTiltDeg: GlassTokens.pressTiltDeg,
+        pressScale: GlassTokens.pressScale,
         child: child,
       );
     }
     return V3Pressable(
-      radius: 8,
+      radius: GlassTokens.buttonRadius,
       onTap: onTap,
       builder: (p) => child,
     );
@@ -2650,7 +2650,7 @@ class V3InkRow extends StatelessWidget {
   }) =>
       V3Pressable(
         glass: false,
-        radius: 8,
+        radius: GlassTokens.buttonRadius,
         onTap: onTap,
         builder: (pressed) => Container(
           width: 30,

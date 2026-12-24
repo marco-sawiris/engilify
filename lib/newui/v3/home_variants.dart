@@ -227,7 +227,7 @@ class V3HomeV2 extends StatelessWidget {
                 children: [
               // آية اليوم أصغر شوية من نسخة ١.
               _Glass(
-                radius: 18,
+                radius: GlassTokens.cardRadius,
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
                 child: Column(children: [
                   Row(children: [
@@ -263,7 +263,7 @@ class V3HomeV2 extends StatelessWidget {
                     child: V3HomeGlass(
                       label: 'استمع للآية بصوت مسموع',
                       icon: Icons.play_arrow_rounded,
-                      radius: 18,
+                      radius: GlassTokens.buttonRadius,
                       em: 11,
                       onTap: onListenVerse,
                     ),
@@ -286,7 +286,7 @@ class V3HomeV2 extends StatelessWidget {
                 SizedBox(
                   height: 86,
                   child: _Glass(
-                    radius: 24,
+                    radius: GlassTokens.cardRadius,
                     padding: const EdgeInsets.all(14),
                     onTap: onContinue,
                     child: Row(children: [
@@ -370,7 +370,7 @@ class V3HomeV3 extends StatelessWidget {
     Widget? trailing,
   }) =>
       _Glass(
-        radius: 14,
+        radius: GlassTokens.cardRadius,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         onTap: onTap,
         child: Row(children: [
@@ -408,7 +408,7 @@ class V3HomeV3 extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
             _Glass(
-              radius: 18,
+              radius: GlassTokens.cardRadius,
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
               child: Column(children: [
                 Row(children: [
@@ -443,7 +443,7 @@ class V3HomeV3 extends StatelessWidget {
                   child: V3HomeGlass(
                     label: 'استمع للآية بصوت مسموع',
                     icon: Icons.play_arrow_rounded,
-                    radius: 18,
+                    radius: GlassTokens.buttonRadius,
                     em: 11.5,
                     onTap: onListenVerse,
                   ),
