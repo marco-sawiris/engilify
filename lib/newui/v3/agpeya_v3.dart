@@ -15,7 +15,7 @@ const Color kV3AgpeyaSelected = Color(0xFF4A2E1A);
 /// حلقة دهبي موحّدة حوالين كل كارت ساعة في الأربع أوضاع (ماركو ٢٤/١٢:
 /// «التحديد كان حلو بصراحة اعمل الكل»). الدرجة متاخدة من ريم المداليات
 /// نفسها في أصول الصور.
-const Color kV3AgpeyaRing = Color(0xFFC9A15E);
+const Color kV3AgpeyaRing = Color(0xFF8A6A34);
 
 class V3Agpeya extends StatelessWidget {
   final List<String> hours;
