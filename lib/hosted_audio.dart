@@ -243,8 +243,24 @@ const Map<String, String> kAgpeyaCombinedNote = {
 String? agpeyaUrlFor(String reader, String entryId) {
   final slug = kAgpeyaReaderSlug[reader];
   if (slug == null) return null;
-  for (final f in kAgpeyaFiles[slug] ?? const <(String, String)>[]) {
-    if (kAgpeyaTitleToEntry[f.$2] == entryId) return '$kAgpeyaBase$slug/${f.$1}.opus';
+  final files = kAgpeyaFiles[slug] ?? const <(String, String)>[];
+  for (final f in files) {
+    if (kAgpeyaTitleToEntry[f.$2] == entryId) {
+      return '$kAgpeyaBase$slug/${f.$1}.opus';
+    }
+  }
+  // قارئ عنده تسجيل واحد بيغطي أكتر من صلاة (نصف الليل عند برسوم وعادل
+  // ماهر): باقي الخدمات بتفتح نفس التسجيل بدل ما تطلع من غير صوت
+  // (ماركو ٢٥/١٢).
+  for (final c in kAgpeyaCombinedEntries.entries) {
+    if (!c.value.contains(entryId)) continue;
+    final base = kAgpeyaTitleToEntry[c.key];
+    if (base == null) continue;
+    for (final f in files) {
+      if (kAgpeyaTitleToEntry[f.$2] == base) {
+        return '$kAgpeyaBase$slug/${f.$1}.opus';
+      }
+    }
   }
   return null;
 }

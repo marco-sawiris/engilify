@@ -16,6 +16,9 @@ void main() {
     print('gerges titles: ${[for (final f in g) f.$2]}');
     print('gerges extras (مش ساعة): ${[for (final f in g) if (!kAgpeyaTitleToEntry.containsKey(f.$2)) f.$2]}');
     print('readers for veil: ${[for (final e in kAgpeyaReaderSlug.keys) if (agpeyaUrlFor(e, 'agpeya-veil') != null) e]}');
+    for (final r in ['برسوم القمص إسحق', 'عادل ماهر', 'جرجس فلتاؤس']) {
+      print('night $r: ${[for (final e in ['agpeya-night1', 'agpeya-night2', 'agpeya-night3']) agpeyaUrlFor(r, e) ?? "—"]}');
+    }
     print('readers for prime: ${[for (final e in kAgpeyaReaderSlug.keys) if (agpeyaUrlFor(e, 'agpeya-prime') != null) e]}');
   });
 }
