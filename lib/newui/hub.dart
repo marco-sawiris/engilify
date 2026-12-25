@@ -113,7 +113,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
       }
       out.add(_BibleReader(
         name,
-        _readerImages[name] ?? 'assets/img/reader_barsoum.jpg',
+        readerCardImage(name),
         books.length,
         mine.length,
         name == kReaderBarsoumName ? _lastRead : null,

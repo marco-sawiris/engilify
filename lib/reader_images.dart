@@ -16,7 +16,17 @@ const Map<String, String> kReaderImages = <String, String>{
   'فريق الشهيد العظيم أبو فام': 'assets/img/reader_abofam.jpg',
   'جرجس فلتاؤس': 'assets/img/reader_gergis.jpg',
   'ساتر ميخائيل': 'assets/img/reader_sater.jpg',
+  kReaderIbrahimMarkName: 'assets/img/reader_ayad.jpg',
 };
+
+/// صورة كارت القارئ العريضة (٣:٢ — ٤٧٤×٢٧٦ زي كارت القرّاء). اللي مش
+/// عنده صورة عريضة بيرجع للمربعة.
+const Map<String, String> kReaderCardImages = <String, String>{
+  kReaderIbrahimMarkName: 'assets/img/reader_ayad_card.png',
+};
+
+String readerCardImage(String name) =>
+    kReaderCardImages[name] ?? readerImage(name);
 
 /// صورة القارئ. الأسماء التسعة كلها مربوطة، فالرجوع لصورة برسوم
 /// (زي ما الشاشة القديمة بتعمل) مش بيحصل عمليًا.

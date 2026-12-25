@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'glass_button.dart' show NxGlassMode, NxPressSurface;
+import '../reader_names.dart' show readerNameText;
 import 'tokens.dart';
 
 /// زر قارئ زجاجي موحّد في التطبيق (ماركو، ١٥ ديسمبر): القرّاء أزرار مش كروت
@@ -79,10 +80,8 @@ class NxReaderCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        readerNameText(
                           name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: Nx.ui.copyWith(
                             fontSize: 13,
                             height: 1.2,
