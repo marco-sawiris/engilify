@@ -358,13 +358,16 @@ TextSpan syncWordSpan(String text, double? progress, TextStyle style, int mode,
 /// تلوين كلمة واحدة بعينها في الآية (من توقيتات الكلمات الحقيقية) — نفس
 /// شكل تظليل الأجبية: لون + وزن أعرض + وهج ناعم، مفيش خلفية ولا حدود.
 TextSpan syncExactWordSpan(String text, int word, TextStyle style,
-    {bool trail = false}) {
+    {bool trail = false, double t = 1}) {
   final tint = AppState.syncColor.value;
   final words = text.split(' ');
   if (tint == null || words.length < 2) return TextSpan(text: text, style: style);
   final i = word.clamp(0, words.length - 1);
   final c = Color(tint);
-  final onStyle = _syncOnStyle(style, c);
+  // t = شدة ظهور الكلمة الحالية (٠→١ في ١٨٠ms مع انتقال الصوت).
+  final onStyle = t >= 0.999
+      ? _syncOnStyle(style, c)
+      : _syncOnStyle(style, c.withValues(alpha: c.a * t.clamp(0.0, 1.0)));
   // «كل ما اتقرأ» (ماركو ٢٥/١٢): الكلمات اللي عدّت بلون أهدى من غير وهج،
   // والكلمة الحالية هي القوية.
   final doneStyle = style.copyWith(

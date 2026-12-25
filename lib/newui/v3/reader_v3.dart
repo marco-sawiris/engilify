@@ -1,6 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../../motion.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../app_state.dart';
@@ -1004,7 +1006,7 @@ class V3Reader extends StatelessWidget {
   /// نص الآية مع تظليل اللي بيتنطق: كلمة-كلمة أو سطر-سطر (ماركو ٢٢/١٢).
   /// مفيش توقيت كلمة من الملف، فبنقسّم مدة الآية على عدد الكلمات بنسبة طول
   /// الكلمة — تقريب معقول لأن القارئ بيمشي على الآية بالتساوي.
-  TextSpan _verseSpan(int v) {
+  TextSpan _verseSpan(int v, [double t = 1]) {
     final base = (verseStyle ?? V3.scripture).copyWith(height: 1.95);
     final text = tidyPunct(verses[v - 1]);
     final mode = AppState.syncHighlight.value;
@@ -1014,9 +1016,39 @@ class V3Reader extends StatelessWidget {
     final w = activeWord;
     if (live && mode == 2 && w != null) {
       return syncExactWordSpan(text, w, base,
-          trail: AppState.syncTrail.value);
+          trail: AppState.syncTrail.value, t: t);
     }
     return syncGlowSpan(text, live ? verseProgress : 0, base, live ? mode : 0);
+  }
+
+  /// نص الآية كودجت. لما الكلمة الشغالة تتغيّر، التلوين بيدخل في ١٨٠ms
+  /// easeInOut (٢٥/١٢) — المفتاح على (الآية، الكلمة) فبس البلاطة دي اللي
+  /// بتتبني من جديد، والباقي بيفضل زي ما هو.
+  Widget _verseText(BuildContext context, int v) {
+    Widget text(double t) => SelectableText.rich(
+          _verseSpan(v, t),
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.start,
+          onTap: onVerseTap == null ? null : () => onVerseTap!(v),
+          onSelectionChanged: (sel, cause) {
+            if (cause == SelectionChangedCause.longPress && !sel.isCollapsed) {
+              onVerseLongPress?.call(v);
+            }
+          },
+          style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
+        );
+    final w = activeWord;
+    final animate = w != null &&
+        AppState.syncHighlight.value == 2 &&
+        v - 1 == activeVerse;
+    if (!animate) return text(1);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<String>('w$v-$w'),
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: Motion.reduce(context) ? Duration.zero : Motion.word,
+      curve: Motion.easeInOut,
+      builder: (_, t, __) => text(t),
+    );
   }
 
   /// مستطيل/إطار بكيرف حوالين الكلمة الحالية (ماركو ٢٥/١٢). بيشتغل بس في
@@ -1041,7 +1073,7 @@ class V3Reader extends StatelessWidget {
     );
   }
 
-  Widget _verseTile(int v) {
+  Widget _verseTile(BuildContext context, int v) {
     return V3Pressable(
       glass: false,
       radius: 8,
@@ -1078,20 +1110,7 @@ class V3Reader extends StatelessWidget {
             Expanded(
               // نص قابل للتحديد والنسخ (ماركو ٢١/١٢). اختيار بالضغط
               // المطوّل بيفتح شريط الآية (تلوين/تفسير/نسخ/مشاركة).
-              child: _maybeBoxed(v, SelectableText.rich(
-                _verseSpan(v),
-                textDirection: TextDirection.rtl,
-                // من غير justify: مفيش فراغات واسعة بين الكلمات.
-                textAlign: TextAlign.start,
-                onTap: onVerseTap == null ? null : () => onVerseTap!(v),
-                onSelectionChanged: (sel, cause) {
-                  if (cause == SelectionChangedCause.longPress &&
-                      !sel.isCollapsed) {
-                    onVerseLongPress?.call(v);
-                  }
-                },
-                style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
-              )),
+              child: _maybeBoxed(v, _verseText(context, v)),
             ),
           ],
         ),
@@ -1122,7 +1141,7 @@ class V3Reader extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var v = from; v <= to; v++) _verseTile(v),
+              for (var v = from; v <= to; v++) _verseTile(context, v),
             ],
           ),
         ],
@@ -1194,7 +1213,7 @@ class V3Reader extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (final p in win)
-                            for (final v in paras[p]) _verseTile(v),
+                            for (final v in paras[p]) _verseTile(context, v),
                         ]),
                   ),
                 ),
@@ -1239,7 +1258,7 @@ class V3Reader extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [for (final v in paras[p]) _verseTile(v)]),
+                      children: [for (final v in paras[p]) _verseTile(context, v)]),
                 ),
                 // تلاشي خفيف تحت الكارت: بيقول إن الفقرة بتكمل بالسحب جوّه الكارت.
                 Positioned(
@@ -1281,7 +1300,7 @@ class V3Reader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < verses.length; i++) _verseTile(i + 1),
+          for (var i = 0; i < verses.length; i++) _verseTile(context, i + 1),
         ],
       ),
     );
