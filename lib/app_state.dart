@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bible.dart';
 import 'offline.dart';
 
 /// عيلة خط للنص الكتابي. زوّد عيلة جديدة بسطر واحد هنا + ملفاتها في
@@ -417,8 +418,38 @@ class AppState {
   }
 
   static List<String> bookmarks = [];
-  static String lastBook = '';
-  static int lastChapter = 1;
+  // آخر موضع قراءة منفصل لكل ترجمة (٢٥/١٢).
+  static String _lastBookVd = '';
+  static int _lastChapterVd = 1;
+  static String _lastBookOnav = '';
+  static int _lastChapterOnav = 1;
+
+  static String get lastBook =>
+      Bible.translation == kTransOnav ? _lastBookOnav : _lastBookVd;
+  static set lastBook(String v) {
+    if (Bible.translation == kTransOnav) {
+      _lastBookOnav = v;
+    } else {
+      _lastBookVd = v;
+    }
+  }
+
+  static int get lastChapter =>
+      Bible.translation == kTransOnav ? _lastChapterOnav : _lastChapterVd;
+  static set lastChapter(int v) {
+    if (Bible.translation == kTransOnav) {
+      _lastChapterOnav = v;
+    } else {
+      _lastChapterVd = v;
+    }
+  }
+
+  /// الترجمات اللي المستخدم شاف رسالة التبديل بتاعتها (مرة واحدة لكل ترجمة).
+  static final Set<String> _noticeSeen = <String>{};
+  static bool noticeSeen(String t) => _noticeSeen.contains(t);
+  static void markNoticeSeen(String t) {
+    if (_noticeSeen.add(t)) prefs.setStringList('translation_notice', _noticeSeen.toList());
+  }
 
   /// عدّاد بيتحرّك كل مرة آخر موضع قراءة يتغيّر. أي شاشة بتعرض «تابع
   /// القراءة» بتسمع عليه، عشان الكارت مايفضلش على سفر قديم بعد ما الموضع
@@ -474,8 +505,13 @@ class AppState {
     bookNameStyle.value = prefs.getString('book_name_style') ?? 'full';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
-    lastBook = prefs.getString('lastBook') ?? '';
-    lastChapter = prefs.getInt('lastChapter') ?? 1;
+    _lastBookVd = prefs.getString('lastBook') ?? '';
+    _lastChapterVd = prefs.getInt('lastChapter') ?? 1;
+    _lastBookOnav = prefs.getString('lastBook_onav') ?? '';
+    _lastChapterOnav = prefs.getInt('lastChapter_onav') ?? 1;
+    _noticeSeen
+      ..clear()
+      ..addAll(prefs.getStringList('translation_notice') ?? const <String>[]);
     _bumpPosition();
     readChapters = (prefs.getStringList('readChapters') ?? []).toSet();
     planDone = (prefs.getStringList('planDone') ?? []).toSet();
@@ -768,8 +804,9 @@ class AppState {
     final changed = lastBook != book || lastChapter != chapter;
     lastBook = book;
     lastChapter = chapter;
-    prefs.setString('lastBook', book);
-    prefs.setInt('lastChapter', chapter);
+    final onav = Bible.translation == kTransOnav;
+    prefs.setString(onav ? 'lastBook_onav' : 'lastBook', book);
+    prefs.setInt(onav ? 'lastChapter_onav' : 'lastChapter', chapter);
     if (changed) _bumpPosition();
   }
 

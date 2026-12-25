@@ -26,6 +26,7 @@ import '../../screens/module_screen.dart'
     show showAgpeyaReaderSheet;
 import '../../word_timings.dart';
 import '../../tracks.dart';
+import '../../translations.dart';
 import '../module_screen.dart';
 import 'verse_sheets_v3.dart';
 import 'reader_tools_v3.dart';
@@ -1630,6 +1631,13 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // التلوين المحفوظ يترجع في الذاكرة عشان يبان على الآيات فورًا.
     Highlights.load();
     _track = _trackFor(_book, _chapter);
+    // الترجمة المعروضة تتبع القارئ الشغال (من غير رسالة عند الفتح).
+    final wantT = translationForReader(_track?.subtitle ?? _effective ?? '');
+    if (wantT != Bible.translation) {
+      Bible.setTranslation(wantT);
+      final maxCh = Bible.chapterCount(_book);
+      if (_chapter > maxCh && maxCh > 0) _chapter = maxCh;
+    }
     _loadTimings();
     _refreshOffline();
     // أي فتح للإصحاح (حتى من الفهرس من غير ما تغيّر رقمه) بيحفظ الموضع،
@@ -1790,9 +1798,52 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     return null;
   }
 
+  /// تبديل نص العرض لو القارئ بيقرا بترجمة تانية. الرسالة بتظهر مرة واحدة
+  /// لكل ترجمة (٢٥/١٢)؛ بعد كده التبديل بيحصل على طول.
+  Future<bool> _applyReaderTranslation(String reader) async {
+    final target = translationForReader(reader);
+    if (target == Bible.translation) return true;
+    if (!AppState.noticeSeen(target)) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: V3.onLight ? Colors.white : const Color(0xFF12233B),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('تبديل الترجمة',
+              textDirection: TextDirection.rtl,
+              style: V3.ui(15, FontWeight.w700, V3.onLight ? V3.ink : Colors.white)),
+          content: Text(kTranslationSwitchNotice,
+              textDirection: TextDirection.rtl,
+              style: V3.ui(12.5, FontWeight.w500,
+                  V3.onLight ? V3.ink2 : Colors.white.withValues(alpha: 0.86), h: 1.5)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text('إلغاء',
+                  style: V3.ui(12.5, FontWeight.w600, V3.ink2)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text('اختيار القارئ',
+                  style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return false;
+      AppState.markNoticeSeen(target);
+    }
+    Bible.setTranslation(target);
+    // لو الترجمة الجديدة مالهاش الإصحاح ده (مزمور ١٥١) نرجع لآخر إصحاح فيها.
+    final maxCh = Bible.chapterCount(_book);
+    if (_chapter > maxCh && maxCh > 0) _chapter = maxCh;
+    return true;
+  }
+
   /// تغيير القارئ: نوقف اللي شغال ونحمّل الصوت الجديد من نفس الموقف.
   Future<void> _pickVoice(String v) async {
     if (v == _voice) return;
+    if (!await _applyReaderTranslation(v)) return;
     // اختيار ماركو يتحفظ ويبقى الافتراضي بعد كده.
     AppState.setBibleVoice(v);
     setState(() {
