@@ -81,6 +81,7 @@ class V3Reader extends StatelessWidget {
     this.backdrop,
     this.selectedVerse,
     this.onVerseTap,
+    this.onPickVerse,
     this.highlights = const {},
     this.onCommentaryVerse,
     this.onVerseLongPress,
@@ -142,6 +143,9 @@ class V3Reader extends StatelessWidget {
   /// الآية المختارة بالضغط (رقمها من ١) — null يعني مفيش اختيار.
   final int? selectedVerse;
   final ValueChanged<int>? onVerseTap;
+
+  /// دوسة على رقم آية في شريط الأرقام: الصفحة تروح للآية دي.
+  final ValueChanged<int>? onPickVerse;
 
   /// ألوان التلوين المحفوظة للإصحاح ده: رقم الآية → اسم اللون.
   final Map<int, String> highlights;
@@ -254,10 +258,12 @@ class V3Reader extends StatelessWidget {
   /// رقم إصحاح في شريط الأصحاحات: مسطح تمامًا — مفيش زجاج ولا لمعة ولا
   /// حافة بيضا (ماركو ٢١/١٢). المختار بس سماوي.
   /// [size] بتصغّر الشيب لما يقعد في البار الثابت (ماركو ٢٢/١٢).
-  Widget _chapterChip(int n, bool on, {double size = 42}) => V3Pressable(
-    glass: false,
+  Widget _chapterChip(int n, bool on,
+          {double size = 42, VoidCallback? onTap}) =>
+      V3Pressable(
+        glass: false,
         radius: size / 2,
-        onTap: onChapter == null ? null : () => onChapter!(n),
+        onTap: onTap ?? (onChapter == null ? null : () => onChapter!(n)),
         builder: (pressed) => Container(
           width: V3.h(size),
           height: V3.h(size),
@@ -792,10 +798,12 @@ class V3Reader extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: V3.h(4), vertical: V3.h(5)),
         child: SizedBox(
           height: V3.h(28),
-          child: _ChapterStrip(
-            chapter: chapter,
-            chapters: chapters,
-            chip: (n, on) => _chapterChip(n, on, size: 26),
+          child: _VerseStrip(
+            verse: activeVerse >= 0 ? activeVerse + 1 : 1,
+            count: verses.length,
+            chip: (n, on) => _chapterChip(n, on,
+                size: 26,
+                onTap: onPickVerse == null ? null : () => onPickVerse!(n)),
           ),
         ),
       );
@@ -1402,96 +1410,6 @@ Widget _thinSep({double height = 18}) => Container(
     height: V3.h(height),
     color: V3.veil(0.16));
 
-/// شريط أرقام الأصحاحات: نافذة ٨ أرقام بس، وسهم يمين وسهم شمال للتنقل
-/// السريع بين النوافذ. الأسهم بتزحزح النافذة بس — الأصحاح مايتغيّرش غير لما
-/// تدوس على رقم (ماركو ٢٣/١٢). الأصحاح الحالي بيفضل باين ومعلّم.
-class _ChapterStrip extends StatefulWidget {
-  const _ChapterStrip({
-    required this.chapter,
-    required this.chapters,
-    required this.chip,
-  });
-
-  final int chapter;
-  final int chapters;
-
-  /// بيبني رقم واحد: (الرقم، مختار؟).
-  final Widget Function(int n, bool on) chip;
-
-  @override
-  State<_ChapterStrip> createState() => _ChapterStripState();
-}
-
-class _ChapterStripState extends State<_ChapterStrip> {
-  /// طول النافذة.
-  static const _win = 8;
-
-  late int _start = _startFor(widget.chapter);
-
-  int get _maxStart =>
-      widget.chapters <= _win ? 1 : widget.chapters - _win + 1;
-
-  /// نافذة بتوسّط الأصحاح الحالي.
-  int _startFor(int ch) => (ch - (_win ~/ 2)).clamp(1, _maxStart);
-
-  @override
-  void didUpdateWidget(covariant _ChapterStrip old) {
-    super.didUpdateWidget(old);
-    if (old.chapter == widget.chapter) return;
-    // الأصحاح اتغيّر من مكان تاني: لو خرج برّه النافذة، النافذة تلفّ عليه.
-    final end = _start + _win - 1;
-    if (widget.chapter < _start || widget.chapter > end) {
-      _start = _startFor(widget.chapter);
-    }
-  }
-
-  void _page(int dir) {
-    setState(() {
-      _start = (_start + dir * _win).clamp(1, _maxStart);
-    });
-  }
-
-  Widget _arrow(IconData icon, VoidCallback? onTap) => V3Pressable(
-        glass: false,
-        radius: 8,
-        onTap: onTap,
-        builder: (pressed) => SizedBox(
-          width: V3.h(24),
-          height: V3.h(28),
-          child: Icon(icon,
-              size: V3.h(19),
-              color: onTap == null
-                  ? V3.ink.withValues(alpha: 0.25)
-                  : pressed
-                      ? V3.ink
-                      : V3.cyan),
-        ),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final end = (_start + _win - 1).clamp(_start, widget.chapters);
-    return Row(children: [
-      // سهم اليمين: نافذة الأرقام الأقل (اليمين = الأول في RTL).
-      _arrow(Icons.chevron_right_rounded, _start <= 1 ? null : () => _page(-1)),
-      Expanded(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            for (var n = _start; n <= end; n++) ...[
-              if (n > _start) _thinSep(),
-              widget.chip(n, n == widget.chapter),
-            ],
-          ],
-        ),
-      ),
-      // سهم الشمال: نافذة الأرقام الأعلى.
-      _arrow(Icons.chevron_left_rounded,
-          _start >= _maxStart ? null : () => _page(1)),
-    ]);
-  }
-}
-
 /// تقسيم الأصحاح لفقرات: لحد ٥ آيات أو ~٧٠ كلمة للفقرة (نفس تقسيم الشاشة
 /// القديمة). بترجع أرقام الآيات (من ١).
 List<List<int>> v3Paragraphs(List<String> verses) {
@@ -1772,5 +1690,116 @@ class _CleanBottomState extends State<_CleanBottom> {
           child: IgnorePointer(child: ColoredBox(color: widget.maskColor)),
         ),
     ]);
+  }
+}
+
+
+/// شريط أرقام الآيات (تجربة رندر ٢٥/١٢): أرقام آيات الإصحاح الحالي،
+/// بتبدأ من الآية اللي إنت فيها، وبتتمرر لو الأرقام كتير (مزمور ١١٩)،
+/// والسهمين بيزحزحوا ٨ أرقام.
+class _VerseStrip extends StatefulWidget {
+  const _VerseStrip({
+    required this.verse,
+    required this.count,
+    required this.chip,
+  });
+
+  final int verse;
+  final int count;
+  final Widget Function(int n, bool on) chip;
+
+  @override
+  State<_VerseStrip> createState() => _VerseStripState();
+}
+
+class _VerseStripState extends State<_VerseStrip> {
+  final ScrollController _c = ScrollController();
+  final GlobalKey _activeKey = GlobalKey();
+  static const double _pitch = 29;
+  int _tries = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _center());
+  }
+
+  @override
+  void didUpdateWidget(covariant _VerseStrip old) {
+    super.didUpdateWidget(old);
+    if (old.verse == widget.verse) return;
+    _tries = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _center());
+  }
+
+  /// بيوسّط الآية الحالية في نص الشريط. بنستخدم ensureVisible على الشيب
+  /// نفسه لأن حساب الأوفست يدوي كان بيطلع قبل ما العرض يتقيس.
+  void _center() {
+    final ctx = _activeKey.currentContext;
+    if (ctx == null || !ctx.mounted) {
+      if (_tries++ < 8) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _center());
+      }
+      return;
+    }
+    Scrollable.ensureVisible(ctx,
+        alignment: 0.5, duration: const Duration(milliseconds: 1));
+  }
+
+  void _page(int dir) {
+    if (!_c.hasClients) return;
+    final t = (_c.offset + dir * _pitch * 8)
+        .clamp(0.0, _c.position.maxScrollExtent);
+    _c.animateTo(t,
+        duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+  }
+
+  Widget _arrow(IconData icon, VoidCallback? onTap) => V3Pressable(
+        glass: false,
+        radius: 8,
+        onTap: onTap,
+        builder: (pressed) => SizedBox(
+          width: V3.h(24),
+          height: V3.h(28),
+          child: Icon(icon,
+              size: V3.h(19),
+              color: onTap == null
+                  ? V3.ink.withValues(alpha: 0.25)
+                  : pressed
+                      ? V3.ink
+                      : V3.cyan),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final atStart = !_c.hasClients || _c.offset <= 0.5;
+        final atEnd = _c.hasClients &&
+            _c.offset >= _c.position.maxScrollExtent - 0.5;
+        return Row(children: [
+          _arrow(Icons.chevron_right_rounded, atStart ? null : () => _page(-1)),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: _c,
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (var n = 1; n <= widget.count; n++) ...[
+                  if (n > 1) _thinSep(height: 16),
+                  Padding(
+                    key: n == widget.verse ? _activeKey : null,
+                    padding: const EdgeInsets.symmetric(horizontal: 1.6),
+                    child: widget.chip(n, n == widget.verse),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+          _arrow(Icons.chevron_left_rounded, atEnd ? null : () => _page(1)),
+        ]);
+      },
+    );
   }
 }

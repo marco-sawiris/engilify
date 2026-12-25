@@ -2350,11 +2350,19 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   }
 
   Future<void> _stepVerse(int d) async {
-    _hintApprox();
     final n = _verses.length;
     if (n == 0) return;
     final cur = _activeVerse < 0 ? 0 : _activeVerse;
-    final t = (cur + d).clamp(0, n - 1);
+    await _goToVerse((cur + d).clamp(0, n - 1));
+  }
+
+  /// تنقّل لآية بعينها (فهرس من ٠): تتظلّل، والصفحة تروح عليها، ولو الصوت
+  /// موجود بيقفز لتوقيتها. بيستخدمها سهم التنقّل ودوسة رقم الآية في الشريط.
+  Future<void> _goToVerse(int t) async {
+    _hintApprox();
+    final n = _verses.length;
+    if (n == 0) return;
+    t = t.clamp(0, n - 1);
     // قفل قصير: التتبّع التلقائي مايلغيش التنقّل اليدوي في نفس اللحظة.
     _manualVerseUntil = DateTime.now().add(const Duration(milliseconds: 900));
     setState(() => _activeVerse = t);
@@ -2449,6 +2457,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       controller: _readerScroll,
       // الشريط (تلوين/تفسير/نسخ/مشاركة) مش بيظهر غير بالضغط المطوّل (ماركو ١٩/١٢).
       onVerseTap: (v) => setState(() => _selVerse = null),
+      onPickVerse: (v) => _goToVerse(v - 1),
       // شريط الآية بيطلع بالضغط الطويل بس، وأي ضغطة بره بتقفله (ماركو ١٨/١٢).
       onVerseLongPress: _selectVerseLong,
       onClearVerse: () {
