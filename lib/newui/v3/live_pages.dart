@@ -238,10 +238,20 @@ class _V3HomePageState extends State<V3HomePage> {
                   verse: _dvVerse,
                 ),
         // حفظ إصحاح آية اليوم في العلامات (نفس علامات القارئ).
+        // بعد ما تتحفظ، الزرار بيفتح قايمة العلامات — مش بيمسح (٢٥/١٢).
         onSaveVerse: _dvBook < 0
             ? null
-            : () => setState(() => AppState.toggleBookmark(
-                '${Bible.books[_dvBook].name} $_dvChapter')),
+            : () {
+                final ref = '${Bible.books[_dvBook].name} $_dvChapter';
+                if (AppState.isBookmarked(ref)) {
+                  _open(const V3BookmarksPage());
+                  return;
+                }
+                setState(() => AppState.toggleBookmark(ref));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('اتحفظت في العلامات'),
+                    duration: Duration(seconds: 2)));
+              },
         verseSaved: _dvBook >= 0 &&
             AppState.bookmarks
                 .contains('${Bible.books[_dvBook].name} $_dvChapter'),
@@ -1121,8 +1131,14 @@ class V3ProgressPage extends StatelessWidget {
 }
 
 // ───────────────────────────────────────────────────────────── العلامات
-class V3BookmarksPage extends StatelessWidget {
+class V3BookmarksPage extends StatefulWidget {
   const V3BookmarksPage({super.key});
+
+  @override
+  State<V3BookmarksPage> createState() => _V3BookmarksPageState();
+}
+
+class _V3BookmarksPageState extends State<V3BookmarksPage> {
 
   /// «يوحنا 3:16» → (فهرس السفر، الإصحاح). بيرجع null لو الاسم مش معروف.
   (int, int)? _parse(String ref) {
@@ -1148,6 +1164,11 @@ class V3BookmarksPage extends StatelessWidget {
         final p = _parse(AppState.bookmarks[i]);
         if (p == null) return;
         _push(context, V3ReaderPage(bookIndex: p.$1, chapter: p.$2));
+      },
+      // الحذف من جوه القايمة بس (٢٥/١٢).
+      onDelete: (i) {
+        if (i < 0 || i >= AppState.bookmarks.length) return;
+        setState(() => AppState.toggleBookmark(AppState.bookmarks[i]));
       },
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
@@ -2393,7 +2414,16 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       bookmarked: marked,
       onBack: () => Navigator.maybePop(context),
       onChapter: _go,
-      onBookmark: () => setState(() => AppState.toggleBookmark(_ref)),
+      onBookmark: () {
+        if (AppState.isBookmarked(_ref)) {
+          Navigator.of(context).push(v3Route(const V3BookmarksPage()));
+          return;
+        }
+        setState(() => AppState.toggleBookmark(_ref));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('اتحفظت في العلامات'),
+            duration: Duration(seconds: 2)));
+      },
       onListen: _toggle,
       voices: _voicesFor(_book, _chapter),
       voiceFallback: _voiceFallback,

@@ -12,11 +12,15 @@ class V3Bookmarks extends StatelessWidget {
   final VoidCallback? onOpenBible;
   /// (المرجع، السطر التحتي)
   final List<(String, String)> items;
+  /// حذف علامة من جوه القايمة (٢٥/١٢) — الزرار في القراية والرئيسية بقى
+  /// يفتح القايمة بدل ما يمسح.
+  final ValueChanged<int>? onDelete;
   const V3Bookmarks({
     this.onBack,
     this.onItem,
     this.navActive = 4,
-    this.onNav, this.onOpenBible, super.key, this.items = const []});
+    this.onNav, this.onOpenBible, this.onDelete, super.key,
+    this.items = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +93,18 @@ class V3Bookmarks extends StatelessWidget {
                               Text(western(items[bi].$2), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                           ),
+                          if (onDelete != null)
+                            V3Pressable(
+                              glass: false,
+                              radius: 8,
+                              onTap: () => onDelete!(bi),
+                              builder: (pp) => Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: Icon(Icons.delete_outline_rounded,
+                                    size: 19,
+                                    color: pp ? V3.cyan : V3.ink3),
+                              ),
+                            ),
                           Icon(Icons.chevron_right_rounded, size: 20, color: V3.ink3),
                         ]),
                       ),
