@@ -370,10 +370,10 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                   if (AppState.syncHighlight.value > 0) ...[
                     const SizedBox(height: 8),
                     Row(children: [
-                      _modeChip('كل ما اتقرأ', !AppState.syncTrail.value,
+                      _modeChip('كل ما اتقرأ', AppState.syncTrail.value,
                           () => AppState.setSyncTrail(true)),
                       const SizedBox(width: 8),
-                      _modeChip('الكلمة الحالية فقط', AppState.syncTrail.value,
+                      _modeChip('الكلمة الحالية فقط', !AppState.syncTrail.value,
                           () => AppState.setSyncTrail(false)),
                     ]),
                   ],
