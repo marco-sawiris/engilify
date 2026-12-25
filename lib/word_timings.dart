@@ -92,6 +92,9 @@ const Map<int, int> kDramaProjectByBook = {
 /// مش في الرفعة الجديدة، فمكانها لوحدها أأمن.
 const String kTimingsHost = 'https://engilify-timings.pages.dev/';
 
+/// بادئة توقيتات الدرامي المحوّلة على كلمات كتاب الحياة (٢٥/١٢).
+const String kDramaOnavPrefix = 'drama-onav';
+
 /// مصدر توقيتات قارئ معيّن: (المضيف، بادئة أسماء الملفات).
 typedef TimingsSource = ({String host, String prefix});
 
@@ -137,11 +140,20 @@ class WordTimingsStore {
       );
     }
     if (voice == kReaderDramaName) {
-      final p = kDramaProjectByBook[bookIndex];
-      if (p == null) return null;
-      return (host: kTimingsHost, prefix: 'drama$p');
+      // الدرامي بيقرا نص كتاب الحياة (مش فان دايك المعروض)، فبقى له ملف
+      // توقيتات خاص بيه متحوّل على كلمات كتاب الحياة (٢٥/١٢).
+      // الرجوع للقديم (drama1-4) لو الملف الجديد مش موجود — في forChapter.
+      if (kDramaProjectByBook[bookIndex] == null) return null;
+      return (host: kTimingsHost, prefix: kDramaOnavPrefix);
     }
     return null;
+  }
+
+  /// المصدر القديم للدرامي (توقيتات مفهرسة على كلمات فان دايك) — للرجوع بس.
+  static TimingsSource? _legacyDramaSource(int bookIndex) {
+    final p = kDramaProjectByBook[bookIndex];
+    if (p == null) return null;
+    return (host: kTimingsHost, prefix: 'drama$p');
   }
 
   static Future<Directory?> _cacheDir(String prefix) async {
@@ -172,6 +184,17 @@ class WordTimingsStore {
     final src = sourceFor(voice, bookIndex);
     final code = _codeByBook[bookIndex];
     if (src == null || code == null) return null;
+    final got = await _loadSource(src, code, chapter);
+    if (got != null || voice != kReaderDramaName) return got;
+    // الرجوع لتوقيتات الدرامي القديمة (المفهرسة على فان دايك) لو الجديدة
+    // مش موجودة على السيرفر.
+    final legacy = _legacyDramaSource(bookIndex);
+    if (legacy == null) return null;
+    return _loadSource(legacy, code, chapter);
+  }
+
+  static Future<WordTimings?> _loadSource(
+      TimingsSource src, String code, int chapter) async {
     final key = '${src.prefix}:$code$chapter';
     if (_mem.containsKey(key)) return _mem[key];
 
