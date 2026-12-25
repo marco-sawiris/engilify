@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../motion.dart';
 import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
@@ -1597,8 +1599,8 @@ class V3Nav extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedAlign(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              duration: Motion.reduce(context) ? Duration.zero : Motion.indicator,
+              curve: Motion.ease,
               alignment: AlignmentDirectional(
                   _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
                   0),
@@ -1646,8 +1648,8 @@ class V3Nav extends StatelessWidget {
           right: 4,
           child: IgnorePointer(
             child: AnimatedAlign(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              duration: Motion.reduce(context) ? Duration.zero : Motion.indicator,
+              curve: Motion.ease,
               alignment: AlignmentDirectional(
                   _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
                   -1),
@@ -1707,18 +1709,29 @@ class V3Nav extends StatelessWidget {
                       const SizedBox(height: 13),
                       // التاب النشط أبيض مش أزرق (ماركو ١٧/١٢: مش بيحب
                       // التلوين الأزرق عند الاختيار). المؤشر فوق بيفضل سماوي.
-                      if (_items[i].$1 == null)
-                        V3PrayerBook(
-                            size: 21,
-                            color: iconAccent ??
-                                (V3.onLight
-                                    ? const Color(0xFF071B3B)
-                                    : (i == active ? V3.cyan : V3.ink)))
-                      else
-                        Icon(_items[i].$1!,
-                            size: 21,
-                            color: iconAccent ??
-                                (i == active ? V3.cyan : V3.ink)),
+                      // الأيقونة: لون ٢٠٠ms + سكيل ١.٠٨ للتاب النشط،
+                      // من غير أي bounce للبار كله (٢٥/١٢).
+                      AnimatedScale(
+                        scale: i == active ? 1.08 : 1.0,
+                        duration: Motion.reduce(context)
+                            ? Duration.zero
+                            : Motion.normal,
+                        curve: Motion.ease,
+                        child: TweenAnimationBuilder<Color?>(
+                          tween: ColorTween(
+                              end: iconAccent ??
+                                  (V3.onLight
+                                      ? const Color(0xFF071B3B)
+                                      : (i == active ? V3.cyan : V3.ink))),
+                          duration: Motion.reduce(context)
+                              ? Duration.zero
+                              : Motion.normal,
+                          curve: Motion.ease,
+                          builder: (_, c, __) => _items[i].$1 == null
+                              ? V3PrayerBook(size: 21, color: c!)
+                              : Icon(_items[i].$1!, size: 21, color: c),
+                        ),
+                      ),
                       const SizedBox(height: 3),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -2451,16 +2464,29 @@ class V3PlainTag extends StatelessWidget {
 }
 
 /// انتقال شاشة بأنيميشن: fade + انزلاق خفيف (ماركو ١٩/١٢).
+/// انتقال الشاشات الموحّد (٢٥/١٢): تلاشي + انزلاق ١٤px، ٣٠٠ms،
+/// easeInOutCubic. نفس الحركة على كل الراوتس، وبتتحول لتلاشي بس لو
+/// المستخدم مفعّل «تقليل الحركة».
 Route<T> v3Route<T>(Widget page) => PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 200),
+      transitionDuration: Motion.medium,
+      reverseTransitionDuration: Motion.normal,
       pageBuilder: (_, __, ___) => page,
-      // انتقال نضيف من غير إزاحة (ماركو ٢٣/١٢: «هو ايه التهريج والهز ده»):
-      // تلاشي بسيط بس، مفيش سحب للشاشة من الجنب.
-      transitionsBuilder: (_, a, __, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
-        child: child,
-      ),
+      transitionsBuilder: (context, a, __, child) {
+        final curve = CurvedAnimation(parent: a, curve: Motion.ease);
+        if (Motion.reduce(context)) {
+          return FadeTransition(opacity: curve, child: child);
+        }
+        return FadeTransition(
+          opacity: curve,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.035),
+              end: Offset.zero,
+            ).animate(curve),
+            child: child,
+          ),
+        );
+      },
     );
 
 /// دخول متتالي لعنصر: fade + انزلاق لفوق ١٠px، ٢١٠ms، ease-out،
