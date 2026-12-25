@@ -61,7 +61,9 @@ class V3WordBox extends StatelessWidget {
     });
   }
 
-  /// بداية ونهاية الكلمة في النص (نفس تقسيم الـspan: split(' ')).
+  /// بداية ونهاية الكلمة في النص (نفس تقسيم الـspan: split(' '))،
+  /// مقصوصة من أي مسافة في الطرفين — المستطيل يبدأ من أول حرف فعلي
+  /// (ماركو ٢٥/١٢: «فجايب سبيس من الكلمة اللي قبلها»).
   static (int, int)? wordRange(String text, int word) {
     final parts = text.split(' ');
     if (word < 0 || word >= parts.length) return null;
@@ -69,8 +71,20 @@ class V3WordBox extends StatelessWidget {
     for (var i = 0; i < word; i++) {
       off += parts[i].length + 1;
     }
-    return (off, off + parts[word].length);
+    var start = off;
+    var end = off + parts[word].length;
+    while (start < end && _isSpace(text.codeUnitAt(start))) {
+      start++;
+    }
+    while (end > start && _isSpace(text.codeUnitAt(end - 1))) {
+      end--;
+    }
+    if (end <= start) return null;
+    return (start, end);
   }
+
+  static bool _isSpace(int c) =>
+      c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0xA0;
 }
 
 class _BoxPainter extends CustomPainter {
@@ -105,7 +119,7 @@ class _BoxPainter extends CustomPainter {
     // التشكيل والوصلات) — من غيرها التحديد بيقصر عن آخر الكلمة (ماركو ٢٥/١٢).
     final boxes = tp.getBoxesForSelection(
         TextSelection(baseOffset: start, extentOffset: end),
-        boxWidthStyle: ui.BoxWidthStyle.max);
+        boxWidthStyle: ui.BoxWidthStyle.tight);
     if (boxes.isEmpty) return;
     final paint = Paint()
       ..color = color.withValues(alpha: 0.16)
@@ -134,8 +148,11 @@ class _BoxPainter extends CustomPainter {
     var base = baselineFor(Rect.fromLTRB(
         sorted.first.left, sorted.first.top, sorted.first.right, sorted.first.bottom));
     void flush() {
-      final rect = Rect.fromLTRB(
-          left, base - fontSize * 0.98, right, base + fontSize * 0.52);
+      // هامش أفقي صغير جدًا (٪٤ من حجم الخط) عشان الحرف الأول/الأخير
+      // ما يتقصّش، مش أكتر — التحديد يفضل على حدود الكلمة (ماركو ٢٥/١٢).
+      final padX = fontSize * 0.02;
+      final rect = Rect.fromLTRB(left - padX, base - fontSize * 0.95,
+          right + padX, base + fontSize * 0.55);
       canvas.drawRRect(
           RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
     }
