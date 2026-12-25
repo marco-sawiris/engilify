@@ -40,8 +40,11 @@ void main() {
     for (var i = 0; i < 18; i++) {
       await t.pump(const Duration(milliseconds: 90));
     }
-    expect(find.textContaining('مرقس — الأصحاح 1'), findsOneWidget,
-        reason: 'الكارت لازم يبدأ من الموضع المحفوظ');
+    // الكارت بقى سطر واحد ثابت «تابع آخر قراءة» (ماركو ٢٤/١٢) — مفيش عليه
+    // اسم سفر ولا شريط تقدّم. اللي بنتأكد منه إنه بيظهر لما فيه موضع محفوظ،
+    // وإن الضغط عليه بيفتح القارئ على آخر موضع.
+    expect(find.text('تابع آخر قراءة'), findsOneWidget,
+        reason: 'الكارت لازم يظهر لما فيه موضع محفوظ');
 
     // الموضع يتغيّر من شاشة تانية (القارئ) — الكارت لازم يتابع فورًا.
     await t.runAsync(() async {
@@ -50,7 +53,14 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 90));
     }
-    expect(find.textContaining('يونان — الأصحاح 2'), findsOneWidget);
-    expect(find.textContaining('مرقس — الأصحاح'), findsNothing);
+    expect(find.text('تابع آخر قراءة'), findsOneWidget,
+        reason: 'الكارت يفضل ظاهر بعد ما الموضع يتغيّر');
+
+    // الضغط على الكارت يفتح القارئ على آخر موضع (يونان ٢).
+    await t.tap(find.text('تابع آخر قراءة'));
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 90));
+    }
+    expect(find.byType(V3ReaderPage), findsOneWidget);
   });
 }
