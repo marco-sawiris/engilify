@@ -157,7 +157,9 @@ class V3Mangalia extends StatelessWidget {
                 ]),
               ),
             ),
-            V3Nav(active: navActive + 1, onPick: onNav),
+            // المنجلية بقت تاب لوحدها (٢٣/١٢): رقمها ٤ مش ٥. كان فيه +1
+            // هنا من وقت ما كانتش تاب، فالمؤشر كان بيروح على «الإعدادات».
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
