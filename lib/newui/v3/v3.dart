@@ -2294,6 +2294,7 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 3,
+                      delayMs: 0,
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
                         onTap: onSection == null ? null : () => onSection!(0),
@@ -2309,10 +2310,16 @@ class V3Home extends StatelessWidget {
                         children: [
                         for (var c = 1; c <= 2; c++) ...[
                           Expanded(
-                            child: HomeGlass(
-                              radius: HomeTokens.rCard,
-                              onTap: onSection == null ? null : () => onSection!(c),
-                              child: _SectionCard(_sections[c], pressed: false),
+                            child: V3Enter(
+                              index: c + 3,
+                              delayMs: c == 1 ? 60 : 120,
+                              child: HomeGlass(
+                                radius: HomeTokens.rCard,
+                                onTap:
+                                    onSection == null ? null : () => onSection!(c),
+                                child: _SectionCard(_sections[c],
+                                    pressed: false),
+                              ),
                             ),
                           ),
                           if (c == 1) const SizedBox(width: HomeTokens.s3),
@@ -2493,8 +2500,15 @@ Route<T> v3Route<T>(Widget page) => PageRouteBuilder<T>(
 /// والتأخير بيتزود ٤٥ms لكل عنصر بعده (بحد أقصى ٨ عناصر).
 class V3Enter extends StatefulWidget {
   final Widget child;
+
+  /// ترتيب العنصر (لو مش محدد تأخير صريح): كل عنصر +٤٥ms.
   final int index;
-  const V3Enter({super.key, required this.child, this.index = 0});
+
+  /// تأخير صريح بالمللي (٢٥/١٢) — الرئيسية: الكتاب المقدس ٠، الأجبية ٦٠،
+  /// المنجلية ١٢٠.
+  final int? delayMs;
+  const V3Enter(
+      {super.key, required this.child, this.index = 0, this.delayMs});
   @override
   State<V3Enter> createState() => _V3EnterState();
 }
@@ -2502,14 +2516,14 @@ class V3Enter extends StatefulWidget {
 class _V3EnterState extends State<V3Enter>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 210));
+      vsync: this, duration: Motion.entrance);
   late final Animation<double> _a =
-      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+      CurvedAnimation(parent: _c, curve: Motion.easeOut);
 
   @override
   void initState() {
     super.initState();
-    final delay = widget.index.clamp(0, 8) * 45;
+    final delay = widget.delayMs ?? widget.index.clamp(0, 8) * 45;
     Future<void>.delayed(Duration(milliseconds: delay), () {
       if (mounted) _c.forward();
     });
@@ -2521,17 +2535,21 @@ class _V3EnterState extends State<V3Enter>
     super.dispose();
   }
 
-  // مفيش دخول متحرك خلاص (ماركو ٢٣/١٢: «هو ايه التهريج والهز ده»): العناصر
-  // بتظهر ثابتة من غير إزاحة ولا تلاشي، فالتنقل بين الشاشات ما بيهزش.
+  /// دخول: تلاشي + انزلاق ٨px لفوق في ٤٠٠ms easeOutCubic (٢٥/١٢).
+  /// مع «تقليل الحركة» العنصر بيظهر على طول.
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _a,
-        builder: (_, child) => Opacity(
-          opacity: 1,
-          child: child,
-        ),
-        child: widget.child,
-      );
+  Widget build(BuildContext context) {
+    if (Motion.reduce(context)) return widget.child;
+    return AnimatedBuilder(
+      animation: _a,
+      builder: (_, child) => Opacity(
+        opacity: _a.value,
+        child: Transform.translate(
+            offset: Offset(0, 8 * (1 - _a.value)), child: child),
+      ),
+      child: widget.child,
+    );
+  }
 }
 
 /// يلف قايمة عناصر بدخول متتالي.
