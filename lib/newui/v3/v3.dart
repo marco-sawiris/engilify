@@ -291,9 +291,9 @@ TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
   return TextSpan(style: style, children: spans);
 }
 
-/// كيرف مستطيل الكلمة الحالية — ٦ هو الافتراضي المقترح (ماركو ٢٥/١٢).
-/// (الإطار «التحديد الهادئ» اتشال بقرار ماركو: «مستطيل بس كده ما لوش لازمه».)
-double kWordBoxRadius = 6;
+/// كيرف مستطيل الكلمة الحالية — ٨ اختيار ماركو (٢٥/١٢): «١٠ تقيل و٦ مش
+/// كفاية». (الإطار «التحديد الهادئ» اتشال بقراره: «مستطيل بس كده ما لوش لازمه».)
+double kWordBoxRadius = 8;
 
 TextStyle _syncOnStyle(TextStyle style, Color c) {
   switch (AppState.syncStyle.value) {
