@@ -208,6 +208,11 @@ class AppState {
   /// الافتراضي كلمة-كلمة (ماركو ٢٢/١٢)، والاختيار لسه في شيت الخيارات.
   static final syncHighlight = ValueNotifier<int>(2);
 
+  /// شكل التظليل (ماركو ٢٥/١٢): true = «كل ما اتقرأ» — الكلمات اللي عدّت
+  /// تفضل متلوّنة بلون أهدى والكلمة الحالية قوية. false = الكلمة الحالية بس.
+  /// الافتراضي «كل ما اتقرأ»، وبيطبق على البايبل والأجبية.
+  static final syncTrail = ValueNotifier<bool>(true);
+
   /// لون الآية اللي بتتقرأ دلوقتي (التظليل مع الصوت) — اختيار مستقل عن
   /// لون النص، والافتراضي لبني. null = بدون تظليل (ماركو ٢٢/١٢).
   static final ValueNotifier<int?> syncColor = ValueNotifier<int?>(0xFF20C7E8);
@@ -426,6 +431,7 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     ambient8d.value = prefs.getBool('ambient8d') ?? false;
     syncHighlight.value = prefs.getInt('sync_hl') ?? 2;
+  syncTrail.value = prefs.getBool('sync_trail') ?? true;
     final sc = prefs.getInt('sync_color');
     syncColor.value = sc == null ? 0xFF20C7E8 : (sc == -1 ? null : sc);
     ambientSecond.value = prefs.getString('ambient2') ?? 'none';
@@ -649,6 +655,11 @@ class AppState {
   static void setSyncHighlight(int v) {
     syncHighlight.value = v.clamp(0, 2);
     prefs.setInt('sync_hl', syncHighlight.value);
+  }
+
+  static void setSyncTrail(bool v) {
+    syncTrail.value = v;
+    prefs.setBool('sync_trail', v);
   }
 
   static void setAmbientSecond(String id) {

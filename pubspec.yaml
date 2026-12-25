@@ -46,6 +46,7 @@ flutter:
     - assets/timings.json
     - assets/timings_unverified.json
     - assets/agpeya_timings.json
+    - assets/timings/agpeya/
     - assets/durations.json
     - assets/mark_commentary.json
     - assets/local_content/

@@ -29,6 +29,10 @@ class V3Reader extends StatelessWidget {
   /// الآية اللي الصوت واقف عليها (فهرس من ٠) — بتتظلل مع الصوت.
   final int activeVerse;
 
+  /// فهرس الكلمة الشغالة جوه الآية (من توقيتات الكلمات الحقيقية) — null
+  /// معناها مفيش توقيت، فبيرجع للتظليل القديم (٢٥/١٢).
+  final int? activeWord;
+
   /// السحب على شريط التقدم.
   final ValueChanged<double>? onSeek;
   /// أصوات القراءة المتاحة للإصحاح (اسم القارئ لكل صوت).
@@ -52,6 +56,7 @@ class V3Reader extends StatelessWidget {
     this.progress = 0.44,
     this.verseStyle,
     this.activeVerse = -1,
+    this.activeWord,
     this.onSeek,
     this.voices = const [],
     this.voice,
@@ -1003,6 +1008,13 @@ class V3Reader extends StatelessWidget {
     final text = tidyPunct(verses[v - 1]);
     final mode = AppState.syncHighlight.value;
     final live = mode > 0 && v - 1 == activeVerse;
+    // وضع «كلمة-كلمة» (mode 2) مع توقيتات حقيقية: كلمة واحدة بس هي اللي
+    // بتتلوّن، واللي بعدها عادي (ماركو ٢٥/١٢).
+    final w = activeWord;
+    if (live && mode == 2 && w != null) {
+      return syncExactWordSpan(text, w, base,
+          trail: AppState.syncTrail.value);
+    }
     return syncGlowSpan(text, live ? verseProgress : 0, base, live ? mode : 0);
   }
 

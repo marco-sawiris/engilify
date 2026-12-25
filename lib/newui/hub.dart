@@ -104,6 +104,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
       kReaderNosshyName,
       kReaderBarsoumName,
       kReaderDramaName,
+      kReaderIbrahimMarkName,
     ]) {
       final mine = tracks.where((t) => t.subtitle == name).toList();
       final books = <int>{};

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -294,8 +295,8 @@ TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
 /// كلمة مش موجود»): كلمة واحدة بس متلوّنة — اللي الصوت واقف عليها — والباقي
 /// عادي. [progress] نسبة اللي اتقرا من الفقرة (0..1)، وnull معناها إن الصوت
 /// مش شغال على الجزء ده، فمفيش أي تلوين.
-TextSpan syncWordSpan(
-    String text, double? progress, TextStyle style, int mode) {
+TextSpan syncWordSpan(String text, double? progress, TextStyle style, int mode,
+    {bool trail = false}) {
   final tint = AppState.syncColor.value;
   if (progress == null || mode <= 0 || tint == null) {
     return TextSpan(text: text, style: style);
@@ -314,10 +315,48 @@ TextSpan syncWordSpan(
       Shadow(color: c.withValues(alpha: 0.30), blurRadius: 24),
     ],
   );
+  // «كل ما اتقرأ»: اللي عدّى بلون أهدى من غير وهج (ماركو ٢٥/١٢).
+  final doneStyle = style.copyWith(
+    color: c.withValues(alpha: 0.55),
+    fontWeight: FontWeight.w500,
+  );
   final spans = <InlineSpan>[];
   for (var i = 0; i < words.length; i++) {
-    spans.add(TextSpan(text: words[i], style: i == at ? onStyle : style));
+    final st = i == at ? onStyle : (trail && i < at ? doneStyle : style);
+    spans.add(TextSpan(text: words[i], style: st));
     if (i != words.length - 1) spans.add(const TextSpan(text: ' '));
+  }
+  return TextSpan(style: style, children: spans);
+}
+
+/// تلوين كلمة واحدة بعينها في الآية (من توقيتات الكلمات الحقيقية) — نفس
+/// شكل تظليل الأجبية: لون + وزن أعرض + وهج ناعم، مفيش خلفية ولا حدود.
+TextSpan syncExactWordSpan(String text, int word, TextStyle style,
+    {bool trail = false}) {
+  final tint = AppState.syncColor.value;
+  final words = text.split(' ');
+  if (tint == null || words.length < 2) return TextSpan(text: text, style: style);
+  final i = word.clamp(0, words.length - 1);
+  final c = Color(tint);
+  final onStyle = style.copyWith(
+    color: c,
+    fontWeight: FontWeight.w700,
+    shadows: [
+      Shadow(color: c.withValues(alpha: 0.60), blurRadius: 12),
+      Shadow(color: c.withValues(alpha: 0.30), blurRadius: 24),
+    ],
+  );
+  // «كل ما اتقرأ» (ماركو ٢٥/١٢): الكلمات اللي عدّت بلون أهدى من غير وهج،
+  // والكلمة الحالية هي القوية.
+  final doneStyle = style.copyWith(
+    color: c.withValues(alpha: 0.55),
+    fontWeight: FontWeight.w500,
+  );
+  final spans = <InlineSpan>[];
+  for (var k = 0; k < words.length; k++) {
+    final st = k == i ? onStyle : (trail && k < i ? doneStyle : style);
+    spans.add(TextSpan(text: words[k], style: st));
+    if (k != words.length - 1) spans.add(const TextSpan(text: ' '));
   }
   return TextSpan(style: style, children: spans);
 }
@@ -1512,7 +1551,11 @@ class V3Nav extends StatelessWidget {
     // الإيماءة) بتتاخد كاملة من viewPadding — padding بتقل لما الكيبورد
     // يفتح، وviewPadding بتفضل ثابتة. مفيش أي رقم ثابت هنا (ماركو ٢٠/١٢:
     // أسماء التابات كانت بتتقص تحت شريط التنقل).
-    final navInset = MediaQuery.viewPaddingOf(context).bottom;
+    // ماركو ٢٤/١٢: «البار جاي على أزرار التنقل» — بناخد أكبر مساحة
+    // بيبلّغها النظام (viewPadding أو padding) عشان البار يفضل فوق أزرار
+    // النظام في كل الحالات، مش جوّه المساحة بتاعتهم.
+    final navInset = math.max(MediaQuery.viewPaddingOf(context).bottom,
+        MediaQuery.paddingOf(context).bottom);
     // ماركو ٢٤/١٢: أيقونات البار السفلي في الرئيسية لبني فاتح في الفاتح.
     final iconAccent =
         (brightIcons && V3.onLight) ? const Color(0xFF20C7E8) : null;
@@ -1523,7 +1566,9 @@ class V3Nav extends StatelessWidget {
       // المشغل الصغير فوق شريط التنقل: بيبان لوحده لما يكون فيه صوت شغال.
       if (showMini) V3MiniPlayer(home: home),
       Padding(
-      padding: EdgeInsets.only(bottom: navInset + 4),
+      // ماركو ٢٤/١٢: البار السفلي اترفع حتة صغيرة (٤ ← ١٢) — والشريط
+      // اللوني اللي تحته (insets.bottom + _kHomeFooterH) بيغطي المسافة.
+      padding: EdgeInsets.only(bottom: navInset + 12),
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: _PureGlass(
@@ -1841,6 +1886,15 @@ class V3HomeGlass extends StatelessWidget {
       );
 }
 
+/// لون المساحة اللي تحت شريط التابات في الرئيسية — لون صافي مش صورة
+/// (ماركو ٢٤/١٢: «مفيش صورة أو فجوة باينة ورا الزراير السفلية»).
+/// القيم متقاسة من آخر بكسلات الرندر: الفاتح (٧٨،٨٣،٨٩) والغامق (٧،١٨،٣٢).
+Color get _kHomeFooter =>
+    V3.onLight ? const Color(0xFF4E5359) : const Color(0xFF071220);
+
+/// ارتفاع الشريط اللوني اللي تحت البار السفلي، فوق مساحة شريط التنقل.
+const double _kHomeFooterH = 24;
+
 /// تدرّج التغميق اللي ماركو بعته (٢٠/١٢) — بيتضرب على صورة الرئيسية بس
 /// بـBlendMode.multiply: غامق (٢٤٫٣٤٫٤٤) فوق، أبيض بين ٢٥٪ و٣٥٪ من الطول،
 /// وغامق (٩٫١٩٫٢٩) تحت. القيم متقاسة من صورته كل ٥٪ عشان النتيجة تطابقها.
@@ -1994,6 +2048,11 @@ class V3Home extends StatelessWidget {
 
   // الرئيسية ٣ مداخل بس (ماركو ١٩/١٢): الكتاب المقدس، الأجبية، والمنجلية —
   // والمنجلية هي اللي جواها القطمارس والسنكسار وباقي كتب الكنيسة.
+  /// لون أيقونات كروت الرئيسية: نفس لبني كروت الأقسام #20C7E8 في الفاتح
+  /// (ماركو ٢٤/١٢: «الأيقونات كلها لبني موحّد»)، والغامق زي ما هو.
+  static Color get _kHomeIconBlue =>
+      V3.onLight ? const Color(0xFF20C7E8) : V3.cyan;
+
   static const _sections = <(IconData?, String, String, bool, bool)>[
     // (أيقونة، العنوان، السطر التحتي، كتاب صلوات، السطر جنب العنوان)
     // ماركو ٢٣/١٢: «العهدين» جنب «الكتاب المقدس» في سطر واحد، وشال السطر
@@ -2011,6 +2070,10 @@ class V3Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.paddingOf(context);
+    // نفس مساحة شريط التنقل اللي البار السفلي بيستخدمها (أكبر قيمة
+    // بيبلّغها النظام) — الشريط اللوني تحت بيغطي من حد البار لآخر الشاشة.
+    final navInset = math.max(insets.bottom,
+        MediaQuery.viewPaddingOf(context).bottom);
     final h = MediaQuery.sizeOf(context).height;
     // كل الشاشة في شاشة واحدة من غير تمرير (ماركو ٢٠/١٢): مساحة الصورة
     // فوق الكروت نسبة من ارتفاع الشاشة الفعلي، والباقي بيتوزّع على الكروت.
@@ -2076,6 +2139,33 @@ class V3Home extends StatelessWidget {
               ),
             ),
           ),
+          // ماركو ٢٤/١٢: المساحة اللي تحت شريط التابات (مكان أزرار التنقل
+          // بتاعة الأندرويد: السهم والدايرة والمربع) بقت لون صافي مش صورة —
+          // مفيش صورة ولا فجوة باينة ورا الزراير السفلية. اللون متقاس من
+          // آخر بكسلات الرندر الفعلي (الصورة + التغميق) عشان مايبقاش فيه
+          // خط باين بين الصورة والشريط.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: navInset + _kHomeFooterH,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      _kHomeFooter.withValues(alpha: 0),
+                      _kHomeFooter,
+                      _kHomeFooter,
+                    ],
+                    stops: const [0.0, 0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             top: true,
             bottom: false,
@@ -2090,8 +2180,9 @@ class V3Home extends StatelessWidget {
                   // الكروت قريبة من البار السفلي بس مش لازقة فيه (ماركو
                   // ٢٠/١٢: ٢ على الجهاز طلعت لازقة، فبقت ١٠ — مسافة باينة
                   // ومش بعيدة).
+                  // ماركو ٢٤/١٢: صف الكروت السفلي اترفع حتة صغيرة (١٠ ← ١٦).
                   padding: EdgeInsets.fromLTRB(
-                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 10),
+                      V3.h(18), _kHomeHeaderH + 4, V3.h(18), 16),
                   child: LayoutBuilder(
                     builder: (context, box) => SingleChildScrollView(
                   child: ConstrainedBox(
@@ -2229,116 +2320,83 @@ class V3Home extends StatelessWidget {
                       ),
                     ),
                     // كارت «تابع» بيتعرض بس لما فيه قراءة سابقة فعلية
-                    // (ماركو ٢٠/١٢).
+                    // (ماركو ٢٠/١٢). الكارتين بقوا بنفس مقاس كروت الأقسام
+                    // بالظبط (ماركو ٢٤/١٢): نفس العرض (نص الشاشة زي الأجبية
+                    // والمنجلية) ونفس الارتفاع (44 = نفس الحد الأدنى)، ونفس
+                    // الأيقونة اللبني #20C7E8، والنص أبيض.
                     if (continueTitle.isNotEmpty) ...[
                     const SizedBox(height: _kHomeGap),
                     V3Enter(
                         index: 5,
                         child: Text('تابع الاستماع والقراءة',
-                            style: V3.ui(15, FontWeight.w700, V3.ink)
+                            style: V3.ui(15, FontWeight.w700, Colors.white)
                                 .copyWith(shadows: _kTxtShadow))),
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 6,
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // كارت «تابع» أعرض من كارت «الإحصائيات» (٣ : ٢)
-                            // عشان عنوان آخر قراءة ميتقطعش (ماركو ٢٤/١٢).
-                            Expanded(
-                              flex: 3,
-                              child: HomeGlass(
-                                radius: HomeTokens.rCard,
-                                onTap: onContinue,
-                                padding: const EdgeInsets.all(HomeTokens.s2),
+                      child: Row(children: [
+                        Expanded(
+                          child: HomeGlass(
+                            radius: HomeTokens.rCard,
+                            onTap: onContinue,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                  minHeight: HomeTokens.touch),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: HomeTokens.s1,
+                                    horizontal: HomeTokens.s3),
                                 child: Row(children: [
-                                  // الكارت نفسه هو الزرار، فمفيش زرار تاني جواه
-                                  // (ماركو ٢٣/١٢: «مفيش زرار جوه زرار») — الأيقونة بس.
-                                  SizedBox.square(
-                                    dimension: HomeTokens.touch,
-                                    child: Icon(Icons.play_arrow_rounded,
-                                        size: HomeTokens.sectionIcon,
-                                        color: V3.cyan),
-                                  ),
+                                  Icon(Icons.play_arrow_rounded,
+                                      size: HomeTokens.sectionIcon,
+                                      color: _kHomeIconBlue),
                                   const SizedBox(width: HomeTokens.s2),
+                                  // سطر واحد بس: «تابع آخر قراءة» (ماركو ٢٤/١٢:
+                                  // «سطر واحد… من غير من»، وسطر اسم السفر
+                                  // والإصحاح اتشال خالص).
                                   Expanded(
-                                    child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(continueTitle,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: HomeTokens.text(
-                                                  HomeTokens.titleText,
-                                                  FontWeight.w700)),
-                                          const SizedBox(height: 6),
-                                          ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(3),
-                                            child: LinearProgressIndicator(
-                                              value: continueProgress,
-                                              minHeight: 4,
-                                              backgroundColor: V3.veil(0.18),
-                                              valueColor: AlwaysStoppedAnimation(
-                                                  V3.cyan),
-                                            ),
-                                          ),
-                                          // سطر «الأصحاح ٨ من ٢١» اتشال: بقى جوه
-                                          // العنوان في سطر واحد (ماركو ٢٣/١٢).
-                                        ]),
+                                    child: Text('تابع آخر قراءة',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: HomeTokens.text(
+                                            13, FontWeight.w700)),
                                   ),
                                 ]),
                               ),
                             ),
-                            const SizedBox(width: HomeTokens.s3),
-                            // كارت «الإحصائيات» جنب كارت «تابع» في نفس الصف
-                            // (ماركو ٢٤/١٢). المنجلية والأجبية فضلوا ٣ كروت
-                            // محتوى زي ما هما فوق.
-                            Expanded(
-                              flex: 2,
-                              child: HomeGlass(
-                                radius: HomeTokens.rCard,
-                                onTap: onStats,
-                                padding: const EdgeInsets.all(HomeTokens.s2),
-                                // أيقونة في صف واحد مع الاسم، على اليمين
-                                // (ماركو ٢٤/١٢: زي باقي كروت الهوم)، والخط
-                                // نازل شوية عشان «الإحصائيات» تبان كاملة.
+                          ),
+                        ),
+                        const SizedBox(width: HomeTokens.s3),
+                        // كارت «الإحصائيات»: أيقونة + كلمة واحدة بس.
+                        Expanded(
+                          child: HomeGlass(
+                            radius: HomeTokens.rCard,
+                            onTap: onStats,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                  minHeight: HomeTokens.touch),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: HomeTokens.s1,
+                                    horizontal: HomeTokens.s3),
                                 child: Row(children: [
                                   Icon(Icons.insights_rounded,
-                                      size: 14,
-                                      color: V3.onLight
-                                          ? const Color(0xFF20C7E8)
-                                          : V3.cyan),
-                                  const SizedBox(width: 6),
+                                      size: HomeTokens.sectionIcon,
+                                      color: _kHomeIconBlue),
+                                  const SizedBox(width: HomeTokens.s2),
                                   Expanded(
-                                    child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text('الإحصائيات',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: HomeTokens.text(
-                                                  13, FontWeight.w700)),
-                                          const SizedBox(height: 2),
-                                          Text('السمع والقراءة',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: HomeTokens.text(
-                                                  10.5, FontWeight.w500)),
-                                        ]),
+                                    child: Text('الإحصائيات',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: HomeTokens.text(
+                                            13, FontWeight.w700)),
                                   ),
-                                    ]),
+                                ]),
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ]),
                     ),
                     ],
                   ],

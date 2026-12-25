@@ -110,6 +110,35 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
         ),
       );
 
+  /// شيب اختيار صغير لشكل التظليل (ماركو ٢٥/١٢).
+  Widget _modeChip(String label, bool on, VoidCallback onTap) => Expanded(
+        child: V3Pressable(
+          glass: false,
+          radius: 10,
+          onTap: onTap,
+          builder: (pressed) => Container(
+            height: V3.h(34),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: on
+                  ? V3.cyan.withValues(alpha: 0.18)
+                  : Colors.white.withValues(alpha: 0.05),
+              border: Border.all(
+                color: on ? V3.cyan.withValues(alpha: 0.9) : V3.veil(0.12),
+                width: on ? 1.3 : 1,
+              ),
+            ),
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                // الشيت دايمًا غامق، فالنص أبيض (ماركو ٢٥/١٢).
+                style: V3.ui(11, on ? FontWeight.w700 : FontWeight.w500,
+                    on ? Colors.white : Colors.white70)),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -121,6 +150,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
         AppState.verseColor,
         AppState.bgId,
         AppState.syncHighlight,
+        AppState.syncTrail,
       ]),
       builder: (context, _) {
         final font = AppState.scriptureFont;
@@ -335,6 +365,18 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           AppState.syncHighlight.value > 0 ? 0 : 2),
                     ),
                   ]),
+                  // شكل التظليل (ماركو ٢٥/١٢): «كل ما اتقرأ» أو الكلمة
+                  // الحالية بس — بيظهر بس لما التظليل يكون مفتوح.
+                  if (AppState.syncHighlight.value > 0) ...[
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      _modeChip('كل ما اتقرأ', !AppState.syncTrail.value,
+                          () => AppState.setSyncTrail(true)),
+                      const SizedBox(width: 8),
+                      _modeChip('الكلمة الحالية فقط', AppState.syncTrail.value,
+                          () => AppState.setSyncTrail(false)),
+                    ]),
+                  ],
                   // قسم «الخلفية» اتشال من الشيت بالكامل (ماركو ٢١/١٢):
                   // فيه أيقونة خلفية في الهيدر، فمش محتاجينه هنا.
                   if (widget.bookIndex >= 0) ...[

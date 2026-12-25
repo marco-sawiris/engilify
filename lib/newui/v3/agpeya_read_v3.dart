@@ -24,6 +24,8 @@ import 'v3.dart';
 /// بند لوحده، وبعده الإنجيل، وبعده باقي الأجزاء)، والنص تحت، وزرار «التالي».
 /// الفهرس بيعلّم الجزء اللي واقف فيه، والضغط على أي بند يوديه على طول.
 class V3AgpeyaReadPage extends StatefulWidget {
+  /// للرندرات بس: نسبة تظليل ثابتة (٠..١) عشان رندر التظليل من غير صوت.
+  static double? debugSectionProgress;
   const V3AgpeyaReadPage(
       {super.key,
       required this.entryId,
@@ -130,6 +132,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// نصها. التقدير ممكن يسبق القراءة الحقيقية أو يتأخر عنها، فبنثبّت المؤشر
   /// جوه الجزء المعروض بدل ما التلوين يختفي (ماركو ٢٣/١٢).
   double? get _sectionProgress {
+    // للرندرات بس: نسبة ثابتة من غير تشغيل صوت حقيقي.
+    final dbg = V3AgpeyaReadPage.debugSectionProgress;
+    if (dbg != null) return dbg;
     if (!_audioOn || !_mine || _sections.isEmpty) return null;
     final dur = _p.duration.value.inMilliseconds;
     if (dur <= 0 || _total <= 0) return null;
@@ -848,6 +853,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                                 color: V3.ink,
                                               ),
                                               AppState.syncHighlight.value,
+                                              trail:
+                                                  AppState.syncTrail.value,
                                             ),
                                             textDirection: TextDirection.rtl,
                                             textAlign: TextAlign.start,
