@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'dart:ui' as ui;
 
 /// مستطيل شفاف حوالين الكلمة الحالية، بكيرف بلغة التطبيق (ماركو ٢٥/١٢:
 /// «الحواف تبقى كيرف زي الأبلكيشن بالكامل بس مش كيرف عالي»).
 ///
 /// [TextStyle.background] بيرسم مستطيل حاد مفيش طريقة تدوّره، فالرسم هنا
-/// بـ[CustomPainter]: بنعمل تخطيط مطابق للنص المعروض وناخد صناديق الكلمة
-/// الحالية بالظبط، ونرسم ورا النص rrect بكيرف.
-class V3WordBox extends StatelessWidget {
+/// بـ[CustomPainter] ورا النص.
+///
+/// الحدود (ماركو ٢٥/١٢: «التحديد جاي من بعد الكتابة وواخد تقريبًا التاء
+/// المربوطة»): مبنحسبهاش بتخطيط تاني للنص — التخطيط التاني بيطلع مزحوط
+/// عن النص المرسوم فعلاً، فالمستطيل كان بيتقدّم ناحية الكلمة اللي قبله.
+/// بناخد الحدود من النص المرسوم نفسه: [RenderEditable] بتاع النص بيدينا
+/// مكان المؤشّر (caret) عند أول الكلمة وآخرها، والمستطيل بيقف عليهم
+/// بالظبط — نفس الحدود اللي التطبيق بيستخدمها في التحديد.
+class V3WordBox extends StatefulWidget {
   const V3WordBox({
     super.key,
     required this.span,
@@ -19,7 +26,7 @@ class V3WordBox extends StatelessWidget {
     required this.child,
   });
 
-  /// نفس الـspan اللي بيتعرض (عشان التخطيط يطابق بالظبط).
+  /// نفس الـspan اللي بيتعرض (لحساب مكان الكلمة لو النص لسه مش مرسوم).
   final TextSpan span;
 
   /// النص المعروض (كلمات مفصولة بمسافة واحدة).
@@ -38,28 +45,7 @@ class V3WordBox extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (c, cons) {
-      final range = wordRange(text, word);
-      if (range == null) return child;
-      return Stack(children: [
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _BoxPainter(
-              span: span,
-              start: range.$1,
-              end: range.$2,
-              color: color,
-              radius: radius,
-              fontSize: fontSize,
-              scaler: MediaQuery.textScalerOf(c),
-            ),
-          ),
-        ),
-        child,
-      ]);
-    });
-  }
+  State<V3WordBox> createState() => _V3WordBoxState();
 
   /// بداية ونهاية الكلمة في النص (نفس تقسيم الـspan: split(' '))،
   /// مقصوصة من أي مسافة في الطرفين — المستطيل يبدأ من أول حرف فعلي
@@ -87,6 +73,35 @@ class V3WordBox extends StatelessWidget {
       c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0xA0;
 }
 
+class _V3WordBoxState extends State<V3WordBox> {
+  final GlobalKey _anchor = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (c, cons) {
+      final range = V3WordBox.wordRange(widget.text, widget.word);
+      if (range == null) return widget.child;
+      return Stack(children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _BoxPainter(
+              span: widget.span,
+              start: range.$1,
+              end: range.$2,
+              color: widget.color,
+              radius: widget.radius,
+              fontSize: widget.fontSize,
+              scaler: MediaQuery.textScalerOf(c),
+              anchor: _anchor,
+            ),
+          ),
+        ),
+        KeyedSubtree(key: _anchor, child: widget.child),
+      ]);
+    });
+  }
+}
+
 class _BoxPainter extends CustomPainter {
   _BoxPainter({
     required this.span,
@@ -96,6 +111,7 @@ class _BoxPainter extends CustomPainter {
     required this.radius,
     required this.fontSize,
     required this.scaler,
+    required this.anchor,
   });
 
   final TextSpan span;
@@ -106,8 +122,64 @@ class _BoxPainter extends CustomPainter {
   final double fontSize;
   final TextScaler scaler;
 
+  /// مفتاح النص المرسوم — بنوصل منه لـ[RenderEditable].
+  final GlobalKey anchor;
+
+  /// حدود الكلمة من النص المرسوم نفسه (أو null لو لسه مش متاح).
+  Rect? _realBox() {
+    final ctx = anchor.currentContext;
+    if (ctx == null) return null;
+    final root = ctx.findRenderObject();
+    if (root is! RenderBox) return null;
+    RenderEditable? ed;
+    void find(Element e) {
+      if (ed != null) return;
+      final ro = e.renderObject;
+      if (ro is RenderEditable) {
+        ed = ro;
+        return;
+      }
+      e.visitChildren(find);
+    }
+
+    ctx.visitChildElements(find);
+    final editable = ed;
+    if (editable == null) return null;
+    if (!editable.hasSize) return null;
+    final a = editable.getLocalRectForCaret(TextPosition(offset: start));
+    final b = editable.getLocalRectForCaret(TextPosition(offset: end));
+    // الإحداثيات بتاعة الـeditable؛ بنحوّلها لإحداثيات الستاك (اللي
+    // المستطيل بيترسم فيها).
+    final delta = editable.localToGlobal(Offset.zero) -
+        root.localToGlobal(Offset.zero);
+    final left = (a.left < b.left ? a.left : b.left) + delta.dx;
+    final right = (a.left > b.left ? a.left : b.left) + delta.dx;
+    final top = a.top + delta.dy;
+    final bottom = a.bottom + delta.dy;
+    if (right - left < 0.5) return null;
+    return Rect.fromLTRB(left, top, right, bottom);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.16)
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    // هامش صغير جدًا حوالين حدود الكلمة عشان الحرف ما يتقصّش.
+    const padX = 0.8;
+
+    final real = _realBox();
+    if (real != null) {
+      final base = real.bottom - fontSize * 0.24;
+      final rect = Rect.fromLTRB(real.left - padX, base - fontSize * 0.95,
+          real.right + padX, base + fontSize * 0.55);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
+      return;
+    }
+
+    // احتياطي (النص لسه مش مرسوم): تخطيط مطابق وناخد صندوق الكلمة.
     final tp = TextPainter(
       text: span,
       textDirection: TextDirection.rtl,
@@ -115,22 +187,10 @@ class _BoxPainter extends CustomPainter {
       textScaler: scaler,
       textWidthBasis: TextWidthBasis.parent,
     )..layout(maxWidth: size.width);
-    // BoxWidthStyle.max: الصناديق بتاخد العرض الكامل للحروف (بما فيها
-    // التشكيل والوصلات) — من غيرها التحديد بيقصر عن آخر الكلمة (ماركو ٢٥/١٢).
     final boxes = tp.getBoxesForSelection(
         TextSelection(baseOffset: start, extentOffset: end),
         boxWidthStyle: ui.BoxWidthStyle.tight);
     if (boxes.isEmpty) return;
-    final paint = Paint()
-      ..color = color.withValues(alpha: 0.16)
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-    // الكلمة ممكن ترجع أكتر من صندوق (تشكيل/أجزاء الحروف): بنلمّهم سطر
-    // سطر في صندوق واحد بدل ما نرسم صناديق منفصلة.
-    // العرض: من صناديق الكلمة نفسها (union لكل سطر) — الحدود على أول حرف
-    // وآخر حرف بالظبط. الارتفاع: من خط الأساس بتاع السطر، بارتفاع جسم
-    // الحروف + التشكيل فوق + ذيل الحروف تحت، عشان المستطيل يبقى حاضن
-    // الكلمة مش السطر كله (ماركو ٢٥/١٢: «التحديد بالضبط»).
     final lines = tp.computeLineMetrics();
     double baselineFor(Rect r) {
       final mid = (r.top + r.bottom) / 2;
@@ -145,12 +205,9 @@ class _BoxPainter extends CustomPainter {
     final sorted = [...boxes]..sort((a, b) => a.top.compareTo(b.top));
     var left = sorted.first.left;
     var right = sorted.first.right;
-    var base = baselineFor(Rect.fromLTRB(
-        sorted.first.left, sorted.first.top, sorted.first.right, sorted.first.bottom));
+    var base = baselineFor(Rect.fromLTRB(sorted.first.left, sorted.first.top,
+        sorted.first.right, sorted.first.bottom));
     void flush() {
-      // هامش أفقي صغير جدًا (٪٤ من حجم الخط) عشان الحرف الأول/الأخير
-      // ما يتقصّش، مش أكتر — التحديد يفضل على حدود الكلمة (ماركو ٢٥/١٢).
-      final padX = fontSize * 0.02;
       final rect = Rect.fromLTRB(left - padX, base - fontSize * 0.95,
           right + padX, base + fontSize * 0.55);
       canvas.drawRRect(
@@ -160,7 +217,6 @@ class _BoxPainter extends CustomPainter {
     for (final b in sorted.skip(1)) {
       final bl = baselineFor(Rect.fromLTRB(b.left, b.top, b.right, b.bottom));
       if ((bl - base).abs() < 1) {
-        // نفس السطر: نوسّع الحدود الأفقية بس.
         if (b.left < left) left = b.left;
         if (b.right > right) right = b.right;
       } else {
