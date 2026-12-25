@@ -366,12 +366,13 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                           AppState.syncHighlight.value > 0 ? 0 : 2),
                     ),
                   ]),
-                  // شكل التظليل (ماركو ٢٥/١٢): «كل ما اتقرأ» أو الكلمة
-                  // الحالية بس — بيظهر بس لما التظليل يكون مفتوح.
+                  // طريقة متابعة النص (ماركو ٢٥/١٢): «الكلمات السابقة
+                  // والحالية» أو «الكلمة الحالية فقط» — بيظهر بس لما
+                  // التظليل يكون مفتوح.
                   if (AppState.syncHighlight.value > 0) ...[
                     const SizedBox(height: 8),
                     Row(children: [
-                      _modeChip('كل ما اتقرأ', AppState.syncTrail.value,
+                      _modeChip('الكلمات السابقة والحالية', AppState.syncTrail.value,
                           () => AppState.setSyncTrail(true)),
                       const SizedBox(width: 8),
                       _modeChip('الكلمة الحالية فقط', !AppState.syncTrail.value,
@@ -380,11 +381,11 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                     const SizedBox(height: 8),
                     // شكل التحديد: اختيار المستخدم ومحفوظ (ماركو ٢٥/١٢).
                     Row(children: [
-                      _modeChip('إضاءة ناعمة',
+                      _modeChip('توهج ناعم',
                           AppState.syncStyle.value == 0,
                           () => AppState.setSyncStyle(0)),
                       const SizedBox(width: 8),
-                      _modeChip('مستطيل متحرك',
+                      _modeChip('خلفية متحركة',
                           AppState.syncStyle.value == 1,
                           () => AppState.setSyncStyle(1)),
                     ]),
