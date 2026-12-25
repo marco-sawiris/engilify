@@ -15,7 +15,6 @@ const Map<String, String> kReaderTranslation = <String, String>{
   kReaderIbrahimMarkName: kTransVd,
   // أسماء التراكات المحلية القديمة (مرقس ١ و٢).
   'برسوم القمص إسحق': kTransVd,
-  'د. عادل نصحي': kTransVd,
 };
 
 /// ترجمة القارئ (فان دايك لو مش معروف).

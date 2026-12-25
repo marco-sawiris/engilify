@@ -8,6 +8,8 @@ import '../../motion.dart';
 import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
+import '../../bible.dart';
+import '../../listen_stats.dart';
 import '../../glass_core/glass_core.dart';
 import '../../widgets.dart' show BgBackdrop;
 import 'glass_button.dart'; // المرجع: كل أزرار الملف بتمرّ من GlassButton
@@ -2330,6 +2332,49 @@ class V3Home extends StatelessWidget {
                       ]),
                       ),
                     ),
+                    // شريط «إحصائياتك» (ماركو ٢٥/١٢): شريط زجاجي واحد تحت
+                    // كروت الأقسام التلاتة، فيه ٣ أرقام على سطر واحد، والضغط
+                    // عليه بيفتح شاشة الإحصائيات. مفيش مدخل رابع.
+                    const SizedBox(height: _kHomeGap),
+                    V3Enter(
+                      index: 6,
+                      child: Builder(builder: (context) {
+                        final st = _homeStats();
+                        return HomeGlass(
+                          radius: HomeTokens.rCard,
+                          onTap: onStats,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: HomeTokens.s3,
+                              vertical: HomeTokens.s2),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(children: [
+                                Icon(Icons.insights_rounded,
+                                    size: HomeTokens.sectionIcon,
+                                    color: _kHomeIconBlue),
+                                const SizedBox(width: HomeTokens.s2),
+                                Text('إحصائياتك',
+                                    style: HomeTokens.text(
+                                        HomeTokens.titleText, FontWeight.w700)),
+                                const Spacer(),
+                              ]),
+                              const SizedBox(height: 8),
+                              Row(children: [
+                                _HomeStat('${isolateDigits('${st.$1}')}٪',
+                                    'تقدّمك في الكتاب'),
+                                _homeStatSep(),
+                                _HomeStat(isolateDigits('${st.$2}'),
+                                    'أصحاح مقروء'),
+                                _homeStatSep(),
+                                _HomeStat(isolateDigits('${st.$3}'),
+                                    'يوم متواصل'),
+                              ]),
+                            ],
+                          ),
+                        );
+                      }),
+                    ),
                     // كارت «تابع» بيتعرض بس لما فيه قراءة سابقة فعلية
                     // (ماركو ٢٠/١٢). الكارتين بقوا بنفس مقاس كروت الأقسام
                     // بالظبط (ماركو ٢٤/١٢): نفس العرض (نص الشاشة زي الأجبية
@@ -3050,3 +3095,42 @@ class V3InkRow extends StatelessWidget {
         ),
       );
 }
+
+
+/// أرقام شريط «إحصائياتك» في الرئيسية: (النسبة، الأصحاحات المقروءة، الأيام
+/// المتواصلة) — من نفس مصادر شاشة الإحصائيات.
+(int, int, int) _homeStats() {
+  var read = 0, total = 0;
+  for (var i = 0; i < Bible.books.length; i++) {
+    total += Bible.books[i].chapterCount;
+    read += AppState.readCountInBook(i);
+  }
+  final pct = total == 0 ? 0 : (read * 100 / total).round();
+  return (pct, read, ListenStats.streakDays());
+}
+
+/// خانة رقم + وصف في شريط الإحصائيات.
+class _HomeStat extends StatelessWidget {
+  final String value;
+  final String label;
+  const _HomeStat(this.value, this.label);
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(value,
+              maxLines: 1,
+              style: HomeTokens.text(HomeTokens.titleText, FontWeight.w800)),
+          const SizedBox(height: 2),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HomeTokens.text(10.5, FontWeight.w500).copyWith(
+                  color: V3.onLight ? const Color(0xFF6F7680) : V3.ink3)),
+        ]),
+      );
+}
+
+/// فاصل رفيع بين أرقام شريط الإحصائيات.
+Widget _homeStatSep() => Container(
+    width: 0.8, height: 24, color: V3.veil(0.16));

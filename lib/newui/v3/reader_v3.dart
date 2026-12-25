@@ -475,8 +475,11 @@ class V3Reader extends StatelessWidget {
                         : _CleanBottom(
                             keys: verseKeys,
                             gap: _bottomGap,
-                            // مع خلفية صورة مفيش ستارة بلون الأرضية.
-                            mask: !transparentBg,
+                            // الستارة شغالة في الحالتين: بلون أرضية الصفحة،
+                            // فالحد ما بيبانش لكن النص اللي تحت الحد بيتغطى
+                            // (ماركو ٢٥/١٢).
+                            mask: true,
+                            maskColor: V3.pageSolid,
                             topMask: true,
                             child: _AutoCenterList(
                               controller: controller,
@@ -1291,9 +1294,9 @@ class V3Reader extends StatelessWidget {
       // مساحة أمان فوق أول سطر وتحت آخر سطر (ماركو ٢٣/١٢: «عايز جاب
       // أمان مش كل حاجة لازقة كظه في بعض»).
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: transparentBg
-          ? const BoxDecoration(color: Color(0x08FFFFFF))
-          : null,
+      // مفيش إطار ولا تعبئة حوالين النص (ماركو ٢٥/١٢): الحد اللي كان بيبان
+      // تحت النص اتشال، والنص بيقعد على أرضية القراية نفسها.
+      decoration: null,
       // مفيش عنوان «السفر + الأصحاح» جوه مساحة القراية (ماركو ٢٣/١٢:
       // «شيل يوحنا ٨ اللي فوق») — الاسم والرقم ظاهرين في البار فوق،
       // فالنص بيبدأ على آية ١ على طول.
@@ -1545,8 +1548,15 @@ class _CleanBottom extends StatefulWidget {
 
 class _CleanBottomState extends State<_CleanBottom> {
   final GlobalKey _viewportKey = GlobalKey();
+  /// مفتاح على المساحة الكاملة (من غير قص) — بنقيس منه الارتفاع المتاح،
+  /// مش من مساحة النص، عشان القياس ما يعتمدش على نفسه.
+  final GlobalKey _outerKey = GlobalKey();
   double _maskH = 0;
   double _topMaskH = 0;
+  /// ارتفاع مساحة النص بعد ما نقصّه على عدد صحيح من السطور (ماركو ٢٥/١٢).
+  double _lineH = 0;
+  /// أطول ارتفاع شفناه للمساحة قبل القص — القياس بيتحسب عليه.
+  double _avail = 0;
   bool _queued = false;
 
   @override
@@ -1640,6 +1650,9 @@ class _CleanBottomState extends State<_CleanBottom> {
     final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
     var lastFull = double.negativeInfinity;
     var firstFull = double.infinity;
+    var lh = 0.0;
+    var inkRoom = 0.0;
+    var topRoom = 0.0;
     for (final k in widget.keys.values) {
       final vb = k.currentContext?.findRenderObject();
       if (vb is! RenderBox || !vb.hasSize) continue;
@@ -1654,7 +1667,11 @@ class _CleanBottomState extends State<_CleanBottom> {
       // متداخلة، فحدها بيقطع بين سطر وسطر من غير ما يقطع حرف. علامات
       // التشكيل فوق الحروف بتطلع فوق صندوق سطرها، فالستارة بتبدأ من حد
       // الصندوق وبتغطيها.
-      final lh = ed.preferredLineHeight;
+      lh = ed.preferredLineHeight;
+      // مساحة حبر التشكيل اللي بتطلع فوق/تحت صندوق السطر في أميري.
+      final fs = ed.text?.style?.fontSize ?? 22;
+      inkRoom = fs * 0.42;
+      topRoom = fs * 0.62;
       final lines = ed
           .getBoxesForSelection(
               TextSelection(baseOffset: 0, extentOffset: plain.length))
@@ -1669,14 +1686,35 @@ class _CleanBottomState extends State<_CleanBottom> {
         if (lineTop >= top - 0.5 && lineTop < firstFull) firstFull = lineTop;
       }
     }
-    final h = lastFull.isFinite ? (bottom - lastFull).clamp(0.0, 400.0) : 0.0;
-    final th = widget.topMask && firstFull.isFinite
-        ? (firstFull - top).clamp(0.0, 400.0)
+    // الستارة بتبدأ من حد آخر سطر كامل وبترفع شوية فوقه عشان تشيل حبر
+    // السطر اللي بعده اللي بيطلع فوق صندوقه (ماركو ٢٥/١٢).
+    final h = lastFull.isFinite
+        ? ((bottom - lastFull) + inkRoom).clamp(0.0, 400.0)
         : 0.0;
-    if ((h - _maskH).abs() > 0.5 || (th - _topMaskH).abs() > 0.5) {
+    final th = widget.topMask && firstFull.isFinite
+        ? ((firstFull - top) - topRoom).clamp(0.0, 400.0)
+        : 0.0;
+
+    // مساحة النص تنتهي بعد آخر حبر ظاهر وبعده جاب صغير، والباقي بيروح
+    // في الجاب الآمن فوق المشغل (ماركو ٢٥/١٢).
+    var lineH = 0.0;
+    final natural = bottom - top;
+    if (natural > _avail) _avail = natural;
+    if (firstFull.isFinite && lh > 0 && _avail > 0) {
+      final firstBottom = (firstFull + lh) - top;
+      final n = ((_avail - firstBottom - inkRoom) / lh).floor();
+      if (n >= 0 && firstBottom > 0) {
+        final snapped = firstBottom + n * lh + inkRoom;
+        if (snapped > 0 && snapped <= _avail + 0.5) lineH = snapped;
+      }
+    }
+    if ((h - _maskH).abs() > 0.5 ||
+        (th - _topMaskH).abs() > 0.5 ||
+        (lineH - _lineH).abs() > 0.5) {
       setState(() {
         _maskH = h;
         _topMaskH = th;
+        _lineH = lineH;
       });
     }
   }
@@ -1684,6 +1722,11 @@ class _CleanBottomState extends State<_CleanBottom> {
   @override
   Widget build(BuildContext context) {
     return Stack(children: [
+      // قياس الارتفاع المتاح من المساحة الكاملة، مش من مساحة النص
+      // (ماركو ٢٥/١٢).
+      Positioned.fill(
+        child: IgnorePointer(child: KeyedSubtree(key: _outerKey, child: const SizedBox.expand())),
+      ),
       Positioned.fill(
         child: Padding(
           padding: EdgeInsets.only(
@@ -1698,7 +1741,15 @@ class _CleanBottomState extends State<_CleanBottom> {
               }
               return false;
             },
-            child: KeyedSubtree(key: _viewportKey, child: widget.child),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: KeyedSubtree(
+                key: _viewportKey,
+                child: _lineH > 0
+                    ? SizedBox(height: _lineH, child: widget.child)
+                    : widget.child,
+              ),
+            ),
           ),
         ),
       ),

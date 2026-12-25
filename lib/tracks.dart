@@ -100,7 +100,7 @@ class Track {
 }
 
 const String kReaderBarsoumName = 'برسوم ق. إسحق';
-const String kReaderNosshyName = 'د.عادل نصحي';
+const String kReaderNosshyName = 'د. عادل نصحي';
 const String kReaderDramaName = 'صوت درامي';
 /// إنجيل مرقس باللحن — المعلم إبراهيم عياد (٢٤/١٢).
 const String kReaderIbrahimMarkName = 'المعلم إبراهيم عياد';
