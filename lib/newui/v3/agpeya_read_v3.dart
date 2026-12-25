@@ -19,6 +19,7 @@ import 'kyrie_v3.dart';
 import 'options_sheet_v3.dart';
 import 'player_bar_v3.dart';
 import 'v3.dart';
+import 'word_box.dart';
 
 /// قراءة ساعة من الأجبية في الشكل الجديد: فهرس أجزاء الساعة فوق (كل مزمور
 /// بند لوحده، وبعده الإنجيل، وبعده باقي الأجزاء)، والنص تحت، وزرار «التالي».
@@ -211,6 +212,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     // أول ما التشغيل يبدأ المشغل بيرجع يظهر لو كان مطوي (ماركو ٢٣/١٢).
     _p.playing.addListener(_expandOnPlay);
     _p.finished.addListener(_onFinished);
+    // شكل التحديد من الإعدادات: أي تغيير يعيد بناء النص فورًا.
+    AppState.syncStyle.addListener(_onPlayer);
     _load();
   }
 
@@ -836,10 +839,13 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                           ),
                                           // نص قابل للتحديد والنسخ
                                           // (ماركو ٢١/١٢).
-                                          child: SelectableText.rich(
-                                            syncWordSpan(
-                                              tidyPunct(cur.paragraphs[pi]),
-                                              _paraProgress(pi),
+                                          child: Builder(builder: (ctx) {
+                                            final ptext =
+                                                tidyPunct(cur.paragraphs[pi]);
+                                            final prog = _paraProgress(pi);
+                                            final span = syncWordSpan(
+                                              ptext,
+                                              prog,
                                               TextStyle(
                                                 fontFamily:
                                                     AppState.verseFontFamily,
@@ -855,10 +861,33 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                               AppState.syncHighlight.value,
                                               trail:
                                                   AppState.syncTrail.value,
-                                            ),
-                                            textDirection: TextDirection.rtl,
-                                            textAlign: TextAlign.start,
-                                          ),
+                                            );
+                                            final st = SelectableText.rich(
+                                              span,
+                                              textDirection:
+                                                  TextDirection.rtl,
+                                              textAlign: TextAlign.start,
+                                            );
+                                            // مستطيل الكلمة الحالية (ماركو
+                                            // ٢٥/١٢) — اختياري من الإعدادات.
+                                            final w = syncWordIndex(ptext, prog,
+                                                AppState.syncHighlight.value);
+                                            final tint =
+                                                AppState.syncColor.value;
+                                            if (AppState.syncStyle.value != 1 ||
+                                                w == null ||
+                                                tint == null) {
+                                              return st;
+                                            }
+                                            return V3WordBox(
+                                              span: span,
+                                              text: ptext,
+                                              word: w,
+                                              color: Color(tint),
+                                              radius: kWordBoxRadius,
+                                              child: st,
+                                            );
+                                          }),
                                         ),
                                       ),
                                     ),

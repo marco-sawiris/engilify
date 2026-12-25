@@ -151,6 +151,7 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
         AppState.bgId,
         AppState.syncHighlight,
         AppState.syncTrail,
+        AppState.syncStyle,
       ]),
       builder: (context, _) {
         final font = AppState.scriptureFont;
@@ -375,6 +376,17 @@ class _V3OptionsSheetState extends State<V3OptionsSheet> {
                       const SizedBox(width: 8),
                       _modeChip('الكلمة الحالية فقط', !AppState.syncTrail.value,
                           () => AppState.setSyncTrail(false)),
+                    ]),
+                    const SizedBox(height: 8),
+                    // شكل التحديد: اختيار المستخدم ومحفوظ (ماركو ٢٥/١٢).
+                    Row(children: [
+                      _modeChip('إضاءة ناعمة',
+                          AppState.syncStyle.value == 0,
+                          () => AppState.setSyncStyle(0)),
+                      const SizedBox(width: 8),
+                      _modeChip('مستطيل متحرك',
+                          AppState.syncStyle.value == 1,
+                          () => AppState.setSyncStyle(1)),
                     ]),
                   ],
                   // قسم «الخلفية» اتشال من الشيت بالكامل (ماركو ٢١/١٢):

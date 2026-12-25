@@ -291,27 +291,16 @@ TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
   return TextSpan(style: style, children: spans);
 }
 
-/// شكل تلوين الكلمة الحالية — للرندرات بس لحد ما ماركو يختار (٢٥/١٢):
-/// 0 = إضاءة ناعمة (وهج)، 1 = خلفية شفافة متحركة، 2 = تحديد هادئ (إطار رفيع).
-int kDebugHighlightStyle = 0;
+/// كيرف مستطيل الكلمة الحالية — ٦ هو الافتراضي المقترح (ماركو ٢٥/١٢).
+/// (الإطار «التحديد الهادئ» اتشال بقرار ماركو: «مستطيل بس كده ما لوش لازمه».)
+double kWordBoxRadius = 6;
 
 TextStyle _syncOnStyle(TextStyle style, Color c) {
-  switch (kDebugHighlightStyle) {
+  switch (AppState.syncStyle.value) {
+    // المستطيل: التلوين بس — الشكل بيتـرسم في V3WordBox عشان يبقى بكيرف
+    // (ماركو ٢٥/١٢).
     case 1:
-      return style.copyWith(
-        color: c,
-        fontWeight: FontWeight.w700,
-        background: Paint()..color = c.withValues(alpha: 0.16),
-      );
-    case 2:
-      return style.copyWith(
-        color: c,
-        fontWeight: FontWeight.w700,
-        background: Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = c.withValues(alpha: 0.90),
-      );
+      return style.copyWith(color: c, fontWeight: FontWeight.w700);
     default:
       return style.copyWith(
         color: c,
@@ -322,6 +311,17 @@ TextStyle _syncOnStyle(TextStyle style, Color c) {
         ],
       );
   }
+}
+
+/// فهرس الكلمة الحالية من نسبة التقدّم — نفس حساب [syncWordSpan] بالظبط،
+/// عشان مستطيل الكلمة يقعد على نفس الكلمة.
+int? syncWordIndex(String text, double? progress, int mode) {
+  if (progress == null || mode <= 0) return null;
+  final words = text.split(' ');
+  if (words.length < 2) return null;
+  return (progress.clamp(0.0, 1.0) * words.length)
+      .floor()
+      .clamp(0, words.length - 1);
 }
 
 /// تلوين الكلمة اللي بتتقرأ لوحدها في الأجبية (ماركو ٢٣/١٢: «تحديد كلمة
@@ -337,9 +337,7 @@ TextSpan syncWordSpan(String text, double? progress, TextStyle style, int mode,
   final words = text.split(' ');
   if (words.length < 2) return TextSpan(text: text, style: style);
   final c = Color(tint);
-  final at = (progress.clamp(0.0, 1.0) * words.length)
-      .floor()
-      .clamp(0, words.length - 1);
+  final at = syncWordIndex(text, progress, mode)!;
   final onStyle = _syncOnStyle(style, c);
   // «كل ما اتقرأ»: اللي عدّى بلون أهدى من غير وهج (ماركو ٢٥/١٢).
   final doneStyle = style.copyWith(
@@ -1914,6 +1912,8 @@ Color get _kHomeFooter =>
 /// ارتفاع الشريط اللوني اللي تحت البار السفلي، فوق مساحة شريط التنقل.
 const double _kHomeFooterH = 24;
 
+/// كيرف المستطيل/الإطار حوالين الكلمة الحالية — للرندرات بس لحد ما
+/// ماركو يختار (٢٥/١٢).
 /// للرندرات بس: إخفاء الشريط اللوني تحت البار السفلي عشان نشوف الصورة
 /// لحد آخر بكسل (ماركو ٢٥/١٢).
 bool kDebugNoHomeFooter = false;

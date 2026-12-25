@@ -213,6 +213,15 @@ class AppState {
   /// الافتراضي «كل ما اتقرأ»، وبيطبق على البايبل والأجبية.
   static final syncTrail = ValueNotifier<bool>(true);
 
+  /// شكل تحديد الكلمة الحالية: 0 = إضاءة ناعمة (وهج)، 1 = مستطيل شفاف
+  /// متحرك بكيرف. اختيار المستخدم ومحفوظ (ماركو ٢٥/١٢).
+  static final syncStyle = ValueNotifier<int>(0);
+
+  static void setSyncStyle(int v) {
+    syncStyle.value = v;
+    prefs.setInt('sync_style', v);
+  }
+
   /// لون الآية اللي بتتقرأ دلوقتي (التظليل مع الصوت) — اختيار مستقل عن
   /// لون النص، والافتراضي لبني. null = بدون تظليل (ماركو ٢٢/١٢).
   static final ValueNotifier<int?> syncColor = ValueNotifier<int?>(0xFF20C7E8);
@@ -432,6 +441,7 @@ class AppState {
     ambient8d.value = prefs.getBool('ambient8d') ?? false;
     syncHighlight.value = prefs.getInt('sync_hl') ?? 2;
   syncTrail.value = prefs.getBool('sync_trail') ?? true;
+    syncStyle.value = prefs.getInt('sync_style') ?? 0;
     final sc = prefs.getInt('sync_color');
     syncColor.value = sc == null ? 0xFF20C7E8 : (sc == -1 ? null : sc);
     ambientSecond.value = prefs.getString('ambient2') ?? 'none';
