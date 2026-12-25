@@ -5,6 +5,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <!-- من أندرويد ١٣ الإشعار مايظهرش من غير الإذن ده، وبيه تختفي أزرار التحكم -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- التحديث الداخلي: تنزيل الـAPK وفتح مثبّت أندرويد عليه (ماركو ٢٥/١٢) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- عشان التطبيق يقدر يشوف مثبّت الباكدجات على أندرويد ١١+ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="application/vnd.android.package-archive"/>
+        </intent>
+    </queries>
     <application
         android:label="Engilify"
         android:name="${applicationName}"
@@ -31,6 +40,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- التحديث الداخلي: مشاركة ملف الـAPK اللي نزّلناه في الكاش مع المثبّت -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"/>
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

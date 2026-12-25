@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../about_content.dart';
 import '../../app_state.dart';
 import '../sheets.dart' show kNxFontBase;
+import '../../update_check.dart';
 import 'reader_tools_v3.dart';
 import 'v3.dart';
 
@@ -831,6 +832,8 @@ class V3About extends StatelessWidget {
                           style: V3.ui(10.5, FontWeight.w500, V3.ink3, h: 1.7)),
                     ]),
                   ),
+                  const SizedBox(height: 12),
+                  const _UpdateCard(),
                 ]),
               ),
             ),
@@ -838,6 +841,172 @@ class V3About extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+
+/// كارت التحديث الداخلي في «عن التطبيق» (ماركو ٢٥/١٢): بيقرأ ملف التغذية
+/// الغير معلن، يقارن بالنسخة المثبّتة على الجهاز، وينزّل الـAPK ويفتح مثبّت
+/// أندرويد. مفيش تحديث إجباري، ومفيش أي حاجة بتتنشر من هنا.
+/// للرندرات: تثبيت حالة «فيه تحديث» في كارت التحديث قبل الرسم.
+void debugUpdateCardFeed(UpdateInfo? f) => _UpdateCard.debugFeed = f;
+
+class _UpdateCard extends StatefulWidget {
+  const _UpdateCard();
+
+  /// للرندرات بس: حالة «فيه تحديث» جاهزة عشان ماركو يشوف شكلها من غير نت.
+  static UpdateInfo? debugFeed;
+
+  @override
+  State<_UpdateCard> createState() => _UpdateCardState();
+}
+
+class _UpdateCardState extends State<_UpdateCard> {
+  InstalledApp? _cur;
+  UpdateInfo? _feed;
+  bool _checking = false;
+  bool _downloading = false;
+  double? _progress;
+  bool _hasUpdate = false;
+  String _status = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final d = _UpdateCard.debugFeed;
+    if (d != null) {
+      _feed = d;
+      _hasUpdate = true;
+      _status = 'فيه تحديث جديد ${isolateDigits(d.version)}';
+    }
+    installedApp().then((a) {
+      if (mounted) setState(() => _cur = a);
+    });
+  }
+
+  Future<void> _check() async {
+    if (_checking || _downloading) return;
+    setState(() {
+      _checking = true;
+      _hasUpdate = false;
+      _feed = null;
+      _status = 'بيدوّر على تحديث…';
+    });
+    final cur = _cur ?? await installedApp();
+    final feed = await fetchUpdateInfo();
+    if (!mounted) return;
+    if (feed == null) {
+      setState(() {
+        _checking = false;
+        _cur = cur;
+        _status = 'معرفناش نقرا التحديث. اتأكد من النت وجرّب تاني.';
+      });
+      return;
+    }
+    final newer = isNewer(feed, cur);
+    setState(() {
+      _checking = false;
+      _cur = cur;
+      _feed = newer ? feed : null;
+      _hasUpdate = newer;
+      _status = newer
+          ? 'فيه تحديث جديد ${isolateDigits(feed.version)}'
+          : 'إنت على آخر إصدار';
+    });
+  }
+
+  Future<void> _download() async {
+    final feed = _feed;
+    if (feed == null || _downloading) return;
+    setState(() {
+      _downloading = true;
+      _progress = null;
+      _status = 'بننزّل التحديث…';
+    });
+    final f = await downloadApk(feed.url, (p) {
+      if (!mounted) return;
+      setState(() {
+        _progress = p;
+        if (p != null) {
+          _status =
+              'بننزّل التحديث… ${isolateDigits('${(p * 100).round()}')}٪';
+        }
+      });
+    });
+    if (!mounted) return;
+    if (f == null) {
+      setState(() {
+        _downloading = false;
+        _status = 'التنزيل فشل. جرّب تاني.';
+      });
+      return;
+    }
+    final r = await installApk(f);
+    if (!mounted) return;
+    setState(() {
+      _downloading = false;
+      _status = switch (r) {
+        'started' => 'فتحنا المثبّت. كمّل التثبيت من الشاشة اللي طلعت.',
+        'permission' =>
+          'اسمح للتطبيق إنه يثبّت تطبيقات، وبعدها دوس «نزّل وثبّت» تاني.',
+        'missing' => 'الملف مش موجود. نزّله تاني.',
+        _ => 'معرفناش نفتح المثبّت.',
+      };
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cur = _cur;
+    final busy = _checking || _downloading;
+    return V3GlassBox(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: V3.card(radius: 18),
+      child:
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+              child: Text('تحديث التطبيق',
+                  style: V3.ui(12.5, FontWeight.w700, V3.ink))),
+          if (cur != null && cur.version.isNotEmpty)
+            Text(isolateDigits('المثبّت ${cur.label}'),
+                style: V3.ui(10.5, FontWeight.w600, V3.ink3)),
+        ]),
+        if (_feed != null && _feed!.notes.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(_feed!.notes,
+              textAlign: TextAlign.center,
+              style: V3.ui(10.5, FontWeight.w500, V3.ink2, h: 1.7)),
+        ],
+        if (_status.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(_status,
+              textAlign: TextAlign.center,
+              style: V3.ui(10.5, FontWeight.w600,
+                  _hasUpdate ? V3.cyan : V3.ink2, h: 1.6)),
+        ],
+        if (_downloading) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: _progress,
+              minHeight: 4,
+              backgroundColor: V3.veil(0.10),
+              valueColor: AlwaysStoppedAnimation<Color>(V3.cyan),
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        V3ClaudeButton(
+          _hasUpdate ? 'نزّل وثبّت' : 'افحص التحديث',
+          glass: true,
+          on: _hasUpdate,
+          onTap: busy ? null : (_hasUpdate ? _download : _check),
+        ),
+      ]),
     );
   }
 }
