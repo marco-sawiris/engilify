@@ -885,6 +885,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                               word: w,
                                               color: Color(tint),
                                               radius: kWordBoxRadius,
+                                              fontSize: (21 *
+                                                      AppState.fontScale.value)
+                                                  .clamp(13.0, 34.0),
                                               child: st,
                                             );
                                           }),

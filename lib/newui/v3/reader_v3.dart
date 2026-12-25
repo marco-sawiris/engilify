@@ -1029,12 +1029,14 @@ class V3Reader extends StatelessWidget {
     final tint = AppState.syncColor.value;
     if (tint == null) return text;
     final plain = tidyPunct(verses[v - 1]).split(' ').join(' ');
+    final base = (verseStyle ?? V3.scripture).copyWith(height: 1.95);
     return V3WordBox(
       span: _verseSpan(v),
       text: plain,
       word: w,
       color: Color(tint),
       radius: kWordBoxRadius,
+      fontSize: base.fontSize ?? 21,
       child: text,
     );
   }

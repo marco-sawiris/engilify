@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 
 /// مستطيل شفاف حوالين الكلمة الحالية، بكيرف بلغة التطبيق (ماركو ٢٥/١٢:
 /// «الحواف تبقى كيرف زي الأبلكيشن بالكامل بس مش كيرف عالي»).
@@ -14,6 +15,7 @@ class V3WordBox extends StatelessWidget {
     required this.word,
     required this.color,
     required this.radius,
+    required this.fontSize,
     required this.child,
   });
 
@@ -28,6 +30,10 @@ class V3WordBox extends StatelessWidget {
 
   final Color color;
   final double radius;
+
+  /// حجم خط النص — بيتحدد بيه ارتفاع المستطيل حوالين جسم الكلمة
+  /// (التشكيل فوق والذيل تحت).
+  final double fontSize;
 
   final Widget child;
 
@@ -45,6 +51,7 @@ class V3WordBox extends StatelessWidget {
               end: range.$2,
               color: color,
               radius: radius,
+              fontSize: fontSize,
               scaler: MediaQuery.textScalerOf(c),
             ),
           ),
@@ -73,6 +80,7 @@ class _BoxPainter extends CustomPainter {
     required this.end,
     required this.color,
     required this.radius,
+    required this.fontSize,
     required this.scaler,
   });
 
@@ -81,6 +89,7 @@ class _BoxPainter extends CustomPainter {
   final int end;
   final Color color;
   final double radius;
+  final double fontSize;
   final TextScaler scaler;
 
   @override
@@ -92,18 +101,59 @@ class _BoxPainter extends CustomPainter {
       textScaler: scaler,
       textWidthBasis: TextWidthBasis.parent,
     )..layout(maxWidth: size.width);
+    // BoxWidthStyle.max: الصناديق بتاخد العرض الكامل للحروف (بما فيها
+    // التشكيل والوصلات) — من غيرها التحديد بيقصر عن آخر الكلمة (ماركو ٢٥/١٢).
     final boxes = tp.getBoxesForSelection(
-        TextSelection(baseOffset: start, extentOffset: end));
+        TextSelection(baseOffset: start, extentOffset: end),
+        boxWidthStyle: ui.BoxWidthStyle.max);
     if (boxes.isEmpty) return;
     final paint = Paint()
       ..color = color.withValues(alpha: 0.16)
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
-    for (final b in boxes) {
-      final r = Rect.fromLTRB(b.left, b.top, b.right, b.bottom).inflate(2.0);
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(r, Radius.circular(radius)), paint);
+    // الكلمة ممكن ترجع أكتر من صندوق (تشكيل/أجزاء الحروف): بنلمّهم سطر
+    // سطر في صندوق واحد بدل ما نرسم صناديق منفصلة.
+    // العرض: من صناديق الكلمة نفسها (union لكل سطر) — الحدود على أول حرف
+    // وآخر حرف بالظبط. الارتفاع: من خط الأساس بتاع السطر، بارتفاع جسم
+    // الحروف + التشكيل فوق + ذيل الحروف تحت، عشان المستطيل يبقى حاضن
+    // الكلمة مش السطر كله (ماركو ٢٥/١٢: «التحديد بالضبط»).
+    final lines = tp.computeLineMetrics();
+    double baselineFor(Rect r) {
+      final mid = (r.top + r.bottom) / 2;
+      for (final l in lines) {
+        if (mid >= l.baseline - l.ascent && mid <= l.baseline + l.descent) {
+          return l.baseline;
+        }
+      }
+      return r.center.dy + fontSize * 0.35;
     }
+
+    final sorted = [...boxes]..sort((a, b) => a.top.compareTo(b.top));
+    var left = sorted.first.left;
+    var right = sorted.first.right;
+    var base = baselineFor(Rect.fromLTRB(
+        sorted.first.left, sorted.first.top, sorted.first.right, sorted.first.bottom));
+    void flush() {
+      final rect = Rect.fromLTRB(
+          left, base - fontSize * 0.98, right, base + fontSize * 0.52);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
+    }
+
+    for (final b in sorted.skip(1)) {
+      final bl = baselineFor(Rect.fromLTRB(b.left, b.top, b.right, b.bottom));
+      if ((bl - base).abs() < 1) {
+        // نفس السطر: نوسّع الحدود الأفقية بس.
+        if (b.left < left) left = b.left;
+        if (b.right > right) right = b.right;
+      } else {
+        flush();
+        left = b.left;
+        right = b.right;
+        base = bl;
+      }
+    }
+    flush();
   }
 
   @override
