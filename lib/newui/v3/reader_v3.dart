@@ -14,6 +14,13 @@ import '../../book_names.dart' show headerBookName;
 import 'v3.dart';
 import 'word_box.dart';
 
+/// للرندرات بس: يطبع قياسات القص.
+bool debugClipLog = false;
+
+/// للرندرات التشخيصية بس: يلوّن الستارة أحمر عشان يبان مداها.
+bool debugMaskRed = false;
+
+
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
 /// نص كتابي بخط نسخي مع أرقام آيات، وشريط أدوات سفلي + ميني بلير.
 class V3Reader extends StatelessWidget {
@@ -485,7 +492,9 @@ class V3Reader extends StatelessWidget {
                             // فالحد ما بيبانش لكن النص اللي تحت الحد بيتغطى
                             // (ماركو ٢٥/١٢).
                             mask: true,
-                            maskColor: V3.pageSolid,
+                            maskColor: debugMaskRed
+                                ? const Color(0xFFFF0000)
+                                : V3.pageSolid,
                             topMask: true,
                             child: _AutoCenterList(
                               controller: controller,
@@ -1470,6 +1479,9 @@ class _CleanBottomState extends State<_CleanBottom> {
   /// مش من مساحة النص، عشان القياس ما يعتمدش على نفسه.
   final GlobalKey _outerKey = GlobalKey();
   double _maskH = 0;
+  /// مسافة الستارة من تحت الصندوق (بتتحسب من قياس البوكس نفسه،
+  /// عشان طرفها السفلي يقع عند حد مساحة القراية بالظبط) — ماركو ٢٥/١٢.
+  double _maskBottom = 0;
   double _topMaskH = 0;
   /// ارتفاع مساحة النص بعد ما نقصّه على عدد صحيح من السطور (ماركو ٢٥/١٢).
   double _lineH = 0;
@@ -1604,11 +1616,24 @@ class _CleanBottomState extends State<_CleanBottom> {
         if (lineTop >= top - 0.5 && lineTop < firstFull) firstFull = lineTop;
       }
     }
-    // الستارة بتبدأ من حد آخر سطر كامل وبترفع شوية فوقه عشان تشيل حبر
-    // السطر اللي بعده اللي بيطلع فوق صندوقه (ماركو ٢٥/١٢).
+    // الستارة بتبدأ ٤ بكسل فوق حد آخر سطر كامل: دي المسافة الفاضية
+    // بين آخر حبر في السطر وبين أول حبر في السطر اللي بعده (مقيسة:
+    // الحبر بيخلص ٤.٧ فوق الحد ويبدأ ١.٧ تحته)، فالتدرّج بيلاقي مكانه
+    // من غير ما ياكل حبر السطر الأخير ولا يسيب حبر اللي بعده باين،
+    // وبتتمد لتحت لحد ٤ بكسل بعد حد مساحة القراية (ماركو ٢٥/١٢).
+    final maskBottomEdge = bottom + 4;
+    final maskTopEdge = lastFull - 4;
     final h = lastFull.isFinite
-        ? ((bottom - lastFull) + inkRoom).clamp(0.0, 400.0)
+        ? (maskBottomEdge - maskTopEdge).clamp(0.0, 400.0)
         : 0.0;
+    // موضعها من تحت صندوق الستارة نفسها (مش من مساحة النص)، عشان
+    // الطرف السفلي يقع عند maskBottomEdge بالظبط.
+    final outer = _outerKey.currentContext?.findRenderObject();
+    final outerBottom =
+        outer is RenderBox && outer.hasSize
+            ? outer.localToGlobal(Offset(0, outer.size.height)).dy
+            : maskBottomEdge;
+    final mb = (outerBottom - maskBottomEdge).clamp(0.0, 400.0);
     final th = widget.topMask && firstFull.isFinite
         ? ((firstFull - top) - topRoom).clamp(0.0, 400.0)
         : 0.0;
@@ -1626,11 +1651,18 @@ class _CleanBottomState extends State<_CleanBottom> {
         if (snapped > 0 && snapped <= _avail + 0.5) lineH = snapped;
       }
     }
+    if (debugClipLog) {
+      // ignore: avoid_print
+      print('CLIP top=$top bottom=$bottom lastFull=$lastFull firstFull=$firstFull '
+          'lh=$lh avail=$_avail lineH=$lineH h=$h th=$th mb=$mb');
+    }
     if ((h - _maskH).abs() > 0.5 ||
+        (mb - _maskBottom).abs() > 0.5 ||
         (th - _topMaskH).abs() > 0.5 ||
         (lineH - _lineH).abs() > 0.5) {
       setState(() {
         _maskH = h;
+        _maskBottom = mb;
         _topMaskH = th;
         _lineH = lineH;
       });
@@ -1683,11 +1715,44 @@ class _CleanBottomState extends State<_CleanBottom> {
         Positioned(
           left: 0,
           right: 0,
-          // ٤ تحت حد مساحة القراية كمان: طرف السطر اللي بيتقص عند الحد
-          // نفسه مايبانش كخط رفيع (ماركو ٢٣/١٢).
-          bottom: widget.gap - 4,
-          height: _maskH + 4,
-          child: IgnorePointer(child: ColoredBox(color: widget.maskColor)),
+          bottom: _maskBottom,
+          height: _maskH,
+          child: IgnorePointer(
+            child: debugMaskRed
+                // رندر تشخيصي بس: الستارة بلون صريح عشان يبان مداها.
+                ? const ColoredBox(color: Color(0xFFFF0000))
+                : Stack(children: [
+                    // الجزء المعتم: من تحت شريط التدرّج لحد الحد السفلي.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 6,
+                      bottom: 0,
+                      child: ColoredBox(color: widget.maskColor),
+                    ),
+                    // ٦ بكسل تدرّج فوقه عشان الحد مايبانش كخط حاد
+                    // (ماركو ٢٥/١٢) — ١٤ كان بيسمح لحبر السطر اللي بعده
+                    // يبان باهت من فوق.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      height: 6,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              widget.maskColor.withValues(alpha: 0),
+                              widget.maskColor,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+          ),
         ),
     ]);
   }
