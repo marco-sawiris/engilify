@@ -55,7 +55,11 @@ void main() {
   final prefs = {'bg_v3': 'c-white', 'bible_voice': 'د.عادل نصحي', 'sync_style': 1};
   // كلمة فيها تشكيل وبتنزل تحت السطر: «أَمْسَكَتْ» (أول كلمة في الآية ٣)
   // و«في» (الكلمة السابعة).
-  for (final w in [(16000, 'amskat'), (16700, 'fi')]) {
+  for (final w in [
+    (16000, 'amskat'),
+    (14000, 'fariseen'),
+    (16700, 'fi')
+  ]) {
     testWidgets('box-${w.$2}', (t) async {
       V3ReaderPage.debugTimings = WordTimings.fromJson(raw);
       V3ReaderPage.debugPlayMs = w.$1;
