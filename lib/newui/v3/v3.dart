@@ -1583,8 +1583,8 @@ class V3Nav extends StatelessWidget {
       // المشغل الصغير فوق شريط التنقل: بيبان لوحده لما يكون فيه صوت شغال.
       if (showMini) V3MiniPlayer(home: home),
       Padding(
-      // ماركو ٢٤/١٢: البار السفلي اترفع حتة صغيرة (٤ ← ١٢) — والشريط
-      // اللوني اللي تحته (insets.bottom + _kHomeFooterH) بيغطي المسافة.
+      // ماركو ٢٤/١٢: البار السفلي اترفع حتة صغيرة (٤ ← ١٢). مفيش شريط
+      // لوني تحته — الخلفية بتمتد لآخر بكسل (ماركو ٢٥/١٢).
       padding: EdgeInsets.only(bottom: navInset + 12),
       child: Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
@@ -1903,21 +1903,6 @@ class V3HomeGlass extends StatelessWidget {
       );
 }
 
-/// لون المساحة اللي تحت شريط التابات في الرئيسية — لون صافي مش صورة
-/// (ماركو ٢٤/١٢: «مفيش صورة أو فجوة باينة ورا الزراير السفلية»).
-/// القيم متقاسة من آخر بكسلات الرندر: الفاتح (٧٨،٨٣،٨٩) والغامق (٧،١٨،٣٢).
-Color get _kHomeFooter =>
-    V3.onLight ? const Color(0xFF4E5359) : const Color(0xFF071220);
-
-/// ارتفاع الشريط اللوني اللي تحت البار السفلي، فوق مساحة شريط التنقل.
-const double _kHomeFooterH = 24;
-
-/// كيرف المستطيل/الإطار حوالين الكلمة الحالية — للرندرات بس لحد ما
-/// ماركو يختار (٢٥/١٢).
-/// للرندرات بس: إخفاء الشريط اللوني تحت البار السفلي عشان نشوف الصورة
-/// لحد آخر بكسل (ماركو ٢٥/١٢).
-bool kDebugNoHomeFooter = false;
-
 /// تدرّج التغميق اللي ماركو بعته (٢٠/١٢) — بيتضرب على صورة الرئيسية بس
 /// بـBlendMode.multiply: غامق (٢٤٫٣٤٫٤٤) فوق، أبيض بين ٢٥٪ و٣٥٪ من الطول،
 /// وغامق (٩٫١٩٫٢٩) تحت. القيم متقاسة من صورته كل ٥٪ عشان النتيجة تطابقها.
@@ -2167,29 +2152,8 @@ class V3Home extends StatelessWidget {
           // مفيش صورة ولا فجوة باينة ورا الزراير السفلية. اللون متقاس من
           // آخر بكسلات الرندر الفعلي (الصورة + التغميق) عشان مايبقاش فيه
           // خط باين بين الصورة والشريط.
-          if (!kDebugNoHomeFooter)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: navInset + _kHomeFooterH,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      _kHomeFooter.withValues(alpha: 0),
-                      _kHomeFooter,
-                      _kHomeFooter,
-                    ],
-                    stops: const [0.0, 0.55, 1.0],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // ماركو ٢٥/١٢: مفيش أي شريط لوني بيتـرسم تحت البار السفلي —
+          // الصورة بتمتد لآخر بكسل، وشريط التنقل شفاف فوقها.
           SafeArea(
             top: true,
             bottom: false,
