@@ -169,17 +169,9 @@ class _BoxPainter extends CustomPainter {
     // هامش صغير جدًا حوالين حدود الكلمة عشان الحرف ما يتقصّش.
     const padX = 0.8;
 
-    final real = _realBox();
-    if (real != null) {
-      final base = real.bottom - fontSize * 0.24;
-      final rect = Rect.fromLTRB(real.left - padX, base - fontSize * 0.95,
-          real.right + padX, base + fontSize * 0.55);
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
-      return;
-    }
-
-    // احتياطي (النص لسه مش مرسوم): تخطيط مطابق وناخد صندوق الكلمة.
+    // خط الأساس: من مقاييس السطر (نفس الستايل والارتفاع) مربوط بأعلى
+    // الصندوق الحقيقي — عشان المستطيل يتوسّط الكلمة رأسيًا من أول التشكيل
+    // لآخر نازل تحت الحروف (ماركو ٢٥/١٢: «المربع يكون في النص»).
     final tp = TextPainter(
       text: span,
       textDirection: TextDirection.rtl,
@@ -187,11 +179,32 @@ class _BoxPainter extends CustomPainter {
       textScaler: scaler,
       textWidthBasis: TextWidthBasis.parent,
     )..layout(maxWidth: size.width);
+    final lines = tp.computeLineMetrics();
+
+    final real = _realBox();
+    if (real != null) {
+      final mid = real.top + 1;
+      double? base;
+      for (final l in lines) {
+        final top = l.baseline - l.ascent;
+        if (mid >= top - 1 && mid <= l.baseline + l.descent + 1) {
+          base = real.top + l.ascent;
+          break;
+        }
+      }
+      base ??= real.top + fontSize * 0.9;
+      final rect = Rect.fromLTRB(real.left - padX, base - fontSize * 0.94,
+          real.right + padX, base + fontSize * 0.38);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
+      return;
+    }
+
+    // احتياطي (النص لسه مش مرسوم): تخطيط مطابق وناخد صندوق الكلمة.
     final boxes = tp.getBoxesForSelection(
         TextSelection(baseOffset: start, extentOffset: end),
         boxWidthStyle: ui.BoxWidthStyle.tight);
     if (boxes.isEmpty) return;
-    final lines = tp.computeLineMetrics();
     double baselineFor(Rect r) {
       final mid = (r.top + r.bottom) / 2;
       for (final l in lines) {
