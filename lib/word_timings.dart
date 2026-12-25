@@ -126,7 +126,7 @@ class WordTimingsStore {
   }();
 
   /// مصدر التوقيتات للقارئ ده في السفر ده، أو null لو القارئ مالوش توقيتات
-  /// مستضافة (ONAV بيبث من ebible، وإبراهيم عياد لسه مفيش له توقيتات).
+  /// مستضافة (إبراهيم عياد لسه مفيش له توقيتات).
   static TimingsSource? sourceFor(String voice, int bookIndex) {
     if (voice == kReaderNosshyName) {
       return (host: kTimingsHost, prefix: 'nosshy');
@@ -138,6 +138,11 @@ class WordTimingsStore {
         host: kTimingsHost,
         prefix: gospels ? 'barsoum-gospels' : 'barsoum'
       );
+    }
+    if (voice == kReaderOnav) {
+      // العربية الجديدة: توقيتات كلمات مقاسة على نص كتاب الحياة نفسه (٢٥/١٢).
+      // الإصحاحات الستة الضعيفة مش في الفهرس، فبترجع null وتتلوّن آية بآية.
+      return (host: kTimingsHost, prefix: 'onav');
     }
     if (voice == kReaderDramaName) {
       // الدرامي بيقرا نص كتاب الحياة (مش فان دايك المعروض)، فبقى له ملف
