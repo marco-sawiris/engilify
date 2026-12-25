@@ -291,6 +291,39 @@ TextSpan syncGlowSpan(String text, double progress, TextStyle style, int mode) {
   return TextSpan(style: style, children: spans);
 }
 
+/// شكل تلوين الكلمة الحالية — للرندرات بس لحد ما ماركو يختار (٢٥/١٢):
+/// 0 = إضاءة ناعمة (وهج)، 1 = خلفية شفافة متحركة، 2 = تحديد هادئ (إطار رفيع).
+int kDebugHighlightStyle = 0;
+
+TextStyle _syncOnStyle(TextStyle style, Color c) {
+  switch (kDebugHighlightStyle) {
+    case 1:
+      return style.copyWith(
+        color: c,
+        fontWeight: FontWeight.w700,
+        background: Paint()..color = c.withValues(alpha: 0.16),
+      );
+    case 2:
+      return style.copyWith(
+        color: c,
+        fontWeight: FontWeight.w700,
+        background: Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = c.withValues(alpha: 0.90),
+      );
+    default:
+      return style.copyWith(
+        color: c,
+        fontWeight: FontWeight.w700,
+        shadows: [
+          Shadow(color: c.withValues(alpha: 0.60), blurRadius: 12),
+          Shadow(color: c.withValues(alpha: 0.30), blurRadius: 24),
+        ],
+      );
+  }
+}
+
 /// تلوين الكلمة اللي بتتقرأ لوحدها في الأجبية (ماركو ٢٣/١٢: «تحديد كلمة
 /// كلمة مش موجود»): كلمة واحدة بس متلوّنة — اللي الصوت واقف عليها — والباقي
 /// عادي. [progress] نسبة اللي اتقرا من الفقرة (0..1)، وnull معناها إن الصوت
@@ -307,14 +340,7 @@ TextSpan syncWordSpan(String text, double? progress, TextStyle style, int mode,
   final at = (progress.clamp(0.0, 1.0) * words.length)
       .floor()
       .clamp(0, words.length - 1);
-  final onStyle = style.copyWith(
-    color: c,
-    fontWeight: FontWeight.w700,
-    shadows: [
-      Shadow(color: c.withValues(alpha: 0.60), blurRadius: 12),
-      Shadow(color: c.withValues(alpha: 0.30), blurRadius: 24),
-    ],
-  );
+  final onStyle = _syncOnStyle(style, c);
   // «كل ما اتقرأ»: اللي عدّى بلون أهدى من غير وهج (ماركو ٢٥/١٢).
   final doneStyle = style.copyWith(
     color: c.withValues(alpha: 0.55),
@@ -338,14 +364,7 @@ TextSpan syncExactWordSpan(String text, int word, TextStyle style,
   if (tint == null || words.length < 2) return TextSpan(text: text, style: style);
   final i = word.clamp(0, words.length - 1);
   final c = Color(tint);
-  final onStyle = style.copyWith(
-    color: c,
-    fontWeight: FontWeight.w700,
-    shadows: [
-      Shadow(color: c.withValues(alpha: 0.60), blurRadius: 12),
-      Shadow(color: c.withValues(alpha: 0.30), blurRadius: 24),
-    ],
-  );
+  final onStyle = _syncOnStyle(style, c);
   // «كل ما اتقرأ» (ماركو ٢٥/١٢): الكلمات اللي عدّت بلون أهدى من غير وهج،
   // والكلمة الحالية هي القوية.
   final doneStyle = style.copyWith(
