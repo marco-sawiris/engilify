@@ -1,7 +1,7 @@
 name: engilify
 description: "Engilify - بدل ما تسمع سبوتيفاي اسمع الانجيل"
 publish_to: 'none'
-version: 0.1.88+105
+version: 0.1.90+107
 
 environment:
   sdk: ^3.9.0
@@ -42,10 +42,12 @@ flutter:
     - assets/fonts/
     - assets/vd_text.json
     - assets/bible.json.gz
+    - assets/bible_onav.json.gz
     - assets/deutero.json.gz
     - assets/timings.json
     - assets/timings_unverified.json
     - assets/agpeya_timings.json
+    - assets/timings/agpeya/
     - assets/durations.json
     - assets/mark_commentary.json
     - assets/local_content/

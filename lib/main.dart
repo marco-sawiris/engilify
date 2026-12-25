@@ -20,8 +20,13 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Color(0x00000000),
     systemNavigationBarColor: Color(0x00000000),
+    systemNavigationBarDividerColor: Color(0x00000000),
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarIconBrightness: Brightness.light,
+    // أندرويد ١٠+ بيرسم سكام غامق لوحده ورا شريط التنقل/الحالة لما اللون
+    // شفاف — ده اللي كان بيبان شريط أسود تحت وفوق (ماركو ٢٥/١٢).
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarContrastEnforced: false,
   ));
   runApp(const EngilifyApp());
 }

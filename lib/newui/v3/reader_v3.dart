@@ -10,6 +10,7 @@ import 'reader_tools_v3.dart' show showV3DisplaySheet;
 import '../../bible.dart' show Bible;
 import '../../book_names.dart' show headerBookName;
 import 'v3.dart';
+import 'word_box.dart';
 
 /// شاشة القراءة بالشكل الجديد: pill علوي، شريط أصحاحات بشكل كلود،
 /// نص كتابي بخط نسخي مع أرقام آيات، وشريط أدوات سفلي + ميني بلير.
@@ -28,6 +29,10 @@ class V3Reader extends StatelessWidget {
 
   /// الآية اللي الصوت واقف عليها (فهرس من ٠) — بتتظلل مع الصوت.
   final int activeVerse;
+
+  /// فهرس الكلمة الشغالة جوه الآية (من توقيتات الكلمات الحقيقية) — null
+  /// معناها مفيش توقيت، فبيرجع للتظليل القديم (٢٥/١٢).
+  final int? activeWord;
 
   /// السحب على شريط التقدم.
   final ValueChanged<double>? onSeek;
@@ -52,6 +57,7 @@ class V3Reader extends StatelessWidget {
     this.progress = 0.44,
     this.verseStyle,
     this.activeVerse = -1,
+    this.activeWord,
     this.onSeek,
     this.voices = const [],
     this.voice,
@@ -1003,7 +1009,36 @@ class V3Reader extends StatelessWidget {
     final text = tidyPunct(verses[v - 1]);
     final mode = AppState.syncHighlight.value;
     final live = mode > 0 && v - 1 == activeVerse;
+    // وضع «كلمة-كلمة» (mode 2) مع توقيتات حقيقية: كلمة واحدة بس هي اللي
+    // بتتلوّن، واللي بعدها عادي (ماركو ٢٥/١٢).
+    final w = activeWord;
+    if (live && mode == 2 && w != null) {
+      return syncExactWordSpan(text, w, base,
+          trail: AppState.syncTrail.value);
+    }
     return syncGlowSpan(text, live ? verseProgress : 0, base, live ? mode : 0);
+  }
+
+  /// مستطيل/إطار بكيرف حوالين الكلمة الحالية (ماركو ٢٥/١٢). بيشتغل بس في
+  /// وضع «كلمة-كلمة» مع توقيتات حقيقية.
+  Widget _maybeBoxed(int v, Widget text) {
+    if (AppState.syncStyle.value != 1) return text;
+    final w = activeWord;
+    if (w == null || AppState.syncHighlight.value != 2) return text;
+    if (v - 1 != activeVerse) return text;
+    final tint = AppState.syncColor.value;
+    if (tint == null) return text;
+    final plain = tidyPunct(verses[v - 1]).split(' ').join(' ');
+    final base = (verseStyle ?? V3.scripture).copyWith(height: 1.95);
+    return V3WordBox(
+      span: _verseSpan(v),
+      text: plain,
+      word: w,
+      color: Color(tint),
+      radius: kWordBoxRadius,
+      fontSize: base.fontSize ?? 21,
+      child: text,
+    );
   }
 
   Widget _verseTile(int v) {
@@ -1043,7 +1078,7 @@ class V3Reader extends StatelessWidget {
             Expanded(
               // نص قابل للتحديد والنسخ (ماركو ٢١/١٢). اختيار بالضغط
               // المطوّل بيفتح شريط الآية (تلوين/تفسير/نسخ/مشاركة).
-              child: SelectableText.rich(
+              child: _maybeBoxed(v, SelectableText.rich(
                 _verseSpan(v),
                 textDirection: TextDirection.rtl,
                 // من غير justify: مفيش فراغات واسعة بين الكلمات.
@@ -1056,7 +1091,7 @@ class V3Reader extends StatelessWidget {
                   }
                 },
                 style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
-              ),
+              )),
             ),
           ],
         ),

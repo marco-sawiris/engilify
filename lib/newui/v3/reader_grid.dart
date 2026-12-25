@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../reader_images.dart' show ReaderAvatar;
+import '../../reader_names.dart' show readerNameText;
 import 'v3.dart';
 
 /// شبكة قراء: ٢ في السطر بكروت أعرض (ماركو ٢٢/١٢: «كل ٢ في صف وعروض»)،
@@ -94,12 +95,9 @@ class V3ReaderGrid extends StatelessWidget {
             children: [
               ReaderAvatar(name: name, size: avatarSize),
               const SizedBox(height: 8),
-              Text(
+              readerNameText(
                 name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
                 style: V3.ui(11.5, on ? FontWeight.w700 : FontWeight.w600,
                     on ? V3.cyan : (textColor ?? V3.ink), h: 1.2),
               ),
@@ -136,7 +134,7 @@ class V3ReaderGrid extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(name,
+              child: readerNameText(name,
                   maxLines: 1,
                   softWrap: false,
                   // اسم القارئ أكبر وبولد (ماركو ٢٣/١٢). الحبة ارتفاعها

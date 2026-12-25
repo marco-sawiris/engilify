@@ -102,6 +102,8 @@ class Track {
 const String kReaderBarsoumName = 'برسوم ق. إسحق';
 const String kReaderNosshyName = 'د.عادل نصحي';
 const String kReaderDramaName = 'صوت درامي';
+/// إنجيل مرقس باللحن — المعلم إبراهيم عياد (٢٤/١٢).
+const String kReaderIbrahimMarkName = 'المعلم إبراهيم عياد';
 
 /// ترتيب القراء في شريط الأصوات جوه الإصحاح (ماركو ٢٢/١٢: «عايزها كده»):
 /// برسوم، عادل، الدرامي، الترجمة العربية الجديدة.
@@ -110,6 +112,8 @@ const List<String> kReaderOrder = [
   kReaderBarsoumName,
   kReaderOnav,
   kReaderNosshyName,
+  // القارئ الجديد آخر الترتيب لحد ما ماركو يقول مكانه (٢٤/١٢).
+  kReaderIbrahimMarkName,
 ];
 
 Iterable<int> _chapterRange(String spec) sync* {
@@ -180,6 +184,8 @@ final List<Track> tracks = [
   ..._hostedTracks(kReaderNosshyName, 'nosshy', kHostedNosshy, _localChapters),
   ..._hostedTracks(kReaderBarsoumName, 'barsoum', kHostedBarsoum, _localChapters),
   ..._hostedTracks(kReaderDramaName, 'drama', kHostedDrama, _localChapters),
+  ..._hostedTracks(kReaderIbrahimMarkName, 'ibrahimmark', kHostedIbrahimMark,
+      _localChapters),
   Track(
     id: 'barsoum-mark1',
     title: 'إنجيل مرقس - الإصحاح الأول',

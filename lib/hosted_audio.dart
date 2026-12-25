@@ -79,14 +79,17 @@ const List<HostedBook> kHostedNosshy = [
   HostedBook('https://engilify-nosshy.pages.dev/', '', 'REV', 'opus', '1-22', bookIndex: 65),
 ];
 
+// ملاحظة (٢٥/١٢): كان فيه '0-12' و'0-8' في سفر الجامعة والنشيد، وده كان
+// بيولّد إصحاح «صفر» وهمي (ECC_000 / SNG_000) مالوش ملف صوت ولا توقيتات.
+// الإصحاحات بتبدأ من ١ دايمًا.
 const List<HostedBook> kHostedBarsoum = [
   // المزامير ١–٥١ بـmp3 (اترفعت على hymns/PSA/PSA_001.mp3 … PSA_051.mp3)،
   // و٥٢–١٥١ بـopus زي ما كانت. ماركو ١٩/١٢.
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PSA', 'mp3', '1-51', bookIndex: 18),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PSA', 'opus', '52-151', bookIndex: 18),
   HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'PRO', 'opus', '1-31', bookIndex: 19),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'ECC', 'opus', '0-12', bookIndex: 20),
-  HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'SNG', 'opus', '0-8', bookIndex: 21),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'ECC', 'opus', '1-12', bookIndex: 20),
+  HostedBook('https://engilify-barsoum.pages.dev/', 'hymns', 'SNG', 'opus', '1-8', bookIndex: 21),
   HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'MAT', 'opus', '1-28', bookIndex: 39),
   HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'MRK', 'opus', '1-16', bookIndex: 40),
   HostedBook('https://engilify-barsoum-gospels.pages.dev/', '', 'LUK', 'opus', '1-24', bookIndex: 41),
@@ -193,6 +196,13 @@ const List<HostedBook> kHostedDrama = [
   HostedBook('https://engilify-drama4.pages.dev/', '', 'REV', 'mp3', '1-22', bookIndex: 65),
 ];
 
+/// المعلم إبراهيم عياد — إنجيل مرقس مقروء باللحن (m4a/AAC 96k على Cloudflare
+/// Pages بتاعتنا). ١٦ إصحاح، مفيش توقيتات آية لسه فمش مربوط بالـread-along.
+const List<HostedBook> kHostedIbrahimMark = [
+  HostedBook('https://engilify-ibrahim-mark.pages.dev/', '', 'MRK', 'm4a', '1-16',
+      bookIndex: 40),
+];
+
 /// الأجبية: ملفات صوت كاملة لكل قارئ. الرابط: https://engilify-agpeya.pages.dev/<reader>/<NN>.opus
 const String kAgpeyaBase = 'https://engilify-agpeya.pages.dev/';
 const Map<String, String> kAgpeyaReaderSlug = {
@@ -212,8 +222,9 @@ const Map<String, String> kAgpeyaTitleToEntry = {
   'نصف الليل (الخدمة الثالثة)': 'agpeya-night3',
   // بعض القرّاء عندهم نصف الليل كتسجيل واحد طويل (برسوم: ملف 74 دقيقة) مش تلات خدمات منفصلة.
   'نصف الليل': 'agpeya-night1',
-  // «الستار» اتشال من التطبيق (ماركو ٢٤/١٢): التسجيل اللي كان (جرجس/04)
-  // مش مقبول، والصلاة بقت من غير صوت لحد ما نلاقي تسجيل أحسن.
+  'الستار': 'agpeya-veil',
+  // «الستار» رجع (٢٥/١٢): التسجيل الجديد (جرجس/04) اتظبط ومتأكد منه،
+  // والصلاة بقت ليها صوت تاني.
 };
 
 /// تسجيل واحد بيغطي أكتر من صلاة: العنوان -> باقي العناصر اللي بتفتح نفس الملف.
@@ -232,8 +243,24 @@ const Map<String, String> kAgpeyaCombinedNote = {
 String? agpeyaUrlFor(String reader, String entryId) {
   final slug = kAgpeyaReaderSlug[reader];
   if (slug == null) return null;
-  for (final f in kAgpeyaFiles[slug] ?? const <(String, String)>[]) {
-    if (kAgpeyaTitleToEntry[f.$2] == entryId) return '$kAgpeyaBase$slug/${f.$1}.opus';
+  final files = kAgpeyaFiles[slug] ?? const <(String, String)>[];
+  for (final f in files) {
+    if (kAgpeyaTitleToEntry[f.$2] == entryId) {
+      return '$kAgpeyaBase$slug/${f.$1}.opus';
+    }
+  }
+  // قارئ عنده تسجيل واحد بيغطي أكتر من صلاة (نصف الليل عند برسوم وعادل
+  // ماهر): باقي الخدمات بتفتح نفس التسجيل بدل ما تطلع من غير صوت
+  // (ماركو ٢٥/١٢).
+  for (final c in kAgpeyaCombinedEntries.entries) {
+    if (!c.value.contains(entryId)) continue;
+    final base = kAgpeyaTitleToEntry[c.key];
+    if (base == null) continue;
+    for (final f in files) {
+      if (kAgpeyaTitleToEntry[f.$2] == base) {
+        return '$kAgpeyaBase$slug/${f.$1}.opus';
+      }
+    }
   }
   return null;
 }
@@ -345,6 +372,6 @@ const Map<String, List<(String, String)>> kAgpeyaFiles = {
   'boles': [('01', 'مقدمة كل ساعة'), ('02', 'باكر'), ('03', 'الساعة الثالثة'), ('04', 'الساعة السادسة'), ('05', 'الساعة التاسعة'), ('06', 'الغروب'), ('07', 'النوم'), ('08', 'نصف الليل (الخدمة الأولى)'), ('09', 'نصف الليل (الخدمة الثانية)'), ('10', 'نصف الليل (الخدمة الثالثة)')],
   'adelmaher': [('03', 'باكر'), ('04', 'الساعة الثالثة'), ('05', 'الساعة السادسة'), ('06', 'الساعة التاسعة'), ('07', 'الغروب'), ('08', 'النوم'), ('09', 'نصف الليل')],
   'abufam': [('01', 'باكر'), ('02', 'الساعة الثالثة'), ('03', 'الساعة السادسة'), ('04', 'الساعة التاسعة'), ('05', 'الغروب'), ('06', 'النوم')],
-  'gerges': [('01', 'باكر'), ('02', 'الساعة السادسة'), ('03', 'الغروب والنوم')],
+  'gerges': [('01', 'باكر'), ('02', 'الساعة السادسة'), ('03', 'الغروب والنوم'), ('04', 'الستار')],
   'sater': [('01', 'باكر'), ('02', 'الساعة الثالثة'), ('03', 'الساعة السادسة'), ('04', 'الساعة التاسعة'), ('05', 'الغروب'), ('06', 'النوم'), ('07', 'نصف الليل')],
 };

@@ -68,3 +68,6 @@ test/final/
 test/*.png
 test/failures/
 android/build/
+
+# مخرجات الرندرات (goldens) — مش محتاجة تتحفظ في الريبو
+sweep/

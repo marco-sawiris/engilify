@@ -24,7 +24,9 @@ import '../../screens/bible_screen.dart' show bookHeaderAsset, bookAbbr;
 import '../../content/liturgy_content.dart';
 import '../../screens/module_screen.dart'
     show showAgpeyaReaderSheet;
+import '../../word_timings.dart';
 import '../../tracks.dart';
+import '../../translations.dart';
 import '../module_screen.dart';
 import 'verse_sheets_v3.dart';
 import 'reader_tools_v3.dart';
@@ -236,10 +238,20 @@ class _V3HomePageState extends State<V3HomePage> {
                   verse: _dvVerse,
                 ),
         // حفظ إصحاح آية اليوم في العلامات (نفس علامات القارئ).
+        // بعد ما تتحفظ، الزرار بيفتح قايمة العلامات — مش بيمسح (٢٥/١٢).
         onSaveVerse: _dvBook < 0
             ? null
-            : () => setState(() => AppState.toggleBookmark(
-                '${Bible.books[_dvBook].name} $_dvChapter')),
+            : () {
+                final ref = '${Bible.books[_dvBook].name} $_dvChapter';
+                if (AppState.isBookmarked(ref)) {
+                  _open(const V3BookmarksPage());
+                  return;
+                }
+                setState(() => AppState.toggleBookmark(ref));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('اتحفظت في العلامات'),
+                    duration: Duration(seconds: 2)));
+              },
         verseSaved: _dvBook >= 0 &&
             AppState.bookmarks
                 .contains('${Bible.books[_dvBook].name} $_dvChapter'),
@@ -1119,8 +1131,14 @@ class V3ProgressPage extends StatelessWidget {
 }
 
 // ───────────────────────────────────────────────────────────── العلامات
-class V3BookmarksPage extends StatelessWidget {
+class V3BookmarksPage extends StatefulWidget {
   const V3BookmarksPage({super.key});
+
+  @override
+  State<V3BookmarksPage> createState() => _V3BookmarksPageState();
+}
+
+class _V3BookmarksPageState extends State<V3BookmarksPage> {
 
   /// «يوحنا 3:16» → (فهرس السفر، الإصحاح). بيرجع null لو الاسم مش معروف.
   (int, int)? _parse(String ref) {
@@ -1146,6 +1164,11 @@ class V3BookmarksPage extends StatelessWidget {
         final p = _parse(AppState.bookmarks[i]);
         if (p == null) return;
         _push(context, V3ReaderPage(bookIndex: p.$1, chapter: p.$2));
+      },
+      // الحذف من جوه القايمة بس (٢٥/١٢).
+      onDelete: (i) {
+        if (i < 0 || i >= AppState.bookmarks.length) return;
+        setState(() => AppState.toggleBookmark(AppState.bookmarks[i]));
       },
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),
@@ -1476,6 +1499,10 @@ class V3ReaderPage extends StatefulWidget {
   /// القارئ المختار للسفر من قايمة الأسفار (زي ReaderPageScreen القديمة).
   final String? readerName;
 
+  /// للرندرات بس: توقيتات جاهزة وموضع صوت ثابت من غير تشغيل حقيقي.
+  static WordTimings? debugTimings;
+  static int? debugPlayMs;
+
   @override
   State<V3ReaderPage> createState() => _V3ReaderPageState();
 }
@@ -1499,6 +1526,10 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   // حارس ضد انتقالين ورا بعض لو الحدث طلع أكتر من مرة.
   bool _advancing = false;
   bool _playing = false;
+  /// توقيتات كلمة بكلمة للإصحاح الحالي (٢٥/١٢). null = مفيش، والتظليل
+  /// بيرجع للطريقة القديمة بهدوء.
+  WordTimings? _wt;
+
   Duration _pos = Duration.zero;
   Duration _dur = Duration.zero;
   int _activeVerse = -1;
@@ -1621,6 +1652,14 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // التلوين المحفوظ يترجع في الذاكرة عشان يبان على الآيات فورًا.
     Highlights.load();
     _track = _trackFor(_book, _chapter);
+    // الترجمة المعروضة تتبع القارئ الشغال (من غير رسالة عند الفتح).
+    final wantT = translationForReader(_track?.subtitle ?? _effective ?? '');
+    if (wantT != Bible.translation) {
+      Bible.setTranslation(wantT);
+      final maxCh = Bible.chapterCount(_book);
+      if (_chapter > maxCh && maxCh > 0) _chapter = maxCh;
+    }
+    _loadTimings();
     _refreshOffline();
     // أي فتح للإصحاح (حتى من الفهرس من غير ما تغيّر رقمه) بيحفظ الموضع،
     // وإلا «تابع القراءة» في الهوم بيفضل على موضع قديم.
@@ -1780,9 +1819,52 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     return null;
   }
 
+  /// تبديل نص العرض لو القارئ بيقرا بترجمة تانية. الرسالة بتظهر مرة واحدة
+  /// لكل ترجمة (٢٥/١٢)؛ بعد كده التبديل بيحصل على طول.
+  Future<bool> _applyReaderTranslation(String reader) async {
+    final target = translationForReader(reader);
+    if (target == Bible.translation) return true;
+    if (!AppState.noticeSeen(target)) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: V3.onLight ? Colors.white : const Color(0xFF12233B),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('تبديل الترجمة',
+              textDirection: TextDirection.rtl,
+              style: V3.ui(15, FontWeight.w700, V3.onLight ? V3.ink : Colors.white)),
+          content: Text(kTranslationSwitchNotice,
+              textDirection: TextDirection.rtl,
+              style: V3.ui(12.5, FontWeight.w500,
+                  V3.onLight ? V3.ink2 : Colors.white.withValues(alpha: 0.86), h: 1.5)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text('إلغاء',
+                  style: V3.ui(12.5, FontWeight.w600, V3.ink2)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text('اختيار القارئ',
+                  style: V3.ui(12.5, FontWeight.w700, V3.cyan)),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return false;
+      AppState.markNoticeSeen(target);
+    }
+    Bible.setTranslation(target);
+    // لو الترجمة الجديدة مالهاش الإصحاح ده (مزمور ١٥١) نرجع لآخر إصحاح فيها.
+    final maxCh = Bible.chapterCount(_book);
+    if (_chapter > maxCh && maxCh > 0) _chapter = maxCh;
+    return true;
+  }
+
   /// تغيير القارئ: نوقف اللي شغال ونحمّل الصوت الجديد من نفس الموقف.
   Future<void> _pickVoice(String v) async {
     if (v == _voice) return;
+    if (!await _applyReaderTranslation(v)) return;
     // اختيار ماركو يتحفظ ويبقى الافتراضي بعد كده.
     AppState.setBibleVoice(v);
     setState(() {
@@ -1794,7 +1876,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       _activeVerse = -1;
       _estStarts = null;
       _estKey = -1;
+      _wt = null;
     });
+    _loadTimings();
     _audioGeneration++;
     _durPoll?.cancel();
     await _audio?.stop();
@@ -1807,6 +1891,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   List<int>? _startsFor(Track? t) {
     if (t == null) return null;
     final key = t.syncKey;
+    // توقيتات الكلمات الحقيقية أدق من أي حاجة تانية.
+    final wt = _wt;
+    if (wt != null && wt.length == _verses.length && wt.starts.isNotEmpty) {
+      return wt.starts;
+    }
     if (key != null) {
       final real = AppState.timings[key];
       if (real != null && real.isNotEmpty && !real.any((v) => v < 0)) return real;
@@ -1851,6 +1940,40 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final span = end - start;
     if (span <= 0) return 0;
     return ((_pos.inMilliseconds - start) / span).clamp(0.0, 1.0);
+  }
+
+
+  /// تحميل توقيتات الإصحاح — بيسكت خالص لو الملف مش موجود أو النت وقع
+  /// (ماركو ٢٥/١٢: مفيش رسالة خطأ للمستخدم).
+  Future<void> _loadTimings() async {
+    final t = _track;
+    final bi = t?.bookIndex ?? _book;
+    final ch = t?.chapter ?? _chapter;
+    final voice = t?.subtitle ?? _effective ?? '';
+    WordTimings? wt;
+    if (V3ReaderPage.debugTimings != null) {
+      wt = V3ReaderPage.debugTimings;
+    } else if (voice.isNotEmpty) {
+      wt = await WordTimingsStore.forChapter(
+          voice: voice, bookIndex: bi, chapter: ch);
+    }
+    if (!mounted) return;
+    setState(() {
+      _wt = wt;
+      final ms = V3ReaderPage.debugPlayMs;
+      if (ms != null && wt != null) {
+        _pos = Duration(milliseconds: ms);
+        final v = wt.verseAt(ms);
+        _activeVerse = v ?? -1;
+      }
+    });
+  }
+
+  /// فهرس الكلمة اللي الصوت واقف عليها جوه الآية الشغالة، أو null.
+  int? get _activeWord {
+    final wt = _wt;
+    if (wt == null || _activeVerse < 0) return null;
+    return wt.wordAt(_activeVerse, _pos.inMilliseconds);
   }
 
   void _verseFromPosition() {
@@ -2099,7 +2222,9 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       _estStarts = null;
       _estKey = -1;
       _track = _trackFor(_book, chapter);
+      _wt = null;
     });
+    _loadTimings();
     _refreshOffline();
     AppState.savePosition(Bible.books[_book].name, chapter);
     // التنقل جوه القارئ بيسجّل قراءة زي الفتح بالظبط.
@@ -2283,12 +2408,22 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       totalPos: _dur.inMilliseconds > 0 ? _mmss(_dur) : '',
       progress: durMs == 0 ? 0.0 : (_pos.inMilliseconds / durMs).clamp(0.0, 1.0),
       activeVerse: _activeVerse,
+      activeWord: _activeWord,
       verseProgress: _verseProgress,
       onSeek: _seekTo,
       bookmarked: marked,
       onBack: () => Navigator.maybePop(context),
       onChapter: _go,
-      onBookmark: () => setState(() => AppState.toggleBookmark(_ref)),
+      onBookmark: () {
+        if (AppState.isBookmarked(_ref)) {
+          Navigator.of(context).push(v3Route(const V3BookmarksPage()));
+          return;
+        }
+        setState(() => AppState.toggleBookmark(_ref));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('اتحفظت في العلامات'),
+            duration: Duration(seconds: 2)));
+      },
       onListen: _toggle,
       voices: _voicesFor(_book, _chapter),
       voiceFallback: _voiceFallback,

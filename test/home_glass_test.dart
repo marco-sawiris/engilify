@@ -90,10 +90,13 @@ void main() {
           t.getCenter(find.text(l)).dy,
       ];
       expect(y.toSet().length, 1);
-      // عنوان «تابع» لازم يبان كامل. عناوين الكروت بسطر واحد بـellipsis
-      // بالقصد (تصميم)، فمش بنختبرها هنا.
-      final w = t.widget<Text>(find.text(long).first);
-      expect(w.overflow, isNot(TextOverflow.ellipsis));
+      // كارت «تابع» بقى سطر واحد ثابت «تابع آخر قراءة» (ماركو ٢٤/١٢:
+      // «سطر واحد… من غير من»)، وسطر اسم السفر والإصحاح اتشال خالص.
+      // فمفيش عنوان طويل بيتعرض على الرئيسية أصلاً — بنتأكد من السطر
+      // الثابت بس، وإنه سطر واحد.
+      expect(find.text(long), findsNothing);
+      final w = t.widget<Text>(find.text('تابع آخر قراءة'));
+      expect(w.maxLines, 1);
 
       Future<void> tap(Finder f) async {
         await t.ensureVisible(f);
@@ -103,7 +106,13 @@ void main() {
       }
 
       await tap(find.byIcon(Icons.search_rounded));
-      for (final l in ['استمع', 'شارك الآية', 'حفظ', 'الأجبية', long]) {
+      for (final l in [
+        'استمع',
+        'شارك الآية',
+        'حفظ',
+        'الأجبية',
+        'تابع آخر قراءة',
+      ]) {
         // «الأجبية» موجودة في الكارت وفي البار السفلي، فبناخد الأول.
         await tap(find.text(l).first);
       }

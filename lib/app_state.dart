@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bible.dart';
 import 'offline.dart';
 
 /// عيلة خط للنص الكتابي. زوّد عيلة جديدة بسطر واحد هنا + ملفاتها في
@@ -208,6 +209,20 @@ class AppState {
   /// الافتراضي كلمة-كلمة (ماركو ٢٢/١٢)، والاختيار لسه في شيت الخيارات.
   static final syncHighlight = ValueNotifier<int>(2);
 
+  /// شكل التظليل (ماركو ٢٥/١٢): true = «كل ما اتقرأ» — الكلمات اللي عدّت
+  /// تفضل متلوّنة بلون أهدى والكلمة الحالية قوية. false = الكلمة الحالية بس.
+  /// الافتراضي «كل ما اتقرأ»، وبيطبق على البايبل والأجبية.
+  static final syncTrail = ValueNotifier<bool>(true);
+
+  /// شكل تحديد الكلمة الحالية: 0 = إضاءة ناعمة (وهج)، 1 = مستطيل شفاف
+  /// متحرك بكيرف. اختيار المستخدم ومحفوظ (ماركو ٢٥/١٢).
+  static final syncStyle = ValueNotifier<int>(0);
+
+  static void setSyncStyle(int v) {
+    syncStyle.value = v;
+    prefs.setInt('sync_style', v);
+  }
+
   /// لون الآية اللي بتتقرأ دلوقتي (التظليل مع الصوت) — اختيار مستقل عن
   /// لون النص، والافتراضي لبني. null = بدون تظليل (ماركو ٢٢/١٢).
   static final ValueNotifier<int?> syncColor = ValueNotifier<int?>(0xFF20C7E8);
@@ -403,8 +418,38 @@ class AppState {
   }
 
   static List<String> bookmarks = [];
-  static String lastBook = '';
-  static int lastChapter = 1;
+  // آخر موضع قراءة منفصل لكل ترجمة (٢٥/١٢).
+  static String _lastBookVd = '';
+  static int _lastChapterVd = 1;
+  static String _lastBookOnav = '';
+  static int _lastChapterOnav = 1;
+
+  static String get lastBook =>
+      Bible.translation == kTransOnav ? _lastBookOnav : _lastBookVd;
+  static set lastBook(String v) {
+    if (Bible.translation == kTransOnav) {
+      _lastBookOnav = v;
+    } else {
+      _lastBookVd = v;
+    }
+  }
+
+  static int get lastChapter =>
+      Bible.translation == kTransOnav ? _lastChapterOnav : _lastChapterVd;
+  static set lastChapter(int v) {
+    if (Bible.translation == kTransOnav) {
+      _lastChapterOnav = v;
+    } else {
+      _lastChapterVd = v;
+    }
+  }
+
+  /// الترجمات اللي المستخدم شاف رسالة التبديل بتاعتها (مرة واحدة لكل ترجمة).
+  static final Set<String> _noticeSeen = <String>{};
+  static bool noticeSeen(String t) => _noticeSeen.contains(t);
+  static void markNoticeSeen(String t) {
+    if (_noticeSeen.add(t)) prefs.setStringList('translation_notice', _noticeSeen.toList());
+  }
 
   /// عدّاد بيتحرّك كل مرة آخر موضع قراءة يتغيّر. أي شاشة بتعرض «تابع
   /// القراءة» بتسمع عليه، عشان الكارت مايفضلش على سفر قديم بعد ما الموضع
@@ -426,6 +471,8 @@ class AppState {
     ambientVolume.value = prefs.getDouble('ambientVolume') ?? 0.35;
     ambient8d.value = prefs.getBool('ambient8d') ?? false;
     syncHighlight.value = prefs.getInt('sync_hl') ?? 2;
+  syncTrail.value = prefs.getBool('sync_trail') ?? true;
+    syncStyle.value = prefs.getInt('sync_style') ?? 0;
     final sc = prefs.getInt('sync_color');
     syncColor.value = sc == null ? 0xFF20C7E8 : (sc == -1 ? null : sc);
     ambientSecond.value = prefs.getString('ambient2') ?? 'none';
@@ -458,8 +505,13 @@ class AppState {
     bookNameStyle.value = prefs.getString('book_name_style') ?? 'full';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
     bookmarks = prefs.getStringList('bookmarks') ?? [];
-    lastBook = prefs.getString('lastBook') ?? '';
-    lastChapter = prefs.getInt('lastChapter') ?? 1;
+    _lastBookVd = prefs.getString('lastBook') ?? '';
+    _lastChapterVd = prefs.getInt('lastChapter') ?? 1;
+    _lastBookOnav = prefs.getString('lastBook_onav') ?? '';
+    _lastChapterOnav = prefs.getInt('lastChapter_onav') ?? 1;
+    _noticeSeen
+      ..clear()
+      ..addAll(prefs.getStringList('translation_notice') ?? const <String>[]);
     _bumpPosition();
     readChapters = (prefs.getStringList('readChapters') ?? []).toSet();
     planDone = (prefs.getStringList('planDone') ?? []).toSet();
@@ -651,6 +703,11 @@ class AppState {
     prefs.setInt('sync_hl', syncHighlight.value);
   }
 
+  static void setSyncTrail(bool v) {
+    syncTrail.value = v;
+    prefs.setBool('sync_trail', v);
+  }
+
   static void setAmbientSecond(String id) {
     ambientSecond.value = id;
     prefs.setString('ambient2', id);
@@ -747,8 +804,9 @@ class AppState {
     final changed = lastBook != book || lastChapter != chapter;
     lastBook = book;
     lastChapter = chapter;
-    prefs.setString('lastBook', book);
-    prefs.setInt('lastChapter', chapter);
+    final onav = Bible.translation == kTransOnav;
+    prefs.setString(onav ? 'lastBook_onav' : 'lastBook', book);
+    prefs.setInt(onav ? 'lastChapter_onav' : 'lastChapter', chapter);
     if (changed) _bumpPosition();
   }
 
@@ -853,6 +911,12 @@ String _migrateVoiceName(String v) {
     case 'الترجمة العربية الجديدة':
     case 'الترجمة الجديدة':
       return 'العربية الجديدة';
+    // إبراهيم عياد (٢٥/١٢): الاسم الرسمي في التطبيق «المعلم إبراهيم عياد»،
+    // وأي اختيار قديم بالاسم المختصر بيتحوّل عليه بدل ما يضيع.
+    case 'إبراهيم عياد':
+    case 'ابراهيم عياد':
+    case 'م. إبراهيم عياد':
+      return 'المعلم إبراهيم عياد';
   }
   return v;
 }

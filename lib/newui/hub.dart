@@ -104,6 +104,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
       kReaderNosshyName,
       kReaderBarsoumName,
       kReaderDramaName,
+      kReaderIbrahimMarkName,
     ]) {
       final mine = tracks.where((t) => t.subtitle == name).toList();
       final books = <int>{};
@@ -112,7 +113,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
       }
       out.add(_BibleReader(
         name,
-        _readerImages[name] ?? 'assets/img/reader_barsoum.jpg',
+        readerCardImage(name),
         books.length,
         mine.length,
         name == kReaderBarsoumName ? _lastRead : null,

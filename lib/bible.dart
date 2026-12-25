@@ -47,10 +47,37 @@ Future<String> _loadContentAsset(String path) async {
   }
 }
 
+/// الترجمتان: فان دايك (الافتراضي، وكل النصوص القديمة مبنية عليه) وكتاب الحياة
+/// (نص صوت الدرامي والعربية الجديدة). نفس أرقام الأسفار والإصحاحات.
+const String kTransVd = 'vd';
+const String kTransOnav = 'onav';
+
 class Bible {
+  /// الأسفار المعروضة حاليًا (بتتغيّر مع الترجمة المختارة).
   static List<Book> books = const [];
   static List<Book> booksEn = const [];
   static bool loaded = false;
+
+  /// الترجمة المعروضة دلوقتي: kTransVd أو kTransOnav.
+  static String translation = kTransVd;
+
+  static List<Book> _vdBooks = const [];
+  static List<Book> _onavBooks = const [];
+
+  static bool get hasOnav => _onavBooks.isNotEmpty;
+
+  /// تغيير الترجمة المعروضة. كتاب الحياة ٦٦ سفر بس، فبنكمّل السبع أسفار
+  /// القانونية من فان دايك عشان أرقام الأسفار ما تتغيّرش.
+  static void setTranslation(String t) {
+    translation = t == kTransOnav && _onavBooks.isNotEmpty ? kTransOnav : kTransVd;
+    books = translation == kTransOnav ? _onavBooks : _vdBooks;
+  }
+
+  /// عدد إصحاحات سفر في الترجمة الحالية (مزمور ١٥١ موجود في فان دايك بس).
+  static int chapterCount(int bookIndex) {
+    if (bookIndex < 0 || bookIndex >= books.length) return 0;
+    return books[bookIndex].chapters.length;
+  }
 
   /// يتحقق إن تقسيمة الأسفار القانونية الأصلية (٦٦) والقانونية الثانية (٧)
   /// ما اتغيّرتش — أرقام الأسفار المحفوظة عند المستخدم مبنية على الترتيب ده.
@@ -99,7 +126,20 @@ class Bible {
     books = (map['books'] as List).map(mk).toList();
     // الأسفار القانونية الثانية تُضاف في آخر القائمة كي لا تتغير أرقام الأسفار المحفوظة.
     final dRaw = await _loadContentAsset('assets/deutero.json');
-    books.addAll(((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk));
+    final deutero = ((json.decode(dRaw) as Map<String, dynamic>)['books'] as List).map(mk).toList();
+    books.addAll(deutero);
+    _vdBooks = books;
+    // كتاب الحياة (Biblica Open New Arabic Version): نص صوت الدرامي والعربية
+    // الجديدة. اختياري — لو الملف مش موجود التطبيق يكمل بفان دايك بس.
+    try {
+      final onavRaw = await _loadContentAsset('assets/bible_onav.json');
+      final onav = (json.decode(onavRaw) as Map<String, dynamic>)['books'] as List;
+      _onavBooks = [...onav.map(mk), ...deutero];
+    } catch (_) {
+      _onavBooks = const [];
+    }
+    translation = kTransVd;
+    books = _vdBooks;
     loaded = true;
     // الكتاب المقدس بالإنجليزية (KJV، ملك عام) - ملف محلي اختياري.
     try {
