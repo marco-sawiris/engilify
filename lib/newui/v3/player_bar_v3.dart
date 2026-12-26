@@ -44,6 +44,7 @@ class V3PlayerBar extends StatelessWidget {
     this.onSpeed,
     this.onSleep,
     this.onOptions,
+    this.onList,
     this.onCollapse,
     this.multiplyGlass = false,
     this.showChapterVerse = false,
@@ -83,6 +84,10 @@ class V3PlayerBar extends StatelessWidget {
   final VoidCallback? onSpeed;
   final VoidCallback? onSleep;
   final VoidCallback? onOptions;
+
+  /// زرار القايمة (الحكايات) — مش موجود في الأجبية/الكتاب، بيتبعت بس من
+  /// صفحة قراية الحكاية.
+  final VoidCallback? onList;
 
   /// سهم طي المشغل — null يعني مفيش طي (الأجبية).
   final VoidCallback? onCollapse;
@@ -289,6 +294,11 @@ class V3PlayerBar extends StatelessWidget {
     // الصف الأخير زي صورة ماركو (٢٢/١٢): «نوم» على الشمال، الشريط في النص
     // بيمتد وياخد المساحة اللي في الوسط، و«1.0x» على اليمين.
     return Row(children: [
+      if (onList != null) ...[
+        _miniChip(Icons.list_rounded, 'الحكايات', onList,
+            key: const ValueKey('player_list')),
+        const SizedBox(width: 6),
+      ],
       if (speedLabel != null) ...[
         _miniChip(Icons.speed_rounded, speedLabel!, onSpeed,
             key: const ValueKey('player_speed')),

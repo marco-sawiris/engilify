@@ -42,7 +42,7 @@ void main() {
 
     final key = GlobalKey();
     await t.pumpWidget(
-        RepaintBoundary(key: key, child: host(V3HeroStoryPage(episode: ep, debugOpenList: true))));
+        RepaintBoundary(key: key, child: host(V3HeroStoryPage(episode: ep))));
     for (var i = 0; i < 12; i++) {
       await t.pump(const Duration(milliseconds: 80));
     }

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import '../../app_state.dart';
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
+import 'player_bar_v3.dart' show V3PlayerBar;
 import 'v3.dart';
 
 /// حلقة واحدة في القايمة. الداتا دي مؤقتة لحد ما ييجي index ساوند كلاود
@@ -513,15 +514,6 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
     await _start(url, at);
   }
 
-  Widget _miniBtn(IconData icon, VoidCallback? onTap) => GestureDetector(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
-          child: Icon(icon,
-              size: V3.h(20), color: onTap == null ? V3.ink3 : V3.ink2),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
     final total = _dur.inMilliseconds == 0
@@ -531,63 +523,34 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
         ? 0.0
         : (_pos.inMilliseconds / total).clamp(0.0, 1.0).toDouble();
     final has = (widget.ep.audio ?? '').isNotEmpty;
+    // نفس مشغل الأجبية بالظبط (نفس الكومبوننت والأحجام)، وزيادة عليه
+    // زرار «الحكايات» بس (ماركو ٢٦/١٢).
     return Padding(
-      padding: EdgeInsets.fromLTRB(V3.h(18), 0, V3.h(18), V3.h(12)),
-      child: V3GlassBox(
-        padding: EdgeInsets.symmetric(horizontal: V3.h(10), vertical: V3.h(6)),
-        decoration: V3Claude.row(radius: 18),
-        child: Row(children: [
-          _miniBtn(Icons.skip_previous_rounded, widget.onPrev),
-          GestureDetector(
-            onTap: has ? _toggle : null,
-            child: Container(
-              width: V3.h(38),
-              height: V3.h(38),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: V3.cyan.withValues(alpha: has ? 0.16 : 0.06),
-                border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
-              ),
-              child: Icon(
-                _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: has ? V3.cyan : V3.ink3,
-                size: V3.h(22),
-              ),
-            ),
-          ),
-          SizedBox(width: V3.h(10)),
-          Text(_fmt(_pos), style: V3.ui(10, FontWeight.w600, V3.ink3)),
-          Expanded(
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 2.5,
-                thumbShape: RoundSliderThumbShape(enabledThumbRadius: V3.h(6)),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                activeTrackColor: V3.cyan,
-                inactiveTrackColor: V3.veil(0.18),
-                thumbColor: V3.cyan,
-              ),
-              child: Slider(
-                value: frac,
-                onChanged: has
-                    ? (v) {
-                        final target = Duration(
-                            milliseconds: (v * total).round());
-                        setState(() => _pos = target);
-                        widget.onPos?.call(target);
-                        // مشغل لسه ما اشتغلش: بنحفظ المكان، والتشغيل
-                        // هيبدأ منه (مش resume على مشغل فاضي).
-                        if (_loaded) _p.seek(target);
-                      }
-                    : null,
-              ),
-            ),
-          ),
-          Text(_fmt(Duration(milliseconds: total)),
-              style: V3.ui(10, FontWeight.w600, V3.ink3)),
-          _miniBtn(Icons.skip_next_rounded, widget.onNext),
-          _miniBtn(Icons.list_rounded, widget.onList),
-        ]),
+      padding: EdgeInsets.fromLTRB(V3.h(10), 0, V3.h(10), V3.h(10)),
+      child: V3PlayerBar(
+        multiplyGlass: true,
+        playing: _playing,
+        onListen: has ? _toggle : null,
+        statusText: has ? 'بيتقرأ: ${widget.ep.title}' : 'مفيش تسجيل للحكاية دي',
+        progress: frac,
+        nowPos: _fmt(_pos),
+        totalPos: _fmt(Duration(milliseconds: total)),
+        onSeek: has
+            ? (f) {
+                final target =
+                    Duration(milliseconds: (f * total).round());
+                setState(() => _pos = target);
+                widget.onPos?.call(target);
+                if (_loaded) _p.seek(target);
+              }
+            : null,
+        prevLabel: 'السابق',
+        nextLabel: 'التالي',
+        hasPrev: widget.onPrev != null,
+        hasNext: widget.onNext != null,
+        onPrev: widget.onPrev,
+        onNext: widget.onNext,
+        onList: widget.onList,
       ),
     );
   }
@@ -939,7 +902,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
   }
 
   Widget _line(int i, String text, HeroTimings? t) {
-    final base = V3.ui(14, FontWeight.w500, V3.ink, h: 1.9);
+    // النص قريب من بعضه ومنتظم (ماركو ٢٦/١٢).
+    final base = V3.ui(14, FontWeight.w500, V3.ink, h: 1.62);
     if (t == null || i >= t.words.length) {
       return Text(text,
           textDirection: TextDirection.rtl,
@@ -1056,7 +1020,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
-                      V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
+                      V3.h(18), V3.h(8), V3.h(18), V3.h(40)),
                   children: [
                     Row(children: [
                       V3IconBtn(Icons.chevron_left_rounded,
@@ -1079,7 +1043,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                             _tappable(
                               i,
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.only(bottom: 5),
                                 child: _line(i, episode.lines[i], _t),
                               ),
                               _t,
