@@ -424,7 +424,6 @@ class V3HeroStoryPage extends StatelessWidget {
                 ],
               ),
             ),
-            const V3Nav(active: 4),
           ]),
         ),
       ),
