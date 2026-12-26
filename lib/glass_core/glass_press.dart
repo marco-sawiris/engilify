@@ -94,9 +94,9 @@ class _GlassPressState extends State<GlassPress>
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(widget.radius),
-                color: Colors.white.withValues(alpha: 0.13 * t),
+                color: Colors.white.withValues(alpha: 0.18 * t),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.32 * t),
+                  color: Colors.white.withValues(alpha: 0.40 * t),
                 ),
               ),
               child: child,

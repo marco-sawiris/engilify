@@ -11,26 +11,26 @@ class Motion {
   /// ضغطة زرار / تغيير لون.
   static const Duration fast = Duration(milliseconds: 120);
   static const pressHold = Duration(milliseconds: 150);
-  static const pressScale = 0.97;
-  static const stagger = Duration(milliseconds: 40);
+  static const pressScale = 0.96;
+  static const stagger = Duration(milliseconds: 70);
   static const lastStagger = 8;
-  static const pageRise = 10.0;
-  static const itemRise = 12.0;
+  static const pageRise = 26.0;
+  static const itemRise = 30.0;
 
   /// تغيير حالة صغير (أيقونة، لون تاب).
   static const Duration normal = Duration(milliseconds: 200);
 
   /// انتقال شاشة / مؤشر بار.
-  static const Duration medium = Duration(milliseconds: 300);
+  static const Duration medium = Duration(milliseconds: 380);
 
   /// دخول عناصر الشاشة.
-  static const Duration entrance = Duration(milliseconds: 400);
+  static const Duration entrance = Duration(milliseconds: 460);
 
   /// تظليل الكلمة مع الصوت.
   static const Duration word = Duration(milliseconds: 180);
 
   /// مؤشر البار السفلي.
-  static const Duration indicator = Duration(milliseconds: 250);
+  static const Duration indicator = Duration(milliseconds: 280);
 
   /// Play/Pause.
   static const Duration playPause = Duration(milliseconds: 180);
