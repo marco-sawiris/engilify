@@ -938,6 +938,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
       vsync: this, duration: const Duration(milliseconds: 220));
   Timer? _stripIdle;
   bool _syncing = false;
+  bool _canLeft = true;
+  bool _canRight = false;
 
   HeroEpisode get episode =>
       (_all.isNotEmpty && _idx < _all.length) ? _all[_idx] : widget.episode;
@@ -993,6 +995,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
 
   /// بلور خفيف على شريط القصص وهو بيتسحب (ماركو ٢٦/١٢).
   void _onStripScroll() {
+    _syncArrows();
     if (_syncing) return;
     if (_blurCtl.value < 1) _blurCtl.animateTo(1);
     _stripIdle?.cancel();
@@ -1002,6 +1005,19 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
           duration: const Duration(milliseconds: 260));
       _snapStripToCenter();
     });
+  }
+
+  void _syncArrows() {
+    if (!_strip.hasClients) return;
+    final p = _strip.position;
+    final l = p.pixels > 4;
+    final r = p.pixels < p.maxScrollExtent - 4;
+    if (l != _canLeft || r != _canRight) {
+      setState(() {
+        _canLeft = l;
+        _canRight = r;
+      });
+    }
   }
 
   /// اللي في نص الشريط هو الحكاية الحالية.
@@ -1032,24 +1048,73 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
   /// قد إيه من تحت المساحة لازم يتقص عشان آخر سطر يبان كامل: بنحسب حدود
   /// كل السطور من التقسيم المقاس، ونقص عند آخر حد سطر كامل فوق الحد
   /// السفلي للمساحة (ماركو ٢٦/١٢).
-  double _mask(HeroFit fit, double offset, double viewH) {
+  (double, double) _masks(HeroFit fit, double offset, double viewH) {
     final lh = _lineH(fit);
     final gap = V3.h(20);
-    var y = V3.h(8);
+    var y = _padTop;
+    double? firstAbove;
     var last = 0.0;
     for (final c in fit.counts) {
       for (var i = 0; i < c.length; i++) {
+        final top = y + i * lh;
         final b = y + (i + 1) * lh;
+        if (top >= offset - 0.01 && firstAbove == null) firstAbove = top;
         if (b <= offset + viewH + 0.01) last = b;
       }
       y += c.length * lh + gap;
     }
-    return ((offset + viewH) - last).clamp(0.0, viewH);
+    // من فوق: نمسك لحد أول سطر كامل (بس لما نكون متزحلقين، عشان البادينج
+    // في الأول يفضل ظاهر).
+    final topMask = offset > 0.5 ? ((firstAbove ?? offset) - offset).clamp(0.0, viewH) : 0.0;
+    final botMask = ((offset + viewH) - last).clamp(0.0, viewH);
+    return (topMask, botMask);
   }
 
+  /// مسافة واحدة فوق وتحت النص (ماركو ٢٦/١٢: نفس المستوى).
+  double get _padTop => V3.h(28) + 15;
+
   /// شريط أسماء الحكايات فوق المشغل: بيتسحب للتنقل، والحالية مميزة.
+  Widget _arrow(IconData icon, bool on, VoidCallback? tap) => IgnorePointer(
+        ignoring: !on,
+        child: GestureDetector(
+          onTap: tap,
+          child: Container(
+            width: V3.h(22),
+            height: V3.h(30),
+            alignment: Alignment.center,
+            child: Icon(icon,
+                size: V3.h(18),
+                color: on ? V3.cyan : V3.ink3.withValues(alpha: 0.25)),
+          ),
+        ),
+      );
+
   Widget _storiesStrip() {
     if (_all.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: V3.h(30),
+      child: Stack(children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: V3.h(20)),
+          child: _stripList(),
+        ),
+        // سهمين ثابتين على الطرفين: بيسيبوا للتنقل حكاية ورا/قبل،
+        // وبيبهتوا لو مفيش حكايات في الاتجاه ده (ماركو ٢٦/١٢).
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _arrow(Icons.chevron_right_rounded, _canRight,
+              _idx > 0 ? () => _goToEpisode(_idx - 1) : null),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: _arrow(Icons.chevron_left_rounded, _canLeft,
+              _idx + 1 < _all.length ? () => _goToEpisode(_idx + 1) : null),
+        ),
+      ]),
+    );
+  }
+
+  Widget _stripList() {
     return SizedBox(
       height: V3.h(30),
       child: AnimatedBuilder(
@@ -1375,7 +1440,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
   Widget _textList(double width) {
     return ListView(
       controller: _read,
-      padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(28)),
+      padding: EdgeInsets.fromLTRB(V3.h(18), _padTop, V3.h(18), V3.h(28)),
       children: [
         AnimatedBuilder(
           animation: Listenable.merge([
@@ -1445,11 +1510,11 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
                       animation: _read,
                       builder: (c, _) {
                         final fit = _fit(box.maxWidth - V3.h(36));
-                        final mask = _read.hasClients
-                            ? _mask(fit, _read.offset, box.maxHeight)
-                            : 0.0;
+                        final (tm, bm) = _read.hasClients
+                            ? _masks(fit, _read.offset, box.maxHeight)
+                            : (0.0, 0.0);
                         return ClipRect(
-                          clipper: _BottomLineClipper(mask),
+                          clipper: _BottomLineClipper(tm, bm),
                           child: _textList(box.maxWidth),
                         );
                       },
@@ -1677,13 +1742,18 @@ Future<void> showHeroTopSheet(BuildContext context, Widget child) {
 /// بيقص الجزء اللي تحت آخر حد سطر كامل — فآخر حاجة بتتعرض دايمًا سطر
 /// كامل، والمسافة الفاضلة تبقى هي الجاب فوق المشغل (ماركو ٢٦/١٢).
 class _BottomLineClipper extends CustomClipper<Rect> {
-  final double mask;
-  const _BottomLineClipper(this.mask);
+  final double topMask;
+  final double botMask;
+  const _BottomLineClipper(this.topMask, this.botMask);
 
   @override
-  Rect getClip(Size size) => Rect.fromLTWH(
-      0, 0, size.width, (size.height - mask).clamp(0.0, size.height));
+  Rect getClip(Size size) {
+    final top = topMask.clamp(0.0, size.height);
+    final bottom = (size.height - botMask).clamp(0.0, size.height);
+    return Rect.fromLTRB(0, top, size.width, bottom < top ? top : bottom);
+  }
 
   @override
-  bool shouldReclip(_BottomLineClipper old) => old.mask != mask;
+  bool shouldReclip(_BottomLineClipper old) =>
+      old.topMask != topMask || old.botMask != botMask;
 }
