@@ -557,6 +557,207 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
 }
 
 /// قراية الحلقة: النص كامل، سطر ورا سطر.
+/// كلمة في فقرة: سطرها في ملف التوقيت، ترتيبها جوه السطر، ونصها.
+class HeroWord {
+  final int li;
+  final int k;
+  final String t;
+  const HeroWord(this.li, this.k, this.t);
+}
+
+/// نتيجة ضبط الكسر: مقاس الخط، عرض النص، الكسر المضاف لكل فقرة،
+/// وعدد كلمات كل سطر بعد الضبط.
+class HeroFit {
+  final double size;
+  final double width;
+  final List<Set<int>> brk;
+  final int count;
+  final int bad;
+  final int total;
+  final List<List<int>> counts;
+
+  const HeroFit(this.size, this.width, this.brk, this.count, this.bad,
+      this.total, this.counts);
+
+  static const List<double> sizes = [14.0, 13.8, 13.6, 13.4, 13.2];
+  static const List<double> widthFactors = [1.0, 0.98, 0.96, 0.94, 0.92];
+
+  /// أقل عرض مقبول لآخر سطر في الفقرة (نسبة من عرض النص).
+  static const double lastLineMin = 0.22;
+
+  /// فقرات: ٢–٣ جمل، أو أقل لو الجملة طويلة.
+  static List<List<int>> paragraphs(
+      List<String> sentences, List<List<String>> timing) {
+    final out = <List<int>>[];
+    var cur = <int>[];
+    var chars = 0;
+    for (var i = 0; i < sentences.length; i++) {
+      final len = (i < timing.length)
+          ? timing[i].fold<int>(0, (a, w) => a + w.length + 1)
+          : sentences[i].length;
+      cur.add(i);
+      chars += len;
+      if (i == sentences.length - 1 ||
+          cur.length >= 3 ||
+          (cur.length >= 2 && chars >= 150) ||
+          chars >= 240) {
+        out.add(cur);
+        cur = <int>[];
+        chars = 0;
+      }
+    }
+    if (cur.isNotEmpty) out.add(cur);
+    return out;
+  }
+
+  static List<HeroWord> words(
+      List<String> sentences, List<List<String>> timing, List<int> para) {
+    final out = <HeroWord>[];
+    for (final i in para) {
+      final ws = (i < timing.length) ? timing[i] : sentences[i].split(' ');
+      for (var k = 0; k < ws.length; k++) {
+        out.add(HeroWord(i, k, ws[k]));
+      }
+    }
+    return out;
+  }
+
+  /// سبانز الفقرة + بداية كل كلمة بالحرف (للتظليل والدوسة والقياس).
+  static (TextSpan, List<int>) spans(
+      List<HeroWord> ws, TextStyle base, Set<int> brk, int curLi, int curK,
+      {List<int> soft = const [], Color? accent, Color? ink}) {
+    final spans = <InlineSpan>[];
+    final starts = <int>[];
+    var off = 0;
+    for (var n = 0; n < ws.length; n++) {
+      final w = ws[n];
+      if (brk.contains(n)) {
+        spans.add(TextSpan(text: '\n', style: base));
+        off += 1;
+      }
+      starts.add(off);
+      final on = w.li == curLi && w.k == curK;
+      final txt = (n == ws.length - 1 || brk.contains(n + 1))
+          ? w.t
+          : '${w.t} ';
+      off += txt.length;
+      if (on && accent != null) {
+        spans.add(TextSpan(
+          text: txt,
+          style: base.copyWith(
+            color: accent,
+            backgroundColor:
+                accent.withValues(alpha: soft.contains(w.li) ? 0.12 : 0.22),
+          ),
+        ));
+      } else {
+        spans.add(TextSpan(text: txt, style: base));
+      }
+    }
+    return (TextSpan(style: base, children: spans), starts);
+  }
+
+  static TextPainter _painter(TextSpan span, double width) => TextPainter(
+        text: span,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.start,
+      )..layout(maxWidth: width);
+
+  /// سطور العرض الفعلية للفقرة: كل سطر وأرقام كلماته.
+  static List<List<int>> lines(
+      List<HeroWord> ws, TextStyle base, double width, Set<int> brk) {
+    final (span, starts) = spans(ws, base, brk, -1, -1);
+    final tp = _painter(span, width);
+    final byStart = <int, List<int>>{};
+    for (var n = 0; n < ws.length; n++) {
+      final r = tp.getLineBoundary(TextPosition(offset: starts[n]));
+      byStart.putIfAbsent(r.start, () => <int>[]).add(n);
+    }
+    final keys = byStart.keys.toList()..sort();
+    return [for (final k in keys) byStart[k]!];
+  }
+
+  static double _widthOf(
+      List<HeroWord> ws, List<int> line, TextStyle base) {
+    final txt = line.map((n) => ws[n].t).join(' ');
+    return _painter(TextSpan(text: txt, style: base), 10000).width;
+  }
+
+  /// بنقيس الكسر الحقيقي على عرض الكارت: لو سطر طلع بكلمة واحدة بننزّل
+  /// كلمة من السطر اللي قبله، ولو آخر سطر طلع قصير أوي بنعمل نفس الحاجة؛
+  /// وأي كسر بيزوّد المشكلة بنرجّعه. ولو لسه فيه مشكلة بنجرّب مقاس أصغر
+  /// شوية أو عرض أضيق (ماركو ٢٦/١٢: «مفيش كلمة لوحدها في سطر»).
+  static HeroFit compute(
+      List<String> sentences, List<List<String>> timing, double width) {
+    final paras = paragraphs(sentences, timing);
+    HeroFit? best;
+    for (final s in sizes) {
+      for (final wf in widthFactors) {
+        final w = width * wf;
+        final base = V3.ui(s, FontWeight.w500, V3.ink, h: 1.62);
+        final brks = <Set<int>>[];
+        final counts = <List<int>>[];
+        var bad = 0;
+        var total = 0;
+        for (final p in paras) {
+          final ws = words(sentences, timing, p);
+          var b = <int>{};
+          var ls = ws.isEmpty ? <List<int>>[] : lines(ws, base, w, b);
+          var guard = 0;
+          while (ls.isNotEmpty && guard < 6) {
+            guard++;
+            final s0 = ls.where((l) => l.length == 1).length;
+            int? target;
+            for (var j = 1; j < ls.length; j++) {
+              if (ls[j].length == 1) {
+                target = ls[j].first - 1;
+                break;
+              }
+            }
+            if (target == null && ls.length > 1) {
+              final last = ls.last;
+              if (_widthOf(ws, last, base) < w * lastLineMin &&
+                  ls[ls.length - 2].length > 2) {
+                // آخر سطر قصير: ننزّل كلمة، ولو لسه قصير نجرب كلمتين
+                // وتلاتة، وبنقبل أول واحدة من غير أي سطر بكلمة واحدة.
+                for (var k = 1; k <= 3; k++) {
+                  final t2 = last.first - k;
+                  if (t2 <= 0) break;
+                  final b2 = {...b, t2};
+                  final ls2 = lines(ws, base, w, b2);
+                  if (ls2.where((l) => l.length == 1).isNotEmpty) continue;
+                  if (ls2.last.length < 2) continue;
+                  if (_widthOf(ws, ls2.last, base) <=
+                      _widthOf(ws, last, base)) {
+                    continue;
+                  }
+                  target = t2;
+                  break;
+                }
+              }
+            }
+            if (target == null || target <= 0) break;
+            final b2 = {...b, target};
+            final ls2 = lines(ws, base, w, b2);
+            // الكسر ده زوّد المشكلة؟ نرجّعه.
+            if (ls2.where((l) => l.length == 1).length > s0) break;
+            b = b2;
+            ls = ls2;
+          }
+          bad += ls.where((l) => l.length == 1).length;
+          total += ls.length;
+          brks.add(b);
+          counts.add([for (final l in ls) l.length]);
+        }
+        final f = HeroFit(s, w, brks, paras.length, bad, total, counts);
+        if (best == null || f.bad < best.bad) best = f;
+        if (bad == 0) return f;
+      }
+    }
+    return best!;
+  }
+}
+
 /// خلفية صفحة القراية: ألوان وتدرجات من ألوان التطبيق بس (ماركو ٢٦/١٢).
 /// الاختيار محفوظ في الإعدادات زي باقي إعدادات القراية.
 class HeroBg {
@@ -659,12 +860,16 @@ class V3HeroStoryPage extends StatefulWidget {
   /// للرندرات بس: يفتح قايمة الحكايات أول ما الصفحة تظهر.
   final bool debugOpenList;
 
+  /// للرندرات بس: يطبع فحص السطور (عدد الكلمات في كل سطر).
+  final bool debugAudit;
+
   const V3HeroStoryPage({
     super.key,
     required this.episode,
     this.debugPosMs,
     this.debugTick = false,
     this.debugOpenList = false,
+    this.debugAudit = false,
   });
 
   @override
@@ -674,6 +879,8 @@ class V3HeroStoryPage extends StatefulWidget {
 class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
   final GlobalKey<_HeroPlayerBarState> _bar = GlobalKey<_HeroPlayerBarState>();
   HeroTimings? _t;
+  HeroFit? _fitCache;
+  bool _audited = false;
   Duration _pos = Duration.zero;
   Timer? _dbg;
   List<HeroEpisode> _all = const [];
@@ -728,7 +935,13 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
             widget.episode.id.startsWith('q') ? 'heroines' : 'abtal',
             widget.episode.id.split('-').last)
         .then((v) {
-      if (mounted) setState(() => _t = v);
+      if (mounted) {
+        setState(() {
+          _t = v;
+          _fitCache = null;
+          _audited = false;
+        });
+      }
     });
   }
 
@@ -739,6 +952,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
       _idx = i;
       _pos = Duration.zero;
       _t = null;
+      _fitCache = null;
+      _audited = false;
       _auto = true;
     });
     _loadTimings();
@@ -891,113 +1106,82 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
     return (li, wi);
   }
 
-  /// فقرات: ٢–٣ جمل في الفقرة (أو حسب طولها) بدل سطر لكل جملة
-  /// (ماركو ٢٦/١٢: «قلل عدد الأسطر»). الفقرة الواحدة ممكن تحتوي أكتر
-  /// من block من ملف التوقيت، والتظليل بيفضل كلمة-كلمة عبرهم.
-  List<List<int>> _paras(int n) {
-    final t = _t;
-    final out = <List<int>>[];
-    var cur = <int>[];
-    var chars = 0;
-    for (var i = 0; i < n; i++) {
-      final len = (t != null && i < t.lines.length)
-          ? t.lines[i].fold<int>(0, (a, w) => a + w.length + 1)
-          : episode.lines[i].length;
-      cur.add(i);
-      chars += len;
-      if (i == n - 1 ||
-          cur.length >= 3 ||
-          (cur.length >= 2 && chars >= 150) ||
-          chars >= 240) {
-        out.add(cur);
-        cur = <int>[];
-        chars = 0;
+  /// فقرات الحكاية الحالية: ٢–٣ جمل في الفقرة (أو حسب طولها).
+  List<List<int>> get _paras =>
+      HeroFit.paragraphs(episode.lines, _t?.lines ?? const []);
+
+  /// ضبط الكسر على عرض الكارت الفعلي (متفشّي في الكاش لحد ما الحكاية تتغير).
+  HeroFit _fit(double width) {
+    final hit = _fitCache;
+    if (hit != null && hit.width == width) return hit;
+    final f = HeroFit.compute(episode.lines, _t?.lines ?? const [], width);
+    _fitCache = f;
+    return f;
+  }
+
+  /// فحص السطور للرندر: عدد الكلمات في كل سطر.
+  void _audit(HeroFit fit) {
+    for (var i = 0; i < fit.counts.length; i++) {
+      for (var j = 0; j < fit.counts[i].length; j++) {
+        print('AUDIT p$i line$j words=${fit.counts[i][j]}');
       }
     }
-    if (cur.isNotEmpty) out.add(cur);
-    return out;
+    print('AUDIT TOTAL lines=${fit.total} single=${fit.bad} '
+        'size=${fit.size} width=${fit.width.toStringAsFixed(1)}');
   }
 
   /// فقرة واحدة كنص متصل: الكلمات بتلفّ لوحدها، والدوسة جوه الفقرة
   /// بتقرا من أول الجملة اللي فيها الدوسة (ماركو ٢٦/١٢).
-  Widget _para(List<int> ls) {
-    final base = V3.ui(14, FontWeight.w500, V3.ink, h: 1.62);
+  Widget _para(List<int> ls, int pi, HeroFit fit) {
+    final base = V3.ui(fit.size, FontWeight.w500, V3.ink, h: 1.62);
     final t = _t;
     if (t == null) {
-      return Text(ls.map((i) => episode.lines[i]).join(' '),
-          textDirection: TextDirection.rtl,
-          textAlign: TextAlign.start,
-          style: base);
-    }
-    final (curLine, curWord) = _at;
-    final spans = <InlineSpan>[];
-    final starts = <int>[]; // بداية كل كلمة بالحرف جوه الفقرة
-    final where = <List<int>>[]; // [سطر، كلمة]
-    var off = 0;
-    for (var n = 0; n < ls.length; n++) {
-      final i = ls[n];
-      final ws =
-          (i < t.lines.length) ? t.lines[i] : episode.lines[i].split(' ');
-      final soft = t.estimated.contains(i);
-      for (var k = 0; k < ws.length; k++) {
-        final on = i == curLine && k == curWord;
-        // آخر كلمتين في الجملة مربوطين بمسافة غير قابلة للكسر عشان
-        // ما يبقاش فيه كلمة لوحدها في سطر (ماركو ٢٦/١٢).
-        final glue = ws.length >= 2 ? ws.length - 2 : -1;
-        final txt = k == ws.length - 1
-            ? ws[k]
-            : (k == glue ? '${ws[k]}\u00A0' : '${ws[k]} ');
-        starts.add(off);
-        where.add([i, k]);
-        off += txt.length;
-        // النص كله بلون واحد مقروء، والكلمة اللي بتتقرا بس هي اللي
-        // بتتلوّن — مش بنبهّت باقي النص عشان القراية تفضل مريحة.
-        spans.add(TextSpan(
-          text: txt,
-          style: base.copyWith(
-            color: on ? V3.cyan : V3.ink,
-            fontWeight: on ? FontWeight.w800 : FontWeight.w500,
-            backgroundColor:
-                on ? V3.cyan.withValues(alpha: soft ? 0.12 : 0.22) : null,
-          ),
-        ));
-      }
-      if (n != ls.length - 1) {
-        spans.add(TextSpan(text: ' ', style: base));
-        off += 1;
-      }
-    }
-    final span = TextSpan(style: base, children: spans);
-    return LayoutBuilder(builder: (c, box) {
-      final tp = TextPainter(
-        text: span,
-        textDirection: TextDirection.rtl,
-        textAlign: TextAlign.start,
-      )..layout(maxWidth: box.maxWidth);
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (d) {
-          final p = tp.getPositionForOffset(d.localPosition);
-          var idx = 0;
-          for (var n = 0; n < starts.length; n++) {
-            if (starts[n] <= p.offset) idx = n;
-          }
-          final li = where[idx][0];
-          final times = li < t.words.length ? t.words[li] : const <int>[];
-          if (times.isEmpty || (episode.audio ?? '').isEmpty) return;
-          final at = Duration(milliseconds: times.first);
-          setState(() => _pos = at);
-          _bar.currentState?.playFrom(at);
-        },
-        // الفراg بين الفقرات جوه منطقة الدوسة، فأي دوسة في المسافة
-        // بتحسب على أقرب جملة (ماركو ٢٦/١٢).
-        child: Padding(
-          padding: EdgeInsets.only(bottom: V3.h(20)),
-          child: Text.rich(span,
-              textDirection: TextDirection.rtl, textAlign: TextAlign.start),
-        ),
+      return Padding(
+        padding: EdgeInsets.only(bottom: V3.h(20)),
+        child: Text(ls.map((i) => episode.lines[i]).join(' '),
+            textScaler: TextScaler.noScaling,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.start,
+            style: base),
       );
-    });
+    }
+    final ws = HeroFit.words(episode.lines, t.lines, ls);
+    final (curLi, curK) = _at;
+    final (span, starts) =
+        HeroFit.spans(ws, base, fit.brk[pi], curLi, curK,
+            soft: t.estimated, accent: V3.cyan, ink: V3.ink);
+    final tp = TextPainter(
+      text: span,
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.start,
+    )..layout(maxWidth: fit.width);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (d) {
+        final p = tp.getPositionForOffset(d.localPosition);
+        var idx = 0;
+        for (var n = 0; n < starts.length; n++) {
+          if (starts[n] <= p.offset) idx = n;
+        }
+        final li = ws[idx].li;
+        final times = li < t.words.length ? t.words[li] : const <int>[];
+        if (times.isEmpty || (episode.audio ?? '').isEmpty) return;
+        final at = Duration(milliseconds: times.first);
+        setState(() => _pos = at);
+        _bar.currentState?.playFrom(at);
+      },
+      // المسافة بين الفقرات جوه منطقة الدوسة، فأي دوسة في الفراغ
+      // بتحسب على أقرب جملة.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: V3.h(20)),
+        child: Text.rich(span,
+            // الكسر محسوب على مقاس ثابت، فمن غير أي تكبير من النظام
+            // عشان اللي اتقاس هو اللي بيتعرض (ماركو ٢٦/١٢).
+            textScaler: TextScaler.noScaling,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.start),
+      ),
+    );
   }
 
   /// شيت اختيار خلفية القراية: ألوان ثابتة + تدرجات.
@@ -1102,8 +1286,21 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final para in _paras(episode.lines.length))
-                            _para(para),
+                          LayoutBuilder(builder: (c, box) {
+                            final paras = _paras;
+                            final fit = _fit(box.maxWidth);
+                            if (widget.debugAudit && !_audited) {
+                              _audited = true;
+                              _audit(fit);
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var i = 0; i < paras.length; i++)
+                                  _para(paras[i], i, fit),
+                              ],
+                            );
+                          }),
                         ],
                       ),
                     ),
