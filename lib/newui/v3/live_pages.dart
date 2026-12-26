@@ -895,7 +895,10 @@ class V3MangaliaPage extends StatelessWidget {
               cats: {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'}),
           3 => const _PsalmodyGroup(
               title: 'الإبصلمودية الكيهكية', cats: {'kiahk', 'dallal'}),
-          4 => V3DallalPage(onNav: (i) => V3NavRoute.open(context, i)),
+          // دلل أسبوع الآلام = الـ١٢ مدخل ps-44…55 من نفس مصدر التسبيحات
+          // (مش دلل holy_week القديم اللي بيطلع إنجليزي/كوبتي).
+          4 => const _PsalmodyGroup(
+              title: 'دلل أسبوع الآلام', cats: {'week_alam'}),
           5 => V3DocListPage(
               title: 'صلاة القنديل',
               sub: 'سر مسحة المرضى',

@@ -160,26 +160,8 @@ class V3Module extends StatelessWidget {
                     V3IconBtn(Icons.search_rounded, onTap: onSearch),
                   ]),
                   const SizedBox(height: 14),
-                  V3GlassBox(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                    decoration: V3.card(strong: true),
-                    child: Row(children: [
-                      V3BareIcon(
-                        box: 38,
-                        child: Icon(icon, size: V3.h(27), color: V3.cyan),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(western(title), style: V3.ui(13.5, FontWeight.w700, V3.ink)),
-                          const SizedBox(height: 2),
-                          Text(western(sub), style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
-                        ]),
-                      ),
-                      V3PlainTag(
-                          arCount(rows.length, 'مدخل واحد', 'مدخلان', 'مداخل', 'مدخلًا')),
-                    ]),
-                  ),
+                  // كارت العنوان اللي كان بيكرر نفس عنوان الشاشة وعدد المداخل
+                  // اتشال (ملاحظة المراجع).
                   const SizedBox(height: 12),
                   for (var i = 0; i < rows.length; i++) ...[
                     V3Pressable(

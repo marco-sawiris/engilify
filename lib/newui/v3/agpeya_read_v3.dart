@@ -63,6 +63,21 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   final _scroll = ScrollController();
   final _indexScroll = ScrollController();
 
+  /// مفاتيح شيبس الأجزاء: بنسحب الشريط للشيب النشط عشان مايتقصش عند
+  /// حرف الشاشة لما العنوان طويل (ملاحظة المراجع).
+  final Map<int, GlobalKey> _chipKeys = {};
+
+  void _revealActiveChip() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _chipKeys[_i]?.currentContext;
+      if (c == null) return;
+      Scrollable.ensureVisible(c,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic);
+    });
+  }
+
   /// محمّل على الجهاز؟ (null = لسه بيتفحص)
   bool? _offline;
 
@@ -290,6 +305,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     if (widget.autoplay && _audioOn && mounted) {
       await _playPause();
     }
+    _revealActiveChip();
   }
 
   Future<void> _refreshOffline() async {
@@ -369,13 +385,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     AppState.prefs.setDouble('${_posKey}_off', 0);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (withAudio) unawaited(_seekToSection(i));
-    // الفهرس بيتزحزح عشان البند الحالي يبقى باين.
-    if (_indexScroll.hasClients) {
-      final w = _indexScroll.position.viewportDimension;
-      _indexScroll.jumpTo(
-        (i * 96.0 - w / 2).clamp(0.0, _indexScroll.position.maxScrollExtent),
-      );
-    }
+    // الشريط بيتزحزح للشيب النشط بعرضه الحقيقي (الشيبس مش بعرض واحد،
+    // فالتقدير الثابت كان بيسيب الشيب النشط مقصوص عند الحرف).
+    _revealActiveChip();
   }
 
   /// نص الفقرة المحددة (أو null لو مفيش تحديد).
@@ -440,25 +452,35 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     final label = tp.width + 26 <= maxW
         ? name
         : isolateDigits('${no ?? i + 1}');
-    return V3Pressable(
-      glass: false,
-      radius: 8,
-      onTap: () => _goTo(i),
-      builder: (pressed) => Container(
-        height: V3.h(42),
-        constraints: const BoxConstraints(minWidth: 42),
-        padding: EdgeInsets.symmetric(horizontal: V3.h(14)),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(V3.h(21)),
-          color: on
-              ? V3.cyan.withValues(alpha: 0.12)
-              : pressed
-                  ? V3.veil(0.05)
-                  : Colors.transparent,
+    return KeyedSubtree(
+      key: _chipKeys.putIfAbsent(i, () => GlobalKey()),
+      child: V3Pressable(
+        glass: false,
+        radius: 8,
+        onTap: () => _goTo(i),
+        builder: (pressed) => Container(
+          height: V3.h(42),
+          constraints: const BoxConstraints(minWidth: 42),
+          padding: EdgeInsets.symmetric(horizontal: V3.h(14)),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(V3.h(21)),
+            color: on
+                ? V3.cyan.withValues(alpha: 0.12)
+                : pressed
+                    ? V3.veil(0.05)
+                    : Colors.transparent,
+          ),
+          // العنوان الطويل بيتقص بـ«…» جوه الشيب بدل ما يطلع برة الشريط.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 128),
+            child: Text(label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: style),
+          ),
         ),
-        child: Text(label,
-            maxLines: 1, softWrap: false, style: style),
       ),
     );
   }
@@ -673,15 +695,18 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                           size: 22, color: V3.cyan),
                     ),
                   ),
-                  const Spacer(),
-                  V3PillHead(
-                    title: widget.title,
-                    onTap: () => _openHours(context),
-                    // سطر «الصلاة» اتشال خالص (ماركو ٢٣/١٢) — الحبة سطر واحد
-                    // وبقت أقصر.
-                    sub: null,
+                  // العنوان في نص السطر: Expanded + Center بدل Spacerين،
+                  // وإلا عنوان طويل بيفيض على اليمين (ملاحظة المراجع).
+                  Expanded(
+                    child: Center(
+                      child: V3PillHead(
+                        title: widget.title,
+                        onTap: () => _openHours(context),
+                        // سطر «الصلاة» اتشال خالص (ماركو ٢٣/١٢).
+                        sub: null,
+                      ),
+                    ),
                   ),
-                  const Spacer(),
                   const SizedBox(width: 36),
                 ]),
                 const SizedBox(height: 8),
@@ -778,7 +803,15 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                       : LayoutBuilder(builder: (context, box) =>
                           SingleChildScrollView(
                           controller: _scroll,
-                          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(0), V3.h(18), V3.h(16)),
+                          // مساحة تحت النص بقيمة بار التالي/السابق +
+                          // الـsafe area، عشان آخر سطر مايدخلش تحته.
+                          padding: EdgeInsets.fromLTRB(
+                              V3.h(18),
+                              V3.h(0),
+                              V3.h(18),
+                              V3.h(16) +
+                                  V3.h(8) +
+                                  MediaQuery.viewPaddingOf(context).bottom),
                           child: ConstrainedBox(
                             // الكارت بيملا الشاشة حتى لو النص قصير.
                             constraints: BoxConstraints(minHeight: box.maxHeight - 16),
