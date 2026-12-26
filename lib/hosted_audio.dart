@@ -367,6 +367,10 @@ String? copticVideoUrl(int? bookIndex, int? chapter) {
 
 /// كل البدائل بالترتيب: كوبتك فيديوز الأول، وبعده سانت تكلا.
 List<String> audioFallbacks(int? bookIndex, int? chapter) => [
+      // مزمور ١٥١ بصوت برسوم عندهم في مجموعة الترتيل (مش في Psalm_).
+      if (bookIndex == 18 && chapter == 151)
+        'https://copticvideos.org/wp-content/uploads/2019/11/'
+            'tartil-safar-almazamir-barsoum-elkomos-eshak-151.mp3',
       if (copticVideoUrl(bookIndex, chapter) case final u?) u,
       if (stTaklaUrl(bookIndex, chapter) case final u?) u,
     ];
@@ -432,6 +436,82 @@ String? agpeyaUrlFor(String reader, String entryId) {
   }
   return null;
 }
+
+/// بدائل الأجبية على كوبتك فيديوز — بس الملفات اللي اتأكدت إن مدتها مطابقة
+/// لملفاتنا (الفرق أقل من ٦٠ ثانية، وأغلبها ٠). المفتاح رابط ملفنا.
+/// عادل ماهر مالوش مقابل واضح (ملفهم «الغروب والنوم» مدته ٣٠٥٩ ثانية مقابل
+/// ١٤١٢ عندنا) فسبناه فاضي زي ما ماركو طلب — مش بنخمّن.
+const Map<String, String> kAgpeyaFallbacks = {
+  'https://engilify-agpeya.pages.dev/barsoum/01.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-01-morning.mp3',
+  'https://engilify-agpeya.pages.dev/barsoum/02.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-02-third.mp3',
+  'https://engilify-agpeya.pages.dev/barsoum/03.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-03-sixth.mp3',
+  'https://engilify-agpeya.pages.dev/barsoum/04.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-04-ninth.mp3',
+  'https://engilify-agpeya.pages.dev/barsoum/05.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-05-al5roub.mp3',
+  'https://engilify-agpeya.pages.dev/barsoum/06.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-06-elnoum.mp3',
+  'https://engilify-agpeya.pages.dev/barsoum/07.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/11/agpeya-barsoum-elkomos-07-nsf-allayl.mp3',
+  'https://engilify-agpeya.pages.dev/boles/01.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-01-intro-of-every-hour-1.mp3',
+  'https://engilify-agpeya.pages.dev/boles/02.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-02-morning.mp3',
+  'https://engilify-agpeya.pages.dev/boles/03.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-03-third-hour.mp3',
+  'https://engilify-agpeya.pages.dev/boles/04.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-04-six-hour.mp3',
+  'https://engilify-agpeya.pages.dev/boles/05.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-05-ninth-hour.mp3',
+  'https://engilify-agpeya.pages.dev/boles/06.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-06-vespers-eleventh-hour.mp3',
+  'https://engilify-agpeya.pages.dev/boles/07.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-07-compline-12hr-elnoom.mp3',
+  'https://engilify-agpeya.pages.dev/boles/08.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-08-mednight-1st-service.mp3',
+  'https://engilify-agpeya.pages.dev/boles/09.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-09-midnight-second-service.mp3',
+  'https://engilify-agpeya.pages.dev/boles/10.opus':
+      'https://copticvideos.org/wp-content/uploads/2020/07/Agpeya-boles-Malak-10-midnight-3rd-service.mp3',
+  'https://engilify-agpeya.pages.dev/gerges/01.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/01_www.Copticnet.com_Morning_Prayer_Grges_Faltaeous.mp3',
+  'https://engilify-agpeya.pages.dev/gerges/02.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/02_www.Copticnet.com_Sixth_Grges_Faltaeous.mp3',
+  'https://engilify-agpeya.pages.dev/gerges/03.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/03_www.Copticnet.com_Grges_Faltaeous_Al5roub_Wa_Alnoum.mp3',
+  'https://engilify-agpeya.pages.dev/sater/01.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/01_www.copticnet.com_sater_mighael_morning.mp3',
+  'https://engilify-agpeya.pages.dev/sater/02.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/02_www.copticnet.com_sater_mighael_third.mp3',
+  'https://engilify-agpeya.pages.dev/sater/03.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/03_www.copticnet.com_sater_mighael_sixth.mp3',
+  'https://engilify-agpeya.pages.dev/sater/04.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/04_www.copticnet.com_sater_mighael_ninth.mp3',
+  'https://engilify-agpeya.pages.dev/sater/05.opus':
+      'https://copticvideos.org/wp-content/uploads/2019/01/05_www.copticnet.com_sater_mighael_Al5rob.mp3',
+  'https://engilify-agpeya.pages.dev/sater/06.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/06_www.copticnet.com_sater_mighael_Alnom.mp3',
+  'https://engilify-agpeya.pages.dev/abufam/01.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/01_www.Copticnet.com_Morning_Faruk_Abu_Fam.mp3',
+  'https://engilify-agpeya.pages.dev/abufam/02.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/02_www.Copticnet.comThird_Hour_Faruk_Abu_Farm.mp3',
+  'https://engilify-agpeya.pages.dev/abufam/03.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/03_www.Copticnet.com_sixth__Hour_Faruk_Abu_Farm.mp3',
+  'https://engilify-agpeya.pages.dev/abufam/04.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/04_www.Copticnet.com_Ninth_Hour_Faruk_Abu_Farm.mp3',
+  'https://engilify-agpeya.pages.dev/abufam/05.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/05_www.Copticnet.com_Al5roub_Faruk_Abu_Fam.mp3',
+  'https://engilify-agpeya.pages.dev/abufam/06.opus':
+      'https://www.copticvideos.org/wp-content/uploads/2018/04/06_www.Copticnet.comNight_Hour_Faruk_Abu_Farm.mp3',
+};
+
+/// بدائل ملف أجبية بالترتيب (كوبتك فيديوز دلوقتي؛ أرشيف.أورغ لسه مش موجود
+/// في ملف اللينكات المتحقق).
+List<String> agpeyaFallbacks(String url) =>
+    [if (kAgpeyaFallbacks[url] case final u?) u];
 
 /// إزاحة بداية الصلاة جوه ملف التسجيل بالمللي ثانية، للملفات اللي فيها أكتر من صلاة
 /// (زي «الغروب والنوم» عند عادل ماهر وجرجس فلتاؤس). المفتاح رابط الملف كامل.

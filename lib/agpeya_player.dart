@@ -200,7 +200,7 @@ class AgpeyaPlayer {
       // بث مباشر: السيرفر مابيدعمش Range، فمفيش مدة ولا تمرير في البث.
       streamingLink.value = link;
     }
-    await audio.load(link);
+    await audio.load(link, fallbacks: agpeyaFallbacks(link));
     final d = await audio.player.getDuration();
     if (d != null && d.inMilliseconds > 0) duration.value = d;
     // نرجع لآخر موضع اتوقفنا فيه، أو لبداية الساعة لو الملف فيه أكتر من صلاة.
