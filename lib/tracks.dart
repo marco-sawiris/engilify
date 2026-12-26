@@ -146,6 +146,27 @@ const Map<String, String> _audioOverrides = {
 };
 
 /// تراكات الصوت المستضاف (Cloudflare Pages): بث أو تحميل أوفلاين.
+/// تراكات الأناجيل الملحنة الأربعة (المعلم إبراهيم عياد) من copticvideos.org.
+List<Track> _mol7anTracks() {
+  final out = <Track>[];
+  for (final b in kMol7anBooks) {
+    final entries = b.chapters.entries.toList()
+      ..sort((x, y) => x.key.compareTo(y.key));
+    for (final e in entries) {
+      out.add(Track(
+        id: 'ibrahimmark-${b.code}-${e.key}',
+        title: '${b.name} ${e.key}',
+        subtitle: kReaderIbrahimMarkName,
+        audio: mol7anUrl(b, e.value),
+        bookIndex: b.bookIndex,
+        bookName: b.name,
+        chapter: e.key,
+      ));
+    }
+  }
+  return out;
+}
+
 List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, Set<String> skip) {
   final out = <Track>[];
   for (final b in books) {
@@ -185,8 +206,10 @@ final List<Track> tracks = [
   ..._hostedTracks(kReaderNosshyName, 'nosshy', kHostedNosshy, _localChapters),
   ..._hostedTracks(kReaderBarsoumName, 'barsoum', kHostedBarsoum, _localChapters),
   ..._hostedTracks(kReaderDramaName, 'drama', kHostedDrama, _localChapters),
-  ..._hostedTracks(kReaderIbrahimMarkName, 'ibrahimmark', kHostedIbrahimMark,
-      _localChapters),
+  // الأناجيل الأربعة الملحنة من copticvideos.org مباشرة (٢٦/١٢). نفس
+  // معرّفات مرقس القديمة ('ibrahimmark-MRK-<n>') عشان التحميلات الأوفلاين
+  // اللي عند المستخدمين تفضل شغالة، بس الرابط بقى من السيرفر بتاعهم.
+  ..._mol7anTracks(),
   // مزامير المعلم إبراهيم عياد (٢٦/١٢) — نفس القارئ، سفر المزامير بس.
   ..._hostedTracks(kReaderIbrahimMarkName, 'ibrahimpsalms',
       kHostedIbrahimPsalms, _localChapters),

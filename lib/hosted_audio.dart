@@ -206,6 +206,55 @@ const List<HostedBook> kHostedIbrahimMark = [
       bookIndex: 40),
 ];
 
+/// الأناجيل الأربعة الملحنة — المعلم إبراهيم عياد، بثّ مباشر من copticvideos.org
+/// من غير تنزيل ولا استضافة عندنا (ماركو ٢٦/١٢: «خد الرابط من عندهم وحطه في
+/// التطبيق»). الشكل:
+/// https://www.copticvideos.org/wp-content/uploads/2018/05/www.copticnet.com_<Book>_Mol7n_<NN>.mp3
+/// كل اللينكات اتأكدت ٢٠٠ audio/mpeg، والمدة في ffprobe طابقت data-duration
+/// على الصفحة لكل الملفات الـ٨٧.
+const String kMol7anBase =
+    'https://www.copticvideos.org/wp-content/uploads/2018/05/www.copticnet.com_';
+
+/// سفر ملحّن: الإصحاح → رقم الملف على السيرفر (مش دايمًا نفس الرقم).
+class Mol7anBook {
+  final String code; // Mat / Mark / Luk / John
+  final String name; // اسم السفر بالعربي
+  final int bookIndex; // فهرس السفر في التطبيق (٠-٦٥)
+  final Map<int, int> chapters;
+  const Mol7anBook(this.code, this.name, this.bookIndex, this.chapters);
+}
+
+String mol7anUrl(Mol7anBook b, int fileNo) =>
+    '$kMol7anBase${b.code}_Mol7n_${fileNo.toString().padLeft(2, '0')}.mp3';
+
+const List<Mol7anBook> kMol7anBooks = [
+  Mol7anBook('Mat', 'متى', 39, _matChapters),
+  Mol7anBook('Mark', 'مرقس', 40, _markChapters),
+  Mol7anBook('Luk', 'لوقا', 41, _lukeChapters),
+  // يوحنا: ١٩ ملف لـ٢١ إصحاح. الملفات ١٧ و٢١ مش موجودة على السيرفر (٤٠٤)،
+  // والملفات ١٧-١٩ فيها الإصحاحات ١٨-٢٠. فالإصحاح ١٧ و٢١ مش مربوطين.
+  Mol7anBook('John', 'يوحنا', 42, _johnChapters),
+];
+
+const Map<int, int> _matChapters = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11,
+  12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19, 20: 20,
+  21: 21, 22: 22, 23: 23, 24: 24, 25: 25, 26: 26, 27: 27, 28: 28,
+};
+const Map<int, int> _markChapters = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11,
+  12: 12, 13: 13, 14: 14, 15: 15, 16: 16,
+};
+const Map<int, int> _lukeChapters = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11,
+  12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19, 20: 20,
+  21: 21, 22: 22, 23: 23, 24: 24,
+};
+const Map<int, int> _johnChapters = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11,
+  12: 12, 13: 13, 14: 14, 15: 15, 16: 16, 18: 18, 19: 19, 20: 20,
+};
+
 /// المعلم إبراهيم عياد — المزامير (٢٦/١٢): ٧٣ مزمور m4a/AAC على Cloudflare
 /// Pages في جذر المشروع: https://ayad-psalms.pages.dev/PSA_<NNN>.m4a
 /// (مفيش مجلد PSA/). الأرقام هي أرقام المزامير الحقيقية، والناقص مش مرفوع.
