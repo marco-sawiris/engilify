@@ -97,8 +97,14 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   bool get _mine {
     if (_p.isThis(widget.entryId)) return true;
     final u = _p.url.value;
-    return u != null && _url != null && u == _url;
+    if (u != null && _url != null && u == _url) return true;
+    // لو التشغيل بدأ من الشاشة دي، فهي ملكها حتى لو الـentryId أو الرابط
+    // اختلفوا (ماركو ٢٦/١٢: شريط التقدم كان بيقف والوقت مايتحركش).
+    return _startedHere && _p.url.value != null;
   }
+
+  /// الشاشة دي اللي بدأت التشغيل؟
+  bool _startedHere = false;
 
   AgpeyaPlayer get _p => AgpeyaPlayer.instance;
 
@@ -210,6 +216,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     }
     _p.readerName = _reader;
     _p.links[widget.entryId] = url;
+    // الشاشة دي بدأت التشغيل: تابع الموضع حتى لو الـentryId اختلف بعدين.
+    _startedHere = true;
     // من غير أي seek: التسجيل يبدأ من أوله (ماركو ٢١/١٢).
     await _p.toggle(link: url, entry: widget.entryId, name: widget.title);
   }
