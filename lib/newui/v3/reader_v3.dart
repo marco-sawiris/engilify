@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import '../../app_state.dart';
 import '../../highlights.dart' show kHighlightColors;
 import 'player_bar_v3.dart';
+import 'reader_top_bar.dart';
 import 'reader_tools_v3.dart' show showV3DisplaySheet;
 import '../../bible.dart' show Bible;
 import '../../book_names.dart' show headerBookName;
@@ -762,120 +763,18 @@ class V3Reader extends StatelessWidget {
 
   /// زرار الشريط العلوي: مربع زجاج واضح ومقاسه ثابت، والأيقونة لبني
   /// موحّد مع اسم السفر (ماركو ٢٢/١٢: «صغيرة أوي ووحّد لونهم للبني»).
-  Widget _headBtn(IconData icon, VoidCallback? onTap, {bool on = false}) =>
-      V3Pressable(
-        glass: false,
-        radius: 8,
-        onTap: onTap,
-        builder: (pressed) => Container(
-          width: V3.h(46),
-          height: V3.h(46),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: on
-                ? V3.cyan.withValues(alpha: 0.16)
-                : pressed
-                    ? V3.veil(0.13)
-                    : V3.veil(0.07),
-            border: Border.all(
-                color: on ? V3.cyan : V3.veil(0.18),
-                width: 1),
-          ),
-          child: Icon(icon, size: V3.h(24), color: V3.cyan),
-        ),
+  Widget _header(BuildContext context) => V3ReaderTopBar(
+        label1: headerBookName(book),
+        label2: 'الأصحاح ${isolateDigits('$chapter')}',
+        onTap1: onPickBook == null ? null : () => _openBooks(context),
+        onTap2: onChapter == null ? null : () => _openChapters(context),
+        onBack: onBack,
+        trailingIcon: bookmarked
+            ? Icons.bookmark_rounded
+            : Icons.bookmark_border_rounded,
+        onTrailing: onBookmark,
+        trailingOn: bookmarked,
       );
-
-  Widget _header(BuildContext context) {
-    return Row(children: [
-      _headBtn(Icons.chevron_left_rounded, onBack),
-      const SizedBox(width: 10),
-      Expanded(
-        // اختيار السفر واختيار الأصحاح في بار واحد جانب بعض، وبينهم فاصل،
-        // وكل واحد واخد مساحته — مفيش تراكب (ماركو ٢٣/١٢).
-        child: _bar(
-          padding: EdgeInsets.symmetric(horizontal: V3.h(4), vertical: V3.h(3)),
-          child: Row(children: [
-            Expanded(
-              flex: 4,
-              child: _pickerCell(
-                  headerBookName(book),
-                  Icons.menu_book_rounded,
-                  onPickBook == null ? null : () => _openBooks(context)),
-            ),
-            _barSep,
-            Expanded(
-              flex: 2,
-              child: _pickerCell(
-                  'الأصحاح ${isolateDigits('$chapter')}',
-                  Icons.tag_rounded,
-                  onChapter == null ? null : () => _openChapters(context)),
-            ),
-          ]),
-        ),
-      ),
-      const SizedBox(width: 10),
-      _headBtn(
-          bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-          onBookmark,
-          on: bookmarked),
-    ]);
-  }
-
-  /// خانة اختيار في بار الهيدر: أيقونة + الاسم + سهم لتحت، زجاج جوه البار
-  /// وبينهم فاصل «|» (ماركو ٢٣/١٢: «زي دي» على نسخة 9a14a77).
-  Widget _pickerCell(String label, IconData icon, VoidCallback? onTap) {
-    // اسم السفر على سطر واحد دايمًا (ماركو ٢٤/١٢): الاسم المختصر الكنسي من
-    // [headerBookName]، ولو لسه أطول من الخانة المقاس بينزل لحد أدنى ١٠ —
-    // مفيش لفّ على سطرين ومفيش قصّ ونقاط.
-    return V3Pressable(
-      glass: false,
-      radius: 10,
-      onTap: onTap,
-      builder: (pressed) => Container(
-        height: V3.h(34),
-        padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: pressed
-              ? V3.veil(0.10)
-              : Colors.transparent,
-        ),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: V3.h(15), color: V3.cyan),
-          SizedBox(width: V3.h(5)),
-          Flexible(child: _fitOneLine(label, V3.cyan)),
-          SizedBox(width: V3.h(1)),
-          Icon(Icons.keyboard_arrow_down_rounded,
-              size: V3.h(16), color: V3.cyan),
-        ]),
-      ),
-    );
-  }
-
-  /// نص في سطر واحد: أكبر مقاس (١٢٫٥) بيدخل في المساحة، ولو مش داخل بينزل
-  /// نص درجة لحد ١٠ — والقصّ مش بيحصل.
-  Widget _fitOneLine(String text, Color color) =>
-      LayoutBuilder(builder: (context, c) {
-        var size = 12.5;
-        while (size > 10.0) {
-          final tp = TextPainter(
-            text: TextSpan(
-                text: text, style: V3.ui(size, FontWeight.w700, color)),
-            maxLines: 1,
-            textDirection: TextDirection.rtl,
-          )..layout();
-          final w = tp.width;
-          tp.dispose();
-          if (w <= c.maxWidth) break;
-          size -= 0.5;
-        }
-        return Text(text,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.clip,
-            style: V3.ui(size, FontWeight.w700, color));
-      });
 
   /// قايمة أرقام الأصحاحات: زرار «الأصحاح ١» في الهيدر بيفتحها (ماركو ٢٣/١٢).
   Future<void> _openChapters(BuildContext context) async {

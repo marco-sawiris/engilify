@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,8 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import '../../app_state.dart';
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
-import 'font_sheet_v3.dart' show showV3FontSheet;
+import 'font_sheet_v3.dart' show V3FontSheet;
+import 'reader_top_bar.dart';
 import 'player_bar_v3.dart' show V3PlayerBar, V3MiniPlayerBar;
 import 'v3.dart';
 
@@ -554,10 +556,9 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
         multiplyGlass: true,
         playing: _playing,
         onListen: has ? _toggle : null,
-        // اسم الحكاية فوق كل زرار لوحده، مش في نص الشريط (ماركو ٢٦/١٢).
+        // الاسم بيظهر في مكان واحد بس: شريط القصص فوق المشغل
+        // (ماركو ٢٦/١٢).
         statusText: has ? '' : 'مفيش تسجيل للحكاية دي',
-        prevCaption: has ? widget.ep.title : null,
-        nextCaption: has ? widget.ep.title : null,
         onCollapse: widget.onCollapse,
         progress: frac,
         nowPos: _fmt(_pos),
@@ -918,7 +919,8 @@ class V3HeroStoryPage extends StatefulWidget {
   State<V3HeroStoryPage> createState() => _V3HeroStoryPageState();
 }
 
-class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
+class _V3HeroStoryPageState extends State<V3HeroStoryPage>
+    with SingleTickerProviderStateMixin {
   final GlobalKey<_HeroPlayerBarState> _bar = GlobalKey<_HeroPlayerBarState>();
   HeroTimings? _t;
   HeroFit? _fitCache;
@@ -930,6 +932,11 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
   bool _auto = false;
   bool _collapsed = false;
   bool _playing = false;
+  final ScrollController _strip = ScrollController();
+  late final AnimationController _blurCtl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 220));
+  Timer? _stripIdle;
+  bool _syncing = false;
 
   HeroEpisode get episode =>
       (_all.isNotEmpty && _idx < _all.length) ? _all[_idx] : widget.episode;
@@ -951,6 +958,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
         }
       });
     }
+    _strip.addListener(_onStripScroll);
     _loadTimings();
     if (widget.debugOpenList) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -966,13 +974,103 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
         final i = v.indexWhere((e) => e.id == widget.episode.id);
         _idx = i < 0 ? 0 : i;
       });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _centerStrip(_idx);
+      });
     });
   }
 
   @override
   void dispose() {
     _dbg?.cancel();
+    _stripIdle?.cancel();
+    _strip.dispose();
+    _blurCtl.dispose();
     super.dispose();
+  }
+
+  /// بلور خفيف على شريط القصص وهو بيتسحب (ماركو ٢٦/١٢).
+  void _onStripScroll() {
+    if (_syncing) return;
+    if (_blurCtl.value < 1) _blurCtl.animateTo(1);
+    _stripIdle?.cancel();
+    _stripIdle = Timer(const Duration(milliseconds: 380), () {
+      if (!mounted) return;
+      _blurCtl.animateBack(0,
+          duration: const Duration(milliseconds: 260));
+      _snapStripToCenter();
+    });
+  }
+
+  /// اللي في نص الشريط هو الحكاية الحالية.
+  void _snapStripToCenter() {
+    if (!_strip.hasClients || _all.isEmpty) return;
+    final w = _strip.position.viewportDimension;
+    final center = _strip.offset + w / 2;
+    final i = (center / _itemW).floor().clamp(0, _all.length - 1);
+    if (i != _idx) _goToEpisode(i);
+  }
+
+  double get _itemW => V3.h(108);
+
+  void _centerStrip(int i) {
+    if (!_strip.hasClients) return;
+    final w = _strip.position.viewportDimension;
+    final target = (i * _itemW + _itemW / 2 - w / 2)
+        .clamp(0.0, _strip.position.maxScrollExtent);
+    _syncing = true;
+    _strip.jumpTo(target);
+    _syncing = false;
+  }
+
+  /// شريط أسماء الحكايات فوق المشغل: بيتسحب للتنقل، والحالية مميزة.
+  Widget _storiesStrip() {
+    if (_all.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: V3.h(30),
+      child: AnimatedBuilder(
+        animation: _blurCtl,
+        builder: (c, child) {
+          final sigma = 2.4 * _blurCtl.value;
+          if (sigma <= 0.05) return child!;
+          return ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: child,
+          );
+        },
+        child: ListView.builder(
+          controller: _strip,
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: V3.h(10)),
+          itemCount: _all.length,
+          itemBuilder: (c, i) {
+            final on = i == _idx;
+            return GestureDetector(
+              onTap: () => _goToEpisode(i),
+              child: Container(
+                width: _itemW,
+                alignment: Alignment.center,
+                margin: EdgeInsets.symmetric(horizontal: V3.h(2)),
+                padding: EdgeInsets.symmetric(horizontal: V3.h(6)),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: on ? V3.cyan.withValues(alpha: 0.16) : null,
+                  border: on
+                      ? Border.all(color: V3.cyan, width: 1)
+                      : null,
+                ),
+                child: Text(_all[i].title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V3.ui(10.5,
+                        on ? FontWeight.w800 : FontWeight.w600,
+                        on ? V3.cyan : V3.ink3)),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   void _loadTimings() {
@@ -1002,6 +1100,9 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
       _auto = true;
     });
     _loadTimings();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _centerStrip(i);
+    });
   }
 
   /// قايمة الحكايات: مستويين زي الكتاب المقدس — السلسلة الأول، وبعدها
@@ -1243,18 +1344,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
 
   /// شيت إعدادات القراية: الخط/الحجم من شيت الخط، والخلفية، والنقل
   /// التلقائي (ماركو ٢٦/١٢).
-  void _bgSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFF0F1B2E),
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (c) => const Directionality(
-        textDirection: TextDirection.rtl,
-        child: V3HeroSettingsSheet(),
-      ),
-    );
-  }
+  void _bgSheet(BuildContext context) =>
+      showHeroTopSheet(context, const V3HeroSettingsSheet());
 
   @override
   Widget build(BuildContext context) {
@@ -1271,28 +1362,28 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
           child: SafeArea(
             bottom: false,
             child: Column(children: [
+              // نفس البار العلوي بتاع الكتاب المقدس بالظبط — نفس المكوّن
+              // (V3ReaderTopBar) ونفس الترتيب والارتفاع، وثابت أثناء
+              // السكرول (ماركو ٢٦/١٢).
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                    V3.h(10), V3.h(8), V3.h(10), V3.h(6)),
+                child: V3ReaderTopBar(
+                  label1: episode.title,
+                  label2: 'الحكاية ${_idx + 1}',
+                  onTap1: () => _storyList(context),
+                  onTap2: () => _storyList(context),
+                  onBack: () => Navigator.maybePop(context),
+                  trailingIcon: Icons.palette_outlined,
+                  onTrailing: () => _bgSheet(context),
+                ),
+              ),
               Expanded(
                 child: Stack(children: [
                   ListView(
                   padding: EdgeInsets.fromLTRB(
                       V3.h(18), V3.h(8), V3.h(18), V3.h(40)),
                   children: [
-                    Stack(alignment: Alignment.center, children: [
-                      Row(children: [
-                        V3IconBtn(Icons.chevron_left_rounded,
-                            onTap: () => Navigator.maybePop(context)),
-                        const Spacer(),
-                        // نفس شيت الخط بتاع الكتاب المقدس (ماركو ٢٦/١٢).
-                        V3IconBtn(Icons.text_fields_rounded,
-                            onTap: () => showV3FontSheet(context)),
-                        SizedBox(width: V3.h(6)),
-                        V3IconBtn(Icons.palette_outlined,
-                            onTap: () => _bgSheet(context)),
-                      ]),
-                      V3PillHead(
-                          title: episode.title, sub: episode.durationLabel),
-                    ]),
-                    SizedBox(height: V3.h(14)),
                     // النص على خلفية الصفحة مباشرة، من غير كارت/ستارة
                     // غامقة وراه (ماركو ٢٦/١٢).
                     AnimatedBuilder(
@@ -1344,6 +1435,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                   ),
                 ]),
               ),
+              // شريط أسماء الحكايات فوق المشغل (ماركو ٢٦/١٢).
+              _storiesStrip(),
               // المشغل بيتقفل وينزل لبار رفيع زي الأجبية (ماركو ٢٦/١٢)،
               // والبار الكامل بيفضل في الشجرة (Offstage) عشان الصوت
               // ما يقفش وهو مطوي.
@@ -1428,6 +1521,23 @@ class _V3HeroSettingsSheetState extends State<V3HeroSettingsSheet> {
               ],
             ]),
             SizedBox(height: V3.h(14)),
+            // الخط والحجم من نفس شيت الكتاب المقدس.
+            GestureDetector(
+              onTap: () {
+                final nav = Navigator.of(context);
+                nav.pop();
+                showHeroTopSheet(context, const V3FontSheet());
+              },
+              child: Row(children: [
+                Icon(Icons.text_fields_rounded, size: 18, color: V3.cyan),
+                SizedBox(width: V3.h(8)),
+                Text('الخط والحجم',
+                    style: V3.ui(13, FontWeight.w700, V3.ink)),
+                const Spacer(),
+                Icon(Icons.chevron_left_rounded, size: 18, color: V3.ink3),
+              ]),
+            ),
+            SizedBox(height: V3.h(10)),
             Container(height: 1, color: V3.veil(0.12)),
             SizedBox(height: V3.h(6)),
             // النقل التلقائي: الافتراضي مقفول — الحكاية تخلص تقف
@@ -1482,4 +1592,41 @@ class HeroBgDot extends StatelessWidget {
       ),
     );
   }
+}
+
+/// شيتات صفحة القراية بتفتح من فوق وتنزل لتحت، مش bottom sheet
+/// (ماركو ٢٦/١٢).
+Future<void> showHeroTopSheet(BuildContext context, Widget child) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: '',
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    transitionDuration: const Duration(milliseconds: 260),
+    pageBuilder: (c, a, sec) => Align(
+      alignment: Alignment.topCenter,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(V3.h(12)),
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F1B2E),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: V3.veil(0.14)),
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    ),
+    transitionBuilder: (c, anim, sec, ch) => SlideTransition(
+      position: Tween<Offset>(
+              begin: const Offset(0, -1), end: Offset.zero)
+          .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+      child: ch,
+    ),
+  );
 }
