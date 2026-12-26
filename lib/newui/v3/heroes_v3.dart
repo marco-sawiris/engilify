@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
+import '../../app_state.dart';
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
 import 'v3.dart';
@@ -403,7 +404,18 @@ class _CharacterCard extends StatelessWidget {
 class _HeroPlayerBar extends StatefulWidget {
   final HeroEpisode ep;
   final ValueChanged<Duration>? onPos;
-  const _HeroPlayerBar({required this.ep, this.onPos});
+  final VoidCallback? onPrev;
+  final VoidCallback? onNext;
+  final VoidCallback? onList;
+  final bool autoPlay;
+  const _HeroPlayerBar(
+      {super.key,
+      required this.ep,
+      this.onPos,
+      this.onPrev,
+      this.onNext,
+      this.onList,
+      this.autoPlay = false});
 
   @override
   State<_HeroPlayerBar> createState() => _HeroPlayerBarState();
@@ -443,6 +455,25 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
   }
 
   @override
+  void didUpdateWidget(covariant _HeroPlayerBar old) {
+    super.didUpdateWidget(old);
+    // حكاية تانية: نصفّر المشغل ونبدأ من أولها لو جاي من «التالي/السابق»
+    // أو من القايمة (نفس سلوك مشغل الأجبية).
+    if (old.ep.id != widget.ep.id) {
+      _p.stop();
+      _loaded = false;
+      setState(() {
+        _pos = Duration.zero;
+        _playing = false;
+      });
+      if (widget.autoPlay) {
+        final url = widget.ep.audio;
+        if (url != null && url.isNotEmpty) _start(url, Duration.zero);
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _p.dispose();
     super.dispose();
@@ -451,17 +482,45 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
   static String _fmt(Duration d) =>
       '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
+  /// هل المصدر اتحمّل في المشغل فعلًا؟ (resume على مشغل فاضي مبيعملش حاجة)
+  bool _loaded = false;
+
   Future<void> _toggle() async {
     final url = widget.ep.audio;
     if (url == null || url.isEmpty) return;
     if (_playing) {
       await _p.pause();
-    } else if (_pos > Duration.zero) {
+    } else if (_loaded) {
       await _p.resume();
     } else {
-      await _p.play(UrlSource(url));
+      await _start(url, _pos);
     }
   }
+
+  /// يبدأ التشغيل من موضع معيّن — حتى لو المشغل لسه ما اشتغلش خالص.
+  Future<void> _start(String url, Duration at) async {
+    _loaded = true;
+    setState(() => _pos = at);
+    widget.onPos?.call(at);
+    await _p.play(UrlSource(url), position: at);
+  }
+
+  /// دوسة على سطر: نبدأ من بداية السطر ده ونكمّل.
+  Future<void> playFrom(Duration at) async {
+    final url = widget.ep.audio;
+    if (url == null || url.isEmpty) return;
+    if (_playing) await _p.pause();
+    await _start(url, at);
+  }
+
+  Widget _miniBtn(IconData icon, VoidCallback? onTap) => GestureDetector(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: V3.h(4)),
+          child: Icon(icon,
+              size: V3.h(20), color: onTap == null ? V3.ink3 : V3.ink2),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -478,6 +537,7 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
         padding: EdgeInsets.symmetric(horizontal: V3.h(10), vertical: V3.h(6)),
         decoration: V3Claude.row(radius: 18),
         child: Row(children: [
+          _miniBtn(Icons.skip_previous_rounded, widget.onPrev),
           GestureDetector(
             onTap: has ? _toggle : null,
             child: Container(
@@ -514,7 +574,10 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
                         final target = Duration(
                             milliseconds: (v * total).round());
                         setState(() => _pos = target);
-                        _p.seek(target);
+                        widget.onPos?.call(target);
+                        // مشغل لسه ما اشتغلش: بنحفظ المكان، والتشغيل
+                        // هيبدأ منه (مش resume على مشغل فاضي).
+                        if (_loaded) _p.seek(target);
                       }
                     : null,
               ),
@@ -522,6 +585,8 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
           ),
           Text(_fmt(Duration(milliseconds: total)),
               style: V3.ui(10, FontWeight.w600, V3.ink3)),
+          _miniBtn(Icons.skip_next_rounded, widget.onNext),
+          _miniBtn(Icons.list_rounded, widget.onList),
         ]),
       ),
     );
@@ -529,6 +594,48 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
 }
 
 /// قراية الحلقة: النص كامل، سطر ورا سطر.
+/// خلفية صفحة القراية: ألوان وتدرجات من ألوان التطبيق بس (ماركو ٢٦/١٢).
+/// الاختيار محفوظ في الإعدادات زي باقي إعدادات القراية.
+class HeroBg {
+  static const String def = 'g1';
+
+  static const Map<String, List<Color>> options = {
+    'g1': [Color(0xFF0A1526), Color(0xFF16233C)],
+    'g2': [Color(0xFF0B1220), Color(0xFF1B2A46)],
+    'g3': [Color(0xFF071018), Color(0xFF12283A)],
+    's1': [Color(0xFF0A1526)],
+    's2': [Color(0xFF0B1220)],
+    's3': [Color(0xFF16233C)],
+  };
+
+  static const List<String> solids = ['s1', 's2', 's3'];
+  static const List<String> grads = ['g1', 'g2', 'g3'];
+
+  static final ValueNotifier<String> id = ValueNotifier<String>(def);
+
+  static void load() {
+    final v = AppState.prefs.getString('hero_bg');
+    if (v != null && options.containsKey(v)) id.value = v;
+  }
+
+  static void set(String k) {
+    if (!options.containsKey(k)) return;
+    id.value = k;
+    AppState.prefs.setString('hero_bg', k);
+  }
+
+  static BoxDecoration decoration(String k) {
+    final c = options[k] ?? options[def]!;
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: c.length == 1 ? [c.first, c.first] : c,
+      ),
+    );
+  }
+}
+
 /// توقيتات الحلقة كلمة-كلمة (من assets/heroes/<قسم>/timings/NN.json).
 class HeroTimings {
   final List<List<int>> words; // توقيت كل كلمة بالمللي لكل سطر
@@ -581,11 +688,15 @@ class V3HeroStoryPage extends StatefulWidget {
   final int? debugPosMs;
   final bool debugTick;
 
+  /// للرندرات بس: يفتح قايمة الحكايات أول ما الصفحة تظهر.
+  final bool debugOpenList;
+
   const V3HeroStoryPage({
     super.key,
     required this.episode,
     this.debugPosMs,
     this.debugTick = false,
+    this.debugOpenList = false,
   });
 
   @override
@@ -593,15 +704,24 @@ class V3HeroStoryPage extends StatefulWidget {
 }
 
 class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
+  final GlobalKey<_HeroPlayerBarState> _bar = GlobalKey<_HeroPlayerBarState>();
   HeroTimings? _t;
   Duration _pos = Duration.zero;
   Timer? _dbg;
+  List<HeroEpisode> _all = const [];
+  int _idx = 0;
+  bool _auto = false;
 
-  HeroEpisode get episode => widget.episode;
+  HeroEpisode get episode =>
+      (_all.isNotEmpty && _idx < _all.length) ? _all[_idx] : widget.episode;
+
+  /// القسم الحالي من الحكاية المفتوحة.
+  String get _section => episode.id.startsWith('q') ? 'heroines' : 'heroes';
 
   @override
   void initState() {
     super.initState();
+    HeroBg.load();
     final start = widget.debugPosMs;
     if (start != null) _pos = Duration(milliseconds: start);
     if (widget.debugTick) {
@@ -611,6 +731,31 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
         }
       });
     }
+    _loadTimings();
+    if (widget.debugOpenList) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _storyList(context);
+      });
+    }
+    HeroesContent.load(
+            widget.episode.id.startsWith('q') ? 'heroines' : 'heroes')
+        .then((v) {
+      if (!mounted) return;
+      setState(() {
+        _all = v;
+        final i = v.indexWhere((e) => e.id == widget.episode.id);
+        _idx = i < 0 ? 0 : i;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _dbg?.cancel();
+    super.dispose();
+  }
+
+  void _loadTimings() {
     HeroTimings.load(
             widget.episode.id.startsWith('q') ? 'heroines' : 'abtal',
             widget.episode.id.split('-').last)
@@ -619,10 +764,144 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
     });
   }
 
-  @override
-  void dispose() {
-    _dbg?.cancel();
-    super.dispose();
+  /// ننقل لحكاية تانية في نفس السلسلة ونبدأ من أولها (زي مشغل الأجبية).
+  void _goToEpisode(int i) {
+    if (i < 0 || i >= _all.length || i == _idx) return;
+    setState(() {
+      _idx = i;
+      _pos = Duration.zero;
+      _t = null;
+      _auto = true;
+    });
+    _loadTimings();
+  }
+
+  /// قايمة الحكايات: مستويين زي الكتاب المقدس — السلسلة الأول، وبعدها
+  /// الـ٣١ حكاية بأسمائها والمكان الحالي معلم عليه (ماركو ٢٦/١٢).
+  Future<void> _storyList(BuildContext context) async {
+    if (_all.isEmpty) {
+      final v = await HeroesContent.load(_section);
+      if (!mounted) return;
+      setState(() {
+        _all = v;
+        final i = v.indexWhere((e) => e.id == widget.episode.id);
+        _idx = i < 0 ? 0 : i;
+      });
+    }
+    if (!mounted) return;
+    String sec = _section;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF0F1B2E),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(
+          builder: (c, setSheet) => SafeArea(
+            top: false,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                    V3.h(16), V3.h(14), V3.h(16), V3.h(8)),
+                child: Row(children: [
+                  for (final k in const ['heroes', 'heroines']) ...[
+                    Expanded(
+                      child: V3Pressable(
+                        glass: false,
+                        radius: 12,
+                        onTap: () async {
+                          if (k == sec) return;
+                          final v = await HeroesContent.load(k);
+                          if (!mounted) return;
+                          setSheet(() => sec = k);
+                          setState(() {
+                            _all = v;
+                            _idx = 0;
+                            _pos = Duration.zero;
+                            _t = null;
+                            _auto = true;
+                          });
+                          _loadTimings();
+                        },
+                        builder: (pressed) => Container(
+                          padding: EdgeInsets.symmetric(vertical: V3.h(9)),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: k == sec
+                                ? V3.cyan.withValues(alpha: 0.16)
+                                : V3.veil(0.04),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                                color: k == sec
+                                    ? V3.cyan.withValues(alpha: 0.55)
+                                    : V3.veil(0.10)),
+                          ),
+                          child: Text(
+                              k == 'heroes' ? 'أبطال وحكايات' : 'أميرات وحكايات',
+                              style: V3.ui(13, FontWeight.w700,
+                                  k == sec ? V3.cyan : V3.ink)),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: V3.h(8)),
+                  ],
+                ]),
+              ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.fromLTRB(
+                      V3.h(16), 0, V3.h(16), V3.h(16)),
+                  itemCount: _all.length,
+                  itemBuilder: (_, i) {
+                    final on = i == _idx;
+                    return V3Pressable(
+                      glass: false,
+                      radius: 10,
+                      onTap: () {
+                        Navigator.pop(c);
+                        _goToEpisode(i);
+                      },
+                      builder: (pressed) => Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: V3.h(12), vertical: V3.h(10)),
+                        decoration: BoxDecoration(
+                          color: on
+                              ? V3.cyan.withValues(alpha: 0.14)
+                              : V3.veil(0.04),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: on
+                                  ? V3.cyan.withValues(alpha: 0.55)
+                                  : V3.veil(0.10)),
+                        ),
+                        child: Row(children: [
+                          Text('${i + 1}'.padLeft(2, '0'),
+                              style: V3.ui(11, FontWeight.w600,
+                                  on ? V3.cyan : V3.ink3)),
+                          SizedBox(width: V3.h(10)),
+                          Expanded(
+                            child: Text(_all[i].title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: V3.ui(13.5, FontWeight.w700,
+                                    on ? V3.cyan : V3.ink)),
+                          ),
+                          Text(_all[i].durationLabel,
+                              style: V3.ui(10.5, FontWeight.w600, V3.ink3)),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   /// (سطر، كلمة) اللي بيتقرا دلوقتي.
@@ -642,6 +921,21 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
       if (ms >= t.words[li][k]) wi = k;
     }
     return (li, wi);
+  }
+
+  /// دوسة على السطر = نبدأ القراية من أول السطر ده (ماركو ٢٦/١٢).
+  Widget _tappable(int i, Widget child, HeroTimings? t) {
+    final times = (t != null && i < t.words.length) ? t.words[i] : const <int>[];
+    if (times.isEmpty || (episode.audio ?? '').isEmpty) return child;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        final at = Duration(milliseconds: times.first);
+        setState(() => _pos = at);
+        _bar.currentState?.playFrom(at);
+      },
+      child: child,
+    );
   }
 
   Widget _line(int i, String text, HeroTimings? t) {
@@ -680,6 +974,70 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
     );
   }
 
+  /// شيت اختيار خلفية القراية: ألوان ثابتة + تدرجات.
+  void _bgSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF0F1B2E),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(16), V3.h(18), V3.h(24)),
+          child: ValueListenableBuilder<String>(
+            valueListenable: HeroBg.id,
+            builder: (c, cur, __) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('خلفية القراية',
+                    style: V3.ui(15, FontWeight.w800, V3.ink)),
+                SizedBox(height: V3.h(12)),
+                Text('ألوان', style: V3.ui(12, FontWeight.w700, V3.ink3)),
+                SizedBox(height: V3.h(8)),
+                Row(children: [
+                  for (final k in HeroBg.solids) ...[
+                    _bgDot(k, cur),
+                    SizedBox(width: V3.h(10)),
+                  ],
+                ]),
+                SizedBox(height: V3.h(14)),
+                Text('تدرجات', style: V3.ui(12, FontWeight.w700, V3.ink3)),
+                SizedBox(height: V3.h(8)),
+                Row(children: [
+                  for (final k in HeroBg.grads) ...[
+                    _bgDot(k, cur),
+                    SizedBox(width: V3.h(10)),
+                  ],
+                ]),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bgDot(String k, String cur) {
+    final on = k == cur;
+    return GestureDetector(
+      onTap: () {
+        HeroBg.set(k);
+        setState(() {});
+      },
+      child: Container(
+        width: V3.h(56),
+        height: V3.h(40),
+        decoration: HeroBg.decoration(k).copyWith(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: on ? V3.cyan : V3.veil(0.25), width: on ? 2 : 1),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -688,14 +1046,10 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
         // خلفية صفحة القراية: لون/تدرّج بألوان التطبيق بس، من غير أي صورة
         // (ماركو ٢٦/١٢: «يا لون يا إما تدرّج لوني فقط»).
         backgroundColor: const Color(0xFF0A1526),
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF0A1526), Color(0xFF16233C)],
-            ),
-          ),
+        body: ValueListenableBuilder<String>(
+          valueListenable: HeroBg.id,
+          builder: (c, bgId, __) => Container(
+          decoration: HeroBg.decoration(bgId),
           child: SafeArea(
             bottom: false,
             child: Column(children: [
@@ -711,7 +1065,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                       V3PillHead(
                           title: episode.title, sub: episode.durationLabel),
                       const Spacer(),
-                      const SizedBox(width: 34),
+                      V3IconBtn(Icons.palette_outlined,
+                          onTap: () => _bgSheet(context)),
                     ]),
                     SizedBox(height: V3.h(14)),
                     V3GlassBox(
@@ -721,9 +1076,13 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (var i = 0; i < episode.lines.length; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _line(i, episode.lines[i], _t),
+                            _tappable(
+                              i,
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _line(i, episode.lines[i], _t),
+                              ),
+                              _t,
                             ),
                         ],
                       ),
@@ -732,12 +1091,19 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                 ),
               ),
               _HeroPlayerBar(
+                key: _bar,
                 ep: episode,
+                autoPlay: _auto,
+                onPrev: _idx > 0 ? () => _goToEpisode(_idx - 1) : null,
+                onNext:
+                    _idx + 1 < _all.length ? () => _goToEpisode(_idx + 1) : null,
+                onList: () => _storyList(context),
                 onPos: (d) {
                   if (mounted && !widget.debugTick) setState(() => _pos = d);
                 },
               ),
             ]),
+          ),
           ),
         ),
       ),

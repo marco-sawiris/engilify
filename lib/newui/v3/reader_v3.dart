@@ -1042,16 +1042,12 @@ class V3Reader extends StatelessWidget {
   /// easeInOut (٢٥/١٢) — المفتاح على (الآية، الكلمة) فبس البلاطة دي اللي
   /// بتتبني من جديد، والباقي بيفضل زي ما هو.
   Widget _verseText(BuildContext context, int v) {
-    Widget text(double t) => SelectableText.rich(
+    // نص عادي مش SelectableText: مفيش مقابض تحديد حروف. الضغط العادي
+    // بيقرا من الآية، والطويل بيحدد الآية كلها (ماركو ٢٦/١٢).
+    Widget text(double t) => Text.rich(
           _verseSpan(v, t),
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.start,
-          onTap: onVerseTap == null ? null : () => onVerseTap!(v),
-          onSelectionChanged: (sel, cause) {
-            if (cause == SelectionChangedCause.longPress && !sel.isCollapsed) {
-              onVerseLongPress?.call(v);
-            }
-          },
           style: (verseStyle ?? V3.scripture).copyWith(height: 1.95),
         );
     final w = activeWord;

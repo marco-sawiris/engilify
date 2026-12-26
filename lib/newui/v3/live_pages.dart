@@ -2055,6 +2055,31 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     }
   }
 
+  /// دوسة على آية = نقرا من بدايتها (ماركو ٢٦/١٢: «لو دوست في أي حتة
+  /// يقرا من الحتة اللي دوست عليها»). الضغط المطوّل بيفضل للتحديد.
+  Future<void> _startFromVerse(int v) async {
+    await _ensureAudio();
+    final a = _audio;
+    if (a == null) return;
+    if (!_playing) await a.play();
+    for (var i = 0; i < 60; i++) {
+      if (!mounted) return;
+      final starts = _startsFor(_track);
+      if (starts != null && v >= 1 && v <= starts.length) {
+        final target = Duration(milliseconds: starts[v - 1]);
+        await a.seek(target);
+        if (!mounted) return;
+        setState(() {
+          _pos = target;
+          _selVerse = null;
+        });
+        _verseFromPosition();
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+  }
+
   Future<void> _seekTo(double fraction) async {
     final a = _audio;
     if (a == null || _effMs == 0) return;
@@ -2315,7 +2340,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       verseKeys: _verseKeysAll,
       controller: _readerScroll,
       // الشريط (تلوين/تفسير/نسخ/مشاركة) مش بيظهر غير بالضغط المطوّل (ماركو ١٩/١٢).
-      onVerseTap: (v) => setState(() => _selVerse = null),
+      onVerseTap: (v) => _startFromVerse(v),
       onPickVerse: (v) => _goToVerse(v - 1),
       // شريط الآية بيطلع بالضغط الطويل بس، وأي ضغطة بره بتقفله (ماركو ١٨/١٢).
       onVerseLongPress: _selectVerseLong,

@@ -366,6 +366,21 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     }
   }
 
+  /// دوسة على أي سطر في النص = نقرا من بداية الجزء اللي هو فيه
+  /// (ماركو ٢٦/١٢). التوقيتات عندنا على مستوى الجزء مش السطر.
+  Future<void> _playFromHere() async {
+    if (!_audioOn) return;
+    if (!_mine || !_p.playing.value) {
+      await _playPause();
+      for (var i = 0; i < 40; i++) {
+        if (!mounted) return;
+        if (_mine && _p.duration.value.inMilliseconds > 0) break;
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+      }
+    }
+    await _seekToSection(_i);
+  }
+
   void _goTo(int i, {bool withAudio = false}) {
     if (i < 0 || i >= _sections.length || i == _i) return;
     // الدوس على شيب/بند في الفهرس بيغيّر اللي على الشاشة بس — الصوت مايتحركش
@@ -845,6 +860,9 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                       child: V3Pressable(
                                         glass: false,
                                         radius: 8,
+                                        onTap: _audioOn ? _playFromHere : null,
+                                        onLongPress: () =>
+                                            setState(() => _sel = pi),
                                         builder: (pressed) => Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 4, vertical: 2),
@@ -889,7 +907,10 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                               trail:
                                                   AppState.syncTrail.value,
                                             );
-                                            final st = SelectableText.rich(
+                                            // نص عادي: مفيش تحديد حروف
+                                            // بمقابض. التحديد للسطر كله
+                                            // بالضغط المطوّل (ماركو ٢٦/١٢).
+                                            final st = Text.rich(
                                               span,
                                               textDirection:
                                                   TextDirection.rtl,
