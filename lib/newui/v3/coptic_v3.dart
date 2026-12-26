@@ -7,11 +7,16 @@ class V3Synaxarium extends StatelessWidget {
   final String datePill;
   final List<String> memorials;
   final List<(String, String)> entries; // (العنوان، النص)
+  /// تاب التنقل السفلي: السنكسار جزء من المنجلية (٤) مش الإعدادات.
+  final int navActive;
+  final ValueChanged<int>? onNav;
   const V3Synaxarium({
     super.key,
     this.datePill = '',
     this.memorials = const [],
     this.entries = const [],
+    this.navActive = 4,
+    this.onNav,
   });
 
   @override
@@ -92,7 +97,7 @@ class V3Synaxarium extends StatelessWidget {
                 ]),
               ),
             ),
-            const V3Nav(active: 5),
+            V3Nav(active: navActive, onPick: onNav),
           ]),
         ),
       ),
@@ -377,9 +382,9 @@ class V3Katameros extends StatelessWidget {
                                   ]),
                                   if (r.$3.isNotEmpty) ...[
                                     const SizedBox(height: 6),
+                                    // الآية كاملة — مفيش قص بـ«…» في وسط
+                                    // النص (ملاحظة المراجع).
                                     Text(r.$3,
-                                        maxLines: 3,
-                                        overflow: TextOverflow.ellipsis,
                                         textDirection: TextDirection.rtl,
                                         style: V3.ui(11.5, FontWeight.w500, V3.ink, h: 1.85)),
                                   ],

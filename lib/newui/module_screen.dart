@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../content/models.dart';
+import '../content/registry.dart' show ContentRegistry;
 import '../content/store.dart';
 import '../screens/module_screen.dart' show EntryScreen, entryHeaderImage;
+import 'v3/agpeya_read_v3.dart' show V3AgpeyaReadPage;
+import 'v3/v3.dart' show v3Route;
 import 'tokens.dart';
 import 'widgets.dart';
 import 'v3/v3.dart';
@@ -10,6 +13,48 @@ import 'v3/v3.dart';
 /// شاشة الوحدة بالتصميم الجديد: هيدر واضح للوحدة، بحث لو الوحدة بتبحث،
 /// شرايط أقسام بتنقلك للقسم، وكروت للعناصر فيها ترتيبها وحالتها.
 /// نفس بيانات الشاشة القديمة بالظبط: نفس الأقسام، نفس النصوص، ونفس الوجهة.
+/// قايمة الإبصلمودية بالواجهة الجديدة، والقراءة في V3AgpeyaReadPage
+/// (القارئ اللي بيعرض المعرّب كعمودين). [category] بيقصر القايمة على قسم
+/// واحد — زي «دلل أسبوع الآلام» من المنجلية، عشان يبقى مصدر واحد.
+class NxPsalmodyScreen extends StatelessWidget {
+  final String? category;
+  const NxPsalmodyScreen({super.key, this.category});
+
+  @override
+  Widget build(BuildContext context) {
+    final base = ContentRegistry.byId('psalmody');
+    final cat = category;
+    final module = cat == null
+        ? base
+        : ContentModule(
+            id: '${base.id}_$cat',
+            title: base.categories
+                .where((c) => c.id == cat)
+                .map((c) => c.title)
+                .followedBy([base.title]).first,
+            // القايمة المفلترة مالهاش وصف عام: عنوان الشاشة فوق كفاية،
+            // وكارت الهيدر بيتشال بدل ما يقول كلام مش بتاعها.
+            subtitle: '',
+            icon: base.icon,
+            status: base.status,
+            searchable: base.searchable,
+            categories: [for (final c in base.categories) if (c.id == cat) c],
+            entries: [for (final e in base.entries) if (e.category == cat) e],
+          );
+    return NxModuleScreen(
+      module: module,
+      onEntry: (e) => Navigator.of(context).push(v3Route(
+        context,
+        V3AgpeyaReadPage(
+          entryId: e.id,
+          title: e.title,
+          moduleId: 'psalmody',
+        ),
+      )),
+    );
+  }
+}
+
 class NxModuleScreen extends StatefulWidget {
   final ContentModule module;
 
@@ -80,6 +125,10 @@ class _NxModuleScreenState extends State<NxModuleScreen> {
 
     return NxScaffold(
       title: m.title,
+      // العدّادين في شريط العنوان بدل كارت فوق القايمة بيكرر نفس الكلام.
+      subtitle: m.entries.isEmpty
+          ? null
+          : '${m.entries.length} عنصرًا · ${m.categories.length} أقسام',
       showBack: widget.showBack,
       child: ListView(
         controller: _scroll,
@@ -87,7 +136,7 @@ class _NxModuleScreenState extends State<NxModuleScreen> {
         padding: EdgeInsets.fromLTRB(
             Nx.gutter, 12, Nx.gutter, 28 + MediaQuery.viewPaddingOf(context).bottom),
         children: [
-          _Hero(module: m),
+
           if (m.searchable) ...[
             const SizedBox(height: 14),
             _SearchField(controller: _q, onChanged: (_) => setState(() {})),
@@ -193,89 +242,6 @@ class _NxModuleScreenState extends State<NxModuleScreen> {
       MaterialPageRoute(builder: (_) => EntryScreen(entry: e)),
     );
   }
-}
-
-/// هيدر الوحدة: أيقونتها واسمها ووصفها وعدد الأقسام والعناصر.
-class _Hero extends StatelessWidget {
-  final ContentModule module;
-  const _Hero({required this.module});
-
-  @override
-  Widget build(BuildContext context) {
-    return NxGlassCard(
-      radius: Nx.rCardBig,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 56,
-            height: 56,
-            child: Icon(module.icon, color: Nx.cyan, size: 27),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  module.subtitle,
-                  style: Nx.ui.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    _Stat(value: '${module.categories.length}', label: 'أقسام'),
-                    _Stat(value: '${module.entries.length}', label: 'عناصر'),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final String value;
-  final String label;
-  const _Stat({required this.value, required this.label});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(9),
-      border: Border.all(
-        color: Colors.white.withValues(alpha: 0.12),
-        width: 0.8,
-      ),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Nx.digits(
-          value,
-          style: Nx.uiSmall.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: Nx.cyan,
-          ),
-        ),
-        const SizedBox(width: 5),
-        Text(label, style: Nx.uiSmall.copyWith(fontSize: 10.5)),
-      ],
-    ),
-  );
 }
 
 class _SearchField extends StatelessWidget {

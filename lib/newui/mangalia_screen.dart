@@ -7,11 +7,11 @@ import '../content/registry.dart';
 import '../screens/coptic_screens.dart' show SynaxariumScreen;
 import '../screens/daily_readings_screen.dart';
 import 'katameros_screen.dart';
+import 'module_screen.dart' show NxPsalmodyScreen;
 import '../screens/home_cards_screen.dart' show HomeCardsScreen;
 import '../screens/liturgy_screen.dart'
-    show DallalScreen, LiturgyDocScreen, LiturgyGroupScreen, LiturgyRef;
+    show LiturgyDocScreen, LiturgyGroupScreen, LiturgyRef;
 import '../screens/module_screen.dart' show EntryScreen;
-import '../screens/psalmody_screen.dart' show PsalmodyScreen;
 import '../widgets.dart' show pluralCount;
 import 'tokens.dart';
 import 'widgets.dart';
@@ -234,19 +234,21 @@ class NxMangaliaScreen extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const SynaxariumScreen()),
         );
         break;
+      // مصدر واحد للتسبيحات: نفس قايمة الريجستري ونفس القارئ الجديد
+      // (V3AgpeyaReadPage) اللي بيعرض المعرّب كعمودين.
       case 'psalmody':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) =>
-                PsalmodyScreen(module: ContentRegistry.byId('psalmody')),
-          ),
+          MaterialPageRoute(builder: (_) => const NxPsalmodyScreen()),
         );
         break;
+      // دلل أسبوع الآلام = الـ١٢ مدخل ps-44…ps-55 من نفس المصدر،
+      // مش دلل holy_week القديم.
       case 'dallal':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const DallalScreen()),
+          MaterialPageRoute(
+              builder: (_) => const NxPsalmodyScreen(category: 'week_alam')),
         );
         break;
       case 'other':

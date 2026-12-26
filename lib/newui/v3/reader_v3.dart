@@ -12,7 +12,6 @@ import 'reader_tools_v3.dart' show showV3DisplaySheet;
 import '../../bible.dart' show Bible;
 import '../../book_names.dart' show headerBookName;
 import 'v3.dart';
-import 'word_box.dart';
 
 /// للرندرات بس: يطبع قياسات القص.
 bool debugClipLog = false;

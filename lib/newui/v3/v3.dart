@@ -1886,8 +1886,13 @@ class V3PillHead extends StatelessWidget {
                         h: 1.45)),
               ),
             ],
-            const SizedBox(width: 6),
-            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: V3.cyan),
+            // السهم معناه «العنوان ده بيفتح قايمة» — بيظهر بس لو فيه onTap،
+            // وإلا يبقى علامة مالهاش معنى جنب كل عنوان (ملاحظة المراجع).
+            if (onTap != null) ...[
+              const SizedBox(width: 6),
+              Icon(Icons.keyboard_arrow_down_rounded,
+                  size: 18, color: V3.cyan),
+            ],
           ]),
           if (sub != null && !inline) ...[
             const SizedBox(height: 2),

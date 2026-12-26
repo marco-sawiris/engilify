@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_state.dart';
 import '../../content/liturgy_content.dart';
 import '../../content/models.dart';
+import '../../reading_plan.dart' show arNum;
 import 'font_sheet_v3.dart';
 import 'reader_tools_v3.dart' show showV3SizeSheet;
 import 'kyrie_v3.dart' show V3KyrieCounter;
@@ -98,6 +99,17 @@ class _V3DocListPageState extends State<V3DocListPage> {
       _loading = false;
       _resume = saved > 0 && saved < secs.length ? saved : 0;
     });
+    // قسم واحد = مفيش قايمة أجزاء تتفرج عليها: بيفتح النص على طول
+    // (زي الشاشة القديمة) بدل صفحة فاضية تحتها صف واحد.
+    if (secs.length == 1) {
+      Navigator.of(context).pushReplacement(v3Route(context,
+          V3DocReadPage(
+            title: widget.title,
+            sections: secs,
+            start: _resume,
+            posKey: widget.posKey,
+          )));
+    }
   }
 
   void _open(int i) => Navigator.of(context).push(v3Route(context, V3DocReadPage(
@@ -155,9 +167,9 @@ class _V3DocListPageState extends State<V3DocListPage> {
                               Text(
                                   _loading
                                       ? ''
-                                      : western(total == 0
+                                      : (total == 0
                                           ? 'مفيش أجزاء'
-                                          : 'كمّل من الجزء ${_resume + 1}'),
+                                          : 'كمّل من الجزء ${arNum(_resume + 1)}'),
                                   style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
                             ]),
                       ),

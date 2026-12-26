@@ -626,6 +626,8 @@ class _V3SynaxariumPageState extends State<V3SynaxariumPage> {
   Widget build(BuildContext context) => V3Synaxarium(
         datePill: _datePill,
         entries: _entries,
+        navActive: 4,
+        onNav: (n) => V3NavRoute.open(context, n),
       );
 }
 
@@ -1040,8 +1042,7 @@ class V3MorePage extends StatelessWidget {
 class _PsalmodyModule extends StatelessWidget {
   const _PsalmodyModule();
   @override
-  Widget build(BuildContext context) =>
-      NxModuleScreen(module: ContentRegistry.byId('psalmody'));
+  Widget build(BuildContext context) => const NxPsalmodyScreen();
 }
 
 /// الآيات الملونة = قائمة العلامات بلون الآيات (Highlights) المحفوظة فعلاً.

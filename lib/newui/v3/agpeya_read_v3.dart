@@ -802,6 +802,11 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                   Text(_partName(cur),
                                       style: V3.ui(17, FontWeight.w800, V3.ink)),
                                   const SizedBox(height: 10),
+                                  // قسم فيه معرّب (دلل أسبوع الآلام):
+                                  // عمودين عربي يمين ومعرّب شمال.
+                                  if (cur.ma3rab != null)
+                                    _Ma3rabColumns(section: cur)
+                                  else
                                   // كل سطر نص عادي قابل للتحديد والنسخ.
                                   // مفيش توقيت لكل سطر (ماركو ٢١/١٢).
                                   for (var pi = 0;
@@ -1172,4 +1177,71 @@ String _partName(ContentSection s) {
   if (t.isEmpty || t == 'الصلاة') return 'مقدمة الصلاة';
   if (t.contains('إنجيل') && !t.startsWith('فصل من')) return 'الإنجيل';
   return t;
+}
+
+
+/// عمودين: العربي يمين والمعرّب شمال، سطر عربي قدامه سطره المعرّب.
+/// السطر اللي مالهوش عربي بيسيب خانته فاضية (الداتا فيها ٢٧٠ سطر كده).
+class _Ma3rabColumns extends StatelessWidget {
+  final ContentSection section;
+  const _Ma3rabColumns({required this.section});
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = section.paragraphs;
+    final ma = section.ma3rab ?? const <String>[];
+    final size = (21 * AppState.fontScale.value).clamp(13.0, 34.0);
+    TextStyle st(Color c) => TextStyle(
+          fontFamily: AppState.verseFontFamily,
+          fontSize: size,
+          fontWeight: AppState.verseWeight,
+          height: 1.85,
+          color: c,
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < ar.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: (i < ma.length && ma[i].trim().isNotEmpty)
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: Text(
+                          tidyPunct(ar[i]),
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.start,
+                          style: st(V3.ink),
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        color: V3.veil(0.30),
+                      ),
+                      Expanded(
+                        flex: 5,
+                        child: Text(
+                          ma[i],
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.start,
+                          style: st(V3.ink2),
+                        ),
+                      ),
+                    ],
+                  )
+                // سطر من غير معرّب: بياخد العرض كله عربي.
+                : Text(
+                    tidyPunct(ar[i]),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.start,
+                    style: st(V3.ink),
+                  ),
+          ),
+      ],
+    );
+  }
 }
