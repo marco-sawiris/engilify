@@ -242,6 +242,8 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
                                         ? _CharacterCard(
                                             ep: items[r * _cols + c],
                                             dense: _cols >= 3,
+                                            crown: widget.section ==
+                                                'heroines',
                                           )
                                         : const SizedBox.shrink(),
                                   ),
@@ -267,7 +269,11 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
 class _CharacterCard extends StatelessWidget {
   final HeroEpisode ep;
   final bool dense;
-  const _CharacterCard({required this.ep, this.dense = false});
+
+  /// الأميرات بتاج والأبطال بولد بطل (ماركو ٢٦/١٢).
+  final bool crown;
+  const _CharacterCard(
+      {required this.ep, this.dense = false, this.crown = false});
 
   @override
   Widget build(BuildContext context) {
@@ -281,8 +287,15 @@ class _CharacterCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.person_rounded,
-                size: dense ? V3.h(20) : V3.h(24), color: V3.cyan),
+            if (crown)
+              SizedBox(
+                width: dense ? V3.h(22) : V3.h(26),
+                height: dense ? V3.h(18) : V3.h(22),
+                child: CustomPaint(painter: _CrownPainter(V3.cyan)),
+              )
+            else
+              Icon(Icons.boy_rounded,
+                  size: dense ? V3.h(22) : V3.h(26), color: V3.cyan),
             SizedBox(height: V3.h(6)),
             Text(ep.title,
                 maxLines: 2,

@@ -59,6 +59,6 @@ void main() {
     await cap(
         const V3HeroesListPage(
             kind: 'أميرات الكتاب المقدس', section: 'heroines'),
-        'heroines-real-list');
+        'heroines-real2');
   });
 }

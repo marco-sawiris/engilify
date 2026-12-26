@@ -52,6 +52,7 @@ flutter:
     - assets/durations.json
     - assets/mark_commentary.json
     - assets/heroes/
+    - assets/heroes/index.json
     - assets/heroes/text/
     - assets/heroes/heroines/text/
     - assets/local_content/
