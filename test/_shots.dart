@@ -367,23 +367,6 @@ void main() {
         seed: seedUser, settleMs: 1600);
   });
 
-  // 19 المنجلية
-  testWidgets('19 mangalia', (t) async {
-    await shot(t, '19-mangalia', const V3MangaliaPage(), seed: seedUser);
-  });
-
-  // 20 دلل أسبوع الآلام
-  testWidgets('20 dallal', (t) async {
-    await shot(t, '20-dallal', const V3MangaliaPage(), seed: seedUser,
-        tapText: 'دلل أسبوع الآلام', afterTapMs: 1400);
-  });
-
-  // 21 صلوات القداس
-  testWidgets('21 mass', (t) async {
-    await shot(t, '21-mass', const V3MangaliaPage(), seed: seedUser,
-        preScroll: 400, tapText: 'صلوات القداس', afterTapMs: 1600);
-  });
-
   // 22 قارئ نصوص الصلوات
   testWidgets('22 liturgy read', (t) async {
     late Widget screen;

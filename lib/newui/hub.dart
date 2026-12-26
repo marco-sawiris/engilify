@@ -6,12 +6,12 @@ import '../content/registry.dart';
 import '../feasts.dart';
 import '../hosted_audio.dart';
 import '../screens/agpeya_screen.dart';
-import '../screens/mangalia_screen.dart';
 import '../screens/psalmody_screen.dart';
 import '../screens/reader_screen.dart';
 import '../liquid_glass.dart';
 import '../reader_images.dart';
 import '../tracks.dart';
+import 'v3/heroes_v3.dart' show V3HeroesPage;
 import 'about.dart';
 import 'bible_books.dart';
 import 'progress_screen.dart';
@@ -69,7 +69,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
   static const _sections = <(IconData, String)>[
     (Icons.menu_book_rounded, 'الكتاب المقدس'),
     (Icons.schedule_rounded, 'الأجبية'),
-    (Icons.calendar_month_rounded, 'المنجلية'),
+    (Icons.emoji_events_rounded, 'أبطال وأميرات'),
     (Icons.music_note_rounded, 'التسبيحات'),
     (Icons.info_rounded, 'عن التطبيق'),
   ];
@@ -202,7 +202,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
     }
     switch (i) {
       case 2:
-        _open(const MangaliaScreen());
+        _open(V3HeroesPage());
       case 3:
         _open(PsalmodyScreen(module: ContentRegistry.byId('psalmody')));
       case 4:
@@ -489,7 +489,7 @@ class _NxHubScreenState extends State<NxHubScreen> {
         sub: feast.isEmpty
             ? '$dayName · ${today.coptic}'
             : '$dayName · ${today.coptic} · ${feast.first.name}',
-        onTap: () => _open(const MangaliaScreen()),
+        onTap: () => _open(V3HeroesPage()),
       ),
     ];
   }

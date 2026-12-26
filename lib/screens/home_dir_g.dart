@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import 'agpeya_screen.dart';
 import 'bible_screen.dart';
-import 'mangalia_screen.dart';
 
 /// الهوم — اتجاه G (٦ ديسمبر): تايبوغرافي. عنوان ضخم وأرقام كبيرة، والمساحة
 /// الفاضية جزء من التصميم مش فراغ. من غير صور خالص.
@@ -68,7 +69,7 @@ class HomeDirG extends StatelessWidget {
               _row('02', 'الأجبية', _agpeyaNow(),
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgpeyaScreen()))),
               _row('03', 'المنجلية', 'الخولاجي · القطمارس · السنكسار · الإبصلمودية',
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                  () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage())),
                   last: true),
               const Spacer(flex: 2),
               const Center(

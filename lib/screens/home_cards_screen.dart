@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
 import '../bible.dart';
 import '../widgets.dart';
 import 'bible_screen.dart';
-import 'mangalia_screen.dart';
 import '../newui/widgets.dart' show NxPressable;
 import '../liquid_glass.dart' show RefGlass;
 
@@ -92,7 +92,7 @@ class HomeCardsScreen extends StatelessWidget {
                           icon: Icons.menu_book_outlined,
                           title: 'المنجلية',
                           lines: const ['الأجبية والقطمارس', 'والخولاجي'],
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage())),
                         ),
                       ),
                     ],

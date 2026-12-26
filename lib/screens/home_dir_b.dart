@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import 'bible_screen.dart';
 import 'home_dir_a.dart';
-import 'mangalia_screen.dart';
 
 /// اتجاه ب: نفس اللغة المرجعية لكن الآية هي البطل — شريط كريمي رفيع
 /// بالاسم بس، والآية كبيرة في نص الشاشة، والقسمين صفين تحت بخطوط فاصلة.
@@ -37,7 +38,7 @@ class HomeDirB extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
           dirHair(),
           dirRow(icon: Icons.menu_book_outlined, label: 'المنجلية',
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen()))),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage()))),
           dirHair(),
         ]),
       ),

@@ -18,7 +18,6 @@ import 'package:engilify/screens/search_screen.dart';
 import 'package:engilify/screens/bookmarks_screen.dart';
 import 'package:engilify/screens/placeholders.dart';
 import 'package:engilify/screens/agpeya_screen.dart';
-import 'package:engilify/screens/mangalia_screen.dart';
 import 'package:engilify/screens/plan_screen.dart';
 import 'package:engilify/screens/progress_screen.dart';
 import 'package:engilify/reading_plan.dart';
@@ -118,7 +117,6 @@ void main() {
     await shoot(tester, 'v-fire', ReaderScreen(bookIndex: 40, chapter: 1, track: tracks.first, previewVerse: 4, previewGroup: 2), '08-reader-no-tashkeel');
     AppState.tashkeel.value = true;
     await shoot(tester, 'ph-clouds', ReaderScreen(bookIndex: 40, chapter: 1, track: tracks.first, previewVerse: 4, previewGroup: 2), '09-reader-light');
-    await shoot(tester, 'v-fire', const MangaliaScreen(), '10-mangalia');
     await shoot(tester, 'v-fire', const AgpeyaScreen(), '11-agpeya');
     await shoot(tester, 'v-fire', const ReaderChoiceScreen(ot: false), '20-choose-reader');
     await shoot(tester, 'v-fire', const BookListScreen(ot: false, reader: kReaderBarsoum), '21-books-barsoum');

@@ -21,24 +21,21 @@ import '../../hosted_audio.dart'
 import '../../offline.dart';
 import '../../reading_plan.dart';
 import '../../screens/bible_screen.dart' show bookHeaderAsset, bookAbbr;
-import '../../content/liturgy_content.dart';
 import '../../screens/module_screen.dart'
     show showAgpeyaReaderSheet;
 import '../../word_timings.dart';
 import '../../tracks.dart';
 import '../../translations.dart';
 import '../module_screen.dart';
-import '../../screens/psalmody_screen.dart' show PsalmodyEntryScreen;
 import 'verse_sheets_v3.dart';
+import 'heroes_v3.dart' show V3HeroesPage;
 import 'reader_tools_v3.dart';
 import '../../listen_stats.dart';
 import 'agpeya_read_v3.dart';
 import 'agpeya_v3.dart';
 import 'books_v3.dart';
 import 'entries_v3.dart';
-import 'liturgy_read_v3.dart';
 import 'search_page_v3.dart';
-import '../../content/local_content.dart';
 import 'library_v3.dart';
 import 'progress_v3.dart';
 import '../sheets.dart';
@@ -263,9 +260,11 @@ class _V3HomePageState extends State<V3HomePage> {
             case 1:
               _open(const V3AgpeyaPage());
             case 2:
-              _open(const V3MangaliaPage());
+              _open(V3HeroesPage(
+                  onNav: (n) => V3NavRoute.open(context, n)));
             default:
-              _open(const V3MangaliaPage());
+              _open(V3HeroesPage(
+                  onNav: (n) => V3NavRoute.open(context, n)));
           }
         },
         navActive: 0,
@@ -729,7 +728,7 @@ class V3NavRoute {
       1 => const V3BooksPage(),
       2 => const V3AgpeyaPage(),
       3 => const V3ReadingsPage(),
-      4 => const V3MangaliaPage(),
+      4 => V3HeroesPage(onNav: (n) => V3NavRoute.open(context, n)),
       _ => const V3MorePage(),
     };
     // التابات بتتراكم على بعض من غير نهاية لو عملنا push كل مرة، والرجوع
@@ -859,160 +858,6 @@ class _V3BooksPageState extends State<V3BooksPage> {
   }
 }
 
-// ───────────────────────────────────────────────────────────── المكتبة (المنجلية)
-class V3MangaliaPage extends StatelessWidget {
-  const V3MangaliaPage({super.key});
-
-  static ContentModule get _psalmody => ContentRegistry.byId('psalmody');
-
-  static int _count(ContentModule m, Set<String> cats) =>
-      m.entries.where((e) => cats.contains(e.category)).length;
-
-  @override
-  Widget build(BuildContext context) {
-    // ٩ صفوف بالترتيب اللي ماركو حدده (١٩/١٢) — مفيش صف زيادة ومفيش ناقص.
-    final annual = _count(_psalmody, {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'});
-    final kiahk = _count(_psalmody, {'kiahk', 'dallal'});
-    final rows = <(IconData, String, String, int, bool)>[
-      (Icons.event_note_rounded, 'القطمارس', 'قراءات كل يوم', 0, true),
-      (Icons.auto_stories_rounded, 'السنكسار اليومي', 'سير القديسين حسب اليوم', 0, true),
-      (Icons.music_note_rounded, 'الإبصلمودية السنوية', 'التسبحة السنوية', annual, true),
-      (Icons.nightlight_round, 'الإبصلمودية الكيهكية', 'تسبحة كيهك والدلال', kiahk, true),
-      (Icons.dark_mode_rounded, 'دلل أسبوع الآلام', 'البصخة يوم بيوم', 0, true),
-      (Icons.local_fire_department_rounded, 'صلاة القنديل', 'سر مسحة المرضى', 0, true),
-      (Icons.water_drop_rounded, 'صلوات اللقان', 'اللقانات الثلاثة', 3, true),
-      (Icons.self_improvement_rounded, 'صلاة السجدة', 'صلاة السجدة', 0, true),
-      (Icons.church_rounded, 'صلوات القداس', 'رفع بخور باكر · الباسيلي · الغريغوري', 0, true),
-    ];
-    return V3Mangalia(
-      rows: rows,
-      onBack: () => Navigator.maybePop(context),
-      onRow: (i) {
-        final w = switch (i) {
-          0 => const V3KatamerosPage(),
-          1 => const V3SynaxariumPage(),
-          2 => const _PsalmodyGroup(
-              title: 'الإبصلمودية السنوية',
-              cats: {'annual', 'theotokia', 'doxology', 'arba3', 'epsalia'}),
-          3 => const _PsalmodyGroup(
-              title: 'الإبصلمودية الكيهكية', cats: {'kiahk', 'dallal'}),
-          // دلل أسبوع الآلام = الـ١٢ مدخل ps-44…55 من نفس مصدر التسبيحات
-          // (مش دلل holy_week القديم اللي بيطلع إنجليزي/كوبتي).
-          4 => const _PsalmodyGroup(
-              title: 'دلل أسبوع الآلام', cats: {'week_alam'}),
-          5 => V3DocListPage(
-              title: 'صلاة القنديل',
-              sub: 'سر مسحة المرضى',
-              icon: Icons.local_fire_department_rounded,
-              posKey: 'kh-qandil',
-              load: () async => docFromContent(
-                  await LocalContent.sections('khulagy', 'kh-qandil') ??
-                      const []),
-              onNav: (i) => V3NavRoute.open(context, i),
-            ),
-          6 => V3DocGroupPage(
-              title: 'صلوات اللقان',
-              sub: 'اللقانات الثلاثة',
-              onNav: (i) => V3NavRoute.open(context, i),
-              items: [
-                (
-                  'لقان عيد الرسل',
-                  'اللقانات الثلاثة',
-                  () async => docFromLiturgy(await LiturgyContent.sections(
-                      LiturgyContent.lakan,
-                      itemIndex: 0))
-                ),
-                (
-                  'لقان خميس العهد',
-                  'اللقانات الثلاثة',
-                  () async => docFromLiturgy(await LiturgyContent.sections(
-                      LiturgyContent.lakan,
-                      itemIndex: 1))
-                ),
-                (
-                  'لقان عيد الغطاس',
-                  'اللقانات الثلاثة',
-                  () async => docFromLiturgy(await LiturgyContent.sections(
-                      LiturgyContent.lakan,
-                      itemIndex: 2))
-                ),
-              ],
-            ),
-          7 => V3DocListPage(
-              title: 'صلاة السجدة',
-              sub: 'صلاة السجدة',
-              icon: Icons.self_improvement_rounded,
-              posKey: 'sagda',
-              load: () async => docFromLiturgy(
-                  await LiturgyContent.sections(LiturgyContent.sagda)),
-              onNav: (i) => V3NavRoute.open(context, i),
-            ),
-          _ => V3DocGroupPage(
-              title: 'صلوات القداس',
-              sub: 'رفع بخور باكر · الباسيلي · الغريغوري',
-              icon: Icons.church_rounded,
-              cardNote: 'الأجزاء الخمسة من الخولاجي',
-              unit: ('صلاة واحدة', 'صلاة وصلاة', 'صلوات', 'صلاة'),
-              onNav: (i) => V3NavRoute.open(context, i),
-              items: [
-                for (final (label, id) in const [
-                  ('رفع بخور باكر', 'kh-vespers'),
-                  ('القداس الباسيلي', 'kh-basil'),
-                  ('القداس الغريغوري', 'kh-gregory'),
-                  ('القداس الكيرلسي', 'kh-cyril'),
-                  ('القسمة', 'sv-kesma'),
-                ])
-                  (
-                    label,
-                    'الخولاجي',
-                    () async => docFromContent(
-                        await LocalContent.sections('khulagy', id) ??
-                            const []),
-                  ),
-              ],
-            ),
-        };
-        _push(context, w);
-      },
-      onSearch: () => _push(context, const V3SearchPage()),
-      navActive: 4,
-      onNav: (n) => V3NavRoute.open(context, n),
-    );
-  }
-}
-
-/// الإبصلمودية مقسومة سنوية/كيهكية: نفس شاشة الموديول بس بفئات محددة.
-class _PsalmodyGroup extends StatelessWidget {
-  const _PsalmodyGroup({required this.title, required this.cats});
-  final String title;
-  final Set<String> cats;
-
-  @override
-  Widget build(BuildContext context) {
-    final m = ContentRegistry.byId('psalmody');
-    final entries = [for (final e in m.entries) if (cats.contains(e.category)) e];
-    return V3Module(
-      title: title,
-      sub: arCount(entries.length, 'لحن واحد', 'لحنان', 'ألحان', 'لحنًا'),
-      icon: Icons.music_note_rounded,
-      rows: [
-        for (final e in entries)
-          (e.title, e.subtitle ?? '', e.sections.isNotEmpty || e.localContent),
-      ],
-      onBack: () => Navigator.maybePop(context),
-      // شكل القراءة المعتمد لماركو (٢٦/١٢): PsalmodyEntryScreen بالعمودين
-      // والكارت الأبيض — هو نفسه اللي بيفتح من تاب التسبيحات.
-      onItem: (i) => _push(
-        context,
-        PsalmodyEntryScreen(entry: entries[i]),
-      ),
-      navActive: 4,
-      onNav: (n) => V3NavRoute.open(context, n),
-    );
-  }
-}
-
-// ───────────────────────────────────────────────────────────── المزيد
 class V3MorePage extends StatelessWidget {
   const V3MorePage({super.key});
 
@@ -1023,7 +868,6 @@ class V3MorePage extends StatelessWidget {
       todayMinutes: ListenStats.todayMinutes(),
       onRow: (title) {
         final Widget? dest = switch (title) {
-          'المنجلية' => const V3MangaliaPage(),
           'التسبيحات' => const _PsalmodyModule(),
           'العلامات' => const V3BookmarksPage(),
           'الآيات الملونة' => const _HighlightsModule(),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import 'agpeya_screen.dart';
 import 'bible_screen.dart';
-import 'mangalia_screen.dart';
 
 /// الهوم — اتجاه F (٦ ديسمبر): ٣ كروت كبيرة ملوّنة بتاخد الشاشة كلها، كل قسم كارت
 /// بأيقونة كبيرة وعنوان عريض. من غير صور — تدرّجات لونية بس.
@@ -70,7 +71,7 @@ class HomeDirF extends StatelessWidget {
                   title: 'المنجلية',
                   sub: 'الخولاجي · القطمارس · السنكسار · الإبصلمودية',
                   meta: 'الطقوس والقراءات اليومية',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage())),
                 ),
               ),
             ],

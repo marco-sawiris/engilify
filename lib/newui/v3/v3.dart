@@ -1610,8 +1610,8 @@ class V3Nav extends StatelessWidget {
     (Icons.menu_book_rounded, 'الكتاب المقدس'),
     (null, 'الأجبية'),
     (Icons.auto_stories_rounded, 'القراءات'),
-    // المنجلية جنب القراءات (ماركو ٢٣/١٢).
-    (Icons.library_books_rounded, 'المنجلية'),
+    // التاب الرابع بقى «أبطال وأميرات» (ماركو ٢٦/١٢) — شاشة «قريباً».
+    (Icons.emoji_events_rounded, 'أبطال وأميرات'),
     // آخر تاب بقى «الإعدادات» (ماركو ٢٤/١٢) — الاسم بس، والصفوف زي ما هي.
     // ترس بدل الثلاث نقط (ماركو ٢٤/١٢) — في الفاتح والغامق.
     (Icons.settings_rounded, 'الإعدادات'),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import '../app_state.dart';
 import 'bible_screen.dart';
 import 'home_dir_a.dart';
-import 'mangalia_screen.dart';
 
 /// اتجاه ج: القائمة الغنية — نفس اللغة لكن الصفوف بأسطر وصفية تانية
 /// (عدد الأسفار، أجزاء المنجلية، آخر موضع قراءة) والآية في سطر مختصر.
@@ -32,7 +33,7 @@ class HomeDirC extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
           dirHair(),
           dirRow(icon: Icons.menu_book_outlined, label: 'المنجلية', sub: 'الأجبية · القطمارس · الخولاجي',
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen()))),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage()))),
           dirHair(),
           if (AppState.lastBook.isNotEmpty)
             dirRow(icon: Icons.play_circle_outline_rounded, label: 'متابعة القراءة', sub: '${AppState.lastBook} ${AppState.lastChapter}',

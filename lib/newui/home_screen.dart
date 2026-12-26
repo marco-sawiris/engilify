@@ -50,9 +50,9 @@ class HomeNxScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _Tile(
-                  icon: Icons.auto_stories_rounded,
-                  title: 'المنجلية',
-                  subtitle: 'تراتيل الكنيسة',
+                  icon: Icons.emoji_events_rounded,
+                  title: 'أبطال وأميرات',
+                  subtitle: 'قريباً',
                   onTap: () {},
                 ),
               ),

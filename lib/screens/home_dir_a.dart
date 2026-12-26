@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import '../app_state.dart';
 import 'bible_screen.dart';
 import 'home_cards_screen.dart' show HomeCardsScreen;
-import 'mangalia_screen.dart';
 
 /// لغة التصميم المرجعية اللي بعتها ماركو (3 ديسمبر): شريط علوي كريمي
 /// فيه علامة التطبيق، وتحته محتوى غامق سادة: بلوك آية اليوم ثم صفوف
@@ -89,7 +90,7 @@ class HomeDirA extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
           dirHair(),
           dirRow(icon: Icons.menu_book_outlined, label: 'المنجلية',
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen()))),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage()))),
           dirHair(),
           if (AppState.lastBook.isNotEmpty)
             dirRow(icon: Icons.play_circle_outline_rounded, label: 'متابعة القراءة', sub: '${AppState.lastBook} ${AppState.lastChapter}',

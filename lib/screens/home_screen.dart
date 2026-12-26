@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import '../app_state.dart';
 import '../bible.dart';
 import '../widgets.dart';
 import 'bible_screen.dart';
-import 'mangalia_screen.dart';
 import 'reader_screen.dart';
 import 'video_diag_screen.dart';
 
@@ -55,7 +56,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       _HomeHero(
                         onBibleTap: () => _open(context, const BibleScreen()),
-                        onMangaliaTap: () => _open(context, const MangaliaScreen()),
+                        onMangaliaTap: () => _open(context, V3HeroesPage()),
                       ),
                       const SizedBox(height: 26),
                       _verseOfDay(),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import 'v3/heroes_v3.dart' show V3HeroesPage;
 import '../bible.dart';
 import '../screens/agpeya_screen.dart';
-import '../screens/mangalia_screen.dart';
 import '../screens/search_screen.dart';
 import 'bible_books.dart';
 import 'settings_screen.dart';
@@ -159,7 +159,7 @@ class NxHomeScreen extends StatelessWidget {
 
   void _openMangalia(BuildContext context) => Navigator.push(
     context,
-    MaterialPageRoute(builder: (_) => const MangaliaScreen()),
+    MaterialPageRoute(builder: (_) => V3HeroesPage()),
   );
 
 

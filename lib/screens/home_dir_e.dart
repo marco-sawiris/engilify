@@ -1,9 +1,10 @@
 
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import 'agpeya_screen.dart';
 import 'bible_screen.dart';
-import 'mangalia_screen.dart';
 
 /// الهوم — اتجاه E (٦ ديسمبر): صورة كبيرة بتاخد الشاشة، والعناوين فوقها بتباين واضح.
 /// ٧ ديسمبر: الخلفية بقت فسيفساء الشفاعة (Christ Pantocrator، آيا صوفيا)، مقصوصة
@@ -110,7 +111,7 @@ class HomeDirE extends StatelessWidget {
                         hot: true, tint: _tintAgpeya),
                     const SizedBox(height: 10),
                     _glass(Icons.menu_book_outlined, 'المنجلية', 'الخولاجي · القطمارس · السنكسار · الإبصلمودية',
-                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage())),
                         tint: _tintMangalia),
                   ]),
                 ),

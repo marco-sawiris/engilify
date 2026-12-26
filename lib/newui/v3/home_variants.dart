@@ -17,7 +17,7 @@ List<Shadow> get _kTxtShadow => V3.onLight
 const _sections = <(IconData?, String, String, bool)>[
   (Icons.menu_book_rounded, 'الكتاب المقدس', 'العهدين · بالصوت', true),
   (null, 'الأجبية', 'صلوات السواعي · بالصوت', true),
-  (Icons.library_books_rounded, 'المنجلية', 'مكتبة الكنيسة · ٩ أقسام', false),
+  (Icons.emoji_events_rounded, 'أبطال وأميرات', 'قريباً', false),
 ];
 
 /// إطار مشترك: الصورة full-bleed + التغميق + البار العلوي الثابت + البار

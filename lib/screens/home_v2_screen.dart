@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../newui/v3/heroes_v3.dart' show V3HeroesPage;
+
 import '../app_state.dart';
 import '../widgets.dart';
 import 'bible_screen.dart';
 import 'home_cards_screen.dart' show HomeVerseCard;
-import 'mangalia_screen.dart';
 
 /// مقترح إعادة هيكلة الرئيسية (ماركو 3 ديسمبر): نفس العناصر بالظبط —
 /// العنوان والبحث والسطر التعريفي وآية اليوم وكارتي الكتاب المقدس والمنجلية —
@@ -69,7 +70,7 @@ class HomeV2Screen extends StatelessWidget {
                               icon: Icons.menu_book_outlined,
                               title: 'المنجلية',
                               subtitle: 'الأجبية والقطمارس والخولاجي',
-                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MangaliaScreen())),
+                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => V3HeroesPage())),
                             ),
                           ),
                         ],
