@@ -933,6 +933,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
   bool _collapsed = false;
   bool _playing = false;
   final ScrollController _strip = ScrollController();
+  final ScrollController _read = ScrollController();
   late final AnimationController _blurCtl = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 220));
   Timer? _stripIdle;
@@ -985,6 +986,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
     _dbg?.cancel();
     _stripIdle?.cancel();
     _strip.dispose();
+    _read.dispose();
     _blurCtl.dispose();
     super.dispose();
   }
@@ -1021,6 +1023,28 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
     _syncing = true;
     _strip.jumpTo(target);
     _syncing = false;
+  }
+
+  /// ارتفاع سطر النص بالبكسل — من نفس الستايل المقاس.
+  double _lineH(HeroFit fit) =>
+      (fit.base.fontSize ?? 14) * (fit.base.height ?? 1.62);
+
+  /// قد إيه من تحت المساحة لازم يتقص عشان آخر سطر يبان كامل: بنحسب حدود
+  /// كل السطور من التقسيم المقاس، ونقص عند آخر حد سطر كامل فوق الحد
+  /// السفلي للمساحة (ماركو ٢٦/١٢).
+  double _mask(HeroFit fit, double offset, double viewH) {
+    final lh = _lineH(fit);
+    final gap = V3.h(20);
+    var y = V3.h(8);
+    var last = 0.0;
+    for (final c in fit.counts) {
+      for (var i = 0; i < c.length; i++) {
+        final b = y + (i + 1) * lh;
+        if (b <= offset + viewH + 0.01) last = b;
+      }
+      y += c.length * lh + gap;
+    }
+    return ((offset + viewH) - last).clamp(0.0, viewH);
   }
 
   /// شريط أسماء الحكايات فوق المشغل: بيتسحب للتنقل، والحالية مميزة.
@@ -1347,6 +1371,38 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
   void _bgSheet(BuildContext context) =>
       showHeroTopSheet(context, const V3HeroSettingsSheet());
 
+  /// نص الحكاية نفسه (اللي بيتقص عند حد سطر كامل من تحت).
+  Widget _textList(double width) {
+    return ListView(
+      controller: _read,
+      padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(28)),
+      children: [
+        AnimatedBuilder(
+          animation: Listenable.merge([
+            AppState.fontScale,
+            AppState.fontFamily,
+            AppState.verseWeightValue,
+          ]),
+          builder: (c, _) => LayoutBuilder(builder: (c, box) {
+            final paras = _paras;
+            final fit = _fit(box.maxWidth);
+            if (widget.debugAudit && !_audited) {
+              _audited = true;
+              _audit(fit);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < paras.length; i++)
+                  _para(paras[i], i, fit),
+              ],
+            );
+          }),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -1384,36 +1440,21 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
               _storiesStrip(),
               Expanded(
                 child: Stack(children: [
-                  ListView(
-                  padding: EdgeInsets.fromLTRB(
-                      V3.h(18), V3.h(8), V3.h(18), V3.h(40)),
-                  children: [
-                    // النص على خلفية الصفحة مباشرة، من غير كارت/ستارة
-                    // غامقة وراه (ماركو ٢٦/١٢).
-                    AnimatedBuilder(
-                      animation: Listenable.merge([
-                        AppState.fontScale,
-                        AppState.fontFamily,
-                        AppState.verseWeightValue,
-                      ]),
-                      builder: (c, _) => LayoutBuilder(builder: (c, box) {
-                      final paras = _paras;
-                      final fit = _fit(box.maxWidth);
-                      if (widget.debugAudit && !_audited) {
-                        _audited = true;
-                        _audit(fit);
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < paras.length; i++)
-                            _para(paras[i], i, fit),
-                        ],
-                      );
-                      }),
-                    ),
-                  ],
-                ),
+                  LayoutBuilder(builder: (c, box) {
+                    return AnimatedBuilder(
+                      animation: _read,
+                      builder: (c, _) {
+                        final fit = _fit(box.maxWidth - V3.h(36));
+                        final mask = _read.hasClients
+                            ? _mask(fit, _read.offset, box.maxHeight)
+                            : 0.0;
+                        return ClipRect(
+                          clipper: _BottomLineClipper(mask),
+                          child: _textList(box.maxWidth),
+                        );
+                      },
+                    );
+                  }),
                   // تلاشي رفيع فوق المشغل عشان آخر سطر ما يتقطعش بحدة
                   // وهو بيتزحلق (ماركو ٢٦/١٢).
                   Positioned(
@@ -1631,4 +1672,18 @@ Future<void> showHeroTopSheet(BuildContext context, Widget child) {
       child: ch,
     ),
   );
+}
+
+/// بيقص الجزء اللي تحت آخر حد سطر كامل — فآخر حاجة بتتعرض دايمًا سطر
+/// كامل، والمسافة الفاضلة تبقى هي الجاب فوق المشغل (ماركو ٢٦/١٢).
+class _BottomLineClipper extends CustomClipper<Rect> {
+  final double mask;
+  const _BottomLineClipper(this.mask);
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(
+      0, 0, size.width, (size.height - mask).clamp(0.0, size.height));
+
+  @override
+  bool shouldReclip(_BottomLineClipper old) => old.mask != mask;
 }
