@@ -1917,7 +1917,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     });
 
     try {
-      await a.load(t.audio, fallback: t.fallback);
+      await a.load(t.audio, fallbacks: t.fallbacks);
     } catch (_) {
       await _cancelSubs();
       await a.dispose();

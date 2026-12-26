@@ -281,6 +281,58 @@ String? stTaklaUrl(int? bookIndex, int? chapter) {
       'www.St-Takla.org--${bookIndex + 1}_$chapter.mp3';
 }
 
+/// أسماء ملفات كوبتك فيديوز للكتاب المقدس (اتأكدت من صفحات الموقع نفسها،
+/// ومش دايمًا الاسم مكتوب صح: copticne.com_Luk وcopoticnet.com_John وREv
+/// بحرف كبير — دي أسماء الملفات الحقيقية على السيرفر). القيمة: (البادئة،
+/// آخر إصحاح متاح). الترقيم ٢ خانات (Gal_06).
+const Map<int, (String, int)> kCopticBooks = {
+  0: ('www.copticnet.com_Genesis_', 50),
+  39: ('www.copticnet.com_Mathew_', 28),
+  40: ('www.copticnet.com_Markus_', 16),
+  41: ('www.copticne.com_Luk_', 24),
+  42: ('www.copoticnet.com_John_', 20),
+  43: ('www.copticnet.com_Acts_', 28),
+  44: ('www.copticnet.com_Romans_', 16),
+  45: ('www.copticnet.com_Corn1_', 16),
+  46: ('www.copticnet.com_Corn2_', 13),
+  47: ('www.copticnet.com_Gal_', 6),
+  48: ('www.copticnet.com_Ephe_', 6),
+  49: ('www.copticnet.com_Phil_', 4),
+  50: ('www.copticnet.com_Col_', 4),
+  51: ('www.copticnet.com_Thess1_', 5),
+  52: ('www.copticnet.com_thess2_', 3),
+  53: ('www.copticnet.com_Tim1_', 6),
+  54: ('www.copticnet.com_Tim2_', 4),
+  55: ('www.copticnet.com_Tit_', 3),
+  56: ('www.copticnet.com_Philm_', 1),
+  57: ('www.copticnet.com_Heb_', 13),
+  58: ('www.copticnet.com_Jam_', 5),
+  59: ('www.copticnet.com_Peter1_', 5),
+  60: ('www.copticnet.com_Peter2_', 3),
+  61: ('www.copticnet.com_John1_', 5),
+  62: ('www.copticnet.com_John2_', 1),
+  63: ('www.copticnet.com_John3_', 1),
+  64: ('www.copticnet.com_Jud_', 1),
+  65: ('www.copticnet.com_REv_', 22),
+};
+
+/// لينك كوبتك فيديوز لنفس السفر/الإصحاح — البديل الأول (قرار ماركو ٢٦/١٢:
+/// ملفاتنا هي نفس ملفاتهم بالحرف، بصمة 0.9995). بيرجع null لو السفر مش
+/// متاح عندهم، عشان منحطش لينك مش مطابق.
+String? copticVideoUrl(int? bookIndex, int? chapter) {
+  if (bookIndex == null || chapter == null) return null;
+  final e = kCopticBooks[bookIndex];
+  if (e == null || chapter < 1 || chapter > e.$2) return null;
+  return 'https://www.copticvideos.org/wp-content/uploads/2018/05/'
+      '${e.$1}${chapter.toString().padLeft(2, '0')}.mp3';
+}
+
+/// كل البدائل بالترتيب: كوبتك فيديوز الأول، وبعده سانت تكلا.
+List<String> audioFallbacks(int? bookIndex, int? chapter) => [
+      if (copticVideoUrl(bookIndex, chapter) case final u?) u,
+      if (stTaklaUrl(bookIndex, chapter) case final u?) u,
+    ];
+
 /// الأجبية: ملفات صوت كاملة لكل قارئ. الرابط: https://engilify-agpeya.pages.dev/<reader>/<NN>.opus
 const String kAgpeyaBase = 'https://engilify-agpeya.pages.dev/';
 const Map<String, String> kAgpeyaReaderSlug = {
