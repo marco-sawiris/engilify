@@ -531,7 +531,9 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
         multiplyGlass: true,
         playing: _playing,
         onListen: has ? _toggle : null,
-        statusText: has ? 'بيتقرأ: ${widget.ep.title}' : 'مفيش تسجيل للحكاية دي',
+        // اسم الحكاية الحالية بس، في نص الشريط (ماركو ٢٦/١٢).
+        statusText: has ? widget.ep.title : 'مفيش تسجيل للحكاية دي',
+        statusCentered: true,
         progress: frac,
         nowPos: _fmt(_pos),
         totalPos: _fmt(Duration(milliseconds: total)),

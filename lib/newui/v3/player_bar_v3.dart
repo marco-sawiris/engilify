@@ -48,6 +48,7 @@ class V3PlayerBar extends StatelessWidget {
     this.onCollapse,
     this.multiplyGlass = false,
     this.showChapterVerse = false,
+    this.statusCentered = false,
     this.prevLabel = 'السابق',
     this.nextLabel = 'التالي',
     this.hasPrev = true,
@@ -63,6 +64,10 @@ class V3PlayerBar extends StatelessWidget {
 
   /// النص اللي في أول الشريط («استمع لهذا الأصحاح» / «بيتقرأ: …»).
   final String statusText;
+
+  /// العنوان في نص الشريط فوق السابق والاتنين، صغير، والوقت يفضل في الآخر
+  /// (ماركو ٢٦/١٢ — صفحة الحكاية بس).
+  final bool statusCentered;
   final double progress;
   final String nowPos;
   final String totalPos;
@@ -391,13 +396,34 @@ class V3PlayerBar extends StatelessWidget {
           Row(children: [
             const SizedBox(width: 6),
             Expanded(
-              child: Text(statusText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.start,
-                  style: V3.ui(10.5, FontWeight.w600, _ink2)),
+              child: statusCentered
+                  // العنوان في النص فوق السابق والاتنين، والوقت في الآخر.
+                  ? Stack(
+                      alignment: AlignmentDirectional.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 54),
+                          child: Text(statusText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: V3.ui(9.5, FontWeight.w600, _ink3)),
+                        ),
+                        if (totalPos.isNotEmpty)
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Text('\u2066$nowPos / $totalPos\u2069',
+                                style: V3.ui(10, FontWeight.w600, _ink2)),
+                          ),
+                      ],
+                    )
+                  : Text(statusText,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.start,
+                      style: V3.ui(10.5, FontWeight.w600, _ink2)),
             ),
-            if (totalPos.isNotEmpty) ...[
+            if (!statusCentered && totalPos.isNotEmpty) ...[
               const SizedBox(width: 6),
               Text('\u2066$nowPos / $totalPos\u2069',
                   style: V3.ui(10, FontWeight.w600, _ink2)),
