@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
+import 'glass_image_button.dart' show GlassImageButton;
 import 'v3.dart';
 
 /// حلقة واحدة في القايمة. الداتا دي مؤقتة لحد ما ييجي index ساوند كلاود
@@ -177,10 +179,10 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
   String _layout = 'compact';
   List<HeroEpisode>? _items;
 
+  // نفس أعمدة أوضاع الكتاب المقدس: مستطيلات ٢ / قائمة ٢ / مربعات ٤ / شبكة ٥.
   int get _cols => switch (_layout) {
         'squares' => 4,
-        'grid' => 3,
-        'list' => 1,
+        'grid' => 5,
         _ => 2,
       };
 
@@ -188,6 +190,9 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
   void initState() {
     super.initState();
     _layout = widget.initialLayout;
+    HeroCovers.load().then((_) {
+      if (mounted) setState(() {});
+    });
     HeroesContent.load(widget.section).then((v) {
       if (mounted) setState(() => _items = v);
     });
@@ -229,32 +234,34 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
                           expand: true,
                         ),
                         SizedBox(height: V3.h(14)),
-                        for (var r = 0;
-                            r < (items.length / _cols).ceil();
-                            r++) ...[
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var c = 0; c < _cols; c++) ...[
-                                  Expanded(
-                                    child: r * _cols + c < items.length
-                                        ? _CharacterCard(
-                                            ep: items[r * _cols + c],
-                                            dense: _cols >= 3,
-                                            crown: widget.section ==
-                                                'heroines',
-                                          )
-                                        : const SizedBox.shrink(),
+                        LayoutBuilder(builder: (c, box) {
+                          const gap = 8.0;
+                          final cols = _cols;
+                          final w =
+                              (box.maxWidth - gap * (cols - 1)) / cols;
+                          final h = _layout == 'grid'
+                              ? w * 1.12
+                              : _layout == 'squares'
+                                  ? w * 1.12
+                                  : V3.h(96);
+                          return Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (final ep in items)
+                                SizedBox(
+                                  width: w,
+                                  height: h,
+                                  child: _CharacterCard(
+                                    ep: ep,
+                                    dense: cols >= 4,
+                                    crown:
+                                        widget.section == 'heroines',
                                   ),
-                                  if (c != _cols - 1)
-                                    const SizedBox(width: 8),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
+                                ),
+                            ],
+                          );
+                        }),
                       ],
                     ),
             ),
@@ -275,41 +282,95 @@ class _CharacterCard extends StatelessWidget {
   const _CharacterCard(
       {required this.ep, this.dense = false, this.crown = false});
 
-  @override
-  Widget build(BuildContext context) {
-    return V3Pressable(
-      glass: false,
-      onTap: () => Navigator.of(context).push(v3Route(
-          context, V3HeroStoryPage(episode: ep))),
-      builder: (p) => V3GlassBox(
-        padding: EdgeInsets.fromLTRB(10, dense ? 10 : 12, 10, dense ? 10 : 12),
-        decoration: V3Claude.row(radius: 12, pressed: p),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (crown)
-              SizedBox(
-                width: dense ? V3.h(22) : V3.h(26),
-                height: dense ? V3.h(18) : V3.h(22),
-                child: CustomPaint(painter: _CrownPainter(V3.cyan)),
-              )
-            else
-              Icon(Icons.boy_rounded,
-                  size: dense ? V3.h(22) : V3.h(26), color: V3.cyan),
-            SizedBox(height: V3.h(6)),
+  Widget _label() => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (crown)
+            SizedBox(
+              width: dense ? V3.h(22) : V3.h(26),
+              height: dense ? V3.h(18) : V3.h(22),
+              child: CustomPaint(painter: _CrownPainter(V3.cyan)),
+            )
+          else
+            Icon(Icons.boy_rounded,
+                size: dense ? V3.h(22) : V3.h(26), color: V3.cyan),
+          SizedBox(height: V3.h(6)),
+          // في الشبكة الأعمدة ضيقة، فالعنوان بيصغر نفسه بدل ما يتقطع نص كلمة.
+          if (dense)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(ep.title,
+                  maxLines: 1,
+                  style: V3.ui(11, FontWeight.w700, V3.ink)),
+            )
+          else
             Text(ep.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: V3.ui(dense ? 11 : 12.5, FontWeight.w700, V3.ink)),
-            SizedBox(height: V3.h(2)),
-            Text(ep.durationLabel,
-                style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
-          ],
+                style: V3.ui(12.5, FontWeight.w700, V3.ink)),
+          SizedBox(height: V3.h(2)),
+          Text(ep.durationLabel, style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    // كارت السفر نفسه: صورة الغلاف بتملا الكارت والاسم فوقها (GlassImageButton).
+    // لحد ما صور ساوند كلاود توصل، الكارت بيبقى زجاج بنفس المقاس والحواف.
+    final cover = ep.cover;
+    if (cover != null && cover.isNotEmpty && HeroCovers.has(cover)) {
+      return LayoutBuilder(builder: (c, box) {
+        final w = box.maxWidth.isFinite ? box.maxWidth : V3.h(150);
+        return GlassImageButton(
+          image: AssetImage('assets/heroes/covers/$cover'),
+          size: w,
+          borderRadius: 14,
+          borderWidth: 1.5,
+          imageAlignment: Alignment.center,
+          onPressed: () => Navigator.of(context)
+              .push(v3Route(context, V3HeroStoryPage(episode: ep))),
+          overlay: _label(),
+        );
+      });
+    }
+    return LayoutBuilder(builder: (c, box) {
+      final w = box.maxWidth.isFinite ? box.maxWidth : V3.h(120);
+      final pad = dense ? 6.0 : 10.0;
+      return V3Pressable(
+        glass: false,
+        onTap: () => Navigator.of(context)
+            .push(v3Route(context, V3HeroStoryPage(episode: ep))),
+        builder: (p) => V3GlassBox(
+          padding: EdgeInsets.all(pad),
+          decoration: V3Claude.row(radius: 14, pressed: p),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: SizedBox(width: w - pad * 2, child: _label()),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
+}
+
+/// أغلفة الحلقات: بنعرضها بس لو الصورة موجودة فعلاً في الـassets،
+/// عشان لما الصور توصل تظهر لوحدها من غير ما الكارت يقع.
+class HeroCovers {
+  static Set<String>? _paths;
+
+  static Future<void> load() async {
+    try {
+      final m = await AssetManifest.loadFromAssetBundle(rootBundle);
+      _paths = m.listAssets().toSet();
+    } catch (_) {
+      _paths = const {};
+    }
+  }
+
+  static bool has(String name) =>
+      _paths?.contains('assets/heroes/covers/$name') ?? false;
 }
 
 /// قراية الحلقة: النص كامل، سطر ورا سطر.
@@ -335,7 +396,8 @@ class V3HeroStoryPage extends StatelessWidget {
                     V3IconBtn(Icons.chevron_left_rounded,
                         onTap: () => Navigator.maybePop(context)),
                     const Spacer(),
-                    V3PillHead(title: episode.title),
+                    V3PillHead(
+                        title: episode.title, sub: episode.durationLabel),
                     const Spacer(),
                     const SizedBox(width: 34),
                   ]),
