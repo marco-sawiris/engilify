@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
@@ -399,7 +402,8 @@ class _CharacterCard extends StatelessWidget {
 /// مشغل الحلقة: تشغيل/إيقاف + شريط تقدم + الوقت. الصوت من رابط المانيفست.
 class _HeroPlayerBar extends StatefulWidget {
   final HeroEpisode ep;
-  const _HeroPlayerBar({required this.ep});
+  final ValueChanged<Duration>? onPos;
+  const _HeroPlayerBar({required this.ep, this.onPos});
 
   @override
   State<_HeroPlayerBar> createState() => _HeroPlayerBarState();
@@ -417,7 +421,10 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
     final ms = widget.ep.durMs;
     if (ms != null) _dur = Duration(milliseconds: ms);
     _p.onPositionChanged.listen((d) {
-      if (mounted) setState(() => _pos = d);
+      if (mounted) {
+        setState(() => _pos = d);
+        widget.onPos?.call(d);
+      }
     });
     _p.onDurationChanged.listen((d) {
       if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
@@ -522,9 +529,156 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
 }
 
 /// قراية الحلقة: النص كامل، سطر ورا سطر.
-class V3HeroStoryPage extends StatelessWidget {
+/// توقيتات الحلقة كلمة-كلمة (من assets/heroes/<قسم>/timings/NN.json).
+class HeroTimings {
+  final List<List<int>> words; // توقيت كل كلمة بالمللي لكل سطر
+  final List<List<String>> lines; // كلمات كل سطر زي ما هي في ملف التوقيت
+  final List<int> estimated; // أرقام السطور اللي توقيتها مُقدَّر
+  final int matchPct;
+
+  const HeroTimings(this.words, this.lines, this.estimated, this.matchPct);
+
+  static final Map<String, HeroTimings?> _cache = {};
+
+  static Future<HeroTimings?> load(String section, String id) async {
+    final key = '$section/$id';
+    if (_cache.containsKey(key)) return _cache[key];
+    try {
+      final raw = await rootBundle
+          .loadString('assets/heroes/${section == 'heroines' ? 'heroines' : 'abtal'}/timings/$id.json');
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final words = [
+        for (final w in (m['word_times_ms'] as List? ?? const []))
+          [for (final t in (w as List)) (t as num).toInt()],
+      ];
+      final lines = [
+        for (final b in (m['blocks'] as List? ?? const []))
+          [for (final w in (b as List).skip(1)) w.toString()],
+      ];
+      final al = m['alignment'] as Map? ?? const {};
+      final est = (al['estimated_lines'] as num?)?.toInt() ?? 0;
+      final pct = (al['match_pct'] as num?)?.toInt() ?? 0;
+      // أرقام السطور المقدّرة مش موجودة صريحة؛ بنعتبر آخر «est» سطر
+      // مطابقتهم أضعف وبنخفّف تظليلهم.
+      final estimated = <int>[
+        if (est > 0) for (var i = words.length - est; i < words.length; i++) i,
+      ];
+      final t = HeroTimings(words, lines, estimated, pct);
+      _cache[key] = t;
+      return t;
+    } catch (_) {
+      _cache[key] = null;
+      return null;
+    }
+  }
+}
+
+/// قراية الحلقة: النص كامل سطر ورا سطر، مع تظليل الكلمة اللي بتتقرا مع الصوت.
+class V3HeroStoryPage extends StatefulWidget {
   final HeroEpisode episode;
-  const V3HeroStoryPage({super.key, required this.episode});
+
+  /// للرندرات بس: نبدأ من توقيت معيّن ونتقدّم لوحدنا من غير صوت.
+  final int? debugPosMs;
+  final bool debugTick;
+
+  const V3HeroStoryPage({
+    super.key,
+    required this.episode,
+    this.debugPosMs,
+    this.debugTick = false,
+  });
+
+  @override
+  State<V3HeroStoryPage> createState() => _V3HeroStoryPageState();
+}
+
+class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
+  HeroTimings? _t;
+  Duration _pos = Duration.zero;
+  Timer? _dbg;
+
+  HeroEpisode get episode => widget.episode;
+
+  @override
+  void initState() {
+    super.initState();
+    final start = widget.debugPosMs;
+    if (start != null) _pos = Duration(milliseconds: start);
+    if (widget.debugTick) {
+      _dbg = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        if (mounted) {
+          setState(() => _pos += const Duration(milliseconds: 250));
+        }
+      });
+    }
+    HeroTimings.load(
+            widget.episode.id.startsWith('q') ? 'heroines' : 'abtal',
+            widget.episode.id.split('-').last)
+        .then((v) {
+      if (mounted) setState(() => _t = v);
+    });
+  }
+
+  @override
+  void dispose() {
+    _dbg?.cancel();
+    super.dispose();
+  }
+
+  /// (سطر، كلمة) اللي بيتقرا دلوقتي.
+  (int, int) get _at {
+    final t = _t;
+    final ms = _pos.inMilliseconds;
+    if (t == null) return (-1, -1);
+    var li = -1;
+    for (var i = 0; i < t.words.length; i++) {
+      final w = t.words[i];
+      if (w.isEmpty) continue;
+      if (ms >= w.first) li = i;
+    }
+    if (li < 0) return (-1, -1);
+    var wi = 0;
+    for (var k = 0; k < t.words[li].length; k++) {
+      if (ms >= t.words[li][k]) wi = k;
+    }
+    return (li, wi);
+  }
+
+  Widget _line(int i, String text, HeroTimings? t) {
+    final base = V3.ui(14, FontWeight.w500, V3.ink, h: 1.9);
+    if (t == null || i >= t.words.length) {
+      return Text(text,
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.start,
+          style: base);
+    }
+    final (curLine, curWord) = _at;
+    final words = text.split(' ');
+    final soft = t.estimated.contains(i);
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (var k = 0; k < words.length; k++)
+            TextSpan(
+              text: k == words.length - 1 ? words[k] : '${words[k]} ',
+              // النص كله بلون واحد مقروء، والكلمة اللي بتتقرا بس هي
+              // اللي بتتلوّن — مش بنبهّت باقي النص عشان القراية تفضل مريحة.
+              style: base.copyWith(
+                color: (i == curLine && k == curWord) ? V3.cyan : V3.ink,
+                fontWeight: (i == curLine && k == curWord)
+                    ? FontWeight.w800
+                    : FontWeight.w500,
+                backgroundColor: (i == curLine && k == curWord)
+                    ? V3.cyan.withValues(alpha: soft ? 0.12 : 0.22)
+                    : null,
+              ),
+            ),
+        ],
+      ),
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.start,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -543,48 +697,48 @@ class V3HeroStoryPage extends StatelessWidget {
             ),
           ),
           child: SafeArea(
-          bottom: false,
-          child: Column(children: [
-            Expanded(
-              child: ListView(
-                padding:
-                    EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
-                children: [
-                  Row(children: [
-                    V3IconBtn(Icons.chevron_left_rounded,
-                        onTap: () => Navigator.maybePop(context)),
-                    const Spacer(),
-                    V3PillHead(
-                        title: episode.title, sub: episode.durationLabel),
-                    const Spacer(),
-                    const SizedBox(width: 34),
-                  ]),
-                  SizedBox(height: V3.h(14)),
-                  V3GlassBox(
-                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-                    decoration: V3.card(strong: true),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final l in episode.lines)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Text(
-                              l,
-                              textDirection: TextDirection.rtl,
-                              textAlign: TextAlign.start,
-                              style: V3.ui(14, FontWeight.w500, V3.ink, h: 1.9),
+            bottom: false,
+            child: Column(children: [
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                      V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
+                  children: [
+                    Row(children: [
+                      V3IconBtn(Icons.chevron_left_rounded,
+                          onTap: () => Navigator.maybePop(context)),
+                      const Spacer(),
+                      V3PillHead(
+                          title: episode.title, sub: episode.durationLabel),
+                      const Spacer(),
+                      const SizedBox(width: 34),
+                    ]),
+                    SizedBox(height: V3.h(14)),
+                    V3GlassBox(
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                      decoration: V3.card(strong: true),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < episode.lines.length; i++)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _line(i, episode.lines[i], _t),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            _HeroPlayerBar(ep: episode),
-          ]),
-        ),
+              _HeroPlayerBar(
+                ep: episode,
+                onPos: (d) {
+                  if (mounted && !widget.debugTick) setState(() => _pos = d);
+                },
+              ),
+            ]),
+          ),
         ),
       ),
     );

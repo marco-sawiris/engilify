@@ -57,6 +57,8 @@ flutter:
     - assets/heroes/queen.png
     - assets/heroes/text/
     - assets/heroes/heroines/text/
+    - assets/heroes/heroines/timings/
+    - assets/heroes/abtal/timings/
     - assets/local_content/
     - assets/local_content/holy_week/
     - assets/headers/
