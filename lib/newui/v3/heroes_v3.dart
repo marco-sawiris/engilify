@@ -1113,14 +1113,16 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
           right: 0,
           top: 0,
           bottom: 0,
-          child: _arrow(Icons.chevron_right_rounded, _canRight,
+          // الأيقونات دي بتتعكس تلقائيًا في RTL، فبنستخدم المقابل عشان
+          // تطلع بسهم لليمين على اليمين وسهم للشمال على الشمال.
+          child: _arrow(Icons.chevron_left_rounded, _canRight,
               _idx > 0 ? () => _goToEpisode(_idx - 1) : null),
         ),
         Positioned(
           left: 0,
           top: 0,
           bottom: 0,
-          child: _arrow(Icons.chevron_left_rounded, _canLeft,
+          child: _arrow(Icons.chevron_right_rounded, _canLeft,
               _idx + 1 < _all.length ? () => _goToEpisode(_idx + 1) : null),
         ),
       ]),
