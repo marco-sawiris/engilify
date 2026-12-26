@@ -49,7 +49,7 @@ class V3Setup extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded, onTap: onBack),
                     const Spacer(),
@@ -83,7 +83,7 @@ class V3Setup extends StatelessWidget {
                     child: _row(Icons.text_fields_rounded, 'حجم الخط',
                         ltr('$fontPercent%'), onFont),
                   ),
-                ],
+                ]),
               ),
             ),
             Padding(

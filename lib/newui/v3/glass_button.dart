@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../app_state.dart';
+import '../../glass_core/glass_press.dart';
+import '../../motion.dart';
 
 /// الثيم الفاتح: مفيش ظل أسود تحت أي عنصر (ماركو ٢٤/١٢).
 bool get _lightTheme => AppState.bgById(AppState.bgId.value).light;
@@ -13,7 +15,7 @@ bool get _lightTheme => AppState.bgById(AppState.bgId.value).light;
 /// اللي بيتحكم في الشكل (ماركو ٢٣/١٢)، وأي حاجة تتعارض معاه هو اللي يكسب.
 ///
 /// فيه: بلور الخلفية، تعبئة زجاج متدرّجة، إضاءات inset، حافة conic، لمعة
-/// screen متحركة، حلقة ظل خارجية، انتقال الهوفر، وميل ٣D وقت الضغط.
+/// وحلقة ظل خارجية. حركة الضغط من GlassPress.
 ///
 /// الإضافات اللي التطبيق محتاجها وبس: radius بدل الحبة الكاملة، مقاس أدنى،
 /// محتوى (child) لكروت الأقسام، أيقونة، وتعبئة قابلة للتغيير (multiply).
@@ -39,14 +41,12 @@ class GlassButton extends StatefulWidget {
     this.shinePeak = 0.16,
     this.glossAbove = false,
     this.shine = true,
-    this.pressTiltDeg = 25.0,
-    this.pressScale = 1.0,
+    this.onLongPress,
+    this.onChanged,
     this.blur = true,
     this.haptic = false,
     this.isButton = false,
     this.semanticLabel,
-    this.hoverDuration = const Duration(milliseconds: 400),
-    this.pressDuration = const Duration(milliseconds: 180),
   });
 
   /// للرندرات بس: تثبيت قيمة الضغط 0..1 عشان نصور إطار بإطار.
@@ -102,42 +102,19 @@ class GlassButton extends StatefulWidget {
   final bool haptic;
   final bool isButton;
   final String? semanticLabel;
-  final Duration hoverDuration;
-  final Duration pressDuration;
+  final VoidCallback? onLongPress;
+  final ValueChanged<bool>? onChanged;
 
   /// false = من غير لمعة (شاين) خالص: لا ستاتيك ولا وقت الضغط — زجاج نضيف
   /// بحافة رفيعة بس (ماركو ٢٣/١٢).
   final bool shine;
 
-  /// ميل الضغط بالدرجات (افتراضي الملف ٢٥°).
-  final double pressTiltDeg;
-
-  /// تصغير الزر وقت الضغط (١ = من غير تصغير).
-  final double pressScale;
-
   @override
   State<GlassButton> createState() => _GlassButtonState();
 }
 
-class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin {
-  late final AnimationController _hover = AnimationController(
-    vsync: this,
-    duration: widget.hoverDuration,
-  );
-  late final AnimationController _press = AnimationController(
-    vsync: this,
-    duration: widget.pressDuration,
-  );
-
-  // cubic-bezier(0.25, 1, 0.5, 1)
-  static const Curve _ease = Cubic(0.25, 1, 0.5, 1);
-
-  @override
-  void dispose() {
-    _hover.dispose();
-    _press.dispose();
-    super.dispose();
-  }
+class _GlassButtonState extends State<GlassButton> {
+  bool _hovered = false;
 
   Widget _label(TextStyle? style) {
     if (widget.child != null) return widget.child!;
@@ -174,11 +151,11 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
     final em = widget.fontSize;
 
     final built = AnimatedBuilder(
-      animation: Listenable.merge([_hover, _press, GlassButton.debugPress]),
+      animation: GlassButton.debugPress,
       builder: (context, _) {
         final dbg = GlassButton.debugPress.value;
-        final h = dbg != null ? 0.0 : _ease.transform(_hover.value);
-        final p = dbg ?? Curves.easeOut.transform(_press.value);
+        const h = 0.0;
+        final p = dbg ?? 0.0;
 
         // backdrop-filter: blur(clamp(1px, 0.125em, 4px)) -> blur(0.01em)
         final backdropBlur = _lerp(_clamp(0.125 * em, 1, 4), 0.01 * em, h);
@@ -239,53 +216,33 @@ class _GlassButtonState extends State<GlassButton> with TickerProviderStateMixin
           ],
         );
 
-        // .button-wrap:has(button:active) { transform: rotate3d(1,0,0,25deg) }
-        Widget child = Transform(
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateX(widget.pressTiltDeg * math.pi / 180 * p),
-          alignment: Alignment.center,
-          child: button,
-        );
-
-        // button:hover { transform: scale(0.975) }
-        child = Transform.scale(scale: 1 - 0.025 * h, child: child);
-        // ضغط: تصغير إضافي لو مطلوب (أزرار شاشة الأسفار ٠٫٩٤).
-        if (widget.pressScale != 1) {
-          child = Transform.scale(
-            scale: _lerp(1, widget.pressScale, p),
-            child: child,
-          );
-        }
-        return child;
+        return Transform.scale(
+            scale: _lerp(1, Motion.pressScale, p), child: button);
       },
     );
 
-    final interactive = widget.onPressed != null || widget.isButton;
+    final interactive = widget.onPressed != null || widget.onLongPress != null || widget.isButton;
     if (!interactive && widget.semanticLabel == null) return built;
     return Semantics(
       button: true,
-      enabled: widget.onPressed != null,
+      enabled: widget.onPressed != null || widget.onLongPress != null,
       label: widget.semanticLabel,
       child: MouseRegion(
         cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
-        onEnter: (_) => _hover.forward(),
-        onExit: (_) {
-          _hover.reverse();
-          _press.reverse();
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: widget.onPressed == null
-              ? null
-              : (_) {
-                  if (widget.haptic) HapticFeedback.selectionClick();
-                  _press.forward();
-                },
-          onTapUp: widget.onPressed == null ? null : (_) => _press.reverse(),
-          onTapCancel: widget.onPressed == null ? null : () => _press.reverse(),
-          onTap: widget.onPressed,
-          child: built,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: AnimatedScale(
+          scale: _hovered && !Motion.reduce(context) ? 0.975 : 1,
+          duration: Motion.of(context, Motion.entrance),
+          curve: Motion.easeOut,
+          child: GlassPress(
+            radius: widget.radius ?? 9999,
+            onDown: widget.haptic ? HapticFeedback.selectionClick : null,
+            onTap: widget.onPressed,
+            onLongPress: widget.onLongPress,
+            onChanged: widget.onChanged,
+            child: built,
+          ),
         ),
       ),
     );

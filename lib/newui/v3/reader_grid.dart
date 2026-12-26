@@ -65,7 +65,7 @@ class V3ReaderGrid extends StatelessWidget {
     }
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+      child: Column(mainAxisSize: MainAxisSize.min, children: v3Stagger(rows)),
     );
   }
 

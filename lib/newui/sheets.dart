@@ -864,7 +864,8 @@ Future<void> nxShowSettingsSheet(BuildContext context, WidgetBuilder builder,
     _settingsSheet = null;
     nav.removeRoute(prev);
   }
-  final route = ModalBottomSheetRoute<void>(
+  final route = V3SheetRoute<void>(
+    context: context,
     builder: builder,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

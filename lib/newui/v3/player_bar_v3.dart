@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../motion.dart';
+import '../../glass_core/glass_press.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import 'reader_grid.dart';
 import '../../tracks.dart' show kReaderOrder;
@@ -215,16 +217,11 @@ class V3PlayerBar extends StatelessWidget {
 
   /// صف التنقّل: السابق · ▶ · التالي — وفي الإنجيل أسهم إصحاح/آية كمان.
   Widget _transport(BuildContext context) {
-    final play = V3Pressable(
-      glass: false,
-      radius: 8,
+    final play = GlassPress(
+      radius: V3.h(32),
       onTap: onListen,
-      // ضغطة الزرار: scale ٠.٩٦ في ١٢٠ms (٢٥/١٢).
-      builder: (pressed) => AnimatedScale(
-        scale: pressed ? 0.96 : 1.0,
-        duration: Motion.reduce(context) ? Duration.zero : Motion.fast,
-        curve: Motion.ease,
-        child: Container(
+      onDown: HapticFeedback.selectionClick,
+      child: Container(
         width: V3.h(64),
         height: V3.h(64),
         alignment: Alignment.center,
@@ -232,15 +229,11 @@ class V3PlayerBar extends StatelessWidget {
           shape: BoxShape.circle,
           color: playing
               ? V3.cyan.withValues(alpha: 0.16)
-              : pressed
-                  ? V3.veil(0.12)
-                  : V3.veil(0.07),
+              : V3.veil(0.07),
           border: Border.all(
               color: playing ? V3.cyan : V3.veil(0.14),
               width: 1),
         ),
-        // Play/Pause بيتحوّل في ١٨٠ms (٢٥/١٢)، والزرار نفسه بينضغط
-        // لـ٠.٩٦ — من غير bounce.
         child: AnimatedSwitcher(
           duration: Motion.reduce(context) ? Duration.zero : Motion.playPause,
           switchInCurve: Motion.ease,
@@ -255,7 +248,6 @@ class V3PlayerBar extends StatelessWidget {
               key: ValueKey(playing),
               size: V3.h(64) * 0.46,
               color: playing ? V3.cyan : V3.ink),
-        ),
         ),
       ),
     );

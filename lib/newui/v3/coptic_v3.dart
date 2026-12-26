@@ -250,12 +250,6 @@ class V3Calendar extends StatelessWidget {
                   Text('الأعياد والمناسبات الجاية',
                       style: V3.ui(13, FontWeight.w700, V3.ink)),
                   const SizedBox(height: 8),
-                  // صفوف الأعياد كلها بأنيميشن واحد: كان كل صف ليه V3Enter
-                  // لوحده، وأول صف كان بيتصوّر وهو نص شفاف فبان لونه باهت
-                  // (ماركو ٢١/١٢). دلوقتي بتظهر مع بعض.
-                  V3Enter(
-                    index: 3,
-                    child: Column(children: [
                   for (final f in feasts) ...[
                     V3ListRow(
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -288,8 +282,6 @@ class V3Calendar extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                    ]),
-                  ),
                 ]),
               ),
             ),

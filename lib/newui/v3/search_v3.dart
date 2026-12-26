@@ -27,7 +27,7 @@ class V3Search extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     Icon(Icons.chevron_left_rounded, size: 26, color: V3.cyan),
                     const Spacer(),
@@ -90,7 +90,7 @@ class V3Search extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                ],
+                ]),
               ),
             ),
             const V3Nav(active: 1),

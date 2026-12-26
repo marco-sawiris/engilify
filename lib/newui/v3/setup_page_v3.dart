@@ -83,7 +83,7 @@ class V3SetupPage extends StatelessWidget {
     }
     Navigator.pushReplacement(
       context,
-      v3Route(ReaderScreen(
+      v3Route(context, ReaderScreen(
           bookIndex: i,
           chapter: track?.chapter ?? 1,
           track: track,

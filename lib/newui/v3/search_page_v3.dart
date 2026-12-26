@@ -122,7 +122,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
               child: ListView(
                 controller: _scroll,
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded,
                         onTap: () => Navigator.maybePop(context)),
@@ -254,7 +254,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                       V3Pressable(
                         glass: false,
                         onTap: () => Navigator.of(context).push(
-                          v3Route(V3ReaderPage(
+                          v3Route(context, V3ReaderPage(
                                 bookIndex: h.book,
                                 chapter: h.chapter,
                                 startVerse: h.verse),
@@ -302,7 +302,7 @@ class _V3SearchPageState extends State<V3SearchPage> {
                                 strokeWidth: 2, color: V3.cyan)),
                       ),
                     ),
-                ],
+                ]),
               ),
             ),
             V3Nav(active: 1, onPick: (i) => V3NavRoute.open(context, i)),

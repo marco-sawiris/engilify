@@ -10,6 +10,12 @@ class Motion {
 
   /// ضغطة زرار / تغيير لون.
   static const Duration fast = Duration(milliseconds: 120);
+  static const pressHold = Duration(milliseconds: 150);
+  static const pressScale = 0.97;
+  static const stagger = Duration(milliseconds: 40);
+  static const lastStagger = 8;
+  static const pageRise = 10.0;
+  static const itemRise = 12.0;
 
   /// تغيير حالة صغير (أيقونة، لون تاب).
   static const Duration normal = Duration(milliseconds: 200);

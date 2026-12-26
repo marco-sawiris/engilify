@@ -553,8 +553,8 @@ class V3Reader extends StatelessWidget {
             // الشريط مخفي افتراضيًا وبيطلع بالضغط الطويل على آية، وبينزل
             // بحركة بسيطة عشان النص ما يتنطّش (ماركو ١٨/١٢).
             AnimatedSize(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
+              duration: Motion.of(context, Motion.playPause),
+              curve: Motion.easeOut,
               alignment: AlignmentDirectional.topCenter,
               child: selectedVerse == null
                   ? const SizedBox(width: double.infinity)
@@ -577,7 +577,7 @@ class V3Reader extends StatelessWidget {
   /// نفس شكل قايمة الصلوات في الأجبية.
   Future<void> _openBooks(BuildContext context) async {
     final cur = Bible.books.indexWhere((b) => b.name == book);
-    await showModalBottomSheet<void>(
+    await showV3Sheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: V3.barrier,
@@ -943,7 +943,7 @@ class V3Reader extends StatelessWidget {
 
   /// قايمة أرقام الأصحاحات: زرار «الأصحاح ١» في الهيدر بيفتحها (ماركو ٢٣/١٢).
   Future<void> _openChapters(BuildContext context) async {
-    await showModalBottomSheet<void>(
+    await showV3Sheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: V3.barrier,
@@ -1097,9 +1097,8 @@ class V3Reader extends StatelessWidget {
       onTap: onVerseTap == null ? null : () => onVerseTap!(v),
       onLongPress:
           onVerseLongPress == null ? null : () => onVerseLongPress!(v),
-      builder: (pressed) => AnimatedContainer(
+      builder: (pressed) => Container(
         key: verseKeys[v],
-        duration: const Duration(milliseconds: 220),
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
         decoration: BoxDecoration(
@@ -1214,16 +1213,7 @@ class V3Reader extends StatelessWidget {
                 // بتخفي السطر المقطوع تمامًا، وبنفس لون الكارت فمفيش شريط).
                 maskColor: Color.alphaBlend(
                     V3.veil(0.055), V3.pageSolid),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 320),
-                  switchInCurve: Curves.easeOutCubic,
-                  transitionBuilder: (child, anim) => SlideTransition(
-                    position: Tween<Offset>(
-                            begin: const Offset(0, 0.18), end: Offset.zero)
-                        .animate(anim),
-                    child: FadeTransition(opacity: anim, child: child),
-                  ),
-                  child: SingleChildScrollView(
+                child: SingleChildScrollView(
                     key: ValueKey(start),
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
                     child: Column(
@@ -1232,7 +1222,6 @@ class V3Reader extends StatelessWidget {
                           for (final p in win)
                             for (final v in paras[p]) _verseTile(context, v),
                         ]),
-                  ),
                 ),
               ),
             ),
@@ -1349,7 +1338,7 @@ class _AutoCenterListState extends State<_AutoCenterList> {
     super.initState();
     if (widget.activeVerse >= 0) {
       // أول ما الشاشة تفتح: ننزل على طول من غير حركة.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _center(animate: false));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _center());
     }
   }
 
@@ -1357,15 +1346,15 @@ class _AutoCenterListState extends State<_AutoCenterList> {
   void didUpdateWidget(covariant _AutoCenterList old) {
     super.didUpdateWidget(old);
     if (widget.activeVerse != old.activeVerse && widget.activeVerse >= 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _center(animate: true));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _center());
     }
   }
 
-  void _center({bool animate = true}) {
+  void _center() {
     if (!mounted || widget.activeVerse < 0) return;
     if (debugClipLog) {
       // ignore: avoid_print
-      print('CENTER active=${widget.activeVerse} animate=$animate');
+      print('CENTER active=${widget.activeVerse}');
     }
     // المفاتيح مرقّمة بأرقام الآيات (من ١)، وactiveVerse فهرسه من ٠.
     final ctx = (widget.keys[widget.activeVerse + 1] ??
@@ -1382,13 +1371,7 @@ class _AutoCenterListState extends State<_AutoCenterList> {
     final top = vp.getOffsetToReveal(box, 0).offset;
     if (top >= 0 && top + box.size.height <= pos.viewportDimension) {
       if (pos.pixels != 0) {
-        if (animate) {
-          pos.animateTo(0,
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic);
-        } else {
-          pos.jumpTo(0);
-        }
+        pos.jumpTo(0);
       }
       return;
     }
@@ -1397,13 +1380,7 @@ class _AutoCenterListState extends State<_AutoCenterList> {
         .offset
         .clamp(0.0, pos.maxScrollExtent);
     if ((pos.pixels - target).abs() < 1) return;
-    if (animate) {
-      pos.animateTo(target,
-          duration: const Duration(milliseconds: 420),
-          curve: Curves.easeOutCubic);
-    } else {
-      pos.jumpTo(target);
-    }
+    pos.jumpTo(target);
   }
 
   @override
@@ -1543,11 +1520,11 @@ class _CleanBottomState extends State<_CleanBottom> {
     final target = (pos.pixels + delta).clamp(0.0, pos.maxScrollExtent);
     if ((target - pos.pixels).abs() < 1) return;
     _snapping = true;
-    pos
-        .animateTo(target,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic)
-        .whenComplete(() => _snapping = false);
+    try {
+      pos.jumpTo(target);
+    } finally {
+      _snapping = false;
+    }
   }
 
   void _queue() {
@@ -1730,15 +1707,14 @@ class _VerseStripState extends State<_VerseStrip> {
       return;
     }
     Scrollable.ensureVisible(ctx,
-        alignment: 0.5, duration: const Duration(milliseconds: 1));
+        alignment: 0.5);
   }
 
   void _page(int dir) {
     if (!_c.hasClients) return;
     final t = (_c.offset + dir * _pitch * 8)
         .clamp(0.0, _c.position.maxScrollExtent);
-    _c.animateTo(t,
-        duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+    _c.jumpTo(t);
   }
 
   Widget _arrow(IconData icon, VoidCallback? onTap) => V3Pressable(

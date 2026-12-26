@@ -100,7 +100,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
     });
   }
 
-  void _open(int i) => Navigator.of(context).push(v3Route(V3DocReadPage(
+  void _open(int i) => Navigator.of(context).push(v3Route(context, V3DocReadPage(
           title: widget.title,
           sections: _secs,
           start: i,
@@ -121,7 +121,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded,
                         onTap: () => Navigator.maybePop(context)),
@@ -236,7 +236,7 @@ class _V3DocListPageState extends State<V3DocListPage> {
                       ),
                       const SizedBox(height: 8),
                     ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: widget.navActive, onPick: widget.onNav),
@@ -284,7 +284,7 @@ class _V3DocReadPageState extends State<V3DocReadPage> {
 
   Future<void> _openIndex(BuildContext context) async {
     final total = widget.sections.length;
-    await showModalBottomSheet<void>(
+    await showV3Sheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
@@ -596,7 +596,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
-                children: [
+                children: v3Stagger([
                   Row(children: [
                     V3IconBtn(Icons.chevron_left_rounded,
                         onTap: () => Navigator.maybePop(context)),
@@ -639,7 +639,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                     V3Pressable(
                       glass: false,
                       onTap: () => Navigator.of(context).push(
-                        v3Route(V3DocListPage(
+                        v3Route(context, V3DocListPage(
                             title: widget.items[i].$1,
                             sub: widget.items[i].$2,
                             icon: widget.icon,
@@ -696,7 +696,7 @@ class _V3DocGroupPageState extends State<V3DocGroupPage> {
                     ),
                     const SizedBox(height: 8),
                   ],
-                ],
+                ]),
               ),
             ),
             V3Nav(active: widget.navActive, onPick: widget.onNav),
@@ -752,7 +752,7 @@ class _V3DallalPageState extends State<V3DallalPage> {
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(4), V3.h(18), V3.h(120)),
-                  children: [
+                  children: v3Stagger([
                     Row(children: [
                       V3IconBtn(Icons.chevron_left_rounded,
                           onTap: () => Navigator.maybePop(context)),
@@ -768,7 +768,7 @@ class _V3DallalPageState extends State<V3DallalPage> {
                           child: CircularProgressIndicator(
                               color: V3.cyan, strokeWidth: 2)),
                     ),
-                  ],
+                  ]),
                 ),
               ),
               V3Nav(active: widget.navActive, onPick: widget.onNav),

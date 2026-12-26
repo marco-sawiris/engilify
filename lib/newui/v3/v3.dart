@@ -16,6 +16,7 @@ import 'glass_button.dart'; // المرجع: كل أزرار الملف بتمر
 /// نسخة التطبيق بتتولّد من `pubspec.yaml` في `version.g.dart`،
 /// وبيتحقّق منها اختبار `version_matches_pubspec` فمستحيل تفضل قديمة.
 export 'version.g.dart';
+export 'transitions.dart';
 import 'mini_player_v3.dart';
 // hide: الملف ده فيه نسخته من HomeGlass، وده اللي بيستخدمه.
 import 'home_glass.dart' hide HomeGlass;
@@ -175,7 +176,7 @@ const List<Color> kV3GlassBarFill = [
 ];
 
 /// الزرار الزجاج بالمواصفات المعتمدة (ماركو ٢٣/١٢): تعبئة غامقة، حافة ١٫٥
-/// بسطوع النص، من غير أي لمعة، ميل ٨، وscale ٠٫٩٤. نفس شاشة الأسفار بالحرف.
+/// بسطوع النص، بنفس حركة الضغط الموحّدة.
 Widget v3DarkGlass({
   required Widget child,
   required VoidCallback? onTap,
@@ -191,8 +192,6 @@ Widget v3DarkGlass({
       shine: false,
       fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
       rimAlpha: kV3GlassDarkRim,
-      pressTiltDeg: 8,
-      pressScale: 0.94,
       child: child,
     );
 
@@ -215,11 +214,13 @@ Widget v3GlassButton({
   double pressGlow = 0,
   double? shinePeak = kV3GlassShine,
   bool shine = true,
-  double pressTiltDeg = 25.0,
-  double pressScale = 1.0,
+  VoidCallback? onLongPress,
+  ValueChanged<bool>? onChanged,
 }) =>
     GlassButton(
       onPressed: onTap,
+      onLongPress: onLongPress,
+      onChanged: onChanged,
       fontSize: em,
       textColor: Colors.white,
       letterSpacing: 0,
@@ -234,8 +235,6 @@ Widget v3GlassButton({
       pressGlow: pressGlow,
       shinePeak: shinePeak,
       shine: shine,
-      pressTiltDeg: pressTiltDeg,
-      pressScale: pressScale,
       haptic: haptic,
       isButton: interactive && onTap != null,
       semanticLabel: semanticLabel,
@@ -650,37 +649,7 @@ class V3Pressable extends StatefulWidget {
   State<V3Pressable> createState() => _V3PressableState();
 }
 
-/// rotate3d(1, 0, 0, 25deg) من مرجع الزر: ميل لجوه حوالين المحور الأفقي،
-/// بأنيميشن ١٢٠ms زي باقي حالات الزر.
-class AnimatedRotation3d extends StatelessWidget {
-  final bool pressed;
-  final Duration duration;
-  final Widget child;
-  const AnimatedRotation3d(
-      {super.key,
-      required this.pressed,
-      required this.child,
-      this.duration = const Duration(milliseconds: 120)});
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: pressed ? 25 * 3.1415926535 / 180 : 0.0),
-      duration: duration,
-      curve: Curves.easeOut,
-      builder: (context, angle, _) => Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.0015)
-          ..rotateX(angle),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _V3PressableState extends State<V3Pressable>
-    with TickerProviderStateMixin {
+class _V3PressableState extends State<V3Pressable> {
   bool _down = false;
 
   bool get _on => widget.onTap != null || widget.onLongPress != null;
@@ -717,29 +686,27 @@ class _V3PressableState extends State<V3Pressable>
   @override
   Widget build(BuildContext context) {
     final pressed = _down || _forced;
-    final tap = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: _on ? (_) => _set(true) : null,
-      onTapUp: _on ? (_) => _set(false) : null,
-      onTapCancel: _on ? () => _set(false) : null,
+    if (!widget.glass) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _on ? (_) => _set(true) : null,
+        onTapUp: _on ? (_) => _set(false) : null,
+        onTapCancel: _on ? () => _set(false) : null,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        child: widget.builder(pressed),
+      );
+    }
+    return v3GlassButton(
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
-      child: widget.builder(pressed),
-    );
-    // الصفوف العادية بتعدي من هنا من غير سطح زرار (ماركو ٢٣/١٢).
-    if (!widget.glass) return tap;
-    // كل عنصر بيلفّه V3Pressable بقى سطحه GlassButton بنفس الإيفيكت —
-    // وبنفس مواصفات الزرار المعتمدة: تعبئة غامقة، حافة ١٫٥ بسطوع النص،
-    // من غير لمعة، ميل ٨، scale ٠٫٩٤ (ماركو ٢٣/١٢).
-    return v3GlassButton(
-      onTap: _on ? widget.onTap : null,
+      onChanged: _set,
+      haptic: false,
       radius: widget.radius,
       shine: false,
       fillColors: kV3GlassDarkFill,
       rimAlpha: kV3GlassDarkRim,
-      pressTiltDeg: 8,
-      pressScale: 0.94,
-      child: tap,
+      child: widget.builder(pressed),
     );
   }
 }
@@ -840,8 +807,6 @@ class V3ClaudeButton extends StatelessWidget {
             ? (on ? kV3GlassDarkFillOn : kV3GlassDarkFill)
             : null,
         rimAlpha: glass ? kV3GlassDarkRim : 1.0,
-        pressTiltDeg: glass ? 8 : 25,
-        pressScale: glass ? 0.94 : 1,
         padding: child == null
             ? (padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 9))
             : EdgeInsets.zero,
@@ -1305,8 +1270,6 @@ class V3Claude extends StatelessWidget {
         shine: false,
         fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
         child: body,
       );
     }
@@ -1413,8 +1376,6 @@ class V3ClaudeRound extends StatelessWidget {
         shine: false,
         fillColors: on ? kV3GlassDarkFillOn : kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
         child: child,
       );
     }
@@ -1473,7 +1434,13 @@ class V3ClaudeSeg extends StatelessWidget {
             if (i > 0) const SizedBox(width: 8),
             Expanded(
               child: v3GlassButton(
-                onTap: onPick == null ? null : () => onPick!(i),
+                onTap: onPick == null ? null : () {
+                    if (i != active && !Motion.reduce(context)) {
+                      _TabSlide.of(context).value =
+                          _TabSlide(active.toDouble(), i.toDouble());
+                    }
+                    onPick!(i);
+                  },
                 radius: 8,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 interactive: onPick != null,
@@ -1481,8 +1448,6 @@ class V3ClaudeSeg extends StatelessWidget {
                 fillColors:
                     i == active ? kV3GlassDarkFillOn : kV3GlassDarkFill,
                 rimAlpha: kV3GlassDarkRim,
-                pressTiltDeg: 8,
-                pressScale: 0.94,
                 child: SizedBox(
                   width: double.infinity,
                   height: V3.h(38),
@@ -1511,7 +1476,13 @@ class V3ClaudeSeg extends StatelessWidget {
           for (var i = 0; i < items.length; i++)
             Expanded(
               child: V3Pressable(
-                onTap: onPick == null ? null : () => onPick!(i),
+                onTap: onPick == null ? null : () {
+                    if (i != active && !Motion.reduce(context)) {
+                      _TabSlide.of(context).value =
+                          _TabSlide(active.toDouble(), i.toDouble());
+                    }
+                    onPick!(i);
+                  },
                 builder: (pressed) => SizedBox(
                   height: V3.h(34),
                   width: double.infinity,
@@ -1534,7 +1505,58 @@ class V3ClaudeSeg extends StatelessWidget {
   }
 }
 
-/// بار التنقل السفلي: ٥ تابات، النشِط سماوي بخط فوقه.
+/// Hub navigation replaces routes, so both bars need the same starting tab.
+/// Scope the short-lived handoff to the navigator (including nested navigators).
+class _TabSlide {
+  _TabSlide(this.from, this.to);
+  final double from, to;
+
+  static final _slides = Expando<ValueNotifier<_TabSlide?>>();
+  static ValueNotifier<_TabSlide?> of(BuildContext context) =>
+      _slides[Navigator.of(context)] ??= ValueNotifier<_TabSlide?>(null);
+}
+
+class _TabMarker extends StatelessWidget {
+  const _TabMarker({required this.active, required this.y, required this.child});
+  final int active;
+  final double y;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final slides = _TabSlide.of(context);
+    final duration = Motion.of(context, Motion.indicator);
+    return ValueListenableBuilder<_TabSlide?>(
+      valueListenable: slides,
+      child: child,
+      builder: (context, slide, child) {
+        final start = slide?.from ?? active.toDouble();
+        final end = slide?.to ?? active.toDouble();
+        return TweenAnimationBuilder<double>(
+          key: ObjectKey(slide),
+          tween: Tween(begin: start, end: end),
+          duration: duration,
+          curve: Motion.ease,
+          onEnd: () {
+            if (slide != null && slides.value == slide &&
+                ModalRoute.isCurrentOf(context) == true) {
+              slides.value = null;
+            }
+          },
+          child: child,
+          builder: (_, position, child) {
+            return Align(
+              alignment: AlignmentDirectional(
+                  -1 + 2 * position / (V3Nav._items.length - 1), y),
+              child: child,
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
 class V3Nav extends StatelessWidget {
   final int active;
   final ValueChanged<int>? onPick;
@@ -1603,12 +1625,9 @@ class V3Nav extends StatelessWidget {
         // من غير أي إطار أو صندوق حوالين التاب (ماركو ٢٠/١٢).
         Positioned.fill(
           child: IgnorePointer(
-            child: AnimatedAlign(
-              duration: Motion.reduce(context) ? Duration.zero : Motion.indicator,
-              curve: Motion.ease,
-              alignment: AlignmentDirectional(
-                  _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
-                  0),
+            child: _TabMarker(
+              active: active,
+              y: 0,
               child: FractionallySizedBox(
                 widthFactor: 1 / _items.length,
                 // ShaderMask بيدوّب الجناب يمين وشمال عشان مايبقاش فيه
@@ -1652,16 +1671,14 @@ class V3Nav extends StatelessWidget {
           left: 4,
           right: 4,
           child: IgnorePointer(
-            child: AnimatedAlign(
-              duration: Motion.reduce(context) ? Duration.zero : Motion.indicator,
-              curve: Motion.ease,
-              alignment: AlignmentDirectional(
-                  _items.length <= 1 ? 0 : -1 + 2 * active / (_items.length - 1),
-                  -1),
+            child: _TabMarker(
+              active: active,
+              y: -1,
               child: FractionallySizedBox(
                 widthFactor: 1 / _items.length,
                 child: Center(
                   child: Container(
+                    key: const ValueKey('v3-tab-line'),
                     width: 18,
                     height: 2.5,
                     decoration: BoxDecoration(
@@ -1703,9 +1720,13 @@ class V3Nav extends StatelessWidget {
                   selected: false,
                   selectedTint: Colors.white,
                   semanticLabel: _items[i].$2,
-                  // التابات من غير أي ميل/سكيل عند الضغط (ماركو ٢٣/١٢) —
-                  // السطح نفسه مابيتحركش، التأثير كله لون حافة خفيف.
-                  onTap: onPick == null ? null : () => onPick!(i),
+                  onTap: onPick == null ? null : () {
+                    if (i != active && !Motion.reduce(context)) {
+                      _TabSlide.of(context).value =
+                          _TabSlide(active.toDouble(), i.toDouble());
+                    }
+                    onPick!(i);
+                  },
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -2096,10 +2117,6 @@ class V3Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.paddingOf(context);
-    // نفس مساحة شريط التنقل اللي البار السفلي بيستخدمها (أكبر قيمة
-    // بيبلّغها النظام) — الشريط اللوني تحت بيغطي من حد البار لآخر الشاشة.
-    final navInset = math.max(insets.bottom,
-        MediaQuery.viewPaddingOf(context).bottom);
     final h = MediaQuery.sizeOf(context).height;
     // كل الشاشة في شاشة واحدة من غير تمرير (ماركو ٢٠/١٢): مساحة الصورة
     // فوق الكروت نسبة من ارتفاع الشاشة الفعلي، والباقي بيتوزّع على الكروت.
@@ -2253,7 +2270,7 @@ class V3Home extends StatelessWidget {
                     // (ماركو ٢٣/١٢): الكارت بقى فيه الآية والشاهد بس.
                     const SizedBox(height: HomeTokens.s2),
                     V3Enter(
-                      index: 1,
+                      index: 2,
                       child: Row(children: [
                         Expanded(
                           child: HomeGlass.button(
@@ -2299,7 +2316,6 @@ class V3Home extends StatelessWidget {
                     const SizedBox(height: 6),
                     V3Enter(
                       index: 3,
-                      delayMs: 0,
                       child: HomeGlass(
                         radius: HomeTokens.rCard,
                         onTap: onSection == null ? null : () => onSection!(0),
@@ -2307,9 +2323,7 @@ class V3Home extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: _kHomeGap),
-                    V3Enter(
-                      index: 4,
-                      child: IntrinsicHeight(
+                    IntrinsicHeight(
                         child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -2317,7 +2331,6 @@ class V3Home extends StatelessWidget {
                           Expanded(
                             child: V3Enter(
                               index: c + 3,
-                              delayMs: c == 1 ? 60 : 120,
                               child: HomeGlass(
                                 radius: HomeTokens.rCard,
                                 onTap:
@@ -2330,7 +2343,6 @@ class V3Home extends StatelessWidget {
                           if (c == 1) const SizedBox(width: HomeTokens.s3),
                         ],
                       ]),
-                      ),
                     ),
                     // شريط «إحصائياتك» (ماركو ٢٥/١٢): شريط زجاجي واحد تحت
                     // كروت الأقسام التلاتة، فيه ٣ أرقام على سطر واحد، والضغط
@@ -2518,82 +2530,44 @@ class V3PlainTag extends StatelessWidget {
       ]);
 }
 
-/// انتقال شاشة بأنيميشن: fade + انزلاق خفيف (ماركو ١٩/١٢).
-/// انتقال الشاشات الموحّد (٢٥/١٢): تلاشي + انزلاق ١٤px، ٣٠٠ms،
-/// easeInOutCubic. نفس الحركة على كل الراوتس، وبتتحول لتلاشي بس لو
-/// المستخدم مفعّل «تقليل الحركة».
-Route<T> v3Route<T>(Widget page) => PageRouteBuilder<T>(
-      transitionDuration: Motion.medium,
-      reverseTransitionDuration: Motion.normal,
-      pageBuilder: (_, __, ___) => page,
-      transitionsBuilder: (context, a, __, child) {
-        final curve = CurvedAnimation(parent: a, curve: Motion.ease);
-        if (Motion.reduce(context)) {
-          return FadeTransition(opacity: curve, child: child);
-        }
-        return FadeTransition(
-          opacity: curve,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.035),
-              end: Offset.zero,
-            ).animate(curve),
-            child: child,
-          ),
-        );
-      },
-    );
-
-/// دخول متتالي لعنصر: fade + انزلاق لفوق ١٠px، ٢١٠ms، ease-out،
-/// والتأخير بيتزود ٤٥ms لكل عنصر بعده (بحد أقصى ٨ عناصر).
+/// Only widgets mounted in the route's first batch participate. A lazy list
+/// can discard its elements without losing the route's entrance history.
 class V3Enter extends StatefulWidget {
   final Widget child;
-
-  /// ترتيب العنصر (لو مش محدد تأخير صريح): كل عنصر +٤٥ms.
   final int index;
+  const V3Enter({super.key, required this.child, this.index = 0});
 
-  /// تأخير صريح بالمللي (٢٥/١٢) — الرئيسية: الكتاب المقدس ٠، الأجبية ٦٠،
-  /// المنجلية ١٢٠.
-  final int? delayMs;
-  const V3Enter(
-      {super.key, required this.child, this.index = 0, this.delayMs});
   @override
   State<V3Enter> createState() => _V3EnterState();
 }
 
-class _V3EnterState extends State<V3Enter>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: Motion.entrance);
-  late final Animation<double> _a =
-      CurvedAnimation(parent: _c, curve: Motion.easeOut);
+class _V3EnterState extends State<V3Enter> {
+  static final _started = Expando<Duration>();
+  bool? _animate;
 
   @override
-  void initState() {
-    super.initState();
-    final delay = widget.delayMs ?? widget.index.clamp(0, 8) * 45;
-    Future<void>.delayed(Duration(milliseconds: delay), () {
-      if (mounted) _c.forward();
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    final now = WidgetsBinding.instance.currentFrameTimeStamp;
+    _animate ??= route == null || (_started[route] ??= now) == now;
+    if (Motion.reduce(context)) _animate = false;
   }
 
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  /// دخول: تلاشي + انزلاق ٨px لفوق في ٤٠٠ms easeOutCubic (٢٥/١٢).
-  /// مع «تقليل الحركة» العنصر بيظهر على طول.
   @override
   Widget build(BuildContext context) {
-    if (Motion.reduce(context)) return widget.child;
-    return AnimatedBuilder(
-      animation: _a,
-      builder: (_, child) => Opacity(
-        opacity: _a.value,
+    if (_animate != true) return widget.child;
+    final delay = Motion.stagger * widget.index.clamp(0, Motion.lastStagger);
+    final total = delay + Motion.entrance;
+    return TweenAnimationBuilder<double>(
+      duration: total,
+      tween: Tween(begin: 0, end: 1),
+      curve: Interval(delay.inMicroseconds / total.inMicroseconds, 1,
+          curve: Motion.easeOut),
+      builder: (_, t, child) => Opacity(
+        opacity: t,
         child: Transform.translate(
-            offset: Offset(0, 8 * (1 - _a.value)), child: child),
+            offset: Offset(0, Motion.itemRise * (1 - t)), child: child),
       ),
       child: widget.child,
     );
@@ -2601,8 +2575,16 @@ class _V3EnterState extends State<V3Enter>
 }
 
 /// يلف قايمة عناصر بدخول متتالي.
-List<Widget> v3Stagger(List<Widget> items, {int start = 0}) =>
-    [for (var i = 0; i < items.length; i++) V3Enter(index: start + i, child: items[i])];
+List<Widget> v3Stagger(List<Widget> items, {int start = 0}) {
+  var index = start;
+  return [
+    for (final item in items)
+      if (item is SizedBox && item.child == null || item is Divider)
+        item
+      else
+        V3Enter(index: index++, child: item),
+  ];
+}
 
 /// أيقونة من غير دايرة وراها (ماركو ١٩/١٢): الأيقونة نفسها هي الشكل الوحيد،
 /// والمساحة اللي كانت للدايرة بتفضل محفوظة عشان الصفوف ما تتزحلقش.
@@ -2769,8 +2751,6 @@ class V3IconBtn extends StatelessWidget {
         shine: false,
         fillColors: kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
         child: child,
       );
     }
@@ -2794,8 +2774,8 @@ class V3Switch extends StatelessWidget {
       glass: false,
       onTap: onTap,
       builder: (p) => AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
+        duration: Motion.of(context, Motion.normal),
+        curve: Motion.easeOut,
         width: V3.h(46),
         height: V3.h(26),
         padding: const EdgeInsets.all(3),
@@ -2808,8 +2788,8 @@ class V3Switch extends StatelessWidget {
               : (on ? V3.cyan.withValues(alpha: 0.45) : V3.veil(0.12)),
         ),
         child: AnimatedAlign(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
+          duration: Motion.of(context, Motion.normal),
+          curve: Motion.easeOut,
           alignment: on ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
           child: Container(
             width: V3.h(20),

@@ -148,8 +148,7 @@ class _SearchNxScreenState extends State<SearchNxScreen> {
                         final book = Bible.books[h.book].name;
                         return V3Pressable(
                           onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => V3ReaderPage(
+                            v3Route<void>(context, V3ReaderPage(
                                   bookIndex: h.book,
                                   chapter: h.chapter,
                                   startVerse: h.verse),

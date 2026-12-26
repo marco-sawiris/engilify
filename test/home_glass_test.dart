@@ -1,3 +1,5 @@
+import 'package:engilify/app_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:engilify/newui/v3/home_glass.dart';
 import 'package:engilify/newui/v3/v3.dart' hide HomeGlass;
 import 'package:flutter/material.dart';
@@ -13,7 +15,9 @@ Widget _host(Widget child) => MaterialApp(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    AppState.prefs = await SharedPreferences.getInstance();
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     for (final n in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
       m.setMockMethodCallHandler(MethodChannel(n), (_) async => null);

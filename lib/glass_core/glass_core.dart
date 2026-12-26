@@ -13,7 +13,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import '../motion.dart';
+import 'glass_press.dart';
 import 'package:flutter/material.dart';
 
 /// كل أرقام المرجع في مكان واحد.
@@ -383,49 +384,6 @@ class GlassPressScope extends InheritedWidget {
       old.press != press || old.fine != fine;
 }
 
-/// حالة الضغط/الهوفر المتحركة + الميل. بتتشارك بين [GlassSurface] و V3Pressable.
-mixin GlassInteractionState<T extends StatefulWidget>
-    on State<T>, TickerProviderStateMixin<T> {
-  late final AnimationController pressC = AnimationController(
-    vsync: this,
-    duration: GlassTokens.time,
-    reverseDuration: GlassTokens.time,
-  );
-  late final AnimationController hoverC = AnimationController(
-    vsync: this,
-    duration: GlassTokens.time,
-    reverseDuration: GlassTokens.time,
-  );
-
-  /// CSS بيطبّق نفس الـease ناحية الهدف في الاتجاهين، فالرجوع بالمنحنى المقلوب.
-  late final Animation<double> press = CurvedAnimation(
-    parent: pressC,
-    curve: GlassTokens.ease,
-    reverseCurve: GlassTokens.ease.flipped,
-  );
-  late final Animation<double> hover = CurvedAnimation(
-    parent: hoverC,
-    curve: GlassTokens.ease,
-    reverseCurve: GlassTokens.ease.flipped,
-  );
-
-  /// آخر مؤشر كان ماوس؟ (على التاتش المرجع بيثبّت الحافة واللمعة).
-  bool fine = false;
-
-  void setPressed(bool v) => v ? pressC.forward() : pressC.reverse();
-  void setHover(bool v) => v ? hoverC.forward() : hoverC.reverse();
-
-  void disposeInteraction() {
-    pressC.dispose();
-    hoverC.dispose();
-  }
-
-  /// مفيش أي حركة عند الضغط (ماركو ٢٠/١٢: «لما بدوس على أي حاجة أحس
-  /// الأبلكيشن بيتهز») — لا scale ولا ميل. اللي بيتغير لون/لمعة المادة بس.
-  Matrix4 tilt(double p, double h) => Matrix4.identity();
-}
-
-/// السطح التفاعلي الموحّد. أي حاجة بتتضغط أو بتتحدد في التطبيق بتتبني منه.
 class GlassSurface extends StatefulWidget {
   const GlassSurface({
     super.key,
@@ -494,25 +452,11 @@ class GlassSurface extends StatefulWidget {
   State<GlassSurface> createState() => _GlassSurfaceState();
 }
 
-class _GlassSurfaceState extends State<GlassSurface>
-    with TickerProviderStateMixin, GlassInteractionState<GlassSurface> {
-
+class _GlassSurfaceState extends State<GlassSurface> {
   bool get _on =>
       widget.enabled &&
       !widget.loading &&
       (widget.onTap != null || widget.onLongPress != null);
-
-  @override
-  void didUpdateWidget(covariant GlassSurface old) {
-    super.didUpdateWidget(old);
-    if (!_on && pressC.value > 0) pressC.reverse();
-  }
-
-  @override
-  void dispose() {
-    disposeInteraction();
-    super.dispose();
-  }
 
   Widget _content(double em) {
     final ink = (widget.ink ?? (widget.selected ? GlassTokens.cyan : Colors.white))
@@ -585,7 +529,6 @@ class _GlassSurfaceState extends State<GlassSurface>
   Widget build(BuildContext context) {
     final on = _on;
     final em = widget.em;
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     // الليبل المرئي (Text جوه المحتوى) بيتقرا لوحده، فبنحط ليبل على الـSemantics
     // بس لما يكون فيه child مخصّص (مفيش نص مرئي) أو ليبل صريح — وإلا قارئ الشاشة
     // كان بيقول الاسم مرتين («تجربة / تجربة»).
@@ -600,10 +543,6 @@ class _GlassSurfaceState extends State<GlassSurface>
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
         mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
-        onShowHoverHighlight: (v) {
-          fine = true;
-          setHover(v);
-        },
         actions: <Type, Action<Intent>>{
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
@@ -612,58 +551,37 @@ class _GlassSurfaceState extends State<GlassSurface>
             },
           ),
         },
-        child: Listener(
-          onPointerDown: (e) => fine = e.kind == PointerDeviceKind.mouse,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: on ? (_) => setPressed(true) : null,
-            onTapUp: on ? (_) => setPressed(false) : null,
-            onTapCancel: on ? () => setPressed(false) : null,
-            onTap: on ? widget.onTap : null,
-            onLongPress: on ? widget.onLongPress : null,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: widget.selected ? 1.0 : 0.0),
-              duration: GlassTokens.time,
-              curve: GlassTokens.ease,
-              builder: (context, sel, _) => AnimatedBuilder(
-                animation: Listenable.merge([press, hover]),
-                builder: (context, _) {
-                  final p = press.value, h = hover.value;
-                  final radius = widget.radius;
-                  return Transform(
-                    alignment: Alignment.center,
-                    // تقليل الحركة: من غير ميل ولا scale، والمادة تفضل.
-                    transform: reduce ? Matrix4.identity() : tilt(p, h),
-                    child: Stack(
-                      fit: widget.expand ? StackFit.passthrough : StackFit.loose,
-                      clipBehavior: Clip.none,
-                      children: [
-                        // مسطح (ماركو ٢١/١٢): مفيش زجاج ولا لمعة ولا حافة —
-                        // تعبئة سماوية خفيفة للنشط وتظليل خفيف وقت الضغط بس.
-                        if (!widget.overlay)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius:
-                                      BorderRadius.circular(radius ?? 999),
-                                  color: sel > 0.5
-                                      ? widget.selectedTint
-                                          .withValues(alpha: 0.12)
-                                      : p > 0.01
-                                          ? Colors.white
-                                              .withValues(alpha: 0.05 * p)
-                                          : Colors.transparent,
-                                ),
-                              ),
-                            ),
-                          ),
-                        _content(em),
-                      ],
+        child: GlassPress(
+          radius: widget.radius ?? 999,
+          onTap: on ? widget.onTap : null,
+          onLongPress: on ? widget.onLongPress : null,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: widget.selected ? 1.0 : 0.0),
+            duration: Motion.of(context, Motion.entrance),
+            curve: Motion.ease,
+            builder: (context, sel, _) => Stack(
+              fit: widget.expand ? StackFit.passthrough : StackFit.loose,
+              clipBehavior: Clip.none,
+              children: [
+                // مسطح (ماركو ٢١/١٢): مفيش زجاج ولا لمعة ولا حافة —
+                // تعبئة سماوية خفيفة للنشط وتظليل خفيف وقت الضغط بس.
+                if (!widget.overlay)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius:
+                              BorderRadius.circular(widget.radius ?? 999),
+                          color: sel > 0.5
+                              ? widget.selectedTint
+                                  .withValues(alpha: 0.12)
+                              : Colors.transparent,
+                        ),
+                      ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                _content(em),
+              ],
             ),
           ),
         ),

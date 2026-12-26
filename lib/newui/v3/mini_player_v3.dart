@@ -93,8 +93,6 @@ class V3MiniPlayer extends StatelessWidget {
         shine: false,
         fillColors: kV3GlassBarFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.98,
         semanticLabel: playing ? 'إيقاف مؤقت' : 'تشغيل',
         child: content,
       ),

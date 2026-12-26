@@ -57,7 +57,7 @@ import 'v3.dart';
 Future<void> _push(BuildContext context, Widget screen) async {
   await Navigator.push(
     context,
-    v3Route(screen),
+    v3Route(context, screen),
   );
   if (!context.mounted) return;
   final s = context.findAncestorStateOfType<_V3HomePageState>();
@@ -172,7 +172,7 @@ class _V3HomePageState extends State<V3HomePage> {
   /// (الدالة العامة _push مش عارفة حاجة عن حالة الرئيسية، فمكانتش بتحدّثها.)
   Future<void> _open(Widget screen) async {
     await Navigator.of(context)
-        .push(v3Route(screen));
+        .push(v3Route(context, screen));
     if (mounted) await _load();
   }
 
@@ -731,8 +731,9 @@ class V3NavRoute {
     };
     // التابات بتتراكم على بعض من غير نهاية لو عملنا push كل مرة، والرجوع
     // بيرجع لتاب مش للرئيسية. بنرجّع للأول وبعدين نفتح التاب المطلوب.
+    final route = v3Route(context, screen);
     nav.popUntil((r) => r.isFirst);
-    nav.push(v3Route(screen));
+    nav.push(route);
   }
 }
 
@@ -1320,7 +1321,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
                 itemBuilder: (_, i) {
                   final d = widget.plan.days[i];
                   final done = _done[i];
-                  return V3Pressable(
+                  return V3Enter(index: i, child: V3Pressable(
                     glass: false,
                     onTap: () => _open(i),
                     builder: (p) => V3ListRow(
@@ -1350,7 +1351,7 @@ class _V3PlanDaysPageState extends State<V3PlanDaysPage> {
                         ),
                       ]),
                     ),
-                  );
+                  ));
                 },
               ),
             ),
@@ -1745,8 +1746,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     if (ctx != null) {
       Scrollable.ensureVisible(ctx,
           alignment: 0.12,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOut);
+          duration: Duration.zero);
       return;
     }
     if (attempt > 60 || !_readerScroll.hasClients) return;
@@ -2330,8 +2330,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final c = k?.currentContext;
     if (c != null) {
       Scrollable.ensureVisible(c,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
+          duration: Duration.zero,
           alignment: 0.12);
     }
   }
@@ -2392,8 +2391,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final c = k?.currentContext;
     if (c != null) {
       Scrollable.ensureVisible(c,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
+          duration: Duration.zero,
           alignment: 0.5);
     }
   }
@@ -2403,8 +2401,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     return V3Reader(
       book: book.name,
       onPickBook: (i) => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-              builder: (_) => V3ReaderPage(bookIndex: i, chapter: 1))),
+          v3Route<void>(context, V3ReaderPage(bookIndex: i, chapter: 1))),
       chapter: _chapter,
       chapters: book.chapterCount,
       verses: verses,
@@ -2424,7 +2421,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       onChapter: _go,
       onBookmark: () {
         if (AppState.isBookmarked(_ref)) {
-          Navigator.of(context).push(v3Route(const V3BookmarksPage()));
+          Navigator.of(context).push(v3Route(context, const V3BookmarksPage()));
           return;
         }
         setState(() => AppState.toggleBookmark(_ref));

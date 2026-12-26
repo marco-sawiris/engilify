@@ -201,7 +201,7 @@ class _V3CommentarySheetState extends State<V3CommentarySheet> {
     if (ctx == null) return;
     _scrolled = true;
     Scrollable.ensureVisible(ctx,
-        alignment: 0.05, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+        alignment: 0.05, duration: Duration.zero);
   }
 
   /// عدد آيات الإصحاح الحالي — بيستخدمه fallback النطاق الأقرب.
@@ -600,7 +600,7 @@ Future<void> showV3VerseShareSheet(
   final book = Bible.books[bookIndex];
   final text = book.chapters[chapter - 1][verse - 1];
   final boundary = GlobalKey();
-  await showModalBottomSheet(
+  await showV3Sheet(
     context: context,
     backgroundColor: Colors.transparent,
     barrierColor: V3.barrier,

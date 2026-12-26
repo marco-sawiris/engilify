@@ -1971,7 +1971,7 @@ List<String> agpeyaReadersByLength() {
 
 void showAgpeyaReaderSheet(BuildContext context, {VoidCallback? onChanged}) {
   final p = AgpeyaPlayer.instance;
-  showModalBottomSheet(
+  showV3Sheet(
     context: context,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.55),

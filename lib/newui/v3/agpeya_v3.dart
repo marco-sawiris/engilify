@@ -427,8 +427,6 @@ class V3Agpeya extends StatelessWidget {
         // نفس تعبئة كل الصفوف — الاختيار بيبان من لون الاسم بس.
         fillColors: kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           if (img.isNotEmpty)
@@ -528,8 +526,6 @@ class V3Agpeya extends StatelessWidget {
         shine: false,
         fillColors: kV3GlassDarkFill,
         rimAlpha: kV3GlassDarkRim,
-        pressTiltDeg: 8,
-        pressScale: 0.94,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(children: [
           _hourDisc(img, d),

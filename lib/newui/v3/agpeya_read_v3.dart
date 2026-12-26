@@ -233,8 +233,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     final at = entries.indexWhere((e) => e.id == widget.entryId);
     if (at < 0 || at + 1 >= entries.length) return; // آخر الصلاة: نقف هنا.
     final next = entries[at + 1];
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => V3AgpeyaReadPage(
+    Navigator.of(context).pushReplacement(v3Route<void>(context, V3AgpeyaReadPage(
             entryId: next.id, title: next.title, autoplay: true)));
   }
 
@@ -373,10 +372,8 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
     // الفهرس بيتزحزح عشان البند الحالي يبقى باين.
     if (_indexScroll.hasClients) {
       final w = _indexScroll.position.viewportDimension;
-      _indexScroll.animateTo(
+      _indexScroll.jumpTo(
         (i * 96.0 - w / 2).clamp(0.0, _indexScroll.position.maxScrollExtent),
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOut,
       );
     }
   }
@@ -470,7 +467,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
   /// (ماركو ٢١/١٢) — تنقّل من غير ما تخرج للهب.
   Future<void> _openHours(BuildContext context) async {
     final entries = ContentRegistry.byId('agpeya').entries;
-    await showModalBottomSheet<void>(
+    await showV3Sheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: V3.barrier,
@@ -507,8 +504,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                         Navigator.pop(sheetCtx);
                         if (on) return;
                         Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                                builder: (_) => V3AgpeyaReadPage(
+                            v3Route<void>(context, V3AgpeyaReadPage(
                                     entryId: e.id, title: e.title)));
                       },
                       builder: (pressed) => Container(
@@ -555,7 +551,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
 
   /// فهرس الساعة: قايمة عمودية في شيت، البند الحالي معلّم.
   Future<void> _openIndex(BuildContext context, int total) async {
-    await showModalBottomSheet<void>(
+    await showV3Sheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       // الصفحة اللي ورا الشيت بتتغمّق، فالشيت مايبقاش واقف فوق نص مقروء
@@ -816,9 +812,7 @@ class _V3AgpeyaReadPageState extends State<V3AgpeyaReadPage> {
                                       child: V3Pressable(
                                         glass: false,
                                         radius: 8,
-                                        builder: (pressed) => AnimatedContainer(
-                                          duration: const Duration(
-                                              milliseconds: 200),
+                                        builder: (pressed) => Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 4, vertical: 2),
                                           decoration: BoxDecoration(
