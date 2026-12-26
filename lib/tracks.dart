@@ -40,6 +40,7 @@ List<Track> onavTracks() {
           audio: onavUrl(b, c),
           bookIndex: b,
           chapter: c,
+          fallback: stTaklaUrl(b, c),
         ),
   ];
 }
@@ -86,6 +87,9 @@ class Track {
   final String? syncKey;
   final int? bookIndex;
 
+  /// لينك بديل (سانت تكلا) لو البث الأساسي فشل — شوف stTaklaUrl.
+  final String? fallback;
+
   const Track({
     required this.id,
     required this.title,
@@ -96,6 +100,7 @@ class Track {
     this.chapter,
     this.syncKey,
     this.bookIndex,
+    this.fallback,
   });
 }
 
@@ -161,6 +166,7 @@ List<Track> _mol7anTracks() {
         bookIndex: b.bookIndex,
         bookName: b.name,
         chapter: e.key,
+        fallback: stTaklaUrl(b.bookIndex, e.key),
       ));
     }
   }
@@ -188,6 +194,7 @@ List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, 
         // مزامنة الآيات: بنسجّل مفتاح التوقيت لكل إصحاح، والقارئ بيرجع للتقدير
         // لو المفتاح مش موجود في assets/timings.json (شوف _realStarts في reader_screen).
         syncKey: _syncKeyFor(prefix, b.bookIndex, c),
+        fallback: stTaklaUrl(b.bookIndex, c),
       ));
     }
   }

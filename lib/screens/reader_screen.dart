@@ -230,7 +230,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     a.player.onDurationChanged.listen((d) {
       if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
     });
-    await a.load(widget.track!.audio);
+    await a.load(widget.track!.audio, fallback: widget.track!.fallback);
     final d0 = await a.player.getDuration();
     if (mounted && d0 != null && d0.inMilliseconds > 0)
       setState(() => _dur = d0);

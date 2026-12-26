@@ -270,6 +270,17 @@ const List<HostedBook> kHostedIbrahimPsalms = [
       flat: true),
 ];
 
+/// لينك بديل على سانت تكلا لنفس السفر/الإصحاح (صوت د. عادل نصحي) —
+/// بيشتغل لما البث بتاعنا يفشل (قرار ماركو ٢٦/١٢: استضافتنا الأساسية،
+/// وسانت تكلا بديل تلقائي). الترقيم ١..٦٦ بترتيب التطبيق (التكوين ١ …
+/// الرؤيا ٦٦). اتأكدت منه بمقارنة مدة أول إصحاح من ١٣ سفر مع تسجيلاتنا.
+String? stTaklaUrl(int? bookIndex, int? chapter) {
+  if (bookIndex == null || chapter == null) return null;
+  if (bookIndex < 0 || bookIndex > 65) return null;
+  return 'https://st-takla.org/Multimedia/audio-bible/'
+      'www.St-Takla.org--${bookIndex + 1}_$chapter.mp3';
+}
+
 /// الأجبية: ملفات صوت كاملة لكل قارئ. الرابط: https://engilify-agpeya.pages.dev/<reader>/<NN>.opus
 const String kAgpeyaBase = 'https://engilify-agpeya.pages.dev/';
 const Map<String, String> kAgpeyaReaderSlug = {

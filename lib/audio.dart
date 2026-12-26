@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 
 import 'app_state.dart';
@@ -197,7 +200,17 @@ class ReaderAudio {
   bool _loadedLocal = false;
   bool ready = false;
 
-  Future<void> load(String asset) async {
+  /// لينك بديل (سانت تكلا) بيتجرّب لو الأساسي فشل أو عدّى ٦ ثواني من غير
+  /// ما يبدأ — قرار ماركو ٢٦/١٢: الاستضافة الأساسية، والبديل تلقائي.
+  String? _fallback;
+  bool _onFallback = false;
+  Timer? _watchdog;
+  static const Duration _startTimeout = Duration(seconds: 6);
+
+  /// عدد مرات التحويل للبديل في الجلسة، وفي اللوج عشان نعرف لو بقى كتير.
+  static int fallbackCount = 0;
+
+  Future<void> load(String asset, {String? fallback}) async {
     if (!_statsAttached) {
       _statsAttached = true;
       ListenStats.attach(player);
@@ -214,19 +227,60 @@ class ReaderAudio {
     } catch (_) {}
     await player.setAudioContext(mixingContext());
     await player.setReleaseMode(ReleaseMode.stop);
+    _watchdog?.cancel();
+    _fallback = fallback;
+    _onFallback = false;
     final local = asset.startsWith('http') ? await OfflineStore.existing(asset) : null;
-    await player.setSource(local != null
-        ? DeviceFileSource(local.path)
+    final src = local != null
+        ? DeviceFileSource(local.path) as Source
         : asset.startsWith('http')
-            ? UrlSource(asset)
-            : AssetSource(assetKey(asset)));
+            ? UrlSource(asset) as Source
+            : AssetSource(assetKey(asset)) as Source;
+    try {
+      await player.setSource(src).timeout(_startTimeout);
+    } catch (e) {
+      // فشل التحميل الأساسي (شبكة/٤٠٤/٥٠٠/مهلة): جرّب البديل فورًا.
+      if (!await _useFallback('$e')) rethrow;
+    }
     _loaded = asset;
     _loadedLocal = local != null;
     ready = true;
   }
 
+  /// يحوّل للتشغيل من لينك سانت تكلا ويسجّل الحدث. بيرجع true لو نجح.
+  Future<bool> _useFallback(String reason) async {
+    final url = _fallback;
+    if (_onFallback || url == null) return false;
+    _onFallback = true;
+    fallbackCount++;
+    debugPrint('[audio] primary failed ($reason) → fallback #$fallbackCount: $url');
+    try {
+      await player.stop();
+    } catch (_) {}
+    try {
+      await player.setSource(UrlSource(url)).timeout(_startTimeout);
+      _loaded = url;
+      _loadedLocal = false;
+      ready = true;
+      await player.resume();
+      return true;
+    } catch (e) {
+      debugPrint('[audio] fallback failed too: $e');
+      return false;
+    }
+  }
+
   Future<void> play() async {
     await player.resume();
+    // لو الصوت ما بدأش خلال ٦ ثواني (سيرفر واقف أو بطيء)، حوّل للبديل.
+    _watchdog?.cancel();
+    if (_fallback == null || _onFallback) return;
+    _watchdog = Timer(_startTimeout, () async {
+      if (player.state == PlayerState.playing) return;
+      final pos = await player.getCurrentPosition();
+      if (pos != null && pos > const Duration(milliseconds: 300)) return;
+      await _useFallback('no playback after 6s');
+    });
   }
 
   Future<void> pause() async => player.pause();
@@ -235,6 +289,7 @@ class ReaderAudio {
 
   /// إيقاف فوري (بيستخدم لما المستخدم يسيب شاشة القراءة).
   Future<void> stop() async {
+    _watchdog?.cancel();
     try {
       await player.stop();
     } catch (_) {}
