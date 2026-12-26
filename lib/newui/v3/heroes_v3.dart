@@ -802,9 +802,42 @@ class HeroFit {
 class HeroBg {
   /// كل خلفيات الكتاب المقدس اللونية (من غير الصور والفيديو) — نفس
   /// اللي في شاشة الكتاب المقدس (ماركو ٢٦/١٢).
+  /// تدرجات زيادة خاصة بصفحة الحكاية، من عائلة ألوان التطبيق (كحلي/لبني/
+  /// سماوي غامق) — ماركو ٢٦/١٢: «كمّل التدرجات».
+  static const List<BgTheme> extra = [
+    BgTheme(
+        id: 'h-g1',
+        label: 'تدرج كحلي داكن',
+        color: Color(0xFF071B3B),
+        color2: Color(0xFF0A1628),
+        credit: ''),
+    BgTheme(
+        id: 'h-g2',
+        label: 'تدرج سماوي',
+        color: Color(0xFF20C7E8),
+        color2: Color(0xFF0A1628),
+        credit: ''),
+    BgTheme(
+        id: 'h-g3',
+        label: 'تدرج كحلي فاتح',
+        color: Color(0xFF0A1628),
+        color2: Color(0xFF2A4A7A),
+        credit: ''),
+    BgTheme(
+        id: 'h-g4',
+        label: 'تدرج أسود كحلي',
+        color: Color(0xFF050505),
+        color2: Color(0xFF071B3B),
+        credit: ''),
+  ];
+
+  /// ألوان الكتاب المقدس اللونية اللي ليها قيم ألوان فعلية (من غير الصور
+  /// والفيديو والتدرج الناعم اللي مفيش له ألوان) + تدرجات الصفحة الزيادة.
   static List<BgTheme> get all => [
         for (final b in AppState.backgrounds)
-          if (b.asset == null && b.video == null) b,
+          if (b.asset == null && b.video == null && !b.soft && b.color != null)
+            b,
+        ...extra,
       ];
 
   static List<BgTheme> get solids => [
