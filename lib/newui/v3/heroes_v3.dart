@@ -1174,9 +1174,11 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
       // بتحسب على أقرب جملة.
       child: Padding(
         padding: EdgeInsets.only(bottom: V3.h(20)),
-        child: Text.rich(span,
-            // الكسر محسوب على مقاس ثابت، فمن غير أي تكبير من النظام
-            // عشان اللي اتقاس هو اللي بيتعرض (ماركو ٢٦/١٢).
+        // RichText مش Text.rich: عشان اللي بيتقاس بالـTextPainter هو
+        // بالظبط اللي بيترسم، من غير أي ستايل من فوق يغيّر العرض
+        // (ماركو ٢٦/١٢: «الفحص لازم يقيس على نفس اللي بيتعرض»).
+        child: RichText(
+            text: span,
             textScaler: TextScaler.noScaling,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.start),
