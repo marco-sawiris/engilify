@@ -47,7 +47,10 @@ Future<void> shot(WidgetTester t, String name, Widget screen,
     bottom: 8,
     child: Text(stampText,
         style: const TextStyle(
-            fontSize: 11, color: Color(0x99FFFFFF), height: 1)),
+            fontFamily: 'Cairo',
+            fontSize: 11,
+            color: Color(0xB3FFFFFF),
+            height: 1)),
   );
 
   final key = GlobalKey();
