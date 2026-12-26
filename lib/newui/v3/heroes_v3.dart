@@ -891,62 +891,113 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
     return (li, wi);
   }
 
-  /// دوسة على السطر = نبدأ القراية من أول السطر ده (ماركو ٢٦/١٢).
-  Widget _tappable(int i, Widget child, HeroTimings? t) {
-    final times = (t != null && i < t.words.length) ? t.words[i] : const <int>[];
-    if (times.isEmpty || (episode.audio ?? '').isEmpty) return child;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        final at = Duration(milliseconds: times.first);
-        setState(() => _pos = at);
-        _bar.currentState?.playFrom(at);
-      },
-      child: child,
-    );
+  /// فقرات: ٢–٣ جمل في الفقرة (أو حسب طولها) بدل سطر لكل جملة
+  /// (ماركو ٢٦/١٢: «قلل عدد الأسطر»). الفقرة الواحدة ممكن تحتوي أكتر
+  /// من block من ملف التوقيت، والتظليل بيفضل كلمة-كلمة عبرهم.
+  List<List<int>> _paras(int n) {
+    final t = _t;
+    final out = <List<int>>[];
+    var cur = <int>[];
+    var chars = 0;
+    for (var i = 0; i < n; i++) {
+      final len = (t != null && i < t.lines.length)
+          ? t.lines[i].fold<int>(0, (a, w) => a + w.length + 1)
+          : episode.lines[i].length;
+      cur.add(i);
+      chars += len;
+      if (i == n - 1 ||
+          cur.length >= 3 ||
+          (cur.length >= 2 && chars >= 150) ||
+          chars >= 240) {
+        out.add(cur);
+        cur = <int>[];
+        chars = 0;
+      }
+    }
+    if (cur.isNotEmpty) out.add(cur);
+    return out;
   }
 
-  Widget _line(int i, String text, HeroTimings? t) {
-    // النص قريب من بعضه ومنتظم (ماركو ٢٦/١٢).
+  /// فقرة واحدة كنص متصل: الكلمات بتلفّ لوحدها، والدوسة جوه الفقرة
+  /// بتقرا من أول الجملة اللي فيها الدوسة (ماركو ٢٦/١٢).
+  Widget _para(List<int> ls) {
     final base = V3.ui(14, FontWeight.w500, V3.ink, h: 1.62);
-    if (t == null || i >= t.words.length) {
-      return Text(text,
+    final t = _t;
+    if (t == null) {
+      return Text(ls.map((i) => episode.lines[i]).join(' '),
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.start,
           style: base);
     }
     final (curLine, curWord) = _at;
-    final words = text.split(' ');
-    final soft = t.estimated.contains(i);
-    // آخر كلمتين مربوطين بمسافة غير قابلة للكسر عشان ما يبقاش فيه كلمة
-    // لوحدها في سطر (ماركو ٢٦/١٢). التظليل لسه كلمة-كلمة لأن التقسيم
-    // بيفضل على المسافة العادية.
-    final glue = words.length >= 2 ? words.length - 2 : -1;
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (var k = 0; k < words.length; k++)
-            TextSpan(
-              text: k == words.length - 1
-                  ? words[k]
-                  : (k == glue ? '${words[k]}\u00A0' : '${words[k]} '),
-              // النص كله بلون واحد مقروء، والكلمة اللي بتتقرا بس هي
-              // اللي بتتلوّن — مش بنبهّت باقي النص عشان القراية تفضل مريحة.
-              style: base.copyWith(
-                color: (i == curLine && k == curWord) ? V3.cyan : V3.ink,
-                fontWeight: (i == curLine && k == curWord)
-                    ? FontWeight.w800
-                    : FontWeight.w500,
-                backgroundColor: (i == curLine && k == curWord)
-                    ? V3.cyan.withValues(alpha: soft ? 0.12 : 0.22)
-                    : null,
-              ),
-            ),
-        ],
-      ),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.start,
-    );
+    final spans = <InlineSpan>[];
+    final starts = <int>[]; // بداية كل كلمة بالحرف جوه الفقرة
+    final where = <List<int>>[]; // [سطر، كلمة]
+    var off = 0;
+    for (var n = 0; n < ls.length; n++) {
+      final i = ls[n];
+      final ws =
+          (i < t.lines.length) ? t.lines[i] : episode.lines[i].split(' ');
+      final soft = t.estimated.contains(i);
+      for (var k = 0; k < ws.length; k++) {
+        final on = i == curLine && k == curWord;
+        // آخر كلمتين في الجملة مربوطين بمسافة غير قابلة للكسر عشان
+        // ما يبقاش فيه كلمة لوحدها في سطر (ماركو ٢٦/١٢).
+        final glue = ws.length >= 2 ? ws.length - 2 : -1;
+        final txt = k == ws.length - 1
+            ? ws[k]
+            : (k == glue ? '${ws[k]}\u00A0' : '${ws[k]} ');
+        starts.add(off);
+        where.add([i, k]);
+        off += txt.length;
+        // النص كله بلون واحد مقروء، والكلمة اللي بتتقرا بس هي اللي
+        // بتتلوّن — مش بنبهّت باقي النص عشان القراية تفضل مريحة.
+        spans.add(TextSpan(
+          text: txt,
+          style: base.copyWith(
+            color: on ? V3.cyan : V3.ink,
+            fontWeight: on ? FontWeight.w800 : FontWeight.w500,
+            backgroundColor:
+                on ? V3.cyan.withValues(alpha: soft ? 0.12 : 0.22) : null,
+          ),
+        ));
+      }
+      if (n != ls.length - 1) {
+        spans.add(TextSpan(text: ' ', style: base));
+        off += 1;
+      }
+    }
+    final span = TextSpan(style: base, children: spans);
+    return LayoutBuilder(builder: (c, box) {
+      final tp = TextPainter(
+        text: span,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.start,
+      )..layout(maxWidth: box.maxWidth);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (d) {
+          final p = tp.getPositionForOffset(d.localPosition);
+          var idx = 0;
+          for (var n = 0; n < starts.length; n++) {
+            if (starts[n] <= p.offset) idx = n;
+          }
+          final li = where[idx][0];
+          final times = li < t.words.length ? t.words[li] : const <int>[];
+          if (times.isEmpty || (episode.audio ?? '').isEmpty) return;
+          final at = Duration(milliseconds: times.first);
+          setState(() => _pos = at);
+          _bar.currentState?.playFrom(at);
+        },
+        // الفراg بين الفقرات جوه منطقة الدوسة، فأي دوسة في المسافة
+        // بتحسب على أقرب جملة (ماركو ٢٦/١٢).
+        child: Padding(
+          padding: EdgeInsets.only(bottom: V3.h(20)),
+          child: Text.rich(span,
+              textDirection: TextDirection.rtl, textAlign: TextAlign.start),
+        ),
+      );
+    });
   }
 
   /// شيت اختيار خلفية القراية: ألوان ثابتة + تدرجات.
@@ -1051,15 +1102,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (var i = 0; i < episode.lines.length; i++)
-                            _tappable(
-                              i,
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 5),
-                                child: _line(i, episode.lines[i], _t),
-                              ),
-                              _t,
-                            ),
+                          for (final para in _paras(episode.lines.length))
+                            _para(para),
                         ],
                       ),
                     ),
