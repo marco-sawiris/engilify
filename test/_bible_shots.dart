@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:engilify/app_state.dart';
 import 'package:engilify/bible.dart';
-import 'package:engilify/commentary.dart';
 import 'package:engilify/newui/v3/books_v3.dart';
 import 'package:engilify/newui/v3/entries_v3.dart';
 import 'package:engilify/newui/v3/font_sheet_v3.dart';
@@ -40,15 +39,37 @@ Future<void> shot(WidgetTester t, String name, Widget screen,
   addTearDown(() => FlutterError.onError = prev);
   FlutterError.onError = (d) => print('WIDGET-ERROR: ${d.exception}');
 
+  // ختم صغير في الركن: رقم الإصدار + أول ٧ حروف من الكوميت، عشان أي
+  // رندر نعرف نثبت بيه إنه من الكود الحالي (طلب ماركو ٢٦/١٢).
+  final ver = RegExp(r'^version:\s*([^\s+]+)', multiLine: true)
+          .firstMatch(File('pubspec.yaml').readAsStringSync())
+          ?.group(1) ??
+      '?';
+  final commit = (Process.runSync('git', ['rev-parse', '--short=7', 'HEAD'])
+          .stdout
+          .toString())
+      .trim();
+  final stamp = Positioned(
+    left: 8,
+    bottom: 8,
+    child: Text('v$ver · $commit',
+        style: const TextStyle(
+            fontSize: 11, color: Color(0x99FFFFFF), height: 1)),
+  );
+
   final key = GlobalKey();
   await t.runAsync(() async {
     await loadFonts();
     await AppState.init();
     await Bible.load();
-    await t.pumpWidget(RepaintBoundary(key: key, child: host(screen)));
+    await t.pumpWidget(RepaintBoundary(
+        key: key,
+        child: Stack(children: [Positioned.fill(child: host(screen)), stamp])));
     await Future<void>.delayed(Duration(milliseconds: settleMs));
   });
-  for (var i = 0; i < 12; i++) {
+  // أنيميشن الدخول المتدرّج محتاج وقت أطول من ١٢ نبضة، وإلا الكروت
+  // بتتصوّر وهي لسه مضبّبة.
+  for (var i = 0; i < 34; i++) {
     await t.pump(const Duration(milliseconds: 80));
   }
   if (tap != null) {

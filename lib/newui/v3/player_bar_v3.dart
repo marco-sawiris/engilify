@@ -144,8 +144,9 @@ class V3PlayerBar extends StatelessWidget {
   /// زرار في صف التنقّل: أيقونة في دايرة صغيرة وليبل تحتها.
   /// زرار تنقّل: الأيقونة والاسم جنب بعض في نفس السطر (ماركو ٢٦/١٢).
   Widget _transportBtn(IconData icon, String label, VoidCallback? onTap,
-      {String? caption}) {
+      {String? caption, bool stacked = false}) {
     final dim = onTap == null;
+    final ink = dim ? _ink3.withValues(alpha: 0.45) : _ink;
     final btn = V3Pressable(
       glass: false,
       radius: 10,
@@ -153,17 +154,26 @@ class V3PlayerBar extends StatelessWidget {
       builder: (pressed) => V3GlassBox(
         height: V3.h(52),
         decoration: _flat(radius: 10, pressed: pressed, surface: true),
-        padding: EdgeInsets.symmetric(horizontal: V3.h(10)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon,
-              size: 26,
-              color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.cyan),
-          const SizedBox(width: 6),
-          Text(label,
-              style: V3.ui(12,
-                  FontWeight.w700,
-                  dim ? _ink3.withValues(alpha: 0.45) : _ink)),
-        ]),
+        padding: EdgeInsets.symmetric(horizontal: V3.h(stacked ? 8 : 10)),
+        child: stacked
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon,
+                    size: 22,
+                    color: dim
+                        ? V3.ink3.withValues(alpha: 0.45)
+                        : V3.cyan),
+                const SizedBox(height: 1),
+                Text(label, style: V3.ui(11, FontWeight.w700, ink)),
+              ])
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon,
+                    size: 26,
+                    color: dim
+                        ? V3.ink3.withValues(alpha: 0.45)
+                        : V3.cyan),
+                const SizedBox(width: 6),
+                Text(label, style: V3.ui(12, FontWeight.w700, ink)),
+              ]),
       ),
     );
     if (caption == null || caption.isEmpty) return btn;
@@ -290,25 +300,25 @@ class V3PlayerBar extends StatelessWidget {
       // الأزرار بتملا عرض البانل: أول زرار يبدأ مع حرف الكارت فوقه وآخر
       // زرار ينتهي معه، والفراغات بينهم متساوية (ماركو ٢٣/١٢: «البداية
       // والنهايات تكون واحدة»).
-      // الصف بيتصغّر لو مش داخل بعرض الشاشة (كان بيطلع بره الشاشة
-      // والزرار الأخير بيتقص — ماركو ٢٦/١٢).
-      return FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
+      // خمس أزرار مش بتدخل بعرض الشاشة لو الكلمة جنب الأيقونة، فالصف ده
+      // بيرجع لشكل الأيقونة فوق الكلمة (أضيق)، والكلمة جنب الأيقونة تفضل
+      // في صف الحكايات (٣ أزرار) زي ما ماركو طلب (٢٦/١٢).
+      return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _transportBtn(Icons.chevron_left_rounded, prevLabel,
               hasPrev ? onPrev : null,
-              caption: prevCaption),
-          _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse),
+              caption: prevCaption, stacked: true),
+          _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse,
+              stacked: true),
           play,
-          _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse),
+          _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse,
+              stacked: true),
           _transportBtn(Icons.chevron_right_rounded, nextLabel,
               hasNext ? onNext : null,
-              caption: nextCaption),
+              caption: nextCaption, stacked: true),
         ],
-        ),
       );
     }
     return Row(
