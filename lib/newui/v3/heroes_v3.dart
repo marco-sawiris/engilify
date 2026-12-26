@@ -587,6 +587,11 @@ class HeroBg {
     AppState.prefs.setString('hero_bg', k);
   }
 
+  static Color lastOf(String k) {
+    final c = options[k] ?? options[def]!;
+    return c.last;
+  }
+
   static BoxDecoration decoration(String k) {
     final c = options[k] ?? options[def]!;
     return BoxDecoration(
@@ -913,12 +918,18 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
     final (curLine, curWord) = _at;
     final words = text.split(' ');
     final soft = t.estimated.contains(i);
+    // آخر كلمتين مربوطين بمسافة غير قابلة للكسر عشان ما يبقاش فيه كلمة
+    // لوحدها في سطر (ماركو ٢٦/١٢). التظليل لسه كلمة-كلمة لأن التقسيم
+    // بيفضل على المسافة العادية.
+    final glue = words.length >= 2 ? words.length - 2 : -1;
     return Text.rich(
       TextSpan(
         children: [
           for (var k = 0; k < words.length; k++)
             TextSpan(
-              text: k == words.length - 1 ? words[k] : '${words[k]} ',
+              text: k == words.length - 1
+                  ? words[k]
+                  : (k == glue ? '${words[k]}\u00A0' : '${words[k]} '),
               // النص كله بلون واحد مقروء، والكلمة اللي بتتقرا بس هي
               // اللي بتتلوّن — مش بنبهّت باقي النص عشان القراية تفضل مريحة.
               style: base.copyWith(
@@ -1018,7 +1029,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
             bottom: false,
             child: Column(children: [
               Expanded(
-                child: ListView(
+                child: Stack(children: [
+                  ListView(
                   padding: EdgeInsets.fromLTRB(
                       V3.h(18), V3.h(8), V3.h(18), V3.h(40)),
                   children: [
@@ -1053,6 +1065,30 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                     ),
                   ],
                 ),
+                  // تلاشي رفيع فوق المشغل عشان آخر سطر ما يتقطعش بحدة
+                  // وهو بيتزحلق (ماركو ٢٦/١٢).
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: V3.h(22),
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              HeroBg.lastOf(HeroBg.id.value)
+                                  .withValues(alpha: 0),
+                              HeroBg.lastOf(HeroBg.id.value),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
               ),
               _HeroPlayerBar(
                 key: _bar,

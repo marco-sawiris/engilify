@@ -131,28 +131,29 @@ class V3PlayerBar extends StatelessWidget {
       );
 
   /// زرار في صف التنقّل: أيقونة في دايرة صغيرة وليبل تحتها.
+  /// زرار تنقّل: الأيقونة والاسم جنب بعض في نفس السطر (ماركو ٢٦/١٢).
   Widget _transportBtn(IconData icon, String label, VoidCallback? onTap) {
     final dim = onTap == null;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      V3Pressable(
-        glass: false,
-        radius: 8,
-        onTap: onTap,
-        builder: (pressed) => V3GlassBox(
-          width: V3.h(56),
-          height: V3.h(56),
-          decoration: _flat(radius: 8, pressed: pressed, surface: true),
-          child: Icon(icon,
-              size: 24,
+    return V3Pressable(
+      glass: false,
+      radius: 10,
+      onTap: onTap,
+      builder: (pressed) => V3GlassBox(
+        height: V3.h(52),
+        decoration: _flat(radius: 10, pressed: pressed, surface: true),
+        padding: EdgeInsets.symmetric(horizontal: V3.h(10)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon,
+              size: 26,
               color: dim ? V3.ink3.withValues(alpha: 0.45) : V3.cyan),
-        ),
+          const SizedBox(width: 6),
+          Text(label,
+              style: V3.ui(12,
+                  FontWeight.w700,
+                  dim ? _ink3.withValues(alpha: 0.45) : _ink)),
+        ]),
       ),
-      const SizedBox(height: 3),
-      Text(label,
-          style: V3.ui(11,
-              FontWeight.w700,
-              dim ? _ink3.withValues(alpha: 0.45) : _ink)),
-    ]);
+    );
   }
 
   Widget _miniChip(IconData icon, String label, VoidCallback? onTap,
