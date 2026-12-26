@@ -1079,12 +1079,19 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
         child: GestureDetector(
           onTap: tap,
           child: Container(
-            width: V3.h(22),
-            height: V3.h(30),
+            width: V3.h(34),
+            height: V3.h(34),
             alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: on ? V3.cyan.withValues(alpha: 0.16) : Colors.transparent,
+              border: on
+                  ? Border.all(color: V3.cyan.withValues(alpha: 0.6), width: 1)
+                  : null,
+            ),
             child: Icon(icon,
-                size: V3.h(18),
-                color: on ? V3.cyan : V3.ink3.withValues(alpha: 0.25)),
+                size: V3.h(24),
+                color: on ? V3.cyan : V3.ink3.withValues(alpha: 0.22)),
           ),
         ),
       );
@@ -1092,21 +1099,27 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
   Widget _storiesStrip() {
     if (_all.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: V3.h(30),
+      height: V3.h(34),
       child: Stack(children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: V3.h(20)),
+          padding: EdgeInsets.symmetric(horizontal: V3.h(34)),
           child: _stripList(),
         ),
         // سهمين ثابتين على الطرفين: بيسيبوا للتنقل حكاية ورا/قبل،
         // وبيبهتوا لو مفيش حكايات في الاتجاه ده (ماركو ٢٦/١٢).
-        Align(
-          alignment: AlignmentDirectional.centerStart,
+        // RTL زي المشغل: «السابق» على اليمين بسهم لليمين، و«التالي» على
+        // الشمال بسهم للشمال (ماركو ٢٦/١٢).
+        Positioned(
+          right: 0,
+          top: 0,
+          bottom: 0,
           child: _arrow(Icons.chevron_right_rounded, _canRight,
               _idx > 0 ? () => _goToEpisode(_idx - 1) : null),
         ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
           child: _arrow(Icons.chevron_left_rounded, _canLeft,
               _idx + 1 < _all.length ? () => _goToEpisode(_idx + 1) : null),
         ),
@@ -1493,6 +1506,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
                   label1: episode.title,
                   // الخانة التانية اسم السلسلة، مش رقم (ماركو ٢٦/١٢).
                   label2: _section == 'heroines' ? 'أميرات' : 'أبطال',
+                  icon2: Icons.collections_bookmark_rounded,
                   onTap1: () => _storyList(context),
                   onTap2: () => _storyList(context),
                   onBack: () => Navigator.maybePop(context),
