@@ -1370,7 +1370,10 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
                     V3.h(10), V3.h(8), V3.h(10), V3.h(6)),
                 child: V3ReaderTopBar(
                   label1: episode.title,
-                  label2: 'الحكاية ${_idx + 1}',
+                  // الخانة التانية اسم السلسلة، مش رقم (ماركو ٢٦/١٢).
+                  label2: _section == 'heroines'
+                      ? 'أميرات وحكايات'
+                      : 'أبطال وحكايات',
                   onTap1: () => _storyList(context),
                   onTap2: () => _storyList(context),
                   onBack: () => Navigator.maybePop(context),
