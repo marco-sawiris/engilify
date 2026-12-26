@@ -43,7 +43,7 @@ void main() {
         await t.pump(const Duration(milliseconds: 80));
       }
       await t.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(milliseconds: 700));
       });
       for (var i = 0; i < 12; i++) {
         await t.pump(const Duration(milliseconds: 80));
@@ -58,7 +58,7 @@ void main() {
 
     await cap(
         const V3HeroesListPage(
-            kind: 'أبطال الكتاب المقدس', initialLayout: 'squares'),
-        'heroes-list-squares');
+            kind: 'أميرات الكتاب المقدس', section: 'heroines'),
+        'heroines-real-list');
   });
 }

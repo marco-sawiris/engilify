@@ -51,6 +51,9 @@ flutter:
     - assets/timings/ibrahim-psalms.json
     - assets/durations.json
     - assets/mark_commentary.json
+    - assets/heroes/
+    - assets/heroes/text/
+    - assets/heroes/heroines/text/
     - assets/local_content/
     - assets/local_content/holy_week/
     - assets/headers/

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
 import 'v3.dart';
 
@@ -11,11 +12,6 @@ class V3HeroEpisode {
   const V3HeroEpisode(this.title, this.duration);
 }
 
-/// شخصيات مؤقتة لحد ما الـindex الحقيقي يوصل (٣٠ + مقدمة لكل قسم).
-List<V3HeroEpisode> _tempCharacters() => [
-      const V3HeroEpisode('المقدمة', '—'),
-      for (var i = 1; i <= 30; i++) V3HeroEpisode('شخصية $i', '—'),
-    ];
 
 
 /// تاب «أبطال وأميرات»: اختيارين بس — أبطال الكتاب المقدس وأميراته.
@@ -44,14 +40,20 @@ class V3HeroesPage extends StatelessWidget {
                     title: 'أبطال الكتاب المقدس',
                     icon: Icons.boy_rounded,
                     onTap: () => Navigator.of(context).push(v3Route(
-                        context, const V3HeroesListPage(kind: 'أبطال الكتاب المقدس'))),
+                        context,
+                        const V3HeroesListPage(
+                            kind: 'أبطال الكتاب المقدس',
+                            section: 'heroes'))),
                   ),
                   SizedBox(height: V3.h(12)),
                   _Choice(
                     title: 'أميرات الكتاب المقدس',
                     crown: true,
                     onTap: () => Navigator.of(context).push(v3Route(
-                        context, const V3HeroesListPage(kind: 'أميرات الكتاب المقدس'))),
+                        context,
+                        const V3HeroesListPage(
+                            kind: 'أميرات الكتاب المقدس',
+                            section: 'heroines'))),
                   ),
                 ],
               ),
@@ -156,17 +158,24 @@ class _CrownPainter extends CustomPainter {
 class V3HeroesListPage extends StatefulWidget {
   final String kind;
 
+  /// heroes أو heroines.
+  final String section;
+
   /// وضع العرض الابتدائي (compact / list / squares / grid).
   final String initialLayout;
   const V3HeroesListPage(
-      {super.key, required this.kind, this.initialLayout = 'compact'});
+      {super.key,
+      required this.kind,
+      this.section = 'heroes',
+      this.initialLayout = 'compact'});
 
   @override
   State<V3HeroesListPage> createState() => _V3HeroesListPageState();
 }
 
 class _V3HeroesListPageState extends State<V3HeroesListPage> {
-  late String _layout = widget.initialLayout;
+  String _layout = 'compact';
+  List<HeroEpisode>? _items;
 
   int get _cols => switch (_layout) {
         'squares' => 4,
@@ -176,8 +185,17 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
       };
 
   @override
+  void initState() {
+    super.initState();
+    _layout = widget.initialLayout;
+    HeroesContent.load(widget.section).then((v) {
+      if (mounted) setState(() => _items = v);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final items = _tempCharacters();
+    final items = _items;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -186,48 +204,57 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
           bottom: false,
           child: Column(children: [
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
-                children: [
-                  Row(children: [
-                    V3IconBtn(Icons.chevron_left_rounded,
-                        onTap: () => Navigator.maybePop(context)),
-                    const Spacer(),
-                    V3PillHead(
-                        title: widget.kind, sub: '${items.length} شخصية'),
-                    const Spacer(),
-                    const SizedBox(width: 34),
-                  ]),
-                  SizedBox(height: V3.h(12)),
-                  V3LayoutBar(
-                    layout: _layout,
-                    onPick: (k) => setState(() => _layout = k),
-                    expand: true,
-                  ),
-                  SizedBox(height: V3.h(14)),
-                  for (var r = 0; r < (items.length / _cols).ceil(); r++) ...[
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var c = 0; c < _cols; c++) ...[
-                            Expanded(
-                              child: r * _cols + c < items.length
-                                  ? _CharacterCard(
-                                      ep: items[r * _cols + c],
-                                      dense: _cols >= 3,
-                                    )
-                                  : const SizedBox.shrink(),
+              child: items == null
+                  ? Center(
+                      child: CircularProgressIndicator(
+                          color: V3.cyan, strokeWidth: 2))
+                  : ListView(
+                      padding: EdgeInsets.fromLTRB(
+                          V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
+                      children: [
+                        Row(children: [
+                          V3IconBtn(Icons.chevron_left_rounded,
+                              onTap: () => Navigator.maybePop(context)),
+                          const Spacer(),
+                          V3PillHead(
+                              title: widget.kind,
+                              sub: '${items.length} شخصية'),
+                          const Spacer(),
+                          const SizedBox(width: 34),
+                        ]),
+                        SizedBox(height: V3.h(12)),
+                        V3LayoutBar(
+                          layout: _layout,
+                          onPick: (k) => setState(() => _layout = k),
+                          expand: true,
+                        ),
+                        SizedBox(height: V3.h(14)),
+                        for (var r = 0;
+                            r < (items.length / _cols).ceil();
+                            r++) ...[
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var c = 0; c < _cols; c++) ...[
+                                  Expanded(
+                                    child: r * _cols + c < items.length
+                                        ? _CharacterCard(
+                                            ep: items[r * _cols + c],
+                                            dense: _cols >= 3,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                  if (c != _cols - 1)
+                                    const SizedBox(width: 8),
+                                ],
+                              ],
                             ),
-                            if (c != _cols - 1) const SizedBox(width: 8),
-                          ],
+                          ),
+                          const SizedBox(height: 8),
                         ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-              ),
             ),
             const V3Nav(active: 4),
           ]),
@@ -238,7 +265,7 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
 }
 
 class _CharacterCard extends StatelessWidget {
-  final V3HeroEpisode ep;
+  final HeroEpisode ep;
   final bool dense;
   const _CharacterCard({required this.ep, this.dense = false});
 
@@ -246,7 +273,8 @@ class _CharacterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return V3Pressable(
       glass: false,
-      onTap: () {},
+      onTap: () => Navigator.of(context).push(v3Route(
+          context, V3HeroStoryPage(episode: ep))),
       builder: (p) => V3GlassBox(
         padding: EdgeInsets.fromLTRB(10, dense ? 10 : 12, 10, dense ? 10 : 12),
         decoration: V3Claude.row(radius: 12, pressed: p),
@@ -257,13 +285,72 @@ class _CharacterCard extends StatelessWidget {
                 size: dense ? V3.h(20) : V3.h(24), color: V3.cyan),
             SizedBox(height: V3.h(6)),
             Text(ep.title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: V3.ui(dense ? 11 : 12.5, FontWeight.w700, V3.ink)),
             SizedBox(height: V3.h(2)),
-            Text(ep.duration, style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
+            Text(ep.durationLabel,
+                style: V3.ui(9.5, FontWeight.w500, V3.ink3)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// قراية الحلقة: النص كامل، سطر ورا سطر.
+class V3HeroStoryPage extends StatelessWidget {
+  final HeroEpisode episode;
+  const V3HeroStoryPage({super.key, required this.episode});
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: V3.pageBg,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding:
+                    EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
+                children: [
+                  Row(children: [
+                    V3IconBtn(Icons.chevron_left_rounded,
+                        onTap: () => Navigator.maybePop(context)),
+                    const Spacer(),
+                    V3PillHead(title: episode.title),
+                    const Spacer(),
+                    const SizedBox(width: 34),
+                  ]),
+                  SizedBox(height: V3.h(14)),
+                  V3GlassBox(
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                    decoration: V3.card(strong: true),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final l in episode.lines)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              l,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.start,
+                              style: V3.ui(14, FontWeight.w500, V3.ink, h: 1.9),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const V3Nav(active: 4),
+          ]),
         ),
       ),
     );
