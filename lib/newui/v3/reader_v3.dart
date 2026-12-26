@@ -330,77 +330,14 @@ class V3Reader extends StatelessWidget {
     );
   }
 
-  /// المشغل مطوي: بار رفيع — تشغيل، الصوت، الوقت، وسهم يفتحه.
-  Widget _collapsedPlayer() => GestureDetector(
-        onVerticalDragEnd: (d) {
-          final v = d.primaryVelocity ?? 0;
-          if (v < -140) onPlayerCollapsed?.call(false);
-        },
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          decoration: BoxDecoration(
-            color: V3.veil(0.05),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-                color: V3.veil(0.16), width: 1),
-          ),
-          child: Row(children: [
-            V3Pressable(
-              glass: false,
-              radius: 8,
-              onTap: onListen,
-              builder: (pressed) => Container(
-                width: V3.h(34),
-                height: V3.h(34),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: playing
-                      ? V3.cyan.withValues(alpha: 0.12)
-                      : pressed
-                          ? V3.veil(0.05)
-                          : Colors.transparent,
-                ),
-                child: Icon(
-                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    size: V3.h(34) * 0.52,
-                    color: playing ? V3.cyan : V3.ink),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              // العنوان يبان كامل: بيتصغّر بدل ما يتقص بـ«...»
-              // (ماركو ٢٠/١٢: «بصوت الترجمة العربية ا...»).
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  voice == null ? 'اسمع الإصحاح بصوت' : 'بصوت $voice',
-                  maxLines: 1,
-                  style: V3.ui(11.5, FontWeight.w700, V3.ink)),
-              ),
-            ),
-            // المدة الكلية بتظهر أول ما تتعرف؛ قبل كده الوقت اللي فات بس
-            // (مفيش «00:00» ولا «--:--»).
-            Text(totalPos.isEmpty ? '\u2066$nowPos\u2069' : '\u2066$nowPos / $totalPos\u2069',
-                style: V3.ui(10, FontWeight.w600, V3.ink2)),
-            const SizedBox(width: 6),
-            V3Pressable(
-              glass: false,
-              key: const ValueKey('player_expand'),
-              radius: 8,
-              onTap: () => onPlayerCollapsed?.call(false),
-              builder: (pressed) => V3GlassBox(
-                width: 30,
-                height: V3.h(26),
-                decoration: _flat(radius: 8, pressed: pressed, surface: true),
-                child: Icon(Icons.keyboard_arrow_up_rounded,
-                    size: 16, color: V3.ink2),
-              ),
-            ),
-          ]),
-        ),
+  /// المشغل مطوي: نفس المكوّن المشترك (ماركو ٢٦/١٢).
+  Widget _collapsedPlayer() => V3MiniPlayerBar(
+        playing: playing,
+        onListen: onListen,
+        title: voice == null ? 'اسمع الإصحاح بصوت' : 'بصوت $voice',
+        nowPos: nowPos,
+        totalPos: totalPos,
+        onExpand: () => onPlayerCollapsed?.call(false),
       );
 
   /// المشغل المفتوح: نفس المكوّن المشترك اللي الأجبية بتستخدمه

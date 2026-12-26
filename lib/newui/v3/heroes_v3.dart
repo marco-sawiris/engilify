@@ -8,7 +8,8 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import '../../app_state.dart';
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
-import 'player_bar_v3.dart' show V3PlayerBar;
+import 'font_sheet_v3.dart' show showV3FontSheet;
+import 'player_bar_v3.dart' show V3PlayerBar, V3MiniPlayerBar;
 import 'v3.dart';
 
 /// حلقة واحدة في القايمة. الداتا دي مؤقتة لحد ما ييجي index ساوند كلاود
@@ -408,6 +409,8 @@ class _HeroPlayerBar extends StatefulWidget {
   final VoidCallback? onPrev;
   final VoidCallback? onNext;
   final VoidCallback? onList;
+  final VoidCallback? onCollapse;
+  final ValueChanged<bool>? onPlaying;
   final bool autoPlay;
   const _HeroPlayerBar(
       {super.key,
@@ -416,6 +419,8 @@ class _HeroPlayerBar extends StatefulWidget {
       this.onPrev,
       this.onNext,
       this.onList,
+      this.onCollapse,
+      this.onPlaying,
       this.autoPlay = false});
 
   @override
@@ -443,15 +448,23 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
       if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
     });
     _p.onPlayerStateChanged.listen((st) {
-      if (mounted) setState(() => _playing = st == PlayerState.playing);
+      if (mounted) {
+        setState(() => _playing = st == PlayerState.playing);
+        widget.onPlaying?.call(_playing);
+      }
     });
     _p.onPlayerComplete.listen((_) {
-      if (mounted) {
-        setState(() {
-          _playing = false;
-          _pos = Duration.zero;
-        });
+      if (!mounted) return;
+      // الافتراضي: نقف عند آخر الحكاية. لو «النقل التلقائي» مفتوح،
+      // ندخل على اللي بعدها ونكمّل (ماركو ٢٦/١٢).
+      if (AppState.heroAutoNext.value && widget.onNext != null) {
+        widget.onNext!();
+        return;
       }
+      setState(() {
+        _playing = false;
+        _pos = Duration.zero;
+      });
     });
   }
 
@@ -485,6 +498,16 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
 
   /// هل المصدر اتحمّل في المشغل فعلًا؟ (resume على مشغل فاضي مبيعملش حاجة)
   bool _loaded = false;
+
+  /// التشغيل/الإيقاف من البار المطوي.
+  Future<void> toggle() => _toggle();
+
+  /// الوقت اللي فات والمدة الكلية — للبار المطوي.
+  String get nowLabel => _fmt(_pos);
+  String get totalLabel => _fmt(Duration(
+      milliseconds: _dur.inMilliseconds == 0
+          ? (widget.ep.durMs ?? 0)
+          : _dur.inMilliseconds));
 
   Future<void> _toggle() async {
     final url = widget.ep.audio;
@@ -531,9 +554,11 @@ class _HeroPlayerBarState extends State<_HeroPlayerBar> {
         multiplyGlass: true,
         playing: _playing,
         onListen: has ? _toggle : null,
-        // اسم الحكاية الحالية بس، في نص الشريط (ماركو ٢٦/١٢).
-        statusText: has ? widget.ep.title : 'مفيش تسجيل للحكاية دي',
-        statusCentered: true,
+        // اسم الحكاية فوق كل زرار لوحده، مش في نص الشريط (ماركو ٢٦/١٢).
+        statusText: has ? '' : 'مفيش تسجيل للحكاية دي',
+        prevCaption: has ? widget.ep.title : null,
+        nextCaption: has ? widget.ep.title : null,
+        onCollapse: widget.onCollapse,
         progress: frac,
         nowPos: _fmt(_pos),
         totalPos: _fmt(Duration(milliseconds: total)),
@@ -578,8 +603,14 @@ class HeroFit {
   final int total;
   final List<List<int>> counts;
 
+  /// ستايل النص اللي اتقاس بيه — هو نفسه اللي بيترسم.
+  final TextStyle base;
+  final String fam;
+  final FontWeight weight;
+  final double scale;
+
   const HeroFit(this.size, this.width, this.brk, this.count, this.bad,
-      this.total, this.counts);
+      this.total, this.counts, this.base, this.fam, this.weight, this.scale);
 
   static const List<double> sizes = [14.0, 13.8, 13.6, 13.4, 13.2];
   static const List<double> widthFactors = [1.0, 0.98, 0.96, 0.94, 0.92];
@@ -690,13 +721,17 @@ class HeroFit {
   /// وأي كسر بيزوّد المشكلة بنرجّعه. ولو لسه فيه مشكلة بنجرّب مقاس أصغر
   /// شوية أو عرض أضيق (ماركو ٢٦/١٢: «مفيش كلمة لوحدها في سطر»).
   static HeroFit compute(
-      List<String> sentences, List<List<String>> timing, double width) {
+      List<String> sentences, List<List<String>> timing, double width,
+      {String fam = 'amiri',
+      FontWeight weight = FontWeight.w500,
+      double scale = 1.0}) {
     final paras = paragraphs(sentences, timing);
     HeroFit? best;
     for (final s in sizes) {
       for (final wf in widthFactors) {
         final w = width * wf;
-        final base = V3.ui(s, FontWeight.w500, V3.ink, h: 1.62);
+        final base = V3.ui(s * scale, weight, V3.ink, h: 1.62)
+            .copyWith(fontFamily: fam);
         final brks = <Set<int>>[];
         final counts = <List<int>>[];
         var bad = 0;
@@ -751,7 +786,8 @@ class HeroFit {
           brks.add(b);
           counts.add([for (final l in ls) l.length]);
         }
-        final f = HeroFit(s, w, brks, paras.length, bad, total, counts);
+        final f = HeroFit(
+            s, w, brks, paras.length, bad, total, counts, base, fam, weight, scale);
         if (best == null || f.bad < best.bad) best = f;
         if (bad == 0) return f;
       }
@@ -865,6 +901,9 @@ class V3HeroStoryPage extends StatefulWidget {
   /// للرندرات بس: يطبع فحص السطور (عدد الكلمات في كل سطر).
   final bool debugAudit;
 
+  /// للرندرات بس: يبدأ والمشغل مطوي.
+  final bool debugCollapsed;
+
   const V3HeroStoryPage({
     super.key,
     required this.episode,
@@ -872,6 +911,7 @@ class V3HeroStoryPage extends StatefulWidget {
     this.debugTick = false,
     this.debugOpenList = false,
     this.debugAudit = false,
+    this.debugCollapsed = false,
   });
 
   @override
@@ -888,6 +928,8 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
   List<HeroEpisode> _all = const [];
   int _idx = 0;
   bool _auto = false;
+  bool _collapsed = false;
+  bool _playing = false;
 
   HeroEpisode get episode =>
       (_all.isNotEmpty && _idx < _all.length) ? _all[_idx] : widget.episode;
@@ -899,6 +941,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
   void initState() {
     super.initState();
     HeroBg.load();
+    _collapsed = widget.debugCollapsed;
     final start = widget.debugPosMs;
     if (start != null) _pos = Duration(milliseconds: start);
     if (widget.debugTick) {
@@ -1114,9 +1157,19 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
 
   /// ضبط الكسر على عرض الكارت الفعلي (متفشّي في الكاش لحد ما الحكاية تتغير).
   HeroFit _fit(double width) {
+    final fam = AppState.verseFontFamily;
+    final weight = AppState.verseWeight;
+    final scale = AppState.fontScale.value;
     final hit = _fitCache;
-    if (hit != null && hit.width == width) return hit;
-    final f = HeroFit.compute(episode.lines, _t?.lines ?? const [], width);
+    if (hit != null &&
+        hit.width == width &&
+        hit.fam == fam &&
+        hit.weight == weight &&
+        hit.scale == scale) {
+      return hit;
+    }
+    final f = HeroFit.compute(episode.lines, _t?.lines ?? const [], width,
+        fam: fam, weight: weight, scale: scale);
     _fitCache = f;
     return f;
   }
@@ -1135,7 +1188,7 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
   /// فقرة واحدة كنص متصل: الكلمات بتلفّ لوحدها، والدوسة جوه الفقرة
   /// بتقرا من أول الجملة اللي فيها الدوسة (ماركو ٢٦/١٢).
   Widget _para(List<int> ls, int pi, HeroFit fit) {
-    final base = V3.ui(fit.size, FontWeight.w500, V3.ink, h: 1.62);
+    final base = fit.base;
     final t = _t;
     if (t == null) {
       return Padding(
@@ -1188,66 +1241,17 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
     );
   }
 
-  /// شيت اختيار خلفية القراية: ألوان ثابتة + تدرجات.
+  /// شيت إعدادات القراية: الخط/الحجم من شيت الخط، والخلفية، والنقل
+  /// التلقائي (ماركو ٢٦/١٢).
   void _bgSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF0F1B2E),
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (c) => Directionality(
+      builder: (c) => const Directionality(
         textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(16), V3.h(18), V3.h(24)),
-          child: ValueListenableBuilder<String>(
-            valueListenable: HeroBg.id,
-            builder: (c, cur, __) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('خلفية القراية',
-                    style: V3.ui(15, FontWeight.w800, V3.ink)),
-                SizedBox(height: V3.h(12)),
-                Text('ألوان', style: V3.ui(12, FontWeight.w700, V3.ink3)),
-                SizedBox(height: V3.h(8)),
-                Row(children: [
-                  for (final k in HeroBg.solids) ...[
-                    _bgDot(k, cur),
-                    SizedBox(width: V3.h(10)),
-                  ],
-                ]),
-                SizedBox(height: V3.h(14)),
-                Text('تدرجات', style: V3.ui(12, FontWeight.w700, V3.ink3)),
-                SizedBox(height: V3.h(8)),
-                Row(children: [
-                  for (final k in HeroBg.grads) ...[
-                    _bgDot(k, cur),
-                    SizedBox(width: V3.h(10)),
-                  ],
-                ]),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _bgDot(String k, String cur) {
-    final on = k == cur;
-    return GestureDetector(
-      onTap: () {
-        HeroBg.set(k);
-        setState(() {});
-      },
-      child: Container(
-        width: V3.h(56),
-        height: V3.h(40),
-        decoration: HeroBg.decoration(k).copyWith(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: on ? V3.cyan : V3.veil(0.25), width: on ? 2 : 1),
-        ),
+        child: V3HeroSettingsSheet(),
       ),
     );
   }
@@ -1273,40 +1277,45 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                   padding: EdgeInsets.fromLTRB(
                       V3.h(18), V3.h(8), V3.h(18), V3.h(40)),
                   children: [
-                    Row(children: [
-                      V3IconBtn(Icons.chevron_left_rounded,
-                          onTap: () => Navigator.maybePop(context)),
-                      const Spacer(),
+                    Stack(alignment: Alignment.center, children: [
+                      Row(children: [
+                        V3IconBtn(Icons.chevron_left_rounded,
+                            onTap: () => Navigator.maybePop(context)),
+                        const Spacer(),
+                        // نفس شيت الخط بتاع الكتاب المقدس (ماركو ٢٦/١٢).
+                        V3IconBtn(Icons.text_fields_rounded,
+                            onTap: () => showV3FontSheet(context)),
+                        SizedBox(width: V3.h(6)),
+                        V3IconBtn(Icons.palette_outlined,
+                            onTap: () => _bgSheet(context)),
+                      ]),
                       V3PillHead(
                           title: episode.title, sub: episode.durationLabel),
-                      const Spacer(),
-                      V3IconBtn(Icons.palette_outlined,
-                          onTap: () => _bgSheet(context)),
                     ]),
                     SizedBox(height: V3.h(14)),
-                    V3GlassBox(
-                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-                      decoration: V3.card(strong: true),
-                      child: Column(
+                    // النص على خلفية الصفحة مباشرة، من غير كارت/ستارة
+                    // غامقة وراه (ماركو ٢٦/١٢).
+                    AnimatedBuilder(
+                      animation: Listenable.merge([
+                        AppState.fontScale,
+                        AppState.fontFamily,
+                        AppState.verseWeightValue,
+                      ]),
+                      builder: (c, _) => LayoutBuilder(builder: (c, box) {
+                      final paras = _paras;
+                      final fit = _fit(box.maxWidth);
+                      if (widget.debugAudit && !_audited) {
+                        _audited = true;
+                        _audit(fit);
+                      }
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          LayoutBuilder(builder: (c, box) {
-                            final paras = _paras;
-                            final fit = _fit(box.maxWidth);
-                            if (widget.debugAudit && !_audited) {
-                              _audited = true;
-                              _audit(fit);
-                            }
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var i = 0; i < paras.length; i++)
-                                  _para(paras[i], i, fit),
-                              ],
-                            );
-                          }),
+                          for (var i = 0; i < paras.length; i++)
+                            _para(paras[i], i, fit),
                         ],
-                      ),
+                      );
+                      }),
                     ),
                   ],
                 ),
@@ -1335,21 +1344,140 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage> {
                   ),
                 ]),
               ),
-              _HeroPlayerBar(
-                key: _bar,
-                ep: episode,
-                autoPlay: _auto,
-                onPrev: _idx > 0 ? () => _goToEpisode(_idx - 1) : null,
-                onNext:
-                    _idx + 1 < _all.length ? () => _goToEpisode(_idx + 1) : null,
-                onList: () => _storyList(context),
-                onPos: (d) {
-                  if (mounted && !widget.debugTick) setState(() => _pos = d);
-                },
+              // المشغل بيتقفل وينزل لبار رفيع زي الأجبية (ماركو ٢٦/١٢)،
+              // والبار الكامل بيفضل في الشجرة (Offstage) عشان الصوت
+              // ما يقفش وهو مطوي.
+              if (_collapsed)
+                V3MiniPlayerBar(
+                  playing: _playing,
+                  onListen: (episode.audio ?? '').isEmpty
+                      ? null
+                      : () => _bar.currentState?.toggle(),
+                  title: episode.title,
+                  nowPos: _bar.currentState?.nowLabel ?? '',
+                  totalPos: _bar.currentState?.totalLabel ?? '',
+                  onExpand: () => setState(() => _collapsed = false),
+                ),
+              Offstage(
+                offstage: _collapsed,
+                child: _HeroPlayerBar(
+                  key: _bar,
+                  ep: episode,
+                  autoPlay: _auto,
+                  onPrev: _idx > 0 ? () => _goToEpisode(_idx - 1) : null,
+                  onNext: _idx + 1 < _all.length
+                      ? () => _goToEpisode(_idx + 1)
+                      : null,
+                  onList: () => _storyList(context),
+                  onCollapse: () => setState(() => _collapsed = true),
+                  onPlaying: (v) {
+                    if (mounted) setState(() => _playing = v);
+                  },
+                  onPos: (d) {
+                    if (mounted && !widget.debugTick) setState(() => _pos = d);
+                  },
+                ),
               ),
             ]),
           ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// شيت إعدادات القراية في صفحة الحكاية — نفس ألوان/تدرجات التطبيق،
+/// ومفتاح «النقل التلقائي» (ماركو ٢٦/١٢).
+class V3HeroSettingsSheet extends StatefulWidget {
+  const V3HeroSettingsSheet({super.key});
+
+  @override
+  State<V3HeroSettingsSheet> createState() => _V3HeroSettingsSheetState();
+}
+
+class _V3HeroSettingsSheetState extends State<V3HeroSettingsSheet> {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(16), V3.h(18), V3.h(24)),
+      child: ValueListenableBuilder<String>(
+        valueListenable: HeroBg.id,
+        builder: (c, cur, __) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('إعدادات القراية',
+                style: V3.ui(15, FontWeight.w800, V3.ink)),
+            SizedBox(height: V3.h(12)),
+            Text('ألوان', style: V3.ui(12, FontWeight.w700, V3.ink3)),
+            SizedBox(height: V3.h(8)),
+            Row(children: [
+              for (final k in HeroBg.solids) ...[
+                HeroBgDot(k: k, cur: cur),
+                SizedBox(width: V3.h(10)),
+              ],
+            ]),
+            SizedBox(height: V3.h(14)),
+            Text('تدرجات', style: V3.ui(12, FontWeight.w700, V3.ink3)),
+            SizedBox(height: V3.h(8)),
+            Row(children: [
+              for (final k in HeroBg.grads) ...[
+                HeroBgDot(k: k, cur: cur),
+                SizedBox(width: V3.h(10)),
+              ],
+            ]),
+            SizedBox(height: V3.h(14)),
+            Container(height: 1, color: V3.veil(0.12)),
+            SizedBox(height: V3.h(6)),
+            // النقل التلقائي: الافتراضي مقفول — الحكاية تخلص تقف
+            // (ماركو ٢٦/١٢).
+            ValueListenableBuilder<bool>(
+              valueListenable: AppState.heroAutoNext,
+              builder: (c, on, __) => Row(children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('النقل التلقائي',
+                            style: V3.ui(13, FontWeight.w700, V3.ink)),
+                        Text('لما الحكاية تخلص ينتقل للي بعدها ويكمّل',
+                            style: V3.ui(10.5, FontWeight.w500, V3.ink3)),
+                      ]),
+                ),
+                Switch(
+                  value: on,
+                  onChanged: (v) => AppState.setHeroAutoNext(v),
+                  activeThumbColor: V3.cyan,
+                  activeTrackColor: V3.cyan.withValues(alpha: 0.35),
+                ),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// مربع لون/تدرج في شيت إعدادات القراية.
+class HeroBgDot extends StatelessWidget {
+  final String k;
+  final String cur;
+  const HeroBgDot({super.key, required this.k, required this.cur});
+
+  @override
+  Widget build(BuildContext context) {
+    final on = k == cur;
+    return GestureDetector(
+      onTap: () => HeroBg.set(k),
+      child: Container(
+        width: V3.h(56),
+        height: V3.h(40),
+        decoration: HeroBg.decoration(k).copyWith(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: on ? V3.cyan : V3.veil(0.25), width: on ? 2 : 1),
         ),
       ),
     );

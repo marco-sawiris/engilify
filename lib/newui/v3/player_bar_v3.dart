@@ -49,6 +49,8 @@ class V3PlayerBar extends StatelessWidget {
     this.multiplyGlass = false,
     this.showChapterVerse = false,
     this.statusCentered = false,
+    this.prevCaption,
+    this.nextCaption,
     this.prevLabel = 'السابق',
     this.nextLabel = 'التالي',
     this.hasPrev = true,
@@ -103,6 +105,10 @@ class V3PlayerBar extends StatelessWidget {
   /// أسهم الإصحاح والآية (الإنجيل بس؛ الأجبية مالهاش إصحاح).
   final bool showChapterVerse;
 
+  /// اسم صغير فوق زرار السابق/التالي (صفحة الحكاية).
+  final String? prevCaption;
+  final String? nextCaption;
+
   final String prevLabel;
   final String nextLabel;
   final bool hasPrev;
@@ -137,9 +143,10 @@ class V3PlayerBar extends StatelessWidget {
 
   /// زرار في صف التنقّل: أيقونة في دايرة صغيرة وليبل تحتها.
   /// زرار تنقّل: الأيقونة والاسم جنب بعض في نفس السطر (ماركو ٢٦/١٢).
-  Widget _transportBtn(IconData icon, String label, VoidCallback? onTap) {
+  Widget _transportBtn(IconData icon, String label, VoidCallback? onTap,
+      {String? caption}) {
     final dim = onTap == null;
-    return V3Pressable(
+    final btn = V3Pressable(
       glass: false,
       radius: 10,
       onTap: onTap,
@@ -159,6 +166,20 @@ class V3PlayerBar extends StatelessWidget {
         ]),
       ),
     );
+    if (caption == null || caption.isEmpty) return btn;
+    // اسم الحكاية فوق كل زرار لوحده، بخط صغير (ماركو ٢٦/١٢).
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: V3.h(96)),
+        child: Text(caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: V3.ui(9.5, FontWeight.w600, _ink3)),
+      ),
+      const SizedBox(height: 3),
+      btn,
+    ]);
   }
 
   Widget _miniChip(IconData icon, String label, VoidCallback? onTap,
@@ -274,12 +295,14 @@ class V3PlayerBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _transportBtn(Icons.chevron_left_rounded, prevLabel,
-              hasPrev ? onPrev : null),
+              hasPrev ? onPrev : null,
+              caption: prevCaption),
           _transportBtn(Icons.skip_next_rounded, 'آية', onPrevVerse),
           play,
           _transportBtn(Icons.skip_previous_rounded, 'آية', onNextVerse),
           _transportBtn(Icons.chevron_right_rounded, nextLabel,
-              hasNext ? onNext : null),
+              hasNext ? onNext : null,
+              caption: nextCaption),
         ],
       );
     }
@@ -288,10 +311,12 @@ class V3PlayerBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _transportBtn(Icons.chevron_left_rounded, prevLabel,
-            hasPrev ? onPrev : null),
+            hasPrev ? onPrev : null,
+            caption: prevCaption),
         play,
         _transportBtn(Icons.chevron_right_rounded, nextLabel,
-            hasNext ? onNext : null),
+            hasNext ? onNext : null,
+            caption: nextCaption),
       ],
     );
   }
@@ -465,6 +490,104 @@ class V3PlayerBar extends StatelessWidget {
           const SizedBox(height: 4),
           _progressRow(context),
         ])),
+      ),
+    );
+  }
+}
+
+/// المشغل مطوي: بار رفيع — تشغيل، العنوان، الوقت، وسهم يفتحه.
+/// نفس المكوّن اللي قارئ الكتاب المقدس والأجبية وصفحة الحكاية بيستخدموه
+/// (ماركو ٢٦/١٢: «نفس المكوّن، مش حل جديد كل مرة»).
+class V3MiniPlayerBar extends StatelessWidget {
+  final bool playing;
+  final VoidCallback? onListen;
+  final String title;
+  final String nowPos;
+  final String totalPos;
+  final VoidCallback onExpand;
+
+  const V3MiniPlayerBar({
+    super.key,
+    required this.playing,
+    this.onListen,
+    required this.title,
+    this.nowPos = '',
+    this.totalPos = '',
+    required this.onExpand,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onVerticalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v < -140) onExpand();
+      },
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        decoration: BoxDecoration(
+          color: V3.veil(0.05),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: V3.veil(0.16), width: 1),
+        ),
+        child: Row(children: [
+          V3Pressable(
+            glass: false,
+            radius: 8,
+            onTap: onListen,
+            builder: (pressed) => Container(
+              width: V3.h(34),
+              height: V3.h(34),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: playing
+                    ? V3.cyan.withValues(alpha: 0.12)
+                    : pressed
+                        ? V3.veil(0.05)
+                        : Colors.transparent,
+              ),
+              child: Icon(
+                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: V3.h(34) * 0.52,
+                  color: playing ? V3.cyan : V3.ink),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(title,
+                  maxLines: 1,
+                  style: V3.ui(11.5, FontWeight.w700, V3.ink)),
+            ),
+          ),
+          Text(
+              totalPos.isEmpty
+                  ? '\u2066$nowPos\u2069'
+                  : '\u2066$nowPos / $totalPos\u2069',
+              style: V3.ui(10, FontWeight.w600, V3.ink2)),
+          const SizedBox(width: 6),
+          V3Pressable(
+            glass: false,
+            key: const ValueKey('player_expand'),
+            radius: 8,
+            onTap: onExpand,
+            builder: (pressed) => V3GlassBox(
+              width: 30,
+              height: V3.h(26),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: pressed ? V3.veil(0.12) : V3.veil(0.05),
+                border: Border.all(color: V3.veil(0.14), width: 1),
+              ),
+              child: Icon(Icons.keyboard_arrow_up_rounded,
+                  size: 16, color: V3.ink2),
+            ),
+          ),
+        ]),
       ),
     );
   }

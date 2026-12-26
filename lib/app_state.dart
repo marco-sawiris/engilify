@@ -386,6 +386,16 @@ class AppState {
   static final partNav = ValueNotifier<String>('fab');
   static final booksLayout = ValueNotifier<String>('squares');
 
+  /// النقل التلقائي بين الحكايات: الافتراضي وقوف عند آخر حكاية
+  /// (ماركو ٢٦/١٢). لو اتفتح، لما الحكاية تخلص يدخل على اللي بعدها
+  /// ويكمّل تشغيل.
+  static final heroAutoNext = ValueNotifier<bool>(false);
+
+  static void setHeroAutoNext(bool v) {
+    heroAutoNext.value = v;
+    prefs.setBool('hero_auto_next', v);
+  }
+
   /// طريقة عرض السواعي في شاشة الأجبية — نفس أزرار الكتاب المقدس
   /// (ماركو ٢٤/١٢): 'compact' / 'list' / 'squares' / 'grid'.
   static final agpeyaLayout = ValueNotifier<String>('compact');
@@ -501,6 +511,7 @@ class AppState {
     fontFamily.value = prefs.getString('font_family') ?? 'amiri';
     partNav.value = prefs.getString('part_nav') ?? 'fab';
     booksLayout.value = prefs.getString('books_layout') ?? 'squares';
+    heroAutoNext.value = prefs.getBool('hero_auto_next') ?? false;
     agpeyaLayout.value = prefs.getString('agpeya_layout') ?? 'compact';
     bookNameStyle.value = prefs.getString('book_name_style') ?? 'full';
     chapterLayout.value = prefs.getString('chapter_layout') ?? 'list';
