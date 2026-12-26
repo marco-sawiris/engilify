@@ -12,6 +12,7 @@ class LocalContent {
   static const Map<String, String> _paths = {
     'khulagy': 'assets/local_content/khulagy.json',
     'psalmody': 'assets/local_content/psalmody.json',
+    'katamars': 'assets/local_content/katamars.json',
   };
 
   /// داتا الإبصلمودية من التطبيق المرجعي: عربي + معرب لكل فقرة.
@@ -49,6 +50,27 @@ class LocalContent {
 
 
   static bool has(String moduleId) => _paths.containsKey(moduleId);
+
+  /// فهرس مداخل موديول من غير تحميل النصوص: العنوان والقسم وعدد المقاطع.
+  static Future<List<Map<String, dynamic>>> index(String moduleId) async {
+    final path = _paths[moduleId];
+    if (path == null) return const [];
+    try {
+      final root = _cache[moduleId] ??= jsonDecode(await _read(path)) as Map<String, dynamic>;
+      final entries = (root['entries'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
+      return [
+        for (final e in entries.entries)
+          <String, dynamic>{
+            'id': e.key,
+            'title': ((e.value as Map)['title'] ?? '').toString(),
+            'category': ((e.value as Map)['category'] ?? '').toString(),
+            'count': ((e.value as Map)['sections'] as List?)?.length ?? 0,
+          },
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
 
   static Future<String> _read(String path) async {
     try {
@@ -129,9 +151,29 @@ class LocalContent {
       for (var i = 0; i < list.length; i++) {
         final m = list[i] as Map<String, dynamic>;
         final title = (m['t'] as String?) ?? '';
-        final p = (m['p'] as List?)?.cast<String>() ?? const <String>[];
-        if (p.isEmpty) continue;
-        out.add(ContentSection(id: '$entryId-$i', title: title.isEmpty ? 'الجزء ${i + 1}' : title, paragraphs: p));
+        final ps = (m['p'] as List?) ?? const [];
+        // الفقرات بتيجي يا نص عربي لوحده (النصوص القديمة)، يا خريطة
+        // {ar, ma3rab} (دلل أسبوع الآلام). بنحوّل الاتنين لصفوف عربي + معرّب،
+        // والسطر اللي مالهوش معرّب بيفضل عربي بس من غير ما يبان ناقص.
+        final ar = <String>[];
+        final ma = <String>[];
+        for (final p in ps) {
+          if (p is Map) {
+            ar.add((p['ar'] as String?) ?? (p['arabic'] as String?) ?? '');
+            ma.add((p['ma3rab'] as String?) ?? '');
+          } else if (p is String) {
+            ar.add(p);
+            ma.add('');
+          }
+        }
+        if (ar.isEmpty) continue;
+        final hasMa = ma.any((x) => x.trim().isNotEmpty);
+        out.add(ContentSection(
+          id: '$entryId-$i',
+          title: title.isEmpty ? 'الجزء ${i + 1}' : title,
+          paragraphs: ar,
+          ma3rab: hasMa ? ma : null,
+        ));
       }
       return out.isEmpty ? null : out;
     } catch (_) {

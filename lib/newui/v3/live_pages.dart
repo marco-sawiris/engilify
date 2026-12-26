@@ -1533,6 +1533,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   Duration _pos = Duration.zero;
   Duration _dur = Duration.zero;
+
+  /// المدة اللي بنحسب بيها التقدّم والتنقّل: مدة المشغّل لو رجّعها، وإلا
+  /// الجدول المحلي assets/durations.json — Cloudflare Pages مابيدعمش Range
+  /// فبيرجّع مدة ٠ للصوت المستضاف (٢٦/١٢، مزامير إبراهيم عياد).
+  int get _effMs => AppState.effectiveMs(_dur.inMilliseconds, _track?.id);
   int _activeVerse = -1;
   bool _playerCollapsed = false;
   // سرعة التشغيل ومؤقت النوم (ماركو ١٨/١٢) — زي القارئ القديم بالظبط.
@@ -1864,7 +1869,14 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
   /// تغيير القارئ: نوقف اللي شغال ونحمّل الصوت الجديد من نفس الموقف.
   Future<void> _pickVoice(String v) async {
     if (v == _voice) return;
-    if (!await _applyReaderTranslation(v)) return;
+    // قارئ المزامير متوقّت على نص فان دايك — التوقيتات متقاسة على كلماته،
+    // فمينفعش النص يتغيّر لكتاب الحياة ولا تطلع رسالة التبديل (ماركو ٢٦/١٢).
+    if (v == kReaderIbrahimMarkName) {
+      if (Bible.translation != kTransVd) {
+        Bible.setTranslation(kTransVd);
+        setState(() {});
+      }
+    } else if (!await _applyReaderTranslation(v)) return;
     // اختيار ماركو يتحفظ ويبقى الافتراضي بعد كده.
     AppState.setBibleVoice(v);
     setState(() {
@@ -1900,7 +1912,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       final real = AppState.timings[key];
       if (real != null && real.isNotEmpty && !real.any((v) => v < 0)) return real;
     }
-    final durMs = _dur.inMilliseconds;
+    final durMs = _effMs;
     if (durMs <= 0) return null;
     final k = durMs * 3 + _chapter;
     if (_estStarts != null && _estKey == k) return _estStarts;
@@ -1936,7 +1948,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     if (starts == null || starts.isEmpty || _activeVerse < 0) return 0;
     final i = _activeVerse.clamp(0, starts.length - 1);
     final start = starts[i];
-    final end = i + 1 < starts.length ? starts[i + 1] : _dur.inMilliseconds;
+    final end = i + 1 < starts.length ? starts[i + 1] : _effMs;
     final span = end - start;
     if (span <= 0) return 0;
     return ((_pos.inMilliseconds - start) / span).clamp(0.0, 1.0);
@@ -2195,11 +2207,11 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
 
   Future<void> _seekTo(double fraction) async {
     final a = _audio;
-    if (a == null || _dur.inMilliseconds == 0) return;
+    if (a == null || _effMs == 0) return;
     final target = Duration(
-        milliseconds: (fraction * _dur.inMilliseconds)
+        milliseconds: (fraction * _effMs)
             .round()
-            .clamp(0, _dur.inMilliseconds));
+            .clamp(0, _effMs));
     await a.seek(target);
     if (!mounted || !identical(_audio, a)) return;
     setState(() => _pos = target);
@@ -2278,7 +2290,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     final verses = AppState.tashkeel.value
         ? _verses
         : [for (final v in _verses) AppState.stripTashkeel(v)];
-    final durMs = _dur.inMilliseconds;
+    final durMs = _effMs;
     final mode = AppState.displayMode.value;
     final paraOn = mode == 2;
     if (paraOn && _paraCtl == null) {
@@ -2368,7 +2380,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
     // المدة على البث البعيد بتوصل متأخرة. لو لسه صفر بنسأل المشغّل نفسه بدل
     // ما الزرار يبقى ميّت (باج ماركو ٢٢/١٢: التنقّل شغال في الدرامي بس،
     // لأن الدرامي وحده عنده توقيتات حقيقية في assets/timings.json).
-    if (_dur.inMilliseconds == 0) {
+    if (_effMs == 0) {
       final a0 = _audio;
       if (a0 != null) {
         try {
@@ -2380,7 +2392,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       }
     }
     final starts = _startsFor(_track);
-    final durMs = _dur.inMilliseconds;
+    final durMs = _effMs;
     if (_audio != null && durMs > 0 && starts != null && t < starts.length) {
       final ms = starts[t].clamp(0, durMs);
       await _audio!.seek(Duration(milliseconds: ms));
@@ -2410,7 +2422,7 @@ class _V3ReaderPageState extends State<V3ReaderPage> {
       nowPos: _mmss(_pos),
       // المدة الكلية على البث البعيد بتوصل متأخرة: لحد ما تيجي بنعرض
       // الوقت اللي فات بس، مش «00:00» ولا «--:--» (ماركو ٢٠/١٢).
-      totalPos: _dur.inMilliseconds > 0 ? _mmss(_dur) : '',
+      totalPos: durMs > 0 ? _mmss(Duration(milliseconds: durMs)) : '',
       progress: durMs == 0 ? 0.0 : (_pos.inMilliseconds / durMs).clamp(0.0, 1.0),
       activeVerse: _activeVerse,
       activeWord: _activeWord,

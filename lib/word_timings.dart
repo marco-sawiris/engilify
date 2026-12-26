@@ -107,6 +107,14 @@ class WordTimingsStore {
   /// الأجبية مدمجة في التطبيق (ملف لكل قارئ مضغوط).
   static const _agpeyaAssetDir = 'assets/timings/agpeya';
 
+  /// مزامير المعلم إبراهيم عياد (٢٦/١٢): التوقيتات مدمجة في التطبيق في ملف
+  /// واحد (مفتاح كل مزمور `PSA<رقم>`) — مش على مشروع Pages، فمابتأخّرش
+  /// ومابتحتاجش نت بعد أول تثبيت.
+  /// الملف JSON عادي مش gzip: فك الضغط بـ dart:io مش موجود على الويب فكان
+  /// بيرجّع null وبيكسر التظليل كلمة-كلمة (٢٦/١٢).
+  static const _ibrahimPsalmsAsset = 'assets/timings/ibrahim-psalms.json';
+  static Map<String, WordTimings>? _ibrahimPsalms;
+
   static final Map<String, WordTimings?> _mem = {};
   static final List<String> _memOrder = [];
   static const int _memMax = 8;
@@ -186,6 +194,12 @@ class WordTimingsStore {
       {required String voice,
       required int bookIndex,
       required int chapter}) async {
+    // مزامير إبراهيم عياد مدمجة، مش على الشبكة.
+    if (voice == kReaderIbrahimMarkName && bookIndex == 18) {
+      final t = await _ibrahimPsalmsChapter(chapter);
+      _remember('ibrahimpsalms:PSA$chapter', t);
+      return t;
+    }
     final src = sourceFor(voice, bookIndex);
     final code = _codeByBook[bookIndex];
     if (src == null || code == null) return null;
@@ -331,6 +345,28 @@ class WordTimingsStore {
     } finally {
       client.close();
     }
+  }
+
+  /// توقيتات مزمور عند إبراهيم عياد من الملف المدمج، أو null بهدوء.
+  static Future<WordTimings?> _ibrahimPsalmsChapter(int chapter) async {
+    var m = _ibrahimPsalms;
+    if (m == null) {
+      final out = <String, WordTimings>{};
+      try {
+        final bytes = await rootBundle.load(_ibrahimPsalmsAsset);
+        final text = utf8.decode(bytes.buffer.asUint8List());
+        final raw = jsonDecode(text);
+        if (raw is Map) {
+          for (final e in raw.entries) {
+            final t = WordTimings.fromJson(e.value);
+            if (t != null) out['${e.key}'] = t;
+          }
+        }
+      } catch (_) {}
+      m = out;
+      _ibrahimPsalms = m;
+    }
+    return m['PSA$chapter'] ?? m['$chapter'];
   }
 
   /// توقيتات الأجبية المدمجة لقارئ: مفتاح كل ساعة = اسم الملف (01.prime …).

@@ -158,8 +158,9 @@ List<Track> _hostedTracks(String reader, String prefix, List<HostedBook> books, 
         title: '${b.bookName ?? b.id} $c',
         subtitle: reader,
         // whole: السفر كله في ملف واحد، فالرابط ثابت على 001 لكل إصحاح.
+        // flat: الملفات في جذر المشروع مش في مجلد باسم السفر.
         audio: _audioOverrides['$prefix-${b.id}-$c'] ??
-            '${b.base}$sub${b.id}/${b.id}_${(b.whole ? 1 : c).toString().padLeft(3, '0')}.${b.ext}',
+            '${b.base}$sub${b.flat ? '' : '${b.id}/'}${b.id}_${(b.whole ? 1 : c).toString().padLeft(3, '0')}.${b.ext}',
         bookIndex: b.bookIndex,
         bookName: b.bookName,
         chapter: c,
@@ -186,6 +187,9 @@ final List<Track> tracks = [
   ..._hostedTracks(kReaderDramaName, 'drama', kHostedDrama, _localChapters),
   ..._hostedTracks(kReaderIbrahimMarkName, 'ibrahimmark', kHostedIbrahimMark,
       _localChapters),
+  // مزامير المعلم إبراهيم عياد (٢٦/١٢) — نفس القارئ، سفر المزامير بس.
+  ..._hostedTracks(kReaderIbrahimMarkName, 'ibrahimpsalms',
+      kHostedIbrahimPsalms, _localChapters),
   Track(
     id: 'barsoum-mark1',
     title: 'إنجيل مرقس - الإصحاح الأول',

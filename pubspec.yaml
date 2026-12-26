@@ -48,6 +48,7 @@ flutter:
     - assets/timings_unverified.json
     - assets/agpeya_timings.json
     - assets/timings/agpeya/
+    - assets/timings/ibrahim-psalms.json
     - assets/durations.json
     - assets/mark_commentary.json
     - assets/local_content/

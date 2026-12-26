@@ -43,6 +43,7 @@
 ## الأصوات المحيطة
 - مصادر متعددة: Wikimedia Commons (CC0 وملك عام)، ومجموعة The Designer's Choice UCS (CC0 عبر archive.org)، وصوت البحر CC BY-SA 4.0. إسناد كل صوت مكتوب في assets/ambient/manifest.json.
 - ثلاثة أصوات من Mixkit («عاصفة»، «مطر غزير»، «موج») برخصة Mixkit Sound Effects Free License: https://mixkit.co/license — صفحات المصدر: https://mixkit.co/free-sound-effects/storm/ و https://mixkit.co/free-sound-effects/rain/ و https://mixkit.co/free-sound-effects/sea/.
+- صوت «شورية»: بريفيو من Pond5 (Item 230916212). الحقوق غير محسومة — الصوت مستخدم كبريفيو فقط لحد ما الترخيص يتحدد.
 
 ## الخطوط
 - Cairo - رخصة الخطوط المفتوحة SIL OFL - مشروع Cairo (github.com/googlefonts/cairo). خط واجهة التطبيق كاملاً. ملف الرخصة: assets/fonts/OFL.txt.

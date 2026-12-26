@@ -1032,8 +1032,9 @@ class V3Reader extends StatelessWidget {
     // بتتلوّن، واللي بعدها عادي (ماركو ٢٥/١٢).
     final w = activeWord;
     if (live && mode == 2 && w != null) {
-      return syncExactWordSpan(text, w, base,
-          trail: AppState.syncTrail.value, t: t);
+      // ماركو ٢٦/١٢: خلفية على الكلمة الشغالة بس، والنص كله RichText واحد
+      // متصل — مفيش تغيير في الستايل عشان الكيراتينج والتشكيل ما يتكسروش.
+      return syncWordBgSpan(text, w, base, t: t);
     }
     return syncGlowSpan(text, live ? verseProgress : 0, base, live ? mode : 0);
   }
@@ -1075,19 +1076,9 @@ class V3Reader extends StatelessWidget {
     final w = activeWord;
     if (w == null || AppState.syncHighlight.value != 2) return text;
     if (v - 1 != activeVerse) return text;
-    final tint = AppState.syncColor.value;
-    if (tint == null) return text;
-    final plain = tidyPunct(verses[v - 1]).split(' ').join(' ');
-    final base = (verseStyle ?? V3.scripture).copyWith(height: 1.95);
-    return V3WordBox(
-      span: _verseSpan(v),
-      text: plain,
-      word: w,
-      color: Color(tint),
-      radius: kWordBoxRadius,
-      fontSize: base.fontSize ?? 21,
-      child: text,
-    );
+    // مع التوقيتات الحقيقية التظليل بقى خلفية على الكلمة نفسها (ماركو ٢٦/١٢)،
+    // فمفيش مستطيل مرسوم ورا النص.
+    return text;
   }
 
   Widget _verseTile(BuildContext context, int v) {

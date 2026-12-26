@@ -6,6 +6,7 @@ import '../content/models.dart';
 import '../content/registry.dart';
 import '../screens/coptic_screens.dart' show SynaxariumScreen;
 import '../screens/daily_readings_screen.dart';
+import 'katameros_screen.dart';
 import '../screens/home_cards_screen.dart' show HomeCardsScreen;
 import '../screens/liturgy_screen.dart'
     show DallalScreen, LiturgyDocScreen, LiturgyGroupScreen, LiturgyRef;
@@ -224,7 +225,7 @@ class NxMangaliaScreen extends StatelessWidget {
       case 'katameros':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const DailyReadingsScreen()),
+          MaterialPageRoute(builder: (_) => const KatamerosNxScreen()),
         );
         break;
       case 'synaxarium':

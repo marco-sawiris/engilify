@@ -114,10 +114,10 @@
   },
   {
     "id": "shuriya",
-    "label": "بخور الشورية",
-    "asset": "assets/ambient/shuriya.ogg",
-    "credit": "فري ساوند — CC0 (جمر + جرس)",
-    "asset8d": "assets/ambient/8d/shuriya.opus"
+    "label": "شورية",
+    "asset": "assets/ambient/shuriya.mp3",
+    "credit": "Pond5 — بريفيو (Item 230916212). الحقوق غير محسومة",
+    "asset8d": ""
   },
   {
     "id": "night",

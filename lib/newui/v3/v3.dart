@@ -384,6 +384,34 @@ TextSpan syncExactWordSpan(String text, int word, TextStyle style,
   return TextSpan(style: style, children: spans);
 }
 
+/// تظليل الكلمة اللي بتتنطق بخلفية بس (ماركو ٢٦/١٢: «النص كله RichText واحد
+/// متصل، وكل كلمة TextSpan جوّاه بخلفية بس من غير أي padding أو margin أو
+/// widget منفصل»).
+///
+/// عشان الكيراتينج والتشكيل يفضلوا زي النص العادي: مفيش أي تغيير في الستايل
+/// (لا وزن ولا لون ولا وهج) — الكلمة الشغالة بس بتاخد [TextStyle.backgroundColor]،
+/// وباقي الآية سطر واحد متصل قبلها وبعدها (٣ spans بالكتير).
+TextSpan syncWordBgSpan(String text, int word, TextStyle style, {double t = 1}) {
+  final tint = AppState.syncColor.value;
+  final words = text.split(' ');
+  if (tint == null || words.length < 2) {
+    return TextSpan(text: text, style: style);
+  }
+  final i = word.clamp(0, words.length - 1);
+  final c = Color(tint);
+  // t = شدة ظهور الخلفية (٠→١ في ١٨٠ms مع انتقال الصوت).
+  final active = style.copyWith(
+    backgroundColor: c.withValues(alpha: 0.32 * t.clamp(0.0, 1.0)),
+  );
+  final before = i > 0 ? '${words.sublist(0, i).join(' ')} ' : '';
+  final after = i < words.length - 1 ? ' ${words.sublist(i + 1).join(' ')}' : '';
+  final children = <InlineSpan>[];
+  if (before.isNotEmpty) children.add(TextSpan(text: before));
+  children.add(TextSpan(text: words[i], style: active));
+  if (after.isNotEmpty) children.add(TextSpan(text: after));
+  return TextSpan(style: style, children: children);
+}
+
 String tidyPunct(String s) => s
     .replaceAllMapped(RegExp(r'\s+([،؛:.!؟\)\]])'), (m) => m.group(1)!)
     .replaceAllMapped(RegExp(r'([\(\[])\s+'), (m) => m.group(1)!);

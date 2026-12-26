@@ -5,8 +5,11 @@ class HostedBook {
   final int? bookIndex; final String? bookName;
   /// ملف واحد فيه السفر كله (زي يهوديت): نفس الرابط لكل إصحاح.
   final bool whole;
+  /// الملفات في جذر المشروع مش في مجلد باسم السفر (مزامير إبراهيم عياد:
+  /// /PSA_001.m4a مش /PSA/PSA_001.m4a) — ٢٦/١٢.
+  final bool flat;
   const HostedBook(this.base, this.sub, this.id, this.ext, this.chapters,
-      {this.bookIndex, this.bookName, this.whole = false});
+      {this.bookIndex, this.bookName, this.whole = false, this.flat = false});
 }
 const kHostedMissing = <String>[];
 
@@ -201,6 +204,21 @@ const List<HostedBook> kHostedDrama = [
 const List<HostedBook> kHostedIbrahimMark = [
   HostedBook('https://engilify-ibrahim-mark.pages.dev/', '', 'MRK', 'm4a', '1-16',
       bookIndex: 40),
+];
+
+/// المعلم إبراهيم عياد — المزامير (٢٦/١٢): ٧٣ مزمور m4a/AAC على Cloudflare
+/// Pages في جذر المشروع: https://ayad-psalms.pages.dev/PSA_<NNN>.m4a
+/// (مفيش مجلد PSA/). الأرقام هي أرقام المزامير الحقيقية، والناقص مش مرفوع.
+const List<HostedBook> kHostedIbrahimPsalms = [
+  HostedBook(
+      'https://ayad-psalms.pages.dev/',
+      '',
+      'PSA',
+      'm4a',
+      '1-6,8,12-13,15-16,19-20,23-27,29-30,34,41,43,45-47,51,54,57,61,67,70,'
+          '84-87,91,93,96-101,110-113,116-118,120-134,137-138,141-143,146-147',
+      bookIndex: 18,
+      flat: true),
 ];
 
 /// الأجبية: ملفات صوت كاملة لكل قارئ. الرابط: https://engilify-agpeya.pages.dev/<reader>/<NN>.opus

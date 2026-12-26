@@ -66,6 +66,16 @@ class ContentRegistry {
     ContentSection(id: 'petition', title: 'طلبة تقال آخر كل ساعة'),
   ];
 
+
+  // دلل أسبوع الآلام من التطبيق المرجعي «أرثوذكسي + القطمارس» (بموافقة Marco على مسؤوليته الشخصية).
+  static const _ref = SourceInfo(
+    name: 'تطبيق أرثوذكسي + القطمارس',
+    license: LicenseStatus.permissionGranted,
+    licenseNote: 'المحتوى من التطبيق المرجعي، إضافته بموافقة Marco على مسؤوليته الشخصية.',
+    redistributionInApkAllowed: true,
+    verification: VerificationStatus.verified,
+  );
+
   static final List<ContentModule> modules = [
     ContentModule(
       id: 'agpeya',
@@ -129,7 +139,7 @@ class ContentRegistry {
         ContentCategory('epsalia', 'الإبصاليات'),
         ContentCategory('kiahk', 'تسبحة كيهك'),
         ContentCategory('dallal', 'دلال شهر كيهك'),
-        ContentCategory('defnar', 'الدفنار'),
+        ContentCategory('week_alam', 'دلل أسبوع الآلام'),
       ],
       entries: [
         ContentEntry(id: 'ps-01', moduleId: 'psalmody', title: 'التسبحة السنوية', category: 'annual', subtitle: '16 لحنًا', localContent: true, source: _st),
@@ -162,19 +172,18 @@ class ContentRegistry {
         ContentEntry(id: 'ps-28', moduleId: 'psalmody', title: 'دلال شهر كيهك 10', category: 'dallal', subtitle: '7 ألحان', localContent: true, source: _st),
         ContentEntry(id: 'ps-29', moduleId: 'psalmody', title: 'دلال شهر كيهك 11', category: 'dallal', subtitle: '7 ألحان', localContent: true, source: _st),
         ContentEntry(id: 'ps-30', moduleId: 'psalmody', title: 'دلال شهر كيهك 12', category: 'dallal', subtitle: '12 لحنًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-31', moduleId: 'psalmody', title: 'دفنار شهر توت', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-32', moduleId: 'psalmody', title: 'دفنار شهر بابة', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-33', moduleId: 'psalmody', title: 'دفنار شهر هاتور', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-34', moduleId: 'psalmody', title: 'دفنار شهر كيهك', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-35', moduleId: 'psalmody', title: 'دفنار شهر طوبة', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-36', moduleId: 'psalmody', title: 'دفنار شهر أمشير', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-37', moduleId: 'psalmody', title: 'دفنار شهر برمهات', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-38', moduleId: 'psalmody', title: 'دفنار شهر برمودة', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-39', moduleId: 'psalmody', title: 'دفنار شهر بشنس', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-40', moduleId: 'psalmody', title: 'دفنار شهر بؤونة', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-41', moduleId: 'psalmody', title: 'دفنار شهر أبيب', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-42', moduleId: 'psalmody', title: 'دفنار شهر مسرى', category: 'defnar', subtitle: '30 يومًا', localContent: true, source: _st),
-        ContentEntry(id: 'ps-43', moduleId: 'psalmody', title: 'دفنار شهر النسيء', category: 'defnar', subtitle: '6 أيام', localContent: true, source: _st),
+        ContentEntry(id: 'ps-44', moduleId: 'psalmody', title: 'أحد الشعانين', category: 'week_alam', subtitle: '6 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-45', moduleId: 'psalmody', title: 'ليلة الإثنين', category: 'week_alam', subtitle: '7 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-46', moduleId: 'psalmody', title: 'يوم الإثنين', category: 'week_alam', subtitle: '8 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-47', moduleId: 'psalmody', title: 'ليلة الثلاثاء', category: 'week_alam', subtitle: '7 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-48', moduleId: 'psalmody', title: 'يوم الثلاثاء', category: 'week_alam', subtitle: '8 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-49', moduleId: 'psalmody', title: 'ليلة الأربعاء', category: 'week_alam', subtitle: '7 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-50', moduleId: 'psalmody', title: 'يوم الأربعاء', category: 'week_alam', subtitle: '8 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-51', moduleId: 'psalmody', title: 'ليلة الخميس', category: 'week_alam', subtitle: '7 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-52', moduleId: 'psalmody', title: 'خميس العهد', category: 'week_alam', subtitle: '9 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-53', moduleId: 'psalmody', title: 'ليلة الجمعة العظيمة', category: 'week_alam', subtitle: '7 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-54', moduleId: 'psalmody', title: 'الجمعة العظيمة', category: 'week_alam', subtitle: '9 صلاة', localContent: true, source: _ref),
+        ContentEntry(id: 'ps-55', moduleId: 'psalmody', title: 'سبت الفرح', category: 'week_alam', subtitle: '17 صلاة', localContent: true, source: _ref),
       ],
     ),
     const ContentModule(

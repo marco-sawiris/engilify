@@ -22,7 +22,7 @@ const Map<String, String> kPsalmodyCategoryArt = {
   'epsalia': 'assets/headers/hdr_paul.webp',
   'kiahk': 'assets/headers/hdr_luke.webp',
   'dallal': 'assets/headers/hdr_isaiah.webp',
-  'defnar': 'assets/headers/hdr_elijah.webp',
+  'week_alam': 'assets/headers/hdr_elijah.webp',
 };
 
 /// صفوف الإبصلمودية بقت بستايل الهوم (بار مسطّح، خط فاصل رفيع، أيقونة يمين،
@@ -37,7 +37,7 @@ const Map<String, IconData> kPsalmodyCategoryIcon = {
   'epsalia': Icons.queue_music,
   'kiahk': Icons.star,
   'dallal': Icons.explore,
-  'defnar': Icons.celebration,
+  'week_alam': Icons.celebration,
 };
 
 const Color _paper = Color(0xFFFFFFFF);
