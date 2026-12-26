@@ -44,10 +44,10 @@ void main() {
     await t.pump();
     await t.pump(Motion.fast + const Duration(milliseconds: 1));
     await t.pump();
-    expect(scale(), closeTo(.97, .0001));
+    expect(scale(), closeTo(Motion.pressScale, .0001));
     expect(glow(), greaterThan(0));
     await t.pump(Motion.pressHold);
-    expect(scale(), closeTo(.97, .0001));
+    expect(scale(), closeTo(Motion.pressScale, .0001));
     expect(glow(), greaterThan(0));
     await t.pump(Motion.fast);
     expect(scale(), 1);
