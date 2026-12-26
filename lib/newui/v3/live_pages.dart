@@ -28,6 +28,7 @@ import '../../word_timings.dart';
 import '../../tracks.dart';
 import '../../translations.dart';
 import '../module_screen.dart';
+import '../../screens/psalmody_screen.dart' show PsalmodyEntryScreen;
 import 'verse_sheets_v3.dart';
 import 'reader_tools_v3.dart';
 import '../../listen_stats.dart';
@@ -999,10 +1000,11 @@ class _PsalmodyGroup extends StatelessWidget {
           (e.title, e.subtitle ?? '', e.sections.isNotEmpty || e.localContent),
       ],
       onBack: () => Navigator.maybePop(context),
+      // شكل القراءة المعتمد لماركو (٢٦/١٢): PsalmodyEntryScreen بالعمودين
+      // والكارت الأبيض — هو نفسه اللي بيفتح من تاب التسبيحات.
       onItem: (i) => _push(
         context,
-        V3AgpeyaReadPage(
-            entryId: entries[i].id, moduleId: 'psalmody', title: entries[i].title),
+        PsalmodyEntryScreen(entry: entries[i]),
       ),
       navActive: 4,
       onNav: (n) => V3NavRoute.open(context, n),

@@ -1101,7 +1101,7 @@ List<_PsRow> _psRows(List<String> paras) {
   return out;
 }
 
-/// زرار «المعرب»: بيفتح/يقفل عمود القبطي المعرّب. مقفول للمقطع اللي مالهوش معرب.
+/// زرار «ق معرب»: بيفتح/يقفل عمود القبطي المعرّب. مقفول للمقطع اللي مالهوش معرب.
 class _Ma3rabToggle extends StatelessWidget {
   final bool on;
   final bool enabled;
@@ -1125,7 +1125,7 @@ class _Ma3rabToggle extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.translate_rounded, size: 15, color: c),
           const SizedBox(width: 5),
-          Text('المعرب', style: TextStyle(fontFamily: 'Cairo', color: c, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          Text('ق معرب', style: TextStyle(fontFamily: 'Cairo', color: c, fontSize: 12.5, fontWeight: FontWeight.w700)),
         ]),
       ),
     );

@@ -34,7 +34,7 @@ void main() {
       errs++;
       if (errs > 4) return;
       final txt = d.toString();
-      print('WIDGET-ERROR: ${txt.length > 400 ? txt.substring(0, 400) : txt}');
+      print('WIDGET-ERROR: ${txt.length > 900 ? txt.substring(0, 900) : txt}');
     };
 
     await t.runAsync(() async {
@@ -56,18 +56,12 @@ void main() {
       print('SHOT $name ok errors=$errs');
     }
 
-    // المنجلية → الإبصلمودية السنوية → ذكصولوجيات المناسبات والأعياد
-    await t.tap(find.text('الإبصلمودية السنوية').first);
+    // المنجلية → دلل أسبوع الآلام → سبت الفرح (الشكل المعتمد)
+    await t.tap(find.text('دلل أسبوع الآلام').first);
     await settle(t);
-    await t.tap(find.text('ذكصولوجيات المناسبات والأعياد').first);
+    await t.tap(find.text('أحد الشعانين').first);
     await settle(t);
-
-    for (var d = 0; d < 40; d++) {
-      await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -700));
-      await t.pump();
-    }
-    await settle(t);
-    await cap('real-ps08-bottom');
+    await cap('real-weekalam-read');
   });
 }
 

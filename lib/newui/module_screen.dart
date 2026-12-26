@@ -4,8 +4,7 @@ import '../content/models.dart';
 import '../content/registry.dart' show ContentRegistry;
 import '../content/store.dart';
 import '../screens/module_screen.dart' show EntryScreen, entryHeaderImage;
-import 'v3/agpeya_read_v3.dart' show V3AgpeyaReadPage;
-import 'v3/v3.dart' show v3Route;
+import '../screens/psalmody_screen.dart' show PsalmodyEntryScreen;
 import 'tokens.dart';
 import 'widgets.dart';
 import 'v3/v3.dart';
@@ -43,14 +42,9 @@ class NxPsalmodyScreen extends StatelessWidget {
           );
     return NxModuleScreen(
       module: module,
-      onEntry: (e) => Navigator.of(context).push(v3Route(
-        context,
-        V3AgpeyaReadPage(
-          entryId: e.id,
-          title: e.title,
-          moduleId: 'psalmody',
-        ),
-      )),
+      onEntry: (e) => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => PsalmodyEntryScreen(entry: e)),
+      ),
     );
   }
 }
@@ -305,7 +299,7 @@ class _CategoryChip extends StatelessWidget {
   );
 }
 
-/// عنوان قسم: شريط سماوي، اسم القسم، وعدد عناصره.
+/// عنوان قسم: شريط سماوي واسم القسم — من غير عدّاد (طلب ماركو ٢٦/١٢).
 class _CategoryHeading extends StatelessWidget {
   final String title;
   final int count;
@@ -332,11 +326,6 @@ class _CategoryHeading extends StatelessWidget {
             color: Nx.ink70,
           ),
         ),
-      ),
-      // الرقم لوحده كان بيتقري كأنه ترقيم قسم (١، ٣، ٣) — بقى عدد واضح.
-      Text(
-        arCount(count, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'),
-        style: Nx.uiSmall.copyWith(fontSize: 11, color: Nx.ink45),
       ),
     ],
   );
