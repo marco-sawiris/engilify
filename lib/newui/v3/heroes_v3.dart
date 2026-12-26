@@ -800,45 +800,62 @@ class HeroFit {
 /// خلفية صفحة القراية: ألوان وتدرجات من ألوان التطبيق بس (ماركو ٢٦/١٢).
 /// الاختيار محفوظ في الإعدادات زي باقي إعدادات القراية.
 class HeroBg {
-  static const String def = 'g1';
+  /// كل خلفيات الكتاب المقدس اللونية (من غير الصور والفيديو) — نفس
+  /// اللي في شاشة الكتاب المقدس (ماركو ٢٦/١٢).
+  static List<BgTheme> get all => [
+        for (final b in AppState.backgrounds)
+          if (b.asset == null && b.video == null) b,
+      ];
 
-  static const Map<String, List<Color>> options = {
-    'g1': [Color(0xFF0A1526), Color(0xFF16233C)],
-    'g2': [Color(0xFF0B1220), Color(0xFF1B2A46)],
-    'g3': [Color(0xFF071018), Color(0xFF12283A)],
-    's1': [Color(0xFF0A1526)],
-    's2': [Color(0xFF0B1220)],
-    's3': [Color(0xFF16233C)],
-  };
+  static List<BgTheme> get solids => [
+        for (final b in all)
+          if (b.color != null && b.color2 == null && !b.soft) b,
+      ];
 
-  static const List<String> solids = ['s1', 's2', 's3'];
-  static const List<String> grads = ['g1', 'g2', 'g3'];
+  static List<BgTheme> get grads => [
+        for (final b in all)
+          if (b.color2 != null || b.soft) b,
+      ];
 
-  static final ValueNotifier<String> id = ValueNotifier<String>(def);
+  static String get def => all.isEmpty ? 'c-navy' : all.first.id;
+
+  static BgTheme _of(String k) => all.firstWhere((b) => b.id == k,
+      orElse: () => all.isEmpty
+          ? const BgTheme(
+              id: 'c-navy', label: 'كحلي سادة', color: Color(0xFF0A1526), credit: '')
+          : all.first);
+
+  static final ValueNotifier<String> id = ValueNotifier<String>('c-navy');
 
   static void load() {
     final v = AppState.prefs.getString('hero_bg');
-    if (v != null && options.containsKey(v)) id.value = v;
+    if (v != null && all.any((b) => b.id == v)) {
+      id.value = v;
+    } else if (all.isNotEmpty) {
+      id.value = all.first.id;
+    }
   }
 
   static void set(String k) {
-    if (!options.containsKey(k)) return;
+    if (!all.any((b) => b.id == k)) return;
     id.value = k;
     AppState.prefs.setString('hero_bg', k);
   }
 
   static Color lastOf(String k) {
-    final c = options[k] ?? options[def]!;
-    return c.last;
+    final b = _of(k);
+    return b.color2 ?? b.color ?? const Color(0xFF16233C);
   }
 
   static BoxDecoration decoration(String k) {
-    final c = options[k] ?? options[def]!;
+    final b = _of(k);
+    final c1 = b.color ?? const Color(0xFF0A1526);
+    final c2 = b.color2;
     return BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: c.length == 1 ? [c.first, c.first] : c,
+        colors: c2 == null ? [c1, c1] : [c1, c2],
       ),
     );
   }
@@ -1629,21 +1646,13 @@ class _V3HeroSettingsSheetState extends State<V3HeroSettingsSheet> {
             SizedBox(height: V3.h(12)),
             Text('ألوان', style: V3.ui(12, FontWeight.w700, V3.ink3)),
             SizedBox(height: V3.h(8)),
-            Row(children: [
-              for (final k in HeroBg.solids) ...[
-                HeroBgDot(k: k, cur: cur),
-                SizedBox(width: V3.h(10)),
-              ],
-            ]),
-            SizedBox(height: V3.h(14)),
-            Text('تدرجات', style: V3.ui(12, FontWeight.w700, V3.ink3)),
-            SizedBox(height: V3.h(8)),
-            Row(children: [
-              for (final k in HeroBg.grads) ...[
-                HeroBgDot(k: k, cur: cur),
-                SizedBox(width: V3.h(10)),
-              ],
-            ]),
+            _bgGrid(HeroBg.solids, cur),
+            if (HeroBg.grads.isNotEmpty) ...[
+              SizedBox(height: V3.h(10)),
+              Text('تدرجات', style: V3.ui(12, FontWeight.w700, V3.ink3)),
+              SizedBox(height: V3.h(8)),
+              _bgGrid(HeroBg.grads, cur),
+            ],
             SizedBox(height: V3.h(14)),
             // الخط والحجم من نفس شيت الكتاب المقدس.
             GestureDetector(
@@ -1694,6 +1703,24 @@ class _V3HeroSettingsSheetState extends State<V3HeroSettingsSheet> {
   }
 }
 
+/// شبكة خلفيات مربعة ٤ في السطر — نفس مقاس شاشة الكتاب المقدس.
+Widget _bgGrid(List<BgTheme> list, String cur) {
+  if (list.isEmpty) return const SizedBox.shrink();
+  return GridView.builder(
+    shrinkWrap: true,
+    padding: EdgeInsets.zero,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: list.length,
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 4,
+      mainAxisSpacing: 6,
+      crossAxisSpacing: 6,
+      childAspectRatio: 1,
+    ),
+    itemBuilder: (c, i) => HeroBgDot(k: list[i].id, cur: cur),
+  );
+}
+
 /// مربع لون/تدرج في شيت إعدادات القراية.
 class HeroBgDot extends StatelessWidget {
   final String k;
@@ -1706,10 +1733,8 @@ class HeroBgDot extends StatelessWidget {
     return GestureDetector(
       onTap: () => HeroBg.set(k),
       child: Container(
-        width: V3.h(56),
-        height: V3.h(40),
         decoration: HeroBg.decoration(k).copyWith(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
               color: on ? V3.cyan : V3.veil(0.25), width: on ? 2 : 1),
         ),
