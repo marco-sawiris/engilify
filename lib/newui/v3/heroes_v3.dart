@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
@@ -395,6 +396,131 @@ class _CharacterCard extends StatelessWidget {
   }
 }
 
+/// مشغل الحلقة: تشغيل/إيقاف + شريط تقدم + الوقت. الصوت من رابط المانيفست.
+class _HeroPlayerBar extends StatefulWidget {
+  final HeroEpisode ep;
+  const _HeroPlayerBar({required this.ep});
+
+  @override
+  State<_HeroPlayerBar> createState() => _HeroPlayerBarState();
+}
+
+class _HeroPlayerBarState extends State<_HeroPlayerBar> {
+  final AudioPlayer _p = AudioPlayer();
+  Duration _pos = Duration.zero;
+  Duration _dur = Duration.zero;
+  bool _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final ms = widget.ep.durMs;
+    if (ms != null) _dur = Duration(milliseconds: ms);
+    _p.onPositionChanged.listen((d) {
+      if (mounted) setState(() => _pos = d);
+    });
+    _p.onDurationChanged.listen((d) {
+      if (mounted && d.inMilliseconds > 0) setState(() => _dur = d);
+    });
+    _p.onPlayerStateChanged.listen((st) {
+      if (mounted) setState(() => _playing = st == PlayerState.playing);
+    });
+    _p.onPlayerComplete.listen((_) {
+      if (mounted) {
+        setState(() {
+          _playing = false;
+          _pos = Duration.zero;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _p.dispose();
+    super.dispose();
+  }
+
+  static String _fmt(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  Future<void> _toggle() async {
+    final url = widget.ep.audio;
+    if (url == null || url.isEmpty) return;
+    if (_playing) {
+      await _p.pause();
+    } else if (_pos > Duration.zero) {
+      await _p.resume();
+    } else {
+      await _p.play(UrlSource(url));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = _dur.inMilliseconds == 0
+        ? (widget.ep.durMs ?? 0)
+        : _dur.inMilliseconds;
+    final frac = total == 0
+        ? 0.0
+        : (_pos.inMilliseconds / total).clamp(0.0, 1.0).toDouble();
+    final has = (widget.ep.audio ?? '').isNotEmpty;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(V3.h(18), 0, V3.h(18), V3.h(12)),
+      child: V3GlassBox(
+        padding: EdgeInsets.symmetric(horizontal: V3.h(10), vertical: V3.h(6)),
+        decoration: V3Claude.row(radius: 18),
+        child: Row(children: [
+          GestureDetector(
+            onTap: has ? _toggle : null,
+            child: Container(
+              width: V3.h(38),
+              height: V3.h(38),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: V3.cyan.withValues(alpha: has ? 0.16 : 0.06),
+                border: Border.all(color: V3.cyan.withValues(alpha: 0.45)),
+              ),
+              child: Icon(
+                _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                color: has ? V3.cyan : V3.ink3,
+                size: V3.h(22),
+              ),
+            ),
+          ),
+          SizedBox(width: V3.h(10)),
+          Text(_fmt(_pos), style: V3.ui(10, FontWeight.w600, V3.ink3)),
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 2.5,
+                thumbShape: RoundSliderThumbShape(enabledThumbRadius: V3.h(6)),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                activeTrackColor: V3.cyan,
+                inactiveTrackColor: V3.veil(0.18),
+                thumbColor: V3.cyan,
+              ),
+              child: Slider(
+                value: frac,
+                onChanged: has
+                    ? (v) {
+                        final target = Duration(
+                            milliseconds: (v * total).round());
+                        setState(() => _pos = target);
+                        _p.seek(target);
+                      }
+                    : null,
+              ),
+            ),
+          ),
+          Text(_fmt(Duration(milliseconds: total)),
+              style: V3.ui(10, FontWeight.w600, V3.ink3)),
+        ]),
+      ),
+    );
+  }
+}
+
 /// قراية الحلقة: النص كامل، سطر ورا سطر.
 class V3HeroStoryPage extends StatelessWidget {
   final HeroEpisode episode;
@@ -446,6 +572,7 @@ class V3HeroStoryPage extends StatelessWidget {
                 ],
               ),
             ),
+            _HeroPlayerBar(ep: episode),
           ]),
         ),
       ),
