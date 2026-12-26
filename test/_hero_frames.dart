@@ -15,6 +15,8 @@ import '_shots.dart' show loadFonts;
 import 'final_test.dart' show host;
 
 const _pos = int.fromEnvironment('POS', defaultValue: 38000);
+const _section = String.fromEnvironment('SECTION', defaultValue: 'heroines');
+const _title = String.fromEnvironment('TITLE', defaultValue: 'حواء');
 const _shot = String.fromEnvironment('SHOT', defaultValue: 'hl-0');
 
 void main() {
@@ -39,9 +41,10 @@ void main() {
       await loadFonts();
       await AppState.init();
       await Bible.load();
-      eps = await HeroesContent.load('heroines');
+      eps = await HeroesContent.load(_section);
     });
-    final ep = eps.firstWhere((e) => e.title.trim() == 'حواء');
+    final ep = eps.firstWhere((e) => e.title.trim() == _title);
+    print('PICK ${ep.id} ${ep.title} ${ep.durationLabel} lines=${ep.lines.length}');
 
     final key = GlobalKey();
     await t.pumpWidget(RepaintBoundary(
