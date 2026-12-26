@@ -281,38 +281,77 @@ String? stTaklaUrl(int? bookIndex, int? chapter) {
       'www.St-Takla.org--${bookIndex + 1}_$chapter.mp3';
 }
 
-/// أسماء ملفات كوبتك فيديوز للكتاب المقدس (اتأكدت من صفحات الموقع نفسها،
-/// ومش دايمًا الاسم مكتوب صح: copticne.com_Luk وcopoticnet.com_John وREv
-/// بحرف كبير — دي أسماء الملفات الحقيقية على السيرفر). القيمة: (البادئة،
-/// آخر إصحاح متاح). الترقيم ٢ خانات (Gal_06).
-const Map<int, (String, int)> kCopticBooks = {
-  0: ('www.copticnet.com_Genesis_', 50),
-  39: ('www.copticnet.com_Mathew_', 28),
-  40: ('www.copticnet.com_Markus_', 16),
-  41: ('www.copticne.com_Luk_', 24),
-  42: ('www.copoticnet.com_John_', 20),
-  43: ('www.copticnet.com_Acts_', 28),
-  44: ('www.copticnet.com_Romans_', 16),
-  45: ('www.copticnet.com_Corn1_', 16),
-  46: ('www.copticnet.com_Corn2_', 13),
-  47: ('www.copticnet.com_Gal_', 6),
-  48: ('www.copticnet.com_Ephe_', 6),
-  49: ('www.copticnet.com_Phil_', 4),
-  50: ('www.copticnet.com_Col_', 4),
-  51: ('www.copticnet.com_Thess1_', 5),
-  52: ('www.copticnet.com_thess2_', 3),
-  53: ('www.copticnet.com_Tim1_', 6),
-  54: ('www.copticnet.com_Tim2_', 4),
-  55: ('www.copticnet.com_Tit_', 3),
-  56: ('www.copticnet.com_Philm_', 1),
-  57: ('www.copticnet.com_Heb_', 13),
-  58: ('www.copticnet.com_Jam_', 5),
-  59: ('www.copticnet.com_Peter1_', 5),
-  60: ('www.copticnet.com_Peter2_', 3),
-  62: ('www.copticnet.com_John2_', 1),
-  63: ('www.copticnet.com_John3_', 1),
-  64: ('www.copticnet.com_Jud_', 1),
-  65: ('www.copticnet.com_REv_', 22),
+/// أسماء ملفات كوبتك فيديوز للكتاب المقدس — مأخوذة من الـCSV المتحقق
+/// (٧٢٦ لينك، كلها ٢٠٦ + audio/mpeg) مش من تخمين. أسماء الملفات فيها أخطاء
+/// إملائية على السيرفر نفسه (copticne.com_Luk، copoticnet.com_John،
+/// copticnet.co-_Nahum، Jacob لأيوب، habkkuk، Deutronomy) — دي الحقيقية.
+/// القيمة: (البادئة، آخر إصحاح متاح، عدد خانات رقم الإصحاح).
+const Map<int, (String, int, int)> kCopticBooks = {
+0: ('www.copticnet.com_Genesis_', 50, 2),
+  1: ('www.copticnet.com_Exodus_', 40, 2),
+  2: ('www.copticnet.com_Leviticus_', 27, 2),
+  3: ('www.copticnet.com_Numbers_', 36, 2),
+  4: ('www.copticnet.com_Deutronomy_', 34, 2),
+  5: ('www.copticnet.com_Joshua_', 24, 2),
+  6: ('www.copticnet.com_Judges_', 21, 2),
+  7: ('www.copticnet.com_Ruth_', 4, 2),
+  8: ('www.copticnet.com_Samuel_1_', 31, 2),
+  9: ('www.copticnet.com_Samuel_2_', 24, 2),
+  10: ('www.copticnet.com_Kings_1_', 22, 2),
+  11: ('www.copticnet.com_Kings_2_', 25, 2),
+  12: ('www.copticnet.com_Chronicles_1_', 29, 2),
+  13: ('www.copticnet.com_Chronicles_2_', 36, 2),
+  14: ('www.copticnet.com_Ezra_', 10, 2),
+  15: ('www.copticnet.com_Nehemiah_', 13, 2),
+  16: ('www.copticnet.com_Esther_', 10, 2),
+  17: ('www.copticnet.com_Jacob_', 42, 2),
+  18: ('www.copticnet.com_Psalm_', 150, 3),
+  19: ('www.copticnet.com_Proverbs_', 31, 2),
+  20: ('www.copticnet.com_Eccl_', 12, 2),
+  21: ('www.copticnet.com_Song_', 8, 2),
+  22: ('www.copticnet.com_Isaiah_', 66, 2),
+  23: ('www.copticnet.com_jeremiah_', 52, 2),
+  24: ('www.copticnet.com_Lam_', 5, 2),
+  25: ('www.copticnet.com_Ezekiel_', 48, 2),
+  26: ('www.copticnet.com_Daniel_', 12, 2),
+  27: ('www.copticnet.com_Hosea_', 14, 2),
+  28: ('www.copticnet.com_Joel_', 3, 2),
+  29: ('www.copticnet.com_Amos_', 9, 2),
+  30: ('www.copticnet.com_Obadiah_', 1, 2),
+  31: ('www.copticnet.com_Jonah_', 4, 2),
+  32: ('www.copticnet.com_Micah_', 7, 2),
+  33: ('www.copticnet.co-_Nahum_', 3, 2),
+  34: ('www.copticnet.com_habkkuk_', 3, 2),
+  35: ('www.copticnet.com_Zephaniah_', 3, 2),
+  36: ('www.copticnet.com_Haggai_', 2, 2),
+  37: ('www.copticnet.com_Zechariah_', 14, 2),
+  38: ('www.copticnet.com_Malachi_', 4, 2),
+  39: ('www.copticnet.com_Mathew_', 28, 2),
+  40: ('www.copticnet.com_Markus_', 16, 2),
+  41: ('www.copticne.com_Luk_', 24, 2),
+  42: ('www.copoticnet.com_John_', 20, 2),
+  43: ('www.copticnet.com_Acts_', 28, 2),
+  44: ('www.copticnet.com_Romans_', 16, 2),
+  45: ('www.copticnet.com_Corn1_', 16, 2),
+  46: ('www.copticnet.com_Corn2_', 13, 2),
+  47: ('www.copticnet.com_Gal_', 6, 2),
+  48: ('www.copticnet.com_Ephe_', 6, 2),
+  49: ('www.copticnet.com_Phil_', 4, 2),
+  50: ('www.copticnet.com_Col_', 4, 2),
+  51: ('www.copticnet.com_Thess1_', 5, 2),
+  52: ('www.copticnet.com_thess2_', 3, 2),
+  53: ('www.copticnet.com_Tim1_', 6, 2),
+  54: ('www.copticnet.com_Tim2_', 4, 2),
+  55: ('www.copticnet.com_Tit_', 3, 2),
+  56: ('www.copticnet.com_Philm_', 1, 2),
+  57: ('www.copticnet.com_Heb_', 13, 2),
+  58: ('www.copticnet.com_Jam_', 5, 2),
+  59: ('www.copticnet.com_Peter1_', 5, 2),
+  60: ('www.copticnet.com_Peter2_', 3, 2),
+  62: ('www.copticnet.com_John2_', 1, 2),
+  63: ('www.copticnet.com_John3_', 1, 2),
+  64: ('www.copticnet.com_Jud_', 1, 2),
+  65: ('www.copticnet.com_REv_', 22, 2),
 };
 
 /// لينك كوبتك فيديوز لنفس السفر/الإصحاح — البديل الأول (قرار ماركو ٢٦/١٢:
@@ -323,7 +362,7 @@ String? copticVideoUrl(int? bookIndex, int? chapter) {
   final e = kCopticBooks[bookIndex];
   if (e == null || chapter < 1 || chapter > e.$2) return null;
   return 'https://www.copticvideos.org/wp-content/uploads/2018/05/'
-      '${e.$1}${chapter.toString().padLeft(2, '0')}.mp3';
+      '${e.$1}${chapter.toString().padLeft(e.$3, '0')}.mp3';
 }
 
 /// كل البدائل بالترتيب: كوبتك فيديوز الأول، وبعده سانت تكلا.

@@ -49,7 +49,7 @@ void main() {
       'bible': bible,
       'agpeya': agpeya,
       'mol7an': mol7an,
-      'books': [for (final b in Bible.books) b.name],
+      'books': [for (final b in Bible.books) {'n': b.name, 'c': b.chapterCount}],
     };
     File('/tmp/audio_index.json').writeAsStringSync(jsonEncode(out));
     print('AUDIO bible=${bible.length} agpeya=${agpeya.length} mol7an=${mol7an.length}');
