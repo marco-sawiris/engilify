@@ -290,7 +290,11 @@ class V3PlayerBar extends StatelessWidget {
       // الأزرار بتملا عرض البانل: أول زرار يبدأ مع حرف الكارت فوقه وآخر
       // زرار ينتهي معه، والفراغات بينهم متساوية (ماركو ٢٣/١٢: «البداية
       // والنهايات تكون واحدة»).
-      return Row(
+      // الصف بيتصغّر لو مش داخل بعرض الشاشة (كان بيطلع بره الشاشة
+      // والزرار الأخير بيتقص — ماركو ٢٦/١٢).
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -304,6 +308,7 @@ class V3PlayerBar extends StatelessWidget {
               hasNext ? onNext : null,
               caption: nextCaption),
         ],
+        ),
       );
     }
     return Row(
