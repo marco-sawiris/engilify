@@ -152,18 +152,17 @@ class V3PlayerBar extends StatelessWidget {
       radius: 10,
       onTap: onTap,
       builder: (pressed) => V3GlassBox(
-        height: V3.h(52),
+        height: V3.h(stacked ? 56 : 52),
         decoration: _flat(radius: 10, pressed: pressed, surface: true),
         padding: EdgeInsets.symmetric(horizontal: V3.h(stacked ? 8 : 10)),
         child: stacked
             ? Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(icon,
-                    size: 22,
+                    size: 21,
                     color: dim
                         ? V3.ink3.withValues(alpha: 0.45)
                         : V3.cyan),
-                const SizedBox(height: 1),
-                Text(label, style: V3.ui(11, FontWeight.w700, ink)),
+                Text(label, style: V3.ui(11, FontWeight.w700, ink, h: 1.0)),
               ])
             : Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(icon,

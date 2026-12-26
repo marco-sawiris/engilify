@@ -39,20 +39,13 @@ Future<void> shot(WidgetTester t, String name, Widget screen,
   addTearDown(() => FlutterError.onError = prev);
   FlutterError.onError = (d) => print('WIDGET-ERROR: ${d.exception}');
 
-  // ختم صغير في الركن: رقم الإصدار + أول ٧ حروف من الكوميت، عشان أي
-  // رندر نعرف نثبت بيه إنه من الكود الحالي (طلب ماركو ٢٦/١٢).
-  final ver = RegExp(r'^version:\s*([^\s+]+)', multiLine: true)
-          .firstMatch(File('pubspec.yaml').readAsStringSync())
-          ?.group(1) ??
-      '?';
-  final commit = (Process.runSync('git', ['rev-parse', '--short=7', 'HEAD'])
-          .stdout
-          .toString())
-      .trim();
+  // ختم صغير في الركن: رقم الإصدار + أول ٧ حروف من الكوميت، بيتحدد من
+  // بره بأمر الرندر (طلب ماركو ٢٦/١٢).
+  const stampText = String.fromEnvironment('BUILD_STAMP', defaultValue: '?');
   final stamp = Positioned(
     left: 8,
     bottom: 8,
-    child: Text('v$ver · $commit',
+    child: Text(stampText,
         style: const TextStyle(
             fontSize: 11, color: Color(0x99FFFFFF), height: 1)),
   );
@@ -64,7 +57,12 @@ Future<void> shot(WidgetTester t, String name, Widget screen,
     await Bible.load();
     await t.pumpWidget(RepaintBoundary(
         key: key,
-        child: Stack(children: [Positioned.fill(child: host(screen)), stamp])));
+        child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Stack(children: [
+              Positioned.fill(child: host(screen)),
+              stamp
+            ]))));
     await Future<void>.delayed(Duration(milliseconds: settleMs));
   });
   // أنيميشن الدخول المتدرّج محتاج وقت أطول من ١٢ نبضة، وإلا الكروت
