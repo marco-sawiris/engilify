@@ -531,8 +531,18 @@ class V3HeroStoryPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: V3.pageBg,
-        body: SafeArea(
+        // خلفية صفحة القراية: لون/تدرّج بألوان التطبيق بس، من غير أي صورة
+        // (ماركو ٢٦/١٢: «يا لون يا إما تدرّج لوني فقط»).
+        backgroundColor: const Color(0xFF0A1526),
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF0A1526), Color(0xFF16233C)],
+            ),
+          ),
+          child: SafeArea(
           bottom: false,
           child: Column(children: [
             Expanded(
@@ -574,6 +584,7 @@ class V3HeroStoryPage extends StatelessWidget {
             ),
             _HeroPlayerBar(ep: episode),
           ]),
+        ),
         ),
       ),
     );
