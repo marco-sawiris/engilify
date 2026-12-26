@@ -1378,6 +1378,9 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
                   onTrailing: () => _bgSheet(context),
                 ),
               ),
+              // شريط أسماء الحكايات تحت البار العلوي على طول — فوق مش
+              // تحت (ماركو ٢٦/١٢).
+              _storiesStrip(),
               Expanded(
                 child: Stack(children: [
                   ListView(
@@ -1435,8 +1438,6 @@ class _V3HeroStoryPageState extends State<V3HeroStoryPage>
                   ),
                 ]),
               ),
-              // شريط أسماء الحكايات فوق المشغل (ماركو ٢٦/١٢).
-              _storiesStrip(),
               // المشغل بيتقفل وينزل لبار رفيع زي الأجبية (ماركو ٢٦/١٢)،
               // والبار الكامل بيفضل في الشجرة (Offstage) عشان الصوت
               // ما يقفش وهو مطوي.
