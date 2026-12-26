@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
-import 'glass_image_button.dart' show GlassImageButton;
 import 'v3.dart';
 
 /// حلقة واحدة في القايمة. الداتا دي مؤقتة لحد ما ييجي index ساوند كلاود
@@ -35,6 +35,28 @@ class HeroGlyph extends StatelessWidget {
       );
 }
 
+/// أغلفة الحلقات: الأصل من الشبكة. ولو الغلاف موجود كـasset (زي رندر
+/// التيست) بنستخدمه هو عشان يبان في الرندر من غير شبكة.
+class HeroCovers {
+  static Set<String>? _paths;
+
+  static Future<void> load() async {
+    try {
+      final m = await AssetManifest.loadFromAssetBundle(rootBundle);
+      _paths = m.listAssets().toSet();
+    } catch (_) {
+      _paths = const {};
+    }
+  }
+
+  /// 'https://…/07.jpg' → 'assets/heroes/covers/07.jpg' لو موجود.
+  static String? localFor(String url) {
+    final name = url.split('/').last;
+    final p = 'assets/heroes/covers/$name';
+    return (_paths?.contains(p) ?? false) ? p : null;
+  }
+}
+
 class V3HeroesPage extends StatelessWidget {
   final ValueChanged<int>? onNav;
   const V3HeroesPage({super.key, this.onNav});
@@ -49,32 +71,40 @@ class V3HeroesPage extends StatelessWidget {
           bottom: false,
           child: Column(children: [
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(V3.h(18), V3.h(8), V3.h(18), V3.h(120)),
-                children: [
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                    V3.h(18), V3.h(8), V3.h(18), V3.h(16)),
+                child: Column(children: [
                   const Center(
-                    child: V3PillHead(title: 'أبطال وأميرات', sub: 'حكايات من الكتاب المقدس'),
+                    child: V3PillHead(
+                        title: 'أبطال وأميرات',
+                        sub: 'حكايات من الكتاب المقدس'),
                   ),
                   SizedBox(height: V3.h(18)),
-                  _Choice(
-                    title: 'أبطال الكتاب المقدس',
-                    onTap: () => Navigator.of(context).push(v3Route(
-                        context,
-                        const V3HeroesListPage(
-                            kind: 'أبطال الكتاب المقدس',
-                            section: 'heroes'))),
+                  // مربعين كبار واحد فوق التاني (ماركو ٢٦/١٢).
+                  Expanded(
+                    child: _Choice(
+                      title: 'أبطال الكتاب المقدس',
+                      onTap: () => Navigator.of(context).push(v3Route(
+                          context,
+                          const V3HeroesListPage(
+                              kind: 'أبطال الكتاب المقدس',
+                              section: 'heroes'))),
+                    ),
                   ),
                   SizedBox(height: V3.h(12)),
-                  _Choice(
-                    title: 'أميرات الكتاب المقدس',
-                    crown: true,
-                    onTap: () => Navigator.of(context).push(v3Route(
-                        context,
-                        const V3HeroesListPage(
-                            kind: 'أميرات الكتاب المقدس',
-                            section: 'heroines'))),
+                  Expanded(
+                    child: _Choice(
+                      title: 'أميرات الكتاب المقدس',
+                      crown: true,
+                      onTap: () => Navigator.of(context).push(v3Route(
+                          context,
+                          const V3HeroesListPage(
+                              kind: 'أميرات الكتاب المقدس',
+                              section: 'heroines'))),
+                    ),
                   ),
-                ],
+                ]),
               ),
             ),
             V3Nav(active: 4, onPick: onNav),
@@ -97,33 +127,33 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return V3Pressable(
-      glass: false,
-      onTap: onTap,
-      builder: (p) => V3GlassBox(
-        padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
-        decoration: V3Claude.row(radius: 14, pressed: p),
-        child: Row(children: [
-          // الاسم فوق والأيقونة تحته (ماركو ٢٦/١٢)، والسهم على الطرف.
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(title,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
-                    style: V3.ui(14.5, FontWeight.w700, V3.ink), maxLines: 1),
-                SizedBox(height: V3.h(10)),
-                // الأيقونة تحت الاسم على اليمين (ماركو ٢٦/١٢).
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: HeroGlyph(queen: crown, h: V3.h(38)),
-                ),
-              ],
+    // مربع كبير: الأيقونة في النص والاسم تحتها، بنفس ستايل الكروت الزجاجية.
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: LayoutBuilder(builder: (c, box) {
+          final side = box.maxWidth.isFinite ? box.maxWidth : V3.h(300);
+          return V3Pressable(
+            glass: false,
+            onTap: onTap,
+            builder: (p) => V3GlassBox(
+              padding: EdgeInsets.all(V3.h(14)),
+              decoration: V3Claude.row(radius: 22, pressed: p),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  HeroGlyph(queen: crown, h: side * 0.40),
+                  SizedBox(height: V3.h(14)),
+                  Text(title,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: V3.ui(15, FontWeight.w700, V3.ink),
+                      maxLines: 2),
+                ],
+              ),
             ),
-          ),
-          Icon(Icons.chevron_right_rounded, size: 18, color: V3.ink3),
-        ]),
+          );
+        }),
       ),
     );
   }
@@ -168,6 +198,9 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
   void initState() {
     super.initState();
     _layout = widget.initialLayout;
+    HeroCovers.load().then((_) {
+      if (mounted) setState(() {});
+    });
     HeroesContent.load(widget.section).then((v) {
       if (mounted) setState(() => _items = v);
     });
@@ -287,21 +320,59 @@ class _CharacterCard extends StatelessWidget {
     // لحد ما صور ساوند كلاود توصل، الكارت بيبقى زجاج بنفس المقاس والحواف.
     final cover = ep.cover;
     if (cover != null && cover.isNotEmpty) {
-      return LayoutBuilder(builder: (c, box) {
-        final w = box.maxWidth.isFinite ? box.maxWidth : V3.h(150);
-        return GlassImageButton(
-          image: cover.startsWith('http')
+      final img = HeroCovers.localFor(cover) != null
+          ? AssetImage(HeroCovers.localFor(cover)!) as ImageProvider
+          : cover.startsWith('http')
               ? NetworkImage(cover)
-              : AssetImage('assets/heroes/covers/$cover'),
-          size: w,
-          borderRadius: 14,
-          borderWidth: 1.5,
-          imageAlignment: Alignment.center,
-          onPressed: () => Navigator.of(context)
-              .push(v3Route(context, V3HeroStoryPage(episode: ep))),
-          overlay: _label(),
-        );
-      });
+              : AssetImage('assets/heroes/covers/$cover') as ImageProvider;
+      // نفس كارت السفر: الصورة مالية الكارت، تظليل تحت، والاسم والمدة عليه.
+      return V3Pressable(
+        glass: false,
+        onTap: () => Navigator.of(context)
+            .push(v3Route(context, V3HeroStoryPage(episode: ep))),
+        builder: (p) => ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Stack(fit: StackFit.expand, children: [
+            Image(
+              image: img,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              filterQuality: FilterQuality.medium,
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.45, 1.0],
+                  colors: [
+                    const Color(0x000A1526),
+                    const Color(0xE60A1526).withValues(
+                        alpha: p ? 0.95 : 0.90),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(4, 4, 4, dense ? 5 : 7),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _label(),
+                ),
+              ),
+            ),
+            // إطار رفيع زي كروت الأسفار.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: V3.cardLine, width: 0.9),
+              ),
+            ),
+          ]),
+        ),
+      );
     }
     return LayoutBuilder(builder: (c, box) {
       final w = box.maxWidth.isFinite ? box.maxWidth : V3.h(120);
