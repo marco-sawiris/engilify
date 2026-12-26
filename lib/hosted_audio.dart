@@ -309,7 +309,6 @@ const Map<int, (String, int)> kCopticBooks = {
   58: ('www.copticnet.com_Jam_', 5),
   59: ('www.copticnet.com_Peter1_', 5),
   60: ('www.copticnet.com_Peter2_', 3),
-  61: ('www.copticnet.com_John1_', 5),
   62: ('www.copticnet.com_John2_', 1),
   63: ('www.copticnet.com_John3_', 1),
   64: ('www.copticnet.com_Jud_', 1),
