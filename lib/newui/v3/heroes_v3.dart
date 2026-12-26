@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import '../../content/heroes_content.dart';
 import 'books_v3.dart' show V3LayoutBar;
@@ -17,6 +16,25 @@ class V3HeroEpisode {
 
 
 /// تاب «أبطال وأميرات»: اختيارين بس — أبطال الكتاب المقدس وأميراته.
+/// أيقونة البطل/الملكة: سيلويت أبيض بنلوّنه بلون التطبيق (srcIn).
+class HeroGlyph extends StatelessWidget {
+  final bool queen;
+  final double h;
+  const HeroGlyph({super.key, required this.queen, required this.h});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: h,
+        height: h,
+        child: Image.asset(
+          queen ? 'assets/heroes/queen.png' : 'assets/heroes/hero_boy.png',
+          color: V3.cyan,
+          colorBlendMode: BlendMode.srcIn,
+          filterQuality: FilterQuality.high,
+        ),
+      );
+}
+
 class V3HeroesPage extends StatelessWidget {
   final ValueChanged<int>? onNav;
   const V3HeroesPage({super.key, this.onNav});
@@ -40,7 +58,6 @@ class V3HeroesPage extends StatelessWidget {
                   SizedBox(height: V3.h(18)),
                   _Choice(
                     title: 'أبطال الكتاب المقدس',
-                    icon: Icons.boy_rounded,
                     onTap: () => Navigator.of(context).push(v3Route(
                         context,
                         const V3HeroesListPage(
@@ -70,12 +87,10 @@ class V3HeroesPage extends StatelessWidget {
 
 class _Choice extends StatelessWidget {
   final String title;
-  final IconData? icon;
   final bool crown;
   final VoidCallback onTap;
   const _Choice({
     required this.title,
-    this.icon,
     this.crown = false,
     required this.onTap,
   });
@@ -102,14 +117,7 @@ class _Choice extends StatelessWidget {
                 // الأيقونة تحت الاسم على اليمين (ماركو ٢٦/١٢).
                 Align(
                   alignment: Alignment.centerRight,
-                  child: crown
-                      ? SizedBox(
-                          width: V3.h(44),
-                          height: V3.h(36),
-                          child: CustomPaint(painter: _CrownPainter(V3.cyan)),
-                        )
-                      : Icon(icon ?? Icons.boy_rounded,
-                          size: V3.h(40), color: V3.cyan),
+                  child: HeroGlyph(queen: crown, h: V3.h(38)),
                 ),
               ],
             ),
@@ -122,39 +130,9 @@ class _Choice extends StatelessWidget {
 }
 
 /// تاج بخط رفيع بلون التطبيق (مفيش أيقونة تاج جاهزة في Material هنا).
-class _CrownPainter extends CustomPainter {
-  final Color color;
-  _CrownPainter(this.color);
+/// ولد بطل: راس بقناع بطل وبرنص ورا الكتاف — نفس ستايل التاج
+/// (خط رفيع، نفس لون التطبيق، نفس الحجم البصري) ومقروء وهو صغير.
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-    final w = size.width, h = size.height;
-    final path = Path()
-      ..moveTo(w * 0.06, h * 0.86)
-      ..lineTo(w * 0.06, h * 0.28)
-      ..lineTo(w * 0.30, h * 0.52)
-      ..lineTo(w * 0.50, h * 0.14)
-      ..lineTo(w * 0.70, h * 0.52)
-      ..lineTo(w * 0.94, h * 0.28)
-      ..lineTo(w * 0.94, h * 0.86)
-      ..close();
-    canvas.drawPath(path, p);
-    // النقط فوق القمم.
-    for (final dx in [0.06, 0.50, 0.94]) {
-      canvas.drawCircle(Offset(w * dx, h * (dx == 0.50 ? 0.06 : 0.20)),
-          w * 0.045, Paint()..color = color);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CrownPainter old) => old.color != color;
-}
 
 /// قايمة الشخصيات: بنفس أشكال عرض الكتاب المقدس (مستطيلات/قائمة/مربعات/شبكة).
 class V3HeroesListPage extends StatefulWidget {
@@ -190,9 +168,6 @@ class _V3HeroesListPageState extends State<V3HeroesListPage> {
   void initState() {
     super.initState();
     _layout = widget.initialLayout;
-    HeroCovers.load().then((_) {
-      if (mounted) setState(() {});
-    });
     HeroesContent.load(widget.section).then((v) {
       if (mounted) setState(() => _items = v);
     });
@@ -285,15 +260,7 @@ class _CharacterCard extends StatelessWidget {
   Widget _label() => Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (crown)
-            SizedBox(
-              width: dense ? V3.h(22) : V3.h(26),
-              height: dense ? V3.h(18) : V3.h(22),
-              child: CustomPaint(painter: _CrownPainter(V3.cyan)),
-            )
-          else
-            Icon(Icons.boy_rounded,
-                size: dense ? V3.h(22) : V3.h(26), color: V3.cyan),
+          HeroGlyph(queen: crown, h: dense ? V3.h(20) : V3.h(24)),
           SizedBox(height: V3.h(6)),
           // في الشبكة الأعمدة ضيقة، فالعنوان بيصغر نفسه بدل ما يتقطع نص كلمة.
           if (dense)
@@ -319,11 +286,13 @@ class _CharacterCard extends StatelessWidget {
     // كارت السفر نفسه: صورة الغلاف بتملا الكارت والاسم فوقها (GlassImageButton).
     // لحد ما صور ساوند كلاود توصل، الكارت بيبقى زجاج بنفس المقاس والحواف.
     final cover = ep.cover;
-    if (cover != null && cover.isNotEmpty && HeroCovers.has(cover)) {
+    if (cover != null && cover.isNotEmpty) {
       return LayoutBuilder(builder: (c, box) {
         final w = box.maxWidth.isFinite ? box.maxWidth : V3.h(150);
         return GlassImageButton(
-          image: AssetImage('assets/heroes/covers/$cover'),
+          image: cover.startsWith('http')
+              ? NetworkImage(cover)
+              : AssetImage('assets/heroes/covers/$cover'),
           size: w,
           borderRadius: 14,
           borderWidth: 1.5,
@@ -353,24 +322,6 @@ class _CharacterCard extends StatelessWidget {
       );
     });
   }
-}
-
-/// أغلفة الحلقات: بنعرضها بس لو الصورة موجودة فعلاً في الـassets،
-/// عشان لما الصور توصل تظهر لوحدها من غير ما الكارت يقع.
-class HeroCovers {
-  static Set<String>? _paths;
-
-  static Future<void> load() async {
-    try {
-      final m = await AssetManifest.loadFromAssetBundle(rootBundle);
-      _paths = m.listAssets().toSet();
-    } catch (_) {
-      _paths = const {};
-    }
-  }
-
-  static bool has(String name) =>
-      _paths?.contains('assets/heroes/covers/$name') ?? false;
 }
 
 /// قراية الحلقة: النص كامل، سطر ورا سطر.

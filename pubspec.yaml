@@ -53,6 +53,8 @@ flutter:
     - assets/mark_commentary.json
     - assets/heroes/
     - assets/heroes/index.json
+    - assets/heroes/hero_boy.png
+    - assets/heroes/queen.png
     - assets/heroes/text/
     - assets/heroes/heroines/text/
     - assets/local_content/
